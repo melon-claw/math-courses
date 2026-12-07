@@ -13,15 +13,15 @@ The material was written in Chinese first (`zh/`). English translations live in 
 | The Riemann Zeros Blackboard | [en/riemann/](en/riemann/) | [zh/riemann/](zh/riemann/) |
 | The Story of the Proof of Fermat's Last Theorem | [en/fermat-story/](en/fermat-story/) | [zh/fermat-story/](zh/fermat-story/) |
 | Post-Quantum Cryptography Blackboard | [en/pqc/](en/pqc/) | [zh/pqc/](zh/pqc/) + 4 PDF volumes |
-| GRH Proof Chapter Guide | in progress | [zh/grh-lean-guide/](zh/grh-lean-guide/) |
-| Intro to TLA+ | in progress | [zh/tla/](zh/tla/) |
+| GRH Proof Chapter Guide | [en/grh-lean-guide/](en/grh-lean-guide/) | [zh/grh-lean-guide/](zh/grh-lean-guide/) |
+| Intro to TLA+ | [en/tla/](en/tla/) | [zh/tla/](zh/tla/) |
 | Lean 4 from Zero: Reading grh-lean (14 chapters) | planned | [zh/lean/](zh/lean/) · [PDF](zh/pdf/lean4-intro.pdf) |
 | From High-School Math to Fermat's Last Theorem (19 chapters) | planned | [zh/flt/](zh/flt/) · [PDF](zh/pdf/flt-from-high-school.pdf) |
 | From High-School Math to GRH (30 chapters) | planned | [zh/grh/](zh/grh/) · [PDF](zh/pdf/grh-from-high-school.pdf) |
 
 ## Repository layout
 
-- One folder per language (`zh/`, `en/`) holding the published static pages and a `pdf/` folder. GitHub Pages serves the `main` branch root; the root `index.html` is a language picker.
+- One folder per language (`zh/`, `en/`) holding the published static pages and a `pdf/` folder. GitHub Pages serves the `main` branch root; the root `index.html` redirects to `en/` and links every language.
 - `src/<lang>/`: Markdown sources, interactive widgets and build tools for the books.
   - `src/zh/grh`, `src/zh/flt`, `src/zh/lean`: `python3 tools/build.py` builds `site/` and the PDF (needs pandoc, Node `katex@0.16.11`, Python `playwright`, Chrome and Noto CJK fonts). Lean code blocks are compiled with Lean v4.35.0 + Mathlib; results are cached in `leancheck/results.json`.
   - `src/zh/pqc`: `bash tools/build.sh book1 src` and so on (pandoc → KaTeX → headless Chrome).
