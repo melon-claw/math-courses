@@ -1,0 +1,759 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1 The language of mathematics: sets, functions, quantifiers and proofs · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="cur" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 1</div><h1>The language of mathematics: sets, functions, quantifiers and proofs</h1></div><nav class="ltoc"><a href="#s1-1">1.1 Sets and notation</a><a href="#s1-7">1.2 Functions and maps</a><a href="#s1-14">1.3 Propositions and logic</a><a href="#s1-19">1.4 Quantifiers</a><a href="#s1-25">1.5 Methods of proof</a><a href="#s1-31">1.6 Summation and product signs</a><a href="#s1-37">1.7 Floor, absolute value, max/min and positive part</a><a href="#s1-41">1.8 Equivalence relations and equivalence classes</a><a href="#s1-45">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Read and write set notation (<span class="math inline">\(\in\)</span>, <span class="math inline">\(\subseteq\)</span>, union, intersection, difference, complement, Cartesian product); know the number systems <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span> and interval notation.</li>
+<li>Understand domain, image, injective, surjective, bijective, composition and inverse functions, and see sequences and Dirichlet characters as functions.</li>
+<li>Correctly negate sentences with quantifiers such as “for every <span class="math inline">\(\varepsilon&gt;0\)</span> there is an <span class="math inline">\(N\)</span> …”, and understand why the order of quantifiers cannot be swapped freely.</li>
+<li>Master four basic methods of proof: direct proof, proof by contradiction, induction (including strong induction) and constructive proof.</li>
+<li>Use <span class="math inline">\(\sum\)</span>, <span class="math inline">\(\prod\)</span>, the floor <span class="math inline">\(\lfloor x\rfloor\)</span> and the positive part <span class="math inline">\((y)_+\)</span> fluently, especially the trick of “swapping the order of summation”; understand equivalence relations and equivalence classes.</li>
+</ol>
+<p>Prerequisites: high-school mathematics. This chapter depends on no other chapter.</p>
+</div>
+<p>Open the proof of GRH at any page and what you see is not “very hard mathematics” but “very dense mathematical language”. For example, the starting point of the proof can be written like this:</p>
+<blockquote>
+<p>For <strong>every</strong> Dirichlet character <span class="math inline">\(\chi\)</span>, there is <strong>no</strong> <span class="math inline">\(s\)</span> in the region <span class="math inline">\(\{s\in\C : \operatorname{Re} s&gt;1/2\}\)</span> with <span class="math inline">\(L(s,\chi)=0\)</span>.</p>
+</blockquote>
+<p>This one sentence already contains set notation (the region in curly braces), functions (<span class="math inline">\(\chi\)</span> is a function from the integers to the complex numbers, and <span class="math inline">\(L(\cdot,\chi)\)</span> is another function) and two quantifiers (“every” and “there is no”). The middle of the proof estimates a weighted prime sum, and handling sums like that needs <span class="math inline">\(\sum_{n\le x}\)</span>, <span class="math inline">\(\sum_{d\mid n}\)</span> and swapping the order of summation; the Legendre formula <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span> it uses contains the floor function; and the key one-sided upper bound, “for every sufficiently small <span class="math inline">\(\varepsilon&gt;0\)</span>, for all sufficiently large <span class="math inline">\(x\)</span> we have <span class="math inline">\(R(x)\le C x^{-1/2+6\varepsilon}\)</span> (where <span class="math inline">\(C\)</span> is a constant independent of <span class="math inline">\(x\)</span>)”, is a nest of quantifiers whose meaning changes completely if their order is changed.</p>
+<p>So Chapter 1 introduces no new “mathematical objects”. Instead it makes this language clear and gets you fluent in it. It is like the grammar lessons when learning a foreign language: a bit dry, but every later chapter depends on it. The good news is that the grammar is small and the rules are few; you have seen most of it in high school, just without being asked to use it this strictly.</p>
+<h2 id="s1-1">1.1 Sets and notation</h2>
+<h3 id="s1-2">What is a set</h3>
+<p>A <strong>set</strong> is a collection of things regarded as a single whole; the things are its <strong>elements</strong>. We do not worry about the philosophical meaning of “thing”; we only require that for any object one can say clearly whether it is “in” or “not in” the set.</p>
+<p>The notation <span class="math inline">\(a\in A\)</span> reads “<span class="math inline">\(a\)</span> belongs to <span class="math inline">\(A\)</span>”, and <span class="math inline">\(a\notin A\)</span> reads “<span class="math inline">\(a\)</span> does not belong to <span class="math inline">\(A\)</span>”. There are two ways to write down a set:</p>
+<ul>
+<li><strong>By listing</strong>: <span class="math inline">\(\{2,3,5,7\}\)</span>. The order of elements and repetitions do not count: <span class="math inline">\(\{3,2,2,5,7\}\)</span> is the same set.</li>
+<li><strong>By description</strong>: <span class="math inline">\(\{x : x \text{ satisfies some condition}\}\)</span>, read “the set of all <span class="math inline">\(x\)</span> satisfying the condition”. The colon is often written as a vertical bar, <span class="math inline">\(\{x\mid \cdots\}\)</span>. For example <span class="math inline">\(\{n\in\Z : n^2&lt;10\}=\{-3,-2,-1,0,1,2,3\}\)</span>.</li>
+</ul>
+<p>The set with no elements is the <strong>empty set</strong>, written <span class="math inline">\(\varnothing\)</span>.</p>
+<h3 id="s1-3">Subsets, union, intersection, difference, complement</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Subsets and equality</span></div>
+<p>If every element of <span class="math inline">\(A\)</span> is an element of <span class="math inline">\(B\)</span>, we say <span class="math inline">\(A\)</span> is a <strong>subset</strong> of <span class="math inline">\(B\)</span> and write <span class="math inline">\(A\subseteq B\)</span>. If <span class="math inline">\(A\subseteq B\)</span> and <span class="math inline">\(B\subseteq A\)</span>, then <span class="math inline">\(A=B\)</span>. If <span class="math inline">\(A\subseteq B\)</span> but <span class="math inline">\(A\ne B\)</span>, we call <span class="math inline">\(A\)</span> a <strong>proper subset</strong> of <span class="math inline">\(B\)</span> and write <span class="math inline">\(A\subsetneq B\)</span>.</p>
+</div>
+<p>“Prove that two sets are equal” is almost always split, following the definition, into two steps: first prove <span class="math inline">\(A\subseteq B\)</span> (take any <span class="math inline">\(a\in A\)</span> and deduce <span class="math inline">\(a\in B\)</span>), then prove <span class="math inline">\(B\subseteq A\)</span>. This pattern will come up again and again.</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>Some books use <span class="math inline">\(A\subset B\)</span> for a subset (equality allowed), others for a proper subset. This book uses <span class="math inline">\(\subseteq\)</span> for a subset and <span class="math inline">\(\subsetneq\)</span> to stress a proper subset; when writing the chain of number systems <span class="math inline">\(\N\subset\Z\subset\cdots\)</span> we use <span class="math inline">\(\subset\)</span>, and there each inclusion is both a subset and a proper subset, so no confusion arises.</p>
+</div>
+<div class="box def"><div class="bl">Definition<span class="bt">: Set operations</span></div>
+<p>Let <span class="math inline">\(A,B\)</span> both be subsets of some “universal set” <span class="math inline">\(U\)</span>.</p>
+<ul>
+<li><strong>Union</strong>: <span class="math inline">\(A\cup B=\{x : x\in A \text{ or } x\in B\}\)</span>;</li>
+<li><strong>Intersection</strong>: <span class="math inline">\(A\cap B=\{x : x\in A \text{ and } x\in B\}\)</span>;</li>
+<li><strong>Difference</strong>: <span class="math inline">\(A\setminus B=\{x : x\in A \text{ and } x\notin B\}\)</span>;</li>
+<li><strong>Complement</strong>: <span class="math inline">\(A^c=U\setminus A\)</span>.</li>
+</ul>
+</div>
+<p>Note that “or” in mathematics is <strong>inclusive</strong>: if <span class="math inline">\(x\)</span> is in both <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>, it still counts as <span class="math inline">\(x\in A\cup B\)</span>.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p>Take <span class="math inline">\(U=\{1,2,\dots,10\}\)</span>, <span class="math inline">\(A=\{n\in U: n \text{ is even}\}=\{2,4,6,8,10\}\)</span>, <span class="math inline">\(B=\{n\in U : n \text{ is prime}\}=\{2,3,5,7\}\)</span>. Then <span class="math inline">\(A\cup B=\{2,3,4,5,6,7,8,10\}\)</span>, <span class="math inline">\(A\cap B=\{2\}\)</span>, <span class="math inline">\(A\setminus B=\{4,6,8,10\}\)</span>, <span class="math inline">\(B\setminus A=\{3,5,7\}\)</span>, <span class="math inline">\((A\cup B)^c=\{1,9\}\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: De Morgan&#39;s laws</span></div>
+<p><span class="math inline">\((A\cup B)^c=A^c\cap B^c\)</span> and <span class="math inline">\((A\cap B)^c=A^c\cup B^c\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>We prove only the first. Take any <span class="math inline">\(x\in(A\cup B)^c\)</span>, that is, <span class="math inline">\(x\notin A\cup B\)</span>. Then “<span class="math inline">\(x\in A\)</span> or <span class="math inline">\(x\in B\)</span>” fails, which means <span class="math inline">\(x\notin A\)</span> and <span class="math inline">\(x\notin B\)</span>, that is, <span class="math inline">\(x\in A^c\cap B^c\)</span>. This proves <span class="math inline">\((A\cup B)^c\subseteq A^c\cap B^c\)</span>. Every step above can be run backwards, so the reverse inclusion holds too. The second law is similar. In the example above you can check: <span class="math inline">\(A^c\cap B^c=\{1,3,5,7,9\}\cap\{1,4,6,8,9,10\}=\{1,9\}\)</span>.</p>
+</div>
+<p>The essence of De Morgan’s laws is “the negation of ‘or’ is ‘and’, and the negation of ‘and’ is ‘or’”. When Section 1.4 discusses negating quantifiers, you will see an upgraded version of the same phenomenon.</p>
+<h3 id="s1-4">Cartesian products</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Cartesian product</span></div>
+<p><span class="math inline">\(A\times B=\{(a,b): a\in A,\ b\in B\}\)</span>; its elements are <strong>ordered pairs</strong>. “Ordered” means <span class="math inline">\((a,b)=(a&#39;,b&#39;)\)</span> if and only if <span class="math inline">\(a=a&#39;\)</span> and <span class="math inline">\(b=b&#39;\)</span>.</p>
+</div>
+<p>The coordinate plane is <span class="math inline">\(\R\times\R=\R^2\)</span>. If <span class="math inline">\(A\)</span> has <span class="math inline">\(m\)</span> elements and <span class="math inline">\(B\)</span> has <span class="math inline">\(n\)</span> elements, then <span class="math inline">\(A\times B\)</span> has <span class="math inline">\(mn\)</span> elements: this is exactly the “multiplication principle”. We write <span class="math inline">\(|A|\)</span> for the number of elements of a finite set <span class="math inline">\(A\)</span>, so <span class="math inline">\(|A\times B|=|A|\cdot|B|\)</span>.</p>
+<p>In Section 1.6 we will count the pairs <span class="math inline">\((d,n)\)</span> with <span class="math inline">\(d\mid n\)</span> on the “lattice table” <span class="math inline">\(\{1,\dots,x\}\times\{1,\dots,x\}\)</span>. The same heap of points can be counted by rows or by columns, and that is the whole secret of swapping the order of summation.</p>
+<h3 id="s1-5">Number systems</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Name</th>
+<th>Examples</th>
+<th>Notes for this book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\N\)</span></td>
+<td>natural numbers</td>
+<td><span class="math inline">\(0,1,2,3,\dots\)</span></td>
+<td>this book takes <span class="math inline">\(0\in\N\)</span> (as Lean does)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Z\)</span></td>
+<td>integers</td>
+<td><span class="math inline">\(\dots,-2,-1,0,1,2,\dots\)</span></td>
+<td>from the German <em>Zahlen</em></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Q\)</span></td>
+<td>rationals</td>
+<td><span class="math inline">\(\tfrac{p}{q}\)</span>, <span class="math inline">\(p,q\in\Z\)</span>, <span class="math inline">\(q\neq0\)</span></td>
+<td>from <em>quotient</em></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R\)</span></td>
+<td>reals</td>
+<td><span class="math inline">\(\sqrt2,\ \pi,\ -1.5\)</span></td>
+<td>all points of the number line</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\C\)</span></td>
+<td>complex numbers</td>
+<td><span class="math inline">\(3+4i\)</span></td>
+<td>treated in detail in Chapter 4</td>
+</tr>
+</tbody>
+</table>
+<p>They nest inside one another: <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span>. Each extension makes some operation “always possible”: in <span class="math inline">\(\Z\)</span> subtraction is always possible, in <span class="math inline">\(\Q\)</span> division (by a nonzero number) is always possible, in <span class="math inline">\(\R\)</span> every bounded monotone sequence has a limit (completeness of the reals, Chapter 2), and in <span class="math inline">\(\C\)</span> every nonconstant polynomial equation has a root (the fundamental theorem of algebra, Chapters 4 and 9).</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>Books differ on whether <span class="math inline">\(0\)</span> is a natural number: Chinese school textbooks count <span class="math inline">\(0\)</span> as a natural number, while many number theory books start <span class="math inline">\(\N\)</span> at <span class="math inline">\(1\)</span>. To avoid ambiguity, when this book needs the positive integers it writes <span class="math inline">\(\Z_{&gt;0}\)</span> or “<span class="math inline">\(n\ge1\)</span>”. Lean’s <code>ℕ</code> contains <span class="math inline">\(0\)</span>.</p>
+</div>
+<p>Common variants: <span class="math inline">\(\Z_{&gt;0}\)</span> is the positive integers, <span class="math inline">\(\R_{\ge0}\)</span> the nonnegative reals, <span class="math inline">\(\Z/m\Z\)</span> the residue classes modulo <span class="math inline">\(m\)</span> (Chapter 5). Descriptions also often put the condition in a subscript, as in <span class="math inline">\(\{p\le 20 : p \text{ prime}\}=\{2,3,5,7,11,13,17,19\}\)</span>.</p>
+<h3 id="s1-6">Intervals</h3>
+<p>For real numbers <span class="math inline">\(a&lt;b\)</span>:</p>
+<p><span class="math display">\[
+[a,b]=\{x\in\R: a\le x\le b\},\quad (a,b)=\{x\in\R: a&lt;x&lt;b\},\quad [a,b)=\{x\in\R : a\le x&lt;b\},
+\]</span></p>
+<p>and also <span class="math inline">\((a,b]\)</span>, <span class="math inline">\([a,\infty)\)</span>, <span class="math inline">\((-\infty,b)\)</span> and so on. A square bracket means the endpoint is included, a round bracket means it is not; <span class="math inline">\(\infty\)</span> is not a real number, so that side always gets a round bracket. Note that <span class="math inline">\((a,b)\)</span> can mean either an open interval or an ordered pair; context tells them apart.</p>
+<p>For complex numbers the role of intervals is played by regions. The region GRH cares about, <span class="math inline">\(\{s\in\C:\operatorname{Re}s&gt;1/2\}\)</span>, is the open half-plane to the right of the line <span class="math inline">\(\operatorname{Re}s=1/2\)</span> in the complex plane.</p>
+<h2 id="s1-7">1.2 Functions and maps</h2>
+<h3 id="s1-8">Definition</h3>
+<p>High school defines a function as “a correspondence between nonempty sets of numbers”. At university, “sets of numbers” is relaxed to arbitrary sets, and three ingredients are stressed, none of which can be left out.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Function (map)</span></div>
+<p>A <strong>function</strong> or <strong>map</strong> <span class="math inline">\(f:A\to B\)</span> consists of three parts: a <strong>domain</strong> <span class="math inline">\(A\)</span>, a <strong>codomain</strong> <span class="math inline">\(B\)</span>, and a rule that assigns to <strong>every</strong> element <span class="math inline">\(a\)</span> of <span class="math inline">\(A\)</span> <strong>exactly one</strong> element <span class="math inline">\(f(a)\)</span> of <span class="math inline">\(B\)</span>. The set <span class="math display">\[
+f(A)=\{f(a): a\in A\}\subseteq B
+\]</span> is called the <strong>range</strong> or <strong>image</strong> of <span class="math inline">\(f\)</span>.</p>
+</div>
+<p>A function can also be described entirely in terms of sets: the <strong>graph</strong> of <span class="math inline">\(f\)</span> is the subset <span class="math inline">\(\{(a,f(a)):a\in A\}\subseteq A\times B\)</span> of the Cartesian product. “Each <span class="math inline">\(a\)</span> corresponds to exactly one <span class="math inline">\(f(a)\)</span>” translates, in the language of graphs, into: for each <span class="math inline">\(a\in A\)</span>, the graph has exactly one point whose first coordinate is <span class="math inline">\(a\)</span>. The “vertical line test” from high school (each vertical line meets the graph in exactly one point) says exactly this.</p>
+<p>The codomain and the image are different: <span class="math inline">\(f:\R\to\R\)</span>, <span class="math inline">\(f(x)=x^2\)</span> has codomain <span class="math inline">\(\R\)</span> and image <span class="math inline">\([0,\infty)\)</span>. The codomain is “where it claims to land”; the image is “where it actually lands”.</p>
+<p>The definition has two key phrases: “every” says that no element of <span class="math inline">\(A\)</span> may be left out, and “exactly one” says that no element may go to several places. For example, “send a positive real <span class="math inline">\(y\)</span> to the <span class="math inline">\(x\)</span> with <span class="math inline">\(x^2=y\)</span>” is not a function, because for <span class="math inline">\(y=4\)</span> there are two such <span class="math inline">\(x\)</span>, namely <span class="math inline">\(\pm2\)</span>; decreeing that we take the positive one gives the function <span class="math inline">\(\sqrt{\cdot}:\R_{\ge0}\to\R\)</span>.</p>
+<h3 id="s1-9">Injective, surjective, bijective</h3>
+<div class="box def"><div class="bl">Definition</div>
+<p>Let <span class="math inline">\(f:A\to B\)</span>.</p>
+<ul>
+<li><span class="math inline">\(f\)</span> is <strong>injective</strong> if <span class="math inline">\(f(a)=f(a&#39;)\)</span> implies <span class="math inline">\(a=a&#39;\)</span>: different inputs give different outputs.</li>
+<li><span class="math inline">\(f\)</span> is <strong>surjective</strong> if for every <span class="math inline">\(b\in B\)</span> there is an <span class="math inline">\(a\in A\)</span> with <span class="math inline">\(f(a)=b\)</span>: the image equals the codomain.</li>
+<li><span class="math inline">\(f\)</span> is <strong>bijective</strong> if it is both injective and surjective: the elements of <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are paired off one to one.</li>
+</ul>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: The same rule with different domains and codomains</span></div>
+<p>In every case the rule is <span class="math inline">\(x\mapsto x^2\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Map</th>
+<th>Injective?</th>
+<th>Surjective?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\R\to\R\)</span></td>
+<td>no: <span class="math inline">\((-2)^2=2^2\)</span></td>
+<td>no: <span class="math inline">\(-1\)</span> is not a square</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R\to\R_{\ge0}\)</span></td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\R_{\ge0}\to\R\)</span></td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R_{\ge0}\to\R_{\ge0}\)</span></td>
+<td>yes</td>
+<td>yes, bijective</td>
+</tr>
+</tbody>
+</table>
+<p>This table shows that injectivity and surjectivity are properties of a <strong>map</strong>, not just of a “formula”. Change the domain or codomain and the answer changes.</p>
+</div>
+<p>Two more examples on the integers. <span class="math inline">\(f:\Z\to\Z\)</span>, <span class="math inline">\(f(n)=2n\)</span> is injective (<span class="math inline">\(2n=2n&#39;\)</span> implies <span class="math inline">\(n=n&#39;\)</span>) but not surjective (<span class="math inline">\(3\)</span> is not in the image). <span class="math inline">\(g:\Z\to\{0,1,2\}\)</span>, <span class="math inline">\(g(n)=\)</span> the remainder of <span class="math inline">\(n\)</span> on division by <span class="math inline">\(3\)</span>, is surjective but not injective (<span class="math inline">\(g(0)=g(3)=0\)</span>). This <span class="math inline">\(g\)</span> will appear again in Section 1.8.</p>
+<h3 id="s1-10">Composition and inverse functions</h3>
+<div class="box def"><div class="bl">Definition</div>
+<p>Let <span class="math inline">\(f:A\to B\)</span> and <span class="math inline">\(g:B\to C\)</span>. Their <strong>composition</strong> <span class="math inline">\(g\circ f:A\to C\)</span> is defined by <span class="math inline">\((g\circ f)(a)=g(f(a))\)</span>: first apply <span class="math inline">\(f\)</span>, then <span class="math inline">\(g\)</span>. The <strong>identity map</strong> on a set <span class="math inline">\(A\)</span> is <span class="math inline">\(\mathrm{id}_A:A\to A\)</span>, <span class="math inline">\(\mathrm{id}_A(a)=a\)</span>. If there is a <span class="math inline">\(g:B\to A\)</span> with <span class="math inline">\(g\circ f=\mathrm{id}_A\)</span> and <span class="math inline">\(f\circ g=\mathrm{id}_B\)</span>, we call <span class="math inline">\(g\)</span> the <strong>inverse</strong> of <span class="math inline">\(f\)</span> and write it <span class="math inline">\(f^{-1}\)</span>.</p>
+</div>
+<p>Composition is not commutative in general: with <span class="math inline">\(f(x)=x+1\)</span> and <span class="math inline">\(g(x)=x^2\)</span>, <span class="math inline">\((g\circ f)(x)=(x+1)^2\)</span> and <span class="math inline">\((f\circ g)(x)=x^2+1\)</span>; at <span class="math inline">\(x=1\)</span> these are <span class="math inline">\(4\)</span> and <span class="math inline">\(2\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem</div>
+<p><span class="math inline">\(f:A\to B\)</span> has an inverse if and only if <span class="math inline">\(f\)</span> is bijective.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>(<span class="math inline">\(\Rightarrow\)</span>) Let <span class="math inline">\(g\)</span> be an inverse. If <span class="math inline">\(f(a)=f(a&#39;)\)</span>, applying <span class="math inline">\(g\)</span> to both sides gives <span class="math inline">\(a=g(f(a))=g(f(a&#39;))=a&#39;\)</span>, so <span class="math inline">\(f\)</span> is injective. For any <span class="math inline">\(b\in B\)</span>, take <span class="math inline">\(a=g(b)\)</span>; then <span class="math inline">\(f(a)=f(g(b))=b\)</span>, so <span class="math inline">\(f\)</span> is surjective.</p>
+<p>(<span class="math inline">\(\Leftarrow\)</span>) Let <span class="math inline">\(f\)</span> be bijective. For each <span class="math inline">\(b\in B\)</span>, surjectivity gives an <span class="math inline">\(a\)</span> with <span class="math inline">\(f(a)=b\)</span>, and injectivity says there is only one such <span class="math inline">\(a\)</span>; define <span class="math inline">\(g(b)\)</span> to be this <span class="math inline">\(a\)</span>. This really is a function (each <span class="math inline">\(b\)</span> has exactly one image). By construction <span class="math inline">\(f(g(b))=b\)</span>; and for any <span class="math inline">\(a\in A\)</span>, <span class="math inline">\(g(f(a))\)</span> is the unique element that <span class="math inline">\(f\)</span> sends to <span class="math inline">\(f(a)\)</span>, namely <span class="math inline">\(a\)</span> itself.</p>
+</div>
+<p>For example <span class="math inline">\(\exp:\R\to\R_{&gt;0}\)</span> is a bijection, and its inverse is the natural logarithm <span class="math inline">\(\ln:\R_{&gt;0}\to\R\)</span> (in this chapter <span class="math inline">\(\ln\)</span> always means the logarithm to base <span class="math inline">\(e\)</span>). Note that if the codomain is written as <span class="math inline">\(\R\)</span>, then <span class="math inline">\(\exp\)</span> is not surjective and so has no inverse.</p>
+<h3 id="s1-11">A sequence is a function on ℕ</h3>
+<p>High school says “a sequence is a list of numbers in order, <span class="math inline">\(a_1,a_2,a_3,\dots\)</span>”. In the language of functions, a real <strong>sequence</strong> is a function <span class="math inline">\(a:\Z_{&gt;0}\to\R\)</span>; it is just customary to write <span class="math inline">\(a(n)\)</span> as <span class="math inline">\(a_n\)</span> and the whole sequence as <span class="math inline">\((a_n)_{n\ge1}\)</span>. Numbering from <span class="math inline">\(0\)</span> is fine too; then it is a function <span class="math inline">\(\N\to\R\)</span>.</p>
+<p>This looks like a mere change of wording, but the payoff is that all the language of functions applies directly to sequences: the “image” of a sequence, the “composition” of two sequences (a subsequence <span class="math inline">\(a_{n_k}\)</span> is the composition of <span class="math inline">\(a\)</span> with <span class="math inline">\(k\mapsto n_k\)</span>). Many functions in number theory, such as the number of positive divisors <span class="math inline">\(\tau(n)\)</span>, the sum of divisors <span class="math inline">\(\sigma(n)\)</span>, and later the von Mangoldt function <span class="math inline">\(\Lambda(n)\)</span>, are really sequences; number theorists call them <strong>arithmetic functions</strong>.</p>
+<h3 id="s1-12">Indicator functions: turning “counting” into “summing”</h3>
+<p>There is one more kind of function, utterly simple yet extremely useful. For a set <span class="math inline">\(A\subseteq U\)</span>, define its <strong>indicator function</strong> <span class="math inline">\(\mathbf 1_A:U\to\{0,1\}\)</span>:</p>
+<p><span class="math display">\[
+\mathbf 1_A(u)=\begin{cases}1,&amp;u\in A,\\ 0,&amp;u\notin A.\end{cases}
+\]</span></p>
+<p>Its use is to write “how many elements does <span class="math inline">\(A\)</span> have” as a sum: if <span class="math inline">\(A\)</span> is a set of positive integers, the number of elements of <span class="math inline">\(A\)</span> not exceeding <span class="math inline">\(x\)</span> equals <span class="math inline">\(\sum_{n\le x}\mathbf 1_A(n)\)</span>. The most important example is the prime-counting function</p>
+<p><span class="math display">\[
+\pi(x)=\#\{p\le x: p\text{ prime}\}=\sum_{n\le x}\mathbf 1_{\text{primes}}(n),
+\]</span></p>
+<p>for example <span class="math inline">\(\pi(10)=4\)</span>, <span class="math inline">\(\pi(20)=8\)</span>. (<span class="math inline">\(\#\)</span>, like <span class="math inline">\(|\cdot|\)</span>, denotes the number of elements.) Once counting becomes summing, all the summation techniques of Section 1.6 become available. You could say that the whole of analytic number theory starts from this step: the question of how the primes are distributed is translated into the question of summing a certain arithmetic function. What the proof actually works with is not <span class="math inline">\(\mathbf 1_{\text{primes}}\)</span> but the von Mangoldt function <span class="math inline">\(\Lambda\)</span>, which gives prime powers the weight <span class="math inline">\(\ln p\)</span>; it will reappear at the end of Section 1.6.</p>
+<p>Indicator functions fit well with set operations: <span class="math inline">\(\mathbf 1_{A\cap B}=\mathbf 1_A\mathbf 1_B\)</span>, <span class="math inline">\(\mathbf 1_{A^c}=1-\mathbf 1_A\)</span>, and <span class="math inline">\(\mathbf 1_{A\cup B}=\mathbf 1_A+\mathbf 1_B-\mathbf 1_A\mathbf 1_B\)</span>. Summing the last identity over <span class="math inline">\(n\le x\)</span> gives the inclusion–exclusion principle <span class="math inline">\(|A\cup B|=|A|+|B|-|A\cap B|\)</span>. You can check all of them by trying the four cases of <span class="math inline">\(u\)</span> being in or not in <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>.</p>
+<h3 id="s1-13">Preview: a character is a function ℤ → ℂ</h3>
+<p>The protagonist of GRH, a Dirichlet character, is also a function <span class="math inline">\(\chi:\Z\to\C\)</span>. The smallest nontrivial example is the one modulo <span class="math inline">\(4\)</span>:</p>
+<p><span class="math display">\[
+\chi_4(n)=\begin{cases} 1, &amp; n\equiv1\pmod 4,\\ -1, &amp; n\equiv 3\pmod4,\\ 0, &amp; n \text{ even}.\end{cases}
+\]</span></p>
+<p>So <span class="math inline">\(\chi_4(1),\chi_4(2),\dots,\chi_4(8)\)</span> are <span class="math inline">\(1,0,-1,0,1,0,-1,0\)</span>. It has two pretty properties: it has period <span class="math inline">\(4\)</span>, i.e. <span class="math inline">\(\chi_4(n+4)=\chi_4(n)\)</span>; and it is completely multiplicative, i.e. <span class="math inline">\(\chi_4(mn)=\chi_4(m)\chi_4(n)\)</span> for all integers <span class="math inline">\(m,n\)</span>. For instance <span class="math inline">\(\chi_4(3\cdot7)=\chi_4(21)=1=(-1)(-1)\)</span>.</p>
+<p>The image of this function is <span class="math inline">\(\{-1,0,1\}\subseteq\C\)</span>. General characters take values like <span class="math inline">\(\pm i\)</span> or other roots of unity, so the codomain has to be written as <span class="math inline">\(\C\)</span>. The quadratic character <span class="math inline">\(\chi_K\)</span> (<span class="math inline">\(K=\Q(\sqrt{-d})\)</span>) that appears in the proof also takes values in <span class="math inline">\(\{-1,0,1\}\)</span>. The definition of characters has to wait until Chapters 6 and 12, and quadratic characters until Chapters 7 and 19. For now just remember: <strong>it is a function</strong>, and all the language of this section applies to it.</p>
+<h2 id="s1-14">1.3 Propositions and logic</h2>
+<h3 id="s1-15">Propositions and connectives</h3>
+<p>A <strong>proposition</strong> is a declarative sentence that is either true or false. “<span class="math inline">\(7\)</span> is prime” is a true proposition and “<span class="math inline">\(2+2=5\)</span>” a false one; “<span class="math inline">\(x&gt;3\)</span>” is not a proposition while <span class="math inline">\(x\)</span> is unknown. It is a <strong>predicate</strong> about <span class="math inline">\(x\)</span>, and becomes a proposition only once a specific <span class="math inline">\(x\)</span> is substituted.</p>
+<p>Writing <span class="math inline">\(P,Q\)</span> for propositions, there are a few basic ways to combine them: <span class="math inline">\(\neg P\)</span> (not <span class="math inline">\(P\)</span>), <span class="math inline">\(P\wedge Q\)</span> (<span class="math inline">\(P\)</span> and <span class="math inline">\(Q\)</span>), <span class="math inline">\(P\vee Q\)</span> (<span class="math inline">\(P\)</span> or <span class="math inline">\(Q\)</span>, inclusive).</p>
+<h3 id="s1-16">Implication</h3>
+<p>The most important and most easily misunderstood is <strong>implication</strong> <span class="math inline">\(P\Rightarrow Q\)</span>, read “if <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span>”. Its truth table is:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(P\)</span></th>
+<th><span class="math inline">\(Q\)</span></th>
+<th><span class="math inline">\(P\Rightarrow Q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>true</td>
+<td>true</td>
+<td>true</td>
+</tr>
+<tr class="even">
+<td>true</td>
+<td>false</td>
+<td><strong>false</strong></td>
+</tr>
+<tr class="odd">
+<td>false</td>
+<td>true</td>
+<td>true</td>
+</tr>
+<tr class="even">
+<td>false</td>
+<td>false</td>
+<td>true</td>
+</tr>
+</tbody>
+</table>
+<p>An implication is false in only one case: the hypothesis is true and the conclusion false. The last two rows often make beginners uncomfortable: when the hypothesis is false the implication is automatically true (this is called <strong>vacuous truth</strong>). Think of it this way: “if <span class="math inline">\(n\)</span> is a multiple of <span class="math inline">\(4\)</span>, then <span class="math inline">\(n\)</span> is even” is a promise about all integers <span class="math inline">\(n\)</span>. Substituting <span class="math inline">\(n=3\)</span>, the hypothesis and conclusion are both false; substituting <span class="math inline">\(n=6\)</span>, the hypothesis is false and the conclusion true. Neither case breaks the promise. The promise is broken only if you find an <span class="math inline">\(n\)</span> that “is a multiple of <span class="math inline">\(4\)</span> but not even”.</p>
+<p>Vacuous truth is everywhere in mathematics: “every element of the empty set is prime” is true, because there is no counterexample. Writing <span class="math inline">\(\sum_{n\in\varnothing}a_n=0\)</span> and <span class="math inline">\(\prod_{n\in\varnothing}a_n=1\)</span> later on (the empty sum and the empty product) are conventions of the same kind.</p>
+<h3 id="s1-17">Converse and contrapositive</h3>
+<p>For <span class="math inline">\(P\Rightarrow Q\)</span>:</p>
+<ul>
+<li>the <strong>converse</strong> is <span class="math inline">\(Q\Rightarrow P\)</span>;</li>
+<li>the <strong>contrapositive</strong> is <span class="math inline">\(\neg Q\Rightarrow\neg P\)</span>.</li>
+</ul>
+<div class="box thm"><div class="bl">Theorem</div>
+<p><span class="math inline">\(P\Rightarrow Q\)</span> and its contrapositive <span class="math inline">\(\neg Q\Rightarrow \neg P\)</span> are true or false together; there is no necessary connection with the converse.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Both are false exactly when “<span class="math inline">\(P\)</span> is true and <span class="math inline">\(Q\)</span> is false”: <span class="math inline">\(\neg Q\Rightarrow\neg P\)</span> is false if and only if <span class="math inline">\(\neg Q\)</span> is true and <span class="math inline">\(\neg P\)</span> is false, that is, <span class="math inline">\(Q\)</span> is false and <span class="math inline">\(P\)</span> is true. A counterexample for the converse: “<span class="math inline">\(n\)</span> is a multiple of <span class="math inline">\(4\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n\)</span> is even” is true, while its converse “<span class="math inline">\(n\)</span> is even <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n\)</span> is a multiple of <span class="math inline">\(4\)</span>” fails for <span class="math inline">\(n=2\)</span>.</p>
+</div>
+<p>This theorem is very practical. To prove “if <span class="math inline">\(n^2\)</span> is even then <span class="math inline">\(n\)</span> is even”, a direct proof is awkward to start; proving the contrapositive “if <span class="math inline">\(n\)</span> is odd then <span class="math inline">\(n^2\)</span> is odd” instead is easy: for <span class="math inline">\(n=2k+1\)</span>, <span class="math inline">\(n^2=4k^2+4k+1=2(2k^2+2k)+1\)</span>.</p>
+<p>Incidentally, the <strong>negation</strong> of <span class="math inline">\(P\Rightarrow Q\)</span> is “<span class="math inline">\(P\)</span> and not <span class="math inline">\(Q\)</span>” (<span class="math inline">\(P\wedge\neg Q\)</span>), not “<span class="math inline">\(P\Rightarrow\neg Q\)</span>”. The negation of “if it rains, I take an umbrella” is “it rained and I did not take an umbrella”.</p>
+<h3 id="s1-18">Sufficient, necessary, and necessary and sufficient conditions</h3>
+<p>When <span class="math inline">\(P\Rightarrow Q\)</span> is true we say <span class="math inline">\(P\)</span> is a <strong>sufficient</strong> condition for <span class="math inline">\(Q\)</span>, and <span class="math inline">\(Q\)</span> is a <strong>necessary</strong> condition for <span class="math inline">\(P\)</span>. If both <span class="math inline">\(P\Rightarrow Q\)</span> and <span class="math inline">\(Q\Rightarrow P\)</span> hold we write <span class="math inline">\(P\Leftrightarrow Q\)</span> and say <span class="math inline">\(P\)</span> is a <strong>necessary and sufficient</strong> condition for <span class="math inline">\(Q\)</span>, or “<span class="math inline">\(P\)</span> if and only if <span class="math inline">\(Q\)</span>”, often abbreviated to iff.</p>
+<p>Proving a necessary and sufficient condition almost always means proving the two directions separately, just as with “has an inverse <span class="math inline">\(\Leftrightarrow\)</span> bijective” in the previous section.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Necessary but not sufficient</span></div>
+<p>Primes of the form <span class="math inline">\(2^n-1\)</span> are called Mersenne primes. “<span class="math inline">\(n\)</span> is prime” is a <strong>necessary condition</strong> for “<span class="math inline">\(2^n-1\)</span> is prime”: if <span class="math inline">\(n=ab\)</span> with <span class="math inline">\(1&lt;a&lt;n\)</span>, then from <span class="math inline">\(y^b-1=(y-1)(y^{b-1}+\cdots+1)\)</span> with <span class="math inline">\(y=2^a\)</span> we see that <span class="math inline">\(2^a-1\)</span> divides <span class="math inline">\(2^n-1\)</span>, and <span class="math inline">\(1&lt;2^a-1&lt;2^n-1\)</span>, so <span class="math inline">\(2^n-1\)</span> is composite. This is really a proof of the contrapositive “<span class="math inline">\(n\)</span> composite <span class="math inline">\(\Rightarrow 2^n-1\)</span> composite”. But it is <strong>not sufficient</strong>: <span class="math inline">\(11\)</span> is prime, yet <span class="math inline">\(2^{11}-1=2047=23\times89\)</span> is not.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof</div>
+<p>The overall strategy of the proof of GRH is a chain of reductions of the form “to prove A, it suffices to prove B”. [code] Proving GRH is equivalent to proving that for every Dirichlet character <span class="math inline">\(\chi\)</span>, <span class="math inline">\(L(s,\chi)\)</span> has no zeros in <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span>; a one-sided criterion (Landau’s lemma) then reduces this to a one-sided upper bound for the remainder of a certain weighted prime sum. [inference] Logically, the only direction actually needed is “upper bound <span class="math inline">\(\Rightarrow\)</span> no zeros”; that is, the upper bound is a <strong>sufficient condition</strong> for having no zeros: prove the bound and the absence of zeros follows. Whether the reverse direction “no zeros <span class="math inline">\(\Rightarrow\)</span> upper bound” holds does not affect the validity of the proof. When you read Chapter 14, watch which direction each step uses.</p>
+</div>
+<h2 id="s1-19">1.4 Quantifiers</h2>
+<h3 id="s1-20">The universal and existential quantifiers</h3>
+<p>A predicate becomes a proposition when <strong>quantifiers</strong> are added.</p>
+<ul>
+<li>The <strong>universal quantifier</strong> <span class="math inline">\(\forall\)</span> (for all): <span class="math inline">\(\forall x\in A,\ P(x)\)</span> means “for every <span class="math inline">\(x\)</span> in <span class="math inline">\(A\)</span>, <span class="math inline">\(P(x)\)</span> holds”.</li>
+<li>The <strong>existential quantifier</strong> <span class="math inline">\(\exists\)</span> (there exists): <span class="math inline">\(\exists x\in A,\ P(x)\)</span> means “there is at least one <span class="math inline">\(x\)</span> in <span class="math inline">\(A\)</span> for which <span class="math inline">\(P(x)\)</span> holds”.</li>
+</ul>
+<p>For example <span class="math inline">\(\forall n\in\Z,\ n^2\ge0\)</span> is true; <span class="math inline">\(\exists n\in\Z,\ n^2=2\)</span> is false; <span class="math inline">\(\exists x\in\R,\ x^2=2\)</span> is true. The same predicate can change from true to false when the set its variable ranges over changes.</p>
+<h3 id="s1-21">Negation: flipping the quantifiers</h3>
+<p>What is the negation of “all crows are black”? Not “no crow is black”, but “<strong>there exists</strong> a crow that is not black”. In general:</p>
+<p><span class="math display">\[
+\neg\big(\forall x,\ P(x)\big)\iff \exists x,\ \neg P(x),\qquad \neg\big(\exists x,\ P(x)\big)\iff \forall x,\ \neg P(x).
+\]</span></p>
+<p>This is exactly the infinite version of De Morgan’s laws: “for all <span class="math inline">\(x\)</span>” is like a giant “and”, “there exists <span class="math inline">\(x\)</span>” like a giant “or”.</p>
+<p>For sentences with several quantifiers the rule is mechanical: <strong>from left to right, change each <span class="math inline">\(\forall\)</span> into <span class="math inline">\(\exists\)</span> and each <span class="math inline">\(\exists\)</span> into <span class="math inline">\(\forall\)</span>, and finally negate the statement inside</strong>. The range conditions attached to the quantifiers (such as “<span class="math inline">\(\varepsilon&gt;0\)</span>” or “<span class="math inline">\(n\ge N\)</span>”) stay as they are.</p>
+<h3 id="s1-22">Key exercise: the definition of the limit of a sequence and its negation</h3>
+<p>Chapter 2 treats limits properly. Here we first dissect the definition as a logical sentence. The definition of “the sequence <span class="math inline">\((a_n)\)</span> converges to <span class="math inline">\(L\)</span>” is:</p>
+<p><span class="math display">\[
+\forall\varepsilon&gt;0,\ \exists N\in\Z_{&gt;0},\ \forall n\ge N,\quad |a_n-L|&lt;\varepsilon .
+\]</span></p>
+<p>In plain words: however small an error tolerance <span class="math inline">\(\varepsilon\)</span> you give, I can find a position <span class="math inline">\(N\)</span> such that from the <span class="math inline">\(N\)</span>-th term on, every term is within distance <span class="math inline">\(\varepsilon\)</span> of <span class="math inline">\(L\)</span>. (Chapter 2 writes the definition as “<span class="math inline">\(\exists N\in\N,\ \forall n&gt;N\)</span>”, which differs from “<span class="math inline">\(\exists N\in\Z_{&gt;0},\ \forall n\ge N\)</span>” here only by a shift of index; it defines the same concept, as Chapter 2 explains. This chapter cares only about its logical shape; how to find <span class="math inline">\(N\)</span> systematically and what properties limits have are left to Chapter 2.)</p>
+<p>You can think of it as a <strong>two-player game</strong>: the challenger plays <span class="math inline">\(\varepsilon\)</span> first; the defender sees <span class="math inline">\(\varepsilon\)</span> and then plays <span class="math inline">\(N\)</span>; then the challenger may pick any <span class="math inline">\(n\ge N\)</span> to test. If the defender can always win however the challenger plays, the statement is true. The order of the quantifiers is the order of the moves: writing <span class="math inline">\(\exists N\)</span> after <span class="math inline">\(\forall\varepsilon\)</span> means <span class="math inline">\(N\)</span> may depend on <span class="math inline">\(\varepsilon\)</span>.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: 1/n converges to 0</span></div>
+<p>Take <span class="math inline">\(a_n=1/n\)</span>, <span class="math inline">\(L=0\)</span>. Given <span class="math inline">\(\varepsilon&gt;0\)</span>, take <span class="math inline">\(N=\lfloor 1/\varepsilon\rfloor+1\)</span> (<span class="math inline">\(\lfloor\cdot\rfloor\)</span> is the floor, see Section 1.7). Then <span class="math inline">\(N&gt;1/\varepsilon\)</span>, so for all <span class="math inline">\(n\ge N\)</span>, <span class="math display">\[
+|a_n-0|=\frac1n\le\frac1N&lt;\varepsilon .
+\]</span> For example with <span class="math inline">\(\varepsilon=0.15\)</span>, <span class="math inline">\(1/\varepsilon\approx6.67\)</span> and <span class="math inline">\(N=7\)</span>: <span class="math inline">\(1/7\approx0.143&lt;0.15\)</span>, while <span class="math inline">\(1/6\approx0.167\)</span> is still outside the band. With <span class="math inline">\(\varepsilon=0.01\)</span>, <span class="math inline">\(N=101\)</span>. The smaller <span class="math inline">\(\varepsilon\)</span>, the larger <span class="math inline">\(N\)</span>: this is what “<span class="math inline">\(N\)</span> depends on <span class="math inline">\(\varepsilon\)</span>” means. Note that the order in which the proof is written matches the order of moves in the game: first “given <span class="math inline">\(\varepsilon\)</span>”, then “take <span class="math inline">\(N=\cdots\)</span>” (an expression in <span class="math inline">\(\varepsilon\)</span>), and finally “for all <span class="math inline">\(n\ge N\)</span>”.</p>
+</div>
+<figure>
+<svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<rect x="40" y="153.33333333333331" width="500" height="44.44444444444446" fill="#2f8f46" opacity="0.13"/><line x1="40" y1="175.55555555555557" x2="540" y2="175.55555555555557" stroke="#1f2328"/><line x1="40" y1="153.33333333333331" x2="540" y2="153.33333333333331" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="40" y1="197.77777777777777" x2="540" y2="197.77777777777777" stroke="#2f8f46" stroke-dasharray="4 3"/><text x="36" y="157.33333333333331" text-anchor="end" fill="#2f8f46">ε</text><text x="36" y="201.77777777777777" text-anchor="end" fill="#2f8f46">−ε</text><text x="36" y="179.55555555555557" text-anchor="end">0</text><text x="36" y="31.407407407407412" text-anchor="end">1</text><line x1="190.0" y1="20" x2="190.0" y2="220" stroke="#8a3b12" stroke-dasharray="5 3"/><text x="194.0" y="30" fill="#8a3b12">N = 7</text><circle cx="52.5" cy="27.407407407407412" r="3.5" fill="#c2620c"/><text x="52.5" y="234" text-anchor="middle" fill="#555">1</text><circle cx="77.5" cy="101.4814814814815" r="3.5" fill="#c2620c"/><circle cx="102.5" cy="126.17283950617285" r="3.5" fill="#c2620c"/><text x="102.5" y="234" text-anchor="middle" fill="#555">3</text><circle cx="127.5" cy="138.5185185185185" r="3.5" fill="#c2620c"/><circle cx="152.5" cy="145.92592592592592" r="3.5" fill="#c2620c"/><text x="152.5" y="234" text-anchor="middle" fill="#555">5</text><circle cx="177.5" cy="150.8641975308642" r="3.5" fill="#c2620c"/><circle cx="202.5" cy="154.3915343915344" r="3.5" fill="#1d4ed8"/><text x="202.5" y="234" text-anchor="middle" fill="#555">7</text><circle cx="227.5" cy="157.037037037037" r="3.5" fill="#1d4ed8"/><circle cx="252.5" cy="159.0946502057613" r="3.5" fill="#1d4ed8"/><text x="252.5" y="234" text-anchor="middle" fill="#555">9</text><circle cx="277.5" cy="160.74074074074073" r="3.5" fill="#1d4ed8"/><circle cx="302.5" cy="162.0875420875421" r="3.5" fill="#1d4ed8"/><text x="302.5" y="234" text-anchor="middle" fill="#555">11</text><circle cx="327.5" cy="163.20987654320987" r="3.5" fill="#1d4ed8"/><circle cx="352.5" cy="164.15954415954417" r="3.5" fill="#1d4ed8"/><text x="352.5" y="234" text-anchor="middle" fill="#555">13</text><circle cx="377.5" cy="164.973544973545" r="3.5" fill="#1d4ed8"/><circle cx="402.5" cy="165.679012345679" r="3.5" fill="#1d4ed8"/><text x="402.5" y="234" text-anchor="middle" fill="#555">15</text><circle cx="427.5" cy="166.2962962962963" r="3.5" fill="#1d4ed8"/><circle cx="452.5" cy="166.8409586056645" r="3.5" fill="#1d4ed8"/><text x="452.5" y="234" text-anchor="middle" fill="#555">17</text><circle cx="477.5" cy="167.32510288065842" r="3.5" fill="#1d4ed8"/><circle cx="502.5" cy="167.75828460038986" r="3.5" fill="#1d4ed8"/><text x="502.5" y="234" text-anchor="middle" fill="#555">19</text><circle cx="527.5" cy="168.14814814814815" r="3.5" fill="#1d4ed8"/><text x="540" y="248" text-anchor="end" fill="#555">n</text>
+</svg>
+<figcaption>
+Figure 1.1. The sequence <span class="math inline">\(a_n=1/n\)</span> and a band of width <span class="math inline">\(\varepsilon=0.15\)</span> (green). From <span class="math inline">\(N=7\)</span> on, every point (blue) lies inside the band; the first 6 terms (orange) lie outside.
+</figcaption>
+</figure>
+<p>Now negate this definition. Following the rule, flip one quantifier at a time:</p>
+<p><span class="math display">\[
+\exists\varepsilon&gt;0,\ \forall N\in\Z_{&gt;0},\ \exists n\ge N,\quad |a_n-L|\ge\varepsilon .
+\]</span></p>
+<p>In plain words: there is some error <span class="math inline">\(\varepsilon\)</span> such that however far out you push the starting point <span class="math inline">\(N\)</span>, some later term is still at distance at least <span class="math inline">\(\varepsilon\)</span> from <span class="math inline">\(L\)</span>. In other words, there are infinitely many points outside the band, and you can never get rid of them.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: (−1)ⁿ does not converge to 0</span></div>
+<p>Take <span class="math inline">\(a_n=(-1)^n\)</span>, <span class="math inline">\(L=0\)</span>. To prove the negated form we must <strong>produce</strong> an <span class="math inline">\(\varepsilon\)</span>, say <span class="math inline">\(\varepsilon=1/2\)</span>. Then for <strong>any</strong> <span class="math inline">\(N\)</span> we must <strong>find</strong> an <span class="math inline">\(n\ge N\)</span>; <span class="math inline">\(n=N\)</span> will do: <span class="math inline">\(|a_N-0|=1\ge 1/2\)</span>. Done. Note that <span class="math inline">\(\varepsilon\)</span> cannot be chosen carelessly: with <span class="math inline">\(\varepsilon=2\)</span> every term lies inside the band, and that <span class="math inline">\(\varepsilon\)</span> proves nothing. “There exists <span class="math inline">\(\varepsilon\)</span>” in the negation means you get to pick an <span class="math inline">\(\varepsilon\)</span> that works in your favour.</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Common wrong negations</span></div>
+<p>None of the following is the negation of the definition of a limit:</p>
+<ul>
+<li>“<span class="math inline">\(\forall\varepsilon&gt;0,\ \exists N,\ \forall n\ge N,\ |a_n-L|\ge\varepsilon\)</span>”: only the final inequality was negated; the quantifiers were not flipped.</li>
+<li>“<span class="math inline">\(\exists\varepsilon&gt;0,\ \forall N,\ \forall n\ge N,\ |a_n-L|\ge\varepsilon\)</span>”: this requires <strong>all</strong> later terms to lie outside the band, which is too strong. A sequence like <span class="math inline">\(1,0,1,0,\dots\)</span>, half inside the band and half outside, does not converge to <span class="math inline">\(0\)</span>, yet does not satisfy this sentence.</li>
+<li>Writing the negation of “<span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span>” as “<span class="math inline">\(|a_n-L|&gt;\varepsilon\)</span>”: the equality case is missing.</li>
+</ul>
+</div>
+<div class="widget" data-wid="ch01-epsilon"><div class="wcap">Interactive demo: The quantifier game: take turns in quantifier order (you play ε and n, the program plays N); switch the quantifier order or the sequence and see who has a winning strategy<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>This demo is a genuine turn-based game, and the point is the <strong>order of moves</strong>. In “<span class="math inline">\(\forall\varepsilon\,\exists N\,\forall n\ge N\)</span>” mode you play <span class="math inline">\(\varepsilon\)</span> first, the program plays <span class="math inline">\(N\)</span> only after seeing <span class="math inline">\(\varepsilon\)</span>, and then you pick an <span class="math inline">\(n\ge N\)</span> to test. For <span class="math inline">\(1/n\)</span>, no <span class="math inline">\(n\)</span> you pick can break the band: the program has a winning strategy and the statement is true. For <span class="math inline">\((-1)^n\)</span> (with claimed limit <span class="math inline">\(0\)</span>), as soon as you play <span class="math inline">\(\varepsilon\le1\)</span>, whatever <span class="math inline">\(N\)</span> the program announces, any <span class="math inline">\(n\ge N\)</span> you pick has <span class="math inline">\(|a_n-0|=1\ge\varepsilon\)</span>, and you win: this is exactly what you have to do in the negation “<span class="math inline">\(\exists\varepsilon\,\forall N\,\exists n\ge N\)</span>”. Now switch to “<span class="math inline">\(\exists N\,\forall\varepsilon\)</span>” mode: the program must announce <span class="math inline">\(N\)</span> <strong>first</strong>, and you play <span class="math inline">\(\varepsilon\)</span> after seeing <span class="math inline">\(N\)</span>. Now even <span class="math inline">\(1/n\)</span> cannot be defended: play any <span class="math inline">\(\varepsilon\)</span> no larger than <span class="math inline">\(1/N\)</span>, pick <span class="math inline">\(n=N\)</span>, and <span class="math inline">\(|a_N-0|=1/N\ge\varepsilon\)</span>. Same sequence, same three quantifiers, only the order changed, and the winner changes. As for “what the smallest <span class="math inline">\(N\)</span> is for a given <span class="math inline">\(\varepsilon\)</span> and how it varies with <span class="math inline">\(\varepsilon\)</span>”, that is the subject of the ε-band demo in Chapter 2.</p>
+<h3 id="s1-23">“Infinitely many” and “sufficiently large” are quantifiers too</h3>
+<p>Everyday mathematical language has a few phrases that do not look like quantifiers but are in fact abbreviations for them. Once translated, many “obvious” facts become checkable.</p>
+<ul>
+<li><strong>“Infinitely many <span class="math inline">\(n\)</span> satisfy <span class="math inline">\(P(n)\)</span>”</strong> is equivalent to <span class="math inline">\(\forall N,\ \exists n\ge N,\ P(n)\)</span>: however far you go, there are still <span class="math inline">\(n\)</span> further on that satisfy the condition. So “there are infinitely many primes” is <span class="math inline">\(\forall N,\ \exists p\ge N,\ p\)</span> is prime.</li>
+<li><strong>“<span class="math inline">\(P(n)\)</span> holds for sufficiently large <span class="math inline">\(n\)</span>”</strong> is equivalent to <span class="math inline">\(\exists N,\ \forall n\ge N,\ P(n)\)</span>: from some point on, everything satisfies it.</li>
+</ul>
+<p>These two are exactly each other’s negation (with <span class="math inline">\(P\)</span> replaced by <span class="math inline">\(\neg P\)</span>): “it is not true that <span class="math inline">\(P(n)\)</span> holds for all sufficiently large <span class="math inline">\(n\)</span>” is “there are infinitely many <span class="math inline">\(n\)</span> for which <span class="math inline">\(P(n)\)</span> fails”. Looking back at the negation of the definition of a limit, “<span class="math inline">\(\exists n\ge N\)</span> outside the band” holding for every <span class="math inline">\(N\)</span> is precisely “infinitely many terms lie outside the band”.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p>“For sufficiently large <span class="math inline">\(n\)</span>, <span class="math inline">\(2^n&gt;n^3\)</span>.” Check: at <span class="math inline">\(n=9\)</span>, <span class="math inline">\(512&lt;729\)</span>; at <span class="math inline">\(n=10\)</span>, <span class="math inline">\(1024&gt;1000\)</span>; from then on induction shows it always holds (inductive step: if <span class="math inline">\(2^n&gt;n^3\)</span> and <span class="math inline">\(n\ge10\)</span>, then <span class="math inline">\(2^{n+1}&gt;2n^3\ge(n+1)^3\)</span>, because <span class="math inline">\((1+1/n)^3\le1.1^3&lt;2\)</span>). So take <span class="math inline">\(N=10\)</span>. Note that <span class="math inline">\(2&gt;1\)</span> at <span class="math inline">\(n=1\)</span> too, but it fails for <span class="math inline">\(n=2,\dots,9\)</span>; “sufficiently large” cares only about the tail, not the beginning.</p>
+</div>
+<p>Almost every result in analytic number theory carries a “sufficiently large”: the prime number theorem says that for <span class="math inline">\(x\)</span> sufficiently large the ratio of <span class="math inline">\(\pi(x)\)</span> to <span class="math inline">\(x/\ln x\)</span> is close to <span class="math inline">\(1\)</span>, and the upper bound in the proof of GRH only needs to hold for sufficiently large <span class="math inline">\(x\)</span>. When you read sentences like these, get into the habit of asking yourself: “what quantities does that <span class="math inline">\(N\)</span> (or <span class="math inline">\(x_0\)</span>) depend on?”</p>
+<h3 id="s1-24">Why the order of quantifiers matters</h3>
+<p>Quantifiers of the same kind can be swapped: <span class="math inline">\(\forall x\,\forall y\)</span> is the same as <span class="math inline">\(\forall y\,\forall x\)</span>, and <span class="math inline">\(\exists x\,\exists y\)</span> the same as <span class="math inline">\(\exists y\,\exists x\)</span>. <strong>Quantifiers of different kinds cannot be swapped freely.</strong></p>
+<div class="box ex"><div class="bl">Example</div>
+<p>Compare two sentences (<span class="math inline">\(x,y\)</span> range over the reals):</p>
+<ul>
+<li><ol type="a">
+<li><span class="math inline">\(\forall x,\ \exists y,\ y&gt;x\)</span>: “for every number there is a larger number”. True: take <span class="math inline">\(y=x+1\)</span>.</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li><span class="math inline">\(\exists y,\ \forall x,\ y&gt;x\)</span>: “there is a number larger than every number”. False, because <span class="math inline">\(y&gt;x\)</span> fails for <span class="math inline">\(x=y\)</span>.</li>
+</ol></li>
+</ul>
+<p>In (a), <span class="math inline">\(y\)</span> may vary with <span class="math inline">\(x\)</span>; in (b), <span class="math inline">\(y\)</span> must be fixed in advance and work for every <span class="math inline">\(x\)</span>. An everyday analogy: “everyone has a mother” is true; “there is a woman who is everyone’s mother” is false.</p>
+</div>
+<p>In general <span class="math inline">\(\exists y\,\forall x\,P(x,y)\Rightarrow\forall x\,\exists y\,P(x,y)\)</span> always holds (a universal <span class="math inline">\(y\)</span> can of course be used against each <span class="math inline">\(x\)</span>), but not the other way round.</p>
+<p>In the definition of a limit, replacing <span class="math inline">\(\forall\varepsilon\,\exists N\)</span> by <span class="math inline">\(\exists N\,\forall\varepsilon\)</span> demands one <span class="math inline">\(N\)</span> that works for all <span class="math inline">\(\varepsilon\)</span>: from the <span class="math inline">\(N\)</span>-th term on, <span class="math inline">\(|a_n-L|\)</span> is smaller than every positive number, which means <span class="math inline">\(a_n=L\)</span>. That says “the sequence is constantly equal to <span class="math inline">\(L\)</span> from some term on”, far stronger than convergence. <span class="math inline">\(1/n\)</span> converges to <span class="math inline">\(0\)</span>, yet no term equals <span class="math inline">\(0\)</span>.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: The quantifier structure of the one-sided bound</span></div>
+<p>[code] The proof reduces GRH to a one-sided upper bound for a remainder: for <span class="math inline">\(0&lt;\varepsilon&lt;1/100\)</span> and large <span class="math inline">\(x\)</span>, <span class="math display">\[
+R_{q_0}(x)\le\big(64\,\varphi(q_0)+3\big)\cdot x^{-1/2+6\varepsilon},
+\]</span> where <span class="math inline">\(\varphi\)</span> is Euler’s function (Chapter 5) and <span class="math inline">\(q_0\)</span> is a positive integer fixed in the proof (it is mentioned again at the end of Section 1.8).</p>
+<p>[inference] Translating “for large <span class="math inline">\(x\)</span>” by the rules of this section, the sentence has the shape <span class="math display">\[
+\forall\varepsilon\in(0,\tfrac1{100}),\ \exists x_0,\ \forall x\ge x_0,\quad R_{q_0}(x)\le C\,x^{-1/2+6\varepsilon},\qquad C=64\,\varphi(q_0)+3 .
+\]</span> Two places deserve a look through the eyes of quantifiers.</p>
+<ul>
+<li><strong>The constant <span class="math inline">\(C\)</span> is given in advance</strong>: it is an explicit number depending only on <span class="math inline">\(q_0\)</span>, neither on <span class="math inline">\(\varepsilon\)</span> nor on <span class="math inline">\(x\)</span>. If we allowed “a different <span class="math inline">\(C\)</span> for each <span class="math inline">\(x\)</span>”, the bound would have no content, since <span class="math inline">\(C=R_{q_0}(x)\,x^{1/2-6\varepsilon}\)</span> always makes it an equality.</li>
+<li><strong>The threshold <span class="math inline">\(x_0\)</span> comes after <span class="math inline">\(\varepsilon\)</span></strong>: it may depend on <span class="math inline">\(\varepsilon\)</span> (and <span class="math inline">\(q_0\)</span>), but must be chosen before <span class="math inline">\(x\)</span>. Moving <span class="math inline">\(\exists x_0\)</span> after <span class="math inline">\(\forall x\)</span>, as in “<span class="math inline">\(\forall x,\ \exists x_0,\ (x\ge x_0\Rightarrow\cdots)\)</span>”, lets us take <span class="math inline">\(x_0&gt;x\)</span>; then the hypothesis of the implication is false, the whole sentence is vacuously true, and again it says nothing.</li>
+</ul>
+<p>As for “one-sided”: only an upper bound <span class="math inline">\(R\le\cdots\)</span> is required, not a bound on the absolute value <span class="math inline">\(|R|\le\cdots\)</span>. This is weaker than a two-sided estimate, and therefore easier to prove. Chapter 14 explains why one side is enough.</p>
+</div>
+<h2 id="s1-25">1.5 Methods of proof</h2>
+<p>A “proof” in mathematics is a chain of reasoning that starts from known facts, with a justification for every step. The four methods below cover almost all the proofs in the first half of this book.</p>
+<h3 id="s1-26">Direct proof</h3>
+<p>Start from the hypotheses and derive the conclusion step by step.</p>
+<div class="box thm"><div class="bl">Theorem</div>
+<p>If the integers <span class="math inline">\(a,b\)</span> are both odd, then <span class="math inline">\(ab\)</span> is odd.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Write <span class="math inline">\(a=2k+1\)</span>, <span class="math inline">\(b=2l+1\)</span> with <span class="math inline">\(k,l\in\Z\)</span>. Then <span class="math inline">\(ab=4kl+2k+2l+1=2(2kl+k+l)+1\)</span>, which is odd.</p>
+</div>
+<p>The key to a direct proof is <strong>translating the definitions into a form you can compute with</strong> (“odd” becomes “<span class="math inline">\(2k+1\)</span>”). Many proofs that look impossible to start finish themselves once you write out every word according to its definition.</p>
+<h3 id="s1-27">Proof by contradiction</h3>
+<p>To prove <span class="math inline">\(P\)</span>, assume <span class="math inline">\(\neg P\)</span> and derive a contradiction. The justification: a proposition is either true or false; if assuming it false leads to absurdity, it can only be true.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: √2 is irrational</span></div>
+<p>There is no rational number <span class="math inline">\(r\)</span> with <span class="math inline">\(r^2=2\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose there is one, and write <span class="math inline">\(r=p/q\)</span> with <span class="math inline">\(p,q\in\Z\)</span>, <span class="math inline">\(q&gt;0\)</span>, already in lowest terms, i.e. <span class="math inline">\(p,q\)</span> have no common factor greater than <span class="math inline">\(1\)</span>. From <span class="math inline">\(p^2=2q^2\)</span>, <span class="math inline">\(p^2\)</span> is even, and by the contrapositive argument of the previous section, <span class="math inline">\(p\)</span> is even. Write <span class="math inline">\(p=2m\)</span>; substituting back gives <span class="math inline">\(4m^2=2q^2\)</span>, i.e. <span class="math inline">\(q^2=2m^2\)</span>, so <span class="math inline">\(q^2\)</span> is even and <span class="math inline">\(q\)</span> is even too. Then <span class="math inline">\(2\)</span> is a common factor of <span class="math inline">\(p\)</span> and <span class="math inline">\(q\)</span>, contradicting “lowest terms”.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Euclid: there are infinitely many primes</span></div>
+<p>There are infinitely many primes.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose there are only finitely many primes, listed as <span class="math inline">\(p_1,p_2,\dots,p_k\)</span>. Let <span class="math display">\[
+M=p_1p_2\cdots p_k+1 .
+\]</span> <span class="math inline">\(M\ge 3\)</span>, so <span class="math inline">\(M\)</span> has at least one prime factor <span class="math inline">\(p\)</span> (every integer greater than <span class="math inline">\(1\)</span> has a prime factor; see the strong induction example below). <span class="math inline">\(p\)</span> must be some <span class="math inline">\(p_i\)</span>. But <span class="math inline">\(p_i\)</span> divides <span class="math inline">\(p_1\cdots p_k\)</span> and also divides <span class="math inline">\(M\)</span>, so it divides their difference <span class="math inline">\(1\)</span>, which is impossible. Contradiction.</p>
+</div>
+<div class="box warn"><div class="bl">Caution</div>
+<p>A common misreading: “<span class="math inline">\(p_1\cdots p_k+1\)</span> is always prime”. Wrong. <span class="math inline">\(2\cdot3\cdot5\cdot7\cdot11\cdot13+1=30031=59\times509\)</span>. The proof uses only “the prime factors of <span class="math inline">\(M\)</span> are not in the original list”, and says nothing about <span class="math inline">\(M\)</span> itself being prime.</p>
+</div>
+<p>This proof can also be told without contradiction: given any finitely many primes, every prime factor of <span class="math inline">\(M\)</span> is a <strong>new prime not among them</strong>. This version is stronger: it tells you how to manufacture new primes from old ones. Later, in Chapter 8, we will see a completely different “analytic” proof (based on the divergence of <span class="math inline">\(\sum 1/p\)</span>), and that is the road leading to the prime number theorem and GRH.</p>
+<h3 id="s1-28">Mathematical induction</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Mathematical induction</span></div>
+<p>Let <span class="math inline">\(P(n)\)</span> be a statement about integers <span class="math inline">\(n\ge n_0\)</span>. If (i) <span class="math inline">\(P(n_0)\)</span> holds, and (ii) for each <span class="math inline">\(n\ge n_0\)</span>, <span class="math inline">\(P(n)\Rightarrow P(n+1)\)</span>, then <span class="math inline">\(P(n)\)</span> holds for all <span class="math inline">\(n\ge n_0\)</span>.</p>
+</div>
+<p>Picture a row of dominoes: the first one falls, and each falling domino knocks over the next, so all the dominoes fall.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p>Prove that <span class="math inline">\(1+2+\cdots+n=\dfrac{n(n+1)}2\)</span> for all <span class="math inline">\(n\ge1\)</span>.</p>
+<p>For <span class="math inline">\(n=1\)</span> the left side is <span class="math inline">\(1\)</span> and the right side is <span class="math inline">\(1\)</span>. Suppose it holds for <span class="math inline">\(n\)</span>; then <span class="math display">\[
+1+\cdots+n+(n+1)=\frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}2,
+\]</span> which is exactly the formula for <span class="math inline">\(n+1\)</span>.</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The inductive step must hold for every n</span></div>
+<p>A famous false proof: “all horses are the same colour”. Induct on the number of horses <span class="math inline">\(n\)</span>: for one horse it is obvious. Suppose any <span class="math inline">\(n\)</span> horses have the same colour, and take <span class="math inline">\(n+1\)</span> horses. Remove the first; the remaining <span class="math inline">\(n\)</span> have the same colour. Remove the last; those <span class="math inline">\(n\)</span> also have the same colour. The two groups share horses, so all have the same colour. Where is the error? Going from <span class="math inline">\(n=1\)</span> to <span class="math inline">\(n=2\)</span>, each group has only one horse, and <strong>there is no shared horse</strong>; the argument breaks. The inductive step “<span class="math inline">\(P(n)\Rightarrow P(n+1)\)</span>” must hold for <strong>every</strong> <span class="math inline">\(n\ge n_0\)</span>, and here it fails exactly at <span class="math inline">\(n=1\)</span>: the first domino falls but does not knock over the second, and of course none of the later ones fall either. When checking an inductive proof, always walk through the inductive step for the smallest few <span class="math inline">\(n\)</span>.</p>
+</div>
+<p>Sometimes deriving <span class="math inline">\(P(n+1)\)</span> needs not just <span class="math inline">\(P(n)\)</span> but several earlier <span class="math inline">\(P(k)\)</span>. Then we use strong induction.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Strong induction</span></div>
+<p>If for each <span class="math inline">\(n\ge n_0\)</span>, “<span class="math inline">\(P(k)\)</span> holds for all <span class="math inline">\(n_0\le k&lt;n\)</span>” implies <span class="math inline">\(P(n)\)</span>, then <span class="math inline">\(P(n)\)</span> holds for all <span class="math inline">\(n\ge n_0\)</span>.</p>
+</div>
+<p>Note that strong induction needs no separate base case: when <span class="math inline">\(n=n_0\)</span>, “all <span class="math inline">\(n_0\le k&lt;n_0\)</span>” is empty, the hypothesis is vacuously true, and so the condition itself requires you to prove <span class="math inline">\(P(n_0)\)</span> directly.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Every integer greater than 1 is a product of primes</span></div>
+<p>Every integer <span class="math inline">\(n\ge2\)</span> can be written as a product of finitely many primes (a single prime counts).</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Strong induction on <span class="math inline">\(n\)</span>. Suppose the claim holds for all <span class="math inline">\(2\le k&lt;n\)</span>. If <span class="math inline">\(n\)</span> is prime, we are done. Otherwise <span class="math inline">\(n=ab\)</span> with <span class="math inline">\(1&lt;a,b&lt;n\)</span>. By the induction hypothesis <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are each products of primes, and putting the two products together gives a prime factorization of <span class="math inline">\(n\)</span>.</p>
+</div>
+<p>Ordinary induction is awkward here: going from <span class="math inline">\(P(n)\)</span> to <span class="math inline">\(P(n+1)\)</span>, the factors of <span class="math inline">\(n+1\)</span> have nothing to do with <span class="math inline">\(n\)</span>; what we need is information about “all numbers smaller than <span class="math inline">\(n+1\)</span>”. As for the <strong>uniqueness</strong> of the factorization, that is the fundamental theorem of arithmetic, proved in Chapter 5.</p>
+<h3 id="s1-29">Constructive proof</h3>
+<p>To prove “something exists”, the most convincing way is to <strong>build it</strong>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Arbitrarily long runs of composites</span></div>
+<p>For every positive integer <span class="math inline">\(k\)</span> there are <span class="math inline">\(k\)</span> consecutive positive integers, all composite.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Take <span class="math inline">\((k+1)!+2,\ (k+1)!+3,\ \dots,\ (k+1)!+(k+1)\)</span>, which are <span class="math inline">\(k\)</span> consecutive integers. For <span class="math inline">\(2\le j\le k+1\)</span>, <span class="math inline">\(j\)</span> divides <span class="math inline">\((k+1)!\)</span> and also divides <span class="math inline">\(j\)</span>, so it divides <span class="math inline">\((k+1)!+j\)</span>; and <span class="math inline">\((k+1)!+j&gt;j\)</span>, so this number is composite. For example with <span class="math inline">\(k=4\)</span>: <span class="math inline">\(5!=120\)</span> gives <span class="math inline">\(122,123,124,125\)</span>, divisible by <span class="math inline">\(2,3,4,5\)</span> respectively.</p>
+</div>
+<p>In contrast there are <strong>nonconstructive</strong> proofs, which show only that “nonexistence is impossible” without telling you what the object is. The classic example: there are irrational <span class="math inline">\(a,b\)</span> with <span class="math inline">\(a^b\)</span> rational. Consider <span class="math inline">\(\sqrt2^{\sqrt2}\)</span>. If it is rational, take <span class="math inline">\(a=b=\sqrt2\)</span>; if it is irrational, take <span class="math inline">\(a=\sqrt2^{\sqrt2}\)</span> and <span class="math inline">\(b=\sqrt2\)</span>, so that <span class="math inline">\(a^b=\sqrt2^{\sqrt2\cdot\sqrt2}=\sqrt2^2=2\)</span>. Either way we have found one, but we do not know which case we are in.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: A construction: a power of 2 in an interval</span></div>
+<p>[code] The proof has a key parameter <span class="math inline">\(m\)</span> (the “number of lifts”): it is a power of <span class="math inline">\(2\)</span> and <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>; the exponent <span class="math inline">\(1/2\)</span> in the bound <span class="math inline">\(x^{-1/2+6\varepsilon}\)</span> comes precisely from dividing by this <span class="math inline">\(m\)</span>. Why must such an <span class="math inline">\(m\)</span> exist? Here is a constructive proof ([standard], elementary). Let <span class="math inline">\(x\ge1\)</span> and put <span class="math inline">\(k=\lceil\log_2\sqrt x\rceil\)</span> (<span class="math inline">\(\lceil t\rceil\)</span> is the smallest integer not less than <span class="math inline">\(t\)</span>; more in Section 1.7). Since <span class="math inline">\(\log_2\sqrt x\ge0\)</span>, we have <span class="math inline">\(k\ge0\)</span>; by the definition of <span class="math inline">\(\lceil\cdot\rceil\)</span>, <span class="math inline">\(k-1&lt;\log_2\sqrt x\le k\)</span>. The function <span class="math inline">\(t\mapsto2^t\)</span> is strictly increasing, so raising <span class="math inline">\(2\)</span> to each of the three sides keeps the inequalities: <span class="math inline">\(2^{k-1}&lt;\sqrt x\le2^k\)</span>, that is, <span class="math display">\[
+\sqrt x\le 2^k&lt;2\sqrt x .
+\]</span> So <span class="math inline">\(m=2^k\)</span> does the job (it even lies in the half-open interval <span class="math inline">\([\sqrt x,2\sqrt x)\)</span>). For example, for <span class="math inline">\(x=1000\)</span>, <span class="math inline">\(\sqrt x\approx31.6\)</span>, <span class="math inline">\(\log_2 31.6\approx4.98\)</span>, <span class="math inline">\(k=5\)</span>, and <span class="math inline">\(m=32\in[31.6,\,63.2]\)</span>.</p>
+</div>
+<h3 id="s1-30">Some jargon for reading proofs</h3>
+<p>Mathematics books have some fixed phrases that can trip you up the first time:</p>
+<ul>
+<li><strong>“Without loss of generality”</strong>: the other cases are symmetric to this one, or reduce to it, so only one is written out. For example, when proving a formula for <span class="math inline">\(\max(a,b)\)</span>, “without loss of generality <span class="math inline">\(a\ge b\)</span>”, because the formula is symmetric in <span class="math inline">\(a,b\)</span>. Before using it, make sure the symmetry is real.</li>
+<li><strong>“Write / let”</strong>: introduces a new name, which from then on refers to the same thing.</li>
+<li><strong>“By …”</strong>: names the justification for this step. When reading a proof, ask “what is the justification?” at every step; if you cannot answer, you have not understood it.</li>
+<li><strong>“If and only if”</strong>: both directions must be proved.</li>
+<li><strong>“Well defined”</strong>: see Section 1.8.</li>
+<li><strong>“QED”</strong> or the symbols <span class="math inline">\(\square\)</span>, <span class="math inline">\(\blacksquare\)</span>: the proof ends here.</li>
+</ul>
+<p>A good habit: before reading a proof, restate in your own words what is to be proved, with the quantifiers written out, separating hypotheses from conclusions; after reading it, take a concrete numerical example (like the <span class="math inline">\(30031\)</span> we used in Euclid’s proof) and check what each step looks like in that example. The abstract symbols of a proof often become transparent in front of a small example.</p>
+<h2 id="s1-31">1.6 Summation and product signs</h2>
+<p>Analytic number theory could almost be called “the art of manipulating summation signs”. The techniques of this section are called on again and again in Chapters 8, 11, 13 and 14, and are worth spending time on.</p>
+<h3 id="s1-32">Notation</h3>
+<p><span class="math display">\[
+\sum_{k=1}^{n}a_k=a_1+a_2+\cdots+a_n,\qquad \prod_{k=1}^{n}a_k=a_1a_2\cdots a_n .
+\]</span></p>
+<p><span class="math inline">\(k\)</span> is called the <strong>summation index</strong>. It is a “dummy variable”: renaming it does not change the meaning, <span class="math inline">\(\sum_{k=1}^n k^2=\sum_{j=1}^n j^2\)</span>. When <span class="math inline">\(n&lt;1\)</span> the range of summation is empty; by convention the empty sum is <span class="math inline">\(0\)</span> and the empty product is <span class="math inline">\(1\)</span>. For example <span class="math inline">\(n!=\prod_{k=1}^n k\)</span>, so <span class="math inline">\(0!=1\)</span> is exactly the empty product.</p>
+<p>More generally the range of summation can be any finite set, with the condition written in the subscript:</p>
+<ul>
+<li><span class="math inline">\(\sum_{n\le x}a_n\)</span>: sum over the integers <span class="math inline">\(n\)</span> with <span class="math inline">\(1\le n\le x\)</span>, where <span class="math inline">\(x\)</span> may be a real number. By the convention of analytic number theory, <span class="math inline">\(n\)</span> starts at <span class="math inline">\(1\)</span> unless stated otherwise.</li>
+<li><span class="math inline">\(\sum_{p\le x}\)</span>: sum over the <strong>primes</strong> <span class="math inline">\(p\)</span> not exceeding <span class="math inline">\(x\)</span>. The letter <span class="math inline">\(p\)</span> denotes a prime by default.</li>
+<li><span class="math inline">\(\sum_{d\mid n}\)</span>: sum over all <strong>positive divisors</strong> <span class="math inline">\(d\)</span> of <span class="math inline">\(n\)</span>. <span class="math inline">\(d\mid n\)</span> reads “<span class="math inline">\(d\)</span> divides <span class="math inline">\(n\)</span>”.</li>
+</ul>
+<p>Examples: <span class="math inline">\(\sum_{d\mid 12}d=1+2+3+4+6+12=28\)</span>; <span class="math inline">\(\sum_{p\le 10}p=2+3+5+7=17\)</span>; <span class="math inline">\(\prod_{p\le10}p=210\)</span>.</p>
+<p>Basic rules in constant use (all of them just commutativity, associativity and distributivity of addition):</p>
+<p><span class="math display">\[
+\sum_k(a_k+b_k)=\sum_k a_k+\sum_k b_k,\qquad \sum_k c\,a_k=c\sum_k a_k,\qquad \ln\prod_k a_k=\sum_k\ln a_k\ (a_k&gt;0).
+\]</span></p>
+<p>The last one turns a product into a sum; it is the first step in Chapter 8’s treatment of the Euler product <span class="math inline">\(\zeta(s)=\prod_p(1-p^{-s})^{-1}\)</span>.</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p><span class="math inline">\(\sum_k a_kb_k\ne\left(\sum_k a_k\right)\left(\sum_k b_k\right)\)</span>. For example with <span class="math inline">\(a=b=(1,1)\)</span>: the left side is <span class="math inline">\(2\)</span>, the right side <span class="math inline">\(4\)</span>. The correct expansion is <span class="math inline">\(\left(\sum_j a_j\right)\left(\sum_k b_k\right)=\sum_j\sum_k a_jb_k\)</span>, a double sum.</p>
+</div>
+<h3 id="s1-33">Changing the index</h3>
+<p>Shifting or reversing the index changes the range of summation accordingly:</p>
+<p><span class="math display">\[
+\sum_{k=1}^{n}a_k=\sum_{j=0}^{n-1}a_{j+1}\quad(j=k-1),\qquad \sum_{k=1}^{n}a_k=\sum_{j=1}^{n}a_{n+1-j}\quad(j=n+1-k).
+\]</span></p>
+<p>The story of Gauss summing <span class="math inline">\(1+\cdots+100\)</span> is a reversal: <span class="math inline">\(S=\sum_{k=1}^n k=\sum_{k=1}^n(n+1-k)\)</span>, and adding the two gives <span class="math inline">\(2S=n(n+1)\)</span>.</p>
+<p>Shifting can also produce <strong>telescoping</strong>:</p>
+<p><span class="math display">\[
+\sum_{k=1}^n(b_{k+1}-b_k)=\sum_{j=2}^{n+1}b_j-\sum_{k=1}^n b_k=b_{n+1}-b_1 .
+\]</span></p>
+<p>For example <span class="math inline">\(\frac1{k(k+1)}=\frac1k-\frac1{k+1}\)</span>, so <span class="math inline">\(\sum_{k=1}^{n}\frac1{k(k+1)}=1-\frac1{n+1}\)</span>; for <span class="math inline">\(n=4\)</span> this is <span class="math inline">\(\frac12+\frac16+\frac1{12}+\frac1{20}=\frac45\)</span>.</p>
+<p>Divisor sums also have an important “change of index”: <span class="math inline">\(d\mapsto n/d\)</span> is a bijection from the set of positive divisors of <span class="math inline">\(n\)</span> to itself (<span class="math inline">\(d\)</span> is a divisor if and only if <span class="math inline">\(n/d\)</span> is), so</p>
+<p><span class="math display">\[
+\sum_{d\mid n}f(d)=\sum_{d\mid n}f(n/d).
+\]</span></p>
+<p>For example with <span class="math inline">\(n=12\)</span> and <span class="math inline">\(f(d)=d\)</span>: the left side lists <span class="math inline">\(1,2,3,4,6,12\)</span> and the right side <span class="math inline">\(12,6,4,3,2,1\)</span>, the same numbers in reverse order, both summing to <span class="math inline">\(28\)</span>. The general principle: <strong>renaming the index by a bijection does not change the sum.</strong></p>
+<h3 id="s1-34">Swapping the order of summation: rows and columns</h3>
+<p>A double sum <span class="math inline">\(\sum_{i}\sum_{j}a_{ij}\)</span> can be pictured as the numbers <span class="math inline">\(a_{ij}\)</span> written in a table, in row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span>. Summing over <span class="math inline">\(j\)</span> first means “compute each row sum, then add up the row sums”; summing over <span class="math inline">\(i\)</span> first means “compute each column sum, then add up the column sums”. The total is of course the same, the sum of all the numbers in the table:</p>
+<p><span class="math display">\[
+\sum_{i=1}^{m}\sum_{j=1}^{n}a_{ij}=\sum_{j=1}^{n}\sum_{i=1}^{m}a_{ij}.
+\]</span></p>
+<p>This always holds for <strong>finite</strong> sums. (Swapping the order of infinite sums needs conditions; see absolute convergence in Chapter 2.)</p>
+<p>When the range of summation is not a rectangle, take special care with the limits. Take the triangular region <span class="math inline">\(\{(i,j):1\le j\le i\le n\}\)</span>: by rows, row <span class="math inline">\(i\)</span> has <span class="math inline">\(j\)</span> from <span class="math inline">\(1\)</span> to <span class="math inline">\(i\)</span>; by columns, column <span class="math inline">\(j\)</span> has <span class="math inline">\(i\)</span> from <span class="math inline">\(j\)</span> to <span class="math inline">\(n\)</span>. So</p>
+<p><span class="math display">\[
+\sum_{i=1}^{n}\sum_{j=1}^{i}a_{ij}=\sum_{j=1}^{n}\sum_{i=j}^{n}a_{ij}.
+\]</span></p>
+<p>The trick is to <strong>first write down the set the index pairs range over</strong>, and then decide which index to fix first.</p>
+<h3 id="s1-35">The divisibility lattice and <span class="math inline">\(\sum_{n\le x}\sum_{d\mid n}\)</span></h3>
+<p>Here is the most important technique of the chapter; it appears on almost every page of analytic number theory.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Swapping the order in a divisor sum</span></div>
+<p>For any function <span class="math inline">\(f:\Z_{&gt;0}\to\C\)</span> and real <span class="math inline">\(x\ge1\)</span>, <span class="math display">\[
+\sum_{n\le x}\sum_{d\mid n}f(d)=\sum_{d\le x}f(d)\left\lfloor\frac{x}{d}\right\rfloor .
+\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Both sides sum <span class="math inline">\(f(d)\)</span> over the points of the set <span class="math inline">\(S=\{(d,n): 1\le n\le x,\ d\mid n\}\)</span>. The left side first fixes <span class="math inline">\(n\)</span> (a column) and then sums over its divisors <span class="math inline">\(d\)</span>. The right side first fixes <span class="math inline">\(d\)</span> (a row) and asks: which <span class="math inline">\(n\le x\)</span> are multiples of <span class="math inline">\(d\)</span>? They are <span class="math inline">\(d,2d,3d,\dots,qd\)</span> with <span class="math inline">\(qd\le x&lt;(q+1)d\)</span>, i.e. <span class="math inline">\(q=\lfloor x/d\rfloor\)</span>. Every point in this row contributes the same <span class="math inline">\(f(d)\)</span>, and there are <span class="math inline">\(\lfloor x/d\rfloor\)</span> of them, so the row sum is <span class="math inline">\(f(d)\lfloor x/d\rfloor\)</span>. Also <span class="math inline">\(d\mid n\)</span> and <span class="math inline">\(n\le x\)</span> imply <span class="math inline">\(d\le x\)</span>, so <span class="math inline">\(d\)</span> ranges over <span class="math inline">\(d\le x\)</span>.</p>
+</div>
+<p>Taking <span class="math inline">\(f\equiv1\)</span>, <span class="math inline">\(\sum_{d\mid n}1=\tau(n)\)</span> is the number of divisors of <span class="math inline">\(n\)</span>, and the theorem becomes</p>
+<p><span class="math display">\[
+\sum_{n\le x}\tau(n)=\sum_{d\le x}\left\lfloor\frac xd\right\rfloor .
+\]</span></p>
+<p>For <span class="math inline">\(x=12\)</span>: the left side is <span class="math inline">\(1+2+2+3+2+4+2+4+3+4+2+6=35\)</span> and the right side <span class="math inline">\(12+6+4+3+2+2+1+1+1+1+1+1=35\)</span>. See the figure below.</p>
+<figure>
+<svg viewBox="0 0 412 392" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<text x="53.0" y="14" text-anchor="middle" fill="#555">1</text><text x="53.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">1</text><text x="79.0" y="14" text-anchor="middle" fill="#555">2</text><text x="79.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="105.0" y="14" text-anchor="middle" fill="#555">3</text><text x="105.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="131.0" y="14" text-anchor="middle" fill="#555">4</text><text x="131.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">3</text><text x="157.0" y="14" text-anchor="middle" fill="#555">5</text><text x="157.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="183.0" y="14" text-anchor="middle" fill="#555">6</text><text x="183.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="209.0" y="14" text-anchor="middle" fill="#555">7</text><text x="209.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="235.0" y="14" text-anchor="middle" fill="#555">8</text><text x="235.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="261.0" y="14" text-anchor="middle" fill="#555">9</text><text x="261.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">3</text><text x="287.0" y="14" text-anchor="middle" fill="#555">10</text><text x="287.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="313.0" y="14" text-anchor="middle" fill="#555">11</text><text x="313.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="339.0" y="14" text-anchor="middle" fill="#555">12</text><text x="339.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">6</text><text x="32" y="37.0" text-anchor="end" fill="#555">1</text><text x="362" y="37.0" fill="#c2620c" font-weight="bold">12</text><circle cx="53.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="79.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="105.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="131.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="183.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="235.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="339.0" cy="33.0" r="6" fill="#1f2328"/><text x="32" y="63.0" text-anchor="end" fill="#555">2</text><text x="362" y="63.0" fill="#c2620c" font-weight="bold">6</text><circle cx="53.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="105.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="59.0" r="6" fill="#1f2328"/><text x="32" y="89.0" text-anchor="end" fill="#555">3</text><text x="362" y="89.0" fill="#c2620c" font-weight="bold">4</text><circle cx="53.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="131.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="85.0" r="6" fill="#1f2328"/><text x="32" y="115.0" text-anchor="end" fill="#555">4</text><text x="362" y="115.0" fill="#c2620c" font-weight="bold">3</text><circle cx="53.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="111.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="111.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="111.0" r="6" fill="#1f2328"/><text x="32" y="141.0" text-anchor="end" fill="#555">5</text><text x="362" y="141.0" fill="#c2620c" font-weight="bold">2</text><circle cx="53.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="137.0" r="6" fill="#1f2328"/><circle cx="183.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="137.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="137.0" r="1.5" fill="#ccc"/><text x="32" y="167.0" text-anchor="end" fill="#555">6</text><text x="362" y="167.0" fill="#c2620c" font-weight="bold">2</text><circle cx="53.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="163.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="163.0" r="6" fill="#1f2328"/><text x="32" y="193.0" text-anchor="end" fill="#555">7</text><text x="362" y="193.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="189.0" r="6" fill="#1f2328"/><circle cx="235.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="189.0" r="1.5" fill="#ccc"/><text x="32" y="219.0" text-anchor="end" fill="#555">8</text><text x="362" y="219.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="215.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="215.0" r="1.5" fill="#ccc"/><text x="32" y="245.0" text-anchor="end" fill="#555">9</text><text x="362" y="245.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="241.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="241.0" r="1.5" fill="#ccc"/><text x="32" y="271.0" text-anchor="end" fill="#555">10</text><text x="362" y="271.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="267.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="267.0" r="1.5" fill="#ccc"/><text x="32" y="297.0" text-anchor="end" fill="#555">11</text><text x="362" y="297.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="293.0" r="6" fill="#1f2328"/><circle cx="339.0" cy="293.0" r="1.5" fill="#ccc"/><text x="32" y="323.0" text-anchor="end" fill="#555">12</text><text x="362" y="323.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="319.0" r="6" fill="#1f2328"/><text x="196.0" y="366" text-anchor="middle" fill="#1d4ed8">column sums τ(n), total 35</text><text x="362" y="348" fill="#c2620c">⌊12/d⌋</text><text x="362" y="366" fill="#c2620c">total 35</text><text x="12" y="14" fill="#555">d  n</text>
+</svg>
+<figcaption>
+Figure 1.2. The divisibility lattice for <span class="math inline">\(x=12\)</span>: row <span class="math inline">\(d\)</span>, column <span class="math inline">\(n\)</span> has a black dot if and only if <span class="math inline">\(d\mid n\)</span>. Column sums are the divisor counts <span class="math inline">\(\tau(n)\)</span> (blue); row sums are <span class="math inline">\(\lfloor 12/d\rfloor\)</span> (orange). Both ways of counting give 35 points.
+</figcaption>
+</figure>
+<p>Why swap? On the left, <span class="math inline">\(\tau(n)\)</span> jumps around with no pattern (<span class="math inline">\(2\)</span> at primes, <span class="math inline">\(6\)</span> at <span class="math inline">\(12\)</span>) and is hard to sum directly; on the right, <span class="math inline">\(\lfloor x/d\rfloor\)</span> is very close to the smooth <span class="math inline">\(x/d\)</span>, with error less than <span class="math inline">\(1\)</span>. So</p>
+<p><span class="math display">\[
+\sum_{n\le x}\tau(n)=\sum_{d\le x}\frac xd+(\text{error of absolute value at most } x)=x\sum_{d\le x}\frac1d+(\text{same}).
+\]</span></p>
+<p>And <span class="math inline">\(\sum_{d\le x}1/d\)</span> is about <span class="math inline">\(\ln x\)</span> (Chapter 3). The conclusion: on average, the integers from <span class="math inline">\(1\)</span> to <span class="math inline">\(x\)</span> have about <span class="math inline">\(\ln x\)</span> divisors. A question about “the sum of an irregular function” has become, by swapping the order, a question about “the sum of a smooth function”. That is the power of this technique.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Preview: the von Mangoldt function and log n!</span></div>
+<p>Define the von Mangoldt function (this book writes <span class="math inline">\(\ln\)</span>; the analytic number theory literature usually writes the natural logarithm as <span class="math inline">\(\log\)</span>, so watch out when reading the originals): <span class="math inline">\(\Lambda(n)=\ln p\)</span> if <span class="math inline">\(n=p^k\)</span> is a positive power of some prime <span class="math inline">\(p\)</span>, and <span class="math inline">\(\Lambda(n)=0\)</span> otherwise. For example <span class="math inline">\(\Lambda(8)=\ln2\)</span>, <span class="math inline">\(\Lambda(9)=\ln3\)</span>, <span class="math inline">\(\Lambda(6)=\Lambda(1)=0\)</span>. It satisfies</p>
+<p><span class="math display">\[
+\sum_{d\mid n}\Lambda(d)=\ln n .
+\]</span></p>
+<p>Take <span class="math inline">\(n=12=2^2\cdot3\)</span>: the prime powers among the divisors are <span class="math inline">\(2,4,3\)</span>, and the left side is <span class="math inline">\(\ln2+\ln2+\ln3=\ln12\)</span>. The proof of the general case needs the fundamental theorem of arithmetic (Chapter 5): if <span class="math inline">\(n=\prod p^{a}\)</span>, the powers of <span class="math inline">\(p\)</span> among the divisors are exactly <span class="math inline">\(p,p^2,\dots,p^{a}\)</span>, contributing <span class="math inline">\(a\ln p\)</span>, and these add up to <span class="math inline">\(\ln n\)</span>. Taking <span class="math inline">\(f=\Lambda\)</span> in the swapping theorem gives</p>
+<p><span class="math display">\[
+\ln\lfloor x\rfloor!=\sum_{n\le x}\ln n=\sum_{d\le x}\Lambda(d)\left\lfloor\frac xd\right\rfloor .
+\]</span></p>
+<p>The left side is a completely “smooth” quantity that calculus can estimate, while the right side contains information about all the primes. This identity is Chebyshev’s starting point for studying the distribution of primes [standard]; we will meet it again in Chapter 11. The weight <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span> in the proof of GRH is also built on <span class="math inline">\(\Lambda\)</span>.</p>
+</div>
+<div class="widget" data-wid="ch01-divisor-grid"><div class="wcap">Interactive demo: The divisibility lattice: summing by columns (n first, then d) and by rows (d first, then n) gives the same number<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>In the demo you can change <span class="math inline">\(f(d)\)</span> to <span class="math inline">\(d\)</span> (then the column sums are the divisor sums <span class="math inline">\(\sigma(n)\)</span>), or to “<span class="math inline">\(1\)</span> if <span class="math inline">\(d\)</span> is prime, <span class="math inline">\(0\)</span> otherwise” (then the column sums are the number of distinct prime factors of <span class="math inline">\(n\)</span>, and only the prime rows remain). Move the mouse over the lattice to see the details of a column (which numbers divide <span class="math inline">\(n\)</span>), or over the row labels on the left or row sums on the right to see the details of a row (which numbers are multiples of <span class="math inline">\(d\)</span>).</p>
+<h3 id="s1-36">A preview: Legendre’s formula</h3>
+<p>Swapping the order also gives Legendre’s formula, which the proof uses. For a prime <span class="math inline">\(p\)</span> and a positive integer <span class="math inline">\(m\)</span>, let <span class="math inline">\(v_p(m)\)</span> be the number of times <span class="math inline">\(p\)</span> occurs in the prime factorization of <span class="math inline">\(m\)</span> (e.g. <span class="math inline">\(v_2(12)=2\)</span>). Then <span class="math inline">\(p^k\mid m\)</span> if and only if <span class="math inline">\(k\le v_p(m)\)</span>, so <span class="math inline">\(v_p(m)=\sum_{k\ge1,\ p^k\mid m}1\)</span>. The exponent of <span class="math inline">\(p\)</span> in <span class="math inline">\(n!\)</span> is</p>
+<p><span class="math display">\[
+v_p(n!)=\sum_{m=1}^{n}v_p(m)=\sum_{m=1}^{n}\ \sum_{k\ge1,\ p^k\mid m}1=\sum_{k\ge1}\ \sum_{\substack{m\le n\\ p^k\mid m}}1=\sum_{k\ge1}\left\lfloor\frac n{p^k}\right\rfloor .
+\]</span></p>
+<p>The first equality uses “the <span class="math inline">\(v_p\)</span> of a product is the sum of the <span class="math inline">\(v_p\)</span> of the factors”, which becomes rigorous only with the fundamental theorem of arithmetic in Chapter 5. The third equality is the swap: the set of points is <span class="math inline">\(\{(m,k):p^k\mid m\}\)</span>, and instead of fixing <span class="math inline">\(m\)</span> and counting <span class="math inline">\(k\)</span>, we fix <span class="math inline">\(k\)</span> and count <span class="math inline">\(m\)</span>. The range of <span class="math inline">\(k\)</span> looks infinite, but <span class="math inline">\(\lfloor n/p^k\rfloor=0\)</span> once <span class="math inline">\(p^k&gt;n\)</span>, so it is really a finite sum.</p>
+<p>Example: <span class="math inline">\(v_2(10!)=\lfloor10/2\rfloor+\lfloor10/4\rfloor+\lfloor10/8\rfloor=5+2+1=8\)</span>. Check: <span class="math inline">\(10!=3628800=2^8\times14175\)</span>, and <span class="math inline">\(14175\)</span> is odd.</p>
+<div class="box link"><div class="bl">Link to the proof</div>
+<p>[code] The core method of the proof is to compare the <span class="math inline">\(p\)</span>-adic size and the complex size of the Taylor coefficients of a theta function, and there the “exponent of a prime in a factorial” turns a <strong>prime sum</strong> into a question of <strong>divisibility</strong> via Legendre’s formula <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span> (video chapter 3, 1:25:15). The derivation above shows that the formula itself is just one swap of summation order plus one “count the multiples”. Chapter 5 proves it rigorously, and Chapters 21 and 28 show how it enters the main inequality.</p>
+</div>
+<h2 id="s1-37">1.7 Floor, absolute value, max/min and positive part</h2>
+<h3 id="s1-38">The floor function</h3>
+<div class="box def"><div class="bl">Definition</div>
+<p>For a real number <span class="math inline">\(x\)</span>, <span class="math inline">\(\lfloor x\rfloor\)</span> (floor) is the largest integer not exceeding <span class="math inline">\(x\)</span>; <span class="math inline">\(\lceil x\rceil\)</span> (ceiling) is the smallest integer not less than <span class="math inline">\(x\)</span>. <span class="math inline">\(\{x\}=x-\lfloor x\rfloor\)</span> is the <strong>fractional part</strong> of <span class="math inline">\(x\)</span>.</p>
+</div>
+<p>Examples: <span class="math inline">\(\lfloor 3.7\rfloor=3\)</span>, <span class="math inline">\(\lfloor 5\rfloor=5\)</span>, <span class="math inline">\(\lfloor-2.5\rfloor=-3\)</span> (not <span class="math inline">\(-2\)</span>!), <span class="math inline">\(\lceil-2.5\rceil=-2\)</span>, <span class="math inline">\(\{-2.5\}=0.5\)</span>. Some school textbooks write <span class="math inline">\([x]\)</span>; this book always uses <span class="math inline">\(\lfloor x\rfloor\)</span>, because square brackets have other uses.</p>
+<p>The most frequently used properties:</p>
+<ol type="1">
+<li><span class="math inline">\(\lfloor x\rfloor\le x&lt;\lfloor x\rfloor+1\)</span>, equivalently <span class="math inline">\(x-1&lt;\lfloor x\rfloor\le x\)</span>, and <span class="math inline">\(0\le\{x\}&lt;1\)</span>.</li>
+<li>For an integer <span class="math inline">\(k\)</span>, <span class="math inline">\(\lfloor x+k\rfloor=\lfloor x\rfloor+k\)</span>.</li>
+<li>For a positive integer <span class="math inline">\(d\)</span> and real <span class="math inline">\(x\ge0\)</span>, the interval <span class="math inline">\([1,x]\)</span> contains exactly <span class="math inline">\(\lfloor x/d\rfloor\)</span> multiples of <span class="math inline">\(d\)</span>.</li>
+</ol>
+<p>Property 3 was already used in the previous section: the multiples <span class="math inline">\(d,2d,\dots,qd\)</span> are all <span class="math inline">\(\le x\)</span> if and only if <span class="math inline">\(q\le x/d\)</span>, and the largest such integer <span class="math inline">\(q\)</span> is <span class="math inline">\(\lfloor x/d\rfloor\)</span>. Property 1 is where “<span class="math inline">\(\lfloor x/d\rfloor\)</span> differs from <span class="math inline">\(x/d\)</span> by less than <span class="math inline">\(1\)</span>” comes from; replacing <span class="math inline">\(\sum_{d\le x}\lfloor x/d\rfloor\)</span> by <span class="math inline">\(x\sum_{d\le x} 1/d\)</span> in the previous section used it term by term.</p>
+<h3 id="s1-39">Absolute value and the triangle inequality</h3>
+<p><span class="math inline">\(|a|=a\)</span> (for <span class="math inline">\(a\ge0\)</span>) or <span class="math inline">\(-a\)</span> (for <span class="math inline">\(a&lt;0\)</span>). Geometrically, <span class="math inline">\(|a-b|\)</span> is the distance from <span class="math inline">\(a\)</span> to <span class="math inline">\(b\)</span> on the number line. So <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> reads “the distance from <span class="math inline">\(a_n\)</span> to <span class="math inline">\(L\)</span> is less than <span class="math inline">\(\varepsilon\)</span>”, equivalent to <span class="math inline">\(a_n\in(L-\varepsilon,L+\varepsilon)\)</span>: this is the band in Figure 1.1.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Triangle inequality</span></div>
+<p>For real <span class="math inline">\(a,b\)</span>: <span class="math inline">\(|a+b|\le|a|+|b|\)</span>, and <span class="math inline">\(\big||a|-|b|\big|\le|a-b|\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Adding <span class="math inline">\(-|a|\le a\le|a|\)</span> and <span class="math inline">\(-|b|\le b\le|b|\)</span> gives <span class="math inline">\(-(|a|+|b|)\le a+b\le|a|+|b|\)</span>, i.e. <span class="math inline">\(|a+b|\le|a|+|b|\)</span>. For the second: <span class="math inline">\(|a|=|(a-b)+b|\le|a-b|+|b|\)</span>, so <span class="math inline">\(|a|-|b|\le|a-b|\)</span>; swapping <span class="math inline">\(a,b\)</span> gives <span class="math inline">\(|b|-|a|\le|a-b|\)</span>; together these give the claim.</p>
+</div>
+<p>The triangle inequality is the most used tool in analysis. It holds for complex numbers as well (Chapter 4), and there the word “triangle” has a genuine geometric meaning.</p>
+<h3 id="s1-40">max, min and the positive part</h3>
+<p><span class="math inline">\(\max(a,b)\)</span> is the larger of the two and <span class="math inline">\(\min(a,b)\)</span> the smaller. A useful formula:</p>
+<p><span class="math display">\[
+\max(a,b)=\frac{a+b+|a-b|}{2},\qquad \min(a,b)=\frac{a+b-|a-b|}{2}.
+\]</span></p>
+<p>(Check: if <span class="math inline">\(a\ge b\)</span>, the right side of the first formula is <span class="math inline">\(\frac{a+b+a-b}{2}=a\)</span>.)</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Positive and negative parts</span></div>
+<p>The <strong>positive part</strong> of a real number <span class="math inline">\(y\)</span> is <span class="math inline">\(y_+=(y)_+=\max(y,0)\)</span>, and the <strong>negative part</strong> is <span class="math inline">\(y_-=\max(-y,0)\)</span>.</p>
+</div>
+<p>Examples: <span class="math inline">\((3)_+=3\)</span>, <span class="math inline">\((-2)_+=0\)</span>, <span class="math inline">\((-2)_-=2\)</span>. One checks immediately that</p>
+<p><span class="math display">\[
+y=y_+-y_-,\qquad |y|=y_++y_-,\qquad y_+=\frac{y+|y|}{2}.
+\]</span></p>
+<p>The positive part has two properties that are very handy in estimates:</p>
+<ul>
+<li><strong>Nonnegative</strong>: <span class="math inline">\(y_+\ge0\)</span> always.</li>
+<li><strong>Monotone</strong>: if <span class="math inline">\(y\le z\)</span> then <span class="math inline">\(y_+\le z_+\)</span>. (If <span class="math inline">\(z\le0\)</span> both sides are <span class="math inline">\(0\)</span>; if <span class="math inline">\(z&gt;0\)</span>, then <span class="math inline">\(y_+\le\max(z,0)=z=z_+\)</span>, because <span class="math inline">\(y\le z\)</span> and <span class="math inline">\(0&lt;z\)</span>.)</li>
+</ul>
+<p>Wrapping the positive part around a linear function gives a “ramp function”. For example, for a positive <span class="math inline">\(\nu\)</span> and real <span class="math inline">\(\kappa\)</span>,</p>
+<p><span class="math display">\[
+g(y)=\left(\frac y\nu-\kappa\right)_+ =\begin{cases}0, &amp; y\le\nu\kappa,\\[2pt] \dfrac y\nu-\kappa, &amp; y&gt;\nu\kappa.\end{cases}
+\]</span></p>
+<p>It is identically <span class="math inline">\(0\)</span> before <span class="math inline">\(y=\nu\kappa\)</span> and grows linearly with slope <span class="math inline">\(1/\nu\)</span> after.</p>
+<figure>
+<svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<line x1="40" y1="145.0" x2="460" y2="145.0" stroke="#999"/><line x1="100.0" y1="15" x2="100.0" y2="165" stroke="#999"/><text x="100.0" y="159.0" text-anchor="middle" fill="#555">0</text><text x="160.0" y="159.0" text-anchor="middle" fill="#555">1</text><text x="220.0" y="159.0" text-anchor="middle" fill="#555">2</text><text x="280.0" y="159.0" text-anchor="middle" fill="#555">3</text><text x="340.0" y="159.0" text-anchor="middle" fill="#555">4</text><text x="400.0" y="159.0" text-anchor="middle" fill="#555">5</text><text x="460.0" y="159.0" text-anchor="middle" fill="#555">6</text><polyline points="40.0,219.99999999999997 460.0,45.00000000000001" fill="none" stroke="#999" stroke-dasharray="4 3"/><polyline points="40.0,145.0 220.0,145.0 460.0,45.00000000000001" fill="none" stroke="#8a3b12" stroke-width="2.5"/><text x="412.00000000000006" y="39.00000000000001" fill="#8a3b12">(y/2 − 1)₊</text><text x="160.0" y="196.5" fill="#999">y/2 − 1</text><circle cx="220.0" cy="145.0" r="3.5" fill="#8a3b12"/><text x="214.0" y="133.0" text-anchor="end" fill="#8a3b12">kink at y = νκ = 2</text><text x="460" y="141.0" text-anchor="end" fill="#555">y</text>
+</svg>
+<figcaption>
+Figure 1.3. The ramp function <span class="math inline">\((y/\nu-\kappa)_+\)</span>, here with <span class="math inline">\(\nu=2,\ \kappa=1\)</span>. The dashed line is the linear function <span class="math inline">\(y/2-1\)</span> itself; the positive part “flattens” its negative stretch to <span class="math inline">\(0\)</span>.
+</figcaption>
+</figure>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: The positive part in the proof</span></div>
+<p>[code] The prime sum in the proof, at order <span class="math inline">\(y\)</span> and position <span class="math inline">\(\sigma\)</span>, is <span class="math display">\[
+\sum_{1\le\nu\le a}\Lambda(\nu)\big(1-\chi_K(\nu)\big)\Big(\frac y\nu-\kappa(-\nu\sigma)\Big)_+ ,
+\]</span> where <span class="math inline">\((\cdot)_+\)</span> is exactly the positive part of this section. The summation variable here is <span class="math inline">\(\nu\)</span>, and <span class="math inline">\(\kappa(-\nu\sigma)\)</span> is a quantity that varies with <span class="math inline">\(\nu\)</span> and <span class="math inline">\(\sigma\)</span>; its definition and the meaning of <span class="math inline">\(a\)</span> are not discussed in this chapter. [inference] Two things can be read off from the notation alone: the three factors of each term are all nonnegative (<span class="math inline">\(\Lambda\ge0\)</span>; <span class="math inline">\(\chi_K\)</span> takes values in <span class="math inline">\(\{-1,0,1\}\)</span>, so <span class="math inline">\(1-\chi_K(\nu)\ge0\)</span>; the positive part is <span class="math inline">\(\ge0\)</span>), so the whole sum is nonnegative; and when <span class="math inline">\(y\le\nu\,\kappa(-\nu\sigma)\)</span>, the positive part makes the term simply <span class="math inline">\(0\)</span>, with no need for a separate case distinction.</p>
+</div>
+<h2 id="s1-41">1.8 Equivalence relations and equivalence classes</h2>
+<h3 id="s1-42">Motivation: sorting by remainder</h3>
+<p>Sort the integers into three heaps by their remainder on division by <span class="math inline">\(3\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Remainder</th>
+<th>Integers in this heap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><span class="math inline">\(\dots,-6,-3,0,3,6,9,\dots\)</span></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><span class="math inline">\(\dots,-5,-2,1,4,7,10,\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><span class="math inline">\(\dots,-4,-1,2,5,8,11,\dots\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(Note <span class="math inline">\(-5=3\times(-2)+1\)</span>, so the remainder is <span class="math inline">\(1\)</span>; the remainder is always one of <span class="math inline">\(0,1,2\)</span>.) Numbers in the same heap are indistinguishable “mod 3”: the remainders of their sums and products on division by <span class="math inline">\(3\)</span> depend only on which heaps they are in. Hours on a clock are a classification mod 12, days of the week a classification mod 7. We want to abstract the idea of “classifying”.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Equivalence relation</span></div>
+<p>A <strong>relation</strong> <span class="math inline">\(\sim\)</span> on a set <span class="math inline">\(A\)</span> specifies, for each pair <span class="math inline">\(a,b\in A\)</span>, whether “<span class="math inline">\(a\sim b\)</span>” holds or not (formally, it is a subset of <span class="math inline">\(A\times A\)</span>). If it is</p>
+<ul>
+<li><strong>reflexive</strong>: <span class="math inline">\(a\sim a\)</span>;</li>
+<li><strong>symmetric</strong>: <span class="math inline">\(a\sim b\Rightarrow b\sim a\)</span>;</li>
+<li><strong>transitive</strong>: <span class="math inline">\(a\sim b\)</span> and <span class="math inline">\(b\sim c\)</span> <span class="math inline">\(\Rightarrow a\sim c\)</span>,</li>
+</ul>
+<p>it is called an <strong>equivalence relation</strong>. The <strong>equivalence class</strong> of <span class="math inline">\(a\)</span> is <span class="math inline">\([a]=\{b\in A: b\sim a\}\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: Congruence mod m</span></div>
+<p>Fix a positive integer <span class="math inline">\(m\)</span> and declare <span class="math inline">\(a\sim b\)</span> if and only if <span class="math inline">\(m\mid(a-b)\)</span>, written <span class="math inline">\(a\equiv b\pmod m\)</span>. Check the three conditions: <span class="math inline">\(m\mid0\)</span>, so <span class="math inline">\(a\equiv a\)</span>; <span class="math inline">\(m\mid(a-b)\Rightarrow m\mid(b-a)\)</span>; if <span class="math inline">\(a-b=km\)</span> and <span class="math inline">\(b-c=lm\)</span>, then <span class="math inline">\(a-c=(k+l)m\)</span>. So this is an equivalence relation. For <span class="math inline">\(m=3\)</span> there are exactly three equivalence classes <span class="math inline">\([0],[1],[2]\)</span>, the three heaps of the table above. Note that <span class="math inline">\([1]=[4]=[-2]\)</span>: a class can be “represented” by any of its elements.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: Examples that are not equivalence relations</span></div>
+<ul>
+<li><span class="math inline">\(\le\)</span> on the reals: reflexive and transitive, but not symmetric (<span class="math inline">\(1\le2\)</span> but <span class="math inline">\(2\not\le1\)</span>).</li>
+<li>“<span class="math inline">\(|a-b|&lt;1\)</span>” (“close together”) on the reals: reflexive and symmetric, but not transitive: <span class="math inline">\(0\sim0.6\)</span> and <span class="math inline">\(0.6\sim1.2\)</span>, but <span class="math inline">\(0\not\sim1.2\)</span>. So “close together” cannot be used to classify.</li>
+</ul>
+</div>
+<h3 id="s1-43">Equivalence classes form a partition</h3>
+<div class="box thm"><div class="bl">Theorem</div>
+<p>Let <span class="math inline">\(\sim\)</span> be an equivalence relation on <span class="math inline">\(A\)</span>. Then: (1) every <span class="math inline">\(a\in A\)</span> lies in some equivalence class; (2) any two equivalence classes are either equal or disjoint. In other words, the equivalence classes cut <span class="math inline">\(A\)</span> into non-overlapping pieces, called a <strong>partition</strong>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<ol type="1">
+<li><p>By reflexivity, <span class="math inline">\(a\in[a]\)</span>.</p></li>
+<li><p>Suppose <span class="math inline">\([a]\cap[b]\ne\varnothing\)</span>, and take <span class="math inline">\(c\)</span> in the intersection, so <span class="math inline">\(c\sim a\)</span> and <span class="math inline">\(c\sim b\)</span>. We show <span class="math inline">\([a]\subseteq[b]\)</span>: take any <span class="math inline">\(x\in[a]\)</span>, so <span class="math inline">\(x\sim a\)</span>; by symmetry <span class="math inline">\(a\sim c\)</span>; by transitivity <span class="math inline">\(x\sim c\)</span>, and together with <span class="math inline">\(c\sim b\)</span> this gives <span class="math inline">\(x\sim b\)</span>, i.e. <span class="math inline">\(x\in[b]\)</span>. Symmetrically <span class="math inline">\([b]\subseteq[a]\)</span>, so <span class="math inline">\([a]=[b]\)</span>.</p></li>
+</ol>
+</div>
+<p>Each of the three axioms has its job: reflexivity makes sure nobody is left alone, and symmetry and transitivity make sure that “a relative of a relative is a relative”, so the classes do not leak into one another.</p>
+<p>Conversely, given any partition of <span class="math inline">\(A\)</span>, declaring “<span class="math inline">\(a\sim b\)</span> if and only if <span class="math inline">\(a,b\)</span> are in the same piece” gives an equivalence relation whose classes are exactly those pieces. So “equivalence relation” and “partition” are two ways of saying the same thing: one says “who counts as the same as whom”, the other “how to split into heaps”. The set of all equivalence classes is written <span class="math inline">\(A/\!\sim\)</span> and called the <strong>quotient set</strong>. In the quotient set each heap is treated as a single “point”, and the differences inside a heap are deliberately forgotten. The quotient set of <span class="math inline">\(\Z\)</span> by congruence mod <span class="math inline">\(m\)</span> is <span class="math inline">\(\Z/m\Z\)</span>, which has exactly <span class="math inline">\(m\)</span> elements.</p>
+<div class="widget" data-wid="ch01-mod-classes"><div class="wcap">Interactive demo: Equivalence classes mod m: change m and the integers are coloured by remainder and arranged in m columns; each column is one equivalence class<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>When the integers are arranged <span class="math inline">\(m\)</span> to a row, numbers in the same column differ by exactly a multiple of <span class="math inline">\(m\)</span>, so <strong>each column is exactly one equivalence class</strong>. Change <span class="math inline">\(m\)</span> and the number of columns changes with it: the number of equivalence classes is exactly <span class="math inline">\(m\)</span>. Click a number to highlight its class.</p>
+<h3 id="s1-44">Well-definedness: defining functions on equivalence classes</h3>
+<p>Once we have equivalence classes, we often want to “define a function on the classes”. For instance, we might want to define <span class="math inline">\(F([a])\)</span> as the remainder of <span class="math inline">\(a^2\)</span> on division by <span class="math inline">\(3\)</span>. The issue: a class has many representatives, and computing with different representatives must give the same result, otherwise <span class="math inline">\(F\)</span> is not a function at all (it breaks “exactly one”). This check is called verifying that <span class="math inline">\(F\)</span> is <strong>well defined</strong>.</p>
+<p>Here it really is well defined: if <span class="math inline">\(a\equiv b\pmod 3\)</span>, write <span class="math inline">\(a=b+3k\)</span>; then <span class="math inline">\(a^2=b^2+3(2bk+3k^2)\)</span>, with the same remainder. So <span class="math inline">\(F([0])=0\)</span>, <span class="math inline">\(F([1])=1\)</span>, <span class="math inline">\(F([2])=1\)</span> (<span class="math inline">\(2^2=4\)</span> leaves remainder <span class="math inline">\(1\)</span>). A counterexample: <span class="math inline">\(G([a])=\)</span> the remainder of <span class="math inline">\(a\)</span> on division by <span class="math inline">\(2\)</span> is not well defined on the classes mod 3, because <span class="math inline">\([0]=[3]\)</span> while <span class="math inline">\(0\)</span> and <span class="math inline">\(3\)</span> have different parity.</p>
+<p>Look back at <span class="math inline">\(\chi_4\)</span> from Section 1.2: its value depends only on the remainder of <span class="math inline">\(n\)</span> mod <span class="math inline">\(4\)</span>, so it can be seen as a function defined on <span class="math inline">\(4\)</span> equivalence classes. A general Dirichlet character <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(q\)</span> is the same: its “true” domain is the residue classes mod <span class="math inline">\(q\)</span>. The set of these classes is written <span class="math inline">\(\Z/q\Z\)</span>, and they can also be added and multiplied; Chapters 5 and 6 set this up carefully.</p>
+<div class="box link"><div class="bl">Link to the proof</div>
+<p>[standard] The residue classes mod <span class="math inline">\(q\)</span>, <span class="math inline">\(\Z/q\Z\)</span>, are precisely the set of equivalence classes of the equivalence relation “congruent mod <span class="math inline">\(q\)</span>”. Video chapter 1, “clock arithmetic and Dirichlet characters” (40:55), is about exactly this. [code] The proof takes a prime <span class="math inline">\(d\)</span> with <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>, where <span class="math inline">\(18480\mid q_0\)</span>, and deduces <span class="math inline">\(d\equiv 7\pmod 8\)</span>. This step “changes the modulus” between equivalence classes. First note one fact: if <span class="math inline">\(a\equiv b\pmod{q}\)</span> and <span class="math inline">\(r\mid q\)</span>, then <span class="math inline">\(a\equiv b\pmod r\)</span> (because <span class="math inline">\(r\mid q\)</span> and <span class="math inline">\(q\mid a-b\)</span> imply <span class="math inline">\(r\mid a-b\)</span>). Now <span class="math inline">\(18480=16\times1155\)</span>, so <span class="math inline">\(16\mid q_0\)</span>; in particular <span class="math inline">\(8\mid q_0\)</span>, and <span class="math inline">\(q_0/2\)</span> is an integer. From <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> we get <span class="math inline">\(d\equiv q_0/2-1\pmod 8\)</span>; and <span class="math inline">\(16\mid q_0\)</span> means <span class="math inline">\(8\mid q_0/2\)</span>, i.e. <span class="math inline">\(q_0/2\equiv0\pmod 8\)</span>, so <span class="math inline">\(d\equiv-1\equiv7\pmod 8\)</span>. You can treat this as the last exercise of the chapter: check that every step uses only the definition of congruence.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><strong>Sets</strong>: <span class="math inline">\(\in\)</span>, <span class="math inline">\(\subseteq\)</span>, <span class="math inline">\(\cup\)</span>, <span class="math inline">\(\cap\)</span>, <span class="math inline">\(\setminus\)</span>, complement, <span class="math inline">\(\times\)</span>. To prove two sets equal, prove inclusion in both directions. Number systems <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span>; in this book <span class="math inline">\(0\in\N\)</span>.</li>
+<li><strong>Functions</strong>: three ingredients, domain, codomain and rule. Injective, surjective and bijective are properties of a map and depend on the domain and codomain. A function has an inverse if and only if it is bijective. Sequences and Dirichlet characters are functions.</li>
+<li><strong>Logic</strong>: <span class="math inline">\(P\Rightarrow Q\)</span> is false only when “<span class="math inline">\(P\)</span> is true and <span class="math inline">\(Q\)</span> is false”; it is equivalent to its contrapositive and unrelated to its converse; its negation is <span class="math inline">\(P\wedge\neg Q\)</span>.</li>
+<li><strong>Quantifiers</strong>: to negate, swap <span class="math inline">\(\forall\leftrightarrow\exists\)</span> and finally negate the inner statement. Quantifiers of different kinds cannot be swapped; <span class="math inline">\(\exists y\,\forall x\)</span> is stronger than <span class="math inline">\(\forall x\,\exists y\)</span>. In the definition of a limit, <span class="math inline">\(N\)</span> depends on <span class="math inline">\(\varepsilon\)</span>.</li>
+<li><strong>Proofs</strong>: direct proof, contradiction (<span class="math inline">\(\sqrt2\)</span>, Euclid), induction and strong induction (existence of prime factorizations), constructive proof (runs of composites, a power of 2 in an interval).</li>
+<li><strong>Sums</strong>: renaming the index by a bijection leaves the sum unchanged; finite double sums can be swapped, and the key is to first write down the set the indices range over. <span class="math inline">\(\sum_{n\le x}\sum_{d\mid n}f(d)=\sum_{d\le x}f(d)\lfloor x/d\rfloor\)</span>; Legendre’s formula is of the same kind.</li>
+<li><strong>Floor and positive part</strong>: <span class="math inline">\(x-1&lt;\lfloor x\rfloor\le x\)</span>; <span class="math inline">\([1,x]\)</span> contains <span class="math inline">\(\lfloor x/d\rfloor\)</span> multiples of <span class="math inline">\(d\)</span>; <span class="math inline">\(y_+=\max(y,0)\)</span> is nonnegative and monotone.</li>
+<li><strong>Equivalence relations</strong>: reflexive, symmetric, transitive; the equivalence classes form a partition; defining a function on classes requires checking it is well defined.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Let <span class="math inline">\(U=\{1,\dots,12\}\)</span>, <span class="math inline">\(A\)</span> the multiples of <span class="math inline">\(2\)</span> in <span class="math inline">\(U\)</span>, <span class="math inline">\(B\)</span> the multiples of <span class="math inline">\(3\)</span> in <span class="math inline">\(U\)</span>. Write down <span class="math inline">\(A\cap B\)</span>, <span class="math inline">\(A\cup B\)</span>, <span class="math inline">\(U\setminus(A\cup B)\)</span>, and check <span class="math inline">\(A^c\cap B^c\)</span> with De Morgan’s laws.</li>
+<li>Decide whether each map is injective or surjective: (a) <span class="math inline">\(f:\Z\to\Z\)</span>, <span class="math inline">\(f(n)=n+5\)</span>; (b) <span class="math inline">\(g:\Z\to\Z\)</span>, <span class="math inline">\(g(n)=n^2\)</span>; (c) <span class="math inline">\(h:\R\to(0,1)\)</span>, <span class="math inline">\(h(x)=\dfrac{1}{1+2^{x}}\)</span>. For the bijections, find the inverse.</li>
+<li>Prove that if <span class="math inline">\(f:A\to B\)</span> and <span class="math inline">\(g:B\to C\)</span> are both injective, then <span class="math inline">\(g\circ f\)</span> is injective. If <span class="math inline">\(g\circ f\)</span> is injective, must <span class="math inline">\(f\)</span> be injective? What about <span class="math inline">\(g\)</span>?</li>
+<li>Write down the negation of each statement and decide whether the original is true: (a) <span class="math inline">\(\forall x\in\R,\ \exists y\in\R,\ x+y=0\)</span>; (b) <span class="math inline">\(\exists y\in\R,\ \forall x\in\R,\ x+y=0\)</span>; (c) <span class="math inline">\(\forall\varepsilon&gt;0,\ \exists N,\ \forall n\ge N,\ \left|\dfrac{n}{n+1}-1\right|&lt;\varepsilon\)</span>.</li>
+<li>A function <span class="math inline">\(f:\R\to\R\)</span> is <strong>continuous</strong> at a point <span class="math inline">\(a\)</span> if <span class="math inline">\(\forall\varepsilon&gt;0,\ \exists\delta&gt;0,\ \forall x,\ |x-a|&lt;\delta\Rightarrow|f(x)-f(a)|&lt;\varepsilon\)</span>. Write down the definition of “<span class="math inline">\(f\)</span> is discontinuous at <span class="math inline">\(a\)</span>” (watch the negation of the implication).</li>
+<li>Prove by induction that <span class="math inline">\(\sum_{k=1}^n k^3=\left(\dfrac{n(n+1)}2\right)^2\)</span>.</li>
+<li>Let <span class="math inline">\(x\ge1\)</span>. Prove <span class="math inline">\(\displaystyle\sum_{n\le x}\sigma(n)=\sum_{d\le x}d\left\lfloor\frac xd\right\rfloor\)</span>, where <span class="math inline">\(\sigma(n)=\sum_{d\mid n}d\)</span>, and check both sides for <span class="math inline">\(x=6\)</span>.</li>
+<li>Prove that for real <span class="math inline">\(x\ge0\)</span> and positive integers <span class="math inline">\(a,b\)</span>, <span class="math inline">\(\left\lfloor\dfrac{\lfloor x/a\rfloor}{b}\right\rfloor=\left\lfloor\dfrac{x}{ab}\right\rfloor\)</span>. (Hint: both sides count certain numbers in <span class="math inline">\([1,x]\)</span>.)</li>
+<li>★ Use Legendre’s formula to find how many zeros <span class="math inline">\(100!\)</span> ends with.</li>
+<li>★ On <span class="math inline">\(\Z\times\Z_{&gt;0}\)</span> define <span class="math inline">\((a,b)\sim(c,d)\)</span> if and only if <span class="math inline">\(ad=bc\)</span>. Prove this is an equivalence relation, and explain how its equivalence classes relate to the rational numbers. (This is “constructing the rationals from the integers”.)</li>
+</ol>
+</div>
+<h2 id="s1-45">Hints and answers</h2>
+<p><strong>1.</strong> <span class="math inline">\(A=\{2,4,6,8,10,12\}\)</span>, <span class="math inline">\(B=\{3,6,9,12\}\)</span>. <span class="math inline">\(A\cap B=\{6,12\}\)</span>, <span class="math inline">\(A\cup B=\{2,3,4,6,8,9,10,12\}\)</span>, <span class="math inline">\(U\setminus(A\cup B)=\{1,5,7,11\}\)</span>. <span class="math inline">\(A^c=\{1,3,5,7,9,11\}\)</span>, <span class="math inline">\(B^c=\{1,2,4,5,7,8,10,11\}\)</span>, and their intersection is <span class="math inline">\(\{1,5,7,11\}\)</span>, agreeing with the above.</p>
+<p><strong>2.</strong> (a) Bijective, with inverse <span class="math inline">\(n\mapsto n-5\)</span>. (b) Neither injective (<span class="math inline">\(g(-1)=g(1)\)</span>) nor surjective (<span class="math inline">\(2\)</span> is not a square). (c) Bijective: <span class="math inline">\(2^x\)</span> increases strictly from <span class="math inline">\(0\)</span> to <span class="math inline">\(\infty\)</span>, so <span class="math inline">\(h\)</span> decreases strictly and takes every value in <span class="math inline">\((0,1)\)</span>. Solving <span class="math inline">\(y=\frac1{1+2^x}\)</span> gives <span class="math inline">\(2^x=\frac1y-1\)</span>, so the inverse is <span class="math inline">\(h^{-1}(y)=\log_2\!\left(\frac{1-y}{y}\right)\)</span>.</p>
+<p><strong>3.</strong> If <span class="math inline">\(g(f(a))=g(f(a&#39;))\)</span>, injectivity of <span class="math inline">\(g\)</span> gives <span class="math inline">\(f(a)=f(a&#39;)\)</span>, and injectivity of <span class="math inline">\(f\)</span> gives <span class="math inline">\(a=a&#39;\)</span>. If <span class="math inline">\(g\circ f\)</span> is injective, then <span class="math inline">\(f\)</span> must be injective (if <span class="math inline">\(f(a)=f(a&#39;)\)</span> then <span class="math inline">\(g(f(a))=g(f(a&#39;))\)</span>, so <span class="math inline">\(a=a&#39;\)</span>); <span class="math inline">\(g\)</span> need not be: take <span class="math inline">\(A=\{1\}\)</span>, <span class="math inline">\(B=\{1,2\}\)</span>, <span class="math inline">\(C=\{1\}\)</span>, <span class="math inline">\(f(1)=1\)</span>, and let <span class="math inline">\(g\)</span> send both <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span> to <span class="math inline">\(1\)</span>.</p>
+<p><strong>4.</strong> (a) Negation: <span class="math inline">\(\exists x,\ \forall y,\ x+y\ne0\)</span>. The original is true (take <span class="math inline">\(y=-x\)</span>). (b) Negation: <span class="math inline">\(\forall y,\ \exists x,\ x+y\ne0\)</span>. The original is false (whatever <span class="math inline">\(y\)</span> is, take <span class="math inline">\(x=1-y\)</span>, so that <span class="math inline">\(x+y=1\)</span>). (c) Negation: <span class="math inline">\(\exists\varepsilon&gt;0,\ \forall N,\ \exists n\ge N,\ \left|\frac n{n+1}-1\right|\ge\varepsilon\)</span>. The original is true: <span class="math inline">\(\left|\frac n{n+1}-1\right|=\frac1{n+1}&lt;\frac1n\)</span>, and <span class="math inline">\(N=\lfloor1/\varepsilon\rfloor+1\)</span> works.</p>
+<p><strong>5.</strong> <span class="math inline">\(\exists\varepsilon&gt;0,\ \forall\delta&gt;0,\ \exists x,\ |x-a|&lt;\delta\ \text{and}\ |f(x)-f(a)|\ge\varepsilon\)</span>. The negation of the inner “<span class="math inline">\(P\Rightarrow Q\)</span>” is “<span class="math inline">\(P\)</span> and not <span class="math inline">\(Q\)</span>”.</p>
+<p><strong>6.</strong> For <span class="math inline">\(n=1\)</span> both sides are <span class="math inline">\(1\)</span>. If it holds for <span class="math inline">\(n\)</span>, then <span class="math inline">\(\sum_{k=1}^{n+1}k^3=\frac{n^2(n+1)^2}4+(n+1)^3=\frac{(n+1)^2(n^2+4n+4)}4=\left(\frac{(n+1)(n+2)}2\right)^2\)</span>.</p>
+<p><strong>7.</strong> Take <span class="math inline">\(f(d)=d\)</span> in the theorem of Section 1.6. For <span class="math inline">\(x=6\)</span>: <span class="math inline">\(\sigma(1),\dots,\sigma(6)=1,3,4,7,6,12\)</span>, with sum <span class="math inline">\(33\)</span>; the right side is <span class="math inline">\(1\cdot6+2\cdot3+3\cdot2+4\cdot1+5\cdot1+6\cdot1=6+6+6+4+5+6=33\)</span>.</p>
+<p><strong>8.</strong> The right side is the number of multiples of <span class="math inline">\(ab\)</span> in <span class="math inline">\([1,x]\)</span>. On the left: the multiples of <span class="math inline">\(a\)</span> in <span class="math inline">\([1,x]\)</span> are <span class="math inline">\(a,2a,\dots,qa\)</span> with <span class="math inline">\(q=\lfloor x/a\rfloor\)</span>; among them <span class="math inline">\(ja\)</span> is a multiple of <span class="math inline">\(ab\)</span> if and only if <span class="math inline">\(b\mid j\)</span>, and there are <span class="math inline">\(\lfloor q/b\rfloor\)</span> multiples of <span class="math inline">\(b\)</span> among <span class="math inline">\(1\le j\le q\)</span>. Both sides count the same numbers.</p>
+<p><strong>9.</strong> The number of trailing zeros is <span class="math inline">\(\min(v_2(100!),v_5(100!))\)</span>. <span class="math inline">\(v_5(100!)=\lfloor100/5\rfloor+\lfloor100/25\rfloor=20+4=24\)</span> and <span class="math inline">\(v_2(100!)=50+25+12+6+3+1=97\)</span>. The answer is <span class="math inline">\(24\)</span>.</p>
+<p><strong>10.</strong> Reflexive: <span class="math inline">\(ab=ba\)</span>. Symmetry is clear. Transitive: suppose <span class="math inline">\(ad=bc\)</span> and <span class="math inline">\(cf=de\)</span>; we want <span class="math inline">\(af=be\)</span>. Multiplying the two gives <span class="math inline">\(ad\cdot cf=bc\cdot de\)</span>, i.e. <span class="math inline">\(cd(af-be)=0\)</span>. Here <span class="math inline">\(d&gt;0\)</span>; if <span class="math inline">\(c\ne0\)</span>, then <span class="math inline">\(af=be\)</span>. If <span class="math inline">\(c=0\)</span>, then <span class="math inline">\(ad=bc=0\)</span> with <span class="math inline">\(d\ne0\)</span> gives <span class="math inline">\(a=0\)</span>, and <span class="math inline">\(de=cf=0\)</span> gives <span class="math inline">\(e=0\)</span>, so <span class="math inline">\(af=0=be\)</span>. The class <span class="math inline">\([(a,b)]\)</span> corresponds to the rational number <span class="math inline">\(a/b\)</span>: for example <span class="math inline">\((1,2)\sim(2,4)\sim(3,6)\)</span> all represent <span class="math inline">\(\frac12\)</span>, and <span class="math inline">\((-1,3)\sim(-2,6)\)</span> both represent <span class="math inline">\(-\frac13\)</span> (the second component is positive, so the first carries the sign). “The fractions <span class="math inline">\(\frac ab\)</span> and <span class="math inline">\(\frac cd\)</span> are equal” means exactly <span class="math inline">\(ad=bc\)</span>; a rational number is an equivalence class.</p>
+<div class="pn"><a href="ch00.html">← Introduction Introduction: a roadmap from high-school math to the proof of GRH</a><span></span><a href="ch02.html">Chapter 2 Limits, sequences and series →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>

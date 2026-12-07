@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction Introduction: a roadmap from high-school math to the proof of GRH · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="cur" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Introduction</div><h1>Introduction: a roadmap from high-school math to the proof of GRH</h1></div><nav class="ltoc"><a href="#s0-1">What this book is for</a><a href="#s0-2">Three labels</a><a href="#s0-3">Map of the book</a><a href="#s0-4">How to read it</a><a href="#s0-5">References (by part)</a></nav><h2 id="s0-1">What this book is for</h2>
+<p>In November 2026, Levent Alpöge and Claude announced a proof of the Generalized Riemann Hypothesis (GRH), formally verified in Lean. A readable version put together by the community lives in the GitHub repository <code>lsernau/grh-lean</code>; there is a five-hour Chinese-language explanatory video on Bilibili (BV14n1gzBEbq); and a community tutorial, <em>From the Distribution of Primes to the Generalized Riemann Hypothesis</em> (below, “the GRH tutorial”), starts from undergraduate engineering mathematics and goes as far as the entrance to the proof.</p>
+<p>This book steps back one more stage: <strong>it starts from high-school mathematics</strong> and, layer by layer, fills in what you need to read the material above. The intended reader has done high-school mathematics (functions, sequences, trigonometry, vectors, a first look at derivatives and at complex numbers).</p>
+<p>We do not pretend this is a short road. Fully understanding the proof takes roughly all the core courses of an undergraduate mathematics degree, plus graduate material in analytic number theory, algebraic number theory, automorphic forms and Galois representations. This book’s approach is:</p>
+<ol type="1">
+<li><strong>The first half (Parts I–IV) is done thoroughly</strong>: definitions, examples, proofs and exercises. After it you can read Parts I and II of the GRH tutorial on your own.</li>
+<li><strong>The second half (Parts V–VII) goes as far as “you can understand the statements and know why they are needed”</strong>: precise definitions and key examples, with proofs mostly sketched or cited, and sources given.</li>
+<li><strong>Finally (Part VIII) we return to the proof</strong>: chapter by chapter we line up the video with the files of <code>grh-lean</code> and say which earlier material each piece uses.</li>
+</ol>
+<h2 id="s0-2">Three labels</h2>
+<p>Three source labels appear again and again in the book:</p>
+<ul>
+<li><strong>[standard]</strong> A standard textbook result, which can be found in the references listed.</li>
+<li><strong>[code]</strong> Read directly from the <code>grh-lean</code> repository (commit <code>72fead1</code>).</li>
+<li><strong>[inference]</strong> Our own understanding of the structure of the proof, or a simplified way of putting it. It may be imprecise; the code and the original text take precedence.</li>
+</ul>
+<h2 id="s0-3">Map of the book</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Ch.</th>
+<th>Contents</th>
+<th>Connects to</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Part I: Bridges</td>
+<td>1</td>
+<td>The language of mathematics: sets, functions, quantifiers, methods of proof</td>
+<td>the whole book</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>2</td>
+<td>Limits, sequences and series</td>
+<td>the definition of the ζ function</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>3</td>
+<td>Calculus in a hurry: derivatives, integrals, Taylor expansions, big O notation</td>
+<td>the prime number theorem, error terms</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>4</td>
+<td>Complex numbers: geometry, Euler’s formula, roots of unity, complex powers</td>
+<td>video prologue, “the complex plane and complex powers”</td>
+</tr>
+<tr class="odd">
+<td>Part II: Elementary number theory</td>
+<td>5</td>
+<td>Divisibility, primes, the fundamental theorem of arithmetic, congruences</td>
+<td>video prologue, GRH tutorial 1.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>6</td>
+<td>First steps with groups: residue groups, order, the Fermat–Euler theorem, primitive roots</td>
+<td>video chapter 1, “clock arithmetic”</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>7</td>
+<td>Quadratic residues, the Legendre symbol and quadratic reciprocity</td>
+<td>video chapter 2, “quadratic fields and χ_K”</td>
+</tr>
+<tr class="even">
+<td>Part III: Analysis</td>
+<td>8</td>
+<td>Infinite products and Euler products, an analytic proof that there are infinitely many primes</td>
+<td>video prologue, “the ζ function and the Euler product”</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>9</td>
+<td>Complex functions: holomorphy, power series, Cauchy’s integral, residues</td>
+<td>GRH tutorial chapters 4–5</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>10</td>
+<td>Analytic continuation, the Γ function, functional equations</td>
+<td>video prologue, chapter 1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>11</td>
+<td>The Mellin transform, the explicit formula and the prime number theorem</td>
+<td>video chapter 2, GRH tutorial chapters 2–5</td>
+</tr>
+<tr class="even">
+<td>Part IV: Characters and L-functions</td>
+<td>12</td>
+<td>Characters of finite abelian groups and orthogonality</td>
+<td>GRH tutorial chapter 1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>13</td>
+<td>Dirichlet L-functions, L(1,χ) ≠ 0, the statement of GRH</td>
+<td>video chapter 1</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>14</td>
+<td>A guide to the one-sided criterion (connects to Part I of the GRH tutorial)</td>
+<td>video chapter 2, <code>New/Reduction/Zeros</code></td>
+</tr>
+<tr class="odd">
+<td>Part V: Linear algebra and lattices</td>
+<td>15</td>
+<td>Vector spaces, matrices, determinants, inner products</td>
+<td>GRH tutorial chapters 6–7</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>16</td>
+<td>Lattices, Gram determinants, covolume, index (connects to Part II of the GRH tutorial)</td>
+<td>video chapter 4, <code>Lattices</code></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>17</td>
+<td>Hermitian forms and unitary groups</td>
+<td>video chapter 5, GRH tutorial chapter 13</td>
+</tr>
+<tr class="even">
+<td>Part VI: Algebraic number theory</td>
+<td>18</td>
+<td>Rings, fields, polynomials and field extensions</td>
+<td>the second half of the book</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>19</td>
+<td>Quadratic fields: rings of integers, split and inert primes, class groups</td>
+<td>video chapters 2 and 3</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>20</td>
+<td>First steps in Galois theory; cyclotomic fields, CM fields, Frobenius</td>
+<td>video chapter 3</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>21</td>
+<td>p-adic numbers, absolute values and the product formula</td>
+<td>video chapter 4, “the product formula”</td>
+</tr>
+<tr class="even">
+<td>Part VII: Modular and automorphic forms</td>
+<td>22</td>
+<td>The upper half-plane, SL₂(ℤ) and modular forms; Eisenstein series, Δ and 691</td>
+<td>video chapters 5 and 9</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>23</td>
+<td>Theta functions, quadratic forms and Hecke operators</td>
+<td>video chapters 3, 5 and 6</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>24</td>
+<td>Algebraic modular forms on definite unitary groups (“finite tables”)</td>
+<td>video chapter 5</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>25</td>
+<td>The theta correspondence, the Weil representation and seesaws (concepts)</td>
+<td>video chapter 5</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>26</td>
+<td>Galois representations, Ribet’s method and Selmer groups (concepts)</td>
+<td>video chapters 9 and 10</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>27</td>
+<td>A bird’s-eye view of the Langlands program</td>
+<td>video chapter 10</td>
+</tr>
+<tr class="even">
+<td>Part VIII: Back to the proof</td>
+<td>28</td>
+<td>The main inequality and Theorems A, B, C, piece by piece</td>
+<td>video chapters 4 and 6–9</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>29</td>
+<td>Replaying the whole proof, and a guide to reading <code>grh-lean</code></td>
+<td>video chapter 11</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s0-4">How to read it</h2>
+<ul>
+<li>Every chapter opens with “Goals of this chapter” and “Prerequisites”, and ends with a “Summary” and “Exercises” (harder ones are marked ★).</li>
+<li>In the web version each chapter has interactive demos; the PDF marks their places with “see the web version”.</li>
+<li>Two existing pages go well with this book: <em>The Riemann Zeros Blackboard</em>, a high-school-level picture of the ζ function and its zeros, and the <em>GRH Proof Chapter Guide</em>, which maps every section of the video onto the Lean code. This book supplies the knowledge in between.</li>
+<li>After each chapter was written it went through an independent review pass, checking the mathematics and every reference to the Lean code.</li>
+</ul>
+<h2 id="s0-5">References (by part)</h2>
+<ul>
+<li>Parts I and III: the ECNU textbook <em>Mathematical Analysis</em> (in Chinese); Stein–Shakarchi, <em>Complex Analysis</em>.</li>
+<li>Parts II and IV: Ireland–Rosen, <em>A Classical Introduction to Modern Number Theory</em>; Apostol, <em>Introduction to Analytic Number Theory</em>; Davenport, <em>Multiplicative Number Theory</em>.</li>
+<li>Part V: Axler, <em>Linear Algebra Done Right</em>; Cassels, <em>An Introduction to the Geometry of Numbers</em>.</li>
+<li>Part VI: Marcus, <em>Number Fields</em>; Neukirch, <em>Algebraic Number Theory</em>; Gouvêa, <em>p-adic Numbers</em>.</li>
+<li>Part VII: Diamond–Shurman, <em>A First Course in Modular Forms</em>; Serre, <em>A Course in Arithmetic</em>; Bump, <em>Automorphic Forms and Representations</em>.</li>
+</ul>
+<div class="pn"><a href="index.html">← Home</a><span></span><a href="ch01.html">Chapter 1 The language of mathematics: sets, functions, quantifiers and proofs →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

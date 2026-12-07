@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 12 Characters of finite abelian groups and orthogonality · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="cur" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 12</div><h1>Characters of finite abelian groups and orthogonality</h1></div><nav class="ltoc"><a href="#s12-1">12.1 From roots of unity to characters</a><a href="#s12-5">12.2 The dual group: cyclic groups, direct products and <span class="math inline">\(|\widehat G|=|G|\)</span></a><a href="#s12-9">12.3 Characters separate points</a><a href="#s12-10">12.4 The two orthogonality relations</a><a href="#s12-14">12.5 Finite Fourier analysis</a><a href="#s12-17">12.6 Sieving out one element with characters</a><a href="#s12-20">12.7 Dirichlet characters</a><a href="#s12-25">12.8 Complete character tables mod 3, 4, 5, 7, 8</a><a href="#s12-26">12.9 Lifting characters to a bigger clock face: induction, conductor and primitive characters</a><a href="#s12-32">12.10 Gauss sums</a><a href="#s12-37">Summary</a><a href="#s12-38">Exercises</a><a href="#s12-39">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Master the <strong>characters</strong> (homomorphisms <span class="math inline">\(G\to\C^\times\)</span>) and the <strong>dual group</strong> <span class="math inline">\(\widehat G\)</span> of a finite abelian group <span class="math inline">\(G\)</span>: be able to write down all characters of cyclic groups and direct products, and understand <span class="math inline">\(|\widehat G|=|G|\)</span>.</li>
+<li>Prove both <strong>orthogonality relations</strong> completely, and see them as “the character table is a (scaled) unitary matrix”; be able to do <strong>Fourier expansion</strong> on a finite group and know the Plancherel identity.</li>
+<li>Use characters to “sieve out” one residue class: <span class="math inline">\(\mathbf 1_{n\equiv a}=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\chi(n)\)</span>, and thereby write <span class="math inline">\(\psi(x;q,a)\)</span> as a combination of the <span class="math inline">\(\psi(x,\chi)\)</span>.</li>
+<li>Understand the two definitions of <strong>Dirichlet characters</strong> and their equivalence; become familiar with the principal character, real and complex characters, parity; be able to write down the full character tables mod <span class="math inline">\(3,4,5,7,8\)</span>.</li>
+<li>Understand <strong>lifting</strong> (induction) of characters, the <strong>conductor</strong> and <strong>primitive characters</strong>, as well as the <strong>Gauss sum</strong> <span class="math inline">\(\tau(\chi)\)</span> and <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>.</li>
+</ol>
+<p>Prerequisites: Chapter 4 (complex numbers, Euler’s formula, sums of roots of unity in Section 4.6); Chapter 6 (groups, homomorphisms, Lagrange’s theorem, primitive roots, the Chinese remainder theorem, the structure theorem in Section 6.8, the preview of characters in Section 6.9). The Legendre symbol of Chapter 7 appears as an example.</p>
+</div>
+<p>Why does GRH need this chapter? GRH says: for <strong>every</strong> Dirichlet character <span class="math inline">\(\chi\)</span>, <span class="math inline">\(L(s,\chi)\)</span> has no zeros in <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>. The final theorem <code>grh</code> of <code>grh-lean</code> is exactly this statement [code]. Which functions does “every <span class="math inline">\(\chi\)</span>” actually refer to? How many are there? Why study all <span class="math inline">\(\chi\)</span> together instead of just one? The answers to these questions are all in this chapter. Concretely, the proof uses the tools of this chapter in three places. First, the prime sum studied by the one-sided criterion (Chapter 14) keeps only the terms with <span class="math inline">\(n\equiv1\pmod{q_0}\)</span>; turning this congruence condition into something <span class="math inline">\(L\)</span>-functions can handle relies on the “character sieve” of Section 12.6, which writes one residue class as an average over all characters mod <span class="math inline">\(q_0\)</span> (GRH tutorial Section 1.5, equation (5)). Second, the proof of <code>grh</code> applies the one-sided criterion to “the character mod <span class="math inline">\(q_0=18480\,q\)</span> induced by <span class="math inline">\(\chi\)</span>”, i.e. it “lifts” an arbitrary character mod <span class="math inline">\(q\)</span> to modulus <span class="math inline">\(q_0\)</span> (Section 12.9) [code]; the criterion itself argues about all characters mod <span class="math inline">\(q_0\)</span> together (end of Section 12.6). Third, the functional equation of <span class="math inline">\(L\)</span>-functions (previewed in Chapter 10, Chapter 13) is clean only for <strong>primitive</strong> characters, and its constant is given by the <strong>Gauss sum</strong> (Sections 12.9, 12.10). Chapter 1 of the GRH tutorial takes all of this as known; this chapter explains each piece thoroughly.</p>
+<h2 id="s12-1">12.1 From roots of unity to characters</h2>
+<h3 id="s12-2">Two examples we have already seen</h3>
+<p>The formula for sums of roots of unity in Section 4.6 of Chapter 4 says: let <span class="math inline">\(\zeta=e^{2\pi i/n}\)</span>; then <span class="math display">\[\sum_{k=0}^{n-1}\zeta^{jk}=\begin{cases}n,&amp; n\mid j,\\0,&amp;n\nmid j.\end{cases}\]</span> The link box there already pointed out: for fixed <span class="math inline">\(j\)</span>, the function <span class="math inline">\(m\mapsto\zeta^{jm}\)</span> turns <strong>addition</strong> mod <span class="math inline">\(n\)</span> into <strong>multiplication</strong> of complex numbers, <span class="math inline">\(\zeta^{j(a+b)}=\zeta^{ja}\zeta^{jb}\)</span>. Section 6.9 of Chapter 6 then wrote down four functions <span class="math inline">\(\chi_0,\chi_1,\chi_2,\chi_3\)</span> on the <strong>multiplicative</strong> group mod <span class="math inline">\(5\)</span>, which turn multiplication mod <span class="math inline">\(5\)</span> into multiplication of complex numbers. The Legendre symbol <span class="math inline">\(a\mapsto\left(\frac ap\right)\)</span> of Chapter 7 is also such a function (the corollary in Section 7.3).</p>
+<p>These three examples share a common skeleton: a finite abelian group, a map from it to the nonzero complex numbers, and the map turns the group operation into multiplication. This chapter studies that skeleton.</p>
+<h3 id="s12-3">Definition</h3>
+<p>All groups in this chapter are <strong>finite abelian groups</strong>, with the operation written multiplicatively, the identity written <span class="math inline">\(e\)</span>, and the number of elements (the order) written <span class="math inline">\(|G|\)</span>. The nonzero complex numbers form a group under multiplication, written <span class="math inline">\(\C^\times\)</span>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Character</span></div>
+<p>A <strong>character</strong> of a finite abelian group <span class="math inline">\(G\)</span> is a group homomorphism <span class="math inline">\(\chi:G\to\C^\times\)</span>, i.e. for all <span class="math inline">\(g,h\in G\)</span>, <span class="math display">\[\chi(gh)=\chi(g)\chi(h).\]</span> The character identically equal to <span class="math inline">\(1\)</span> is called the <strong>trivial character</strong>, written <span class="math inline">\(\chi_0\)</span> or <span class="math inline">\(\mathbf 1\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Basic properties of characters</span></div>
+<p>Let <span class="math inline">\(\chi\)</span> be a character of <span class="math inline">\(G\)</span> and <span class="math inline">\(n=|G|\)</span>. Then</p>
+<ol type="1">
+<li><span class="math inline">\(\chi(e)=1\)</span> and <span class="math inline">\(\chi(g^{-1})=\chi(g)^{-1}\)</span>;</li>
+<li><span class="math inline">\(\chi(g)^n=1\)</span>, so every <span class="math inline">\(\chi(g)\)</span> is an <span class="math inline">\(n\)</span>-th root of unity and <span class="math inline">\(|\chi(g)|=1\)</span>; more precisely, <span class="math inline">\(\chi(g)\)</span> is an <span class="math inline">\(\operatorname{ord}(g)\)</span>-th root of unity;</li>
+<li><span class="math inline">\(\chi(g^{-1})=\overline{\chi(g)}\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>(1)</strong> is a general property of homomorphisms (Section 6.5 of Chapter 6). (2) By the corollary of Lagrange’s theorem <span class="math inline">\(g^n=e\)</span> (Section 6.4 of Chapter 6), <span class="math inline">\(\chi(g)^n=\chi(g^n)=\chi(e)=1\)</span>; likewise <span class="math inline">\(\chi(g)^{\operatorname{ord}g}=1\)</span>. An <span class="math inline">\(n\)</span>-th root of unity has modulus <span class="math inline">\(1\)</span> (Section 4.6 of Chapter 4). (3) For a complex number <span class="math inline">\(z\)</span> of modulus <span class="math inline">\(1\)</span>, <span class="math inline">\(z\bar z=|z|^2=1\)</span>, so <span class="math inline">\(z^{-1}=\bar z\)</span>. Hence <span class="math inline">\(\chi(g^{-1})=\chi(g)^{-1}=\overline{\chi(g)}\)</span>.</p>
+</div>
+<p>Property 3 is used most in computations: <strong>the inverse of a character value is its conjugate</strong>. So wherever we need to “divide by <span class="math inline">\(\chi(a)\)</span>”, we can instead “multiply by <span class="math inline">\(\overline{\chi(a)}\)</span>”; this is where the bar in all the later formulas comes from.</p>
+<h3 id="s12-4">The dual group</h3>
+<p>Two characters can be multiplied pointwise: <span class="math inline">\((\chi\psi)(g)=\chi(g)\psi(g)\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Dual group</span></div>
+<p>The characters of <span class="math inline">\(G\)</span> form a finite abelian group under pointwise multiplication, called the <strong>dual group</strong> of <span class="math inline">\(G\)</span> and written <span class="math inline">\(\widehat G\)</span>. Its identity is the trivial character <span class="math inline">\(\chi_0\)</span>, and the inverse of <span class="math inline">\(\chi\)</span> is the conjugate character <span class="math inline">\(\overline\chi\)</span> (<span class="math inline">\(\overline\chi(g)=\overline{\chi(g)}\)</span>).</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><span class="math inline">\(\chi\psi\)</span> is still a homomorphism: <span class="math inline">\((\chi\psi)(gh)=\chi(g)\chi(h)\psi(g)\psi(h)=(\chi\psi)(g)\,(\chi\psi)(h)\)</span>, using commutativity of complex multiplication. Associativity and commutativity are inherited from complex multiplication. <span class="math inline">\(\chi\chi_0=\chi\)</span>. <span class="math inline">\(\overline\chi\)</span> is a homomorphism (conjugation preserves multiplication), and <span class="math inline">\(\chi(g)\overline{\chi(g)}=|\chi(g)|^2=1\)</span>, so <span class="math inline">\(\chi\overline\chi=\chi_0\)</span>. Finiteness: each <span class="math inline">\(\chi(g)\)</span> can only be one of the <span class="math inline">\(|G|\)</span> roots of unity of order dividing <span class="math inline">\(|G|\)</span>, so there are at most <span class="math inline">\(|G|^{|G|}\)</span> maps from <span class="math inline">\(G\)</span> to these values, and <span class="math inline">\(\widehat G\)</span> is a finite set.</p>
+</div>
+<p>The bound in “finite” is very crude. The next section shows that <span class="math inline">\(\widehat G\)</span> has exactly <span class="math inline">\(|G|\)</span> elements.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: The smallest examples</span></div>
+<ul>
+<li><span class="math inline">\(G=\{e\}\)</span>: only the trivial character, <span class="math inline">\(\widehat G=\{\chi_0\}\)</span>.</li>
+<li><span class="math inline">\(G=\{1,-1\}\)</span> (under multiplication): <span class="math inline">\(\chi(-1)^2=\chi(1)=1\)</span>, so <span class="math inline">\(\chi(-1)=\pm1\)</span>, giving two characters: the trivial character and the identity map <span class="math inline">\(\chi(\pm1)=\pm1\)</span>.</li>
+<li><span class="math inline">\(G=\Z/n\Z\)</span> (under addition): the <span class="math inline">\(\chi_j(m)=\zeta_n^{jm}\)</span> of Chapter 4, <span class="math inline">\(j=0,1,\dots,n-1\)</span>. Note that here the group operation is addition, so the homomorphism condition reads <span class="math inline">\(\chi(a+b)=\chi(a)\chi(b)\)</span>.</li>
+</ul>
+</div>
+<h2 id="s12-5">12.2 The dual group: cyclic groups, direct products and <span class="math inline">\(|\widehat G|=|G|\)</span></h2>
+<h3 id="s12-6">Cyclic groups</h3>
+<p>Section 6.9 of Chapter 6 already did this; here we say it again in the language of dual groups. Let <span class="math inline">\(C_n=\langle g\rangle\)</span> be a cyclic group of order <span class="math inline">\(n\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Characters of a cyclic group</span></div>
+<p><span class="math inline">\(C_n\)</span> has exactly <span class="math inline">\(n\)</span> characters. Fix <span class="math inline">\(\zeta_n=e^{2\pi i/n}\)</span>, and for <span class="math inline">\(j=0,1,\dots,n-1\)</span> let <span class="math display">\[\chi_j(g^k)=\zeta_n^{jk}.\]</span> Then <span class="math inline">\(\chi_0,\dots,\chi_{n-1}\)</span> are all the characters, and <span class="math inline">\(\chi_j\chi_l=\chi_{j+l}\)</span> (indices mod <span class="math inline">\(n\)</span>). Hence <span class="math inline">\(j\mapsto\chi_j\)</span> is an isomorphism <span class="math inline">\(\Z/n\Z\to\widehat{C_n}\)</span>, and <span class="math inline">\(\widehat{C_n}\cong C_n\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Any character <span class="math inline">\(\chi\)</span> is determined by <span class="math inline">\(\chi(g)\)</span> (<span class="math inline">\(\chi(g^k)=\chi(g)^k\)</span>), and <span class="math inline">\(\chi(g)^n=1\)</span>, so <span class="math inline">\(\chi(g)=\zeta_n^j\)</span> for some <span class="math inline">\(j\in\{0,\dots,n-1\}\)</span>, i.e. <span class="math inline">\(\chi=\chi_j\)</span>. Conversely, <span class="math inline">\(\chi_j\)</span> is well defined: if <span class="math inline">\(g^k=g^l\)</span> then <span class="math inline">\(n\mid k-l\)</span>, so <span class="math inline">\(\zeta_n^{jk}=\zeta_n^{jl}\)</span>; it clearly preserves multiplication. Different <span class="math inline">\(j\)</span> give different <span class="math inline">\(\chi_j(g)\)</span>, so there are exactly <span class="math inline">\(n\)</span>. Finally <span class="math inline">\(\chi_j(g^k)\chi_l(g^k)=\zeta_n^{(j+l)k}=\chi_{j+l}(g^k)\)</span>.</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The isomorphism Ĉₙ ≅ Cₙ is not &quot;natural&quot;</span></div>
+<p>The isomorphism above depends on two choices: the generator <span class="math inline">\(g\)</span> and the primitive root of unity <span class="math inline">\(\zeta_n\)</span>. If we use the generator <span class="math inline">\(g^u\)</span> instead (<span class="math inline">\(\gcd(u,n)=1\)</span>), the “label” <span class="math inline">\(j\)</span> of the same character becomes a different number. So we only say that <span class="math inline">\(\widehat G\)</span> and <span class="math inline">\(G\)</span> are <strong>isomorphic</strong>, not that some particular correspondence is “standard”. Mathematically this is called a <strong>non-canonical isomorphism</strong>. In contrast, at the end of Section 12.3 we will see that there is a canonical isomorphism between <span class="math inline">\(G\)</span> and <span class="math inline">\(\widehat{\widehat G}\)</span> requiring no choices at all.</p>
+</div>
+<h3 id="s12-7">Direct products</h3>
+<p>Section 6.5 of Chapter 6 defined the direct product <span class="math inline">\(G\times H\)</span>. Its characters can be assembled from the characters of the two factors.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Characters of a direct product</span></div>
+<p>Let <span class="math inline">\(G,H\)</span> be finite abelian groups. For <span class="math inline">\(\chi_1\in\widehat G\)</span>, <span class="math inline">\(\chi_2\in\widehat H\)</span>, let <span class="math inline">\((\chi_1\otimes\chi_2)(g,h)=\chi_1(g)\chi_2(h)\)</span>. Then <span class="math inline">\(\chi_1\otimes\chi_2\)</span> is a character of <span class="math inline">\(G\times H\)</span>, and every character of <span class="math inline">\(G\times H\)</span> can be written uniquely in this form. Hence <span class="math display">\[\widehat{G\times H}\cong\widehat G\times\widehat H,\qquad |\widehat{G\times H}|=|\widehat G|\cdot|\widehat H|.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Homomorphism: <span class="math inline">\((\chi_1\otimes\chi_2)\big((g,h)(g&#39;,h&#39;)\big)=\chi_1(gg&#39;)\chi_2(hh&#39;)=\chi_1(g)\chi_2(h)\cdot\chi_1(g&#39;)\chi_2(h&#39;)\)</span>. Conversely, let <span class="math inline">\(\chi\)</span> be a character of <span class="math inline">\(G\times H\)</span>, and set <span class="math inline">\(\chi_1(g)=\chi(g,e)\)</span>, <span class="math inline">\(\chi_2(h)=\chi(e,h)\)</span>; these are characters of <span class="math inline">\(G\)</span> and <span class="math inline">\(H\)</span> respectively, and from <span class="math inline">\((g,h)=(g,e)(e,h)\)</span> we get <span class="math inline">\(\chi(g,h)=\chi_1(g)\chi_2(h)\)</span>. Uniqueness: if <span class="math inline">\(\chi_1\otimes\chi_2=\chi_1&#39;\otimes\chi_2&#39;\)</span>, plugging in <span class="math inline">\((g,e)\)</span> gives <span class="math inline">\(\chi_1=\chi_1&#39;\)</span> and plugging in <span class="math inline">\((e,h)\)</span> gives <span class="math inline">\(\chi_2=\chi_2&#39;\)</span>. The map <span class="math inline">\((\chi_1,\chi_2)\mapsto\chi_1\otimes\chi_2\)</span> preserves multiplication, so it is an isomorphism.</p>
+</div>
+<h3 id="s12-8">The number of characters equals the order of the group</h3>
+<p>Put the two facts together. The structure theorem of Section 6.8 of Chapter 6 says that every finite abelian group is isomorphic to a direct product of cyclic groups <span class="math display">\[G\cong C_{d_1}\times C_{d_2}\times\cdots\times C_{d_r}.\]</span> Isomorphic groups have “the same” characters (if <span class="math inline">\(\Phi:G\to G&#39;\)</span> is an isomorphism, <span class="math inline">\(\chi\mapsto\chi\circ\Phi\)</span> is a bijection from <span class="math inline">\(\widehat{G&#39;}\)</span> to <span class="math inline">\(\widehat G\)</span>), so it suffices to count the characters of the direct product.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: |Ĝ| = |G|</span></div>
+<p>For every finite abelian group <span class="math inline">\(G\)</span>, <span class="math inline">\(\widehat G\cong G\)</span> (non-canonically), and in particular <span class="math inline">\(|\widehat G|=|G|\)</span>. Concretely, if <span class="math inline">\(G\cong C_{d_1}\times\cdots\times C_{d_r}\)</span> and <span class="math inline">\(g_i\)</span> generates the <span class="math inline">\(i\)</span>-th factor, then the characters of <span class="math inline">\(G\)</span> correspond one-to-one with exponent tuples <span class="math inline">\((j_1,\dots,j_r)\)</span> (<span class="math inline">\(0\le j_i&lt;d_i\)</span>): <span class="math display">\[\chi_{(j_1,\dots,j_r)}\big(g_1^{k_1}\cdots g_r^{k_r}\big)=\zeta_{d_1}^{j_1k_1}\cdots\zeta_{d_r}^{j_rk_r}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Apply the direct product theorem and the cyclic group theorem repeatedly: <span class="math inline">\(\widehat G\cong\widehat{C_{d_1}}\times\cdots\times\widehat{C_{d_r}}\cong C_{d_1}\times\cdots\times C_{d_r}\cong G\)</span>. The count is <span class="math inline">\(d_1\cdots d_r=|G|\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: (ℤ/8ℤ)ˣ and (ℤ/15ℤ)ˣ</span></div>
+<ul>
+<li><span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}\cong C_2\times C_2\)</span>, with generators <span class="math inline">\(-1\equiv7\)</span> and <span class="math inline">\(5\)</span> (Section 6.7 of Chapter 6: every odd number mod <span class="math inline">\(8\)</span> is uniquely of the form <span class="math inline">\(\pm5^j\)</span>). A character is determined by <span class="math inline">\(\chi(7),\chi(5)\in\{\pm1\}\)</span>, so there are <span class="math inline">\(4\)</span>, all real-valued. Exercise 10 of Chapter 6 already listed them, and Section 12.8 will give them names.</li>
+<li><span class="math inline">\((\Z/15\Z)^\times\cong(\Z/3\Z)^\times\times(\Z/5\Z)^\times\cong C_2\times C_4\)</span>. A character is assembled from <span class="math inline">\(\pm1\)</span> on the “mod <span class="math inline">\(3\)</span> part” and <span class="math inline">\(1,i,-1,-i\)</span> on the “mod <span class="math inline">\(5\)</span> part”, giving <span class="math inline">\(2\times4=8=\varphi(15)\)</span> in all.</li>
+</ul>
+</div>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: A character is &quot;read the coordinates, then go around the circle&quot;</span></div>
+<p>Write elements of <span class="math inline">\(G\)</span> as “coordinates” <span class="math inline">\((k_1,\dots,k_r)\)</span>, where <span class="math inline">\(k_i\)</span> is an integer mod <span class="math inline">\(d_i\)</span>. A character first multiplies each coordinate <span class="math inline">\(k_i\)</span> by a fixed “frequency” <span class="math inline">\(j_i\)</span>, then treats <span class="math inline">\(\frac{j_1k_1}{d_1}+\cdots+\frac{j_rk_r}{d_r}\)</span> as “how many turns”, and outputs the corresponding point on the unit circle. There are <span class="math inline">\(d_1\cdots d_r\)</span> choices of the frequency tuple <span class="math inline">\((j_1,\dots,j_r)\)</span>, which is the number of characters. This is the same picture as “a plane wave <span class="math inline">\(e^{i\langle k,x\rangle}\)</span> is determined by its wave vector <span class="math inline">\(k\)</span>” in physics, except that space is replaced by a finite “lattice torus”.</p>
+</div>
+<h2 id="s12-9">12.3 Characters separate points</h2>
+<p>Proving the second orthogonality relation needs a fact that looks quite modest.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Characters separate points</span></div>
+<p>Let <span class="math inline">\(G\)</span> be a finite abelian group and <span class="math inline">\(g\in G\)</span>, <span class="math inline">\(g\ne e\)</span>. Then there is a character <span class="math inline">\(\chi\in\widehat G\)</span> with <span class="math inline">\(\chi(g)\ne1\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Use the structure theorem to identify <span class="math inline">\(G\)</span> with <span class="math inline">\(C_{d_1}\times\cdots\times C_{d_r}\)</span> (an isomorphism sends <span class="math inline">\(e\)</span> to <span class="math inline">\(e\)</span> and <span class="math inline">\(g\ne e\)</span> to a non-identity element, so this identification is allowed). Write <span class="math inline">\(g=g_1^{k_1}\cdots g_r^{k_r}\)</span> with <span class="math inline">\(0\le k_i&lt;d_i\)</span>. Since <span class="math inline">\(g\ne e\)</span>, some <span class="math inline">\(k_i\ne0\)</span>. Take the character <span class="math inline">\(\chi\)</span> from Section 12.2 whose <span class="math inline">\(i\)</span>-th frequency is <span class="math inline">\(1\)</span> and all other frequencies are <span class="math inline">\(0\)</span>; then <span class="math display">\[\chi(g)=\zeta_{d_i}^{k_i}\ne1,\]</span> because <span class="math inline">\(0&lt;k_i&lt;d_i\)</span>.</p>
+</div>
+<p>In other words: two distinct elements <span class="math inline">\(g\ne h\)</span> of <span class="math inline">\(G\)</span> can always be told apart by some character (apply the lemma to <span class="math inline">\(gh^{-1}\ne e\)</span> to get <span class="math inline">\(\chi(g)\ne\chi(h)\)</span>). That is what the name “separate points” means. The more characters, the stronger the power to distinguish; the lemma says there are enough characters to distinguish all elements of <span class="math inline">\(G\)</span>.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: A proof without the structure theorem</span></div>
+<p>The proof above borrows the structure theorem, which Chapter 6 only stated without proof. One can also avoid it: first take a character on the cyclic subgroup <span class="math inline">\(\langle g\rangle\)</span> that does not send <span class="math inline">\(g\)</span> to <span class="math inline">\(1\)</span>, then “extend” it step by step to all of <span class="math inline">\(G\)</span> (adding one element at a time). Exercise 9 walks you through this proof, which also gives a proof of <span class="math inline">\(|\widehat G|=|G|\)</span> independent of the structure theorem.</p>
+</div>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The canonical isomorphism G ≅ Ĝ̂</span></div>
+<p>Each <span class="math inline">\(g\in G\)</span> gives a function on <span class="math inline">\(\widehat G\)</span>, <span class="math inline">\(\mathrm{ev}_g:\chi\mapsto\chi(g)\)</span>, which is a character of <span class="math inline">\(\widehat G\)</span> (<span class="math inline">\((\chi\psi)(g)=\chi(g)\psi(g)\)</span>). The map <span class="math inline">\(g\mapsto\mathrm{ev}_g\)</span> is a homomorphism <span class="math inline">\(G\to\widehat{\widehat G}\)</span>, and the point-separation lemma says its kernel is just <span class="math inline">\(e\)</span>, i.e. it is injective; both sides have <span class="math inline">\(|G|\)</span> elements, so it is an isomorphism. This isomorphism uses no choice of generators, so it is called <strong>canonical</strong>. This phenomenon is called <strong>Pontryagin duality</strong>, and it reappears in other guises in the dual lattices of Chapter 16 and the Weil representation of Chapter 25 [standard].</p>
+</div>
+<h2 id="s12-10">12.4 The two orthogonality relations</h2>
+<h3 id="s12-11">The first: summing over group elements</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: First orthogonality relation</span></div>
+<p>For <span class="math inline">\(\chi\in\widehat G\)</span>, <span class="math display">\[\sum_{g\in G}\chi(g)=\begin{cases}|G|,&amp;\chi=\chi_0,\\0,&amp;\chi\ne\chi_0.\end{cases}\]</span> More generally, for <span class="math inline">\(\chi,\psi\in\widehat G\)</span>, <span class="math display">\[\sum_{g\in G}\chi(g)\overline{\psi(g)}=\begin{cases}|G|,&amp;\chi=\psi,\\0,&amp;\chi\ne\psi.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(\chi=\chi_0\)</span>, every term is <span class="math inline">\(1\)</span> and the sum is <span class="math inline">\(|G|\)</span>. If <span class="math inline">\(\chi\ne\chi_0\)</span>, choose <span class="math inline">\(h\)</span> with <span class="math inline">\(\chi(h)\ne1\)</span>. Let <span class="math inline">\(S=\sum_g\chi(g)\)</span>. As <span class="math inline">\(g\)</span> runs over <span class="math inline">\(G\)</span>, <span class="math inline">\(hg\)</span> also runs over <span class="math inline">\(G\)</span> exactly once (left multiplication by <span class="math inline">\(h\)</span> is a bijection from <span class="math inline">\(G\)</span> to itself, with inverse left multiplication by <span class="math inline">\(h^{-1}\)</span>). So <span class="math display">\[\chi(h)S=\sum_{g\in G}\chi(hg)=\sum_{g&#39;\in G}\chi(g&#39;)=S,\]</span> i.e. <span class="math inline">\((\chi(h)-1)S=0\)</span>, and since <span class="math inline">\(\chi(h)\ne1\)</span>, <span class="math inline">\(S=0\)</span>. For the second formula: <span class="math inline">\(\chi(g)\overline{\psi(g)}=(\chi\overline\psi)(g)\)</span>, and <span class="math inline">\(\chi\overline\psi=\chi_0\)</span> if and only if <span class="math inline">\(\chi=\psi\)</span>; apply the first formula.</p>
+</div>
+<p>This is the same idea as the “geometric proof” of the sum of roots of unity in Chapter 4 (rotating a set of points as a whole by an angle leaves the set unchanged): multiplying by <span class="math inline">\(\chi(h)\)</span> just reorders the values of <span class="math inline">\(\chi\)</span>.</p>
+<h3 id="s12-12">The second: summing over characters</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Second orthogonality relation</span></div>
+<p>For <span class="math inline">\(g\in G\)</span>, <span class="math display">\[\sum_{\chi\in\widehat G}\chi(g)=\begin{cases}|G|,&amp;g=e,\\0,&amp;g\ne e.\end{cases}\]</span> More generally, for <span class="math inline">\(g,h\in G\)</span>, <span class="math display">\[\sum_{\chi\in\widehat G}\chi(g)\overline{\chi(h)}=\begin{cases}|G|,&amp;g=h,\\0,&amp;g\ne h.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(g=e\)</span>, each term is <span class="math inline">\(\chi(e)=1\)</span>, and there are <span class="math inline">\(|\widehat G|=|G|\)</span> terms. If <span class="math inline">\(g\ne e\)</span>, by the point-separation lemma choose <span class="math inline">\(\eta\in\widehat G\)</span> with <span class="math inline">\(\eta(g)\ne1\)</span>. Let <span class="math inline">\(S=\sum_\chi\chi(g)\)</span>. As <span class="math inline">\(\chi\)</span> runs over <span class="math inline">\(\widehat G\)</span>, <span class="math inline">\(\eta\chi\)</span> also runs over <span class="math inline">\(\widehat G\)</span> exactly once (left multiplication by <span class="math inline">\(\eta\)</span> in the group <span class="math inline">\(\widehat G\)</span> is a bijection). So <span class="math display">\[\eta(g)S=\sum_{\chi}(\eta\chi)(g)=\sum_{\chi&#39;}\chi&#39;(g)=S,\]</span> hence <span class="math inline">\(S=0\)</span>. The second formula: <span class="math inline">\(\chi(g)\overline{\chi(h)}=\chi(g)\chi(h^{-1})=\chi(gh^{-1})\)</span>, and <span class="math inline">\(gh^{-1}=e\)</span> if and only if <span class="math inline">\(g=h\)</span>.</p>
+</div>
+<p>The two proofs are perfectly symmetric: the first translates within <span class="math inline">\(G\)</span>, the second within <span class="math inline">\(\widehat G\)</span>. The only asymmetry is that the first needs “a nontrivial character is not <span class="math inline">\(1\)</span> somewhere” (this is the definition), while the second needs “a non-identity element is not sent to <span class="math inline">\(1\)</span> by some character” (this is the point-separation lemma, which takes real work). The “brief justification” that GRH tutorial Section 1.5 gives for the orthogonality relation (5) is exactly this proof of the second relation; when it says “existence follows from the decomposition of finite abelian groups into cyclic groups”, it means the lemma of Section 12.3.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Checking on the character table mod 5</span></div>
+<p>Using the table from Section 6.9 of Chapter 6 (primitive root <span class="math inline">\(2\)</span>):</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th><span class="math inline">\(a=4\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Row</strong> orthogonality (the first relation): the inner product of <span class="math inline">\(\chi_1\)</span> and <span class="math inline">\(\chi_3\)</span> is <span class="math inline">\(1\cdot1+i\cdot\overline{(-i)}+(-i)\cdot\overline{i}+(-1)(-1)=1+i\cdot i+(-i)(-i)+1=1-1-1+1=0\)</span>; each nontrivial row sums to <span class="math inline">\(0\)</span>. <strong>Column</strong> orthogonality (the second relation): the column <span class="math inline">\(a=4\)</span> is <span class="math inline">\(1,-1,1,-1\)</span>, summing to <span class="math inline">\(0\)</span>; the inner product of the columns <span class="math inline">\(a=2\)</span> and <span class="math inline">\(a=3\)</span> is <span class="math inline">\(1+i\cdot\overline{(-i)}+(-1)(-1)+(-i)\overline{i}=1-1+1-1=0\)</span> (exactly the example computed in Section 6.9).</p>
+</div>
+<h3 id="s12-13">The character table is a scaled unitary matrix</h3>
+<p>Arrange the characters as rows and the group elements as columns to get a <span class="math inline">\(|G|\times|G|\)</span> square matrix <span class="math inline">\(A\)</span>, <span class="math inline">\(A_{\chi,g}=\chi(g)\)</span>, called the <strong>character table</strong>. Let <span class="math inline">\(A^*\)</span> be the conjugate transpose of <span class="math inline">\(A\)</span> (transpose, then conjugate every entry). The two orthogonality relations can be written extremely concisely: <span class="math display">\[AA^*=|G|\,I\quad(\text{row orthogonality, the first}),\qquad A^*A=|G|\,I\quad(\text{column orthogonality, the second}).\]</span> Setting <span class="math inline">\(U=\frac1{\sqrt{|G|}}A\)</span>, this says <span class="math inline">\(UU^*=U^*U=I\)</span>. A complex square matrix satisfying this is called a <strong>unitary matrix</strong>; it is the generalization of a “rotation” to the complex world: it preserves lengths and inner products (Chapter 15 covers matrix multiplication, Chapter 17 the unitary group).</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: With linear algebra, the second relation follows from the first</span></div>
+<p>For square matrices, <span class="math inline">\(AB=I\)</span> implies <span class="math inline">\(BA=I\)</span> (proved in Chapter 15). So once we know <span class="math inline">\(A\)</span> is square (i.e. <span class="math inline">\(|\widehat G|=|G|\)</span>) and its rows are orthogonal, column orthogonality holds automatically. The direct proof above avoids this linear algebra fact at the cost of using the point-separation lemma. Both roads lead to the same place: both need “enough characters”.</p>
+</div>
+<p>For <span class="math inline">\(G=\Z/n\Z\)</span> (under addition), <span class="math inline">\(A_{j,k}=\zeta_n^{jk}\)</span>, and <span class="math inline">\(U\)</span> is the famous <strong>discrete Fourier transform</strong> (DFT) matrix; the fast Fourier transform (FFT) algorithm computes its product with a vector. So “character theory of finite abelian groups” is also called <strong>finite Fourier analysis</strong>, which is the subject of the next section.</p>
+<figure>
+<svg viewBox="0 0 680 380" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><text x="240.0" y="32.0" font-size="12" fill="#1f2328" text-anchor="end" >a =</text><text x="291.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >1</text><text x="353.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >2</text><text x="415.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >3</text><text x="477.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >4</text><text x="539.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >5</text><text x="601.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >6</text><text x="240.0" y="79.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₀ principal (order 1, even)</text><circle cx="291.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="75.0" x2="308.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="75.0" x2="370.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="75.0" x2="432.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="75.0" x2="494.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="75.0" x2="556.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="75.0" x2="618.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="129.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₁ (order 6, odd)</text><circle cx="291.0" cy="125.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="125.0" x2="308.1" y2="125.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="125.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="125.0" x2="344.4" y2="110.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="125.0" r="18" fill="hsl(55,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="125.0" x2="423.6" y2="110.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="125.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="125.0" x2="468.4" y2="139.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="125.0" r="18" fill="hsl(275,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="125.0" x2="547.5" y2="139.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="125.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="125.0" x2="583.9" y2="125.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="179.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₂ (order 3, even)</text><circle cx="291.0" cy="175.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="175.0" x2="308.1" y2="175.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="175.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="175.0" x2="344.4" y2="189.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="175.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="175.0" x2="406.4" y2="160.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="175.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="175.0" x2="468.4" y2="160.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="175.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="175.0" x2="530.5" y2="189.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="175.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="175.0" x2="618.1" y2="175.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="229.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₃ = (·/7) (order 2, odd)</text><circle cx="291.0" cy="225.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="225.0" x2="308.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="225.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="225.0" x2="370.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="225.0" x2="397.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="225.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="225.0" x2="494.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="225.0" x2="521.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="225.0" x2="583.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="279.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₄ (order 3, even)</text><circle cx="291.0" cy="275.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="275.0" x2="308.1" y2="275.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="275.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="275.0" x2="344.4" y2="260.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="275.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="275.0" x2="406.4" y2="289.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="275.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="275.0" x2="468.4" y2="289.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="275.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="275.0" x2="530.5" y2="260.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="275.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="275.0" x2="618.1" y2="275.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="329.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₅ = χ̄₁ (order 6, odd)</text><circle cx="291.0" cy="325.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="325.0" x2="308.1" y2="325.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="325.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="325.0" x2="344.4" y2="339.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="325.0" r="18" fill="hsl(275,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="325.0" x2="423.6" y2="339.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="325.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="325.0" x2="468.4" y2="310.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="325.0" r="18" fill="hsl(55,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="325.0" x2="547.5" y2="310.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="325.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="325.0" x2="583.9" y2="325.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="340.0" y="370.0" font-size="11" fill="#555" text-anchor="middle" >Each arrow points to χ(a) on the unit circle (right = 1, up = i); colored by argument</text>
+</svg>
+<figcaption>
+Figure 12.1. The character table mod 7: the values of the six characters (rows) on the six residue classes coprime to 7 (columns). For any two rows, “multiply entrywise with conjugation, then sum” gives 0, and the same holds for any two columns
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch12-table"><div class="wcap">Interactive demo: Character table browser: choose q to see the structure of (ℤ/qℤ)ˣ and all φ(q) characters; click two rows to see their inner product (checking the orthogonality relations)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Figure 12.1 is what the demo looks like at <span class="math inline">\(q=7\)</span>. Try clicking the rows <span class="math inline">\(\chi_1\)</span> and <span class="math inline">\(\chi_5\)</span> in the demo: they are conjugates of each other and their inner product is <span class="math inline">\(0\)</span>; click the same row twice and the inner product is <span class="math inline">\(1\)</span> (the inner product in the demo is already divided by <span class="math inline">\(\varphi(q)\)</span>). Set <span class="math inline">\(q\)</span> to <span class="math inline">\(8,12,24\)</span> and all arrows point only left or right: in these groups every element satisfies <span class="math inline">\(a^2=1\)</span>, so the character values can only be <span class="math inline">\(\pm1\)</span>.</p>
+<h2 id="s12-14">12.5 Finite Fourier analysis</h2>
+<h3 id="s12-15">Function space and inner product</h3>
+<p>Consider all complex-valued functions <span class="math inline">\(f:G\to\C\)</span> on <span class="math inline">\(G\)</span>. They can be added and multiplied by constants, like vectors (a function is just a column of <span class="math inline">\(|G|\)</span> complex numbers). Define the <strong>inner product</strong> of two functions <span class="math display">\[\langle f_1,f_2\rangle=\frac1{|G|}\sum_{g\in G}f_1(g)\overline{f_2(g)}.\]</span> The <span class="math inline">\(\frac1{|G|}\)</span> in front makes it an “average”. The first orthogonality relation translates into: <span class="math display">\[\langle\chi,\psi\rangle=\begin{cases}1,&amp;\chi=\psi,\\0,&amp;\chi\ne\psi,\end{cases}\]</span> i.e. the characters form a set of <strong>pairwise orthogonal unit vectors</strong> (an orthonormal set).</p>
+<p>In the plane, two perpendicular unit vectors <span class="math inline">\(\mathbf e_1,\mathbf e_2\)</span> can represent every vector: <span class="math inline">\(\mathbf v=\langle\mathbf v,\mathbf e_1\rangle\mathbf e_1+\langle\mathbf v,\mathbf e_2\rangle\mathbf e_2\)</span>. The function space on <span class="math inline">\(G\)</span> is “<span class="math inline">\(|G|\)</span>-dimensional”, and we have exactly <span class="math inline">\(|G|\)</span> pairwise orthogonal characters, so we expect them to represent all functions. The theorem below says this is indeed so, and the proof uses only the second orthogonality relation, with no linear algebra at all.</p>
+<h3 id="s12-16">Fourier expansion</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Fourier coefficients</span></div>
+<p>For <span class="math inline">\(f:G\to\C\)</span> and <span class="math inline">\(\chi\in\widehat G\)</span>, define the <strong>Fourier coefficient</strong> of <span class="math inline">\(f\)</span> as <span class="math display">\[\widehat f(\chi)=\langle f,\chi\rangle=\frac1{|G|}\sum_{g\in G}f(g)\overline{\chi(g)}.\]</span></p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Finite Fourier expansion</span></div>
+<p>For any function <span class="math inline">\(f\)</span> on <span class="math inline">\(G\)</span>, <span class="math display">\[f(g)=\sum_{\chi\in\widehat G}\widehat f(\chi)\,\chi(g)\qquad(g\in G),\]</span> and this representation is unique: if <span class="math inline">\(f=\sum_\chi c_\chi\chi\)</span>, then necessarily <span class="math inline">\(c_\chi=\widehat f(\chi)\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Substitute the definition of <span class="math inline">\(\widehat f(\chi)\)</span> into the right side and swap the two finite sums: <span class="math display">\[\sum_\chi\widehat f(\chi)\chi(g)=\frac1{|G|}\sum_{h\in G}f(h)\sum_\chi\overline{\chi(h)}\chi(g).\]</span> By the second orthogonality relation, the inner sum is <span class="math inline">\(|G|\)</span> when <span class="math inline">\(h=g\)</span> and <span class="math inline">\(0\)</span> otherwise, so the right side equals <span class="math inline">\(f(g)\)</span>. Uniqueness: if <span class="math inline">\(f=\sum_\chi c_\chi\chi\)</span>, take the inner product of both sides with <span class="math inline">\(\psi\)</span>; by the first orthogonality relation <span class="math inline">\(\langle f,\psi\rangle=\sum_\chi c_\chi\langle\chi,\psi\rangle=c_\psi\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Plancherel identity</span></div>
+<p>For functions <span class="math inline">\(f_1,f_2\)</span> on <span class="math inline">\(G\)</span>, <span class="math display">\[\frac1{|G|}\sum_{g\in G}f_1(g)\overline{f_2(g)}=\sum_{\chi\in\widehat G}\widehat{f_1}(\chi)\overline{\widehat{f_2}(\chi)};\qquad\text{in particular}\quad\frac1{|G|}\sum_{g\in G}|f(g)|^2=\sum_{\chi\in\widehat G}|\widehat f(\chi)|^2.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Substitute <span class="math inline">\(f_1=\sum_\chi\widehat{f_1}(\chi)\chi\)</span>, <span class="math inline">\(f_2=\sum_\psi\widehat{f_2}(\psi)\psi\)</span> into the left side <span class="math inline">\(\langle f_1,f_2\rangle\)</span> and expand to get <span class="math inline">\(\sum_{\chi,\psi}\widehat{f_1}(\chi)\overline{\widehat{f_2}(\psi)}\langle\chi,\psi\rangle\)</span>; by the first orthogonality relation only the terms with <span class="math inline">\(\chi=\psi\)</span> remain.</p>
+</div>
+<p>The Plancherel identity is the “Pythagorean theorem”: the square of the length of a vector equals the sum of the squares of its components in the orthogonal directions. Computing the energy in the “time domain” (group elements) and in the “frequency domain” (characters) gives the same result.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: A function mod 5</span></div>
+<p>On <span class="math inline">\((\Z/5\Z)^\times\)</span> take <span class="math inline">\(f(a)=a\)</span> (with representatives <span class="math inline">\(1,2,3,4\)</span>). Compute the Fourier coefficients with the table above, remembering to multiply by <span class="math inline">\(\overline{\chi(a)}\)</span>: <span class="math display">\[\begin{aligned}
+\widehat f(\chi_0)&amp;=\tfrac14(1+2+3+4)=\tfrac52,\\
+\widehat f(\chi_1)&amp;=\tfrac14\big(1\cdot1+2\cdot(-i)+3\cdot i+4\cdot(-1)\big)=\tfrac{-3+i}4,\\
+\widehat f(\chi_2)&amp;=\tfrac14(1-2-3+4)=0,\\
+\widehat f(\chi_3)&amp;=\tfrac14\big(1+2i-3i-4\big)=\tfrac{-3-i}4.
+\end{aligned}\]</span> Check the expansion at <span class="math inline">\(a=2\)</span>: <span class="math inline">\(\tfrac52+\tfrac{-3+i}4\cdot i+0+\tfrac{-3-i}4\cdot(-i)=\tfrac52+\tfrac{-3i-1}4+\tfrac{3i-1}4=\tfrac52-\tfrac12=2\)</span>. Plancherel: the left side is <span class="math inline">\(\frac14(1+4+9+16)=\frac{15}2\)</span>, the right side <span class="math inline">\(\frac{25}4+\frac{10}{16}+0+\frac{10}{16}=\frac{15}2\)</span>.</p>
+</div>
+<h2 id="s12-17">12.6 Sieving out one element with characters</h2>
+<h3 id="s12-18">Fourier expansion of an indicator function</h3>
+<p>The most important example is the <strong>indicator function</strong>. For <span class="math inline">\(a\in G\)</span>, let <span class="math inline">\(\mathbf 1_{a}(g)\)</span> be <span class="math inline">\(1\)</span> when <span class="math inline">\(g=a\)</span> and <span class="math inline">\(0\)</span> otherwise. Its Fourier coefficients are <span class="math display">\[\widehat{\mathbf 1_a}(\chi)=\frac1{|G|}\overline{\chi(a)},\]</span> (only the term <span class="math inline">\(g=a\)</span> survives in the sum), so the Fourier expansion gives:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Character sieve</span></div>
+<p>For <span class="math inline">\(a,g\in G\)</span>, <span class="math display">\[\mathbf 1_{g=a}=\frac1{|G|}\sum_{\chi\in\widehat G}\overline{\chi(a)}\,\chi(g).\]</span></p>
+</div>
+<p>This is really just the second orthogonality relation written differently (<span class="math inline">\(\overline{\chi(a)}\chi(g)=\chi(a^{-1}g)\)</span>). But seen from another angle, its meaning is entirely different: the left side is a condition that can only answer “yes/no”, while the right side is a linear combination of several <strong>multiplicative functions</strong>. Multiplicative functions are easy to handle: they are compatible with products, Euler products and Dirichlet series (Chapter 8). The condition “<span class="math inline">\(g=a\)</span>” itself, however, is not compatible with multiplication at all. The character sieve breaks one hard-to-handle condition into <span class="math inline">\(|G|\)</span> easy-to-handle pieces.</p>
+<h3 id="s12-19">Separating primes by residue</h3>
+<p>Now let <span class="math inline">\(G=(\Z/q\Z)^\times\)</span>. Section 12.7 will extend characters mod <span class="math inline">\(q\)</span> to functions <span class="math inline">\(\chi(n)\)</span> on the integers (taking the value <span class="math inline">\(0\)</span> when <span class="math inline">\(\gcd(n,q)&gt;1\)</span>); accept this for now. For <span class="math inline">\(\gcd(a,q)=1\)</span> and any integer <span class="math inline">\(n\)</span>: <span class="math display">\[\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\,\chi(n)=\begin{cases}1,&amp;n\equiv a\pmod q,\\0,&amp;\text{otherwise}.\end{cases}\tag{12.1}\]</span> (When <span class="math inline">\(\gcd(n,q)&gt;1\)</span> every term is <span class="math inline">\(0\)</span>, consistent with the right side; when <span class="math inline">\(\gcd(n,q)=1\)</span> this is the theorem above.) The notation <span class="math inline">\(\sum_{\chi\bmod q}\)</span> means summing over all characters mod <span class="math inline">\(q\)</span>; this is how the GRH tutorial writes it. Taking <span class="math inline">\(a=1\)</span>, <span class="math inline">\(\overline{\chi(1)}=1\)</span>, we get equation (5) of GRH tutorial Section 1.4: <span class="math display">\[\mathbf 1_{n\equiv1\ (\mathrm{mod}\ q)}=\frac1{\varphi(q)}\sum_{\chi\bmod q}\chi(n).\]</span></p>
+<figure>
+<svg viewBox="0 0 680 270" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><line x1="40" y1="120" x2="665" y2="120" stroke="#999"/><line x1="40" y1="120" x2="40" y2="30" stroke="#999"/><text x="34.0" y="44.0" font-size="11" fill="#1f2328" text-anchor="end" >1</text><text x="34.0" y="124.0" font-size="11" fill="#1f2328" text-anchor="end" >0</text><circle cx="50.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="50.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >1</text><line x1="71.0" y1="120" x2="71.0" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="71.0" cy="40.0" r="3.2" fill="#2f8f46"/><text x="71.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >2</text><circle cx="91.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="91.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >3</text><circle cx="112.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="112.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >4</text><circle cx="133.0" cy="120.0" r="3.2" fill="#bbb"/><text x="133.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >5</text><circle cx="153.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="153.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >6</text><line x1="174.3" y1="120" x2="174.3" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="174.3" cy="40.0" r="3.2" fill="#2f8f46"/><text x="174.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >7</text><circle cx="195.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="195.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >8</text><circle cx="215.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="215.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >9</text><circle cx="236.3" cy="120.0" r="3.2" fill="#bbb"/><text x="236.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >10</text><circle cx="257.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="257.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >11</text><line x1="277.7" y1="120" x2="277.7" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="277.7" cy="40.0" r="3.2" fill="#2f8f46"/><text x="277.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >12</text><circle cx="298.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="298.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >13</text><circle cx="319.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="319.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >14</text><circle cx="339.7" cy="120.0" r="3.2" fill="#bbb"/><text x="339.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >15</text><circle cx="360.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="360.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >16</text><line x1="381.0" y1="120" x2="381.0" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="381.0" cy="40.0" r="3.2" fill="#2f8f46"/><text x="381.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >17</text><circle cx="401.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="401.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >18</text><circle cx="422.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="422.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >19</text><circle cx="443.0" cy="120.0" r="3.2" fill="#bbb"/><text x="443.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >20</text><circle cx="463.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="463.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >21</text><line x1="484.3" y1="120" x2="484.3" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="484.3" cy="40.0" r="3.2" fill="#2f8f46"/><text x="484.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >22</text><circle cx="505.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="505.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >23</text><circle cx="525.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="525.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >24</text><circle cx="546.3" cy="120.0" r="3.2" fill="#bbb"/><text x="546.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >25</text><circle cx="567.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="567.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >26</text><line x1="587.7" y1="120" x2="587.7" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="587.7" cy="40.0" r="3.2" fill="#2f8f46"/><text x="587.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >27</text><circle cx="608.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="608.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >28</text><circle cx="629.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="629.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >29</text><circle cx="649.7" cy="120.0" r="3.2" fill="#bbb"/><text x="649.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >30</text><text x="340.0" y="22.0" font-size="12" fill="#1f2328" text-anchor="middle" >q = 5, a = 2: (1/4)·Σ_χ χ(n)/χ(2) is 1 at n = 2, 7, 12, 17, 22, 27 and 0 elsewhere</text><line x1="150.0" y1="195.0" x2="176.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="176.0" y1="195.0" x2="202.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="202.0" y1="195.0" x2="228.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="228.0" y1="195.0" x2="254.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><circle cx="150.0" cy="195.0" r="3" fill="#1f2328"/><text x="190.0" y="243.0" font-size="11" fill="#1f2328" text-anchor="middle" >n = 7 ≡ 2: four 1s in a straight line, sum = 4</text><line x1="470.0" y1="210.0" x2="496.0" y2="210.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="496.0" y1="210.0" x2="496.0" y2="184.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="496.0" y1="184.0" x2="470.0" y2="184.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="470.0" y1="184.0" x2="470.0" y2="210.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><circle cx="470.0" cy="210.0" r="3" fill="#1f2328"/><text x="510.0" y="258.0" font-size="11" fill="#1f2328" text-anchor="middle" >n = 4: four arrows form a square, sum = 0</text>
+</svg>
+<figcaption>
+Figure 12.2. The character sieve (q = 5, a = 2). Top: (1/4)Σ<sub>χ</sub> χ̄(2)χ(n) is 1 exactly at n ≡ 2 (mod 5); grey dots are multiples of 5 (all χ(n) = 0). Bottom: the four terms of the sum drawn as unit vectors placed head to tail
+</figcaption>
+</figure>
+<p>Multiply (12.1) by <span class="math inline">\(\Lambda(n)\)</span> and sum over <span class="math inline">\(n\le x\)</span> (<span class="math inline">\(\Lambda\)</span> and <span class="math inline">\(\psi(x)\)</span> are in Chapter 5) to get <span class="math display">\[\psi(x;q,a):=\sum_{\substack{n\le x\\ n\equiv a\ (\mathrm{mod}\ q)}}\Lambda(n)=\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\,\psi(x,\chi),\qquad\psi(x,\chi):=\sum_{n\le x}\chi(n)\Lambda(n).\tag{12.2}\]</span> This is exactly the formula used in Section 11.7 of Chapter 11, and now it has a complete proof.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Mod 4, x = 1000</span></div>
+<p>Mod <span class="math inline">\(4\)</span> there are only two characters: the principal character <span class="math inline">\(\chi_0\)</span> (<span class="math inline">\(1\)</span> on odd numbers) and <span class="math inline">\(\chi_4\)</span> (<span class="math inline">\(\chi_4(n)=1,-1\)</span> for <span class="math inline">\(n\equiv1,3\pmod 4\)</span> respectively). Computing with python gives <span class="math display">\[\psi(1000,\chi_0)\approx990.44,\qquad\psi(1000,\chi_4)\approx-8.71.\]</span> By (12.2), <span class="math inline">\(\psi(1000;4,1)=\frac12(990.44-8.71)\approx490.86\)</span> and <span class="math inline">\(\psi(1000;4,3)=\frac12(990.44+8.71)\approx499.58\)</span>, matching direct summation. The principal character contributes the “main term”, roughly <span class="math inline">\(\frac{x}{\varphi(4)}=500\)</span> (<span class="math inline">\(\psi(x,\chi_0)\)</span> differs from <span class="math inline">\(\psi(x)\approx996.68\)</span> only by the powers-of-<span class="math inline">\(2\)</span> terms, <span class="math inline">\(9\ln2\)</span>); the nonprincipal character <span class="math inline">\(\chi_4\)</span> contributes a much smaller “bias”, which decides which of the classes <span class="math inline">\(1\)</span> and <span class="math inline">\(3\)</span> has more.</p>
+</div>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why GRH must hold for every χ</span></div>
+<p>(12.2) tells us: to know how evenly primes are distributed in <strong>one</strong> residue class mod <span class="math inline">\(q\)</span>, we must control <span class="math inline">\(\psi(x,\chi)\)</span> for <strong>all</strong> characters mod <span class="math inline">\(q\)</span> at once. The principal character gives the main term <span class="math inline">\(\frac{x}{\varphi(q)}\)</span>; each nonprincipal <span class="math inline">\(\psi(x,\chi)\)</span> has no main term, and its size is determined by the zeros of <span class="math inline">\(L(s,\chi)\)</span> (the “one-to-one correspondence between zeros and error” of Sections 11.5 and 11.7 of Chapter 11). If even one <span class="math inline">\(L(s,\chi)\)</span> has a zero <span class="math inline">\(\rho\)</span> in <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>, the corresponding <span class="math inline">\(\psi(x,\chi)\)</span> will show fluctuations of size about <span class="math inline">\(x^{\operatorname{Re}\rho}\)</span> (Section 4.9 of Chapter 4, Chapter 11), which enter the count of every residue class in (12.2) with weight <span class="math inline">\(\overline{\chi(a)}\)</span> (of modulus <span class="math inline">\(1\)</span>, never zero). This is why GRH must hold for every <span class="math inline">\(\chi\)</span>.</p>
+</div>
+<div class="widget" data-wid="ch12-sieve"><div class="wcap">Interactive demo: Character sieve: choose q and a; the top plot shows (1/φ(q))Σ χ̄(a)χ(n) is 1 exactly at n ≡ a; bottom left shows the vectors of all characters placed head to tail; bottom right computes ψ(x;q,a) from characters<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>The bottom left of the demo draws each term of the sum <span class="math inline">\(\sum_\chi\overline{\chi(a)}\chi(n)\)</span> as a unit vector, placed head to tail. When <span class="math inline">\(n\equiv a\)</span>, all vectors point straight right and line up into a segment of length <span class="math inline">\(\varphi(q)\)</span>; otherwise they wind into several closed polygons and return to the origin. The bottom right first computes <span class="math inline">\(\psi(x,\chi)\)</span> for each character, then combines them by (12.2) and plots <span class="math inline">\(\psi(x;q,b)\)</span> for all <span class="math inline">\(b\)</span> (orange is the selected <span class="math inline">\(a\)</span>); the dashed line is <span class="math inline">\(\frac{x}{\varphi(q)}\)</span>. All curves hug the dashed line; this is the prime number theorem for arithmetic progressions (Chapter 13, GRH tutorial equation (12)).</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Where the character sieve appears in the proof</span></div>
+<ul>
+<li>[standard] (12.1) is the starting point of Dirichlet’s 1837 proof that “there are infinitely many primes in arithmetic progressions”: write <span class="math inline">\(\sum_{p\equiv a}p^{-s}\)</span> as <span class="math inline">\(\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\sum_p\chi(p)p^{-s}\)</span>, then study each <span class="math inline">\(L(s,\chi)\)</span> separately. Chapter 13 completes this proof (the key is <span class="math inline">\(L(1,\chi)\ne0\)</span>). Video chapter 1 at 40:55, “Clock arithmetic and Dirichlet characters”, and the section after it (from 44:59) cover exactly this step.</li>
+<li>[code] In the remainder studied by the one-sided criterion <code>New.LFunction_ne_zero_of_primeRemainder_le</code>, <span class="math inline">\(R_q(x)=\sum_{n\le x}\lambda(n)(\frac1n-\frac1x)-\frac{\ln x}{\varphi(q)}-c_q\)</span>, the weight <span class="math inline">\(\lambda(n)=\Lambda(n)(1-(\frac nd))\)</span> is nonzero only when <span class="math inline">\(n\equiv1\pmod q\)</span> (per the description in grh/src/New/Reduction/Zeros/Criterion.lean).</li>
+<li>[inference] It is precisely the character sieve with <span class="math inline">\(a=1\)</span>, <span class="math inline">\(\mathbf 1_{n\equiv1}=\frac1{\varphi(q)}\sum_\chi\chi(n)\)</span>, that connects this remainder with the <span class="math inline">\(L\)</span>-functions of all characters mod <span class="math inline">\(q_0\)</span>: the quantity <span class="math inline">\(n(s)=\sum_{\chi}\operatorname{ord}_s(\ldots)\)</span> appearing in the proof of the criterion is a sum over all characters mod <span class="math inline">\(q_0\)</span> (in the code, <code>∑ χ : DirichletCharacter ℂ q₀</code>), and the conclusion likewise holds for every character <span class="math inline">\(\psi\)</span> mod <span class="math inline">\(q_0\)</span>. For details see Chapter 14 and GRH tutorial Section 4.5.</li>
+</ul>
+</div>
+<h2 id="s12-20">12.7 Dirichlet characters</h2>
+<h3 id="s12-21">Definition: extending characters of the multiplicative group to the integers</h3>
+<p>A character of <span class="math inline">\((\Z/q\Z)^\times\)</span> is defined only on “residue classes coprime to <span class="math inline">\(q\)</span>”. To write <span class="math inline">\(\sum_n\chi(n)n^{-s}\)</span>, we need a function defined on all integers.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Dirichlet character (extension definition)</span></div>
+<p>Let <span class="math inline">\(q\in\Z_{&gt;0}\)</span> and let <span class="math inline">\(\chi^\flat\)</span> be a character of <span class="math inline">\((\Z/q\Z)^\times\)</span>. Define <span class="math inline">\(\chi:\Z\to\C\)</span> by <span class="math display">\[\chi(n)=\begin{cases}\chi^\flat(n\bmod q),&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1.\end{cases}\]</span> The resulting function is called a <strong>Dirichlet character modulo <span class="math inline">\(q\)</span></strong>, or simply a “character mod <span class="math inline">\(q\)</span>”, written <span class="math inline">\(\chi\bmod q\)</span>.</p>
+</div>
+<p>From now on we no longer distinguish <span class="math inline">\(\chi^\flat\)</span> and <span class="math inline">\(\chi\)</span>, and write <span class="math inline">\(\chi\)</span> for both. GRH tutorial Section 1.2 defines Dirichlet characters another way, without mentioning groups, by listing three properties. The two definitions are the same thing:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The two definitions are equivalent</span></div>
+<p>A function <span class="math inline">\(\chi:\Z\to\C\)</span> is a Dirichlet character mod <span class="math inline">\(q\)</span> (in the extension sense above) if and only if it satisfies:</p>
+<ol type="1">
+<li><strong>Periodicity</strong>: <span class="math inline">\(\chi(n+q)=\chi(n)\)</span>;</li>
+<li><strong>Complete multiplicativity</strong>: <span class="math inline">\(\chi(mn)=\chi(m)\chi(n)\)</span> for all integers <span class="math inline">\(m,n\)</span> (no coprimality required);</li>
+<li><strong>Zero condition</strong>: <span class="math inline">\(\chi(n)=0\)</span> if and only if <span class="math inline">\(\gcd(n,q)&gt;1\)</span>.</li>
+</ol>
+<p>Moreover the correspondence is one-to-one: Dirichlet characters mod <span class="math inline">\(q\)</span> correspond bijectively to characters of <span class="math inline">\((\Z/q\Z)^\times\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>Extension definition ⇒ the three properties.</strong> (1): <span class="math inline">\(n\)</span> and <span class="math inline">\(n+q\)</span> have the same gcd with <span class="math inline">\(q\)</span> and the same remainder mod <span class="math inline">\(q\)</span>, so <span class="math inline">\(\chi(n+q)=\chi(n)\)</span> in both cases. (3): <span class="math inline">\(\chi^\flat\)</span> takes values that are roots of unity, hence nonzero, so <span class="math inline">\(\chi(n)=0\)</span> happens exactly when <span class="math inline">\(\gcd(n,q)&gt;1\)</span>. (2): if <span class="math inline">\(m,n\)</span> are both coprime to <span class="math inline">\(q\)</span>, then so is <span class="math inline">\(mn\)</span>, and <span class="math inline">\(\chi(mn)=\chi^\flat(\overline{mn})=\chi^\flat(\bar m)\chi^\flat(\bar n)\)</span>; if one of <span class="math inline">\(m,n\)</span> is not coprime to <span class="math inline">\(q\)</span> (say a prime <span class="math inline">\(p\)</span> divides both <span class="math inline">\(m\)</span> and <span class="math inline">\(q\)</span>), then <span class="math inline">\(p\)</span> also divides <span class="math inline">\(mn\)</span>, and both sides are <span class="math inline">\(0\)</span>.</p>
+<p><strong>The three properties ⇒ extension definition.</strong> Suppose <span class="math inline">\(\chi\)</span> satisfies (1)(2)(3). By (1), <span class="math inline">\(\chi(n)\)</span> depends only on <span class="math inline">\(n\bmod q\)</span>, so <span class="math inline">\(\chi^\flat(\bar n):=\chi(n)\)</span> is a well-defined function on <span class="math inline">\((\Z/q\Z)^\times\)</span>; by (3) its values are nonzero, i.e. lie in <span class="math inline">\(\C^\times\)</span>; by (2) it preserves multiplication. So <span class="math inline">\(\chi^\flat\)</span> is a character of <span class="math inline">\((\Z/q\Z)^\times\)</span>, and <span class="math inline">\(\chi\)</span> is exactly its extension (taking <span class="math inline">\(0\)</span> where not coprime to <span class="math inline">\(q\)</span>, by (3)).</p>
+<p>The two constructions are mutually inverse, so the correspondence is one-to-one.</p>
+</div>
+<p>After the definition, the GRH tutorial adds a remark: complete multiplicativity and <span class="math inline">\(\chi(1)\ne0\)</span> give <span class="math inline">\(\chi(1)=1\)</span> (<span class="math inline">\(\chi(1)=\chi(1)^2\)</span>); an <span class="math inline">\(n\)</span> coprime to <span class="math inline">\(q\)</span> has finite order, so <span class="math inline">\(\chi(n)\)</span> is a root of unity. Under the extension definition, these two facts are the basic properties of Section 12.1.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Characters mod 1</span></div>
+<p>When <span class="math inline">\(q=1\)</span>, <span class="math inline">\(\gcd(n,1)=1\)</span> for all <span class="math inline">\(n\)</span>, <span class="math inline">\((\Z/1\Z)^\times\)</span> is the group with one element, its only character extends to the function identically equal to <span class="math inline">\(1\)</span>, and the corresponding <span class="math inline">\(L\)</span>-function is <span class="math inline">\(\zeta(s)\)</span>. So GRH contains the Riemann hypothesis (GRH tutorial Section 1.1).</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Dirichlet characters in grh-lean</span></div>
+<p>[code] The GRH statement <code>DirichletLNonvanishingRightOfHalf</code> in <code>grh/src/Statements.lean</code> reads: for all <span class="math inline">\(N\)</span>, all <code>χ : DirichletCharacter ℂ N</code> and <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> (with <span class="math inline">\(\chi\ne1\)</span> or <span class="math inline">\(s\ne1\)</span>), <code>DirichletCharacter.LFunction χ s ≠ 0</code>. [inference] In Mathlib, <code>DirichletCharacter ℂ N</code> is defined as a “multiplicative character” on <code>ZMod N</code>: a map that preserves multiplication and sends non-units to <span class="math inline">\(0\)</span>. This is exactly the extension definition of this section, with the integers replaced by residue classes mod <span class="math inline">\(N\)</span>.</p>
+</div>
+<h3 id="s12-22">There are φ(q) of them; the principal character</h3>
+<p>By Section 12.2, <span class="math inline">\(|\widehat{(\Z/q\Z)^\times}|=|(\Z/q\Z)^\times|=\varphi(q)\)</span>, so <strong>there are exactly <span class="math inline">\(\varphi(q)\)</span> Dirichlet characters mod <span class="math inline">\(q\)</span></strong> (GRH tutorial Section 1.5: “there are <span class="math inline">\(\varphi(q)\)</span> characters mod <span class="math inline">\(q\)</span>”). Under pointwise multiplication they form a group isomorphic to <span class="math inline">\((\Z/q\Z)^\times\)</span>.</p>
+<p>The extension of the trivial character is called the <strong>principal character</strong>, written <span class="math inline">\(\chi_0\)</span> (or <span class="math inline">\(\chi_{0,q}\)</span> when the modulus needs emphasis): <span class="math display">\[\chi_0(n)=\begin{cases}1,&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1.\end{cases}\]</span> Its <span class="math inline">\(L\)</span>-function is <span class="math inline">\(L(s,\chi_0)=\zeta(s)\prod_{p\mid q}(1-p^{-s})\)</span> (by the Euler product, Section 8.8 of Chapter 8); for example mod <span class="math inline">\(4\)</span>, <span class="math inline">\(L(s,\chi_0)=(1-2^{-s})\zeta(s)\)</span> (GRH tutorial Example 1). Note that the principal character mod <span class="math inline">\(q\)</span> is not the constant <span class="math inline">\(1\)</span>: it is <span class="math inline">\(0\)</span> where not coprime to <span class="math inline">\(q\)</span>.</p>
+<p>In the language of Dirichlet characters, the two orthogonality relations read: for <span class="math inline">\(\chi,\psi\bmod q\)</span> and integers <span class="math inline">\(m,n\)</span>, <span class="math display">\[\sum_{n=1}^{q}\chi(n)\overline{\psi(n)}=\begin{cases}\varphi(q),&amp;\chi=\psi,\\0,&amp;\chi\ne\psi;\end{cases}\qquad\sum_{\chi\bmod q}\chi(m)\overline{\chi(n)}=\begin{cases}\varphi(q),&amp;\gcd(mn,q)=1,\ m\equiv n\pmod q,\\0,&amp;\text{otherwise}.\end{cases}\]</span> (An <span class="math inline">\(n\)</span> not coprime to <span class="math inline">\(q\)</span> contributes <span class="math inline">\(0\)</span>, so the first sum can be taken over the full range <span class="math inline">\(1,\dots,q\)</span>.) In particular, the sum of a nonprincipal character over any <span class="math inline">\(q\)</span> consecutive integers is <span class="math inline">\(0\)</span>. This is used in Chapter 13 to prove that <span class="math inline">\(L(s,\chi)\)</span> converges in <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>.</p>
+<h3 id="s12-23">Real and complex characters</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Real characters, quadratic characters, order of a character</span></div>
+<p>A character whose values are all real is called a <strong>real character</strong>; otherwise it is a <strong>complex character</strong>. A nonprincipal real character is called a <strong>quadratic character</strong>. The smallest positive integer <span class="math inline">\(k\)</span> with <span class="math inline">\(\chi^k=\chi_0\)</span> is called the <strong>order</strong> of <span class="math inline">\(\chi\)</span>; then the nonzero values of <span class="math inline">\(\chi\)</span> are all <span class="math inline">\(k\)</span>-th roots of unity.</p>
+</div>
+<p>The values of a real character are real roots of unity, so they can only be <span class="math inline">\(\pm1\)</span> (or <span class="math inline">\(0\)</span>). Hence <span class="math inline">\(\chi\)</span> is real <span class="math inline">\(\iff\chi=\overline\chi\iff\chi^2=\chi_0\iff\)</span> <span class="math inline">\(\chi\)</span> has order <span class="math inline">\(1\)</span> or <span class="math inline">\(2\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The number of real characters</span></div>
+<p>The number of real characters mod <span class="math inline">\(q\)</span> equals the number of solutions of the congruence <span class="math inline">\(x^2\equiv1\pmod q\)</span> in <span class="math inline">\((\Z/q\Z)^\times\)</span>. In particular, for an odd prime <span class="math inline">\(p\)</span>, there are exactly two real characters mod <span class="math inline">\(p\)</span>: the principal character and the Legendre symbol <span class="math inline">\(\left(\frac{\cdot}{p}\right)\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>The real characters are the elements of <span class="math inline">\(\widehat G\)</span> with <span class="math inline">\(\chi^2=\chi_0\)</span>, where <span class="math inline">\(G=(\Z/q\Z)^\times\)</span>. The isomorphism <span class="math inline">\(\widehat G\cong G\)</span> sends elements with <span class="math inline">\(y^2=e\)</span> bijectively to elements with <span class="math inline">\(y^2=e\)</span> (isomorphisms preserve the property “square equals the identity”), so the two counts agree.</p>
+<p>For <span class="math inline">\(q=p\)</span>: <span class="math inline">\(G=\langle g\rangle\)</span> is cyclic of order <span class="math inline">\(p-1\)</span> (primitive roots, Section 6.6 of Chapter 6), and the character <span class="math inline">\(\chi_j(g^k)=\zeta_{p-1}^{jk}\)</span> is real if and only if <span class="math inline">\(\zeta_{p-1}^j=\pm1\)</span>, i.e. <span class="math inline">\(j=0\)</span> or <span class="math inline">\(j=\frac{p-1}2\)</span>. For <span class="math inline">\(j=\frac{p-1}2\)</span>, <span class="math inline">\(\chi(g^k)=(-1)^k\)</span>: elements with even index get <span class="math inline">\(1\)</span> and those with odd index get <span class="math inline">\(-1\)</span>. By Section 7.2 of Chapter 7, the elements with even index are exactly the quadratic residues, so this character is the Legendre symbol.</p>
+</div>
+<p>This fills in the remark left at the end of Section 7.8 of Chapter 7: the only nontrivial real character mod <span class="math inline">\(d\)</span> is <span class="math inline">\(\left(\frac{\cdot}{d}\right)\)</span>, and the <span class="math inline">\(\chi_K\)</span> in the proof is this character.</p>
+<h3 id="s12-24">Parity</h3>
+<p>From <span class="math inline">\(\chi(-1)^2=\chi(1)=1\)</span>, <span class="math inline">\(\chi(-1)=\pm1\)</span>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Odd and even characters</span></div>
+<p>A character with <span class="math inline">\(\chi(-1)=1\)</span> is called <strong>even</strong>, and one with <span class="math inline">\(\chi(-1)=-1\)</span> is called <strong>odd</strong>. Even characters satisfy <span class="math inline">\(\chi(-n)=\chi(n)\)</span>, odd characters <span class="math inline">\(\chi(-n)=-\chi(n)\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Half odd, half even</span></div>
+<p>If <span class="math inline">\(q\ge3\)</span>, exactly half of the characters mod <span class="math inline">\(q\)</span> are odd and half are even.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>The map <span class="math inline">\(\widehat G\to\{\pm1\}\)</span>, <span class="math inline">\(\chi\mapsto\chi(-1)\)</span> is a group homomorphism (<span class="math inline">\((\chi\psi)(-1)=\chi(-1)\psi(-1)\)</span>). For <span class="math inline">\(q\ge3\)</span>, <span class="math inline">\(-1\not\equiv1\pmod q\)</span>, i.e. <span class="math inline">\(-1\)</span> is not the identity, so by the point-separation lemma there is a <span class="math inline">\(\chi\)</span> with <span class="math inline">\(\chi(-1)\ne1\)</span>, i.e. <span class="math inline">\(\chi(-1)=-1\)</span>. So the homomorphism is surjective, and by the counting theorem of Section 6.5 of Chapter 6, the kernel (the even characters) has exactly <span class="math inline">\(|\widehat G|/2\)</span> elements.</p>
+</div>
+<p>Parity decides whether <span class="math inline">\(\Gamma(\frac s2)\)</span> or <span class="math inline">\(\Gamma(\frac{s+1}2)\)</span> appears in the functional equation of <span class="math inline">\(L(s,\chi)\)</span> (previewed at the end of Chapter 10; Chapter 13). The <span class="math inline">\(\chi_K\)</span> in the proof is an odd character (Section 7.8 of Chapter 7).</p>
+<h2 id="s12-25">12.8 Complete character tables mod 3, 4, 5, 7, 8</h2>
+<p>The five tables below were all checked entry by entry with python (including the homomorphism property, orthogonality relations, conductors and Gauss sums). The tables list only <span class="math inline">\(a\)</span> coprime to <span class="math inline">\(q\)</span>; on other integers the characters are <span class="math inline">\(0\)</span>. The “conductor” column is explained in Section 12.9 and can be skipped for now.</p>
+<p><strong>Mod 3</strong>: <span class="math inline">\((\Z/3\Z)^\times=\{1,2\}=\langle2\rangle\cong C_2\)</span>.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th>order</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-3}=\left(\frac{\cdot}{3}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>odd</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mod 4</strong>: <span class="math inline">\((\Z/4\Z)^\times=\{1,3\}=\langle3\rangle\cong C_2\)</span>. The nonprincipal character keeps the name <span class="math inline">\(\chi_4\)</span> from GRH tutorial Example 1; it is <span class="math inline">\(\chi_4(n)=(-1)^{(n-1)/2}\)</span> (<span class="math inline">\(n\)</span> odd), and <span class="math inline">\(L(s,\chi_4)=1-3^{-s}+5^{-s}-7^{-s}+\cdots\)</span> is the Dirichlet <span class="math inline">\(\beta\)</span> function. Under the “discriminant” naming used below at modulus <span class="math inline">\(8\)</span>, it is also often written <span class="math inline">\(\chi_{-4}\)</span> (Chapter 13 uses that name); in this chapter, to distinguish the character mod <span class="math inline">\(4\)</span> from its lift mod <span class="math inline">\(8\)</span>, <span class="math inline">\(\chi_4\)</span> refers to the one mod <span class="math inline">\(4\)</span>.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th>order</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>odd</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mod 5</strong>: primitive root <span class="math inline">\(2\)</span>, <span class="math inline">\((\Z/5\Z)^\times\cong C_4\)</span>, <span class="math inline">\(\chi_j(2)=i^j\)</span> (the table in Section 12.4).</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th><span class="math inline">\(a=4\)</span></th>
+<th>order</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>4</td>
+<td>odd</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2=\left(\frac{\cdot}{5}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>2</td>
+<td>even</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3=\overline{\chi_1}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>4</td>
+<td>odd</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mod 7</strong>: primitive root <span class="math inline">\(3\)</span>, indices <span class="math inline">\(\operatorname{ind}_3(1,2,3,4,5,6)=(0,2,1,4,5,3)\)</span>. Let <span class="math inline">\(\omega=e^{2\pi i/6}=e^{i\pi/3}\)</span> and <span class="math inline">\(\chi_j(3)=\omega^j\)</span>, so <span class="math inline">\(\chi_j(a)=\omega^{j\cdot\operatorname{ind}_3a}\)</span>. Note <span class="math inline">\(\omega^3=-1\)</span>, <span class="math inline">\(\omega^2=e^{2\pi i/3}\)</span>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th>order</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>odd</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>even</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3=\left(\frac{\cdot}{7}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>odd</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_4=\overline{\chi_2}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>even</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_5=\overline{\chi_1}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>odd</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\chi_3\)</span> takes the value <span class="math inline">\(1\)</span> on the quadratic residues <span class="math inline">\(1,2,4\)</span>; it is the <span class="math inline">\(\chi_K\)</span> of Chapter 7 with <span class="math inline">\(d=7\)</span>, an odd character. The values of <span class="math inline">\(\chi_2,\chi_4\)</span> are cube roots of unity; they are called <strong>cubic characters</strong>. <span class="math inline">\(\chi_j(6)=\omega^{3j}=(-1)^j\)</span>, so the characters with odd <span class="math inline">\(j\)</span> are odd, exactly half, in accordance with the theorem of Section 12.7.</p>
+<p><strong>Mod 8</strong>: <span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}\cong C_2\times C_2\)</span>, and all characters are real. The three nonprincipal characters are conventionally named by the “discriminant” of the Kronecker symbol (Section 7.7 of Chapter 7; here we use it only as a name).</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th>formula (<span class="math inline">\(n\)</span> odd)</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td></td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-4}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\((-1)^{(n-1)/2}\)</span></td>
+<td>odd</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_8\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\((-1)^{(n^2-1)/8}\)</span></td>
+<td>even</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-8}=\chi_{-4}\chi_8\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td>odd</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\chi_8(p)=\left(\frac2p\right)\)</span> is the second supplementary law of Chapter 7, and <span class="math inline">\(\chi_{-4}(p)=\left(\frac{-1}{p}\right)\)</span> is the first. <span class="math inline">\(\chi_{-4}\)</span> agrees with <span class="math inline">\(\chi_4\)</span> mod <span class="math inline">\(4\)</span> on odd numbers; the next section will say it is “lifted” from <span class="math inline">\(\chi_4\)</span>. The condition <span class="math inline">\(d\equiv7\pmod8\)</span> says <span class="math inline">\(\chi_{-4}(d)=-1\)</span> and <span class="math inline">\(\chi_8(d)=1\)</span>.</p>
+<h2 id="s12-26">12.9 Lifting characters to a bigger clock face: induction, conductor and primitive characters</h2>
+<h3 id="s12-27">The reduction map is surjective</h3>
+<p>Video chapter 1 talked about “lifting characters to a bigger clock face”. The bigger the clock face, the finer the marks: a residue class mod <span class="math inline">\(q\)</span> splits into <span class="math inline">\(q&#39;\)</span> finer classes on the clock face mod <span class="math inline">\(qq&#39;\)</span>. Conversely, there is a natural “reduction” map from the fine clock face to the coarse one.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: The reduction map</span></div>
+<p>Let <span class="math inline">\(d\mid q\)</span>. The map <span class="math display">\[\pi:(\Z/q\Z)^\times\to(\Z/d\Z)^\times,\qquad n\bmod q\mapsto n\bmod d\]</span> is a well-defined surjective homomorphism, and every element has exactly <span class="math inline">\(\varphi(q)/\varphi(d)\)</span> preimages.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>Well defined</strong>: <span class="math inline">\(n\equiv n&#39;\pmod q\)</span> implies <span class="math inline">\(n\equiv n&#39;\pmod d\)</span>; <span class="math inline">\(\gcd(n,q)=1\)</span> implies <span class="math inline">\(\gcd(n,d)=1\)</span>. <strong>Homomorphism</strong>: clear. <strong>Surjective</strong>: given <span class="math inline">\(\gcd(b,d)=1\)</span>, we need <span class="math inline">\(t\)</span> with <span class="math inline">\(b+td\)</span> coprime to <span class="math inline">\(q\)</span>. Let <span class="math inline">\(p_1,\dots,p_s\)</span> be the primes dividing <span class="math inline">\(q\)</span> but not <span class="math inline">\(d\)</span>. For each <span class="math inline">\(p_i\)</span>, <span class="math inline">\(d\)</span> is invertible mod <span class="math inline">\(p_i\)</span>, and <span class="math inline">\(b+td\equiv0\pmod{p_i}\)</span> rules out only one residue class of <span class="math inline">\(t\)</span>, so we can choose <span class="math inline">\(t_i\)</span> with <span class="math inline">\(p_i\nmid b+t_id\)</span>. By the Chinese remainder theorem (Chapter 5) take <span class="math inline">\(t\equiv t_i\pmod{p_i}\)</span> (for all <span class="math inline">\(i\)</span>). Check each prime factor <span class="math inline">\(p\)</span> of <span class="math inline">\(q\)</span>: if <span class="math inline">\(p\mid d\)</span>, then <span class="math inline">\(p\nmid b\)</span> while <span class="math inline">\(p\mid td\)</span>, so <span class="math inline">\(p\nmid b+td\)</span>; if <span class="math inline">\(p\nmid d\)</span>, then <span class="math inline">\(p\)</span> is some <span class="math inline">\(p_i\)</span>, and by the choice <span class="math inline">\(p\nmid b+td\)</span>. So <span class="math inline">\(\gcd(b+td,q)=1\)</span>, and it is <span class="math inline">\(\equiv b\pmod d\)</span>. <strong>Number of preimages</strong>: by Section 6.5 of Chapter 6, each preimage set is a coset of the kernel and has <span class="math inline">\(|\ker\pi|=\varphi(q)/\varphi(d)\)</span> elements.</p>
+</div>
+<p>For example, <span class="math inline">\(q=12\)</span>, <span class="math inline">\(d=4\)</span>: the representative <span class="math inline">\(3\)</span> of <span class="math inline">\(3\bmod4\)</span> is not coprime to <span class="math inline">\(12\)</span>, but <span class="math inline">\(3+4=7\)</span> is; the preimages of <span class="math inline">\(3\bmod 4\)</span> are <span class="math inline">\(\{7,11\}\)</span>, exactly <span class="math inline">\(\varphi(12)/\varphi(4)=2\)</span> of them.</p>
+<h3 id="s12-28">Lifting (induction)</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Induced character</span></div>
+<p>Let <span class="math inline">\(d\mid q\)</span> and let <span class="math inline">\(\chi^*\)</span> be a character mod <span class="math inline">\(d\)</span>. The character mod <span class="math inline">\(q\)</span> <span class="math display">\[\chi(n)=\begin{cases}\chi^*(n),&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1\end{cases}\]</span> (i.e. the extension of the character <span class="math inline">\(\chi^*\circ\pi\)</span> of <span class="math inline">\((\Z/q\Z)^\times\)</span>) is called the character <strong>induced by <span class="math inline">\(\chi^*\)</span></strong>; we also say <span class="math inline">\(\chi\)</span> is the <strong>lift</strong> of <span class="math inline">\(\chi^*\)</span> to modulus <span class="math inline">\(q\)</span>.</p>
+</div>
+<p><span class="math inline">\(\chi^*\circ\pi\)</span> is a composition of homomorphisms, so it really is a character. Since <span class="math inline">\(\pi\)</span> is surjective, different <span class="math inline">\(\chi^*\)</span> give different <span class="math inline">\(\chi\)</span>, so the <span class="math inline">\(\varphi(d)\)</span> characters mod <span class="math inline">\(d\)</span> “embed” intact among the <span class="math inline">\(\varphi(q)\)</span> characters mod <span class="math inline">\(q\)</span>.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: After lifting, a few values become 0</span></div>
+<p><span class="math inline">\(\chi\)</span> and <span class="math inline">\(\chi^*\)</span> differ only at <span class="math inline">\(n\)</span> that are “coprime to <span class="math inline">\(d\)</span> but not coprime to <span class="math inline">\(q\)</span>”. For example, lift <span class="math inline">\(\chi_4\)</span> mod <span class="math inline">\(4\)</span> to modulus <span class="math inline">\(12\)</span>: <span class="math inline">\(\chi_4(3)=-1\)</span>, yet the lifted character is <span class="math inline">\(0\)</span> at <span class="math inline">\(3\)</span>. Lifting <span class="math inline">\(\chi_4\)</span> to modulus <span class="math inline">\(8\)</span>, on the other hand, changes no values (coprime to <span class="math inline">\(4\)</span> is equivalent to coprime to <span class="math inline">\(8\)</span>: both mean “odd”), and the result is exactly the <span class="math inline">\(\chi_{-4}\)</span> of Section 12.8.</p>
+</div>
+<p>Lifting changes values only at finitely many primes, so its effect on the <span class="math inline">\(L\)</span>-function is also just finitely many Euler factors. Let <span class="math inline">\(\chi\)</span> be the lift of <span class="math inline">\(\chi^*\)</span>. For primes <span class="math inline">\(p\nmid q\)</span>, <span class="math inline">\(\chi(p)=\chi^*(p)\)</span>; for <span class="math inline">\(p\mid q\)</span>, <span class="math inline">\(\chi(p)=0\)</span>; for <span class="math inline">\(p\mid d\)</span>, <span class="math inline">\(\chi^*(p)=0\)</span>. By the Euler product (Section 8.8 of Chapter 8), in <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>, <span class="math display">\[L(s,\chi)=\prod_{p\nmid q}\frac1{1-\chi^*(p)p^{-s}}=L(s,\chi^*)\prod_{p\mid q,\ p\nmid d}\big(1-\chi^*(p)p^{-s}\big).\tag{12.3}\]</span> The extra factors on the right are finitely many <span class="math inline">\(1-\chi^*(p)p^{-s}\)</span>; for one to vanish we need <span class="math inline">\(|p^{-s}|=p^{-\operatorname{Re}s}=1\)</span>, i.e. <span class="math inline">\(\operatorname{Re}s=0\)</span>. So (after analytic continuation, Chapter 13) in the range <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>, <span class="math inline">\(L(s,\chi)\)</span> and <span class="math inline">\(L(s,\chi^*)\)</span> <strong>have exactly the same zeros</strong>.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: grh-lean: first lift to modulus q₀ = 18480 q</span></div>
+<ul>
+<li>[code] The proof of <code>grh</code> in <code>grh/src/New/Reduction/OneSidedBound.lean</code> says right at the start: apply the one-sided criterion to “the character mod <span class="math inline">\(q_0=18480\,q\)</span> induced by <span class="math inline">\(\chi\)</span>”, with <span class="math inline">\(d_0=q_0/2-1=9240q-1\)</span>. In the code this lift is written <code>χ.changeLevel (dvd_mul_left q 18480)</code>, and the comment on the last step reads “induction multiplies <span class="math inline">\(L(s,\chi)\)</span> by finitely many factors <span class="math inline">\(1-\chi(p)p^{-s}\)</span>” (Mathlib lemma <code>LFunction_changeLevel</code>). This is (12.3), so nonvanishing of the lifted <span class="math inline">\(L\)</span>-function implies nonvanishing of the original <span class="math inline">\(L(s,\chi)\)</span>.</li>
+<li>[code] The one-sided criterion <code>New.LFunction_ne_zero_of_primeRemainder_le</code> requires <span class="math inline">\(q_0\)</span> to be a positive multiple of <span class="math inline">\(8\)</span>, and its conclusion holds for every character mod <span class="math inline">\(q_0\)</span>; <code>Parameters</code> requires <span class="math inline">\(q_0\)</span> to be a multiple of <span class="math inline">\(18480\)</span>. <span class="math inline">\(q_0=18480\,q\)</span> satisfies both and is also a multiple of <span class="math inline">\(q\)</span>, so any character mod <span class="math inline">\(q\)</span> can be lifted to it.</li>
+<li>[inference] This is the whole reason why “it suffices to prove the result for a special family of moduli <span class="math inline">\(q_0\)</span>; other moduli follow by lifting”. Chapter 14 covers the criterion itself in detail.</li>
+<li>Video chapter 1 at 51:21, “Lifting characters to a bigger clock face”, is exactly the lifting (induction) of this section: move a character mod <span class="math inline">\(q\)</span> to a bigger modulus, and the <span class="math inline">\(L\)</span>-function changes only by finitely many Euler factors (12.3), with the zeros in <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> unchanged.</li>
+</ul>
+</div>
+<h3 id="s12-29">Conductor and primitive characters</h3>
+<p>The same character may be lifted from several different moduli. For example, some character mod <span class="math inline">\(24\)</span> might come from modulus <span class="math inline">\(12\)</span>, and that one in turn from modulus <span class="math inline">\(4\)</span>. We want to find the “most primitive” one. First we give a criterion that decides this without constructing <span class="math inline">\(\chi^*\)</span>.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Criterion for induction</span></div>
+<p>Let <span class="math inline">\(d\mid q\)</span> and let <span class="math inline">\(\chi\)</span> be a character mod <span class="math inline">\(q\)</span>. Then <span class="math inline">\(\chi\)</span> is induced by some character mod <span class="math inline">\(d\)</span> if and only if <span class="math display">\[\chi(n)=1\quad\text{for all}\ n\ \text{with}\ \gcd(n,q)=1,\ n\equiv1\pmod d.\]</span> In that case the character <span class="math inline">\(\chi^*\)</span> mod <span class="math inline">\(d\)</span> inducing it is unique.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>“⇒”: if <span class="math inline">\(\chi=\chi^*\circ\pi\)</span>, then for <span class="math inline">\(n\equiv1\pmod d\)</span>, <span class="math inline">\(\chi(n)=\chi^*(1)=1\)</span>. “⇐”: first show that on numbers coprime to <span class="math inline">\(q\)</span>, <span class="math inline">\(\chi\)</span> depends only on the remainder mod <span class="math inline">\(d\)</span>. Let <span class="math inline">\(m,n\)</span> be coprime to <span class="math inline">\(q\)</span> with <span class="math inline">\(m\equiv n\pmod d\)</span>. Take <span class="math inline">\(m&#39;\)</span> with <span class="math inline">\(mm&#39;\equiv1\pmod q\)</span>; since <span class="math inline">\(d\mid q\)</span>, <span class="math inline">\(mm&#39;\equiv1\pmod d\)</span>, so <span class="math inline">\(nm&#39;\equiv mm&#39;\equiv1\pmod d\)</span>, and <span class="math inline">\(nm&#39;\)</span> is coprime to <span class="math inline">\(q\)</span>. By the condition <span class="math inline">\(\chi(nm&#39;)=1\)</span>, i.e. <span class="math inline">\(\chi(n)\chi(m&#39;)=1=\chi(m)\chi(m&#39;)\)</span>, so <span class="math inline">\(\chi(n)=\chi(m)\)</span>. So for <span class="math inline">\(b\in(\Z/d\Z)^\times\)</span> we can define <span class="math inline">\(\chi^*(b)=\chi(n)\)</span>, where <span class="math inline">\(n\)</span> is any preimage of <span class="math inline">\(b\)</span> coprime to <span class="math inline">\(q\)</span> (which exists by the reduction map lemma). It preserves multiplication (take the product of preimages as a preimage of <span class="math inline">\(bb&#39;\)</span>), so it is a character mod <span class="math inline">\(d\)</span>, and <span class="math inline">\(\chi=\chi^*\circ\pi\)</span>. Uniqueness follows from the surjectivity of <span class="math inline">\(\pi\)</span>.</p>
+</div>
+<div class="box def"><div class="bl">Definition<span class="bt">: Conductor and primitive character</span></div>
+<p>The <strong>conductor</strong> <span class="math inline">\(f(\chi)\)</span> of a character <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(q\)</span> is the smallest positive divisor <span class="math inline">\(d\mid q\)</span> such that <span class="math inline">\(\chi\)</span> is induced by a character mod <span class="math inline">\(d\)</span>. If <span class="math inline">\(f(\chi)=q\)</span>, i.e. <span class="math inline">\(\chi\)</span> is not induced from any smaller modulus, <span class="math inline">\(\chi\)</span> is called a <strong>primitive character</strong>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Every character comes from a unique primitive character</span></div>
+<p>Let <span class="math inline">\(\chi\bmod q\)</span> have conductor <span class="math inline">\(f\)</span>. Then</p>
+<ol type="1">
+<li><span class="math inline">\(\chi\)</span> is induced from modulus <span class="math inline">\(d\)</span> if and only if <span class="math inline">\(f\mid d\mid q\)</span>;</li>
+<li>the character <span class="math inline">\(\chi^*\)</span> mod <span class="math inline">\(f\)</span> inducing <span class="math inline">\(\chi\)</span> is unique, and <span class="math inline">\(\chi^*\)</span> is primitive.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>The key step: if <span class="math inline">\(\chi\)</span> is induced both from modulus <span class="math inline">\(d_1\)</span> and from modulus <span class="math inline">\(d_2\)</span>, then it is also induced from modulus <span class="math inline">\(d=\gcd(d_1,d_2)\)</span>.</strong> Use the criterion: let <span class="math inline">\(\gcd(n,q)=1\)</span>, <span class="math inline">\(n\equiv1\pmod d\)</span>; we must show <span class="math inline">\(\chi(n)=1\)</span>. By Bézout’s identity (Section 5.3 of Chapter 5) write <span class="math inline">\(d=ud_1+vd_2\)</span>, and write <span class="math inline">\(n-1=kd\)</span>. Let <span class="math inline">\(m=1+kud_1=n-kvd_2\)</span>; then <span class="math inline">\(m\equiv1\pmod{d_1}\)</span> and <span class="math inline">\(m\equiv n\pmod{d_2}\)</span>. <span class="math inline">\(m\)</span> need not be coprime to <span class="math inline">\(q\)</span>; fix this with the trick from the proof of the reduction map lemma: let <span class="math inline">\(L=\operatorname{lcm}(d_1,d_2)\)</span> and consider <span class="math inline">\(m+tL\)</span>. For a prime factor <span class="math inline">\(p\)</span> of <span class="math inline">\(q\)</span>: if <span class="math inline">\(p\mid d_1\)</span>, then <span class="math inline">\(m+tL\equiv1\pmod p\)</span>; if <span class="math inline">\(p\mid d_2\)</span>, then <span class="math inline">\(m+tL\equiv n\not\equiv0\pmod p\)</span>; the remaining <span class="math inline">\(p\)</span> do not divide <span class="math inline">\(L\)</span>, and the Chinese remainder theorem lets us choose <span class="math inline">\(t\)</span> to avoid <span class="math inline">\(p\mid m+tL\)</span>. This gives <span class="math inline">\(m&#39;=m+tL\)</span> coprime to <span class="math inline">\(q\)</span> with <span class="math inline">\(m&#39;\equiv1\pmod{d_1}\)</span>, <span class="math inline">\(m&#39;\equiv n\pmod{d_2}\)</span>. “Induced from <span class="math inline">\(d_1\)</span>” gives <span class="math inline">\(\chi(m&#39;)=1\)</span>; “induced from <span class="math inline">\(d_2\)</span>” means <span class="math inline">\(\chi\)</span> depends only on the remainder mod <span class="math inline">\(d_2\)</span>, so <span class="math inline">\(\chi(n)=\chi(m&#39;)=1\)</span>.</p>
+<p><strong>(1)</strong> If <span class="math inline">\(d\)</span> works, then by the key step so does <span class="math inline">\(\gcd(f,d)\)</span>; since <span class="math inline">\(\gcd(f,d)\le f\)</span>, minimality of <span class="math inline">\(f\)</span> gives <span class="math inline">\(\gcd(f,d)=f\)</span>, i.e. <span class="math inline">\(f\mid d\)</span>. Conversely, if <span class="math inline">\(f\mid d\mid q\)</span>, then <span class="math inline">\(n\equiv1\pmod d\)</span> implies <span class="math inline">\(n\equiv1\pmod f\)</span>, so the criterion’s condition also holds for <span class="math inline">\(d\)</span>.</p>
+<p><strong>(2)</strong> Uniqueness is in the criterion. If <span class="math inline">\(\chi^*\)</span> were not primitive, it would be induced from some modulus <span class="math inline">\(e\)</span> (<span class="math inline">\(e\mid f\)</span>, <span class="math inline">\(e&lt;f\)</span>); then for <span class="math inline">\(\gcd(n,q)=1\)</span>, <span class="math inline">\(n\equiv1\pmod e\)</span> we would have <span class="math inline">\(\chi(n)=\chi^*(n)=1\)</span>, i.e. <span class="math inline">\(\chi\)</span> would be induced from modulus <span class="math inline">\(e\)</span>, contradicting the minimality of <span class="math inline">\(f\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: Examples of conductors</span></div>
+<ul>
+<li><p><strong>Principal character</strong>: <span class="math inline">\(\chi_0\bmod q\)</span> is the lift of the unique character mod <span class="math inline">\(1\)</span>, with conductor <span class="math inline">\(1\)</span>. It is primitive if and only if <span class="math inline">\(q=1\)</span>.</p></li>
+<li><p><strong>Prime modulus</strong>: the only divisors of <span class="math inline">\(q=p\)</span> are <span class="math inline">\(1,p\)</span>; only the principal character is induced from modulus <span class="math inline">\(1\)</span>. So every nonprincipal character mod <span class="math inline">\(p\)</span> is primitive, with conductor <span class="math inline">\(p\)</span>.</p></li>
+<li><p><strong>Mod 8</strong>: <span class="math inline">\(\chi_{-4}\)</span> has conductor <span class="math inline">\(4\)</span> (lifted from <span class="math inline">\(\chi_4\)</span>); <span class="math inline">\(\chi_8\)</span>, <span class="math inline">\(\chi_{-8}\)</span> have conductor <span class="math inline">\(8\)</span> (check: <span class="math inline">\(5\equiv1\pmod4\)</span>, but <span class="math inline">\(\chi_8(5)=\chi_{-8}(5)=-1\ne1\)</span>, so they are not induced from modulus <span class="math inline">\(4\)</span>).</p></li>
+<li><p><strong>Mod 12</strong>: <span class="math inline">\((\Z/12\Z)^\times=\{1,5,7,11\}\cong(\Z/3\Z)^\times\times(\Z/4\Z)^\times\)</span>. The four characters are</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th>source</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>mod 1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>lift of <span class="math inline">\(\chi_{-3}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>mod 3</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>lift of <span class="math inline">\(\chi_4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>mod 4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>product of the two</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>primitive</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p>The values in the second row are <span class="math inline">\(\chi_{-3}\)</span> at <span class="math inline">\(n\bmod3\)</span> (<span class="math inline">\(5\equiv2\)</span>, <span class="math inline">\(7\equiv1\)</span>, <span class="math inline">\(11\equiv2\pmod 3\)</span>), and the third row is <span class="math inline">\(\chi_4\)</span> at <span class="math inline">\(n\bmod 4\)</span>. Only the last one is primitive.</p></li>
+</ul>
+</div>
+<h3 id="s12-30">Multiplying characters of different moduli</h3>
+<p>The axiomatic definition of Section 12.7 has an immediate use. Let <span class="math inline">\(\chi_1\bmod q_1\)</span>, <span class="math inline">\(\chi_2\bmod q_2\)</span>, and multiply them pointwise as functions on the integers: <span class="math inline">\((\chi_1\chi_2)(n)=\chi_1(n)\chi_2(n)\)</span>. Let <span class="math inline">\(Q=\operatorname{lcm}(q_1,q_2)\)</span>. Then <span class="math inline">\(\chi_1\chi_2\)</span> has period <span class="math inline">\(Q\)</span>, is completely multiplicative, and <span class="math inline">\((\chi_1\chi_2)(n)=0\)</span> if and only if <span class="math inline">\(\gcd(n,q_1)&gt;1\)</span> or <span class="math inline">\(\gcd(n,q_2)&gt;1\)</span>, i.e. if and only if <span class="math inline">\(\gcd(n,Q)&gt;1\)</span>. All three properties hold, so <strong><span class="math inline">\(\chi_1\chi_2\)</span> is a Dirichlet character mod <span class="math inline">\(Q\)</span></strong>, with no need to construct any group homomorphism. The last row of the mod <span class="math inline">\(12\)</span> table is <span class="math inline">\(\chi_{-3}\chi_4\)</span>. If <span class="math inline">\(q_1,q_2\)</span> are coprime and <span class="math inline">\(\chi_1,\chi_2\)</span> are both primitive, then <span class="math inline">\(\chi_1\chi_2\)</span> is also primitive (Exercise 6).</p>
+<p>This is exactly where the “quadratic twist” in the proof comes from. In the <span class="math inline">\(L(s,\eta\chi_d)\)</span> appearing in GRH tutorial Section 4.5 (and in the comparison table of Section 11.7 of Chapter 11), <span class="math inline">\(\eta\)</span> is a character mod <span class="math inline">\(q\)</span>, <span class="math inline">\(\chi_d=\left(\frac{\cdot}{d}\right)\)</span> is a character mod <span class="math inline">\(d\)</span>, and <span class="math inline">\(\eta\chi_d\)</span> is a character mod <span class="math inline">\(qd\)</span>. [code] The description in <code>grh/src/Lib/Analytic/QuadraticTwist.lean</code> says: <code>quadTwist χ d</code> is the character <span class="math inline">\(\chi\cdot(\cdot/d)\)</span> mod <span class="math inline">\(Nd\)</span> (<span class="math inline">\(\chi\)</span> mod <span class="math inline">\(N\)</span>, <span class="math inline">\(d\)</span> prime); the lemma <code>quadTwist_apply</code> in <code>grh/src/Lib/Analytic/EntireLFunction.lean</code> says its value at <span class="math inline">\(n\)</span> is <span class="math inline">\(\chi(n)\left(\frac nd\right)\)</span>.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The number of primitive characters</span></div>
+<p>Each character mod <span class="math inline">\(q\)</span> corresponds to exactly one pair (conductor <span class="math inline">\(f\mid q\)</span>, primitive character mod <span class="math inline">\(f\)</span>), and conversely each pair lifts to a character mod <span class="math inline">\(q\)</span>. Let <span class="math inline">\(\varphi^*(f)\)</span> be the number of primitive characters mod <span class="math inline">\(f\)</span>; then <span class="math inline">\(\varphi(q)=\sum_{f\mid q}\varphi^*(f)\)</span>. By Möbius inversion (Chapter 5), <span class="math display">\[\varphi^*(q)=\sum_{d\mid q}\mu(q/d)\varphi(d).\]</span> For example <span class="math inline">\(\varphi^*(8)=\varphi(8)-\varphi(4)=2\)</span> and <span class="math inline">\(\varphi^*(12)=\varphi(12)-\varphi(6)-\varphi(4)+\varphi(2)=1\)</span>, consistent with the examples above. When <span class="math inline">\(q\equiv2\pmod4\)</span>, <span class="math inline">\(\varphi^*(q)=0\)</span> (Exercise 7).</p>
+</div>
+<h3 id="s12-31">Why primitive characters</h3>
+<p>A primitive character is a character “without superfluous factors”. (12.3) says that the <span class="math inline">\(L\)</span>-function of a non-primitive character equals the <span class="math inline">\(L\)</span>-function of a primitive character times finitely many “superfluous” Euler factors. These superfluous factors have infinitely many zeros on the imaginary axis <span class="math inline">\(\operatorname{Re}s=0\)</span> and do not respect the symmetry <span class="math inline">\(s\leftrightarrow1-s\)</span>. So the beautiful <strong>functional equation</strong> of <span class="math inline">\(L\)</span>-functions, <span class="math inline">\(\xi(s,\chi)=\varepsilon(\chi)\xi(1-s,\overline\chi)\)</span> (previewed at the end of Chapter 10), holds only for primitive characters, and Chapter 13 discusses it under that assumption. The next section will show that the beautiful property <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span> of Gauss sums likewise holds only for primitive characters. Fortunately (12.3) tells us that for questions about zeros in <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>, primitive or not makes no difference.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Primitive characters in grh-lean</span></div>
+<ul>
+<li>[code] The lemma <code>New.exists_isPrimitive_changeLevel_eq</code> in <code>grh/src/Lib/Analytic/ZeroSymmetry.lean</code>: every complex Dirichlet character mod <span class="math inline">\(N\)</span> (<span class="math inline">\(N\ge1\)</span>) is induced by a primitive character, namely <code>χ.primitiveCharacter</code> at the conductor <code>χ.conductor</code>. The same file uses it to extend the zero symmetry given by the functional equation from primitive characters to all characters; one step, <code>gammaFactor_changeLevel</code>, uses that lifting does not change <span class="math inline">\(\chi(-1)\)</span>, i.e. <strong>lifting preserves parity</strong> (<span class="math inline">\(-1\)</span> is coprime to every <span class="math inline">\(q\)</span>, so <span class="math inline">\(\chi(-1)=\chi^*(-1)\)</span>).</li>
+<li>[code] <code>grh/src/Statements.lean</code> separately states <code>PrimitiveDirichletLZerosOnLine</code> (GRH for primitive characters), and <code>grh/src/Main.lean</code> obtains it as a special case of the general statement.</li>
+</ul>
+</div>
+<h2 id="s12-32">12.10 Gauss sums</h2>
+<h3 id="s12-33">Definition and first examples</h3>
+<p>So far we have used two kinds of characters: the <strong>additive</strong> characters <span class="math inline">\(a\mapsto e^{2\pi iab/q}\)</span> of <span class="math inline">\(\Z/q\Z\)</span> (Chapter 4), and the <strong>multiplicative</strong> characters <span class="math inline">\(\chi\)</span> of <span class="math inline">\((\Z/q\Z)^\times\)</span>. The Gauss sum blends the two together.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Gauss sum</span></div>
+<p>Let <span class="math inline">\(\chi\)</span> be a character mod <span class="math inline">\(q\)</span>. Its <strong>Gauss sum</strong> is <span class="math display">\[\tau(\chi)=\sum_{a=1}^{q}\chi(a)\,e^{2\pi ia/q}.\]</span> More generally, for an integer <span class="math inline">\(n\)</span> let <span class="math inline">\(\tau(\chi,n)=\sum_{a=1}^{q}\chi(a)e^{2\pi ian/q}\)</span>, so that <span class="math inline">\(\tau(\chi)=\tau(\chi,1)\)</span>.</p>
+</div>
+<p>Geometrically, <span class="math inline">\(\tau(\chi)\)</span> is the sum of the <span class="math inline">\(q\)</span>-th roots of unity <span class="math inline">\(e^{2\pi ia/q}\)</span>, each rotated by the “weight” <span class="math inline">\(\chi(a)\)</span>: placing the vectors <span class="math inline">\(\chi(a)e^{2\pi ia/q}\)</span> head to tail, the endpoint is <span class="math inline">\(\tau(\chi)\)</span> (Figure 12.3).</p>
+<figure>
+<svg viewBox="0 0 680 330" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><circle cx="115.0" cy="135.0" r="90.0" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="13.0" y1="135.0" x2="217.0" y2="135.0" stroke="#ddd"/><line x1="115.0" y1="33.0" x2="115.0" y2="237.0" stroke="#ddd"/><line x1="115.0" y1="135.0" x2="136.2" y2="108.4" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="136.2" y1="108.4" x2="128.6" y2="75.3" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="128.6" y1="75.3" x2="159.3" y2="90.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="159.3" y1="90.0" x2="128.6" y2="104.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="128.6" y1="104.8" x2="136.2" y2="71.6" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="136.2" y1="71.6" x2="115.0" y2="45.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="115.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="115.0" cy="45.0" r="4" fill="#1d4ed8"/><text x="115.0" y="263.0" font-size="12" fill="#1f2328" text-anchor="middle" >mod 7, χ = (·/7)</text><text x="115.0" y="279.0" font-size="11" fill="#555" text-anchor="middle" >endpoint τ = i√7, on the circle</text><circle cx="340.0" cy="135.0" r="90.0" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="238.0" y1="135.0" x2="442.0" y2="135.0" stroke="#ddd"/><line x1="340.0" y1="33.0" x2="340.0" y2="237.0" stroke="#ddd"/><line x1="340.0" y1="135.0" x2="361.2" y2="108.4" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="361.2" y1="108.4" x2="336.3" y2="131.5" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="336.3" y1="131.5" x2="308.2" y2="150.7" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="308.2" y1="150.7" x2="310.7" y2="116.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="310.7" y1="116.8" x2="278.2" y2="126.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="278.2" y1="126.8" x2="257.0" y2="100.2" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="340.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="257.0" cy="100.2" r="4" fill="#1d4ed8"/><text x="340.0" y="263.0" font-size="12" fill="#1f2328" text-anchor="middle" >mod 7, χ₁ (order 6)</text><text x="340.0" y="279.0" font-size="11" fill="#555" text-anchor="middle" >|τ| = √7 ≈ 2.646</text><circle cx="565.0" cy="135.0" r="90.1" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="462.9" y1="135.0" x2="667.1" y2="135.0" stroke="#ddd"/><line x1="565.0" y1="32.9" x2="565.0" y2="237.1" stroke="#ddd"/><line x1="565.0" y1="135.0" x2="587.5" y2="122.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="587.5" y1="122.0" x2="610.0" y2="135.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="610.0" y1="135.0" x2="587.5" y2="148.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="587.5" y1="148.0" x2="565.0" y2="135.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="565.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="565.0" cy="135.0" r="4" fill="#1d4ed8"/><text x="565.0" y="263.1" font-size="12" fill="#1f2328" text-anchor="middle" >mod 12, induced from mod 3</text><text x="565.0" y="279.1" font-size="11" fill="#555" text-anchor="middle" >non-primitive: τ = 0, back to the origin</text><text x="340.0" y="20.0" font-size="12" fill="#1f2328" text-anchor="middle" >χ(a)e^(2πia/q) (a = 1,…,q) placed head to tail; green dashed circle has radius √q</text>
+</svg>
+<figcaption>
+Figure 12.3. The Gauss sum τ(χ) is the endpoint (blue dot) of the vectors χ(a)e<sup>2πia/q</sup> placed head to tail. For primitive characters the endpoint lies on the circle of radius √q; on the right, the character mod 12 induced from mod 3 is not primitive and the path returns to the origin
+</figcaption>
+</figure>
+<div class="box ex"><div class="bl">Example<span class="bt">: A few small moduli</span></div>
+<ul>
+<li>Mod <span class="math inline">\(3\)</span>, <span class="math inline">\(\chi_{-3}\)</span>: <span class="math inline">\(\tau=e^{2\pi i/3}-e^{4\pi i/3}=2i\sin\frac{2\pi}3=i\sqrt3\)</span>.</li>
+<li>Mod <span class="math inline">\(4\)</span>, <span class="math inline">\(\chi_4\)</span>: <span class="math inline">\(\tau=i-(-i)=2i=i\sqrt4\)</span>.</li>
+<li>Mod <span class="math inline">\(5\)</span>, <span class="math inline">\(\chi_2=\left(\frac\cdot5\right)\)</span>: with <span class="math inline">\(\zeta=e^{2\pi i/5}\)</span>, <span class="math inline">\(\tau=\zeta-\zeta^2-\zeta^3+\zeta^4=2\cos72^\circ-2\cos144^\circ\approx0.618+1.618=2.236\approx\sqrt5\)</span>.</li>
+<li>Mod <span class="math inline">\(4\)</span>, principal character: <span class="math inline">\(\tau=i+(-i)=0\)</span>.</li>
+</ul>
+</div>
+<p>The first three examples all have modulus <span class="math inline">\(\sqrt q\)</span>, but the last one is <span class="math inline">\(0\)</span>. The difference: the first three are primitive characters, while the principal character mod <span class="math inline">\(4\)</span> has conductor <span class="math inline">\(1\)</span> and is not primitive.</p>
+<h3 id="s12-34">|τ(χ)| = √q</h3>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Shift lemma (separation property of Gauss sums)</span></div>
+<p>Let <span class="math inline">\(\chi\bmod q\)</span>.</p>
+<ol type="1">
+<li>If <span class="math inline">\(\gcd(n,q)=1\)</span>, then <span class="math inline">\(\tau(\chi,n)=\overline{\chi(n)}\,\tau(\chi)\)</span>.</li>
+<li>If <span class="math inline">\(\chi\)</span> is primitive and <span class="math inline">\(\gcd(n,q)&gt;1\)</span>, then <span class="math inline">\(\tau(\chi,n)=0\)</span>.</li>
+</ol>
+<p>Combining the two cases: when <span class="math inline">\(\chi\)</span> is primitive, <span class="math inline">\(\tau(\chi,n)=\overline{\chi(n)}\,\tau(\chi)\)</span> for all integers <span class="math inline">\(n\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>(1)</strong> As <span class="math inline">\(a\)</span> runs over a complete residue system mod <span class="math inline">\(q\)</span>, so does <span class="math inline">\(b=an\)</span> (<span class="math inline">\(n\)</span> is invertible mod <span class="math inline">\(q\)</span>), and <span class="math inline">\(\chi(a)=\chi(b)\overline{\chi(n)}\)</span> (because <span class="math inline">\(\chi(b)=\chi(a)\chi(n)\)</span> and <span class="math inline">\(|\chi(n)|=1\)</span>). So <span class="math display">\[\tau(\chi,n)=\sum_{b}\chi(b)\overline{\chi(n)}e^{2\pi ib/q}=\overline{\chi(n)}\tau(\chi).\]</span> <strong>(2)</strong> Let <span class="math inline">\(g=\gcd(n,q)&gt;1\)</span>, <span class="math inline">\(q_1=q/g&lt;q\)</span>, <span class="math inline">\(n=gn_1\)</span>; then <span class="math inline">\(e^{2\pi ian/q}=e^{2\pi ian_1/q_1}\)</span> depends only on <span class="math inline">\(a\bmod q_1\)</span>. Since <span class="math inline">\(\chi\)</span> is primitive, it is not induced from modulus <span class="math inline">\(q_1\)</span>, so by the criterion there is a <span class="math inline">\(c\)</span> with <span class="math inline">\(\gcd(c,q)=1\)</span>, <span class="math inline">\(c\equiv1\pmod{q_1}\)</span>, <span class="math inline">\(\chi(c)\ne1\)</span>. Replace the summation variable <span class="math inline">\(a\)</span> by <span class="math inline">\(ac\)</span> (which also runs over a complete residue system): <span class="math display">\[\tau(\chi,n)=\sum_a\chi(ac)e^{2\pi iacn_1/q_1}=\chi(c)\sum_a\chi(a)e^{2\pi ian_1/q_1}=\chi(c)\tau(\chi,n),\]</span> using <span class="math inline">\(ac\equiv a\pmod{q_1}\)</span>. Since <span class="math inline">\(\chi(c)\ne1\)</span>, <span class="math inline">\(\tau(\chi,n)=0\)</span>. The last statement: when <span class="math inline">\(\gcd(n,q)&gt;1\)</span>, <span class="math inline">\(\chi(n)=0\)</span>, and both sides are <span class="math inline">\(0\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Gauss sums of primitive characters</span></div>
+<p>If <span class="math inline">\(\chi\)</span> is a primitive character mod <span class="math inline">\(q\)</span>, then <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Compute <span class="math inline">\(T=\sum_{n=1}^{q}|\tau(\chi,n)|^2\)</span> in two ways.</p>
+<p><strong>Method one</strong> (shift lemma): <span class="math inline">\(|\tau(\chi,n)|^2=|\chi(n)|^2|\tau(\chi)|^2\)</span>, which is <span class="math inline">\(|\tau(\chi)|^2\)</span> when <span class="math inline">\(\gcd(n,q)=1\)</span> and <span class="math inline">\(0\)</span> otherwise. So <span class="math inline">\(T=\varphi(q)|\tau(\chi)|^2\)</span>.</p>
+<p><strong>Method two</strong> (direct expansion): with <span class="math inline">\(|z|^2=z\bar z\)</span>, <span class="math display">\[T=\sum_{n=1}^{q}\sum_{a=1}^{q}\sum_{b=1}^{q}\chi(a)\overline{\chi(b)}e^{2\pi i(a-b)n/q}=\sum_{a,b}\chi(a)\overline{\chi(b)}\sum_{n=1}^{q}e^{2\pi i(a-b)n/q}.\]</span> By the sum of roots of unity in Section 4.6 of Chapter 4, the innermost sum is <span class="math inline">\(q\)</span> when <span class="math inline">\(a\equiv b\pmod q\)</span> and <span class="math inline">\(0\)</span> otherwise (for <span class="math inline">\(1\le a,b\le q\)</span>, <span class="math inline">\(a\equiv b\)</span> means <span class="math inline">\(a=b\)</span>). So <span class="math inline">\(T=q\sum_{a=1}^{q}|\chi(a)|^2=q\varphi(q)\)</span>.</p>
+<p>Comparing the two, <span class="math inline">\(|\tau(\chi)|^2=q\)</span>.</p>
+</div>
+<p>Method two of the proof is the Plancherel identity for the additive characters of <span class="math inline">\(\Z/q\Z\)</span> (Section 12.5): <span class="math inline">\(n\mapsto\tau(\chi,n)\)</span> is essentially the Fourier transform of the function <span class="math inline">\(\chi\)</span>, and the shift lemma says this Fourier transform is <span class="math inline">\(\overline\chi\)</span> times the constant <span class="math inline">\(\tau(\chi)\)</span>. The proof in <code>grh-lean</code> follows the same idea, only replacing Plancherel by its close relative, Fourier inversion: first use the shift lemma (in the code, a call to Mathlib’s <code>IsPrimitive.fourierTransform_eq_inv_mul_gaussSum</code>) to write the Fourier transform of <span class="math inline">\(\chi\)</span> as <span class="math inline">\(\chi^{-1}(-k)\,\tau(\chi)\)</span>, then apply Fourier inversion at <span class="math inline">\(-1\)</span>; the comment says “the Gauss sum times its conjugate equals <span class="math inline">\(q\)</span>” [code] (<code>New.norm_gaussSum_of_isPrimitive</code> in <code>grh/src/Lib/Analytic/PolyaVinogradov.lean</code>).</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: For non-primitive characters |τ| can be anything</span></div>
+<p>Right side of Figure 12.3: for the character mod <span class="math inline">\(12\)</span> induced by <span class="math inline">\(\chi_{-3}\)</span>, <span class="math inline">\(\tau=0\)</span>. For the character mod <span class="math inline">\(12\)</span> induced by <span class="math inline">\(\chi_4\)</span>, python gives <span class="math inline">\(\tau=2i\)</span>, <span class="math inline">\(|\tau|=2\ne\sqrt{12}\)</span>. The trouble is in part 2 of the shift lemma: for non-primitive characters <span class="math inline">\(\tau(\chi,n)\)</span> need not vanish when <span class="math inline">\(\gcd(n,q)&gt;1\)</span> (for the character mod <span class="math inline">\(12\)</span> induced by <span class="math inline">\(\chi_4\)</span> above, <span class="math inline">\(\tau(\chi,3)=4i\)</span>), so the count in method one is wrong.</p>
+</div>
+<h3 id="s12-35">Real characters: τ² = χ(−1)q</h3>
+<p>For general <span class="math inline">\(\chi\)</span>, take conjugates: <span class="math display">\[\overline{\tau(\chi)}=\sum_a\overline{\chi(a)}e^{-2\pi ia/q}=\sum_b\overline{\chi(-b)}e^{2\pi ib/q}=\chi(-1)\,\tau(\overline\chi),\]</span> where we set <span class="math inline">\(b=-a\)</span> and used <span class="math inline">\(\overline{\chi(-b)}=\overline{\chi(-1)}\,\overline{\chi(b)}=\chi(-1)\overline{\chi(b)}\)</span> (<span class="math inline">\(\chi(-1)=\pm1\)</span> is real). If <span class="math inline">\(\chi\)</span> is a <strong>real</strong> primitive character, <span class="math inline">\(\overline\chi=\chi\)</span>, so <span class="math inline">\(\overline{\tau(\chi)}=\chi(-1)\tau(\chi)\)</span>, and combined with <span class="math inline">\(\tau\overline\tau=q\)</span>, <span class="math display">\[\tau(\chi)^2=\chi(-1)\,q.\]</span> For even real characters <span class="math inline">\(\tau=\pm\sqrt q\)</span>, for odd real characters <span class="math inline">\(\tau=\pm i\sqrt q\)</span>. The examples above, <span class="math inline">\(i\sqrt3\)</span>, <span class="math inline">\(2i\)</span>, <span class="math inline">\(\sqrt5\)</span>, all fit; <span class="math inline">\(\left(\frac\cdot7\right)\)</span> mod <span class="math inline">\(7\)</span> gives <span class="math inline">\(i\sqrt7\)</span>, and <span class="math inline">\(\chi_8\)</span>, <span class="math inline">\(\chi_{-8}\)</span> mod <span class="math inline">\(8\)</span> give <span class="math inline">\(2\sqrt2\)</span>, <span class="math inline">\(2\sqrt2\,i\)</span>. The sign <strong>is always positive</strong>; this is a famous and difficult theorem of Gauss [standard], not proved in this book.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Gauss sums, quadratic reciprocity and the functional equation (preview)</span></div>
+<ul>
+<li>[standard] For an odd prime <span class="math inline">\(p\)</span> and the Legendre symbol, <span class="math inline">\(\tau^2=\left(\frac{-1}p\right)p\)</span>. This shows that <span class="math inline">\(\sqrt{\pm p}\)</span> can be written as an integer combination of <span class="math inline">\(p\)</span>-th roots of unity, and the “Gauss sum proof” of quadratic reciprocity starts here: compute <span class="math inline">\(\tau^{\ell}\)</span> modulo <span class="math inline">\(\ell\)</span> (another odd prime) in two ways and compare, obtaining the relation between <span class="math inline">\(\left(\frac{\ell}{p}\right)\)</span> and <span class="math inline">\(\left(\frac{p}{\ell}\right)\)</span>. Chapter 7 used the lattice-point counting proof; Chapter 20 returns to this viewpoint when discussing cyclotomic fields.</li>
+<li>[standard] In the functional equation <span class="math inline">\(\xi(s,\chi)=\varepsilon(\chi)\xi(1-s,\overline\chi)\)</span> of a primitive character <span class="math inline">\(\chi\bmod q\)</span>, the constant is <span class="math inline">\(\varepsilon(\chi)=\frac{\tau(\chi)}{i^{a}\sqrt q}\)</span>, with <span class="math inline">\(a=0\)</span> (even) or <span class="math inline">\(1\)</span> (odd). <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span> is exactly what guarantees <span class="math inline">\(|\varepsilon(\chi)|=1\)</span> (previewed at the end of Chapter 10; Chapter 13). [code] <code>grh/src/Lib/Analytic/DirichletTheta.lean</code> calls <code>norm_gaussSum_of_isPrimitive</code> directly when proving the symmetry of the theta series of a primitive character.</li>
+</ul>
+</div>
+<div class="widget" data-wid="ch12-gauss"><div class="wcap">Interactive demo: Gauss sums: choose q and a character, and place χ(a)·e^(2πia/q) head to tail; for primitive characters the endpoint lies on the circle of radius √q, for non-primitive ones it does not<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s12-36">Application: the Pólya–Vinogradov inequality</h3>
+<p>How large can a character sum <span class="math inline">\(\sum_{n\le X}\chi(n)\)</span> be? A nonprincipal character sums to <span class="math inline">\(0\)</span> over every <span class="math inline">\(q\)</span> consecutive integers, so trivially <span class="math inline">\(\big|\sum_{n\le X}\chi(n)\big|\le q\)</span>. Gauss sums give a much better bound.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Pólya–Vinogradov inequality (primitive case)</span></div>
+<p>Let <span class="math inline">\(\chi\)</span> be a primitive character mod <span class="math inline">\(q&gt;1\)</span>. Then for all <span class="math inline">\(X\ge1\)</span>, <span class="math display">\[\Big|\sum_{1\le n\le X}\chi(n)\Big|\le\sqrt q\,(1+\ln q).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Apply the shift lemma to <span class="math inline">\(\overline\chi\)</span> (which is also primitive): <span class="math inline">\(\tau(\overline\chi,n)=\chi(n)\tau(\overline\chi)\)</span> for all <span class="math inline">\(n\)</span>. Since <span class="math inline">\(|\tau(\overline\chi)|=\sqrt q\ne0\)</span>, <span class="math display">\[\chi(n)=\frac1{\tau(\overline\chi)}\sum_{a=1}^{q}\overline{\chi(a)}e^{2\pi ian/q}.\]</span> This writes <span class="math inline">\(\chi\)</span> as a combination of additive characters (another Fourier expansion). Sum over <span class="math inline">\(1\le n\le X\)</span> and swap the order (the term <span class="math inline">\(a=q\)</span> vanishes since <span class="math inline">\(\chi(q)=0\)</span>): <span class="math display">\[\sum_{n\le X}\chi(n)=\frac1{\tau(\overline\chi)}\sum_{a=1}^{q-1}\overline{\chi(a)}\sum_{n\le X}z_a^n,\qquad z_a=e^{2\pi ia/q}\ne1.\]</span> For the geometric series, <span class="math inline">\(\big|\sum_{n=1}^{X}z^n\big|=\frac{|z^{X+1}-z|}{|z-1|}\le\frac{2}{|z-1|}\)</span>, and <span class="math inline">\(|z_a-1|=2\sin\frac{\pi a}{q}\)</span>. For <span class="math inline">\(1\le a\le q/2\)</span>, concavity of <span class="math inline">\(\sin\)</span> on <span class="math inline">\([0,\frac\pi2]\)</span> gives <span class="math inline">\(\sin\frac{\pi a}q\ge\frac{2a}q\)</span>; the terms for <span class="math inline">\(a\)</span> and <span class="math inline">\(q-a\)</span> are equal. So <span class="math display">\[\Big|\sum_{n\le X}\chi(n)\Big|\le\frac1{\sqrt q}\sum_{a=1}^{q-1}\frac1{\sin(\pi a/q)}\le\frac1{\sqrt q}\cdot2\sum_{1\le a\le q/2}\frac q{2a}\le\sqrt q\,\Big(1+\ln\frac q2\Big)\le\sqrt q\,(1+\ln q),\]</span> where the second-to-last step uses <span class="math inline">\(\sum_{a\le N}\frac1a\le1+\ln N\)</span> (Chapter 3).</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Pólya–Vinogradov in grh-lean</span></div>
+<p>[code] <code>grh/src/Lib/Analytic/PolyaVinogradov.lean</code>: <code>New.norm_gaussSum_of_isPrimitive</code> (<span class="math inline">\(\|\tau\|=\sqrt q\)</span> for primitive characters); the primitive-case lemma <code>norm_sum_le_of_isPrimitive</code> gives <span class="math inline">\(\big|\sum_{1\le v\le X}\chi(v)\big|\le\sqrt q(1+\log q)\)</span> (the <span class="math inline">\(\log\)</span> in the file is this book’s <span class="math inline">\(\ln\)</span>); the theorem <code>New.polya_vinogradov</code> gives <span class="math inline">\(2\sqrt q(1+\log q)\)</span> for every nonprincipal character. The general case is reduced to the primitive case via the primitive character inducing it and a Möbius sieve; this is where “every character comes from a unique primitive character” of Section 12.9 earns its keep. [code] The description in <code>grh/src/Lib/Analytic/QuadraticTwist.lean</code> points out that the step in the proof “choose a good prime <span class="math inline">\(d\)</span> such that all quadratic twists <span class="math inline">\(L(s,\xi\cdot(\cdot/d))\)</span> have no zeros in a certain box” (a zero-density estimate) could also be obtained from the large sieve for real characters, but the proof here needs only the Pólya–Vinogradov inequality, and requires “passing from <span class="math inline">\(\xi\)</span> to the primitive character inducing it”. [inference] So the Gauss sums, primitive characters and Pólya–Vinogradov of this section are tools that do real work in the proof; we will meet this step again when Chapter 14 discusses the criterion.</p>
+</div>
+<h2 id="s12-37">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>A <strong>character</strong> of a finite abelian group <span class="math inline">\(G\)</span> is a homomorphism <span class="math inline">\(\chi:G\to\C^\times\)</span>; its values are roots of unity, and <span class="math inline">\(\chi(g^{-1})=\overline{\chi(g)}\)</span>. All characters form the <strong>dual group</strong> <span class="math inline">\(\widehat G\)</span> under pointwise multiplication.</li>
+<li><span class="math inline">\(\widehat{C_n}\cong C_n\)</span> (a character is determined by the image of a generator), <span class="math inline">\(\widehat{G\times H}\cong\widehat G\times\widehat H\)</span>; by the structure theorem <span class="math inline">\(\widehat G\cong G\)</span> (non-canonically), <span class="math inline">\(|\widehat G|=|G|\)</span>. <strong>Point-separation lemma</strong>: for <span class="math inline">\(g\ne e\)</span> there is <span class="math inline">\(\chi\)</span> with <span class="math inline">\(\chi(g)\ne1\)</span>.</li>
+<li><strong>Orthogonality relations</strong>: <span class="math inline">\(\sum_g\chi(g)=|G|\cdot[\chi=\chi_0]\)</span>, <span class="math inline">\(\sum_\chi\chi(g)=|G|\cdot[g=e]\)</span>. The character table divided by <span class="math inline">\(\sqrt{|G|}\)</span> is a unitary matrix. <strong>Fourier expansion</strong> <span class="math inline">\(f=\sum_\chi\widehat f(\chi)\chi\)</span>, <span class="math inline">\(\widehat f(\chi)=\frac1{|G|}\sum_gf(g)\overline{\chi(g)}\)</span>, and the Plancherel identity.</li>
+<li><strong>Character sieve</strong>: <span class="math inline">\(\mathbf 1_{n\equiv a\ (q)}=\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\chi(n)\)</span> (<span class="math inline">\(\gcd(a,q)=1\)</span>), hence <span class="math inline">\(\psi(x;q,a)=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\psi(x,\chi)\)</span>. To control any one residue class, one must control every <span class="math inline">\(\chi\)</span>.</li>
+<li><strong>Dirichlet character</strong> = a character of <span class="math inline">\((\Z/q\Z)^\times\)</span> extended to <span class="math inline">\(\Z\)</span> (<span class="math inline">\(0\)</span> where not coprime) <span class="math inline">\(\iff\)</span> period <span class="math inline">\(q\)</span>, completely multiplicative, <span class="math inline">\(\chi(n)=0\iff\gcd(n,q)&gt;1\)</span>. There are <span class="math inline">\(\varphi(q)\)</span> of them; principal character <span class="math inline">\(\chi_0\)</span>; number of real characters = number of solutions of <span class="math inline">\(x^2\equiv1\)</span> (mod <span class="math inline">\(p\)</span> only <span class="math inline">\(\chi_0\)</span> and the Legendre symbol); for <span class="math inline">\(q\ge3\)</span>, half odd and half even.</li>
+<li><strong>Lifting</strong>: a character mod <span class="math inline">\(d\)</span> pulls back along the surjection <span class="math inline">\((\Z/q\Z)^\times\to(\Z/d\Z)^\times\)</span> to a character mod <span class="math inline">\(q\)</span>; the <span class="math inline">\(L\)</span>-functions differ by finitely many Euler factors and have the same zeros in <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>; <code>grh</code> lifts an arbitrary <span class="math inline">\(\chi\bmod q\)</span> to modulus <span class="math inline">\(18480\,q\)</span>. The <strong>conductor</strong> <span class="math inline">\(f(\chi)\)</span> is the smallest inducing modulus; every character comes from a unique primitive character.</li>
+<li><strong>Gauss sum</strong> <span class="math inline">\(\tau(\chi)=\sum_a\chi(a)e^{2\pi ia/q}\)</span>; for primitive <span class="math inline">\(\chi\)</span>, <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>, and for real primitive characters <span class="math inline">\(\tau^2=\chi(-1)q\)</span>; it gives the constant in the functional equation and the Pólya–Vinogradov inequality <span class="math inline">\(|\sum_{n\le X}\chi(n)|\le\sqrt q(1+\ln q)\)</span>.</li>
+</ul>
+</div>
+<h2 id="s12-38">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li><span class="math inline">\((\Z/9\Z)^\times=\{1,2,4,5,7,8\}\)</span> is generated by <span class="math inline">\(2\)</span>. Write down all <span class="math inline">\(6\)</span> of its characters (in terms of <span class="math inline">\(\omega=e^{2\pi i/6}\)</span>), mark the order, parity and conductor of each, and check that the inner product of two different characters is <span class="math inline">\(0\)</span>.</li>
+<li>How many characters mod <span class="math inline">\(15\)</span> are there? How many of them are real, odd, primitive?</li>
+<li>Give another proof of the first orthogonality relation: for <span class="math inline">\(\chi\ne\chi_0\)</span>, show that the image <span class="math inline">\(\chi(G)\)</span> is some <span class="math inline">\(\mu_k\)</span> (<span class="math inline">\(k&gt;1\)</span>) and that each value is taken exactly <span class="math inline">\(|\ker\chi|\)</span> times, then use the sum of roots of unity.</li>
+<li>Let <span class="math inline">\(H\)</span> be a subgroup of <span class="math inline">\(G\)</span>. (a) Show that <span class="math inline">\(\widehat{\mathbf 1_H}(\chi)=\frac{|H|}{|G|}\)</span> (if <span class="math inline">\(\chi\)</span> is identically <span class="math inline">\(1\)</span> on <span class="math inline">\(H\)</span>), and <span class="math inline">\(0\)</span> otherwise. (b) Deduce that there are exactly <span class="math inline">\([G:H]\)</span> characters identically <span class="math inline">\(1\)</span> on <span class="math inline">\(H\)</span>. (c) Take <span class="math inline">\(G=(\Z/p\Z)^\times\)</span> and <span class="math inline">\(H\)</span> the subgroup of quadratic residues, and deduce <span class="math inline">\(\mathbf 1_{\text{quadratic residue}}(a)=\frac12\big(1+\left(\frac ap\right)\big)\)</span>.</li>
+<li>Using the character tables mod <span class="math inline">\(3\)</span> and mod <span class="math inline">\(5\)</span>, write <span class="math inline">\(\mathbf 1_{n\equiv2\ (\mathrm{mod}\ 3)}\)</span> and <span class="math inline">\(\mathbf 1_{n\equiv3\ (\mathrm{mod}\ 5)}\)</span> as linear combinations of characters, and check the latter at <span class="math inline">\(n=2,3\)</span>.</li>
+<li>★ Let <span class="math inline">\(\gcd(q_1,q_2)=1\)</span>, and let <span class="math inline">\(\chi_1\bmod q_1\)</span> and <span class="math inline">\(\chi_2\bmod q_2\)</span> both be primitive. Prove that <span class="math inline">\(\chi_1\chi_2\)</span> (a character mod <span class="math inline">\(q_1q_2\)</span>) is primitive. Use this to explain why the last row of the mod <span class="math inline">\(12\)</span> character table is primitive.</li>
+<li>★ Prove: if <span class="math inline">\(q\equiv2\pmod 4\)</span>, there are no primitive characters mod <span class="math inline">\(q\)</span>. (Hint: <span class="math inline">\(q=2m\)</span> with <span class="math inline">\(m\)</span> odd; compare the sizes of <span class="math inline">\((\Z/q\Z)^\times\)</span> and <span class="math inline">\((\Z/m\Z)^\times\)</span>.)</li>
+<li>Let <span class="math inline">\(\chi_1\)</span> be the character mod <span class="math inline">\(5\)</span> with <span class="math inline">\(\chi_1(2)=i\)</span>. Prove <span class="math inline">\(\tau(\chi_1)=-2\sin36^\circ+2i\sin72^\circ\)</span>, check <span class="math inline">\(|\tau(\chi_1)|^2=5\)</span>, and check <span class="math inline">\(\overline{\tau(\chi_1)}=\chi_1(-1)\tau(\overline{\chi_1})\)</span>.</li>
+<li>★ (Without the structure theorem) Let <span class="math inline">\(H\le G\)</span>, <span class="math inline">\(g\in G\)</span>, <span class="math inline">\(H&#39;=\{hg^k:h\in H,k\in\Z\}\)</span>, and let <span class="math inline">\(m\)</span> be the smallest positive integer with <span class="math inline">\(g^m\in H\)</span>. (a) Prove that each character <span class="math inline">\(\lambda\)</span> of <span class="math inline">\(H\)</span> extends to a character of <span class="math inline">\(H&#39;\)</span> in exactly <span class="math inline">\(m=[H&#39;:H]\)</span> ways. (b) Deduce that each character of a subgroup <span class="math inline">\(H\)</span> extends to <span class="math inline">\(G\)</span> in exactly <span class="math inline">\([G:H]\)</span> ways, hence <span class="math inline">\(|\widehat G|=|G|\)</span>, and reprove the point-separation lemma.</li>
+<li>Let <span class="math inline">\(q\ge3\)</span>, <span class="math inline">\(\gcd(n,q)=1\)</span>. Prove <span class="math inline">\(\sum_{\chi\ \text{odd}}\chi(n)=\frac{\varphi(q)}2\big(\mathbf 1_{n\equiv1}-\mathbf 1_{n\equiv-1}\big)\)</span> (congruences mod <span class="math inline">\(q\)</span>). (Hint: <span class="math inline">\(\frac{1-\chi(-1)}2\)</span> is the indicator of “<span class="math inline">\(\chi\)</span> is odd”.)</li>
+</ol>
+</div>
+<h2 id="s12-39">Hints and answers</h2>
+<ol type="1">
+<li><p>Indices <span class="math inline">\(\operatorname{ind}_2(1,2,4,5,7,8)=(0,1,2,5,4,3)\)</span>, <span class="math inline">\(\chi_j(a)=\omega^{j\cdot\operatorname{ind}_2a}\)</span>.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th>order</th>
+<th>parity</th>
+<th>conductor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>even</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>odd</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>even</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>odd</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>even</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_5\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>odd</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>Parity: <span class="math inline">\(\chi_j(8)=\chi_j(-1)=\omega^{3j}=(-1)^j\)</span>. Conductor: induced from modulus <span class="math inline">\(3\)</span> if and only if equal to <span class="math inline">\(1\)</span> on <span class="math inline">\(\{n\equiv1\pmod3\}=\{1,4,7\}\)</span>; <span class="math inline">\(\chi_j(4)=\omega^{2j}=1\)</span> if and only if <span class="math inline">\(j\in\{0,3\}\)</span>. <span class="math inline">\(\chi_3\)</span> is the lift of <span class="math inline">\(\chi_{-3}\)</span> (<span class="math inline">\(1\)</span> when <span class="math inline">\(n\equiv1\pmod 3\)</span>, <span class="math inline">\(-1\)</span> when <span class="math inline">\(n\equiv2\)</span>). Example inner product: <span class="math inline">\(\chi_3\)</span> with <span class="math inline">\(\chi_0\)</span> gives <span class="math inline">\(\frac16(1-1+1-1+1-1)=0\)</span>.</p></li>
+<li><p><span class="math inline">\(\varphi(15)=8\)</span>. The number of real characters equals the number of solutions of <span class="math inline">\(x^2\equiv1\pmod{15}\)</span>, namely <span class="math inline">\(1,4,11,14\)</span>, so <span class="math inline">\(4\)</span>. Odd characters: <span class="math inline">\(4\)</span> (half and half). Primitive characters: <span class="math inline">\(\varphi^*(15)=\varphi(15)-\varphi(5)-\varphi(3)+\varphi(1)=8-4-2+1=3\)</span>. (Python check: the conductors are <span class="math inline">\(1,3,5,5,5,15,15,15\)</span>.)</p></li>
+<li><p><span class="math inline">\(\chi(G)\)</span> is a finite subgroup of <span class="math inline">\(\C^\times\)</span> (the image of a homomorphism is a subgroup); say it has <span class="math inline">\(k\)</span> elements. By Lagrange each element raised to the <span class="math inline">\(k\)</span>-th power is <span class="math inline">\(1\)</span>, and there are exactly <span class="math inline">\(k\)</span> <span class="math inline">\(k\)</span>-th roots of unity, so <span class="math inline">\(\chi(G)=\mu_k\)</span>; <span class="math inline">\(\chi\ne\chi_0\)</span> means <span class="math inline">\(k&gt;1\)</span>. By Section 6.5 of Chapter 6, <span class="math inline">\(\chi(g)=\chi(g&#39;)\iff g\ker\chi=g&#39;\ker\chi\)</span>, so each value is taken exactly <span class="math inline">\(|\ker\chi|\)</span> times. Hence <span class="math inline">\(\sum_g\chi(g)=|\ker\chi|\sum_{z\in\mu_k}z=0\)</span>.</p></li>
+<li><p><strong>(a)</strong> <span class="math inline">\(\widehat{\mathbf 1_H}(\chi)=\frac1{|G|}\sum_{h\in H}\overline{\chi(h)}\)</span>; <span class="math inline">\(\chi\)</span> restricted to <span class="math inline">\(H\)</span> is a character of <span class="math inline">\(H\)</span>, so by the first orthogonality relation (applied to <span class="math inline">\(H\)</span>) the sum is <span class="math inline">\(|H|\)</span> or <span class="math inline">\(0\)</span>. (b) By the Fourier expansion <span class="math inline">\(\mathbf 1_H=\frac{|H|}{|G|}\sum_{\chi|_H=1}\chi\)</span>; evaluating at <span class="math inline">\(g=e\)</span>: <span class="math inline">\(1=\frac{|H|}{|G|}\cdot\#\{\chi:\chi|_H=1\}\)</span>. (c) The subgroup of quadratic residues has index <span class="math inline">\(2\)</span>, so exactly <span class="math inline">\(2\)</span> characters are identically <span class="math inline">\(1\)</span> on it: <span class="math inline">\(\chi_0\)</span> and the Legendre symbol (which is <span class="math inline">\(1\)</span> on residues). Substitute into the expansion of (b), with <span class="math inline">\(\frac{|H|}{|G|}=\frac12\)</span>.</p></li>
+<li><p><span class="math inline">\(\mathbf 1_{n\equiv2\ (3)}=\frac12\big(\chi_0(n)-\chi_{-3}(n)\big)\)</span> (<span class="math inline">\(\overline{\chi_{-3}(2)}=-1\)</span>). Mod <span class="math inline">\(5\)</span>: <span class="math inline">\(\overline{\chi_j(3)}\)</span> are <span class="math inline">\(1,\ i,\ -1,\ -i\)</span> in turn, so <span class="math inline">\(\mathbf 1_{n\equiv3\ (5)}=\frac14\big(\chi_0+i\chi_1-\chi_2-i\chi_3\big)(n)\)</span>. <span class="math inline">\(n=3\)</span>: <span class="math inline">\(\frac14\big(1+i(-i)-(-1)-i\cdot i\big)=\frac14(1+1+1+1)=1\)</span>; <span class="math inline">\(n=2\)</span>: <span class="math inline">\(\frac14\big(1+i\cdot i-(-1)-i(-i)\big)=\frac14(1-1+1-1)=0\)</span>.</p></li>
+<li><p>Suppose <span class="math inline">\(\chi=\chi_1\chi_2\)</span> is induced from modulus <span class="math inline">\(d\mid q_1q_2\)</span>, <span class="math inline">\(d&lt;q_1q_2\)</span>. Write <span class="math inline">\(d=d_1d_2\)</span> with <span class="math inline">\(d_i=\gcd(d,q_i)\)</span>; then <span class="math inline">\(d_1&lt;q_1\)</span> or <span class="math inline">\(d_2&lt;q_2\)</span>, say <span class="math inline">\(d_1&lt;q_1\)</span>. <span class="math inline">\(\chi_1\)</span> is primitive, so there is a <span class="math inline">\(c\)</span> coprime to <span class="math inline">\(q_1\)</span> with <span class="math inline">\(c\equiv1\pmod{d_1}\)</span> and <span class="math inline">\(\chi_1(c)\ne1\)</span>. By the Chinese remainder theorem take <span class="math inline">\(n\equiv c\pmod{q_1}\)</span>, <span class="math inline">\(n\equiv1\pmod{q_2}\)</span>. Then <span class="math inline">\(n\)</span> is coprime to <span class="math inline">\(q_1q_2\)</span>, <span class="math inline">\(n\equiv1\pmod{d_1}\)</span> and <span class="math inline">\(n\equiv1\pmod{d_2}\)</span>, so <span class="math inline">\(n\equiv1\pmod d\)</span>; but <span class="math inline">\(\chi(n)=\chi_1(c)\chi_2(1)\ne1\)</span>, contradicting the criterion. The last row mod <span class="math inline">\(12\)</span> is the product of the primitive <span class="math inline">\(\chi_{-3}\)</span> (mod 3) and the primitive <span class="math inline">\(\chi_4\)</span> (mod 4).</p></li>
+<li><p><span class="math inline">\(q=2m\)</span>, <span class="math inline">\(m\)</span> odd. The reduction map <span class="math inline">\((\Z/q\Z)^\times\to(\Z/m\Z)^\times\)</span> is surjective, and <span class="math inline">\(\varphi(q)=\varphi(2)\varphi(m)=\varphi(m)\)</span>, so both sides have the same size and the map is a bijection with trivial kernel: <span class="math inline">\(\gcd(n,q)=1\)</span> and <span class="math inline">\(n\equiv1\pmod m\)</span> imply <span class="math inline">\(n\equiv1\pmod q\)</span>, hence <span class="math inline">\(\chi(n)=1\)</span>. By the criterion, every character mod <span class="math inline">\(q\)</span> is induced from modulus <span class="math inline">\(m&lt;q\)</span>.</p></li>
+<li><p>Let <span class="math inline">\(\zeta=e^{2\pi i/5}\)</span>. <span class="math inline">\(\tau(\chi_1)=\zeta+i\zeta^2-i\zeta^3-\zeta^4\)</span>. <span class="math inline">\(\zeta-\zeta^4=2i\sin72^\circ\)</span> and <span class="math inline">\(\zeta^2-\zeta^3=2i\sin144^\circ=2i\sin36^\circ\)</span>, so <span class="math inline">\(\tau=2i\sin72^\circ+i\cdot2i\sin36^\circ=-2\sin36^\circ+2i\sin72^\circ\approx-1.1756+1.9021i\)</span>. <span class="math inline">\(|\tau|^2=4(\sin^236^\circ+\sin^272^\circ)=2(1-\cos72^\circ)+2(1-\cos144^\circ)=4-2(\cos72^\circ+\cos144^\circ)=4+1=5\)</span>, where <span class="math inline">\(\cos72^\circ+\cos144^\circ=-\frac12\)</span> (take the real part of the vanishing sum of fifth roots of unity: <span class="math inline">\(1+2\cos72^\circ+2\cos144^\circ=0\)</span>). Likewise <span class="math inline">\(\tau(\chi_3)=\zeta-i\zeta^2+i\zeta^3-\zeta^4=2\sin36^\circ+2i\sin72^\circ\)</span>; <span class="math inline">\(\chi_1(-1)=\chi_1(4)=-1\)</span>, and <span class="math inline">\(-\tau(\chi_3)=-2\sin36^\circ-2i\sin72^\circ=\overline{\tau(\chi_1)}\)</span>.</p></li>
+<li><p><strong>(a)</strong> The integers <span class="math inline">\(t\)</span> with <span class="math inline">\(g^t\in H\)</span> form a subgroup of <span class="math inline">\(\Z\)</span>, namely <span class="math inline">\(m\Z\)</span>. <span class="math inline">\(H,Hg,\dots,Hg^{m-1}\)</span> are pairwise distinct and their union is <span class="math inline">\(H&#39;\)</span>, so <span class="math inline">\(|H&#39;|=m|H|\)</span>. An extension <span class="math inline">\(\lambda&#39;\)</span> must satisfy <span class="math inline">\(\lambda&#39;(g)^m=\lambda(g^m)\)</span>, and there are exactly <span class="math inline">\(m\)</span> such <span class="math inline">\(w=\lambda&#39;(g)\)</span> (<span class="math inline">\(m\)</span>-th roots of a nonzero complex number, Section 4.6 of Chapter 4). Conversely, for each such <span class="math inline">\(w\)</span> define <span class="math inline">\(\lambda&#39;(hg^k)=\lambda(h)w^k\)</span>: if <span class="math inline">\(hg^k=h&#39;g^{k&#39;}\)</span>, then <span class="math inline">\(g^{k-k&#39;}\in H\)</span>, <span class="math inline">\(k-k&#39;=mt\)</span>, <span class="math inline">\(h&#39;=h(g^m)^t\)</span>, and <span class="math inline">\(\lambda(h&#39;)w^{k&#39;}=\lambda(h)\lambda(g^m)^tw^{k&#39;}=\lambda(h)w^{mt+k&#39;}=\lambda(h)w^k\)</span>, so it is well defined; preserving multiplication is clear. (b) Starting from <span class="math inline">\(H\)</span>, add one element not in the current subgroup at a time; after finitely many steps we reach <span class="math inline">\(G\)</span>, and multiplying the numbers of extensions gives <span class="math inline">\([G:H]\)</span>. Taking <span class="math inline">\(H=\{e\}\)</span> gives <span class="math inline">\(|\widehat G|=|G|\)</span>. Point separation: for <span class="math inline">\(g\ne e\)</span> of order <span class="math inline">\(k&gt;1\)</span>, take <span class="math inline">\(\lambda(g^j)=e^{2\pi ij/k}\)</span> on <span class="math inline">\(\langle g\rangle\)</span>, so <span class="math inline">\(\lambda(g)\ne1\)</span>, and extend to <span class="math inline">\(G\)</span>.</p></li>
+<li><p><span class="math inline">\(\sum_{\chi\ \text{odd}}\chi(n)=\sum_\chi\frac{1-\chi(-1)}2\chi(n)=\frac12\Big(\sum_\chi\chi(n)-\sum_\chi\chi(-n)\Big)\)</span>, which by the second orthogonality relation equals <span class="math inline">\(\frac{\varphi(q)}2\big(\mathbf 1_{n\equiv1}-\mathbf 1_{-n\equiv1}\big)\)</span>. For <span class="math inline">\(q\ge3\)</span>, <span class="math inline">\(1\not\equiv-1\)</span>, so the two indicators are never both <span class="math inline">\(1\)</span>.</p></li>
+</ol>
+<div class="pn"><a href="ch11.html">← Chapter 11 The Mellin transform, the explicit formula and the prime number theorem</a><span></span><a href="ch13.html">Chapter 13 Dirichlet L-functions, L(1,χ) ≠ 0 and the statement of GRH →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch12.js"></script><script>GRHW.mountAll()</script></body></html>

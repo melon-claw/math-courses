@@ -1,0 +1,858 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 28 The main inequality and Theorems A, B and C · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="cur" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 28</div><h1>The main inequality and Theorems A, B and C</h1></div><nav class="ltoc"><a href="#s28-1">28.1 The global map</a><a href="#s28-2">28.2 Data and parameters</a><a href="#s28-6">28.3 How the prime sum becomes divisibility</a><a href="#s28-13">28.4 Twisted lattices and the product-formula squeeze</a><a href="#s28-14">28.5 Theorem A: short forms</a><a href="#s28-21">28.6 Theorem B: enough forms</a><a href="#s28-24">28.7 Theorem C: integral forms must be long</a><a href="#s28-27">28.8 The main inequality: a line-by-line comparison</a><a href="#s28-32">28.9 From the main inequality to the one-sided bound: where the one half comes from</a><a href="#s28-37">Summary</a><a href="#s28-38">Exercises</a><a href="#s28-39">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Get a global map: how the prime sum turns step by step into divisibility, twisted lattices, the product-formula squeeze, the main inequality, and finally the one-sided upper bound needed in Chapter 14; which chapter of this book and which <code>grh-lean</code> theorem each step corresponds to.</li>
+<li>Know all the parameters of the proof, <span class="math inline">\(q_0,d,E,m,r,k,t,x,x_1,b,a,M,N,\dots\)</span>: the role of each, its order of magnitude, and the five scale inequalities between them.</li>
+<li>Understand the concrete bookkeeping of “prime sums become divisibility”: the variant <code>localPrimeSum</code> of Legendre’s formula, inert primes and Frobenius partner places, and why summing over the a-places yields exactly the remainder <span class="math inline">\(R_{q_0}(x)\)</span>.</li>
+<li>State precisely the Lean statements of Theorems A, B, C, and know the skeleton of each proof and what it uses from earlier chapters.</li>
+<li>Read the proof of <code>star_inequality</code> line by line, and verify by hand the arithmetic of “the main amounts cancel” and “the exponent <span class="math inline">\(\frac12\)</span> comes from dividing by <span class="math inline">\(m\)</span>”.</li>
+</ol>
+<p>Prerequisites: Chapter 5, Section 5.9 (Legendre’s formula); Chapter 7, Section 7.10 (the weight <span class="math inline">\(\Lambda(1-\chi_K)\)</span>); Chapter 14 (the one-sided criterion and <code>OneSidedBound</code>); Chapter 16, Section 16.10 (twisted lattices, <code>IndexLe</code>, <code>CovolumeLe</code>); Chapter 20, Sections 20.9–20.10 (<span class="math inline">\(E=K(\zeta)\)</span>, a/b-places, inert Frobenius); Chapter 21, Sections 21.7–21.9 (the cost of factorials, heights and the product formula); Chapter 23, Section 23.8 (CM theta and jets); Chapter 24, Sections 24.9–24.10 (source/target forms, gauge); Chapter 25, Sections 25.7–25.8 (seesaw, exchange identity); Chapter 26, Section 26.10 (regular families of twists).</p>
+</div>
+<p><strong>Why GRH needs this.</strong> Chapter 14 already reduced GRH to an inequality: for <span class="math inline">\(18480\mid q_0\)</span>, a prime <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> and <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span>, every sufficiently large integer <span class="math inline">\(x\)</span> satisfies <span class="math display">\[R_{q_0}(x)\le\big(64\varphi(q_0)+3\big)\,x^{-1/2+6\varepsilon}.\]</span> Chapter 14, Section 14.5 also said that this inequality comes from the “main inequality” <code>star_inequality</code> divided by <span class="math inline">\(m\,a\,\#\Phi_b\)</span>, but did not say where the main inequality itself comes from. Chapters 15–27 prepared the parts separately: lattices and indices, Hermitian forms, algebraic number theory, <span class="math inline">\(p\)</span>-adic numbers, modular forms, the theta correspondence, Galois representations. This chapter puts the parts together. Our role is that of an honest guide: everything elementary (bookkeeping identities, arithmetic between parameters, the assembly of the main inequality) gets a complete derivation; the deep proofs of Theorems A, B, C cannot be given in full here, so we give precise statements and proof skeletons, and point out where each piece is in this book and in the code. This chapter does not replay the whole proof “backwards from <code>grh</code> to every input”, nor does it give a reading route through the repository; that is the job of Chapter 29.</p>
+<h2 id="s28-1">28.1 The global map</h2>
+<p>First lay the whole chain out in one picture. Each box is a mathematical object or a theorem, labeled with the section of this chapter that covers it, the earlier chapters that prepared it, and its name in the code.</p>
+<figure>
+<svg viewBox="0 0 720 400" font-family="sans-serif">
+<defs><marker id="m28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs><rect x="10" y="20" width="160" height="64" rx="8" fill="#fdf6ef" stroke="#c2620c" stroke-width="1.4"/><text x="90.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#c2620c">① Prime sum</text><text x="90.0" y="57" font-size="10" text-anchor="middle" fill="#1f2328">rem = Σ_Φa (s_fin − s_main)</text><text x="90.0" y="74" font-size="9.5" text-anchor="middle" fill="#555">28.3 · Ch. 7, 14 · PrimeSums</text><rect x="190" y="20" width="160" height="64" rx="8" fill="#fdf6ef" stroke="#c2620c" stroke-width="1.4"/><text x="270.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#c2620c">② Divisibility</text><text x="270.0" y="57" font-size="11" text-anchor="middle" fill="#1f2328">composite lift divisible by p^gain(p)</text><text x="270.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.3 · Ch. 5, 20, 21</text><rect x="370" y="20" width="160" height="64" rx="8" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.4"/><text x="450.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">③ Twisted lattice</text><text x="450.0" y="57" font-size="11" text-anchor="middle" fill="#1f2328">targetLattice</text><text x="450.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.4 · Ch. 16, 24</text><rect x="550" y="20" width="160" height="64" rx="8" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.4"/><text x="630.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">④ Product-formula squeeze</text><text x="630.0" y="57" font-size="10" text-anchor="middle" fill="#1f2328">covolume_add_index_nonneg</text><text x="630.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.4 · Ch. 16, 21</text><rect x="190" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="270.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">Theorem A: short, small index</text><text x="270.0" y="197" font-size="10" text-anchor="middle" fill="#1f2328">span_short_integral…</text><text x="270.0" y="214" font-size="9.5" text-anchor="middle" fill="#555">indexLe_normalized… · 28.5</text><rect x="370" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="450.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">Theorem B: enough forms</text><text x="450.0" y="197" font-size="11" text-anchor="middle" fill="#1f2328">enough_forms</text><text x="450.0" y="214" font-size="10.5" text-anchor="middle" fill="#555">28.6 · Ch. 24, 25</text><rect x="550" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="630.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">Theorem C: integral forms are long</text><text x="630.0" y="197" font-size="11" text-anchor="middle" fill="#1f2328">integral_forms_long</text><text x="630.0" y="214" font-size="10.5" text-anchor="middle" fill="#555">28.7 · Ch. 25, 26</text><rect x="370" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="450.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑤ Main inequality</text><text x="450.0" y="337" font-size="11" text-anchor="middle" fill="#1f2328">m·rem ≤ f·a·ln⁵ b</text><text x="450.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">28.8 · star_inequality</text><rect x="190" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="270.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑥ One-sided upper bound</text><text x="270.0" y="337" font-size="10" text-anchor="middle" fill="#1f2328">R(x) ≤ (64φ(q₀)+3)x^(−1/2+6ε)</text><text x="270.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">28.9 · OneSidedBound</text><rect x="10" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="90.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑦ One-sided criterion ⇒ grh</text><text x="90.0" y="337" font-size="11" text-anchor="middle" fill="#1f2328">Re s &gt; no zeros right of 1/2</text><text x="90.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">Ch. 14 · Criterion</text><line x1="170" y1="52" x2="188" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="350" y1="52" x2="368" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="530" y1="52" x2="548" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="270" y1="84" x2="270" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="276" y="125" font-size="11" text-anchor="start" fill="#8a3b12">gain(p), err(p)</text><line x1="630" y1="84" x2="630" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="636" y="125" font-size="11" text-anchor="start" fill="#8a3b12">sum of heights ≥ 0</text><line x1="450" y1="84" x2="450" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="456" y="125" font-size="11" text-anchor="start" fill="#8a3b12">integrality of target forms</text><line x1="290" y1="224" x2="400" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="320" y="270" font-size="11" text-anchor="end" fill="#8a3b12">upper bound V</text><line x1="450" y1="224" x2="450" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="456" y="270" font-size="11" text-anchor="start" fill="#8a3b12">n ≥ d/2, δ small</text><line x1="610" y1="224" x2="500" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="585" y="270" font-size="11" text-anchor="start" fill="#8a3b12">lower bound</text><line x1="370" y1="332" x2="352" y2="332" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="190" y1="332" x2="172" y2="332" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="361" y="392" font-size="11" text-anchor="middle" fill="#8a3b12">÷ m·a·#Φb</text><text x="181" y="392" font-size="11" text-anchor="middle" fill="#8a3b12">Landau</text><line x1="90" y1="84" x2="250" y2="298" stroke="#c2620c" stroke-width="1.6" marker-end="url(#m28)" stroke-dasharray="5 4"/><text x="100" y="150" font-size="11" text-anchor="start" fill="#c2620c">totalRemainder_eq</text>
+</svg>
+<figcaption>
+Figure 28.1. Map of the chapter. Top row: the prime sum becomes divisibility via Legendre’s formula and congruences at inert primes; divisibility becomes “integrality” in a twisted lattice; the product formula squeezes integrality against size. Middle row: the three theorems. Bottom row: dividing the main inequality by m gives the one-sided upper bound, and Chapter 14’s criterion then gives grh. Dashed: the remainder rem of the prime sum is written in terms of R_q₀ and converted back at step ⑥
+</figcaption>
+</figure>
+<p>In one sentence: <strong>write the remainder <span class="math inline">\(R_{q_0}(x)\)</span> as a divisibility that high derivatives (jets) of theta functions must satisfy; divisibility makes a family of vectors “integral” in a twisted lattice; integral vectors cannot all be short (the product formula), while Theorems A and B construct exactly enough short integral vectors, so the remainder cannot be too large.</strong></p>
+<p>The table below lists the justification for each arrow (all Lean names in this chapter were checked against the original text of the grh-lean repository):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Arrow</th>
+<th>Mathematical content</th>
+<th>Book</th>
+<th>Code (file · theorem)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>①→⑥ (dashed)</td>
+<td>the remainder rem written via <span class="math inline">\(R_{q_0}(x)\)</span>, <span class="math inline">\(R_{q_0}(x_1)\)</span>, <span class="math inline">\(R_1(x_1)\)</span></td>
+<td>28.3</td>
+<td><code>PrimeSums</code> · <code>totalRemainder_eq</code> [code]</td>
+</tr>
+<tr class="even">
+<td>①→②</td>
+<td>the part of the prime sum at each prime becomes a divisibility requirement gain<span class="math inline">\((p)\)</span> at <span class="math inline">\(p\)</span></td>
+<td>28.3, 28.5</td>
+<td><code>ShortColumns</code> · <code>localPrimeSum</code>, <code>gain</code>; <code>ArchimedeanSize</code> · <code>two_mul_sum_gain_mul_log</code> [code]</td>
+</tr>
+<tr class="odd">
+<td>②→A</td>
+<td>divisibility of the composite lift at each prime</td>
+<td>28.5</td>
+<td><code>LocalDivisibility</code> · <code>exists_err_gaugeLe_compositeLift</code> [code]</td>
+</tr>
+<tr class="even">
+<td>②→③</td>
+<td>divisibility = the lift of target forms is integral at <span class="math inline">\(\iota\)</span></td>
+<td>28.4</td>
+<td><code>IntegralTargetForms</code> · <code>targetLattice</code>, <code>mem_integralVectors_targetLattice</code> [code]</td>
+</tr>
+<tr class="odd">
+<td>③→④</td>
+<td>the product formula with one pair of glasses per prime</td>
+<td>28.4, Ch. 16</td>
+<td><code>TwistedLattice</code> · <code>covolume_add_index_nonneg</code> [code]</td>
+</tr>
+<tr class="even">
+<td>④→C</td>
+<td>adding height estimates for the chain determinant gives the lower bound</td>
+<td>28.7</td>
+<td><code>LongForms</code> · <code>integral_forms_long</code> [code]</td>
+</tr>
+<tr class="odd">
+<td>A, B, C→⑤</td>
+<td>squeeze upper against lower bound; the main amounts cancel</td>
+<td>28.8</td>
+<td><code>MainInequality</code> · <code>star_inequality</code> [code]</td>
+</tr>
+<tr class="even">
+<td>⑤→⑥</td>
+<td>divide by <span class="math inline">\(m\,a\,\#\Phi_b\)</span> and substitute the scales</td>
+<td>28.9, Ch. 14</td>
+<td><code>OneSidedBound</code> · <code>Data.primeRemainder_le</code>, <code>eventually_primeRemainder_natCast_le</code> [code]</td>
+</tr>
+<tr class="odd">
+<td>⑥→⑦</td>
+<td>the Landau-type one-sided criterion</td>
+<td>Ch. 14</td>
+<td><code>Criterion</code> · <code>LFunction_ne_zero_of_primeRemainder_le</code>; <code>OneSidedBound</code> · <code>grh</code> [code]</td>
+</tr>
+</tbody>
+</table>
+<p>The first table of <code>INDEX.md</code>, “The last step”, lists exactly the second half of this chain: Theorem A (<code>D.span_short_integralRamified_eq_top</code>, <code>D.indexLe_normalizedPoincare</code>), Theorem B (<code>D.enough_forms</code>), <code>TwistedLattice.covolume_add_index_nonneg</code>, Theorem C (<code>D.integral_forms_long</code>), <code>star_inequality</code>, the prime number theorem at the second cutoff <code>eventually_abs_primeRemainder_le</code>, the one-sided upper bound <code>eventually_primeRemainder_le_rpow</code>, the criterion and <code>grh</code> [code]. Video chapter 4 (from 1:50:18) is the spoken version of this map: 1:51:49 the product formula, 1:54:10 Gram determinants and indices, 1:57:19 twisted lattices, 2:00:35 source and target forms, 2:02:09 main amounts and remainders, 2:03:47 Theorems A, B, C, 2:05:59 the squeeze, 2:09:03 the main inequality, 2:11:24 “where the one half comes from”.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: A line of intuition</span></div>
+<p>Chapter 21 explained the integer version: a nonzero rational number cannot be small everywhere, <span class="math inline">\(|N|_\infty\prod_p|N|_p=1\)</span>. If <span class="math inline">\(N\)</span> is divisible by high powers of many primes (<span class="math inline">\(p\)</span>-adically small), its absolute value must be large. The proof turns “how divisible by many primes” into a prime sum and “an upper bound on the absolute value” into a computable size; comparing the two gives an <strong>upper bound</strong> on the prime sum. This is exactly why the proof can only give a one-sided upper bound: divisibility always pushes in one direction. Section 28.3 first carries this out completely with a toy that needs only Chapter 5.</p>
+</div>
+<p><strong>How to read this chapter.</strong> This chapter is a general ledger, not new theory. We suggest two passes. On the first pass, look only at the statements, boxed formulas and tables of each section: in Section 28.2 remember which quantities are polynomial in <span class="math inline">\(x\)</span> and which are doubly exponential; in Section 28.3 remember the boxed formula for <span class="math inline">\(\mathrm{rem}\)</span>; in Sections 28.5–28.7 remember the one-line conclusion of each theorem; in Section 28.8 watch how the main amounts cancel; in Section 28.9 watch how the <span class="math inline">\(\frac12\)</span> comes out. On the second pass, follow the pointers at the end of each section to earlier chapters, filling in each step of the skeleton with things you have already learned. Every sentence marked [code] has a corresponding theorem name in the original text of the grh-lean repository; sentences marked [inference] are our interpretation, and where they disagree, the code wins.</p>
+<h2 id="s28-2">28.2 Data and parameters</h2>
+<h3 id="s28-3">Fixed parameters</h3>
+<p><code>Parameters</code> contains only two numbers [code]: <span class="math inline">\(q_0\)</span> is a multiple of <span class="math inline">\(18480=16\cdot3\cdot5\cdot7\cdot11\)</span>, and <span class="math inline">\(d\)</span> is a prime with <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>. Then <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>, <span class="math inline">\(d\equiv7\pmod8\)</span>, and all prime factors of <span class="math inline">\(q_0\)</span> split in <span class="math inline">\(K\)</span> (Chapter 7, Section 7.10; Chapter 20, Section 20.9). The smallest example is <span class="math inline">\(q_0=18480\)</span>, <span class="math inline">\(d=9239\)</span> (Python confirms <span class="math inline">\(9239\)</span> is prime); then <span class="math inline">\(\varphi(q_0)=3840\)</span>, and the constant in the main conclusion is <span class="math inline">\(64\varphi(q_0)+3=245763\)</span>.</p>
+<h3 id="s28-4">Data growing with x</h3>
+<p><code>Data P</code> collects all objects that grow with <span class="math inline">\(x\)</span> (<code>AdmissibleData</code> file header: “the objects that grow with the length <span class="math inline">\(x\)</span> of the prime sum”) [code]. GUIDE Section 3 and the table in the <code>Sizes</code> file header give their sizes. We merge the two tables and add a “role” column (its wording comes from the GUIDE glossary and the file headers; a few paraphrases are marked [inference]):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Letter</th>
+<th>Lean</th>
+<th>Role</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x\)</span></td>
+<td><code>D.x</code></td>
+<td>length of the prime sum; the point where <span class="math inline">\(R_{q_0}(x)\)</span> is bounded</td>
+<td>free variable, <span class="math inline">\(x\to\infty\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m\)</span></td>
+<td><code>D.m</code></td>
+<td>number of lifts, a power of <span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\([\sqrt x,2\sqrt x]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(r,k\)</span></td>
+<td><code>D.r</code>, <code>D.k</code></td>
+<td>ranks; <span class="math inline">\(r\)</span> is a power of <span class="math inline">\(3\)</span>, <span class="math inline">\(k=r+1-m\)</span> is the rank of the source space <span class="math inline">\(X_0\)</span></td>
+<td><span class="math inline">\(r\in[x^5,3x^5]\)</span>, <span class="math inline">\(k\in[r/2,r]\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t\)</span></td>
+<td><code>D.t</code></td>
+<td>each lift raises the rank by <span class="math inline">\(t+1\)</span>: <span class="math inline">\(n_j=k+j(t+1)\)</span></td>
+<td><span class="math inline">\(5r\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(s\)</span></td>
+<td><code>D.towerExp</code></td>
+<td><span class="math inline">\(2^s=m^{22}\)</span>, the exponent of <span class="math inline">\(2\)</span> in <span class="math inline">\(q_1/q_0\)</span></td>
+<td><span class="math inline">\(\le32\ln x\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(T\)</span></td>
+<td><code>towerDeg s</code></td>
+<td>number of a-places, <span class="math inline">\(T=q_1/q_0\)</span></td>
+<td><span class="math inline">\([x^{11},x^{11}(\ln b)^{1/5}]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f\)</span></td>
+<td><code>D.f</code></td>
+<td>number of infinite places of <span class="math inline">\(E\)</span>, <span class="math inline">\(f=T\varphi(q_0)\)</span></td>
+<td><span class="math inline">\(x^{11}\le f\le x^{12}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta\)</span></td>
+<td><code>D.gap</code></td>
+<td>difference of weights between consecutive lifts</td>
+<td><span class="math inline">\(2r^8\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x_1\)</span></td>
+<td><code>D.x₁</code></td>
+<td>second cutoff: primes <span class="math inline">\(\ge x_1\)</span> no longer count</td>
+<td><span class="math inline">\(x^{10^6}\le x_1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td><code>D.b</code></td>
+<td>weight at the b-places</td>
+<td><span class="math inline">\(x_1^{10^6}\le b\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td><code>D.a</code></td>
+<td>order of derivative at the a-places, <span class="math inline">\(a=xb\)</span></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\kappa(\tau)\)</span></td>
+<td><code>D.weight</code></td>
+<td>weight of the place <span class="math inline">\(\tau\)</span>: <span class="math inline">\(b=a/x\)</span> at b-places, <span class="math inline">\(a/x_1\)</span> elsewhere</td>
+<td><span class="math inline">\([a/x_1,b]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(M\)</span></td>
+<td><code>D.M</code></td>
+<td>main level <span class="math inline">\(p_0p_1\)</span></td>
+<td><span class="math inline">\([b^{20},b^{22}]\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N\)</span></td>
+<td><code>D.N</code></td>
+<td>level, a prime</td>
+<td><span class="math inline">\(\ln N\in[m\ln b,30m\ln b]\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>errorUnit</code></td>
+<td><code>D.errorUnit</code></td>
+<td>unit of error <span class="math inline">\(f\,a\,\ln^3b\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>(The code and GUIDE write log; this book writes ln throughout; both are natural logarithms.) Per GUIDE, <span class="math inline">\(\ln b,\ x,\ x_1,\ b,\ M,\ N\)</span> are increasing in that order [code].</p>
+<p>There is one more number, <span class="math inline">\(\Omega=\exp\big(\gamma-\operatorname{Re}\frac{L&#39;}{L}(1,\chi_K)\big)\cdot\frac{2\pi}{\mathrm{rd}_E}\)</span> (<code>P.bigOmega</code>), where <span class="math inline">\(\mathrm{rd}_E\)</span> is the root discriminant of <span class="math inline">\(E\)</span> (<code>D.rootDisc</code>) [code]. It is the size of the “period” given by the Chowla–Selberg formula (video at 1:36:58), and appears in <span class="math inline">\(s_\infty\)</span> in Section 28.3.</p>
+<h3 id="s28-5">The five scale inequalities</h3>
+<p>All comparisons between parameters reduce to the five of <code>D.scale_inequalities</code> (<code>Magnitudes</code>) [code]: <span class="math display">\[10^{12}\,C\le\ln\ln b,\qquad(\ln b)^{100}\le x,\qquad x^{10^6}\le x_1,\qquad x_1^{10^6}\le b,\qquad(\ln x_1)^6\le\ln b,\]</span> where <span class="math inline">\(C\)</span> is <code>P.constantBound</code>, a constant depending only on <span class="math inline">\(q_0,d\)</span>. GUIDE Section 3 says: <code>D.le_of_hasLogBound</code> reduces an inequality <span class="math inline">\(F\le G\)</span> to “an upper bound for the logarithm of <span class="math inline">\(F\)</span> <span class="math inline">\(\le\)</span> a lower bound for the logarithm of <span class="math inline">\(G\)</span>”, a <strong>linear</strong> problem in <span class="math inline">\(\ln x,\ln x_1,\ln b,\ln\ln b,\ln\ln x_1,C\)</span>, decided by <code>grind</code> [code]. The steps “the error is smaller than the main term” in the proof of the main inequality (e.g. <code>h_err</code>, <code>h_half</code>) are all settled in one line this way.</p>
+<p><code>eventually_exists_data</code> tells us how the data are chosen [code]: for <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span>, take <span class="math inline">\(x_1=\lfloor\exp(x^{\varepsilon/6})\rfloor\)</span>, <span class="math inline">\(b\)</span> the smallest multiple of <span class="math inline">\(q_1x_1\)</span> exceeding <span class="math inline">\(\exp(x^{\varepsilon})\)</span>, <span class="math inline">\(m\)</span> the smallest power of <span class="math inline">\(2\)</span> not less than <span class="math inline">\(\sqrt x\)</span>, and <span class="math inline">\(r\)</span> the smallest power of <span class="math inline">\(3\)</span> not less than <span class="math inline">\(x^5\)</span>. Then <span class="math inline">\(\ln x_1\approx x^{\varepsilon/6}\)</span> and <span class="math inline">\(\ln b\in[x^\varepsilon,x^\varepsilon+1]\)</span>.</p>
+<p>Substituting into the five inequalities shows how large <span class="math inline">\(x\)</span> must be (the arithmetic below is ours; write <span class="math inline">\(L=\ln x\)</span>):</p>
+<ul>
+<li>The second, <span class="math inline">\((\ln b)^{100}\le x\)</span>: <span class="math inline">\(100\,\varepsilon L\lesssim L\)</span>; this is one origin of <span class="math inline">\(\varepsilon&lt;\frac1{100}\)</span>.</li>
+<li>The fifth, <span class="math inline">\((\ln x_1)^6\le\ln b\)</span>: <span class="math inline">\((x^{\varepsilon/6})^6=x^\varepsilon\le\ln b\)</span>, just barely; this is where the “6” in <span class="math inline">\(x_1=\exp(x^{\varepsilon/6})\)</span> comes from [inference].</li>
+<li>The third and fourth: <span class="math inline">\(10^6L\le x^{\varepsilon/6}\)</span> and <span class="math inline">\(10^6x^{\varepsilon/6}\le x^\varepsilon\)</span> hold automatically for large <span class="math inline">\(x\)</span>.</li>
+<li>The first is the most demanding: <span class="math inline">\(\ln\ln b\approx\varepsilon L\ge10^{12}C\)</span>. By the definition of <code>constantBound</code>, <span class="math inline">\(C\)</span> is a sum of several terms including <span class="math inline">\(q_0+(2d+6)\ge18480+18484=36964\)</span> [code]. So <span class="math inline">\(\ln x\)</span> must be at least about <span class="math inline">\(10^{12}\cdot36964/\varepsilon\)</span>, and <span class="math inline">\(x\)</span> is a number with more than <span class="math inline">\(10^{16}\)</span> decimal digits.</li>
+</ul>
+<p>This is not a defect: the criterion only requires the bound “for sufficiently large <span class="math inline">\(x\)</span>”. But it is a reminder that the numbers in the proof only come into focus on the scale of logarithms of logarithms. The demo below works on this scale.</p>
+<div class="widget" data-wid="ch28-params"><div class="wcap">Interactive demo: Orders of magnitude of the parameters: choose ε and ln x, and see how large each parameter&#39;s logarithm (or log-log) is relative to ln x, and whether the five scale inequalities hold<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Readers on paper can use the table below, the demo’s output at <span class="math inline">\(\varepsilon=0.009\)</span>, <span class="math inline">\(\ln x=10^{20}\)</span> (orders of magnitude only):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Scale</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(m\)</span></td>
+<td><span class="math inline">\(\ln m\approx\frac12\ln x\)</span></td>
+<td><span class="math inline">\(5\times10^{19}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r,k,t\)</span></td>
+<td><span class="math inline">\(\ln r\approx5\ln x\)</span></td>
+<td><span class="math inline">\(5\times10^{20}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f,T\)</span></td>
+<td><span class="math inline">\(\ln f\approx11\ln x\)</span></td>
+<td><span class="math inline">\(1.1\times10^{21}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta\)</span></td>
+<td><span class="math inline">\(\ln\Delta\approx40\ln x\)</span></td>
+<td><span class="math inline">\(4\times10^{21}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x_1\)</span></td>
+<td><span class="math inline">\(\ln\ln x_1\approx\frac{\varepsilon}6\ln x\)</span></td>
+<td><span class="math inline">\(1.5\times10^{17}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b,a,M\)</span></td>
+<td><span class="math inline">\(\ln\ln b\approx\varepsilon\ln x\)</span></td>
+<td><span class="math inline">\(9\times10^{17}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(N\)</span></td>
+<td><span class="math inline">\(\ln\ln N\approx(\frac12+\varepsilon)\ln x\)</span></td>
+<td><span class="math inline">\(5.09\times10^{19}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The first half (<span class="math inline">\(m,r,k,t,f,\Delta\)</span>) is <strong>polynomial</strong> in <span class="math inline">\(x\)</span>; the second half (<span class="math inline">\(x_1,b,a,M,N\)</span>) is <strong>doubly exponential</strong> in <span class="math inline">\(x\)</span>. All error terms of the proof are <span class="math inline">\(f\,a\)</span> times a power of <span class="math inline">\(\ln b\)</span>, or a fixed power of <span class="math inline">\(x\)</span>, while the main amount (Section 28.3) is at least <span class="math inline">\(x^4f\,a\)</span> (<code>le_mainAmount</code>) [code]. This gulf between “polynomial and doubly exponential” is why so many crude estimates in the proof get through.</p>
+<h2 id="s28-6">28.3 How the prime sum becomes divisibility</h2>
+<h3 id="s28-7">A toy that can be done completely</h3>
+<p>First, using an example that needs only Chapter 5, let us walk all the way through “size against divisibility gives an upper bound for a prime sum”.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Chebyshev upper bound (toy version) [standard]</span></div>
+<p>For a positive integer <span class="math inline">\(n\)</span>, <span class="math inline">\(\displaystyle\sum_{n&lt;p\le2n}\ln p\le\ln\binom{2n}n\le2n\ln2\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>Divisibility.</strong> Every prime <span class="math inline">\(n&lt;p\le2n\)</span> divides <span class="math inline">\(\binom{2n}n=\frac{(2n)!}{(n!)^2}\)</span>: it appears once in the numerator and not in the denominator. More generally, Legendre’s formula (Chapter 5, Section 5.9) gives <span class="math display">\[v_p\binom{2n}n=\sum_{k\ge1}\Big(\Big\lfloor\frac{2n}{p^k}\Big\rfloor-2\Big\lfloor\frac n{p^k}\Big\rfloor\Big),\]</span> each term being <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span> (Chapter 5, Exercise 10(a)).</p>
+<p><strong>Size.</strong> <span class="math inline">\(\binom{2n}n\le\sum_j\binom{2n}j=4^n\)</span>.</p>
+<p><strong>Squeeze.</strong> By the fundamental theorem of arithmetic (i.e. the logarithm of the product formula <span class="math inline">\(|N|_\infty\prod_p|N|_p=1\)</span>), <span class="math display">\[\ln\binom{2n}n=\sum_pv_p\binom{2n}n\ln p\ \ge\sum_{n&lt;p\le2n}\ln p .\]</span> Combining with the size bound gives the claim.</p>
+</div>
+<p>Three things are worth remembering; each reappears in the real proof:</p>
+<ol type="1">
+<li><strong>The prime sum is read off from divisibility.</strong> <span class="math inline">\(\sum_{n&lt;p\le2n}\ln p\)</span> is the logarithm of “guaranteed divisibility”. Legendre’s formula writes <span class="math inline">\(v_p\)</span> as a sum of <span class="math inline">\(\lfloor\cdot\rfloor\)</span>, which is exactly a sum over prime powers.</li>
+<li><strong>Size gives only an upper bound.</strong> We get an <strong>upper bound</strong> on the prime sum. Divisibility says “divisible by at least this much”, so it can only imply “there cannot be too many primes”. This is the arithmetic root of the “one-sidedness” stressed in Chapter 14.</li>
+<li><strong>The squeeze uses the product formula.</strong> <span class="math inline">\(\ln|N|=\sum_pv_p(N)\ln p\)</span> is just <span class="math inline">\(\ln|N|_\infty+\sum_p\ln|N|_p=0\)</span> (Chapter 21, Section 21.4).</li>
+</ol>
+<figure>
+<svg viewBox="0 0 700 290" font-family="sans-serif">
+<line x1="50" y1="200" x2="690" y2="200" stroke="#1f2328"/><line x1="46" y1="200" x2="50" y2="200" stroke="#1f2328"/><text x="42" y="204" font-size="11" text-anchor="end">0</text><line x1="46" y1="160" x2="50" y2="160" stroke="#1f2328"/><text x="42" y="164" font-size="11" text-anchor="end">1</text><line x1="46" y1="120" x2="50" y2="120" stroke="#1f2328"/><text x="42" y="124" font-size="11" text-anchor="end">2</text><line x1="46" y1="80" x2="50" y2="80" stroke="#1f2328"/><text x="42" y="84" font-size="11" text-anchor="end">3</text><line x1="46" y1="40" x2="50" y2="40" stroke="#1f2328"/><text x="42" y="44" font-size="11" text-anchor="end">4</text><text x="20" y="28" font-size="11">v_p·ln p</text><rect x="52.0" y="89.1" width="33.1" height="110.9" fill="#1d4ed8"/><text x="68.5" y="214" font-size="10" text-anchor="middle">2</text><rect x="89.1" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="105.6" y="214" font-size="10" text-anchor="middle">3</text><rect x="126.1" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="142.6" y="214" font-size="10" text-anchor="middle">5</text><rect x="163.2" y="122.2" width="33.1" height="77.8" fill="#1d4ed8"/><text x="179.7" y="214" font-size="10" text-anchor="middle">7</text><rect x="200.2" y="104.1" width="33.1" height="95.9" fill="#1d4ed8"/><text x="216.8" y="214" font-size="10" text-anchor="middle">11</text><rect x="237.3" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="253.8" y="214" font-size="10" text-anchor="middle">13</text><rect x="274.4" y="86.7" width="33.1" height="113.3" fill="#1d4ed8"/><text x="290.9" y="214" font-size="10" text-anchor="middle">17</text><rect x="311.4" y="82.2" width="33.1" height="117.8" fill="#1d4ed8"/><text x="327.9" y="214" font-size="10" text-anchor="middle">19</text><rect x="348.5" y="198" width="33.1" height="2" fill="#bbbbbb"/><text x="365.0" y="214" font-size="10" text-anchor="middle">23</text><rect x="385.5" y="198" width="33.1" height="2" fill="#bbbbbb"/><text x="402.1" y="214" font-size="10" text-anchor="middle">29</text><rect x="422.6" y="62.6" width="33.1" height="137.4" fill="#c2620c"/><text x="439.1" y="214" font-size="10" text-anchor="middle">31</text><rect x="459.6" y="55.6" width="33.1" height="144.4" fill="#c2620c"/><text x="476.2" y="214" font-size="10" text-anchor="middle">37</text><rect x="496.7" y="51.5" width="33.1" height="148.5" fill="#c2620c"/><text x="513.2" y="214" font-size="10" text-anchor="middle">41</text><rect x="533.8" y="49.6" width="33.1" height="150.4" fill="#c2620c"/><text x="550.3" y="214" font-size="10" text-anchor="middle">43</text><rect x="570.8" y="46.0" width="33.1" height="154.0" fill="#c2620c"/><text x="587.4" y="214" font-size="10" text-anchor="middle">47</text><rect x="607.9" y="41.2" width="33.1" height="158.8" fill="#c2620c"/><text x="624.4" y="214" font-size="10" text-anchor="middle">53</text><rect x="644.9" y="36.9" width="33.1" height="163.1" fill="#c2620c"/><text x="661.5" y="214" font-size="10" text-anchor="middle">59</text><text x="60" y="234" font-size="12" fill="#1f2328">ln C(60,30) = Σ v_p ln p = 39.31 ≤ 60 ln 2 = 41.59; the orange part sums to θ(60) − θ(30) = 26.42</text><rect x="100" y="10" width="12" height="12" fill="#c2620c"/><text x="118" y="20" font-size="11">30 &lt; p ≤ 60: always divides</text><rect x="100" y="28" width="12" height="12" fill="#bbbbbb"/><text x="118" y="38" font-size="11">20 &lt; p ≤ 30: never divides</text><rect x="100" y="46" width="12" height="12" fill="#1d4ed8"/><text x="118" y="56" font-size="11">p ≤ 20: p^v ≤ 60</text>
+</svg>
+<figcaption>
+Figure 28.2. Prime factorization of C(60,30) (v_p computed one by one with Legendre’s formula). The size bound 4³⁰ caps all prime factors, in particular the product of the primes in (30,60]; this is the Chebyshev upper bound
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch28-binom"><div class="wcap">Interactive demo: Toy size versus divisibility: drag n and see each prime factor p^v of C(2n,n) (Legendre&#39;s formula), and θ(2n)−θ(n) ≤ ln C(2n,n) ≤ 2n ln 2<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>(This bound itself was Exercise 10(c) of Chapter 5; here it is retold in the language of “size versus divisibility”.) Python check: for <span class="math inline">\(n=30\)</span>, <span class="math inline">\(\ln\binom{60}{30}=39.31\)</span>, <span class="math inline">\(60\ln2=41.59\)</span>, <span class="math inline">\(\theta(60)-\theta(30)=26.42\)</span>; for <span class="math inline">\(n=100\)</span> the three numbers are <span class="math inline">\(135.75\)</span>, <span class="math inline">\(138.63\)</span>, <span class="math inline">\(104.84\)</span>. The demo also shows a side phenomenon: primes <span class="math inline">\(\frac{2n}3&lt;p\le n\)</span> (<span class="math inline">\(n\ge3\)</span>) <strong>never</strong> divide <span class="math inline">\(\binom{2n}n\)</span>, because <span class="math inline">\(\lfloor2n/p\rfloor-2\lfloor n/p\rfloor=2-2=0\)</span> and <span class="math inline">\(p^2&gt;2n\)</span>.</p>
+<p>The real proof replaces <span class="math inline">\(\binom{2n}n\)</span> by a high Taylor coefficient (jet) of a theta function at a CM point, <span class="math inline">\(4^n\)</span> by a complex size controlled by the Chowla–Selberg formula, and “primes in <span class="math inline">\((n,2n]\)</span>” by “primes inert in <span class="math inline">\(K\)</span>”. We compare term by term below.</p>
+<h3 id="s28-8">The size of derivatives: <span class="math inline">\(s_\infty\)</span></h3>
+<p>Chapter 23, Section 23.8 explained that the <span class="math inline">\(\theta\)</span> of the proof is the theta function of a CM elliptic curve, in a variable <span class="math inline">\(z\in\C\)</span>, and what matters are its Taylor coefficients at <span class="math inline">\(z=0\)</span>; the GUIDE glossary calls <span class="math inline">\(P(\partial)F(0)\)</span> a jet (<code>jet</code>, <code>schurJet</code>) [code]. The <span class="math inline">\(j\)</span>-th derivative <span class="math inline">\(=j!\times\)</span> (the <span class="math inline">\(j\)</span>-th Taylor coefficient). The size entry of GUIDE [code]: <span class="math display">\[s_\infty(j)=\ln j!+j\ln\frac M\Omega\]</span> is the size charged for a derivative of order <span class="math inline">\(j\)</span> (<code>D.jetSize</code>). Here <span class="math inline">\(\ln j!\)</span> comes from the factorial and <span class="math inline">\(j\ln(M/\Omega)\)</span> from scaling and the period (Chowla–Selberg, video at 1:36:58). <code>jetSize_mem_Icc</code> says that for <span class="math inline">\(y\le a\)</span>, <span class="math inline">\(20y\ln b\le s_\infty(y)\le25y\ln b\)</span> [code]: the factorial term <span class="math inline">\(\ln y!\le y\cdot2\ln b\)</span> is actually the small part; the big part is <span class="math inline">\(y\ln(M/\Omega)\in[20y\ln b,23y\ln b]\)</span>.</p>
+<p>Chapter 21, Section 21.7 already explained what <span class="math inline">\(\ln j!\)</span> means via the product formula for <span class="math inline">\(j!\)</span>: <span class="math inline">\(\ln j!=\sum_pv_p(j!)\ln p\)</span>, and the “largeness” of the factor <span class="math inline">\(j!\)</span> at the infinite place exactly cancels its “smallness” at the finite places. So the size <span class="math inline">\(\ln j!\)</span> can be offset by an equal amount of divisibility; the question is how much divisibility we can <strong>guarantee</strong>.</p>
+<h3 id="s28-9">Guaranteed divisibility: a variant of Legendre’s formula</h3>
+<p><code>ShortColumns</code> defines the “required exponent” at a prime <span class="math inline">\(p\)</span> for a derivative of order <span class="math inline">\(y\)</span> at the place <span class="math inline">\(\sigma\)</span> [code]:</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Local prime sum localPrimeSum [code]</span></div>
+<p><span class="math display">\[s_p(y,\sigma)=v(\pi_p)\sum_{e\in I_p}\Big(\frac y{p^e}-w\big(u(-p^e)\,\sigma\big)\Big)_+ ,\]</span> where <span class="math inline">\((t)_+=\max(t,0)\)</span>; <span class="math inline">\(v(\pi_p)\)</span> is <span class="math inline">\(\frac12\)</span> for <span class="math inline">\(p=d\)</span> and <span class="math inline">\(1\)</span> otherwise; the exponent set <span class="math inline">\(I_p\)</span> (<code>positivePartnerExponents</code>) is all <strong>odd</strong> <span class="math inline">\(e\)</span> when <span class="math inline">\(p\)</span> is inert, all <span class="math inline">\(e\ge1\)</span> when <span class="math inline">\(p=d\)</span>, and <strong>empty</strong> when <span class="math inline">\(p\)</span> splits; <span class="math inline">\(w\)</span> is the weight <code>D.weight</code>; <span class="math inline">\(u(\nu)\)</span> is the infinite place named <span class="math inline">\(\nu\)</span> (<code>placeOfInt</code>), and the multiplication is in the group of infinite places <span class="math inline">\((\Z/q_1\Z)^\times\)</span> (Chapter 20, Section 20.9).</p>
+</div>
+<p>Compared with Legendre’s formula <span class="math inline">\(v_p(y!)=\sum_{e\ge1}\lfloor y/p^e\rfloor\)</span>, there are three differences:</p>
+<ul>
+<li><strong>The floor is replaced by a positive part minus a threshold.</strong> <span class="math inline">\(\lfloor y/p^e\rfloor\)</span> becomes <span class="math inline">\((y/p^e-w)_+\)</span>. The threshold <span class="math inline">\(w\)</span> is the weight at another place <span class="math inline">\(u(-p^e)\sigma\)</span>, i.e. the order of derivative available at that place.</li>
+<li><strong>Only odd <span class="math inline">\(e\)</span>.</strong> For inert primes only odd powers count.</li>
+<li><strong>Split primes do not appear at all.</strong></li>
+</ul>
+<p>The last two are exactly the table of Chapter 7, Section 7.10: <span class="math inline">\(\Lambda(p^e)\big(1-\chi_K(p^e)\big)\)</span> is <span class="math inline">\(2\ln p\)</span> for inert <span class="math inline">\(p\)</span> and odd <span class="math inline">\(e\)</span>, <span class="math inline">\(0\)</span> for even <span class="math inline">\(e\)</span>; <span class="math inline">\(\ln d\)</span> for <span class="math inline">\(p=d\)</span>; and <span class="math inline">\(0\)</span> for split <span class="math inline">\(p\)</span>. So <span class="math display">\[2\ln p\cdot v(\pi_p)\cdot\mathbf 1_{e\in I_p}=\Lambda(p^e)\big(1-\chi_K(p^e)\big)\qquad(\text{for every prime power }p^e),\]</span> (<span class="math inline">\(2\cdot\frac12\ln d=\ln d\)</span> for <span class="math inline">\(p=d\)</span>). Multiplying <span class="math inline">\(s_p\)</span> by <span class="math inline">\(2\ln p\)</span> and summing over <span class="math inline">\(p\)</span> gives exactly the prime sum of GUIDE [code]: <span class="math display">\[s_{\mathrm{fin}}(y,\sigma)=\sum_{1\le\nu\le a}\Lambda(\nu)\big(1-\chi_K(\nu)\big)\Big(\frac y\nu-\kappa(-\nu\sigma)\Big)_+=\sum_p2\ln p\cdot s_p(y,\sigma).\]</span> (In the code this is <code>primeSum_eq_sum_localPrimeSum</code>, used in the proof of <code>two_mul_sum_gain_mul_log</code>; the sum effectively runs only over <span class="math inline">\(p&lt;x_1\)</span>, because for <span class="math inline">\(\nu&gt;x_1\)</span>, <span class="math inline">\(y/\nu\le a/x_1\le\kappa\)</span> and the positive part vanishes; see <code>lambdaKResidueClass_mul_posPart_le_ite</code>.) GUIDE puts it this way: the local prime sum is “the part of the prime sum at <span class="math inline">\(p\)</span> divided by <span class="math inline">\(2\ln p\)</span>” [code].</p>
+<p><strong>This is where the weight of Chapter 7 comes from.</strong> The video at 1:34:27 is titled “adding up: where the weight of chapter two comes from”. Chapter 7, Section 7.10 promised to explain why the weight <span class="math inline">\(1-\chi_K\)</span> lives only on inert primes: the answer is that the guaranteed divisibility of jets exists only at nonsplit primes (<span class="math inline">\(I_p\)</span> is empty for split primes), and only at odd powers; adding up the logarithms of these divisibilities gives exactly the coefficients <span class="math inline">\(\Lambda(\nu)(1-\chi_K(\nu))\)</span> [code: the identity above; for the mathematical source of “divisibility exists only at nonsplit primes”, see below].</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: A numerical example</span></div>
+<p>Take <span class="math inline">\(p=3\)</span> (inert for <span class="math inline">\(d=7\)</span>), <span class="math inline">\(y=1000\)</span>, and a constant threshold <span class="math inline">\(w=10\)</span>. Legendre’s formula gives <span class="math inline">\(v_3(1000!)=333+111+37+12+4+1=498\)</span>. The local prime sum counts only odd powers and subtracts the threshold: <span class="math display">\[\Big(\tfrac{1000}3-10\Big)+\Big(\tfrac{1000}{27}-10\Big)+\Big(\tfrac{1000}{243}-10\Big)_+=323.33+27.04+0=350.37 .\]</span> Without the threshold, the sum over odd powers is <span class="math inline">\(1000\cdot\frac{3}{3^2-1}=375\)</span> (checked in Python).</p>
+</div>
+<h3 id="s28-10">Inert primes, Frobenius and partner places</h3>
+<p>Where does the place <span class="math inline">\(u(-p^e)\sigma\)</span> in the threshold come from? Chapter 20, Section 20.10 computed that the Frobenius of an inert prime <span class="math inline">\(p\)</span> in <span class="math inline">\(E\)</span> is <span class="math inline">\(\operatorname{Frob}_p=c\circ\sigma_{-p}\)</span>, and for odd <span class="math inline">\(e\)</span>, <span class="math inline">\(\operatorname{Frob}_p^e=c\circ\sigma_{-p^e}\)</span>; <code>natCast_dvd_pow_sub_galOfPlaceInt_star</code> in <code>PrimeDecomposition</code> says that for every integer <span class="math inline">\(y\)</span> of <span class="math inline">\(E\)</span>, <span class="math inline">\(y^{p^e}\equiv\tau(\bar y)\pmod p\)</span>, where <span class="math inline">\(\tau\)</span> is the automorphism corresponding to the place named <span class="math inline">\(-p^e\)</span> [code]. So the place named <span class="math inline">\(-p^e\)</span> is what remains of the <span class="math inline">\(e\)</span>-th power of Frobenius after removing complex conjugation. <span class="math inline">\(u(-p^e)\sigma\)</span> is the “partner” of <span class="math inline">\(\sigma\)</span> under this Frobenius action. The name the code gives <span class="math inline">\(I_p\)</span>, <code>positivePartnerExponents</code>, matches the video titles at 1:43:23, “Frobenius, partner places and probe places”, and 2:47:49, “partner places, collisions and exceptional primes”.</p>
+<p>The congruence at the level of functions is in <code>New/Derivatives/FormalGroup/FrobeniusCongruence</code> (whose file header was read in Chapter 20, Section 20.10 and Chapter 21, Section 21.7) [code]: for nonsplit <span class="math inline">\(p\)</span>, <span class="math inline">\(\theta(\pi_pz)/\theta(z)^{q_p}\)</span> is <span class="math inline">\(\equiv1\)</span> mod <span class="math inline">\(\pi_p\)</span> in <span class="math inline">\(\mathcal O[[y]]\)</span> (<span class="math inline">\(\pi_p=p\)</span>, <span class="math inline">\(q_p=p^2\)</span> when inert). Our reading [inference]: this congruence ties the Taylor coefficients of <span class="math inline">\(\theta\)</span> at <span class="math inline">\(\sigma\)</span> to those at the partner place, so that a portion “about <span class="math inline">\(y/p^e\)</span>” of the order-<span class="math inline">\(y\)</span> coefficients is tied this way; at the partner place only <span class="math inline">\(w\)</span> derivatives were taken in the first place, so the genuinely extra divisibility is <span class="math inline">\((y/p^e-w)_+\)</span>. The Frobenius of a split prime is trivial on <span class="math inline">\(K\)</span>, and there is no such congruence “tying <span class="math inline">\(x\)</span> to <span class="math inline">\(\bar x\)</span>” (Chapter 20, Section 20.10), so <span class="math inline">\(I_p=\varnothing\)</span>. The specific divisibility theorems in the code are in <code>New/Derivatives/Divisibility</code> (GUIDE Section 1’s table of contents: “Derivatives that count primes”) [code]; this book has not read them line by line.</p>
+<h3 id="s28-11">Summing over the a-places: the remainder <span class="math inline">\(R_{q_0}\)</span> appears</h3>
+<p>Now the most beautiful computation of this section, and it is completely elementary. For an a-place <span class="math inline">\(\tau\)</span> (a place <span class="math inline">\(\equiv1\)</span> mod <span class="math inline">\(q_0\)</span>) take <span class="math inline">\(y=a\)</span>: <span class="math display">\[s_{\mathrm{fin}}(a,\tau)=\sum_{\nu\le a}\Lambda_K(\nu)\Big(\frac a\nu-\kappa(-\nu\tau)\Big)_+,\qquad\Lambda_K(\nu)=\Lambda(\nu)\big(1-\chi_K(\nu)\big).\]</span> The weight <span class="math inline">\(\kappa(-\nu\tau)\)</span> takes only two values: <span class="math inline">\(b=a/x\)</span> if <span class="math inline">\(-\nu\tau\)</span> is a b-place, and <span class="math inline">\(a/x_1\)</span> otherwise.</p>
+<p><strong>Key observation (<code>mem_aPlaces_iff_of_mul_mem_bPlaces</code>) [code].</strong> All b-places are <span class="math inline">\(\equiv-1\pmod{q_0}\)</span>. If <span class="math inline">\(-\nu\tau\)</span> is a b-place, then <span class="math inline">\((-\nu)\cdot\tau\equiv-1\)</span>, so <span class="math inline">\(\tau\equiv1\)</span> (<span class="math inline">\(\tau\)</span> is an a-place) if and only if <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>. Moreover, by <code>card_filter_mem_bPlaces</code>: as <span class="math inline">\(\tau\)</span> runs over the a-places, the number of times <span class="math inline">\(-\nu\tau\)</span> lands among the b-places is exactly <span class="math inline">\(\#\Phi_b\)</span> when <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>, and <span class="math inline">\(0\)</span> otherwise [code].</p>
+<p>So summing over all a-places, the contribution of each <span class="math inline">\(\nu\)</span> is (<code>sum_aPlaces_lambdaKResidueClass_mul_posPart</code>) <span class="math display">\[\#\Phi_a\cdot\Lambda_K(\nu)\Big(\frac a\nu-\frac a{x_1}\Big)_++\#\Phi_b\cdot\mathbf 1_{\nu\equiv1\,(q_0)}\Lambda_K(\nu)\Big[\Big(\frac a\nu-\frac ax\Big)_+-\Big(\frac a\nu-\frac a{x_1}\Big)_+\Big].\]</span> Finally use an identity that follows directly from the definition of <span class="math inline">\(R_q\)</span> (Chapter 14, Section 14.3) (<code>sum_lambdaKResidueClass_mul_posPart</code>): for <span class="math inline">\(0&lt;z\le A\)</span>, <span class="math display">\[\sum_{\substack{n\le A\\ n\equiv1\,(q)}}\Lambda_K(n)\Big(\frac An-\frac Az\Big)_+=A\Big(R_q(z)+\frac{\ln z}{\varphi(q)}+c_q\Big),\]</span> (since <span class="math inline">\((\frac An-\frac Az)_+=A(\frac1n-\frac1z)\)</span> for <span class="math inline">\(n\le z\)</span> and <span class="math inline">\(0\)</span> for <span class="math inline">\(n&gt;z\)</span>). Substituting three times (<span class="math inline">\(q=1,z=x_1\)</span>; <span class="math inline">\(q=q_0,z=x\)</span>; <span class="math inline">\(q=q_0,z=x_1\)</span>) gives <code>sum_aPlaces_primeSum</code> [code]: <span class="math display">\[\sum_{\tau\in\Phi_a}s_{\mathrm{fin}}(a,\tau)=a\Big(\#\Phi_b\big(R_{q_0}(x)-R_{q_0}(x_1)\big)+\#\Phi_aR_1(x_1)\Big)+a\Big(\#\Phi_a(\ln x_1+c_1)+\#\Phi_b\frac{\ln(x/x_1)}{\varphi(q_0)}\Big).\]</span> The second bracket is the <strong>main term</strong>, independent of the remainders. The code writes it as <span class="math inline">\(\#\Phi_a\cdot s_{\mathrm{main}}\)</span>, with expected value <span class="math display">\[s_{\mathrm{main}}=a\Big(\ln a-\frac1f\sum_\tau\ln\kappa(\tau)+c_1\Big)\qquad(\texttt{D.mainPrimeSum})\]</span> (<code>card_aPlaces_mul_mainPrimeSum</code>; checking it needs only <span class="math inline">\(\sum_\tau\ln\kappa(\tau)=f(\ln a-\ln x_1)-\#\Phi_b\ln(x/x_1)\)</span> and <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span>; see Exercise 6) [code]. Define the <strong>total remainder</strong> <span class="math display">\[\mathrm{rem}=\sum_{\tau\in\Phi_a}\big(s_{\mathrm{fin}}(a,\tau)-s_{\mathrm{main}}\big)\qquad(\texttt{D.totalRemainder}),\]</span> and we get <code>totalRemainder_eq</code> [code]: <span class="math display">\[\boxed{\ \mathrm{rem}=a\Big(\#\Phi_b\big(R_{q_0}(x)-R_{q_0}(x_1)\big)+\#\Phi_a\,R_1(x_1)\Big).\ }\]</span></p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Answering the question left by Chapter 14</span></div>
+<p>Chapter 14, Section 14.6 guessed that “the residue class <span class="math inline">\(n\equiv1\pmod{q_0}\)</span> in the criterion” and “the a-places <span class="math inline">\(\equiv1\)</span> in the second half” are two sides of the same choice. The computation above gives the exact relationship: a-places are <span class="math inline">\(\equiv1\)</span> and b-places <span class="math inline">\(\equiv-1\)</span>, and their ratio <span class="math inline">\(-\nu\equiv-1\)</span> filters out exactly <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>; and the smoothing weight <span class="math inline">\(\frac1n-\frac1x\)</span> in the definition of <span class="math inline">\(R_q\)</span> comes from the positive part <span class="math inline">\((\frac a\nu-\frac ax)_+=a(\frac1\nu-\frac1x)_+\)</span>, the cutoff <span class="math inline">\(x\)</span> being the <span class="math inline">\(x\)</span> in the b-place weight <span class="math inline">\(b=a/x\)</span>.</p>
+</div>
+<h3 id="s28-12">The main amount and the expected value</h3>
+<p>The remaining two quantities are defined in <code>PrimeSums</code> [code]:</p>
+<ul>
+<li>The <strong>direction amount</strong> <code>directionAmount</code> <span class="math inline">\(=\sum_\tau\big(s_\infty(\kappa(\tau))-s_{\mathrm{fin}}(\kappa(\tau),\tau)\big)\)</span>, summed over all <span class="math inline">\(f\)</span> places. The idle direction entry of GUIDE: a lift still differentiates in about <span class="math inline">\(k\)</span> directions, each charged “the size bound minus the guaranteed divisibility” [code].</li>
+<li>The <strong>main amount</strong> <code>mainAmount</code> <span class="math inline">\(=m\cdot k\cdot\)</span> directionAmount: <span class="math inline">\(m\)</span> lifts, about <span class="math inline">\(k\)</span> directions each.</li>
+</ul>
+<p><code>jetSize_sub_primeSum_mem_Icc</code> says that at each place the difference <span class="math inline">\(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa,\tau)\in[\kappa\ln b,25\kappa\ln b]\)</span> (size far exceeds divisibility), and from this <code>le_mainAmount</code>: the main amount is <span class="math inline">\(\ge x^4f\,a\)</span>, in particular nonnegative (<code>mainAmount_nonneg</code>) [code]. The main amount is huge, but it will be cancelled exactly in Section 28.8.</p>
+<p><strong>Cancelling the constant <span class="math inline">\(c_1\)</span>.</strong> The proof comment of <code>jetSize_sub_mainPrimeSum_le</code> writes <span class="math inline">\(\ln\Omega=-1-c_1+\ln(2\pi/\mathrm{rd}_E)\)</span>, i.e. <span class="math inline">\(\ln\frac M\Omega=1+c_1+\ln\frac{M\,\mathrm{rd}_E}{2\pi}\)</span> [code]. So the <span class="math inline">\(L&#39;/L(1,\chi_K)\)</span> inside the period <span class="math inline">\(\Omega\)</span> cancels the <span class="math inline">\(c_1\)</span> inside the expected value <span class="math inline">\(s_{\mathrm{main}}\)</span>. This is the third item in the “What cancels” list in the header of the <code>MainInequality</code> file [code]. The role of the Chowla–Selberg formula (video at 1:36:58) here is exactly to make the “main term” of the jet’s complex size and the “main term” of the prime sum fit together perfectly; the title at video 1:46:11, “Prime sums along a long derivative: only the remainder is left”, says the same thing.</p>
+<h2 id="s28-13">28.4 Twisted lattices and the product-formula squeeze</h2>
+<p>Chapter 16, Section 16.10 has already explained twisted lattices (<code>TwistedLattice</code>), index (<code>IndexLe</code>), covolume (<code>CovolumeLe</code>) and the main theorem <code>covolume_add_index_nonneg</code>; Chapter 21, Section 21.9 covered height <code>HeightLe</code> and <code>HeightLe.nonneg_of_one</code>. Here we only recall them and explain what they hold in the proof.</p>
+<p><strong>The target forms are a twisted lattice.</strong> <code>IntegralTargetForms</code> makes the target forms <code>D.targetForms</code> (the good forms on <span class="math inline">\(Y_0\)</span>, Chapter 24, Section 24.9) into a twisted lattice <code>D.targetLattice</code> [code]: the twists are the <span class="math inline">\(m\)</span>-fold twists <span class="math inline">\(\vartheta\)</span> (<code>MFoldTwist</code>: their first <span class="math inline">\(m\)</span> powers are still ramified at every place of the modulus <span class="math inline">\(Q\)</span>, the twist entry of GUIDE), the maps are the lift chains <span class="math inline">\(\Theta_\vartheta\)</span> (<code>D.Θ</code>, from <span class="math inline">\(Y_0\)</span> to <span class="math inline">\(Y_m\)</span>), and <span class="math inline">\(\vartheta\)</span> is allowed at a prime <span class="math inline">\(l\)</span> if and only if the norm of its modulus is coprime to <span class="math inline">\(l\)</span>. By <code>mem_integralVectors_targetLattice</code>:</p>
+<blockquote>
+<p>A target form <span class="math inline">\(y\)</span> is integral at <span class="math inline">\(\iota\mid l\)</span> if and only if, for every <span class="math inline">\(m\)</span>-fold twist <span class="math inline">\(\vartheta\)</span> with modulus coprime to <span class="math inline">\(l\)</span>, <span class="math inline">\(\Theta_\vartheta y\)</span> is integral at <span class="math inline">\(\iota\)</span> (gauge <span class="math inline">\(\le1\)</span>, Chapter 24, Section 24.10).</p>
+</blockquote>
+<p>The target forms themselves have no obvious integral structure; the file header says: “a target form is called integral if its lifts are” [code]. In addition, <code>normSqAt_targetLattice</code>: the length used for the covolume is the length of the untwisted lift <span class="math inline">\(\Theta_1y\)</span>; <code>volume_targetLattice</code>: the volume at the twist <span class="math inline">\(\vartheta\)</span> is the chain determinant <span class="math inline">\(Z(\vartheta)=\det(\Theta_\vartheta^*\Theta_\vartheta)\)</span>; <code>injective_lift_targetLattice</code>: each <span class="math inline">\(\Theta_\vartheta\)</span> is injective [code].</p>
+<p><strong>A two-dimensional squeeze toy [standard].</strong> The minimal model of Chapter 15, Section 15.13 said “divisibility forces the volume to grow”, and left “how it is split between Theorems A and C” to this chapter. We redo it in the language of a sublattice, then do the split properly. Take the sublattice <span class="math display">\[L_5=\{(u,v)\in\mathbb Z^2:\ u\equiv2v\pmod5\},\]</span> whose index in <span class="math inline">\(\mathbb Z^2\)</span> is <span class="math inline">\(5\)</span>. Vectors in <span class="math inline">\(L_5\)</span> satisfy a “congruence mod <span class="math inline">\(5\)</span>”; this is the toy version of divisibility. Take any two linearly independent vectors <span class="math inline">\(y_1,y_2\)</span> in <span class="math inline">\(L_5\)</span>. Their determinant <span class="math inline">\(\det(y_1,y_2)\)</span> is a nonzero multiple of <span class="math inline">\(5\)</span> (<span class="math inline">\(y_1,y_2\)</span> generate a sublattice of <span class="math inline">\(L_5\)</span>, and indices multiply), so the Gram determinant satisfies <span class="math inline">\(\det(y_1,y_2)^2\ge25\)</span>. On the other hand the Hadamard inequality (Chapter 15, Section 15.12) gives <span class="math inline">\(\det(y_1,y_2)^2\le|y_1|^2|y_2|^2\)</span>. Together, <span class="math display">\[\ln|y_1|^2+\ln|y_2|^2\ \ge\ 2\ln5\approx3.22 .\]</span> For example <span class="math inline">\(y_1=(2,1)\)</span> and <span class="math inline">\(y_2=(-1,2)\)</span> are both in <span class="math inline">\(L_5\)</span> (<span class="math inline">\(2-2\cdot1=0\)</span>, <span class="math inline">\(-1-2\cdot2=-5\)</span>), <span class="math inline">\(\det=5\)</span>, <span class="math inline">\(|y_1|^2=|y_2|^2=5\)</span>, and the inequality is an equality; replacing with <span class="math inline">\(y_2=(3,4)\)</span> (<span class="math inline">\(3-8=-5\)</span>), <span class="math inline">\(\det=5\)</span> is unchanged, while <span class="math inline">\(\ln5+\ln25\approx4.83\)</span>, strictly larger than <span class="math inline">\(3.22\)</span>. Without the congruence condition, two integer vectors in <span class="math inline">\(\mathbb Z^2\)</span> only guarantee <span class="math inline">\(\ln|y_1|^2+\ln|y_2|^2\ge0\)</span>; the congruence condition raises the lower bound by <span class="math inline">\(2\ln5\)</span>.</p>
+<p>This toy already contains all three roles:</p>
+<ul>
+<li><strong>“Integral”</strong> means the Gram determinant is a nonzero integer, i.e. the product formula: a nonzero integer has absolute value at least <span class="math inline">\(1\)</span> (the fundamental theorem of arithmetic in Chapter 5, Section 5.4; the product formula in Chapter 21).</li>
+<li><strong>“Divisibility”</strong> is the extra congruence, which makes the Gram determinant divisible by prime powers, raising the lower bound from <span class="math inline">\(0\)</span> to <span class="math inline">\(\sum v_p\ln p\)</span>. In the real proof this piece is the “forced length”, i.e. the main amount; Theorem C computes it.</li>
+<li><strong>“Short”</strong> is the Hadamard upper bound: if someone tells us that <span class="math inline">\(|y_1|^2|y_2|^2\)</span> is small, that contradicts the lower bound. In the real proof, Theorem A says the length of the lifts is at most the main amount minus <span class="math inline">\(m\cdot\mathrm{rem}\)</span> plus errors.</li>
+</ul>
+<p>So the logic of the real proof is exactly that of the toy: the same number (the main amount) appears both in the lower bound coming from divisibility and in the upper bound on lengths; comparing the two, only <span class="math inline">\(m\cdot\mathrm{rem}\)</span> and the errors remain. The toy differs from the real situation in three ways. First, the vectors do not live in <span class="math inline">\(\mathbb Z^n\)</span> but in a vector space over a number field, and “integral” has to be stated separately at each prime place, which is why we need twisted lattices and “changing glasses” (twists <span class="math inline">\(\vartheta\)</span>). Second, the vectors need not span the whole space, so a basis must be completed, which brings in <span class="math inline">\(n&#39;\)</span> and the two terms <span class="math inline">\(b_{\text{short}},b_{\text{denom}}\)</span>. Third, divisibility is not a single prime <span class="math inline">\(5\)</span> but a Legendre sum over all primes below <span class="math inline">\(x\)</span>, and its total has to be reconciled term by term with the main amount, which is precisely the work of Section 28.3.</p>
+<p><strong>The shape of the squeeze.</strong> Recall the main theorem of Chapter 16: if <span class="math inline">\(y_1,\dots,y_n\)</span> together with completing vectors <span class="math inline">\(z_1,\dots,z_{n&#39;}\)</span> form a basis, the covolume of <span class="math inline">\(y\)</span> is <span class="math inline">\(\le c\)</span>, the index is <span class="math inline">\(\le\delta\)</span>, the completing vectors are short (<span class="math inline">\(b_{\text{short}}\)</span>) with controlled denominators (<span class="math inline">\(b_{\text{denom}}\)</span>), and the height of the glasses-changing cost <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span> is <span class="math inline">\(\le b_{\text{volume}}\)</span>, then <span class="math display">\[c+2\delta+n&#39;(b_{\text{short}}+b_{\text{denom}})+b_{\text{volume}}\ge0 .\]</span> In the proof the three theorems divide the work as follows [code: header of <code>MainInequality</code>]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>What it gives</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Theorem A</td>
+<td>a family of integral forms whose lifts are short (<span class="math inline">\(\Rightarrow\)</span> small covolume <span class="math inline">\(c\)</span>) and with small index <span class="math inline">\(\delta\)</span></td>
+<td>seesaw + divisibility + normalisation</td>
+</tr>
+<tr class="even">
+<td>Theorem B</td>
+<td>enough forms in the family: <span class="math inline">\(n\ge(1-4/b^2)\dim\)</span></td>
+<td>second moment, tight frame, greedy</td>
+</tr>
+<tr class="odd">
+<td>Theorem C</td>
+<td><span class="math inline">\(c+2\delta\ge\dim\cdot(\text{main amount}-\text{errors})\)</span></td>
+<td>the inequality above + height of chain determinants</td>
+</tr>
+</tbody>
+</table>
+<p>The one-sentence summary of the file header: “Up to errors, <span class="math inline">\(\text{mainAmount}\le(V+2\delta)/\dim\le\text{mainAmount}-(n/\dim)\,m\,\text{rem}\)</span>, where the lower bound is Theorem C. The main amount cancels.” [code] The middle quantity <span class="math inline">\((V+2\delta)/\dim\)</span> is squeezed between two nearly equal numbers that differ only by <span class="math inline">\((n/\dim)\,m\,\text{rem}\)</span> and errors, so <span class="math inline">\(m\,\text{rem}\)</span> cannot be too large.</p>
+<h2 id="s28-14">28.5 Theorem A: short forms</h2>
+<h3 id="s28-15">Statement</h3>
+<p><code>ShortAndEnough</code> first defines the normalised Poincaré map (the normalisation entry of GUIDE) [code]: <span class="math display">\[s\mathfrak p=\texttt{D.normalizedPoincare }s=c_B\,c_{ss}^{-1}\,\#\bar G\cdot e_0\,s\,\mathcal P ,\]</span> which sends ramified source forms (<code>D.ramifiedSourceForms</code>, Chapter 24, Section 24.9) to target forms. Here <span class="math inline">\(\mathcal P\)</span> is the Poincaré map, <span class="math inline">\(s\)</span> belongs to the finite group <span class="math inline">\(\bar G\)</span>=<code>D.chosenGL</code>, <span class="math inline">\(e_0\)</span> is the projection to good forms, <span class="math inline">\(c_{ss}\)</span>=<code>D.seesawConst</code> is the seesaw constant (Chapter 25, Section 25.7), and <span class="math inline">\(c_B\)</span>=<code>D.invGainFactor</code> <span class="math inline">\(=\prod_ll^{-g_l}\)</span> with <span class="math inline">\(g_l=\lfloor\mathrm{gain}_l-\mathrm{err}_l\rfloor\)</span> (explained below). <code>integralRamified</code> are the ramified source forms that are integral at every <span class="math inline">\(\iota\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Theorem A (a): span_short_integralRamified_eq_top [code]</span></div>
+<pre><code>theorem span_short_integralRamified_eq_top :
+    span ℂ {φ ∈ D.integralRamified | ∀ (s : D.chosenGL) (σ : ℂ ≃+* ℂ),
+      (D.Θ 1 (D.normalizedPoincare s φ)).normSqAt σ ≤
+        exp (D.mainAmount - D.m * D.totalRemainder + D.f * D.a * D.logB ^ 4)} = ⊤</code></pre>
+<p>That is: the integral ramified source forms <span class="math inline">\(\varphi\)</span> satisfying “for all <span class="math inline">\(s\in\bar G\)</span> and all automorphisms <span class="math inline">\(\sigma\)</span> of <span class="math inline">\(\C\)</span>, <span class="math inline">\(\|\Theta_1\,s\mathfrak p\,\varphi\|_\sigma^2\le\exp(\text{main amount}-m\,\text{rem}+f\,a\ln^4b)\)</span>” span the whole source space.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Theorem A (b): indexLe_normalizedPoincare [code]</span></div>
+<p>For a finite set of translates <span class="math inline">\(t\subseteq\bar G\)</span>, the finite family <span class="math inline">\(y\)</span> of target forms of the form <span class="math inline">\(s\mathfrak p\,\varphi\)</span> (<span class="math inline">\(s\in t\)</span>, <span class="math inline">\(\varphi\)</span> integral) has index in the target lattice at most <span class="math inline">\(\#t\cdot\dim(\text{src})\cdot2f\,a\ln^3b\)</span>: <code>D.targetLattice.IndexLe y (#t * finrank ℂ D.ramifiedSourceForms * (2 * D.errorUnit))</code>.</p>
+</div>
+<p>Note that the bound in (a) contains both the <strong>main amount</strong> and the <strong>remainder</strong>: the degree of shortness is exactly “main amount minus <span class="math inline">\(m\)</span> times the remainder”, with error only <span class="math inline">\(f\,a\ln^4b\)</span>. The proof has three steps (video Chapter 6 at 2:41:59, “Where Theorem A sits and the three steps of this chapter”).</p>
+<h3 id="s28-16">Step 0: seesaw swaps the lower chain for the upper chain</h3>
+<p><code>exists_lowerChain_poincare_eq</code> (from <code>seesaw_identity</code>, Chapter 25, Section 25.7) [code]: for each twist <span class="math inline">\(\vartheta\)</span> there is chain data <span class="math inline">\(\Psi\)</span> such that <span class="math display">\[\texttt{lowerChain}_\vartheta\big(c_{ss}^{-1}\mathcal P\varphi\big)=\texttt{compositeLift}_\vartheta(\Psi,\varphi)\qquad(\text{all ramified }\varphi).\]</span> The left side is what we care about (the lift of a target form); the right side is a finite sum on the definite spaces <span class="math inline">\(X_0\to\dots\to X_m\)</span>, where both size and divisibility can be computed term by term.</p>
+<h3 id="s28-17">Step 1: the size of the composite lift</h3>
+<p><code>weylNormSq_compositeLift_le</code> [code]: if the squared length of the values of <span class="math inline">\(\sigma\varphi\)</span> is <span class="math inline">\(\le e^B\)</span>, then the squared length of the values of the composite lift is <span class="math display">\[\le\exp\Big(B+\text{main amount}-m\,\text{rem}+2\sum_{p}\mathrm{gain}_p\ln p+f\,a\ln^3b\Big),\]</span> the sum running over nonsplit primes below <span class="math inline">\(x_1\)</span> (<code>smallNonsplitPrimes</code>). The exponent is assembled like this (video at 2:43:18, “The size of composite lifts and chains”):</p>
+<ol type="1">
+<li><strong>The size of each kernel.</strong> <code>sqrt_weylNormSq_jetMap_le</code>: the theta kernel of the <span class="math inline">\(j\)</span>-th lift enlarges length by at most <span class="math inline">\(\exp(x^{50}+\frac12\texttt{rowSizeSum }j)\)</span>, where <code>rowSizeSum</code> is the sum of <span class="math inline">\(s_\infty\)</span> over the row lengths of the weight’s Young diagram [code]. So “a <span class="math inline">\(j\)</span>-th derivative charges <span class="math inline">\(s_\infty(j)\)</span>” is paid out row by row here.</li>
+<li><strong>The main term of the chain.</strong> Putting the <span class="math inline">\(m\)</span> kernels together, the main term is <code>chainSize</code> <span class="math inline">\(=m\big(\#\Phi_a\,s_\infty(a)+k\sum_\tau s_\infty(\kappa(\tau))\big)\)</span>: each lift has one row of length <span class="math inline">\(a\)</span> at each a-place, plus about <span class="math inline">\(k\)</span> rows whose lengths are the weights at the various places [code].</li>
+<li><strong>Restricting to <span class="math inline">\(Y_m\)</span> saves <span class="math inline">\(\#\Phi_a\,a\ln N\)</span>.</strong> The composite lift is finally multiplied by a power of the conjugate of <span class="math inline">\(\bar\pi_N\)</span> and restricted to <span class="math inline">\(Y_m\)</span> (the composite lift entry of GUIDE); in the proof of <code>weylNormSq_restrictedChain_le</code> this shows up as the factor <span class="math inline">\(N^{-(\#\Phi_aa-fm\Delta/2)}\)</span> [code].</li>
+<li><strong>The level compensates the excess.</strong> The size <span class="math inline">\(s_\infty(a)\)</span> of a long row exceeds the expected value <span class="math inline">\(s_{\mathrm{main}}\)</span> by about <span class="math inline">\(a\ln\frac{\bar\kappa M\mathrm{rd}_E}{2\pi}\)</span> (<code>jetSize_sub_mainPrimeSum_le</code>, <span class="math inline">\(\bar\kappa\)</span> being the geometric mean of the weights); <span class="math inline">\(N\)</span> is chosen precisely to settle this account: <code>mul_jetSize_sub_mainPrimeSum_sub_le</code> says <span class="math inline">\(m(s_\infty(a)-s_{\mathrm{main}})-a\ln N\le32a\ln b\)</span> [code]. This is the fourth item of the “What cancels” list.</li>
+<li><strong>A bookkeeping identity.</strong> <code>mainAmount_sub_add_two_mul_sum_gain</code> [code]: <span class="math display">\[\text{main amount}-m\,\text{rem}+2\sum_p\mathrm{gain}_p\ln p=m\,\#\Phi_a\,s_{\mathrm{main}}+mk\sum_\tau s_\infty(\kappa(\tau)).\]</span> It just unfolds definitions: main amount <span class="math inline">\(=mk\sum(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa))\)</span>, <span class="math inline">\(m\,\text{rem}=m\sum_{\Phi_a}(s_{\mathrm{fin}}(a)-s_{\mathrm{main}})\)</span>, and <span class="math inline">\(2\sum\mathrm{gain}_p\ln p=m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+mk\sum_\tau s_{\mathrm{fin}}(\kappa(\tau))\)</span> (<code>two_mul_sum_gain_mul_log</code>), and all the <span class="math inline">\(s_{\mathrm{fin}}\)</span> cancel in pairs (Exercise 7).</li>
+</ol>
+<p>Combining 2–5 gives <code>chainSize_sub_le</code>: the size of the chain minus the savings from restriction is <span class="math inline">\(\le\)</span> main amount <span class="math inline">\(-m\,\)</span>rem <span class="math inline">\(+2\sum\mathrm{gain}_p\ln p+32f\,a\ln b\)</span> [code].</p>
+<h3 id="s28-18">Step 2: the required divisibility gain(p)</h3>
+<p>At each prime, the exponent to which the composite lift is required to be divisible is (<code>ShortColumns</code>) [code] <span class="math display">\[\mathrm{gain}(p)=m\Big(\sum_{\tau\in\Phi_a}s_p(a,\tau)+k\,F(p)\Big),\qquad F(p)=\sum_\sigma s_p(\kappa(\sigma),\sigma),\]</span> matching the chain structure of Step 1 one to one: <span class="math inline">\(m\)</span> lifts, each with one row of length <span class="math inline">\(a\)</span> at the a-places, plus <span class="math inline">\(k\)</span> rows of length <span class="math inline">\(\kappa(\sigma)\)</span>. What the code proves is (<code>exists_err_gaugeLe_compositeLift</code>, video at 2:45:35, “Required divisibility: the gain gain(p)”) [code]:</p>
+<blockquote>
+<p>There are real numbers <span class="math inline">\(\mathrm{err}(p)\ge0\)</span> such that: (b) if <span class="math inline">\(p\ne N\)</span> and <span class="math inline">\(p\)</span> is split or <span class="math inline">\(p\ge x_1\)</span>, then <span class="math inline">\(\mathrm{err}(p)=0\)</span>; (c) every finite sum <span class="math inline">\(\sum\mathrm{err}(p)\ln p\le f\,a\ln^3b\)</span>; (d) for every prime <span class="math inline">\(p\)</span> and every <span class="math inline">\(\iota_p:\C\to\C_p\)</span>, the integral ramified source forms contain a submodule <span class="math inline">\(S\)</span> whose colength divides <span class="math inline">\(p^j\)</span> (<span class="math inline">\(j\le\mathrm{err}(p)\cdot\dim\)</span>, <span class="math inline">\(\dim\)</span> being the dimension of all source forms), such that the composite lift of every form in <span class="math inline">\(S\)</span> has valuation at least <span class="math inline">\(\mathrm{gain}(p)-\mathrm{err}(p)\)</span> at <span class="math inline">\(p\)</span>, for all twists with modulus coprime to <span class="math inline">\(p\)</span> and all chain data.</p>
+</blockquote>
+<p>The proof splits into four cases (comments of <code>exists_colengthDvd_gaugeLe_compositeLift</code>) [code]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Case</th>
+<th>Conclusion</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p\ne N\)</span>, split or <span class="math inline">\(p\ge x_1\)</span></td>
+<td>lifts preserve integrality (gain <span class="math inline">\(=0\)</span>)</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;x_1\)</span> nonsplit, not exceptional</td>
+<td>valuation <span class="math inline">\(\ge\)</span> gain <span class="math inline">\(-\)</span> loss <span class="math inline">\(-m\cdot\)</span>(collision sum)</td>
+<td>collisions paid by loss</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;x_1\)</span> exceptional</td>
+<td>divisibility recovered on the image of Hecke operators</td>
+<td>colength <span class="math inline">\(\le\)</span> loss <span class="math inline">\(\cdot\dim\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p=N\)</span></td>
+<td><span class="math inline">\(N\)</span>-adic valuation handled separately</td>
+<td><span class="math inline">\(2mfb\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Here loss<span class="math inline">\((p)=f\,a\ln^2b/p\)</span> (multiplied by <span class="math inline">\(m\)</span> when <span class="math inline">\(p\equiv\pm1\pmod m\)</span>). A <strong>collision</strong> (<code>IsCollision</code>) means that both <span class="math inline">\(\tau\)</span> and its partner <span class="math inline">\(u(-p^e)\tau\)</span> are a-places (video at 2:47:49, “Partner places, collisions and exceptional primes”): the <code>LocalDivisibility</code> file header says “At an inert prime p pairing two a-places, each lift may lose divisibility”, i.e. in that case a single lift may lose divisibility [code]; picturing it as “the divisibility of one prime being claimed by two a-places at once” is our metaphor [inference]. An <strong>exceptional prime</strong> (<code>IsExceptional</code>): <span class="math inline">\(\chi_K(p)=-1\)</span>, <span class="math inline">\(p\not\equiv\pm1\pmod m\)</span>, and the order <span class="math inline">\(o_0\)</span> of <span class="math inline">\(-p\)</span> in <span class="math inline">\((\Z/q_0\Z)^\times\)</span> is odd and <span class="math inline">\(\le\lceil\log_pm\rceil\)</span> [code].</p>
+<h3 id="s28-19">Step 3: Hecke operators and elementary divisors</h3>
+<p>At exceptional primes there are too many collisions and the loss cannot pay for them. In the words of the file header [code]: at such <span class="math inline">\(p\)</span>, the chain regains the expected power of <span class="math inline">\(p\)</span> on “the image of the Hecke operators scaled above <span class="math inline">\(p\)</span> (one per lift)”, up to the loss of one lift; this image, plus a <span class="math inline">\(p\)</span>-power multiple of all source forms, has small colength. The precise statement is <code>IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow</code>: choose a “full marking” <span class="math inline">\(\Lambda\)</span> (one from each pair of conjugate prime ideals induced by a-places, the marked entry of GUIDE); the <span class="math inline">\(m\)</span>-th power of the product of the corresponding scaled Hecke operators preserves integral source forms and is “onto up to a small colength” modulo <span class="math inline">\(p^{j_p}\)</span>, with <span class="math inline">\(j_p=\lceil2mfa/p\rceil\)</span>. Its proof is in <code>New/UpperBound/ElementaryDivisors</code> (GUIDE’s table of contents: “Elementary divisors of a Hecke operator”) [code]; the table in INDEX lists files in this folder for Gauss filtrations, Stepanov counting, the root lemma (<code>RootLemma</code>) and so on, and this book has not checked line by line exactly how they are invoked. Video 2:51:12, “Hecke operators and elementary divisors”, and 2:55:11, “The level N and the prime-by-prime divisibility theorem”, cover this step.</p>
+<h3 id="s28-20">Step 4: dividing out the guaranteed divisibility</h3>
+<p>Now we “divide out” the divisibility (video at 2:56:19). <span class="math inline">\(c_B=\prod_ll^{-g_l}\)</span> is a positive rational number; multiply by it:</p>
+<ul>
+<li><strong>Integrality.</strong> On <span class="math inline">\(S\)</span> the valuation of the composite lift is <span class="math inline">\(\ge\mathrm{gain}_l-\mathrm{err}_l\ge g_l\)</span>, so after multiplying by <span class="math inline">\(l^{-g_l}\)</span> it is still integral (<code>normalizedPoincare_mem_integralVectors</code>) [code]. The cost is the colength exponent at the prime <span class="math inline">\(l\)</span>, <span class="math inline">\(j\le\mathrm{err}(l)\dim(\text{all source forms})\le2\,\mathrm{err}(l)\dim(\text{src})\)</span> (ramified forms make up at least half, <code>finrank_sourceForm_le_two_mul</code>); summed over <span class="math inline">\(l\)</span> (weighted by <span class="math inline">\(\ln l\)</span>) this is at most <span class="math inline">\(2f\,a\ln^3b\cdot\dim(\text{src})\)</span>. This is the index of each translate in (b) (<code>indexLe_of_mem_image_normalizedPoincare</code>), and then we add over the translates in <span class="math inline">\(t\)</span> (<code>TwistedLattice.indexLe_card_mul</code>) [code].</li>
+<li><strong>Size.</strong> The squared length is multiplied by <span class="math inline">\(\exp(2\ln c_B)\)</span> (<code>normSqAt_normalizedPoincare</code>), and <code>log_invGainFactor_le</code> gives <span class="math display">\[\ln c_B\le-\sum_l\mathrm{gain}_l\ln l+f\,a\ln^3b+b\]</span> (rounding loss <span class="math inline">\(\sum_l\ln l\le b\)</span>, <code>sum_log_smallNonsplitPrimes_union_le</code>) [code].</li>
+</ul>
+<p>So the <span class="math inline">\(+2\sum\mathrm{gain}_p\ln p\)</span> from Step 1 is <strong>exactly cancelled</strong> by the <span class="math inline">\(-2\sum\mathrm{gain}_l\ln l\)</span> in <span class="math inline">\(2\ln c_B\)</span>. This is the second item of “What cancels”: “The gains <span class="math inline">\(\sum\mathrm{gain}_l\ln l\)</span> in the size of the chain, against <span class="math inline">\(\log c_B\)</span>” [code]. The remaining exponent is the main amount <span class="math inline">\(-m\,\)</span>rem plus <span class="math inline">\(x^{99}+4f\,a\ln^3b+2b\)</span> (<span class="math inline">\(x^{99}\)</span> comes from passing from <span class="math inline">\(z\)</span> to <span class="math inline">\(\#\bar G\,e_0\,s\,z\)</span>, <code>normSqAt_goodProjTranslate_le</code>), and <code>h_error</code> shows in one line with <code>le_of_hasLogBound</code> that these are <span class="math inline">\(\le f\,a\ln^4b\)</span> [code]. This proves Theorem A (a).</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: What Theorem A is saying</span></div>
+<p>Think of the lift of <span class="math inline">\(\varphi\)</span> as the <span class="math inline">\(\binom{2n}n\)</span> of the toy in Section 28.3: its size is controlled by <span class="math inline">\(s_\infty\)</span>, and it is divisible by <span class="math inline">\(\prod p^{\mathrm{gain}(p)}\)</span>. After dividing out this guaranteed factor, what remains is integral and has size only “<span class="math inline">\(\exp(\text{size}-\text{divisibility})\)</span>”. In the toy this step is <span class="math inline">\(\binom{2n}n\big/\prod_{n&lt;p\le2n}p\)</span>, still an integer, of size <span class="math inline">\(\le4^n/\prod p\)</span>. The title at video 2:59:21, “The conclusion of Theorem A: short, and with small index”, means exactly this.</p>
+</div>
+<h2 id="s28-21">28.6 Theorem B: enough forms</h2>
+<h3 id="s28-22">Statement</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Theorem B: enough_forms [code]</span></div>
+<pre><code>theorem enough_forms :
+    0 &lt; D.targetDim ∧
+    ∃ t : Finset D.chosenGL,
+      #t * finrank ℂ D.ramifiedSourceForms ≤ 5 * D.targetDim * log (1 + 2 * D.b ^ 2) ∧
+      (1 - 4 / D.b ^ 2) * D.targetDim ≤ finrank ℂ ↥(⨆ s ∈ t, (D.normalizedPoincare s).range)</code></pre>
+<p>That is: the target dimension is <span class="math inline">\(d_T\ge1\)</span>, and there is a set of translates <span class="math inline">\(t\subseteq\bar G\)</span> whose number satisfies <span class="math inline">\(\#t\cdot\dim(\text{src})\le5d_T\ln(1+2b^2)\)</span>, such that the images <span class="math inline">\(s\mathfrak p(\text{src})\)</span> of these translates together span at least <span class="math inline">\((1-4/b^2)d_T\)</span> dimensions.</p>
+</div>
+<p>Why we need it (video at 3:02:44, “Why Theorem A alone is not enough”): Theorem A only says that the image of <span class="math inline">\(\mathfrak p\)</span> contains many short integral forms, but the image might occupy only a small part of the target. The squeeze needs the number <span class="math inline">\(n\)</span> of members of the family to be comparable to <span class="math inline">\(d_T\)</span> (Section 28.8 uses <span class="math inline">\(n\ge d_T/2\)</span>); otherwise the upper bound on the covolume and the lower bound of Theorem C cannot be compared.</p>
+<h3 id="s28-23">Proof skeleton</h3>
+<p><strong>(i) One translate spreads out half.</strong> <code>isSpread_goodPoincare</code> [code]: for any subspace <span class="math inline">\(F\)</span> of the target forms (occupying a fraction <span class="math inline">\(\alpha\)</span> of the dimension), under some translate <span class="math inline">\(\#\bar G\,e_0\,s\,\mathcal P\)</span> the preimage of <span class="math inline">\(F\)</span> has dimension at most <span class="math inline">\(\frac{1+\alpha+3\varepsilon_0}2D_X\)</span>, where <span class="math inline">\(\varepsilon_0=b^{-2}/8\)</span> and <span class="math inline">\(D_X\)</span> is the dimension of the source space. It is derived by <code>isSpread_of_second_moment</code> from two hypotheses:</p>
+<ul>
+<li><strong>Near-isometry</strong> (<code>isNearIsometry_e₀_comp_scaledPoincare</code>): <span class="math inline">\(\|e_0P\,\mathrm{pr}_U\|^2\ge\dim U-5b^{-4}D_X\)</span>, where <span class="math inline">\(\|\cdot\|\)</span> is the Hilbert–Schmidt norm. “Bad types” are rare (<code>bad_types_rare</code>: the coefficient of <span class="math inline">\(1-e_{p_i}\)</span> at the identity is <span class="math inline">\(\le b^{-8}/2\)</span>), so projecting to good forms loses almost nothing. Good forms are characterised by primitive polynomial labels (Chapter 24, Section 24.9; video at 3:22:12).</li>
+<li><strong>Second moment</strong> (<code>sum_hilbertSchmidtNorm_scaledPoincare_sq_le</code>): <span class="math inline">\(\sum_{s\in\bar G}\|P^*sP\|^2\le(1+9b^{-4})\frac{D_X^2}{\deg\cdot\mathrm{mass}_r}\)</span>, together with the upper bound on the target dimension <code>targetDim_le_card_mul_besselDegree_mul_mass</code>: <span class="math inline">\(d_T\le\#\bar G\cdot\deg\cdot\mathrm{mass}_r\)</span> [code].</li>
+</ul>
+<p>A small second moment means: on average the different translates <span class="math inline">\(sP\)</span> are nearly orthogonal to <span class="math inline">\(P\)</span>, and these translates cover the target evenly like a <strong>tight frame</strong> (video at 3:04:22, “Not enough rank: tight frames and effective rank”, and 3:07:31, “Translates by a group and spectral flatness”). The computation of the second moment uses a Petersson-type formula, Kloosterman sums and Bessel functions (video at 3:12:46 and 3:16:05; the code is in the <code>Unfolding</code>, <code>MainTerm</code>, <code>Bessel</code> and <code>RemainingTerms</code> folders of <code>New/Spanning</code>, per GUIDE’s table of contents) [code].</p>
+<p><strong>(ii) Counting dimensions on the definite space.</strong> The target lives on the indefinite space <span class="math inline">\(Y_0\)</span>, where dimensions are hard to count. GUIDE Section 2: <span class="math inline">\(W_j\)</span> and <span class="math inline">\(Y_0\)</span> differ only in the signs at the real places, and every eigensystem of the Hecke operators at split places outside <span class="math inline">\(M\)</span> has the same multiplicity in the good forms on both sides (<code>D.finrank_goodForms_inf_eigenPart_eq</code>) [code]. So <span class="math inline">\(d_T\)</span> can be counted on the definite <span class="math inline">\(W_m\)</span> (<code>targetDim_eq_finrank_goodForms_spaceW</code>), where forms are just finite tables and the dimension = class number × dimension of the weight (Chapter 24, Section 24.4). The equality of multiplicities comes from comparing trace formulas (video at 3:18:39, “Counting forms: trace formula and multiplicity comparison”; <code>Lib/Adelic/TraceFormula</code>) [code].</p>
+<p><strong>(iii) Greedy.</strong> Pick one translate at a time (video at 3:24:34). Below is an elementary version that does not track constants (for the exact constants see the code <code>exists_few_le_finrank_iSup_range</code>) [inference: simplified]. Suppose the translates picked so far span a space <span class="math inline">\(F\)</span> occupying a fraction <span class="math inline">\(\alpha\)</span>, with gap <span class="math inline">\(u=1-\alpha\)</span>. By (i) we can pick another <span class="math inline">\(s\)</span> such that the rank of <span class="math inline">\(s\mathfrak p(\text{src})\)</span> modulo <span class="math inline">\(F\)</span> is at least <span class="math inline">\(D_X-\frac{1+\alpha}2D_X=\frac u2D_X\)</span> (ignoring <span class="math inline">\(3\varepsilon_0\)</span> for now). So the new gap is <span class="math display">\[u&#39;\le u-\frac{uD_X}{2d_T}=u\Big(1-\frac{D_X}{2d_T}\Big),\qquad u_j\le\Big(1-\frac{D_X}{2d_T}\Big)^j\le e^{-jD_X/(2d_T)} .\]</span> To bring the gap down to <span class="math inline">\(\eta\)</span> it suffices to pick <span class="math inline">\(j\approx\frac{2d_T}{D_X}\ln\frac1\eta\)</span> translates, i.e. <span class="math inline">\(\#t\cdot D_X\approx2d_T\ln\frac1\eta\)</span>. Taking <span class="math inline">\(\eta\approx b^{-2}\)</span> gives the shape of Theorem B, <span class="math inline">\(\#t\cdot D_X\lesssim5d_T\ln(1+2b^2)\)</span>. The code’s version must also handle <span class="math inline">\(3\varepsilon_0\)</span> (so the gap can only be brought down to <span class="math inline">\(16\varepsilon_0=2/b^2\)</span>), and the fact that passing from all source forms to ramified source forms loses at most <span class="math inline">\(\frac f{N-1}D_X\)</span> dimensions per translate (<code>f_div_N_sub_one_le</code>: <span class="math inline">\(\frac f{N-1}\le b^{-8}\)</span>), a further total loss of <span class="math inline">\(\frac2{b^2}d_T\)</span>, for <span class="math inline">\(\frac4{b^2}\)</span> in all [code].</p>
+<p>Video at 3:26:17, “The conclusion of Theorem B, back to the main inequality”.</p>
+<h2 id="s28-24">28.7 Theorem C: integral forms must be long</h2>
+<h3 id="s28-25">Statement</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Theorem C: integral_forms_long [code]</span></div>
+<pre><code>theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
+    (hy : LinearIndependent ℂ y) (hn : (1 - 4 / D.b ^ 2) * D.targetDim ≤ n)
+    (hδ : D.targetLattice.IndexLe y δ) (hc : D.targetLattice.CovolumeLe y c) :
+    D.targetDim * (D.mainAmount - 3 * (D.f * D.a * D.logB ^ 4)) ≤ c + 2 * δ</code></pre>
+<p>That is: for <span class="math inline">\(n\ge(1-4/b^2)d\)</span> linearly independent target forms with index <span class="math inline">\(\le\delta\)</span> and covolume <span class="math inline">\(\le c\)</span>, we have <span class="math inline">\(c+2\delta\ge d\,(\text{main amount}-3f\,a\ln^4b)\)</span>, where <span class="math inline">\(d\)</span>=<code>D.targetDim</code>.</p>
+</div>
+<p>This is the quantitative version of “integral forms must be long” (video at 3:29:16, “Statement and role of Theorem C”): if a family of vectors is integral (small index), its Gram determinant cannot be small, and the <strong>main amount appears again</strong> in the lower bound. In the upper bound (Theorem A) the main amount is the “allowed length”; in the lower bound (Theorem C) it is the “forced length”. They are the same number, which is what makes the cancellation of Section 28.8 possible.</p>
+<h3 id="s28-26">Proof skeleton</h3>
+<p>The <code>LongForms</code> file header: the lower bound is obtained from <code>covolume_add_index_nonneg</code> plus four inputs, “auxiliary forms that complete a family to a basis, a family of twists <span class="math inline">\(\xi_\iota\)</span>, the injectivity of the lifts <span class="math inline">\(\Theta_\xi\)</span>, and the height of <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span>” [code]. Let us look at them one at a time.</p>
+<p><strong>(1) Completing to a basis with auxiliary forms.</strong> <code>exists_span_isAuxiliaryForm_eq_top</code>: there are an integer <span class="math inline">\(e\)</span> and nonzero numbers <span class="math inline">\(\gamma(\vartheta)\)</span> (<span class="math inline">\(\gamma(1)=1\)</span>) such that “auxiliary forms” span all target forms; an auxiliary form <span class="math inline">\(y\)</span> satisfies: <span class="math inline">\(\gamma(\vartheta)\Theta_\vartheta y\)</span> is integral at primes not dividing the modulus, and every conjugate of <span class="math inline">\(\Theta_1y\)</span> has squared length <span class="math inline">\(\le\exp(2x_1^2b^2)\)</span> [code]. We use them to complete <span class="math inline">\(y_1,\dots,y_n\)</span> to a basis, adding <span class="math inline">\(n&#39;\le\frac4{b^2}d\)</span> of them. The cost of completion, <code>mul_completion_cost_le</code>: <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le d\,b\)</span>, because the <span class="math inline">\(b^{-2}\)</span> cancels the <span class="math inline">\(b^2\)</span> in the cost [code] (video at 3:48:48, “Completing the basis and closing the books”).</p>
+<p><strong>(2) One twist per prime.</strong> <code>exists_hasSmallRatios_heightLe_liftDeterminant_div</code>: there is a family of <span class="math inline">\(m\)</span>-fold twists <span class="math inline">\(\xi_\iota\)</span>, one for each <span class="math inline">\(\iota\)</span>, with “small ratios” (norm of the modulus coprime to the prime of <span class="math inline">\(\iota\)</span>, height of the inverse ratios of <span class="math inline">\(L\)</span>-values <span class="math inline">\(\le x_1\)</span>), such that for <span class="math inline">\(1\le j\le m\)</span> the height of the single-lift determinant ratio <span class="math inline">\(Z_j(1)/Z_j(\xi_\iota^j)\)</span> is at most <span class="math display">\[d\Big(\frac{f\,a\ln^4b}m-k\cdot\texttt{directionAmount}\Big)\]</span> [code]. The proof is “any regular family works” (<code>exists_isRegularFamily</code>), and the existence of regular families is what Chapter 26, Section 26.10 explained: small denominators (small Selmer group <span class="math inline">\(\Rightarrow\)</span> shallow congruences) and controlled ratios of <span class="math inline">\(L\)</span>-values (video Chapter 9 from 3:51:09 on, 4:06:23, 4:08:46, 4:14:01). Here <strong><span class="math inline">\(-k\cdot\)</span>directionAmount</strong> appears: the idle direction entry of GUIDE says that the “size minus divisibility” charged by each direction is repaid by <code>D.heightLe_liftDeterminant_ratio</code> [code] (video at 3:34:46, “The divisibility column of the ledger: the main amount owed”, and 3:41:14, “How L-value ratios repay the cost of lifts”).</p>
+<p><strong>(3) Splitting the chain determinant into single lifts.</strong> <code>exists_chainDeterminant_one_div_eq</code> [code]: <span class="math display">\[\frac{Z(1)}{Z(\vartheta)}=\Big(\mathrm{Nm}\,Q(\vartheta)^{e/2}\prod_{0&lt;i&lt;j\le m}\texttt{quotientRatio}(i,j,\vartheta)\Big)^{-d}\prod_{j=1}^m\frac{Z_j(1)}{Z_j(\vartheta^j)},\]</span> each <code>quotientRatio</code> being a ratio of <span class="math inline">\(t\)</span> Hecke <span class="math inline">\(L\)</span>-values (video at 3:37:18, “Chain determinants and the factorisation formula”, and 3:39:36, “Hecke L-values and the Rallis inner product formula”).</p>
+<p><strong>(4) Adding heights.</strong> <code>heightLe_chainDeterminant_one_div</code>: add the heights of the <span class="math inline">\(m\)</span> single lifts; since <span class="math inline">\(m\cdot k\cdot\)</span>directionAmount = main amount, we get <span class="math display">\[\sum_{j=1}^md\Big(\frac{f\,a\ln^4b}m-k\cdot\text{dirAmt}\Big)=d\,(f\,a\ln^4b-\text{main amount});\]</span> the scalar part is at most <span class="math inline">\(m^2t\)</span> inverse ratios of <span class="math inline">\(L\)</span>-values, each costing <span class="math inline">\(x_1\)</span>, for a total of <span class="math inline">\(m^2tx_1\le b\)</span>. So the height of <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span> is <span class="math inline">\(\le d\,(b+f\,a\ln^4b-\text{main amount})\)</span> [code]. Likewise, <span class="math inline">\(|\gamma(\xi_\iota)|^{-2}\)</span> is a power of <span class="math inline">\(\mathrm{Nm}\,Q\)</span> times <span class="math inline">\(2m^2t\)</span> inverse ratios of <span class="math inline">\(L\)</span>-values (<code>turnRatio</code>, related to the <span class="math inline">\(m^2\)</span> flips of the commutation identity, Chapter 25, Section 25.8; video at 3:43:46), with height <span class="math inline">\(\le b\)</span> [code].</p>
+<p><strong>(5) Closing the books.</strong> Substitute into <code>covolume_add_index_nonneg</code> (<span class="math inline">\(b_{\text{short}}=2x_1^2b^2\)</span>, <span class="math inline">\(b_{\text{denom}}=b\)</span>, <span class="math inline">\(b_{\text{volume}}=d(b+f\,a\ln^4b-\text{main amount})\)</span>): <span class="math display">\[0\le c+2\delta+n&#39;(2x_1^2b^2+b)+d\,(b+f\,a\ln^4b-\text{main amount}).\]</span> Using <span class="math inline">\(n&#39;(\cdots)\le db\)</span> from (1) and <span class="math inline">\(b\le f\,a\ln^4b\)</span>: <span class="math display">\[c+2\delta\ge d\,\text{main amount}-d\,f\,a\ln^4b-2db\ge d\,(\text{main amount}-3f\,a\ln^4b).\]</span> This is Theorem C (Exercise 10).</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Where things are weakened</span></div>
+<p>GUIDE Section 1 warns that <code>Lib</code> proves weakened versions of the standard theory: for example, Galois representations match Hecke polynomials only for most Frobenius elements (<code>GaloisRep.Attached</code>), local polynomials only “kill” rather than being characteristic polynomials, and no Weil–Deligne representation is constructed; GUIDE’s own words are that these weakened versions “suffices here” [code]. The constant <span class="math inline">\(\kappa\)</span> in the commutation identity is neither computed nor proved nonzero (the square entry of GUIDE, Chapter 25, Section 25.8) [code]. Exactly which weakened versions the existence of regular families (<code>New/Congruences</code>) uses, and whether they suffice because Theorem C only needs an <strong>upper bound</strong> on heights, is our understanding [inference].</p>
+</div>
+<h2 id="s28-27">28.8 The main inequality: a line-by-line comparison</h2>
+<p>Everything is now in place. The statement of <code>star_inequality</code> [code]:</p>
+<pre><code>theorem star_inequality {P : Parameters} (D : Data P) :
+    D.m * D.totalRemainder ≤ D.f * D.a * D.logB ^ 5</code></pre>
+<p>That is, <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span>. The table below matches each part of the proof with the mathematics (left column: names in the code; right column: the mathematics):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Mathematics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>D.enough_forms</code> gives <code>t</code>, <code>ht_card</code>, <code>h_fill</code></td>
+<td>Theorem B: <span class="math inline">\(\#t\cdot\dim\text{src}\le5d\ln(1+2b^2)\)</span>, images span <span class="math inline">\(\ge(1-4/b^2)d\)</span> dimensions</td>
+</tr>
+<tr class="even">
+<td><code>loss := f * a * logB ^ 4</code></td>
+<td>error unit <span class="math inline">\(\ell=f\,a\ln^4b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>logNormSq := mainAmount - m * totalRemainder + loss</code></td>
+<td>Theorem A’s length bound <span class="math inline">\(H-m\,\mathrm{rem}+\ell\)</span>, writing <span class="math inline">\(H\)</span> for the main amount</td>
+</tr>
+<tr class="even">
+<td><code>indexPerDim := 10 * log (1 + 2 * b ^ 2) * errorUnit</code></td>
+<td>index per dimension</td>
+</tr>
+<tr class="odd">
+<td><code>short</code>, <code>h_span := D.span_short_integralRamified_eq_top</code></td>
+<td>Theorem A (a): short integral forms span the source</td>
+</tr>
+<tr class="even">
+<td><code>obtain ⟨n, y, h_indep, h_many, hy⟩</code></td>
+<td>take a basis <span class="math inline">\(y_1,\dots,y_n\)</span> of the image space inside <span class="math inline">\(\bigcup_{g\in t}g\mathfrak p(\text{short})\)</span>, <span class="math inline">\(n\ge(1-4/b^2)d\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_cov</code></td>
+<td>Hadamard: each <span class="math inline">\(y_i\)</span> has squared length <span class="math inline">\(\le e^{H-m\mathrm{rem}+\ell}\)</span>, so covolume <span class="math inline">\(\le n(H-m\,\mathrm{rem}+\ell)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_index</code></td>
+<td>Theorem A (b): <span class="math inline">\(\delta\le\#t\cdot\dim\text{src}\cdot2\,\texttt{errorUnit}\le5d\ln(1+2b^2)\cdot2\,\texttt{errorUnit}=d\cdot\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_long := integral_forms_long …</code></td>
+<td>Theorem C: <span class="math inline">\(d(H-3\ell)\le n(H-m\,\mathrm{rem}+\ell)+2d\cdot\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_main</code></td>
+<td><span class="math inline">\(n\le d\)</span>, <span class="math inline">\(H+\ell\ge0\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n(H+\ell)\le d(H+\ell)\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_both</code></td>
+<td>cancellation: <span class="math inline">\(n\cdot m\,\mathrm{rem}\le d\cdot\mathrm{err}\)</span>, <span class="math inline">\(\mathrm{err}=4\ell+2\,\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_half</code></td>
+<td><span class="math inline">\(4/b^2\le\frac12\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(d\le2n\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_err</code></td>
+<td><span class="math inline">\(\lvert2\,\mathrm{err}\rvert\le f\,a\ln^5b\)</span></td>
+</tr>
+<tr class="even">
+<td>the final <code>calc</code></td>
+<td><span class="math inline">\(n\cdot m\,\mathrm{rem}\le d\lvert\mathrm{err}\rvert\le2n\lvert\mathrm{err}\rvert\le n\,f\,a\ln^5b\)</span>, divide both sides by <span class="math inline">\(n&gt;0\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s28-28">The cancellation step</h3>
+<p><code>h_both</code> is the climax of the whole chapter, so let us write out what <code>linarith</code> does. Add Theorem C and <code>h_main</code>: <span class="math display">\[\begin{aligned}
+dH-3d\ell&amp;\le n(H+\ell)-n\,m\,\mathrm{rem}+2d\cdot\texttt{iPD}\\
+&amp;\le d(H+\ell)-n\,m\,\mathrm{rem}+2d\cdot\texttt{iPD}.
+\end{aligned}\]</span> The <span class="math inline">\(dH\)</span> on both sides <strong>cancels</strong>, and rearranging gives <span class="math display">\[n\cdot m\,\mathrm{rem}\le d\,(4\ell+2\cdot\texttt{iPD})=d\cdot\mathrm{err}.\]</span> Note that the cancellation uses two conditions: <span class="math inline">\(n\le d\)</span> (<span class="math inline">\(n\)</span> linearly independent target forms) and <span class="math inline">\(H+\ell\ge0\)</span> (<code>mainAmount_nonneg</code>). The main amount <span class="math inline">\(H\)</span> is at least <span class="math inline">\(x^4f\,a\)</span>, far larger than the error <span class="math inline">\(\ell=f\,a\ln^4b\approx f\,a\,x^{4\varepsilon}\)</span>; without exact cancellation, no argument of the form “the error is smaller than the main amount” could even begin. The code comment: “as <code>mainAmount + loss ≥ 0</code> and <code>n ≤ targetDim</code>, the terms <code>targetDim · mainAmount</code> cancel” [code].</p>
+<div class="widget" data-wid="ch28-cancel"><div class="wcap">Interactive demo: Cancelling the main amount: drag the main amount H and the ratio n/d to see the allowed range of m·rem squeezed between the upper and lower bounds; a larger H only tightens the squeeze, so the final bound does not depend on H<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Readers on paper can use the table below instead of the demo (unit: <span class="math inline">\(\ell\)</span> per dimension; <span class="math inline">\(\texttt{iPD}\approx20\ell\)</span>, since <span class="math inline">\(\ln(1+2b^2)\approx2\ln b\)</span> [inference: approximation]). Theorems C and A give exactly <span class="math inline">\(n\cdot m\,\mathrm{rem}\le(n-d)H+(n+3d)\ell+2d\cdot\texttt{iPD}\)</span>; the code keeps only the <span class="math inline">\(H\)</span>-independent bound <span class="math inline">\(d\cdot\mathrm{err}=44d\ell\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n/d\)</span></th>
+<th><span class="math inline">\(H\)</span></th>
+<th>exact upper bound on <span class="math inline">\(m\,\mathrm{rem}/\ell\)</span></th>
+<th>code’s bound <span class="math inline">\((d/n)\cdot44\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td>any</td>
+<td><span class="math inline">\(44\)</span></td>
+<td><span class="math inline">\(44\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.75\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(58.3\)</span></td>
+<td><span class="math inline">\(58.7\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0.75\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+<td><span class="math inline">\(25.0\)</span></td>
+<td><span class="math inline">\(58.7\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.5\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(87\)</span></td>
+<td><span class="math inline">\(88\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0.5\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+<td><span class="math inline">\(-13\)</span> (contradiction)</td>
+<td><span class="math inline">\(88\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(The “exact” column computes <span class="math inline">\(\big((n-d)H+(n+3d)+40d\big)/n\)</span>; at <span class="math inline">\(H=0\)</span> it is smaller than the code’s bound by <span class="math inline">\((d-n)/n\)</span>, the difference coming from <span class="math inline">\(n\ell\)</span> versus <span class="math inline">\(d\ell\)</span>: in <code>h_main</code> the code first enlarges <span class="math inline">\(n\ell\)</span> to <span class="math inline">\(d\ell\)</span>.) When <span class="math inline">\(H\)</span> is huge the “exact” column becomes negative, meaning: when <span class="math inline">\(n&lt;d\)</span>, the lower bound of Theorem C would exceed the upper bound from Theorems A and B unless rem is negative. Note that the rows <span class="math inline">\(n/d=0.75\)</span> and <span class="math inline">\(0.5\)</span> do not satisfy Theorem C’s hypothesis <span class="math inline">\(n\ge(1-4/b^2)d\)</span>; they just treat the same inequality as pure arithmetic to show the effect of <span class="math inline">\(H\)</span>. In the real situation <span class="math inline">\(n\ge(1-4/b^2)d\)</span> is very close to <span class="math inline">\(d\)</span>, <span class="math inline">\((n-d)H\le0\)</span>, and the code simply drops it (together with <span class="math inline">\((n-d)\ell\)</span>) in <code>h_main</code>.</p>
+<h3 id="s28-29">What if one link were weaker</h3>
+<p>A good way to understand a proof is to ask “which link can be loosened and which cannot”. Below we only do arithmetic and make no mathematical claims beyond the code [inference: analysis of the proof’s structure].</p>
+<ul>
+<li><strong>A weaker Theorem B.</strong> In the <code>star_inequality</code> step, the size of the family is used only in <code>h_half</code>: if Theorem C held for <span class="math inline">\(n\ge d/10\)</span>, <code>h_half</code> would become <span class="math inline">\(d\le10n\)</span> and we would end with <span class="math inline">\(m\,\mathrm{rem}\le10\,|\mathrm{err}|\)</span>, just one more constant, easily absorbed by a power of <span class="math inline">\(\ln b\)</span>; the cancellation uses <span class="math inline">\(n\le d\)</span> and is unaffected. What genuinely cannot be loosened is Theorem C’s own hypothesis <span class="math inline">\(n\ge(1-4/b^2)d\)</span>: the cost of completing the basis is <span class="math inline">\(n&#39;\cdot(2x_1^2b^2+b)\)</span>, and once <span class="math inline">\(n&#39;\)</span> is of the same order as <span class="math inline">\(d\)</span>, this term is a constant multiple of <span class="math inline">\(d\,x_1^2b^2\)</span>; whereas in the error unit <span class="math inline">\(f\,a\ln^4b\)</span> we have <span class="math inline">\(a=xb\)</span> and <span class="math inline">\(f\approx x^{11}\varphi(q_0)\)</span>, just <span class="math inline">\(b\)</span> times a polynomial in <span class="math inline">\(x\)</span>, much smaller than <span class="math inline">\(b^2\)</span> (<span class="math inline">\(b\)</span> is doubly exponential in size). So what remains after cancellation would no longer be <span class="math inline">\(f\,a\ln^5b\)</span> but of order <span class="math inline">\(x_1^2b^2\)</span>, which after dividing by <span class="math inline">\(a\,\#\Phi_b\)</span> is still meaninglessly large. So the “almost all” in B is there to serve C.</li>
+<li><strong>A larger error in Theorem A.</strong> If the error in the length bound went from <span class="math inline">\(\ell=f\,a\ln^4b\)</span> to <span class="math inline">\(f\,a\ln^{10}b\)</span>, the end result would be <span class="math inline">\(R_{q_0}(x)\lesssim\varphi(q_0)\ln^{12}b/m\)</span>, with exponent <span class="math inline">\(-\frac12+12\varepsilon\)</span>; the conclusion is unchanged, since <span class="math inline">\(\varepsilon\)</span> is arbitrarily small anyway. As long as the error is <span class="math inline">\(f\,a\)</span> times a <strong>fixed</strong> power of <span class="math inline">\(\ln b\)</span>, it does not matter.</li>
+<li><strong>A slightly different main amount.</strong> If the main amount in the upper bound and the one in the lower bound were not the same number but differed by <span class="math inline">\(\eta\cdot\)</span>main amount, then after cancellation a term of order at least <span class="math inline">\(d\,\eta\,x^4f\,a\)</span> would remain (<code>le_mainAmount</code> only gives the lower bound <span class="math inline">\(x^4f\,a\)</span> for the main amount); after dividing by <span class="math inline">\(m\,a\,\#\Phi_b\)</span> it is about <span class="math inline">\(\eta\,x^{4}\varphi(q_0)\ln b/\sqrt x\)</span>, and unless <span class="math inline">\(\eta\)</span> is below roughly <span class="math inline">\(x^{-7/2}\)</span> the resulting bound exceeds <span class="math inline">\(1\)</span> and proves nothing. This is why Section 28.3 reconciles the main amount with the main terms of the prime sums term by term, and Section 28.5 makes the gains cancel exactly, rather than settling for estimates that are merely “of the right order”.</li>
+<li><strong>A smaller <span class="math inline">\(m\)</span>.</strong> See Section 28.9: <span class="math inline">\(m\)</span> is the only factor that thins out the remainder.</li>
+</ul>
+<p>In one sentence: errors can be as coarse as any fixed power of <span class="math inline">\(\ln b\)</span>, constants can be thrown away freely, but the main amount must match to the last penny.</p>
+<h3 id="s28-30">The error table</h3>
+<p>The error table (per dimension) in the <code>MainInequality</code> file header [code]:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Where</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>size</td>
+<td>Theorem A (a)</td>
+<td><span class="math inline">\(f\,a\ln^4b\)</span></td>
+</tr>
+<tr class="even">
+<td>index</td>
+<td>Theorem A (b), B</td>
+<td><span class="math inline">\(20\ln(1+2b^2)\cdot f\,a\ln^3b\)</span></td>
+</tr>
+<tr class="odd">
+<td>covolume</td>
+<td>Theorem C</td>
+<td><span class="math inline">\(3f\,a\ln^4b\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The index appears twice (<span class="math inline">\(2\delta\)</span>), and the table shows the doubled amount; <span class="math inline">\(4\ell+2\,\texttt{iPD}\)</span> is exactly the sum of these three rows. The family has <span class="math inline">\(n\ge d/2\)</span> members, so <span class="math inline">\(m\,\mathrm{rem}\)</span> is at most twice the sum, i.e. <span class="math inline">\(\le8f\,a\ln^4b+40\ln(1+2b^2)f\,a\ln^3b\approx88f\,a\ln^4b\le f\,a\ln^5b\)</span> (which needs <span class="math inline">\(\ln b\ge88\)</span> or so, guaranteed by the scale inequalities).</p>
+<h3 id="s28-31">What cancels, and where</h3>
+<p>The “What cancels, and where” list in the file header has six items [code], all of which we have met in this chapter:</p>
+<ol type="1">
+<li>The main amount, between the upper and lower bounds: the comparison step of <code>star_inequality</code> (this section).</li>
+<li><span class="math inline">\(\sum\mathrm{gain}_l\ln l\)</span> in the size of the chain, against <span class="math inline">\(\ln c_B\)</span>: <code>span_short_integralRamified_eq_top</code> (Section 28.5, Step 4).</li>
+<li>The constant <span class="math inline">\(c_1\)</span>, between the period <span class="math inline">\(\Omega\)</span> and the expected value: <code>jetSize_sub_mainPrimeSum_le</code> (Section 28.3).</li>
+<li>The excess <span class="math inline">\(a\ln(\bar\kappa M\mathrm{rd}_E/2\pi)\)</span> of the <span class="math inline">\(m\)</span> lifts, against <span class="math inline">\(a\ln N\)</span>: <code>mul_jetSize_sub_mainPrimeSum_sub_le</code> (Section 28.5, Step 1).</li>
+<li>The main terms <span class="math inline">\(\ln x\)</span>, <span class="math inline">\(\ln x_1\)</span>, <span class="math inline">\(c_1\)</span> of the prime sums, against the expected value: <code>totalRemainder_eq</code> (Section 28.3).</li>
+<li>A <span class="math inline">\(q_0\)</span>-dependent constant between the two cutoffs: <code>sum_aPlaces_primeSum</code> (Section 28.3, the <span class="math inline">\(c_q\)</span> term).</li>
+</ol>
+<h2 id="s28-32">28.9 From the main inequality to the one-sided bound: where the one half comes from</h2>
+<p>Chapter 14, Section 14.5 already listed the three steps of <code>OneSidedBound</code>. Here we lay out all the arithmetic and answer the question of video 2:11:24, “Where does the one half come from”.</p>
+<h3 id="s28-33">Step one: divide by <span class="math inline">\(m\,a\,\#\Phi_b\)</span></h3>
+<p>Solve for <span class="math inline">\(R_{q_0}(x)\)</span> from the boxed formula of Section 28.3: <span class="math display">\[R_{q_0}(x)=\frac{\mathrm{rem}}{a\,\#\Phi_b}+R_{q_0}(x_1)-\frac{\#\Phi_a}{\#\Phi_b}R_1(x_1).\]</span> The main inequality gives <span class="math inline">\(\mathrm{rem}\le f\,a\ln^5b/m\)</span>. Then use <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span> (<code>f_eq_card_aPlaces_mul</code>) and <span class="math inline">\(\#\Phi_a\le\#\Phi_b\ln b\)</span> (there are at least <span class="math inline">\(T/\ln b\)</span> b-places, <code>towerDeg_le_card_bPlaces_mul</code>) [code]: <span class="math display">\[\frac{\mathrm{rem}}{a\,\#\Phi_b}\le\frac{\#\Phi_a\varphi(q_0)\ln^5b}{m\,\#\Phi_b}\le\frac{\varphi(q_0)\ln^6b}m .\]</span> This is <code>Data.primeRemainder_le</code> [code]: <span class="math display">\[R_{q_0}(x)\le\frac{\varphi(q_0)\ln^6b}{m}+|R_{q_0}(x_1)|+\ln b\cdot|R_1(x_1)|.\]</span> <span class="math inline">\(a\)</span> has cancelled, <span class="math inline">\(f\)</span> has been replaced by <span class="math inline">\(\varphi(q_0)\)</span>, and the extra <span class="math inline">\(\ln b\)</span> is the price of the sparseness of b-places.</p>
+<h3 id="s28-34">Step two: plug in the scales</h3>
+<p><code>eventually_primeRemainder_natCast_le</code> [code] chooses data with <span class="math inline">\(\ln b\le2x^\varepsilon\)</span>, <span class="math inline">\(m\ge\sqrt x\)</span>, <span class="math inline">\(\ln x_1\ge x^{\varepsilon/12}\)</span> (<code>eventually_exists_data_scales</code>).</p>
+<ul>
+<li><strong>First term:</strong> <span class="math inline">\(\varphi(q_0)\frac{(2x^\varepsilon)^6}{\sqrt x}=64\varphi(q_0)\,x^{-1/2+6\varepsilon}\)</span>. Here <span class="math inline">\(64=2^6\)</span>, the <span class="math inline">\(6\varepsilon\)</span> comes from <span class="math inline">\(\ln^6b\)</span>, and the <span class="math inline">\(-\frac12\)</span> comes from <span class="math inline">\(m\ge\sqrt x\)</span>.</li>
+<li><strong>The last two terms:</strong> the prime number theorem (<code>eventually_abs_primeRemainder_le</code>: <span class="math inline">\(|R_q(y)|\le(\ln y)^{-B}\)</span> for any <span class="math inline">\(B\)</span>) at <span class="math inline">\(y=x_1\)</span>, with <span class="math inline">\(B\ge24/\varepsilon\)</span>, gives <span class="math inline">\(|R(x_1)|\le(x^{\varepsilon/12})^{-B}\le x^{-2}\)</span> (<code>eventually_abs_primeRemainder_exp_le</code>) [code]. So the last two terms are <span class="math inline">\(\le x^{-2}+2x^\varepsilon x^{-2}\le3x^{-1/2+6\varepsilon}\)</span>.</li>
+</ul>
+<p>Altogether: <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)\,x^{-1/2+6\varepsilon}\)</span>.</p>
+<h3 id="s28-35">Where the one half comes from</h3>
+<p>Break the first term apart: <span class="math display">\[\underbrace{\varphi(q_0)}_{\text{constant}}\cdot\underbrace{\ln^6b}_{\le64x^{6\varepsilon}}\cdot\underbrace{\frac1m}_{\le x^{-1/2}} .\]</span> <span class="math inline">\(\ln^6b\)</span> contributes only an arbitrarily small <span class="math inline">\(x^{6\varepsilon}\)</span>; <strong>all the saving comes from <span class="math inline">\(\frac1m\)</span></strong>. The main inequality has the shape <span class="math inline">\(m\cdot\mathrm{rem}\le(\text{an error independent of }m)\)</span>: the main amount grows linearly with <span class="math inline">\(m\)</span> and is cancelled exactly, while the error <span class="math inline">\(f\,a\ln^5b\)</span> does not grow with <span class="math inline">\(m\)</span>. So the more lifts we do, the thinner the remainder is spread. With a single lift (<span class="math inline">\(m=1\)</span>) the first term would be <span class="math inline">\(\varphi(q_0)\ln^6b\approx x^{6\varepsilon}\)</span>, larger than <span class="math inline">\(1\)</span>, and nothing would follow. The proof takes <span class="math inline">\(m\)</span> to be the smallest power of <span class="math inline">\(2\)</span> that is at least <span class="math inline">\(\sqrt x\)</span>, so the exponent is exactly <span class="math inline">\(-\frac12+6\varepsilon\)</span>. What GRH needs is precisely “for every <span class="math inline">\(\beta&gt;\frac12\)</span>, <span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span>” (Chapter 14, Section 14.5); take <span class="math inline">\(6\varepsilon&lt;\beta-\frac12\)</span>.</p>
+<p>Why take <span class="math inline">\(m\)</span> to be <span class="math inline">\(\sqrt x\)</span> and not larger? Many quantities in the parameter table are defined in terms of <span class="math inline">\(m\)</span>: <span class="math inline">\(2^s=m^{22}\)</span> determines the size of the field <span class="math inline">\(E\)</span>, <span class="math inline">\(\ln N\approx m\ln b\)</span>, and the rank of the chain is <span class="math inline">\(n_m=k+m(t+1)\)</span>. The code only stipulates <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span> and checks that all errors are under control; it does not discuss whether a larger <span class="math inline">\(m\)</span> would work. This book does not speculate on that; we only point out that the <strong>direct</strong> source of the exponent <span class="math inline">\(\frac12\)</span> in the proof is this step of dividing by <span class="math inline">\(m\)</span> [code: <code>h_main</code> in <code>OneSidedBound</code> and GUIDE Section 3, “the exponent comes from <span class="math inline">\(\log^6b/m\)</span> with <span class="math inline">\(\log b\le2x^\varepsilon\)</span>”].</p>
+<div class="widget" data-wid="ch28-half"><div class="wcap">Interactive demo: The arithmetic of one half: adjust ε and the exponent θ of m (m ≈ x^θ) to see the x-exponent of each of the three terms and the final exponent; θ = 1/2 gives −1/2 + 6ε<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Upper bound</th>
+<th>Exponent of <span class="math inline">\(x\)</span> (<span class="math inline">\(\varepsilon=0.005\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\varphi(q_0)\ln^6b/m\)</span></td>
+<td><span class="math inline">\(64\varphi(q_0)x^{6\varepsilon}/x^{1/2}\)</span></td>
+<td><span class="math inline">\(-0.47\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lvert R_{q_0}(x_1)\rvert\)</span></td>
+<td><span class="math inline">\(x^{-2}\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\ln b\,\lvert R_1(x_1)\rvert\)</span></td>
+<td><span class="math inline">\(2x^{\varepsilon-2}\)</span></td>
+<td><span class="math inline">\(-1.995\)</span></td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td><span class="math inline">\((64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span></td>
+<td><span class="math inline">\(-0.47\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s28-36">The last little stretch</h3>
+<p>Going from an integer <span class="math inline">\(x\)</span> to a real <span class="math inline">\(y\)</span> uses <span class="math inline">\(R_q(y)-R_q(\lfloor y\rfloor)\le26/y\)</span>, and the constant <span class="math inline">\(64\varphi(q_0)+3\)</span> is absorbed into <span class="math inline">\(y^\delta\)</span> (taking <span class="math inline">\(7\delta\le\varepsilon\)</span>), giving <code>eventually_primeRemainder_le_rpow</code>: <span class="math inline">\(R_{q_0}(y)\le y^{-1/2+\varepsilon}\)</span>; then the criterion of Chapter 14 gives <code>grh</code> (Chapter 14, Section 14.5) [code].</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Where this chapter sits in the proof, the video, the tutorial and the code</span></div>
+<ul>
+<li>[code] <code>New/Reduction/PrimeSums</code> (<code>mainAmount</code>, <code>mainPrimeSum</code>, <code>totalRemainder</code>, <code>totalRemainder_eq</code>, <code>sum_aPlaces_primeSum</code>, <code>jetSize_mem_Icc</code>, <code>le_mainAmount</code>); <code>New/Reduction/IntegralTargetForms</code> (<code>targetLattice</code>); <code>New/Reduction/ShortAndEnough</code> (Theorems A, B); <code>New/Determinant/Twist/LongForms</code> (Theorem C); <code>New/Reduction/MainInequality</code> (<code>star_inequality</code>); <code>New/Reduction/OneSidedBound</code> (<code>Data.primeRemainder_le</code>, <code>eventually_primeRemainder_natCast_le</code>, <code>grh</code>); <code>New/UpperBound/Size/{ShortColumns, ArchimedeanSize}</code>, <code>New/UpperBound/Divisibility/LocalDivisibility</code>, <code>New/Spanning/SecondMoment/SpanningTheorem</code>; the parameters are in <code>New/Reduction/Data/{AdmissibleData, Magnitudes, Existence, LevelAndTwists, Sizes}</code>.</li>
+<li>Video: Chapter 3, 1:25:15–1:46:11 (prime sums become divisibility, Section 28.3); Chapter 4, 1:50:18–2:12:53 (the outline of this chapter); Chapter 6, 2:41:21 (Theorem A); Chapter 7, 3:02:10 (Theorem B); Chapters 8 and 9, 3:28:33 and 3:51:09 (Theorem C).</li>
+<li>Chapter 5 of the GRH tutorial (the one-sided criterion) is the content of Chapter 14; the lattice language of this chapter comes from Part 2 of the tutorial (Chapters 6–13), see Chapters 15–17.</li>
+<li>[inference] The reading of <code>FrobeniusCongruence</code> and partner places in Section 28.3, the reading of “collisions” in Section 28.5, and the simplified greedy count in Section 28.6 are our understanding of the code; readers should rely on the files themselves.</li>
+<li>Next: Chapter 29 replays the whole chain from the top down (working back from <code>grh</code> to every input) and gives a reading route for <code>grh-lean</code>; the map in Section 28.1 of this chapter is its starting point.</li>
+</ul>
+</div>
+<h2 id="s28-37">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><strong>Map</strong>: prime sums <span class="math inline">\(\to\)</span> divisibility (a variant of Legendre’s formula + congruences at inert primes) <span class="math inline">\(\to\)</span> integrality in a twisted lattice <span class="math inline">\(\to\)</span> the product-formula squeeze <span class="math inline">\(\to\)</span> the main inequality <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span> <span class="math inline">\(\to\)</span> <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span> <span class="math inline">\(\to\)</span> the criterion <span class="math inline">\(\to\)</span> <code>grh</code>.</li>
+<li><strong>Parameters</strong>: <span class="math inline">\(m\approx\sqrt x\)</span>, <span class="math inline">\(r\approx x^5\)</span>, <span class="math inline">\(f\approx x^{11}\)</span> are polynomial in size; <span class="math inline">\(x_1=\exp(x^{\varepsilon/6})\)</span>, <span class="math inline">\(\ln b\approx x^\varepsilon\)</span>, <span class="math inline">\(M\approx b^{21}\)</span>, <span class="math inline">\(\ln N\approx m\ln b\)</span> are doubly exponential. Five scale inequalities turn every comparison into a linear problem.</li>
+<li><strong>Primes become divisibility</strong>: <span class="math inline">\(s_{\mathrm{fin}}(y,\sigma)=\sum_p2\ln p\cdot s_p(y,\sigma)\)</span>, where <span class="math inline">\(s_p\)</span> is a Legendre sum that counts only odd powers and subtracts the partner-place threshold; split primes have no guaranteed divisibility, which is where the weight <span class="math inline">\(1-\chi_K\)</span> comes from. Summing over a-places, b-places <span class="math inline">\(\equiv-1\)</span> sieve out exactly <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>, giving <span class="math inline">\(\mathrm{rem}=a(\#\Phi_b(R_{q_0}(x)-R_{q_0}(x_1))+\#\Phi_aR_1(x_1))\)</span>.</li>
+<li><strong>Theorem A</strong>: seesaw swaps the lower chain for the upper chain; the size of the upper chain is <span class="math inline">\(\le\)</span> main amount <span class="math inline">\(-m\,\)</span>rem <span class="math inline">\(+2\sum\mathrm{gain}\ln p+\)</span>errors; the divisibility gain<span class="math inline">\((p)\)</span> holds at every prime (exceptional primes use elementary divisors of Hecke operators); multiplying by <span class="math inline">\(c_B\)</span> divides out the divisibility, and the gains cancel exactly.</li>
+<li><strong>Theorem B</strong>: small second moment + near-isometry <span class="math inline">\(\Rightarrow\)</span> one translate spreads out half; greedily picking <span class="math inline">\(O(\frac{d}{D_X}\ln b)\)</span> translates spans almost all of the target; the target dimension is counted on the definite space (trace-formula comparison of multiplicities).</li>
+<li><strong>Theorem C</strong>: basis completion + a regular family of twists + splitting chain determinants into <span class="math inline">\(L\)</span>-value ratios and single lifts + adding heights; lower bound <span class="math inline">\(c+2\delta\ge d(\text{main amount}-3f\,a\ln^4b)\)</span>.</li>
+<li><strong>Main inequality</strong>: both bounds contain <span class="math inline">\(d\cdot\)</span>main amount, which cancels exactly thanks to <span class="math inline">\(n\le d\)</span> and main amount <span class="math inline">\(\ge0\)</span>. <strong>The one half</strong> comes from dividing by <span class="math inline">\(m\ge\sqrt x\)</span>; <span class="math inline">\(\ln^6b\)</span> contributes only <span class="math inline">\(x^{6\varepsilon}\)</span>.</li>
+</ul>
+</div>
+<h2 id="s28-38">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Use Legendre’s formula to compute <span class="math inline">\(v_3\binom{100}{50}\)</span> and <span class="math inline">\(v_7\binom{100}{50}\)</span>, and check that <span class="math inline">\(3^{v_3}\le100\)</span>.</li>
+<li>(Size lower bound + divisibility upper bound) From <span class="math inline">\(\binom{2n}n\ge\frac{4^n}{2n+1}\)</span> and <span class="math inline">\(p^{v_p(\binom{2n}n)}\le2n\)</span>, prove <span class="math inline">\(\pi(2n)\ge\dfrac{2n\ln2-\ln(2n+1)}{\ln(2n)}\)</span>. Compare with the toy of Section 28.3: here which side gives the upper bound and which the lower bound?</li>
+<li>Take <span class="math inline">\(d=7\)</span>. For <span class="math inline">\(\nu=2,3,9,27,7,49,13\)</span> compute <span class="math inline">\(\Lambda(\nu)(1-\chi_K(\nu))\)</span> and <span class="math inline">\(2\ln p\cdot v(\pi_p)\cdot\mathbf 1_{e\in I_p}\)</span> (<span class="math inline">\(\nu=p^e\)</span>), and check that they are equal.</li>
+<li>Take <span class="math inline">\(p=5\)</span> (inert for <span class="math inline">\(d=7\)</span>), <span class="math inline">\(y=2000\)</span>, and threshold constantly <span class="math inline">\(w=20\)</span>; compute <span class="math inline">\(s_p(y,\sigma)\)</span> and compare it with <span class="math inline">\(v_5(2000!)\)</span>.</li>
+<li>Starting from <span class="math inline">\(R_q(z)=\sum_{n\le z}\lambda(n)(\frac1n-\frac1z)-\frac{\ln z}{\varphi(q)}-c_q\)</span> (<span class="math inline">\(\lambda=\mathbf 1_{n\equiv1\,(q)}\Lambda_K\)</span>), prove that for <span class="math inline">\(0&lt;z\le A\)</span>, <span class="math inline">\(\sum_{n\le A,\,n\equiv1\,(q)}\Lambda_K(n)(\frac An-\frac Az)_+=A\big(R_q(z)+\frac{\ln z}{\varphi(q)}+c_q\big)\)</span>.</li>
+<li>Let <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span>, with weight <span class="math inline">\(a/x\)</span> at <span class="math inline">\(\#\Phi_b\)</span> places and <span class="math inline">\(a/x_1\)</span> at the remaining places. Prove <span class="math inline">\(\#\Phi_a\,s_{\mathrm{main}}=a\big(\#\Phi_a(\ln x_1+c_1)+\#\Phi_b\frac{\ln(x/x_1)}{\varphi(q_0)}\big)\)</span>.</li>
+<li>Unfold the definitions to verify the bookkeeping identity main amount <span class="math inline">\(-m\,\mathrm{rem}+2\sum_p\mathrm{gain}_p\ln p=m\,\#\Phi_a\,s_{\mathrm{main}}+mk\sum_\tau s_\infty(\kappa(\tau))\)</span> (you may take <span class="math inline">\(2\sum\mathrm{gain}_p\ln p=m\sum_{\Phi_a}s_{\mathrm{fin}}(a,\tau)+mk\sum_\tau s_{\mathrm{fin}}(\kappa(\tau),\tau)\)</span> as known).</li>
+<li>(Cancellation) Suppose <span class="math inline">\(d(H-3\ell)\le n(H-m\,\mathrm{rem}+\ell)+2dI\)</span> and <span class="math inline">\(0&lt;n\le d\)</span>. (a) If <span class="math inline">\(H+\ell\ge0\)</span>, prove <span class="math inline">\(n\cdot m\,\mathrm{rem}\le d(4\ell+2I)\)</span>. (b) Give a numerical example with <span class="math inline">\(H+\ell&lt;0\)</span> showing that the conclusion of (a) can fail.</li>
+<li>(One half) Suppose we could take <span class="math inline">\(m=x^\theta\)</span>, everything else unchanged. What is the exponent of the upper bound for <span class="math inline">\(R_{q_0}(x)\)</span>? How large must <span class="math inline">\(\theta\)</span> be for this bound to tend to <span class="math inline">\(0\)</span>? What happens if <span class="math inline">\(\ln b\)</span> could only be taken as large as <span class="math inline">\(x^{1/10}\)</span>?</li>
+<li>★ (Closing the books in Theorem C) From <span class="math inline">\(0\le c+2\delta+n&#39;(2x_1^2b^2+b)+d(b+f\,a\ln^4b-H)\)</span>, <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le db\)</span> and <span class="math inline">\(b\le f\,a\ln^4b\)</span>, derive <span class="math inline">\(c+2\delta\ge d(H-3f\,a\ln^4b)\)</span>. Then prove the completion-cost inequality: if <span class="math inline">\(n\ge(1-4/b^2)d\)</span>, <span class="math inline">\(d=n+n&#39;\)</span> and <span class="math inline">\(4(2x_1^2+b^{-1})\le b\)</span>, then <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le db\)</span>.</li>
+<li>★ (Greedy) Suppose that for every subspace <span class="math inline">\(F\)</span> (of dimension <span class="math inline">\(\alpha d\)</span>) there is a translate <span class="math inline">\(s\)</span> such that the rank of <span class="math inline">\(s\mathfrak p(\text{src})\)</span> modulo <span class="math inline">\(F\)</span> is <span class="math inline">\(\ge\frac{1-\alpha}2D_X\)</span>. Prove that after picking <span class="math inline">\(j\)</span> translates the gap is <span class="math inline">\(u_j\le(1-\frac{D_X}{2d})^j\)</span>, and find an upper bound for the <span class="math inline">\(j\)</span> that makes <span class="math inline">\(u_j\le b^{-2}\)</span>.</li>
+<li>(The two-dimensional squeeze toy) Let <span class="math inline">\(L_5=\{(u,v)\in\mathbb Z^2:u\equiv2v\pmod5\}\)</span>. (a) Prove that <span class="math inline">\((5,0)\)</span> and <span class="math inline">\((2,1)\)</span> form a basis of <span class="math inline">\(L_5\)</span>, so <span class="math inline">\([\mathbb Z^2:L_5]=5\)</span>. (b) Prove that any two linearly independent vectors in <span class="math inline">\(L_5\)</span> satisfy <span class="math inline">\(|y_1|^2|y_2|^2\ge25\)</span>, and find the shortest nonzero vectors of <span class="math inline">\(L_5\)</span>. (c) In this toy, what plays the role of the “main amount”, and what plays the role of Theorem A’s “short”?</li>
+</ol>
+</div>
+<h2 id="s28-39">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(v_3\)</span>: <span class="math inline">\(\lfloor100/3\rfloor-2\lfloor50/3\rfloor=33-32=1\)</span>, <span class="math inline">\(\lfloor100/9\rfloor-2\lfloor50/9\rfloor=11-10=1\)</span>, <span class="math inline">\(\lfloor100/27\rfloor-2\lfloor50/27\rfloor=3-2=1\)</span>, <span class="math inline">\(\lfloor100/81\rfloor-2\lfloor50/81\rfloor=1-0=1\)</span>, total <span class="math inline">\(4\)</span>, and <span class="math inline">\(3^4=81\le100\)</span>. <span class="math inline">\(v_7\)</span>: <span class="math inline">\(\lfloor100/7\rfloor-2\lfloor50/7\rfloor=14-14=0\)</span>, <span class="math inline">\(\lfloor100/49\rfloor-2\lfloor50/49\rfloor=2-2=0\)</span>, so <span class="math inline">\(v_7=0\)</span> (factoring <span class="math inline">\(\binom{100}{50}\)</span> in python confirms <span class="math inline">\(3^4\,\|\,\binom{100}{50}\)</span> and <span class="math inline">\(7\nmid\binom{100}{50}\)</span>).</li>
+<li>Each <span class="math inline">\(p^{v_p}\le2n\)</span>, so <span class="math inline">\(\binom{2n}n=\prod_{p\le2n}p^{v_p}\le(2n)^{\pi(2n)}\)</span>; also <span class="math inline">\(\binom{2n}n\)</span> is the largest of the <span class="math inline">\(2n+1\)</span> binomial coefficients, so it is <span class="math inline">\(\ge4^n/(2n+1)\)</span>. Take logarithms. Here <strong>size gives the lower bound</strong> (<span class="math inline">\(\binom{2n}n\)</span> is large) and <strong>divisibility gives the upper bound</strong> (each prime contributes at most <span class="math inline">\(2n\)</span>), and the conclusion is a <strong>lower bound on the number</strong> of primes; the toy of Section 28.3 is the opposite: size gives the upper bound, divisibility gives the lower bound, and the conclusion is an upper bound on a prime sum. The GRH proof has the latter shape.</li>
+<li><span class="math inline">\(\nu=2\)</span>: <span class="math inline">\(2\)</span> splits, both sides are <span class="math inline">\(0\)</span>. <span class="math inline">\(\nu=3\)</span>: <span class="math inline">\(3\)</span> is inert, <span class="math inline">\(e=1\)</span> odd, <span class="math inline">\(2\ln3=2.197\)</span>. <span class="math inline">\(\nu=9\)</span>: <span class="math inline">\(e=2\)</span> even, <span class="math inline">\(0\)</span>. <span class="math inline">\(\nu=27\)</span>: <span class="math inline">\(2\ln3\)</span>. <span class="math inline">\(\nu=7,49\)</span>: <span class="math inline">\(p=d\)</span>, left side <span class="math inline">\(\ln7\cdot1=1.946\)</span>, right side <span class="math inline">\(2\ln7\cdot\frac12\)</span>. <span class="math inline">\(\nu=13\)</span>: <span class="math inline">\(13\)</span> is inert (<span class="math inline">\(13\equiv6\pmod7\)</span> is a nonresidue), <span class="math inline">\(2\ln13=5.130\)</span>. Checked in python: they agree.</li>
+<li>Odd powers: <span class="math inline">\(2000/5-20=380\)</span>, <span class="math inline">\(2000/125-20=-4\to0\)</span>, so <span class="math inline">\(s_5=380\)</span>. <span class="math inline">\(v_5(2000!)=400+80+16+3=499\)</span>.</li>
+<li>For <span class="math inline">\(n\le z\)</span>, <span class="math inline">\((\frac An-\frac Az)_+=A(\frac1n-\frac1z)\)</span>; for <span class="math inline">\(z&lt;n\le A\)</span> it is <span class="math inline">\(0\)</span>. So the left side is <span class="math inline">\(A\sum_{n\le z}\lambda(n)(\frac1n-\frac1z)\)</span>; then use the definition of <span class="math inline">\(R_q\)</span>.</li>
+<li><span class="math inline">\(\sum_\tau\ln\kappa(\tau)=f\ln\frac a{x_1}-\#\Phi_b\ln\frac x{x_1}\)</span> (at b-places <span class="math inline">\(\ln\frac ax=\ln\frac a{x_1}-\ln\frac x{x_1}\)</span>). Substitute into <span class="math inline">\(s_{\mathrm{main}}=a(\ln a-\frac1f\sum\ln\kappa+c_1)=a(\ln x_1+\frac{\#\Phi_b}f\ln\frac x{x_1}+c_1)\)</span>, multiply by <span class="math inline">\(\#\Phi_a\)</span> and use <span class="math inline">\(\#\Phi_a/f=1/\varphi(q_0)\)</span>.</li>
+<li>The left side is <span class="math inline">\(mk\sum_\tau(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa))-m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+m\#\Phi_as_{\mathrm{main}}+m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+mk\sum_\tau s_{\mathrm{fin}}(\kappa)\)</span>, and the <span class="math inline">\(s_{\mathrm{fin}}\)</span> cancel in pairs.</li>
+<li><ol type="a">
+<li>See “The cancellation step” in Section 28.8. (b) Take <span class="math inline">\(d=2\)</span>, <span class="math inline">\(n=1\)</span>, <span class="math inline">\(\ell=1\)</span>, <span class="math inline">\(I=0\)</span>, <span class="math inline">\(H=-10\)</span>: the condition becomes <span class="math inline">\(-26\le-9-m\,\mathrm{rem}\)</span>, i.e. <span class="math inline">\(m\,\mathrm{rem}\le17\)</span>, while the conclusion of (a) is <span class="math inline">\(m\,\mathrm{rem}\le8\)</span>. Taking <span class="math inline">\(m\,\mathrm{rem}=10\)</span> satisfies the condition but violates the conclusion.</li>
+</ol></li>
+<li>The first term becomes <span class="math inline">\(64\varphi(q_0)x^{6\varepsilon-\theta}\)</span>, with exponent <span class="math inline">\(-\theta+6\varepsilon\)</span>; tending to <span class="math inline">\(0\)</span> needs <span class="math inline">\(\theta&gt;6\varepsilon\)</span>, but getting GRH needs an exponent <span class="math inline">\(&lt;-\frac12+\)</span>arbitrarily small, i.e. <span class="math inline">\(\theta\ge\frac12\)</span>. If <span class="math inline">\(\ln b\approx x^{1/10}\)</span>, the first term is <span class="math inline">\(x^{6/10-\theta}\)</span>, which actually diverges at <span class="math inline">\(\theta=\frac12\)</span>: this shows that <span class="math inline">\(\ln b\)</span> must be an arbitrarily small power of <span class="math inline">\(x\)</span> (<span class="math inline">\(\varepsilon\to0\)</span>), which is exactly the role of <span class="math inline">\(\ln b\approx x^\varepsilon\)</span> in the data.</li>
+<li>First part: <span class="math inline">\(c+2\delta\ge-db-db-d\,f\,a\ln^4b+dH\ge dH-3d\,f\,a\ln^4b\)</span>. Second part: <span class="math inline">\(n&#39;=d-n\le\frac4{b^2}d\)</span>, so <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le\frac4{b^2}d(2x_1^2b^2+b)=d\cdot4(2x_1^2+b^{-1})\le db\)</span> (this is the proof of <code>mul_completion_cost_le</code>).</li>
+<li>The new gap is <span class="math inline">\(u&#39;=1-\frac{\dim F+\text{added rank}}d\le u-\frac{uD_X}{2d}\)</span>; induct. <span class="math inline">\((1-\frac{D_X}{2d})^j\le e^{-jD_X/(2d)}\le b^{-2}\)</span> when <span class="math inline">\(j\ge\frac{4d}{D_X}\ln b\)</span>. So <span class="math inline">\(\#t\cdot D_X\approx4d\ln b\approx2d\ln(1+2b^2)\)</span>, the same order as Theorem B’s <span class="math inline">\(5d\ln(1+2b^2)\)</span> (the code’s constant is larger because it also handles the <span class="math inline">\(3\varepsilon_0\)</span> error).</li>
+<li><ol type="a">
+<li>For <span class="math inline">\((u,v)\in L_5\)</span>, <span class="math inline">\(u-2v=5k\)</span>, so <span class="math inline">\((u,v)=k(5,0)+v(2,1)\)</span>; the determinant of the two is <span class="math inline">\(5\cdot1-0\cdot2=5\)</span>. (b) The determinant of two linearly independent vectors is a nonzero integer multiple of the determinant of the basis, <span class="math inline">\(5\)</span>, and Hadamard gives <span class="math inline">\(25\le\det^2\le|y_1|^2|y_2|^2\)</span>. The shortest nonzero vectors are <span class="math inline">\(\pm(2,1)\)</span> and <span class="math inline">\(\pm(1,-2)\)</span>, with squared length <span class="math inline">\(5\)</span> (confirmed by enumeration in python). (c) The “main amount” is the lower bound <span class="math inline">\(2\ln5\)</span> coming from divisibility (the forced length); “short” is someone’s claimed upper bound on <span class="math inline">\(\ln|y_1|^2+\ln|y_2|^2\)</span>. If that upper bound is below <span class="math inline">\(2\ln5\)</span>, we have a contradiction.</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch27.html">← Chapter 27 A bird's-eye view of the Langlands program</a><span></span><a href="ch29.html">Chapter 29 Replaying the whole proof and a guide to reading grh-lean →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch28.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,1239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 29 Replaying the whole proof and a guide to reading grh-lean · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="cur" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 29</div><h1>Replaying the whole proof and a guide to reading grh-lean</h1></div><nav class="ltoc"><a href="#s29-1">29.1 Reading from the last line: Main.lean and Statements.lean</a><a href="#s29-2">29.2 First layer: mirroring and lifting (Chapters 12, 13, 14)</a><a href="#s29-5">29.3 Second layer: the one-sided criterion (Chapters 11, 14)</a><a href="#s29-6">29.4 Third layer: the one-sided upper bound and “dividing by m” (Chapter 14, Section 14.5; Chapter 28)</a><a href="#s29-7">29.5 Fourth layer: the main inequality and Theorems A, B, C (Chapter 28)</a><a href="#s29-8">29.6 Fifth layer: the inputs of A, B, C, and where they are in this book</a><a href="#s29-9">29.7 The dependency graph</a><a href="#s29-10">29.8 The one-sentence version and the one-page version</a><a href="#s29-13">29.9 The structure of the grh-lean repository</a><a href="#s29-17">29.10 The three manuals: GUIDE, INDEX, CONTENTS</a><a href="#s29-18">29.11 A Lean 4 crash course: just enough to read the declarations quoted in this book</a><a href="#s29-23">29.12 Recommended reading order: Lean files against chapters of this book</a><a href="#s29-24">29.13 The three axioms and the state of formalisation</a><a href="#s29-29">29.14 What to read next</a><a href="#s29-32">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Starting from the last line of <code>Main.lean</code>, work back through the whole chain of proof from the top down: GRH is obtained by lifting and mirroring, the lifted problem is taken over by the one-sided criterion, the one-sided upper bound the criterion needs comes from the main inequality, the main inequality is assembled from Theorems A, B and C, and A, B, C each have their own inputs. At every step you can state the mathematical statement, the Lean theorem name, which chapter of this book covers the prerequisites, and which segment of the video covers it.</li>
+<li>Be able to draw (and, in the web version, click through) the dependency graph of the whole proof, and retell the whole proof in one sentence or on one page.</li>
+<li>Know how the <code>grh-lean</code> repository is organised (<code>New</code>, <code>Lib</code>, <code>Main.lean</code>, <code>Statements.lean</code>), and use the three manuals <code>GUIDE.md</code>, <code>INDEX.md</code> and <code>CONTENTS.md</code> to look up any name.</li>
+<li>Have enough Lean 4 syntax to read, line by line, the declarations this book has quoted, for example the statement of the one-sided criterion; know what <code>#print axioms</code> checks and what the three axioms are.</li>
+<li>Take away a reading list for further study and a few “read only three chapters” routes.</li>
+</ol>
+<p>Prerequisites: Chapter 13 (Section 13.7, the statement of GRH and the five theorems), Chapter 14 (the one-sided criterion; Section 14.5, from the criterion to <code>grh</code>), Chapter 27 (Section 27.9, the list of background theorems), Chapter 28 (the main inequality and Theorems A, B, C). Other chapters are cited as needed during the replay.</p>
+</div>
+<p>This chapter introduces no new mathematics. The previous 28 chapters were like preparing materials piece by piece at the foot of a mountain: prime sums, characters, L-functions, lattices, quadratic fields, <span class="math inline">\(p\)</span>-adic numbers, modular forms, the theta correspondence, Galois representations. Chapter 28 carried the materials up the mountain and assembled the main inequality. Now we stand at the top and look down: starting from the line of code that proves RH in Lean, we follow “what does this step use” all the way down until every thread lands in some chapter of this book.</p>
+<p>Chapter 11 of the video, “Replay: the complete proof” (from 4:44:05), goes the other way: from the toolbox to Theorem C (4:44:50), then Theorems B and A (4:47:11), then the two-sided squeeze and turning divisibility back into prime sums (4:48:53), and finally the one-sided criterion, lifting and mirroring (4:50:54). Bottom-up suits “building”; top-down suits “checking”: at every step you can ask “where do the hypotheses here come from”, and the answer is always one level down. Both orders are worth walking through once; this chapter does the top-down one.</p>
+<p>The second part of this chapter is a reading guide. After reading it you should be able to open the <code>grh-lean</code> repository, know which file to look at first, know where to look up a name you do not recognise, and not panic when you see <code>∀ᶠ x in atTop</code>.</p>
+<h2 id="s29-1">29.1 Reading from the last line: Main.lean and Statements.lean</h2>
+<p>The “contract” of <code>grh-lean</code> is written in two very short files. <code>Statements.lean</code> imports only Mathlib and writes four propositions using Mathlib’s definitions; <code>Main.lean</code> proves five theorems [code]. Chapter 13, Section 13.7 has already translated them one by one; here we only arrange them by “who implies whom”:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Theorem (<code>Main.lean</code>)</th>
+<th>Type (proposition)</th>
+<th>Proof</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>riemannHypothesis</code></td>
+<td>Mathlib’s <code>RiemannHypothesis</code></td>
+<td><code>New.zeta_zeros_on_line New.grh</code></td>
+</tr>
+<tr class="even">
+<td><code>riemannZeta_eq_zero_re</code></td>
+<td><code>RiemannZetaZerosOnLine</code></td>
+<td>just <code>riemannHypothesis</code></td>
+</tr>
+<tr class="odd">
+<td><code>LFunction_ne_zero_of_half_lt_re</code></td>
+<td><code>DirichletLNonvanishingRightOfHalf</code></td>
+<td>just <code>New.grh</code></td>
+</tr>
+<tr class="even">
+<td><code>LFunction_eq_zero_re</code></td>
+<td><code>DirichletLZerosOnLine</code></td>
+<td><code>New.zeros_on_line New.grh</code></td>
+</tr>
+<tr class="odd">
+<td><code>LFunction_eq_zero_re_of_isPrimitive</code></td>
+<td><code>PrimitiveDirichletLZerosOnLine</code></td>
+<td>a special case of the previous one</td>
+</tr>
+</tbody>
+</table>
+<p>Four of the five lines mention <code>New.grh</code> directly or indirectly. So the mathematical content of the whole proof is concentrated in one theorem:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: grh (half-plane form of GRH)</span></div>
+<p>For every positive integer <span class="math inline">\(N\)</span>, every Dirichlet character <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(N\)</span> and every complex number <span class="math inline">\(s\)</span> with <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>, as long as <span class="math inline">\(\chi\)</span> is not the principal character or <span class="math inline">\(s\ne1\)</span>, we have <span class="math inline">\(L(s,\chi)\ne0\)</span>.</p>
+</div>
+<p>[code] The Lean name is <code>New.grh : DirichletLNonvanishingRightOfHalf</code>, at the end of <code>New/Reduction/OneSidedBound</code>. The first paragraph of GUIDE Section 1 is the sentence readers should remember most: to trust the result, read <code>Statements.lean</code>, the five statements in <code>Main.lean</code>, and the list of axioms given by <code>#print axioms</code>; all other definitions appear only inside the proof [code]. In other words, you can read not a single line of the hundreds of thousands of lines of code in <code>New</code> and <code>Lib</code>, as long as you trust Lean’s kernel checker, confirm the propositions are stated correctly, and confirm the axiom list is clean (Section 29.13). The rest of this chapter is written for those who want to understand “why it is true”.</p>
+<p>The section of the video at 4:53:42 is titled “The one-sentence version and the last sentence in Lean”; it is about exactly this layer.</p>
+<h2 id="s29-2">29.2 First layer: mirroring and lifting (Chapters 12, 13, 14)</h2>
+<p>Below <code>New.grh</code> there are two threads: one goes up to the critical line (mirroring), and one goes down to the one-sided criterion (lifting).</p>
+<h3 id="s29-3">Mirroring: from the half-plane to the critical line</h3>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Mirroring (zero symmetry)</span></div>
+<p>If <span class="math inline">\(L(s,\chi)=0\)</span>, <span class="math inline">\(\operatorname{Re}s\ne0\)</span> and <span class="math inline">\(s\ne1\)</span>, then <span class="math inline">\(s\)</span> is a pole of the Γ factor or <span class="math inline">\(L(1-s,\overline\chi)=0\)</span>.</p>
+</div>
+<p>[code] The Lean name is <code>New.gammaFactor_eq_zero_or_LFunction_one_sub_eq_zero</code> (<code>Lib/Analytic/ZeroSymmetry</code>; the file header notes that it is a known consequence of the functional equation, citing Montgomery–Vaughan Corollaries 10.3 and 10.8). Prerequisites: the functional equation (Chapter 10, Section 10.6; Chapter 13, Section 13.5) and zero symmetry (Section 13.6). With it, “no zeros in the right half” implies “no zeros in the left half either”, so zeros in the critical strip can only lie on <span class="math inline">\(\operatorname{Re}s=\frac12\)</span>; the full argument is the theorem “(H) implies GRH” in Chapter 13, Section 13.7.</p>
+<p>In Lean this step is done by the two lemmas <code>New.zeros_on_line</code> and <code>New.zeta_zeros_on_line</code> of <code>New/Main</code> (GUIDE Section 1). <code>CONTENTS.md</code> lists <code>New/Main</code> as only 32 lines, titled “From non-vanishing in Re s &gt; 1/2 to zeros on the critical line” [code]. Its source file is not in this book’s ref, so “it uses exactly <code>ZeroSymmetry</code>” is [inference], but judging from its title and line count it cannot be hiding any other big argument. Video: 55:05, “Mirroring L-functions: deriving GRH from the goal”.</p>
+<h3 id="s29-4">Lifting: moving every modulus to a multiple of 18480</h3>
+<p>The proof of <code>grh</code> itself is only twenty-odd lines (covered step by step in Chapter 14, Section 14.5). It does three things:</p>
+<ol type="1">
+<li>The case <span class="math inline">\(\rho=1\)</span> is Dirichlet’s theorem <span class="math inline">\(L(1,\chi)\ne0\)</span> (Chapter 13, Section 13.3; Mathlib’s <code>LFunction_ne_zero_of_one_le_re</code>).</li>
+<li>Otherwise choose <span class="math inline">\(\beta\)</span> with <span class="math inline">\(\frac12&lt;\beta&lt;\operatorname{Re}\rho\)</span>, set <span class="math inline">\(q_0=18480q\)</span> and <span class="math inline">\(d_0=9240q-1\)</span>, and apply the one-sided criterion to the character <span class="math inline">\(\chi&#39;\)</span> mod <span class="math inline">\(q_0\)</span> induced by <span class="math inline">\(\chi\)</span> (code <code>χ.changeLevel</code>).</li>
+<li>Inducing only multiplies by finitely many Euler factors (Mathlib’s <code>LFunction_changeLevel</code>): <span class="math display">\[L(s,\chi&#39;)=L(s,\chi)\prod_{p\mid q_0,\ p\nmid q}\bigl(1-\chi(p)p^{-s}\bigr).\]</span> The left side is nonzero, so <span class="math inline">\(L(\rho,\chi)\ne0\)</span>.</li>
+</ol>
+<p>Prerequisites: induced and primitive characters (Chapter 12, Section 12.9). Video: 51:21, “Lifting characters to a larger clock face”, and 49:10, “The goal: no zeros in the right half-plane, proved for the whole family at once”.</p>
+<p>Why <span class="math inline">\(18480q\)</span> in particular? The criterion requires <span class="math inline">\(8\mid q_0\)</span>, <span class="math inline">\(d_0\equiv7\pmod 8\)</span> and <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>; the one-sided upper bound (Section 29.4) requires <span class="math inline">\(18480\mid q_0\)</span> and primes <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>. Taking <span class="math inline">\(q_0=18480q\)</span> gives <span class="math inline">\(q_0/2-1=9240q-1=d_0\)</span>: it is odd; <span class="math inline">\(d_0+1=9240q\)</span> is coprime to <span class="math inline">\(d_0\)</span>, and <span class="math inline">\(q_0=2(d_0+1)\)</span>, so <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>; <span class="math inline">\(8\mid9240\)</span> gives <span class="math inline">\(d_0\equiv-1\equiv7\pmod8\)</span>. The table below gives a few concrete examples (checked in python).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(q\)</span></th>
+<th><span class="math inline">\(q_0=18480q\)</span></th>
+<th><span class="math inline">\(d_0=q_0/2-1\)</span></th>
+<th>smallest three primes in the class <span class="math inline">\(d\equiv d_0\)</span></th>
+<th>extra Euler factors <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(\varphi(q_0)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>18480</td>
+<td>9239</td>
+<td>9239, 46199, 64679</td>
+<td>2, 3, 5, 7, 11</td>
+<td>3840</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>36960</td>
+<td>18479</td>
+<td>55439, 92399, 166319</td>
+<td>3, 5, 7, 11</td>
+<td>7680</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>55440</td>
+<td>27719</td>
+<td>138599, 415799, 526679</td>
+<td>2, 5, 7, 11</td>
+<td>11520</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>92400</td>
+<td>46199</td>
+<td>46199, 138599, 230999</td>
+<td>2, 3, 7, 11</td>
+<td>19200</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>129360</td>
+<td>64679</td>
+<td>64679, 452759, 582119</td>
+<td>2, 3, 5, 11</td>
+<td>26880</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>221760</td>
+<td>110879</td>
+<td>110879, 776159, 1219679</td>
+<td>5, 7, 11</td>
+<td>46080</td>
+</tr>
+</tbody>
+</table>
+<p>Note that for <span class="math inline">\(q=2\)</span>, <span class="math inline">\(d_0=18479=17\cdot1087\)</span> is not itself prime (nor is <span class="math inline">\(d_0=27719=53\cdot523\)</span> for <span class="math inline">\(q=3\)</span>). That does not matter: the criterion asks about “every prime in the class <span class="math inline">\(d\equiv d_0\)</span>”, and this class contains infinitely many primes (Dirichlet’s theorem, Chapter 13). Each Euler factor satisfies <span class="math inline">\(|1-\chi(p)p^{-s}|\ge1-p^{-\operatorname{Re}s}&gt;0\)</span> for <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>, so lifting neither creates nor destroys zeros in the right half-plane.</p>
+<div class="widget" data-wid="ch29-lift"><div class="wcap">Interactive demo: Enter the original modulus q to see the lifted q₀ and d₀, the condition checks, the primes in the class d ≡ d₀, and how far the extra Euler factors stay from zero on Re s = σ<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s29-5">29.3 Second layer: the one-sided criterion (Chapters 11, 14)</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: One-sided criterion</span></div>
+<p>Let <span class="math inline">\(q_0\)</span> be a positive multiple of <span class="math inline">\(8\)</span>, <span class="math inline">\(d_0\equiv7\pmod 8\)</span> coprime to <span class="math inline">\(q_0\)</span>, and <span class="math inline">\(\beta&gt;\frac12\)</span>. If for every prime <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span> we have, for all sufficiently large <span class="math inline">\(x\)</span>, <span class="math display">\[R_{q_0}(x)=\sum_{n\le x}\lambda(n)\Bigl(\frac1n-\frac1x\Bigr)-\frac{\ln x}{\varphi(q_0)}-c_{q_0}\ \le\ x^{\beta-1},\]</span> where <span class="math inline">\(\lambda(n)=\Lambda(n)\bigl(1-(\tfrac nd)\bigr)\)</span> for <span class="math inline">\(n\equiv1\pmod{q_0}\)</span> and <span class="math inline">\(\lambda(n)=0\)</span> otherwise, then for every character <span class="math inline">\(\psi\)</span> mod <span class="math inline">\(q_0\)</span> and every <span class="math inline">\(\rho\ne1\)</span> with <span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span>, <span class="math inline">\(L(\rho,\psi)\ne0\)</span>.</p>
+</div>
+<p>[code] The Lean name is <code>New.LFunction_ne_zero_of_primeRemainder_le</code> (<code>New/Reduction/Zeros/Criterion</code>, a file of only 53 lines of code). The five steps of the proof are in Chapter 14, Section 14.4. It has three inputs, each corresponding to a section of this book:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Lean name (file)</th>
+<th>Mathematical content</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Landau’s lemma</td>
+<td><code>New.IsPolar.landau</code> (<code>Lib/Analytic/Landau</code>)</td>
+<td>if the transform of the remainder has a meromorphic continuation, eventually <span class="math inline">\(E(v)\le e^{(\beta-1)v}\)</span>, and residues at real points are nonnegative, then residues at <span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span> are 0</td>
+<td>Chapter 14, Section 14.2</td>
+</tr>
+<tr class="even">
+<td>Residue formula</td>
+<td><code>New.isPolar_primeRemainder</code> (<code>New/Reduction/Zeros/PrimeError</code>)</td>
+<td>the transform of <span class="math inline">\(v\mapsto R_q(e^v)\)</span> has residue <span class="math inline">\(\frac{n(\rho)-n&#39;(\rho)}{\varphi(q)\rho(1-\rho)}\)</span> at <span class="math inline">\(\rho\)</span></td>
+<td>Chapter 11, Sections 11.1–11.4; Chapter 14, Section 14.3</td>
+</tr>
+<tr class="odd">
+<td>Choosing <span class="math inline">\(d\)</span></td>
+<td><code>New.exists_entireL_quadTwist_ne_zero</code> (<code>Lib/Analytic/QuadraticTwist</code>)</td>
+<td>there is a prime <span class="math inline">\(d\equiv d_0\)</span> such that all quadratic twists <span class="math inline">\(L(s,\psi\cdot(\frac\cdot d))\)</span> have no zeros in the box <span class="math inline">\(\beta\le\operatorname{Re}s\)</span>, <span class="math inline">\(\lvert\operatorname{Im}s\rvert\le T\)</span></td>
+<td>Chapter 12, Section 12.10 (Pólya–Vinogradov); Chapter 14, Section 14.4</td>
+</tr>
+</tbody>
+</table>
+<p>Let us stress once more the point this book has made throughout: Landau’s lemma needs an “eventually nonnegative” function, and the nonnegativity comes from the assumed one-sided upper bound itself, i.e. <span class="math inline">\(x^{\beta-1}-R_{q_0}(x)\ge0\)</span>; the nonnegativity of the weight <span class="math inline">\(\Lambda(1-\chi_K)\ge0\)</span> is used elsewhere (to get the theoretical main term). The criterion is not “the weight is nonnegative, so one side suffices”.</p>
+<p>There is another easily missed detail: the hypothesis of the criterion is an upper bound that holds for <strong>every</strong> prime <span class="math inline">\(d\)</span> in the class, while the proof internally picks a “good” <span class="math inline">\(d\)</span> depending on the imaginary part of <span class="math inline">\(\rho\)</span>. So the one-sided upper bound of Section 29.4 must be proved for all primes <span class="math inline">\(d\)</span> satisfying the conditions, not just one. Video: Chapter 2 from 58:11, especially 1:08:47, “Landau’s lemma and the one-sided criterion”, 1:12:53, “Why change the weight”, and 1:20:09, “Choosing d: zeros of quadratic twists are rare”.</p>
+<h2 id="s29-6">29.4 Third layer: the one-sided upper bound and “dividing by m” (Chapter 14, Section 14.5; Chapter 28)</h2>
+<p>The upper bound the criterion needs is provided by the file <code>New/Reduction/OneSidedBound</code>, in three levels [code]:</p>
+<ol type="1">
+<li><code>New.eventually_primeRemainder_le_rpow</code>: if <span class="math inline">\(18480\mid q_0\)</span>, <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> is prime and <span class="math inline">\(\varepsilon&gt;0\)</span>, then for all sufficiently large real <span class="math inline">\(y\)</span>, <span class="math inline">\(R_{q_0}(y)\le y^{-1/2+\varepsilon}\)</span>. In <code>grh</code>, taking <span class="math inline">\(\varepsilon=\beta-\frac12\)</span> gives exactly <span class="math inline">\(x^{\beta-1}\)</span>.</li>
+<li><code>New.eventually_primeRemainder_natCast_le</code>: for <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span> and all sufficiently large integers <span class="math inline">\(x\)</span>, <span class="math inline">\(R_{q_0}(x)\le\bigl(64\varphi(q_0)+3\bigr)x^{-1/2+6\varepsilon}\)</span>.</li>
+<li><code>New.Data.primeRemainder_le</code>: for a set of data <span class="math inline">\(D\)</span> (scales <span class="math inline">\(x&lt;x_1&lt;b\)</span>, number of lifts <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>), <span class="math display">\[R_{q_0}(x)\le\frac{\varphi(q_0)(\ln b)^6}{m}+|R_{q_0}(x_1)|+\ln b\cdot|R_1(x_1)|.\tag{29.1}\]</span></li>
+</ol>
+<p>Going from 2 to 1 just replaces integers by reals (<span class="math inline">\(R_q(y)-R_q(\lfloor y\rfloor)\le26/y\)</span>) and absorbs the constant into <span class="math inline">\(y^\delta\)</span> (taking <span class="math inline">\(7\delta\le\varepsilon\)</span>); going from 3 to 2 takes three things: existence of data (<code>New.eventually_exists_data_scales</code>: one can take <span class="math inline">\(\ln b\le2x^\varepsilon\)</span>, <span class="math inline">\(\sqrt x\le m\)</span>, <span class="math inline">\(\ln x_1\ge x^{\varepsilon/12}\)</span>), the prime number theorem for <span class="math inline">\(R_q\)</span> (<code>New.eventually_abs_primeRemainder_le</code>: <span class="math inline">\(|R_q(y)|\le(\ln y)^{-B}\)</span>, hence <span class="math inline">\(|R(x_1)|\le x^{-2}\)</span>), and the arithmetic <span class="math display">\[\varphi(q_0)\frac{(2x^\varepsilon)^6}{\sqrt x}=64\varphi(q_0)\,x^{-1/2+6\varepsilon}.\]</span> These were listed in Chapter 14, Section 14.5 and computed term by term in “Step two” of Chapter 28, Section 28.9. <strong>The exponent <span class="math inline">\(\frac12\)</span> comes from dividing by <span class="math inline">\(m\ge\sqrt x\)</span></strong> (Chapter 28, Section 28.9, “Where the one half comes from”; the code only stipulates <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span> and does not discuss whether a larger <span class="math inline">\(m\)</span> would work).</p>
+<p>The derivation of (29.1) itself is elementary and was done in full in “Step one” of Chapter 28, Section 28.9, so we do not repeat it; we only list the four facts it uses [code], for easy comparison with the Lean source. Write <span class="math inline">\(\Phi_a,\Phi_b\)</span> for the sets of a-places and b-places, <span class="math inline">\(f\)</span> for the number of infinite places, <span class="math inline">\(a=xb\)</span>, and <span class="math inline">\(\mathrm{rem}\)</span> for the total remainder:</p>
+<ul>
+<li><code>totalRemainder_eq</code>: <span class="math inline">\(\mathrm{rem}=a\bigl(\#\Phi_b\,(R_{q_0}(x)-R_{q_0}(x_1))+\#\Phi_a\,R_1(x_1)\bigr)\)</span>;</li>
+<li><code>star_inequality</code> (the main inequality): <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span>;</li>
+<li><code>f_eq_card_aPlaces_mul</code>: <span class="math inline">\(f=\#\Phi_a\cdot\varphi(q_0)\)</span>;</li>
+<li><code>towerDeg_le_card_bPlaces_mul</code>: <span class="math inline">\(\#\Phi_a\le\#\Phi_b\cdot\ln b\)</span> (there are at least <span class="math inline">\(T/\ln b\)</span> b-places, GUIDE Section 3).</li>
+</ul>
+<p>Solve the first identity for <span class="math inline">\(R_{q_0}(x)\)</span>, estimate the first term using the other three facts, and the last two terms using <span class="math inline">\(t\le|t|\)</span> and <span class="math inline">\(-t\le|t|\)</span>; this gives (29.1) (Chapter 28, Section 28.9).</p>
+<p>This derivation matches the Lean source (the <code>calc</code> chain of <code>Data.primeRemainder_le</code>) almost line for line, and is good material for practising reading Lean (Exercise 2).</p>
+<h2 id="s29-7">29.5 Fourth layer: the main inequality and Theorems A, B, C (Chapter 28)</h2>
+<p>Chapter 28 assembled this layer in full; here we only recall the skeleton. The main inequality <code>New.star_inequality</code> (<code>New/Reduction/MainInequality</code>) says <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span> [code]. Its file header summarises the proof in one line: the “covolume plus twice the index” of a family of target forms is squeezed from both sides, <span class="math display">\[\text{mainAmount}\ \lesssim\ \frac{V+2\delta}{\dim}\ \lesssim\ \text{mainAmount}-\frac{n}{\dim}\,m\,\mathrm{rem},\]</span> where the lower bound is Theorem C, the upper bound comes from Theorems A and B, and the main amount mainAmount cancels between the two sides [code]. One sentence for each of the three theorems:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Theorem</th>
+<th>Lean name</th>
+<th>One sentence (first table of INDEX.md)</th>
+<th>This book</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A (short forms)</td>
+<td><code>D.span_short_integralRamified_eq_top</code>, <code>D.indexLe_normalizedPoincare</code></td>
+<td>a multiple of the projected Poincaré series has short lifts, with small index</td>
+<td>Chapter 28, Section 28.5</td>
+<td>from 2:41:21; 2:59:21</td>
+</tr>
+<tr class="even">
+<td>B (enough forms)</td>
+<td><code>D.enough_forms</code></td>
+<td>a few translates span almost all target forms</td>
+<td>Chapter 28, Section 28.6</td>
+<td>from 3:02:10; 3:26:17</td>
+</tr>
+<tr class="odd">
+<td>C (integral forms must be long)</td>
+<td><code>D.integral_forms_long</code></td>
+<td>covolume plus twice the index is at least about the main amount</td>
+<td>Chapter 28, Section 28.7</td>
+<td>from 3:28:33; 3:48:48</td>
+</tr>
+</tbody>
+</table>
+<p>The sizes of the errors (the table in the file header) are: size <span class="math inline">\(f\,a\ln^4b\)</span>, index <span class="math inline">\(20\ln(1+2b^2)\cdot f\,a\ln^3b\)</span>, covolume <span class="math inline">\(3f\,a\ln^4b\)</span>, all less than <span class="math inline">\(f\,a\ln^5b\)</span> [code]. Video: 2:03:47, “What Theorems A, B and C each say”; 2:05:59, “Squeezing from both sides, the main amount cancels”; 2:09:03, “The main inequality”; 4:48:53, “Squeezing from both sides, turning divisibility back into prime sums”.</p>
+<h2 id="s29-8">29.6 Fifth layer: the inputs of A, B, C, and where they are in this book</h2>
+<p>One more level down, things fan out into the various topics of Parts 5 to 7. The “Input” column of the table below is compiled from the <code>import</code> lines of the two files <code>ShortAndEnough</code> and <code>LongForms</code> and the theorems called directly in their proofs [code]; the “This book” column is our pairing, pointing to where the prerequisites are covered.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Theorem</th>
+<th>Input (Lean name, file)</th>
+<th>What it says</th>
+<th>This book</th>
+<th>Video</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A(a)</td>
+<td><code>D.seesaw_identity</code> (<code>New/UpperBound/Seesaw/SeesawIdentity</code>), called via <code>exists_lowerChain_poincare_eq</code></td>
+<td>lower chain ∘ Poincaré series = constant × composite lift</td>
+<td>Chapter 25, Sections 25.6–25.7</td>
+<td>2:37:29</td>
+</tr>
+<tr class="even">
+<td>A(a)</td>
+<td><code>D.weylNormSq_compositeLift_le</code> (<code>New/UpperBound/Size/ArchimedeanSize</code>)</td>
+<td>the complex size of the composite lift; a <span class="math inline">\(j\)</span>-th derivative charges <span class="math inline">\(s_\infty(j)=\ln j!+j\ln(M/\Omega)\)</span></td>
+<td>Chapter 3; Chapter 19, Section 19.10 (Chowla–Selberg); Chapter 21, Section 21.7; Chapter 23, Section 23.8</td>
+<td>1:27:31, 1:36:58, 2:43:18</td>
+</tr>
+<tr class="odd">
+<td>A(a)</td>
+<td><code>D.exists_err_gaugeLe_compositeLift</code> (<code>New/UpperBound/Divisibility/LocalDivisibility</code>)</td>
+<td>divisibility at each prime <span class="math inline">\(p\)</span> is at least gain<span class="math inline">\((p)\)</span> minus the allowed loss</td>
+<td>Chapter 5, Section 5.9 (Legendre); Chapter 20, Section 20.10 (inert primes); Chapter 23, Section 23.8; Chapter 24, Section 24.10</td>
+<td>1:31:19, 2:45:35, 2:51:12, 2:55:11</td>
+</tr>
+<tr class="even">
+<td>A(b)</td>
+<td><code>TwistedLattice.indexLe_card_mul</code> (<code>New/Reduction/Lattices/TwistedLattice</code>)</td>
+<td>the index is additive over a union of families</td>
+<td>Chapter 16, Sections 16.5–16.7, 16.10</td>
+<td>1:54:10</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td><code>D.isSpread_goodPoincare</code> (<code>New/Spanning/SecondMoment/SpanningTheorem</code>)</td>
+<td>translates of the Poincaré map are near-isometries, the second moment is small</td>
+<td>Chapter 23, Section 23.7; Chapter 24, Section 24.6; Chapter 27, Section 27.6</td>
+<td>3:04:22, 3:16:05, 3:18:39</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td><code>TwistedLattice.covolume_add_index_nonneg</code></td>
+<td>one pair of glasses per prime: the product formula gives a lower bound on covolume plus index</td>
+<td>Chapter 15, Sections 15.12–15.13; Chapter 16, Section 16.10; Chapter 21, Sections 21.4, 21.9</td>
+<td>1:51:49, 1:57:19</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><code>D.heightLe_chainDeterminant_one_div</code>, <code>D.exists_hasSmallRatios_heightLe_liftDeterminant_div</code></td>
+<td>height bound for ratios of chain determinants, repaid by ratios of Hecke <span class="math inline">\(L\)</span>-values</td>
+<td>Chapter 25, Sections 25.5, 25.8</td>
+<td>3:37:18, 3:39:36, 3:43:46</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td><code>D.exists_span_isAuxiliaryForm_eq_top</code></td>
+<td>auxiliary forms complete a family to a basis</td>
+<td>Chapter 28, Section 28.7</td>
+<td>3:48:48</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><code>D.HasSmallRatios</code>, <code>New/Congruences/FitTwistsExist</code></td>
+<td>regular families of twists exist: small denominators, controlled <span class="math inline">\(L\)</span>-value ratios</td>
+<td>Chapter 22, Section 22.8; Chapter 26, Sections 26.7–26.10</td>
+<td>from 3:51:09; 4:14:01</td>
+</tr>
+<tr class="even">
+<td>all</td>
+<td>background theorems in <code>Lib</code></td>
+<td>class field theory, Galois representations (weakened), <span class="math inline">\(p\)</span>-adic Hodge theory, Siegel–Weil and Rallis formulas, the simple trace formula</td>
+<td>Chapter 27, Section 27.9</td>
+<td>from 4:18:41</td>
+</tr>
+</tbody>
+</table>
+<p>At the very bottom there is one more layer of “data”: the parameters <span class="math inline">\(q_0,d\)</span>, the field <span class="math inline">\(E=K(\zeta)\)</span>, a-places and b-places, the scales <span class="math inline">\(x,x_1,b\)</span> and the ranks <span class="math inline">\(m,r,k,t\)</span> (<code>New/Reduction/Data/*</code>; Chapter 18, Section 18.11; Chapter 19; Chapter 20, Section 20.9; GUIDE Section 3). They are used by every theorem, so the graph does not draw separate edges for them.</p>
+<p>For the thread “congruences → Galois representations → Selmer groups” in the table, the documented part is: <code>LongForms</code> imports <code>New/Congruences/FitTwistsExist</code> (titled “All data have regular families of m-fold twists”), the GUIDE glossary says “regular” is defined using the denominator <code>Selmer.DenominatorLe</code> (a congruence number), and files in the two folders <code>GaloisRepresentations</code> and <code>Selmer</code> of <code>New/Congruences</code> import files from <code>Lib/GaloisRep</code> and <code>Lib/ClassField</code> respectively [code]. But exactly which theorem calls which is not fully traceable in ref, so “the regular families of twists in Theorem C ultimately rely on an upper bound for Selmer groups” is [inference] (Chapter 26, Section 26.10 marks it the same way).</p>
+<p>The last row of the table was not read off the <code>import</code> lines of <code>ShortAndEnough</code> and <code>LongForms</code>. The three edges drawn from <code>Lib</code> in Figure 29.1 each rest on an <code>import</code> in ref [code]: on the second-moment side, <code>New/Spanning/Multiplicities/HeckeEigensystems</code> imports <code>Lib/Adelic/TraceFormula</code> (the simple trace formula); on the <span class="math inline">\(L\)</span>-value side, <code>New/Determinant/Norms/AdjointThetaLift</code> imports <code>Lib/SiegelWeil/RallisInner</code> (the Rallis inner product formula); for the congruence side see the previous paragraph.</p>
+<h2 id="s29-9">29.7 The dependency graph</h2>
+<p>Drawing the five layers of Sections 29.1–29.6 in one picture gives Figure 29.1. Top-down is the order of this chapter’s replay; bottom-up is the direction in which the proof “implies”.</p>
+<figure>
+<svg viewBox="0 0 720 600" font-family="sans-serif">
+<defs><marker id="ar29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs> <line x1="200" y1="94" x2="360" y2="56" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="480" y1="94" x2="360" y2="56" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="80" y1="170" x2="200" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="434.0" y1="113.0" x2="246.0" y2="113.0" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="250" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="400" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="520" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="640" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="90" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="200" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="310" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="440" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="670" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="580" y1="322" x2="560" y2="284" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="420" y1="322" x2="560" y2="284" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="520" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="660" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="60" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="160" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="260" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="460" y1="474" x2="520" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="565" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="665" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="460" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="565" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="665" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <rect x="314.0" y="18" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="360" y="33" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Main.lean</text> <text x="360" y="48" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Five final theorems</text> <rect x="154.0" y="94" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="200" y="109" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Mirroring</text> <text x="200" y="124" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">zeros_on_line</text> <rect x="434.0" y="94" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="480" y="109" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">GRH, half-plane form</text> <text x="480" y="124" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">grh</text> <rect x="34.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="80" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Zero symmetry</text> <text x="80" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">ZeroSymmetry</text> <rect x="204.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="250" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">One-sided criterion</text> <text x="250" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Criterion</text> <rect x="354.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="400" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Lift to 18480q</text> <text x="400" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">changeLevel</text> <rect x="474.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="520" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">L(1,χ)≠0</text> <text x="520" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Dirichlet</text> <rect x="594.0" y="170" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="640" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">One-sided bound</text> <text x="640" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">OneSidedBound</text> <rect x="44.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="90" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Landau’s lemma</text> <text x="90" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">IsPolar.landau</text> <rect x="154.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="200" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Residue formula</text> <text x="200" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">PrimeError</text> <rect x="264.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="310" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Choose d</text> <text x="310" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">QuadraticTwist</text> <rect x="394.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="440" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">PNT for R_q</text> <text x="440" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">PrimeNumberTheorem</text> <rect x="514.0" y="246" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="560" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Divide by m</text> <text x="560" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">primeRemainder_le</text> <rect x="624.0" y="246" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="670" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Data exist</text> <text x="670" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Data/Existence</text> <rect x="374.0" y="322" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="420" y="337" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Prime sums</text> <text x="420" y="352" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">PrimeSums</text> <rect x="534.0" y="322" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="580" y="337" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Main inequality</text> <text x="580" y="352" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">star_inequality</text> <rect x="314.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="360" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Theorem A</text> <text x="360" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">short, small index</text> <rect x="474.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="520" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Theorem B</text> <text x="520" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">enough forms</text> <rect x="614.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="660" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Theorem C</text> <text x="660" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">integral ⇒ long</text> <rect x="14.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="60" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">seesaw</text> <text x="60" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">SeesawIdentity</text> <rect x="114.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="160" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Complex size</text> <text x="160" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">ArchimedeanSize</text> <rect x="214.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="260" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Divisibility</text> <text x="260" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">LocalDivisibility</text> <rect x="314.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="360" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Twisted lattice</text> <text x="360" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">TwistedLattice</text> <rect x="414.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="460" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Second moment</text> <text x="460" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">SpanningTheorem</text> <rect x="519.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="565" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">L-values, dets</text> <text x="565" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Determinant</text> <rect x="619.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="665" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Congruence, Selmer</text> <text x="665" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Congruences</text> <rect x="514.0" y="550" width="92" height="38" rx="6" fill="#f1f1f1" stroke="#777" stroke-width="1.2"/> <text x="560" y="565" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Lib background</text> <text x="560" y="580" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Lib/*</text>
+</svg>
+<figcaption>
+Figure 29.1. Dependency graph of the whole proof (arrows point from hypotheses to conclusions; bottom-up is the direction of “implies”, top-down is the order of this chapter’s replay). Blue boxes are the analytic number theory part (Chapters 10–14), orange boxes the reduction from data to the one-sided bound (Chapters 14, 28), dark orange Theorems A, B, C (Chapter 28), green boxes their inputs (Chapters 15–26), and the grey box the background theorems of Lib (Chapter 27). The lower line of each box is a short form of the Lean file or theorem name
+</figcaption>
+</figure>
+<p>The demo in the web version makes the same graph clickable: click a node, and the right side shows its mathematical statement, Lean name, file, chapter of this book (with a link) and video timestamp; all its hypotheses (nodes reachable downward) and all its consequences (nodes reachable upward) are highlighted separately. Press the “Replay” button and the graph lights up layer by layer in this chapter’s order.</p>
+<div class="widget" data-wid="ch29-graph"><div class="wcap">Interactive demo: Dependency-graph browser for the whole proof: click a node to see its statement, Lean name, chapter and video timestamp; highlight all its hypotheses and consequences; Replay lights it up layer by layer in this chapter&#39;s order<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Three things are worth noticing when reading the graph.</p>
+<p>First, <strong>the whole block below the main inequality reaches the upper part through a single node</strong>: “divide by m” (<code>Data.primeRemainder_le</code>). Above it is almost entirely the complex analysis and analytic number theory of Chapters 10–14 (the “data exist” box is the exception; it is responsible for choosing the scales at each large <span class="math inline">\(x\)</span>); below it is all lattices, automorphic forms and Galois representations. The only thing passed between the two halves is one real inequality, (29.1). The prologue of the video at 22:47, “The idea of the proof: families of L-functions, divisibility and the squeeze”, is about this division of labour.</p>
+<p>Second, <strong>Theorems A and C share the “twisted lattice” node</strong>. A uses it to say the index is small; C uses it to say covolume plus index is large. This is exactly the lattice-theoretic form of “size versus divisibility” (Chapter 16, Section 16.10): the same quantity is estimated from both sides.</p>
+<p>Third, <strong>the grey <code>Lib</code> node has only three edges drawn</strong>, to the three inputs second moment, <span class="math inline">\(L\)</span>-values and determinants, and congruences (justified at the end of Section 29.6). It stands for the several big theories of Chapter 27, Section 27.9. Note that this is only a simplification of the graph: <code>Lib</code> files are imported everywhere; for example, Landau’s lemma, zero symmetry and choosing <span class="math inline">\(d\)</span> in the blue boxes are themselves <code>Lib/Analytic</code> files, <code>TwistedLattice</code> imports <code>Lib/General/LinearAlgebra/GramDeterminant</code>, and <code>SeesawIdentity</code> imports a file of <code>Lib/DiscreteSeries</code> [code]. The direction is one-way: <code>Lib</code> imports nothing from <code>New</code> (GUIDE Section 4) [code].</p>
+<h2 id="s29-10">29.8 The one-sentence version and the one-page version</h2>
+<h3 id="s29-11">The one-sentence version</h3>
+<p><strong>Lifting every character’s modulus to a multiple of 18480 reduces GRH to a one-sided upper bound <span class="math inline">\(x^{-1/2+\varepsilon}\)</span> on the remainder <span class="math inline">\(R_{q_0}(x)\)</span> of a weighted prime sum; this bound comes from comparing the divisibility and the complex size of high derivatives of theta functions at CM points, which squeeze each other under the product formula; the main terms cancel, and dividing the remaining remainder by the number of lifts <span class="math inline">\(m\approx\sqrt x\)</span> gives the <span class="math inline">\(\frac12\)</span>.</strong></p>
+<h3 id="s29-12">The one-page version</h3>
+<ol type="1">
+<li><strong>Goal.</strong> For every Dirichlet character <span class="math inline">\(\chi\)</span>, <span class="math inline">\(L(s,\chi)\)</span> has no zeros in <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> (<code>grh</code>). By zero symmetry this implies that zeros in the critical strip all lie on <span class="math inline">\(\operatorname{Re}s=\frac12\)</span>; for <span class="math inline">\(q=1\)</span> this is RH (Chapter 13).</li>
+<li><strong>Lifting.</strong> Lift characters mod <span class="math inline">\(q\)</span> to mod <span class="math inline">\(q_0=18480q\)</span>; this only adds finitely many Euler factors that are nonzero for <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> (Chapter 12).</li>
+<li><strong>Changing the weight.</strong> Take a prime <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>, so that <span class="math inline">\(d\equiv7\pmod 8\)</span>, and <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>. The weight <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span> counts only prime powers with <span class="math inline">\(n\equiv1\pmod{q_0}\)</span>, giving the remainder <span class="math inline">\(R_{q_0}(x)\)</span> (Chapters 7, 14). On primes, the weight lights up only at inert primes (taking <span class="math inline">\(2\Lambda(p)\)</span>) and is <span class="math inline">\(0\)</span> at split primes.</li>
+<li><strong>One-sided criterion.</strong> If for every prime <span class="math inline">\(d\)</span> in the class eventually <span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span>, then the <span class="math inline">\(L\)</span>-functions mod <span class="math inline">\(q_0\)</span> have no zeros in <span class="math inline">\(\operatorname{Re}s&gt;\beta\)</span>. Proof: the residues of the Mellin transform of the remainder are given by zeros of <span class="math inline">\(L\)</span>-functions; pick a <span class="math inline">\(d\)</span> whose quadratic twists have no zeros in a box, so the residues on the real axis are all nonnegative, and Landau’s lemma forces the residue at <span class="math inline">\(\rho\)</span> to be 0 (Chapters 11, 14).</li>
+<li><strong>Primes become divisibility.</strong> By Legendre’s formula, <span class="math inline">\(\ln j!=\sum_p v_p(j!)\ln p\)</span>. The high-order Taylor coefficients (jets) of theta functions of CM elliptic curves at CM points are divisible by high powers of <span class="math inline">\(p\)</span> at inert primes <span class="math inline">\(p\)</span>, and the amount of divisibility is exactly a prime sum (Chapters 5, 19–21, 23).</li>
+<li><strong>Transport to unitary groups.</strong> Use the theta correspondence to carry algebraic modular forms on definite unitary groups along a chain of <span class="math inline">\(m\)</span> lifts; the seesaw identity turns “Poincaré series then lift” into “composite lift”, whose values are finite combinations of jets (Chapters 24, 25).</li>
+<li><strong>Upper bound (Theorems A, B).</strong> The complex size of composite lifts can be estimated (Chowla–Selberg, <span class="math inline">\(s_\infty\)</span>) and the divisibility is known; dividing out the guaranteed divisibility gives forms that are “both integral and short”; a few translates span almost all target forms (second moment, Petersson-type formula) (Chapter 28).</li>
+<li><strong>Lower bound (Theorem C).</strong> For a twisted lattice of integral forms, covolume plus twice the index is at least the main amount: one twist per prime, using the product formula; the required <span class="math inline">\(L\)</span>-value ratios are controlled by Rallis-type inner product formulas, the commutation identity and congruences (Galois representations, Selmer groups) (Chapters 21, 25, 26, 28).</li>
+<li><strong>The squeeze.</strong> Subtract the upper and lower bounds; the main amount cancels: <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span> (the main inequality).</li>
+<li><strong>Wrap-up.</strong> The total remainder is a multiple of <span class="math inline">\(R_{q_0}(x)\)</span> (plus small quantities at the large cutoff <span class="math inline">\(x_1\)</span> controlled by the prime number theorem); dividing by <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span> gives <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span>. Back to step 4, take <span class="math inline">\(\beta=\frac12+\varepsilon\)</span>, for any <span class="math inline">\(\varepsilon&gt;0\)</span>. <span class="math inline">\(\blacksquare\)</span></li>
+</ol>
+<p>Behind each of steps 5 to 8 lie hundreds or thousands of lines of Lean code and a batch of research-level background theorems; steps 1 to 4 and 9, 10, on the other hand, can be proved completely with the first half of this book. This itself shows the shape of the proof: an analytic-number-theory “funnel” attached to an algebraic-geometric “engine”.</p>
+<h2 id="s29-13">29.9 The structure of the grh-lean repository</h2>
+<p>Now the second part begins. The repository’s Lean source is under <code>grh/src/</code>, with the guides <code>GUIDE.md</code>, <code>INDEX.md</code> and <code>CONTENTS.md</code> alongside it (the <code>.lean</code> files in this book’s ref directory were downloaded from <code>grh/src/</code>; a <code>_</code> in a file name corresponds to a <code>/</code> in the path).</p>
+<h3 id="s29-14">Four parts</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Size</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Statements.lean</code></td>
+<td>16 lines</td>
+<td>states the propositions to be proved using Mathlib’s definitions; imports only Mathlib</td>
+</tr>
+<tr class="even">
+<td><code>Main.lean</code></td>
+<td>22 lines</td>
+<td>the five final theorems</td>
+</tr>
+<tr class="odd">
+<td><code>New/</code></td>
+<td>together with the two above, 308 files and 122,410 lines of code</td>
+<td>the steps of the argument, the setup of the data, and known results stated on the data</td>
+</tr>
+<tr class="even">
+<td><code>Lib/</code></td>
+<td>495 files, 177,492 lines of code</td>
+<td>results known in the literature but missing from Mathlib, with their proofs</td>
+</tr>
+</tbody>
+</table>
+<p>The first two rows are line counts of the files themselves; the numbers in the last two rows are taken from the start of <code>INDEX.md</code>.</p>
+<p>GUIDE Section 4 explains the division of labour [code]: <code>Lib</code> holds “results classified as known in the literature and missing from Mathlib, together with the steps of their proofs”, and it imports nothing from <code>New</code>; <code>New</code> holds the setup, the steps of the argument, and “known results stated on the data”. This is a “classification of work”; neither folder names nor namespace names claim novelty, and both folders use the namespace <code>New</code>.</p>
+<h3 id="s29-15">New: arranged in the order of the argument</h3>
+<p>The table in GUIDE Section 1 arranges the eight folders of <code>New</code> in the order of the argument [code]. We add the corresponding chapters of this book:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>GUIDE’s title</th>
+<th>Main subfolders</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>New/Reduction</code></td>
+<td>The theorem and its reduction</td>
+<td><code>Zeros</code>, <code>Lattices</code>, <code>Data</code>, plus <code>PrimeSums</code>, <code>IntegralTargetForms</code>, <code>ShortAndEnough</code>, <code>MainInequality</code>, <code>OneSidedBound</code></td>
+<td>Chapters 14, 16, 21, 28</td>
+</tr>
+<tr class="even">
+<td><code>New/Derivatives</code></td>
+<td>Derivatives of theta functions</td>
+<td><code>Divisibility</code>, <code>Field</code>, <code>FormalGroup</code>, <code>Vacuum</code>, <code>Sharpness</code></td>
+<td>Chapters 5, 19–21, 23</td>
+</tr>
+<tr class="odd">
+<td><code>New/UpperBound</code></td>
+<td>Upper bound: composite lifts</td>
+<td><code>Kernels</code>, <code>Objects</code>, <code>Seesaw</code>, <code>Divisibility</code>, <code>Size</code>, <code>ElementaryDivisors</code></td>
+<td>Chapters 24, 25, 28</td>
+</tr>
+<tr class="even">
+<td><code>New/Spanning</code></td>
+<td>Spanning: the second moment</td>
+<td><code>SecondMoment</code>, <code>Multiplicities</code>, <code>Bessel</code>, <code>Unfolding</code>, <code>RemainingTerms</code>, <code>MainTerm</code>, <code>Frames</code></td>
+<td>Chapters 23, 24, 27, 28</td>
+</tr>
+<tr class="odd">
+<td><code>New/Determinant</code></td>
+<td>Lower bound: determinants</td>
+<td><code>Twist</code>, <code>Norms</code>, <code>Exchange</code>, <code>Chain</code>, <code>AuxiliaryForms</code></td>
+<td>Chapters 16, 25, 28</td>
+</tr>
+<tr class="even">
+<td><code>New/OneLift</code></td>
+<td>Lower bound: one lift</td>
+<td><code>TestedForms</code>, <code>LiftVolumeHeight</code>, <code>ComparisonOperator</code>, <code>FalseLifts</code>, <code>HeckeValues</code></td>
+<td>Chapters 25, 28</td>
+</tr>
+<tr class="odd">
+<td><code>New/Congruences</code></td>
+<td>Lower bound: congruences</td>
+<td><code>FitTwistsExist</code>, <code>GaloisRepresentations</code>, <code>FirstOrder</code>, <code>Selmer</code>, <code>LocalLoss</code>, <code>Lifting</code></td>
+<td>Chapters 22, 26</td>
+</tr>
+<tr class="even">
+<td><code>New/Appendix</code></td>
+<td>Supplements</td>
+<td><code>DiscreteSeries</code></td>
+<td>(not covered in this book)</td>
+</tr>
+</tbody>
+</table>
+<p>Counting files per folder from <code>CONTENTS.md</code>: <code>Spanning</code> has 91, <code>UpperBound</code> 55, <code>Congruences</code> 53, <code>Determinant</code> 33, <code>OneLift</code> 24, <code>Derivatives</code> 23, <code>Reduction</code> only 17, and <code>Appendix</code> 9. <code>Reduction</code>, to which this book devoted the most space, is the smallest piece of the code: it is the mouth of the funnel, and the engine is below.</p>
+<p>GUIDE specifically warns that the folders are <strong>not layers</strong>: files in different folders import each other in both directions [code]. So “reading in folder order” is only a rough reading order, not a dependency order.</p>
+<h3 id="s29-16">Lib: arranged by subject</h3>
+<p>The <code>Lib</code> part of <code>CONTENTS.md</code> is divided by subject into 16 folders (plus two single files, <code>Lib/Speed</code> and <code>Lib/Base</code>) [code]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>Subtitle (CONTENTS)</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Adelic</code></td>
+<td>Adeles, unitary groups and automorphic forms</td>
+<td>Chapters 17, 21, 24</td>
+</tr>
+<tr class="even">
+<td><code>Analytic</code></td>
+<td>Analytic number theory</td>
+<td>Chapters 11–14</td>
+</tr>
+<tr class="odd">
+<td><code>CM</code></td>
+<td>Complex multiplication</td>
+<td>Chapters 19, 22, 23</td>
+</tr>
+<tr class="even">
+<td><code>ClassField</code></td>
+<td>Class field theory and Galois cohomology</td>
+<td>Chapters 20, 27</td>
+</tr>
+<tr class="odd">
+<td><code>Cohomology</code></td>
+<td>Cohomology of schemes</td>
+<td>Chapter 27</td>
+</tr>
+<tr class="even">
+<td><code>Cyclotomic</code></td>
+<td>Cyclotomic fields</td>
+<td>Chapters 20, 26</td>
+</tr>
+<tr class="odd">
+<td><code>DiscreteSeries</code></td>
+<td>Discrete series of U(p,q)</td>
+<td>(not covered)</td>
+</tr>
+<tr class="even">
+<td><code>GLn</code></td>
+<td>Polynomial representations of GL(n)</td>
+<td>Chapter 24, Section 24.8</td>
+</tr>
+<tr class="odd">
+<td><code>GaloisRep</code></td>
+<td>Galois representations</td>
+<td>Chapters 26, 27</td>
+</tr>
+<tr class="even">
+<td><code>General</code></td>
+<td>General lemmas</td>
+<td>Chapters 15, 16</td>
+</tr>
+<tr class="odd">
+<td><code>LocalGL</code></td>
+<td>GL(n) over finite and local fields</td>
+<td>(not covered)</td>
+</tr>
+<tr class="even">
+<td><code>PadicComparison</code></td>
+<td>p-adic comparison theorems</td>
+<td>Chapter 27, Section 27.8</td>
+</tr>
+<tr class="odd">
+<td><code>PadicHodge</code></td>
+<td>p-adic Hodge theory</td>
+<td>Chapter 27, Section 27.8</td>
+</tr>
+<tr class="even">
+<td><code>Shimura</code></td>
+<td>Moduli of abelian varieties</td>
+<td>Chapter 27, Section 27.7</td>
+</tr>
+<tr class="odd">
+<td><code>SiegelWeil</code></td>
+<td>Siegel–Weil and Rallis formulas</td>
+<td>Chapters 23, 25</td>
+</tr>
+<tr class="even">
+<td><code>Weil</code></td>
+<td>The Weil representation and theta lifts</td>
+<td>Chapter 25</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s29-17">29.10 The three manuals: GUIDE, INDEX, CONTENTS</h2>
+<p>The three files have clearly divided roles; used correctly, they save a great deal of time.</p>
+<p><strong><code>GUIDE.md</code> (the reading guide)</strong> has five sections [code]:</p>
+<ol type="1">
+<li><em>Where to start</em>: what to read to trust the result, which files to start from to read the proof, what the three main theorems are called, the table of contents of <code>New</code>, and a note on the weakened versions in <code>Lib</code>.</li>
+<li><em>Glossary</em>: one term per line, with its Lean name, meaning and standard counterpart; followed by a “letter ↔︎ Lean name” table (<span class="math inline">\(q_0\)</span> is <code>P.q₀</code>, <span class="math inline">\(\Phi_a\)</span> is <code>D.aPlaces</code>, <span class="math inline">\(R_q\)</span> is <code>primeRemainder</code>, and so on).</li>
+<li><em>Sizes</em>: the sizes of all scales (<span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>, <span class="math inline">\(r\in[x^5,3x^5]\)</span>, <span class="math inline">\(\Delta=2r^8\)</span>, <span class="math inline">\(a=xb\)</span>, …) and the five scale inequalities <code>D.scale_inequalities</code>.</li>
+<li><em>Conventions</em>: the division between <code>Lib</code> and <code>New</code>, namespaces, objects produced by <code>choose</code> and <code>epsilon</code>, and recurring letters (Φ, ι, θ each have several meanings).</li>
+<li><em>Global settings</em>: the global settings (<code>Lib/Speed</code>) only affect automation, add no axioms, and cannot affect the statements of the five theorems.</li>
+</ol>
+<p><strong><code>INDEX.md</code> (results and sources)</strong> has four tables: “The final step” (one row for each of nine key theorems; the table in Section 29.5 is taken from here), “Steps of the argument” (each result, its file, and relevant literature), “Known results” (theorems in <code>Lib</code> and <code>New</code> marked as known, with their sources), and “General lemmas”. If you want to know what a result is called in the literature and which book it comes from, look it up here.</p>
+<p><strong><code>CONTENTS.md</code> (the full file list)</strong> lists each file’s path, number of lines of code and a one-sentence title; <code>New</code> in the order of the argument, <code>Lib</code> by subject; within a folder, imported files come first [code]. Its line 5 also lists eight “overview files”, whose headers are surveys of entire theories (Chapter 27, Section 27.9).</p>
+<p>Three common ways to look things up:</p>
+<ul>
+<li><strong>When you see an unfamiliar name</strong>, say <code>D.gain</code>: first check the GUIDE glossary (the line “prime sum, gain” tells you it is “the exponent to which the composite lift is required to be divisible at <span class="math inline">\(p\)</span>”), then INDEX to see which theorem it belongs to, and finally find the file in CONTENTS.</li>
+<li><strong>When you see a letter</strong>, say <span class="math inline">\(\kappa_j\)</span> in a comment: check the letter table at the end of GUIDE Section 2 (<code>D.liftWeight</code>), then Section 3 for its size (<span class="math inline">\(\kappa_j(\tau)=\kappa(\tau)+(j+\frac12)\Delta\)</span>).</li>
+<li><strong>When you want to know what a file does</strong>: search for the file name in CONTENTS and read its one-sentence title; then open the file and read its header (the <code>/-! … -/</code> block), which usually has two paragraphs, “Notions from other files” and “Relation to the literature”.</li>
+</ul>
+<h2 id="s29-18">29.11 A Lean 4 crash course: just enough to read the declarations quoted in this book</h2>
+<p>This section does not teach you to write Lean; it only teaches you to read the kind of declarations this book has quoted.</p>
+<h3 id="s29-19">Four shapes of declaration</h3>
+<pre><code>theorem name (parameters) : proposition := proof
+lemma   name (parameters) : proposition := proof
+def     name (parameters) : type := definition
+structure name (parameters) : Prop where
+  fieldName (parameters) : proposition</code></pre>
+<ul>
+<li><code>theorem</code> and <code>lemma</code> are the same thing in Mathlib; by convention the important ones are called theorems. After the colon comes the <strong>proposition</strong>; after <code>:=</code> comes the <strong>proof</strong>. A proof often starts with <code>by</code> followed by a sequence of tactics, which you can skip entirely when reading statements.</li>
+<li><code>def</code> defines an object, for example <code>def gainExponent (l : ℕ) : ℤ := ⌊D.gain l - D.divisibilityError l⌋</code> (<code>ShortAndEnough</code>): for a natural number <span class="math inline">\(l\)</span> it returns the integer <span class="math inline">\(\lfloor\mathrm{gain}(l)-\mathrm{err}(l)\rfloor\)</span>.</li>
+<li><code>structure … : Prop where</code> packages several conditions into one proposition, for example <code>IsAuxiliaryForm</code> in <code>LongForms</code>: a target form is “auxiliary” if and only if it satisfies the two fields <code>smul_lift_mem_integralForms</code> (certain multiples of the lifts are integral) and <code>normSqAt_lift_le</code> (the squared norm of the lift is bounded above). An instance of a structure is built by writing out each field in braces; for example, in the proof of <code>eventually_primeRemainder_le_rpow</code>, <code>{ q₀ := q₀  d := d  dvd_q₀ := hq₀ … }</code> builds a <code>Parameters</code>.</li>
+</ul>
+<h3 id="s29-20">Symbols you need to read propositions</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Notation</th>
+<th>Read as</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x : ℝ</code></td>
+<td><span class="math inline">\(x\)</span> is a real number (type annotation)</td>
+<td><code>{β : ℝ}</code></td>
+</tr>
+<tr class="even">
+<td><code>A → B</code></td>
+<td>if <span class="math inline">\(A\)</span> then <span class="math inline">\(B\)</span>; also denotes a function type</td>
+<td><code>ρ ≠ 1 → …</code></td>
+</tr>
+<tr class="odd">
+<td><code>∀ x, P x</code>, <code>∃ x, P x</code></td>
+<td>for all <span class="math inline">\(x\)</span>; there exists <span class="math inline">\(x\)</span></td>
+<td><code>∀ d : Primes, …</code></td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x in atTop, P x</code></td>
+<td><span class="math inline">\(P(x)\)</span> holds for all sufficiently large <span class="math inline">\(x\)</span></td>
+<td>the “eventually” of the one-sided bound</td>
+</tr>
+<tr class="odd">
+<td><code>fun x ↦ e</code></td>
+<td>the function <span class="math inline">\(x\mapsto e\)</span></td>
+<td><code>fun N _ χ _ ↦ …</code></td>
+</tr>
+<tr class="even">
+<td><code>(h : P)</code></td>
+<td>a hypothesis named <code>h</code> whose content is <span class="math inline">\(P\)</span></td>
+<td><code>(hβ : 1 / 2 &lt; β)</code></td>
+</tr>
+<tr class="odd">
+<td><code>{x : T}</code></td>
+<td>implicit parameter, inferred by Lean</td>
+<td><code>{q₀ : ℕ}</code></td>
+</tr>
+<tr class="even">
+<td><code>[C x]</code></td>
+<td>type-class parameter (instance), e.g. <code>[NeZero N]</code> means <span class="math inline">\(N\ne0\)</span></td>
+<td><code>[NeZero q₀]</code></td>
+</tr>
+<tr class="odd">
+<td><code>∑ i ∈ s, f i</code></td>
+<td>finite sum <span class="math inline">\(\sum_{i\in s}f(i)\)</span> (<code>Finset.sum</code>)</td>
+<td><code>∑ τ ∈ D.aPlaces, …</code></td>
+</tr>
+<tr class="even">
+<td><code>#s</code></td>
+<td>number of elements of the finite set <span class="math inline">\(s\)</span></td>
+<td><code>#D.aPlaces</code></td>
+</tr>
+<tr class="odd">
+<td><code>a ∣ b</code>, <code>a ≡ b [MOD n]</code></td>
+<td>divides; congruence</td>
+<td><code>8 ∣ q₀</code></td>
+</tr>
+<tr class="even">
+<td><code>x.re</code>, <code>d₀.Coprime q₀</code></td>
+<td>dot notation (see below)</td>
+<td><code>ρ.re</code> is <span class="math inline">\(\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(d : ℕ)</code></td>
+<td>coercion: view the prime <code>d</code> as a natural number</td>
+<td><code>(d : ℕ) ≡ d₀ [MOD q₀]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Namespaces and dot notation.</strong> Names defined between <code>namespace New</code> and <code>end New</code> automatically get the prefix <code>New.</code>. GUIDE’s convention omits this prefix and fixes <code>P : Parameters</code>, <code>D : Data P</code> [code]. Dot notation means: if <code>D</code> has type <code>New.Data P</code>, then <code>D.targetForms</code> is <code>New.Data.targetForms D</code>, and <code>D.m</code> is the number of lifts in the data. Likewise <code>ρ.re</code> is <code>Complex.re ρ</code>, <code>ψ.LFunction ρ</code> is <code>DirichletCharacter.LFunction ψ ρ</code>, and <code>d₀.Coprime q₀</code> is <code>Nat.Coprime d₀ q₀</code>. When you see a name prefixed with <code>D.</code>, look for it in <code>New.Data</code>.</p>
+<p><strong><code>sorry</code> and <code>#print axioms</code>.</strong> In Lean, <code>sorry</code> is an “IOU”: any proposition can be fobbed off with it for now; the compiler warns, and theorems depending on it get an extra <code>sorryAx</code> in the output of <code>#print axioms</code>. Likewise, assumptions casually added with the <code>axiom</code> keyword show up in that list. <code>#print axioms riemannHypothesis</code> lists all axioms that this theorem ultimately depends on (through all the lemmas it uses), so it is the final checkpoint for “are there IOUs in the proof”. We searched all 67 <code>.lean</code> files in this book’s ref and found no <code>sorry</code> and no <code>axiom</code> declarations; whether the same holds for the whole repository is settled by the output of <code>#print axioms</code> (Section 29.13).</p>
+<h3 id="s29-21">Reading a theorem line by line: the one-sided criterion</h3>
+<p>Below is the statement of the main theorem of <code>New/Reduction/Zeros/Criterion</code>, copied verbatim:</p>
+<pre><code>theorem New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : 8 ∣ q₀) {d₀ : ℕ}
+    (hd₀_mod : d₀ % 8 = 7) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : 1 / 2 &lt; β)
+    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →
+      ∀ᶠ x : ℝ in atTop, primeRemainder d q₀ x ≤ x ^ (β - 1))
+    (ψ : DirichletCharacter ℂ q₀) {ρ : ℂ} (hρ_ne : ρ ≠ 1) (hρ_re : β &lt; ρ.re) :
+    ψ.LFunction ρ ≠ 0 := by</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fragment</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>theorem New.LFunction_ne_zero_of_primeRemainder_le</code></td>
+<td>theorem name: “L-function nonzero from a bound on primeRemainder”. A Mathlib-style name is the conclusion spelled out</td>
+</tr>
+<tr class="even">
+<td><code>{q₀ : ℕ} [NeZero q₀]</code></td>
+<td>a natural number <span class="math inline">\(q_0\)</span>, with <span class="math inline">\(q_0\ne0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(hq₀ : 8 ∣ q₀)</code></td>
+<td>hypothesis: <span class="math inline">\(8\mid q_0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{d₀ : ℕ} (hd₀_mod : d₀ % 8 = 7)</code></td>
+<td>a natural number <span class="math inline">\(d_0\)</span> leaving remainder 7 on division by 8</td>
+</tr>
+<tr class="odd">
+<td><code>(hd₀_cop : d₀.Coprime q₀)</code></td>
+<td><span class="math inline">\(\gcd(d_0,q_0)=1\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{β : ℝ} (hβ : 1 / 2 &lt; β)</code></td>
+<td>a real number <span class="math inline">\(\beta&gt;\frac12\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</code></td>
+<td>hypothesis: for every prime <span class="math inline">\(d\)</span>, if <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>, then …</td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x : ℝ in atTop, primeRemainder d q₀ x ≤ x ^ (β - 1))</code></td>
+<td>… for all sufficiently large real <span class="math inline">\(x\)</span>, <span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span> (<span class="math inline">\(R\)</span> depends on <span class="math inline">\(d\)</span>, so <span class="math inline">\(d\)</span> is the first argument of <code>primeRemainder</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>(ψ : DirichletCharacter ℂ q₀)</code></td>
+<td>any complex Dirichlet character <span class="math inline">\(\psi\)</span> mod <span class="math inline">\(q_0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{ρ : ℂ} (hρ_ne : ρ ≠ 1) (hρ_re : β &lt; ρ.re)</code></td>
+<td>any complex number <span class="math inline">\(\rho\ne1\)</span> with <span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>: ψ.LFunction ρ ≠ 0</code></td>
+<td>conclusion: <span class="math inline">\(L(\rho,\psi)\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>:= by</code></td>
+<td>the proof follows (the five steps of Chapter 14, Section 14.4)</td>
+</tr>
+</tbody>
+</table>
+<p>Compare item by item with the mathematical statement in Section 29.3: nothing more, nothing less. Note that Lean writes “for every <span class="math inline">\(\psi\)</span>, every <span class="math inline">\(\rho\)</span>” as parameters: a theorem with a parameter <code>(ψ : …)</code> is the same as a proposition “for all <span class="math inline">\(\psi\)</span>”. This is the thing Lean readers most need to get used to: <strong>the parameters to the left of the colon are the “for all” and “if …” of the proposition</strong>.</p>
+<h3 id="s29-22">Reading a proof line by line: grh</h3>
+<p>Once you understand a statement, sometimes you also want to see what the proof does. The proof of <code>grh</code> is a good introduction to reading tactic proofs, because its mathematics was covered in Chapter 14, Section 14.5 and in Section 29.2 of this chapter. The source is as follows (end of <code>New/Reduction/OneSidedBound</code>):</p>
+<pre><code>/-- **Main theorem**, in half-plane form: no Dirichlet `L`-function vanishes in `re s &gt; 1/2`
+(with `s ≠ 1` for a principal character). -/
+theorem grh : DirichletLNonvanishingRightOfHalf := by
+  -- Apply the one-sided criterion to the character modulo `q₀ = 18480 q` induced by `χ`, with
+  -- `d₀ = q₀ / 2 - 1 = 9240 q - 1` and an exponent `β` between `1 / 2` and `re ρ`.
+  intro q _ χ ρ hρ h_pole
+  -- The case `ρ = 1` is Dirichlet&#39;s theorem.
+  obtain rfl | hρ_ne := eq_or_ne ρ 1
+  · exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl
+  obtain ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, 1 / 2 &lt; β ∧ β &lt; ρ.re := exists_between hρ
+  have hq_pos : 0 &lt; q := NeZero.pos q
+  obtain ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + 1 = 9240 * q := ⟨9240 * q - 1, by omega⟩
+  -- `d₀` is odd and `q₀ = 2 (d₀ + 1)`.
+  have hd₀_cop : d₀.Coprime (18480 * q) := by
+    have h_two : d₀.Coprime 2 := (Nat.odd_iff.2 (by omega)).coprime_two_right
+    have h_eq : 18480 * q = 2 * (d₀ + 1) := by omega
+    rw [h_eq]
+    exact h_two.mul_right (by simp)
+  -- The one-sided bound is the hypothesis of the criterion.
+  have h_bound (d : Nat.Primes) (hd : (d : ℕ) ≡ d₀ [MOD 18480 * q]) :
+      ∀ᶠ x : ℝ in atTop, primeRemainder d (18480 * q) x ≤ x ^ (β - 1) := by
+    have hd₀_eq : d₀ = 18480 * q / 2 - 1 := by omega
+    have h_exp : β - 1 = -1 / 2 + (β - 1 / 2) := by ring
+    rw [hd₀_eq] at hd
+    rw [h_exp]
+    exact eventually_primeRemainder_le_rpow (dvd_mul_right 18480 q) hd (sub_pos.2 hβ)
+  have h_induced : (χ.changeLevel (dvd_mul_left q 18480)).LFunction ρ ≠ 0 :=
+    LFunction_ne_zero_of_primeRemainder_le (by omega) (by omega) hd₀_cop hβ h_bound _ hρ_ne hβρ
+  -- Inducing multiplies `L(s, χ)` by finitely many factors `1 - χ(p) p ^ (-s)`.
+  rw [LFunction_changeLevel _ χ h_pole] at h_induced
+  exact left_ne_zero_of_mul h_induced</code></pre>
+<p>The trick to reading tactic proofs: each line changes “the current goal” and “the hypotheses at hand”, and you only need to track these two things.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/-- … -/</code></td>
+<td>a doc comment, shown in the theorem’s documentation; lines starting with <code>--</code> are ordinary comments, which the author uses to write out the mathematical meaning of each part</td>
+</tr>
+<tr class="even">
+<td><code>intro q _ χ ρ hρ h_pole</code></td>
+<td>introduces the “for all” and “if” of the proposition in turn as variables and hypotheses: modulus <span class="math inline">\(q\)</span>, the instance <span class="math inline">\(q\ne0\)</span> (unnamed), character <span class="math inline">\(\chi\)</span>, point <span class="math inline">\(\rho\)</span>, hypothesis <span class="math inline">\(\operatorname{Re}\rho&gt;\frac12\)</span>, hypothesis “<span class="math inline">\(\chi\ne1\)</span> or <span class="math inline">\(\rho\ne1\)</span>”. The goal becomes <span class="math inline">\(L(\rho,\chi)\ne0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>obtain … := eq_or_ne ρ 1</code></td>
+<td>case split: <span class="math inline">\(\rho=1\)</span> (using <code>rfl</code> to replace <span class="math inline">\(\rho\)</span> by <span class="math inline">\(1\)</span> directly), or <span class="math inline">\(\rho\ne1\)</span> (recorded as the hypothesis <code>hρ_ne</code>)</td>
+</tr>
+<tr class="even">
+<td><code>· exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</code></td>
+<td>the first case cites Mathlib directly: <span class="math inline">\(L\ne0\)</span> when <span class="math inline">\(\operatorname{Re}s\ge1\)</span> (<code>le_rfl</code> proves <span class="math inline">\(1\le\operatorname{Re}1\)</span>)</td>
+</tr>
+<tr class="odd">
+<td><code>obtain ⟨β, hβ, hβρ⟩ : … := exists_between hρ</code></td>
+<td>pick a <span class="math inline">\(\beta\)</span> between <span class="math inline">\(\frac12\)</span> and <span class="math inline">\(\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="even">
+<td><code>obtain ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + 1 = 9240 * q := …</code></td>
+<td>take <span class="math inline">\(d_0=9240q-1\)</span>; subtraction truncates in ℕ, so it is characterised by “<span class="math inline">\(d_0+1=9240q\)</span>”, and <code>omega</code> checks the arithmetic automatically</td>
+</tr>
+<tr class="odd">
+<td><code>have hd₀_cop : d₀.Coprime (18480 * q) := by …</code></td>
+<td>prove <span class="math inline">\(\gcd(d_0,18480q)=1\)</span>: <span class="math inline">\(d_0\)</span> is odd and <span class="math inline">\(18480q=2(d_0+1)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>have h_bound (d : Nat.Primes) (hd : …) : … := by …</code></td>
+<td>for each prime <span class="math inline">\(d\)</span> in the class, take <span class="math inline">\(\varepsilon=\beta-\frac12\)</span> in the one-sided bound <code>eventually_primeRemainder_le_rpow</code> to get the <span class="math inline">\(R\le x^{\beta-1}\)</span> the criterion needs</td>
+</tr>
+<tr class="odd">
+<td><code>have h_induced : … := LFunction_ne_zero_of_primeRemainder_le …</code></td>
+<td>invoke the one-sided criterion; the conclusion is <span class="math inline">\(L(\rho,\chi&#39;)\ne0\)</span> for the lifted character. The arguments <code>(by omega)</code> prove <span class="math inline">\(8\mid18480q\)</span> and <span class="math inline">\(d_0\bmod 8=7\)</span></td>
+</tr>
+<tr class="even">
+<td><code>rw [LFunction_changeLevel _ χ h_pole] at h_induced</code></td>
+<td>rewrite <span class="math inline">\(L(\rho,\chi&#39;)\)</span> as <span class="math inline">\(L(\rho,\chi)\cdot\prod(1-\chi(p)p^{-\rho})\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>exact left_ne_zero_of_mul h_induced</code></td>
+<td>the product is nonzero, so the left factor <span class="math inline">\(L(\rho,\chi)\)</span> is nonzero. Done</td>
+</tr>
+</tbody>
+</table>
+<p>The common tactics are just these few: <code>intro</code> (introduce), <code>obtain</code> (unpack an “exists” or an “or”), <code>have</code> (prove an intermediate claim first), <code>exact</code> (the goal is exactly this), <code>rw</code> (rewrite using an equation), <code>calc</code> (a chain of equalities and inequalities; (29.1) in Section 29.4 is a <code>calc</code> chain in the code), and <code>linarith</code>, <code>omega</code>, <code>positivity</code>, <code>grind</code> (automatically handle chores like linear inequalities, integer arithmetic and positivity). When reading, you can skip automation tactics as “obvious”.</p>
+<p>The side-by-side reader in the web version contains nine declarations: the two definitions of <code>Statements.lean</code>, two lines of <code>Main.lean</code>, the one-sided criterion, the one-sided bound, (29.1), the main inequality, and the statements of Theorems B and C. Click any line on the left and the right shows an explanation of that line. Readers on paper can take the table for the one-sided criterion above as a model and do the same exercise for the others themselves (Exercises 4 and 8).</p>
+<div class="widget" data-wid="ch29-reader"><div class="wcap">Interactive demo: Side-by-side reader for Lean declarations: choose a declaration and click any line on the left to see a line-by-line explanation on the right<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s29-23">29.12 Recommended reading order: Lean files against chapters of this book</h2>
+<p>GUIDE Section 1 gives the order for reading the proof [code]: first the files fixing the data, then heights and twisted lattices, then the quantities being compared, then Theorems A, B, C and the main inequality, and finally <code>OneSidedBound</code>, ending with <code>grh</code>. We line this up with the chapters of this book and add the three <code>Zeros</code> files (GUIDE does not list them in this order, but they are prerequisites of <code>OneSidedBound</code>). Line counts are from <code>CONTENTS.md</code>.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>File</th>
+<th>Lines</th>
+<th>What to read</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><code>Statements.lean</code>, <code>Main.lean</code></td>
+<td>16, 22</td>
+<td>the propositions to prove and the five theorems</td>
+<td>Chapter 13, Section 13.7; Section 29.1 of this chapter</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><code>New/Reduction/Data/FieldsAndPlaces</code></td>
+<td>267</td>
+<td><span class="math inline">\(q_0\)</span>, <span class="math inline">\(d\)</span>, <span class="math inline">\(E=K(\zeta)\)</span>, infinite places</td>
+<td>Chapter 18, Section 18.11; Chapter 20, Section 20.9</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><code>New/Reduction/Data/AdmissibleData</code></td>
+<td>162</td>
+<td>admissible data; the start of the file has a table matching letters to names</td>
+<td>Chapters 20, 24</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><code>New/Reduction/Data/LevelAndTwists</code></td>
+<td>177</td>
+<td>bounds on weights, the level <span class="math inline">\(N\)</span>, twists and <span class="math inline">\(m\)</span>-fold twists</td>
+<td>Chapters 24, 26</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><code>New/Reduction/Data/Sizes</code></td>
+<td>113</td>
+<td>the sizes of the data</td>
+<td>Chapter 3, Section 3.5; GUIDE Section 3</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td><code>New/Reduction/Lattices/Heights</code></td>
+<td>128</td>
+<td>heights and the product formula</td>
+<td>Chapter 21, Section 21.9</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td><code>New/Reduction/Lattices/TwistedLattice</code></td>
+<td>291</td>
+<td>twisted lattices, index, covolume</td>
+<td>Chapter 16, Section 16.10</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td><code>New/Reduction/PrimeSums</code></td>
+<td>185</td>
+<td>main amount, expected value, total remainder</td>
+<td>Chapter 7, Section 7.10; Chapter 28</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td><code>New/Reduction/IntegralTargetForms</code></td>
+<td>51</td>
+<td>target forms as a twisted lattice</td>
+<td>Chapter 24, Section 24.9; Chapter 28</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td><code>New/Reduction/ShortAndEnough</code></td>
+<td>273</td>
+<td>Theorems A, B</td>
+<td>Chapter 28</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td><code>New/Determinant/Twist/LongForms</code></td>
+<td>151</td>
+<td>Theorem C</td>
+<td>Chapter 28</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td><code>New/Reduction/MainInequality</code></td>
+<td>65</td>
+<td>the main inequality; the file header lists inputs, cancelling terms and errors</td>
+<td>Chapter 28; Section 29.5 of this chapter</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td><code>New/Reduction/Zeros/PrimeError</code>, <code>Criterion</code>, <code>PrimeNumberTheorem</code></td>
+<td>293, 53, 151</td>
+<td>the remainder, the one-sided criterion, the prime number theorem for <span class="math inline">\(R_q\)</span></td>
+<td>Chapters 11, 14</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td><code>New/Reduction/OneSidedBound</code></td>
+<td>199</td>
+<td>the one-sided bound and <code>grh</code></td>
+<td>Chapter 14, Section 14.5; Section 29.4 of this chapter</td>
+</tr>
+</tbody>
+</table>
+<p>After these 14 steps you have read the “skeleton” of the proof: the statement of each big theorem, and how they fit together. Reading further means picking an input from the table in Section 29.6 and diving into the corresponding folder. A few suggestions:</p>
+<ul>
+<li><strong>Read the file header first, then the statements, and only last (perhaps never) the proofs.</strong> The file headers of <code>grh-lean</code> are written with care; the “Notions from other files” paragraph explains each outside concept the file uses in one sentence.</li>
+<li><strong>Keep the GUIDE glossary open on the side.</strong> Words in the proof (row, column, volume, thick, fit) are sometimes synonyms for other words; the end of GUIDE Section 2 lists these substitutions specifically.</li>
+<li><strong>When you meet an object produced by <code>choose</code></strong> (for example <code>D.seesawConst</code> is the constant given by <code>seesaw_identity</code>), look at the lemmas next to it, which state its properties (GUIDE Section 4).</li>
+</ul>
+<h2 id="s29-24">29.13 The three axioms and the state of formalisation</h2>
+<h3 id="s29-25">Line 7 of GUIDE</h3>
+<p>The first paragraph of GUIDE Section 1 (line 7 of the file) reads:</p>
+<blockquote>
+<p>To trust the result, read <code>Statements.lean</code>, the five statements of <code>Main.lean</code> and the list of axioms that <code>#print axioms</code> gives. All other definitions occur only inside the proof.</p>
+</blockquote>
+<p>That is: to trust the result, read <code>Statements.lean</code>, the five statements of <code>Main.lean</code>, and the list of axioms given by <code>#print axioms</code>; all other definitions appear only inside the proof.</p>
+<p>Why are these three things enough? Because Lean’s kernel checks every proof step by step. As long as (1) the propositions are stated correctly, i.e. <code>Statements.lean</code> expresses RH and GRH accurately with Mathlib’s definitions; (2) the axioms the proof depends on are all generally accepted; and (3) Lean’s kernel itself has no bugs, the theorem holds. Whether the hundreds of thousands of lines in between are well written, well named or accurately commented does not affect the correctness of the conclusion, only its readability. GUIDE Section 5 also states specifically that the global settings <code>Lib/Speed</code> add no axioms and cannot affect the five theorems, because their types are constants from Mathlib and <code>Statements.lean</code>, and <code>Statements.lean</code> does not import these settings [code].</p>
+<h3 id="s29-26">What the three axioms are</h3>
+<p>[standard] Standard mathematics in Lean 4 and Mathlib rests on three axioms, which are what <code>#print axioms</code> usually lists for an ordinary Mathlib theorem:</p>
+<ul>
+<li><code>propext</code> (propositional extensionality): two propositions that imply each other are equal;</li>
+<li><code>Quot.sound</code> (soundness of quotients): equivalent elements of a quotient type are equal; function extensionality follows from it;</li>
+<li><code>Classical.choice</code> (the axiom of choice): one can “choose” an element of a nonempty type; the law of excluded middle follows from it.</li>
+</ul>
+<p>These three correspond to reasoning ordinary mathematicians use every day (equivalent propositions are interchangeable, equivalence classes, the axiom of choice and excluded middle). They do not correspond one-to-one to the axioms of ZFC: Lean’s foundation is a type theory with universe levels, generally considered slightly stronger logically than ZFC, but the difference does not affect ordinary mathematics. The section of the video prologue at 30:49 is titled “Formal verification, the three axioms and the current state”, and the section of Chapter 10 at 4:41:55 is titled “Overview of the bookshelf and the three axioms”; ref contains neither the content of these segments nor actual output of <code>#print axioms</code>. So “the axiom list of the five theorems of <code>grh-lean</code> is exactly these three” is our [inference] from the video titles (line 7 of GUIDE only says to read the list, without giving its contents); readers who want to confirm it should compile the repository themselves and run <code>#print axioms</code>.</p>
+<h3 id="s29-27">Lib proves weakened versions</h3>
+<p>“Formalised” does not mean “formalised the whole theory of the textbooks”. Line 30 of GUIDE says that <code>Lib</code> proves parts of several standard theories, often in weaker forms that suffice, with its own definitions; for example Galois representations match Hecke polynomials only for most Frobenius elements (for each <span class="math inline">\(\eta&gt;0\)</span>, <code>GaloisRep.Attached</code>), local polynomials only “kill” the representation and need not be characteristic polynomials, and no Weil–Deligne representation is constructed [code]. Chapter 27, Section 27.9 tabulates the eight theories one by one. Two things should be kept apart:</p>
+<ul>
+<li>What is weakened is the <strong>statements</strong>, not the rigour. Every weakened statement is fully proved in Lean, just only as far as GRH needs (the reminder box in Chapter 27).</li>
+<li>Weakened statements <strong>cannot</strong> be cited as the textbook versions. When reading <code>grh-lean</code> and meeting a familiar name (“Galois representation”, “crystalline”, “class field theory”), check its definition first.</li>
+</ul>
+<h3 id="s29-28">Current state</h3>
+<p>On the current state we only say what ref supports. This book is based on repository commit <code>72fead1</code> (Chapter 0); GUIDE Section 5 says that with <code>Lib/Speed</code> emptied, every file still compiles on Lean v4.33.1 [code]; <code>INDEX.md</code> and GUIDE Section 4 say that <code>REFERENCES.md</code> lists the cited literature and states which items have been checked against the originals [code]. The last section of the video, at 4:55:30, is titled “Current state and closing remarks”; we do not know its content and do not paraphrase it. The review and acceptance of this proof by the mathematical community is outside the scope of this book’s ref; readers should consult the latest public sources.</p>
+<h2 id="s29-29">29.14 What to read next</h2>
+<h3 id="s29-30">Reading list</h3>
+<p>The following are all standard textbooks in their fields, arranged by the parts of this book.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Direction</th>
+<th>Books</th>
+<th>Where it connects to this book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Analytic number theory</td>
+<td>Apostol, <em>Introduction to Analytic Number Theory</em>; Davenport, <em>Multiplicative Number Theory</em>; Montgomery–Vaughan, <em>Multiplicative Number Theory I: Classical Theory</em>; Iwaniec–Kowalski, <em>Analytic Number Theory</em></td>
+<td>Chapters 8–14; INDEX cites Montgomery–Vaughan many times</td>
+</tr>
+<tr class="even">
+<td>Complex analysis</td>
+<td>Stein–Shakarchi, <em>Complex Analysis</em>; Ahlfors, <em>Complex Analysis</em></td>
+<td>Chapters 9–10</td>
+</tr>
+<tr class="odd">
+<td>Algebraic number theory</td>
+<td>Ireland–Rosen, <em>A Classical Introduction to Modern Number Theory</em>; Marcus, <em>Number Fields</em>; Neukirch, <em>Algebraic Number Theory</em>; Cox, <em>Primes of the Form x²+ny²</em>; Washington, <em>Introduction to Cyclotomic Fields</em></td>
+<td>Chapters 18–20; Cox is cited by <code>ChowlaSelberg</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\)</span>-adic numbers and heights</td>
+<td>Gouvêa, <em>p-adic Numbers</em>; Koblitz, <em>p-adic Numbers, p-adic Analysis, and Zeta-Functions</em>; Bombieri–Gubler, <em>Heights in Diophantine Geometry</em></td>
+<td>Chapter 21; Bombieri–Gubler is cited by <code>Heights</code></td>
+</tr>
+<tr class="odd">
+<td>Lattices and geometry of numbers</td>
+<td>Cassels, <em>An Introduction to the Geometry of Numbers</em>; Conway–Sloane, <em>Sphere Packings, Lattices and Groups</em></td>
+<td>Chapter 16</td>
+</tr>
+<tr class="even">
+<td>Modular forms</td>
+<td>Serre, <em>A Course in Arithmetic</em>; Diamond–Shurman, <em>A First Course in Modular Forms</em>; Iwaniec, <em>Topics in Classical Automorphic Forms</em></td>
+<td>Chapters 22–23</td>
+</tr>
+<tr class="odd">
+<td>Automorphic forms and representations</td>
+<td>Bump, <em>Automorphic Forms and Representations</em>; Gelbart, <em>Automorphic Forms on Adele Groups</em></td>
+<td>Chapters 24–25, 27</td>
+</tr>
+<tr class="even">
+<td>Elliptic curves and CM</td>
+<td>Silverman, <em>The Arithmetic of Elliptic Curves</em>; Silverman, <em>Advanced Topics in the Arithmetic of Elliptic Curves</em></td>
+<td>Chapters 22–23</td>
+</tr>
+<tr class="odd">
+<td>Galois representations and class field theory</td>
+<td>Serre, <em>Local Fields</em>; Milne, <em>Class Field Theory</em> (lecture notes); Cassels–Fröhlich, <em>Algebraic Number Theory</em></td>
+<td>Chapters 26–27; INDEX cites Milne and Cassels–Fröhlich</td>
+</tr>
+<tr class="even">
+<td>Lean</td>
+<td>Avigad et al., <em>Theorem Proving in Lean 4</em>; Avigad–Massot, <em>Mathematics in Lean</em></td>
+<td>Section 29.11 of this chapter</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s29-31">If you only read three chapters</h3>
+<p>Different readers have different goals. Each route below uses only three chapters; look back at the rest as needed.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>You want to</th>
+<th>Read these three chapters</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>trust the result and know what it says</td>
+<td>Chapters 13, 14, 29</td>
+<td>the statement of GRH and the five theorems; how GRH is equivalent to a one-sided inequality; the repository and the axioms</td>
+</tr>
+<tr class="even">
+<td>understand the core idea of the proof, “size versus divisibility”</td>
+<td>Chapters 16, 21, 28</td>
+<td>index and covolume of lattices; the product formula; the squeeze and the main inequality</td>
+</tr>
+<tr class="odd">
+<td>understand the analytic half</td>
+<td>Chapters 11, 13, 14</td>
+<td>the explicit formula and zeros; L-functions; the one-sided criterion</td>
+</tr>
+<tr class="even">
+<td>understand how primes become divisibility</td>
+<td>Chapters 5, 19, 23</td>
+<td>Legendre’s formula; inert primes; theta functions of CM lattices</td>
+</tr>
+<tr class="odd">
+<td>understand what the algebraic half transports</td>
+<td>Chapters 24, 25, 26</td>
+<td>algebraic modular forms; the theta correspondence and seesaw; Galois representations and congruences</td>
+</tr>
+</tbody>
+</table>
+<p>After finishing any route, we suggest going back to this chapter’s dependency graph to see which nodes your three chapters light up, and how far you still are from <code>Main.lean</code>.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: How this chapter connects to the GRH proof, the video and grh-lean</span></div>
+<ul>
+<li>[code] Every step of the replay corresponds to a specific theorem in <code>grh-lean</code>: <code>riemannHypothesis</code>, <code>New.zeros_on_line</code>, <code>New.grh</code>, <code>New.gammaFactor_eq_zero_or_LFunction_one_sub_eq_zero</code>, <code>New.LFunction_ne_zero_of_primeRemainder_le</code>, <code>New.IsPolar.landau</code>, <code>New.isPolar_primeRemainder</code>, <code>New.exists_entireL_quadTwist_ne_zero</code>, <code>New.eventually_primeRemainder_le_rpow</code>, <code>New.eventually_primeRemainder_natCast_le</code>, <code>New.Data.primeRemainder_le</code>, <code>New.eventually_abs_primeRemainder_le</code>, <code>New.eventually_exists_data</code>, <code>New.Data.totalRemainder_eq</code>, <code>New.star_inequality</code>, <code>New.Data.span_short_integralRamified_eq_top</code>, <code>New.Data.indexLe_normalizedPoincare</code>, <code>New.Data.enough_forms</code>, <code>New.Data.integral_forms_long</code>. All these names have been checked against the <code>.lean</code> files in ref.</li>
+<li>[inference] That the two lemmas of <code>New/Main</code> use <code>Lib/Analytic/ZeroSymmetry</code> (the source file is not in ref); the exact call chain of the thread “congruences → Galois representations → Selmer groups”; that the output of <code>#print axioms</code> is exactly the three standard axioms.</li>
+<li>This chapter walked through the six sections of video Chapter 11, “Replay: the complete proof” (from 4:44:05), in reverse order: 4:50:54 corresponds to Sections 29.2–29.3, 4:48:53 to Sections 29.4–29.5, 4:47:11 and 4:44:50 to Section 29.6, 4:53:42 to Sections 29.1 and 29.8, and 4:55:30 shares its title with the “current state” of Section 29.13; we do not paraphrase its content.</li>
+<li>Part 1 of the GRH tutorial (Chapters 1–5) corresponds to the analytic part of Sections 29.2–29.3; Part 2 (Chapters 6–13) is the prerequisite for the lattice-theoretic inputs of Section 29.6.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>The contract of <code>grh-lean</code> is <code>Statements.lean</code> (the propositions), <code>Main.lean</code> (the five theorems) and <code>#print axioms</code> (the list of axioms). All five theorems follow from <code>New.grh</code> (the half-plane form of GRH): the critical-line form relies on zero symmetry (mirroring), and RH is the case <span class="math inline">\(N=1\)</span>.</li>
+<li>The proof of <code>grh</code>: for <span class="math inline">\(\rho=1\)</span> use <span class="math inline">\(L(1,\chi)\ne0\)</span>; otherwise lift <span class="math inline">\(\chi\)</span> to modulus <span class="math inline">\(q_0=18480q\)</span>, take <span class="math inline">\(d_0=9240q-1\equiv7\pmod8\)</span>, and apply the one-sided criterion; lifting only multiplies by Euler factors that are nonzero for <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>.</li>
+<li>The one-sided criterion is made of three things: Landau’s lemma, the residue formula for the transform of the remainder, and “choosing <span class="math inline">\(d\)</span>”; it requires an upper bound for every prime <span class="math inline">\(d\)</span> in the class.</li>
+<li>The one-sided bound <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span> comes from (29.1): the total remainder equals a multiple of <span class="math inline">\(R_{q_0}(x)\)</span> plus small quantities at the large cutoff, and dividing the main inequality <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span> by <span class="math inline">\(m\ge\sqrt x\)</span> gives the <span class="math inline">\(\frac12\)</span>.</li>
+<li>The main inequality is obtained by squeezing with Theorems A (short, small index), B (enough forms) and C (integral forms must be long); their inputs are spread over Chapters 15–27: seesaw, complex size, divisibility, twisted lattices and the product formula, the second moment, <span class="math inline">\(L\)</span>-values and determinants, congruences and Selmer groups, and the background theorems of <code>Lib</code>.</li>
+<li>The repository: <code>New</code> (the argument, in order) and <code>Lib</code> (known results, by subject, often weakened versions); GUIDE explains how to read and the terminology, INDEX gives results and sources, CONTENTS lists all files. The parameters to the left of the colon in a Lean declaration are the “for all” and “if …”; dot notation <code>D.x</code> is <code>New.Data.x D</code>.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>(Lifting) Let <span class="math inline">\(\chi\)</span> be a character mod <span class="math inline">\(7\)</span>. Write down <span class="math inline">\(q_0\)</span> and <span class="math inline">\(d_0\)</span> in the proof of <code>grh</code>, check the three conditions of the criterion <span class="math inline">\(8\mid q_0\)</span>, <span class="math inline">\(d_0\equiv7\pmod8\)</span>, <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>, write down the extra Euler factors between <span class="math inline">\(L(s,\chi&#39;)\)</span> and <span class="math inline">\(L(s,\chi)\)</span>, and give a lower bound for the absolute value of each factor on <span class="math inline">\(\operatorname{Re}s=\frac12\)</span>.</li>
+<li>(Reading a calc chain) The proof of <code>Data.primeRemainder_le</code> ends with a four-step <code>calc</code> chain. Comparing with “Step one” of Chapter 28, Section 28.9 and the four facts listed in Section 29.4, say which facts each step uses (which of <code>totalRemainder_eq</code>, <code>star_inequality</code>, <code>f_eq_card_aPlaces_mul</code>, <span class="math inline">\(\#\Phi_a\le\#\Phi_b\ln b\)</span>, <span class="math inline">\(t\le|t|\)</span>).</li>
+<li>(How large is “sufficiently large”) Take <span class="math inline">\(q_0=18480\)</span> and <span class="math inline">\(\varepsilon=\frac1{200}\)</span>. (a) Find the range of <span class="math inline">\(x\)</span> for which <span class="math inline">\((64\varphi(q_0)+3)x^{-1/2+6\varepsilon}&lt;1\)</span>. (b) GUIDE Section 3 requires <span class="math inline">\(\ln\ln b\ge10^{12}\cdot\)</span><code>P.constantBound</code>, and the data take <span class="math inline">\(\ln b\approx x^\varepsilon\)</span>. Assuming <code>P.constantBound</code> <span class="math inline">\(\ge1\)</span>, estimate how large <span class="math inline">\(x\)</span> must be at least. What does comparing the two answers tell you?</li>
+<li>(Reading Statements) Translate the definition of <code>DirichletLZerosOnLine</code> symbol by symbol into English. Why write <code>[NeZero N]</code>? If the condition <code>0 &lt; s.re</code> were removed, would the proposition still be true?</li>
+<li>(Underscores) In <code>Main.lean</code> the proof of <code>LFunction_eq_zero_re_of_isPrimitive</code> is <code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code>. Explain what each of the two underscores stands for, and why they are not needed.</li>
+<li>(Dependency graph) In Figure 29.1, (a) list all the hypothesis nodes of Theorem A; (b) if Theorem B failed, which nodes in the graph would lose their support? (c) Through which node does the part below the main inequality reach the upper half?</li>
+<li>(Why every <span class="math inline">\(d\)</span>) The hypothesis <code>h_bound</code> of the criterion requires the upper bound to hold for <strong>every</strong> prime <span class="math inline">\(d\)</span> in the class <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>. Using the proof of the criterion (Chapter 14, Section 14.4), explain why one cannot assume the bound for just one fixed <span class="math inline">\(d\)</span>.</li>
+<li>(Dot notation) Write the following Lean expressions without dot notation and give their mathematical meaning: <code>D.m</code>, <code>ρ.re</code>, <code>ψ.LFunction ρ</code>, <code>d₀.Coprime q₀</code>, <code>P.q₀.totient</code>.</li>
+<li>★ (The axiom list) (a) If someone wrote <code>sorry</code> in some lemma in <code>Lib</code>, and that lemma is ultimately used by <code>riemannHypothesis</code>, how would the output of <code>#print axioms riemannHypothesis</code> change? (b) Why does GUIDE Section 5 specifically state that <code>Statements.lean</code> does not import <code>Lib/Speed</code>?</li>
+<li>★ (Finding files) Using only <code>CONTENTS.md</code> (or the tables in Sections 29.9–29.12 of this chapter), answer: which file is Landau’s lemma in? How many lines of code does it have? Which file is the Pólya–Vinogradov inequality in? If you wanted to read about “spectral flatness for Theorem B”, which folder should you go into?</li>
+</ol>
+</div>
+<h2 id="s29-32">Hints and answers</h2>
+<ol type="1">
+<li><p><span class="math inline">\(q_0=18480\cdot7=129360=2^4\cdot3\cdot5\cdot7^2\cdot11\)</span>, <span class="math inline">\(d_0=9240\cdot7-1=64679\)</span> (itself prime). <span class="math inline">\(129360/8=16170\)</span>, so <span class="math inline">\(8\mid q_0\)</span>; <span class="math inline">\(64679=8\cdot8084+7\)</span>; <span class="math inline">\(d_0\)</span> is odd and <span class="math inline">\(q_0=2(d_0+1)\)</span>, <span class="math inline">\(\gcd(d_0,d_0+1)=1\)</span>, so <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>. The extra factors come from <span class="math inline">\(p\mid q_0\)</span>, <span class="math inline">\(p\nmid7\)</span>, i.e. <span class="math inline">\(p=2,3,5,11\)</span>: <span class="math inline">\(L(s,\chi&#39;)=L(s,\chi)(1-\chi(2)2^{-s})(1-\chi(3)3^{-s})(1-\chi(5)5^{-s})(1-\chi(11)11^{-s})\)</span>. <span class="math inline">\(|\chi(p)p^{-s}|=p^{-1/2}\)</span>, so each factor is <span class="math inline">\(\ge1-p^{-1/2}\)</span>: about <span class="math inline">\(0.293\)</span>, <span class="math inline">\(0.423\)</span>, <span class="math inline">\(0.553\)</span> and <span class="math inline">\(0.698\)</span> respectively, all greater than <span class="math inline">\(0\)</span>.</p></li>
+<li><p>Step one (equality): use <code>totalRemainder_eq</code> to write <span class="math inline">\(R_{q_0}(x)\)</span> as <span class="math inline">\(\mathrm{rem}/(a\#\Phi_b)+R_{q_0}(x_1)-\frac{\#\Phi_a}{\#\Phi_b}R_1(x_1)\)</span> (the code simplifies with <code>field</code>). Step two (inequality): apply the main inequality to the first term (in the code <code>h_main</code> is <span class="math inline">\(\mathrm{rem}\le f\,a\ln^5b/m\)</span>), <span class="math inline">\(t\le|t|\)</span> to the second, and <span class="math inline">\(-t\le|t|\)</span> to the third. Step three (equality): use <code>f_eq_card_aPlaces_mul</code> to replace <span class="math inline">\(f\)</span> by <span class="math inline">\(\#\Phi_a\varphi(q_0)\)</span> and cancel <span class="math inline">\(a\)</span>. Step four (inequality): use <span class="math inline">\(\#\Phi_a/\#\Phi_b\le\ln b\)</span> (<code>h_ratio</code> in the code), in both places, with <span class="math inline">\(\ln^5b\cdot\ln b=\ln^6b\)</span>.</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(\varphi(18480)=3840\)</span>, the constant is <span class="math inline">\(C=64\cdot3840+3=245763\)</span>, and the exponent is <span class="math inline">\(-\frac12+\frac6{200}=-0.47\)</span>. <span class="math inline">\(Cx^{-0.47}&lt;1\iff x&gt;C^{1/0.47}\approx2.9\times10^{11}\)</span>. (b) <span class="math inline">\(\ln\ln b\ge10^{12}\)</span> means <span class="math inline">\(\ln b\ge e^{10^{12}}\)</span>, while <span class="math inline">\(\ln b\approx x^{1/200}\)</span>, so <span class="math inline">\(x\gtrsim e^{2\times10^{14}}\)</span>, i.e. <span class="math inline">\(x\)</span> has on the order of <span class="math inline">\(10^{14}\)</span> digits or more (<span class="math inline">\(2\times10^{14}/\ln10\approx8.7\times10^{13}\)</span> digits). The comparison shows: “sufficiently large” in the Lean proof is an existence statement, and to make all the errors negligible the proof takes the scales extraordinarily large; where the bound “starts to look meaningful” and where the proof actually takes effect are wildly far apart. This has no effect on GRH, because the criterion only needs an upper bound that holds “eventually”.</li>
+</ol></li>
+<li><p>For every natural number <span class="math inline">\(N\)</span> (with <span class="math inline">\(N\ne0\)</span>), every complex Dirichlet character <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(N\)</span>, and every complex number <span class="math inline">\(s\)</span>: if <span class="math inline">\(0&lt;\operatorname{Re}s\)</span> and <span class="math inline">\(\operatorname{Re}s&lt;1\)</span> and <span class="math inline">\(L(s,\chi)=0\)</span>, then <span class="math inline">\(\operatorname{Re}s=\frac12\)</span>. <code>[NeZero N]</code> excludes <span class="math inline">\(N=0\)</span> (<code>ZMod 0</code> is <span class="math inline">\(\Z\)</span>, and a “character mod 0” is not the object we want). Without <code>0 &lt; s.re</code> the proposition is false: for example for <span class="math inline">\(\zeta\)</span> (<span class="math inline">\(N=1\)</span>), the trivial zero <span class="math inline">\(s=-2\)</span> satisfies <span class="math inline">\(\operatorname{Re}s&lt;1\)</span> and <span class="math inline">\(\zeta(s)=0\)</span>, but <span class="math inline">\(\operatorname{Re}s\ne\frac12\)</span>; non-primitive characters also have extra zeros on <span class="math inline">\(\operatorname{Re}s=0\)</span> (Chapter 13, Sections 13.5 and 13.6).</p></li>
+<li><p>Unfolded, <code>PrimitiveDirichletLZerosOnLine</code> asks for four things in turn: <span class="math inline">\(N\)</span>, an instance of <code>[NeZero N]</code>, <span class="math inline">\(\chi\)</span>, and a proof of <code>χ.IsPrimitive</code>, and only then <span class="math inline">\(s\)</span> and so on. The first underscore is the <code>NeZero N</code> instance, the second is the proof that “<span class="math inline">\(\chi\)</span> is primitive”. The general case <code>LFunction_eq_zero_re N χ</code> does not need primitivity, and the instance is found automatically by Lean, so these two arguments are not needed and can be written as <code>_</code>. The remaining <span class="math inline">\(s\)</span> and hypotheses are taken directly by <code>LFunction_eq_zero_re N χ</code>.</p></li>
+<li><ol type="a">
+<li>Seesaw, complex size, divisibility, twisted lattice and product formula (direct hypotheses); there is nothing further down (these four nodes have no lower hypotheses in the graph; <code>Lib</code> only connects to the three nodes second moment, L-values and determinants, and congruences). (b) The consequences of B: the main inequality, divide by m, the one-sided bound, the half-plane form of GRH, mirroring, Main.lean. That is, the whole chain above B would break, because the main inequality uses A, B and C together. (c) “Divide by m” (<code>Data.primeRemainder_le</code>).</li>
+</ol></li>
+<li><p>The proof of the criterion first determines the height <span class="math inline">\(T=|\operatorname{Im}\rho|\)</span> from <span class="math inline">\(\rho\)</span>, then calls <code>exists_entireL_quadTwist_ne_zero</code> to find a prime <span class="math inline">\(d\)</span> such that all quadratic twists have no zeros in the box <span class="math inline">\(\beta\le\operatorname{Re}s\)</span>, <span class="math inline">\(|\operatorname{Im}s|\le T\)</span>; only then are the residues on the real axis all nonnegative. This <span class="math inline">\(d\)</span> depends on <span class="math inline">\(\rho\)</span> and is not known in advance, so the upper bound must be available for all primes <span class="math inline">\(d\)</span> in the class. If there were a bound for only one fixed <span class="math inline">\(d\)</span>, the twisted <span class="math inline">\(L\)</span>-functions might happen to have zeros in the box, with negative residues, and the sign condition of Landau’s lemma would fail (Chapter 14, Section 14.4).</p></li>
+<li><p><code>New.Data.m D</code>: the number of lifts <span class="math inline">\(m\)</span> in the data <span class="math inline">\(D\)</span>. <code>Complex.re ρ</code>: <span class="math inline">\(\operatorname{Re}\rho\)</span>. <code>DirichletCharacter.LFunction ψ ρ</code>: <span class="math inline">\(L(\rho,\psi)\)</span>. <code>Nat.Coprime d₀ q₀</code>: <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>. <code>Nat.totient (New.Parameters.q₀ P)</code>: <span class="math inline">\(\varphi(q_0)\)</span>, where <span class="math inline">\(q_0\)</span> is the modulus of the parameters <span class="math inline">\(P\)</span>.</p></li>
+<li><ol type="a">
+<li><code>sorryAx</code> would appear in the list, showing that the proof depends on an unproved assertion, and the theorem could not be considered proved. (b) Because global settings change the behaviour of instance search and <code>simp</code>, which might make a statement “pick” a different instance and so silently change its meaning. Since <code>Statements.lean</code> does not import them, the types of the five theorems are the standard propositions in Mathlib’s sense, unaffected by these settings (GUIDE Section 5).</li>
+</ol></li>
+<li><p><code>Lib/Analytic/Landau</code>, 179 lines (the numbers in CONTENTS are lines of code); Pólya–Vinogradov is in <code>Lib/Analytic/PolyaVinogradov</code> (146 lines). The spanning argument for Theorem B is in <code>New/Spanning</code> (the table in GUIDE Section 1: Spanning: a second moment), and the video section at 3:07:31 is titled “Translates by a group and spectral flatness”; the second moment and the spanning theorem are in its <code>SecondMoment</code> subfolder, where <code>New/Spanning/SecondMoment/SpanningTheorem</code> gives <code>isSpread_goodPoincare</code>.</p></li>
+</ol>
+<div class="pn"><a href="ch28.html">← Chapter 28 The main inequality and Theorems A, B and C</a><span></span></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch29.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,864 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 21 p-adic numbers, absolute values and the product formula · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="cur" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 21</div><h1>p-adic numbers, absolute values and the product formula</h1></div><nav class="ltoc"><a href="#s21-1">21.1 The p-adic absolute value: the more divisible by p, the smaller</a><a href="#s21-5">21.2 Non-archimedean geometry: strange phenomena</a><a href="#s21-6">21.3 The general definition of an absolute value and Ostrowski’s theorem</a><a href="#s21-10">21.4 The product formula</a><a href="#s21-13">21.5 The p-adic numbers ℚ_p</a><a href="#s21-18">21.6 Hensel’s lemma: solving equations in ℚ_p</a><a href="#s21-23">21.7 A glimpse of p-adic analysis: the price of factorials</a><a href="#s21-26">21.8 Places, completions and the product formula for number fields</a><a href="#s21-30">21.9 Heights and the product formula in grh-lean</a><a href="#s21-34">21.10 A glimpse of adeles</a><a href="#s21-35">Summary</a><a href="#s21-36">Exercises</a><a href="#s21-37">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Use the <span class="math inline">\(p\)</span>-adic absolute value <span class="math inline">\(|x|_p=p^{-v_p(x)}\)</span> to measure “how divisible by <span class="math inline">\(p\)</span>” a number is, prove that it is multiplicative and satisfies the strong triangle inequality, and get a feel for the oddities of non-archimedean geometry such as “every triangle is isosceles” and “every point of a ball is its center”.</li>
+<li>Know the general definition of an absolute value and Ostrowski’s theorem: the only essentially different absolute values on <span class="math inline">\(\Q\)</span> are <span class="math inline">\(|\cdot|_\infty\)</span> and the <span class="math inline">\(|\cdot|_p\)</span>; understand from this the notion of a “place”.</li>
+<li>Prove the product formula <span class="math inline">\(\prod_{v\le\infty}|x|_v=1\)</span> on <span class="math inline">\(\Q\)</span>, and read it as “a nonzero number cannot be small everywhere”; use it to squeeze “size against divisibility”; be able to read what <code>HeightLe</code> and <code>HeightLe.nonneg_of_one</code> in <code>grh-lean</code> say.</li>
+<li>Meet the field of <span class="math inline">\(p\)</span>-adic numbers <span class="math inline">\(\Q_p\)</span> and the ring of <span class="math inline">\(p\)</span>-adic integers <span class="math inline">\(\Z_p\)</span>: completion by Cauchy sequences, <span class="math inline">\(p\)</span>-adic expansions, Hensel’s lemma (use Newton iteration to take <span class="math inline">\(\sqrt2\)</span> in <span class="math inline">\(\Q_7\)</span>), and why the radius of convergence of the <span class="math inline">\(p\)</span>-adic exponential series is governed by <span class="math inline">\(v_p(n!)\)</span>.</li>
+<li>Learn about places of number fields, completions and the generalized product formula, and the rough shape of the adeles.</li>
+</ol>
+<p>Prerequisites: Chapter 2 (limits of sequences, completeness in Section 2.4, series); Chapter 5 (the rules for <span class="math inline">\(v_p\)</span> in Section 5.4, Legendre’s formula in Section 5.9); Chapter 7 (quadratic residues and the Legendre symbol, <span class="math inline">\(\chi_K\)</span>); Chapter 18 (rings, fields and ideals in Sections 18.1–18.2, embeddings and norms of number fields in Section 18.9). Chapters 19 and 20 (ideal norms in quadratic fields, Section 19.3, prime factorization, Section 19.5, Galois and CM fields) are cited only as background from Section 21.8 on.</p>
+</div>
+<p><strong>Why GRH needs this.</strong> The opening of Chapter 5 stated the sentence that recurs throughout the book: if a nonzero integer is divisible by high powers of many primes, its absolute value must be large. The core argument of the proof (video chapter 4 at 1:51:49 “p-adic absolute values and the product formula”, and at 2:05:59 “squeeze from both sides, the main terms cancel”) is an upgraded version of exactly this sentence. The proof builds a nonzero algebraic number (roughly, a Gram determinant made from the Taylor coefficients of theta functions at CM points [inference]) and estimates it from two directions: on one side, complex analysis bounds its <strong>complex size</strong> (its absolute value at infinity); on the other side, Legendre’s formula and congruences at inert primes bound its <strong>divisibility</strong> (its <span class="math inline">\(p\)</span>-adic absolute value at each prime <span class="math inline">\(p\)</span>). What connects the two sides is this chapter’s <strong>product formula</strong>: the product of the absolute values over all places equals <span class="math inline">\(1\)</span>. So “very divisible” and “complex size very small” cannot both hold, and the quantitative version of this contradiction is the main inequality (Chapter 28). In <code>grh-lean</code>, this step lives in the height <code>HeightLe</code> and the lemma <code>HeightLe.nonneg_of_one</code> in the file <code>New/Reduction/Lattices/Heights</code> [code]. To make sense of the phrase “<span class="math inline">\(p\)</span>-adic size” itself we also need the <span class="math inline">\(p\)</span>-adic numbers <span class="math inline">\(\Q_p\)</span>: the “<span class="math inline">\(\ell\)</span>-adic norm” in the code is measured in an algebraic closure of <span class="math inline">\(\Q_\ell\)</span>. This chapter starts from divisibility, which every high-school student knows, and works step by step up to these notions.</p>
+<h2 id="s21-1">21.1 The p-adic absolute value: the more divisible by p, the smaller</h2>
+<h3 id="s21-2">Recalling v_p</h3>
+<p>Section 5.4 of Chapter 5 defined the <span class="math inline">\(p\)</span>-adic valuation: for a nonzero integer <span class="math inline">\(n\)</span>, <span class="math inline">\(v_p(n)\)</span> is the exponent of <span class="math inline">\(p\)</span> in the prime factorization of <span class="math inline">\(n\)</span>; for rationals <span class="math inline">\(v_p(a/b)=v_p(a)-v_p(b)\)</span>; by convention <span class="math inline">\(v_p(0)=+\infty\)</span>. It satisfies</p>
+<ul>
+<li><span class="math inline">\(v_p(xy)=v_p(x)+v_p(y)\)</span>;</li>
+<li><span class="math inline">\(v_p(x+y)\ge\min(v_p(x),v_p(y))\)</span>, with equality when <span class="math inline">\(v_p(x)\ne v_p(y)\)</span>.</li>
+</ul>
+<p>Chapter 5 proved the integer case. For rationals, put <span class="math inline">\(x=a/c\)</span> and <span class="math inline">\(y=b/c\)</span> over a common denominator <span class="math inline">\(c\)</span>; the second rule reduces to the integer case: <span class="math inline">\(v_p(x+y)=v_p(a+b)-v_p(c)\ge\min(v_p(a),v_p(b))-v_p(c)\)</span>. The first rule follows directly from the definition.</p>
+<h3 id="s21-3">Definition</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: The p-adic absolute value</span></div>
+<p>Let <span class="math inline">\(p\)</span> be a prime. For a rational number <span class="math inline">\(x\)</span> define <span class="math display">\[|x|_p=p^{-v_p(x)}\quad(x\ne0),\qquad |0|_p=0 .\]</span> This is the <strong><span class="math inline">\(p\)</span>-adic absolute value</strong> of <span class="math inline">\(x\)</span>. For contrast, the ordinary absolute value is written <span class="math inline">\(|x|_\infty\)</span>.</p>
+</div>
+<p>The minus sign in the exponent is the soul of the whole definition: <strong>the more divisible by <span class="math inline">\(p\)</span>, the smaller the <span class="math inline">\(p\)</span>-adic absolute value.</strong> Look at a few numbers first:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(v_2\)</span></th>
+<th><span class="math inline">\(\lvert x\rvert_2\)</span></th>
+<th><span class="math inline">\(v_3\)</span></th>
+<th><span class="math inline">\(\lvert x\rvert_3\)</span></th>
+<th><span class="math inline">\(v_5\)</span></th>
+<th><span class="math inline">\(\lvert x\rvert_5\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(12=2^2\cdot3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1/4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1/3\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(1024=2^{10}\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(1/1024\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(3/50=3/(2\cdot5^2)\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1/3\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(-12/35\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1/4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1/3\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>In the eyes of <span class="math inline">\(|\cdot|_2\)</span>, <span class="math inline">\(1024\)</span> is a very “small” number, a thousand times smaller than <span class="math inline">\(1\)</span>; while <span class="math inline">\(3/50\)</span>, having a <span class="math inline">\(2\)</span> in its denominator, is “larger” than <span class="math inline">\(1\)</span>. Three observations:</p>
+<ol type="1">
+<li>The <span class="math inline">\(p\)</span>-adic absolute value of an integer is always <span class="math inline">\(\le1\)</span>; only rationals with <span class="math inline">\(p\)</span> in the denominator can be <span class="math inline">\(&gt;1\)</span>.</li>
+<li><span class="math inline">\(|x|_p\)</span> only takes integer powers of <span class="math inline">\(p\)</span> (and <span class="math inline">\(0\)</span>) as values; it does not vary continuously like the ordinary absolute value.</li>
+<li><span class="math inline">\(p^n\to0\)</span>: <span class="math inline">\(|p^n|_p=p^{-n}\)</span>. In the <span class="math inline">\(p\)</span>-adic sense, high powers of <span class="math inline">\(p\)</span> get closer and closer to <span class="math inline">\(0\)</span>.</li>
+</ol>
+<p>Observation 3 deserves a moment’s thought. To say that the “<span class="math inline">\(p\)</span>-adic distance” <span class="math inline">\(|x-y|_p\)</span> between <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> is small means that <span class="math inline">\(x-y\)</span> is divisible by a high power of <span class="math inline">\(p\)</span>, i.e. <span class="math inline">\(x\equiv y\pmod{p^n}\)</span> for a large <span class="math inline">\(n\)</span>. <strong><span class="math inline">\(p\)</span>-adic “closeness” is “congruence modulo a high power of <span class="math inline">\(p\)</span>”</strong>. For example <span class="math inline">\(|1-26|_5=|{-25}|_5=1/25\)</span>: <span class="math inline">\(1\)</span> and <span class="math inline">\(26\)</span> are congruent mod <span class="math inline">\(25\)</span>, so their 5-adic distance is only <span class="math inline">\(1/25\)</span>; whereas <span class="math inline">\(|1-2|_5=1\)</span>, so two adjacent integers are “far apart” 5-adically.</p>
+<h3 id="s21-4">Three basic properties</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Properties of the p-adic absolute value</span></div>
+<p>For all rationals <span class="math inline">\(x,y\)</span>:</p>
+<ol type="1">
+<li>(Positive definite) <span class="math inline">\(|x|_p\ge0\)</span>, and <span class="math inline">\(|x|_p=0\iff x=0\)</span>.</li>
+<li>(Multiplicative) <span class="math inline">\(|xy|_p=|x|_p\,|y|_p\)</span>.</li>
+<li>(Strong triangle inequality) <span class="math inline">\(|x+y|_p\le\max(|x|_p,|y|_p)\)</span>. Moreover, if <span class="math inline">\(|x|_p\ne|y|_p\)</span> then <span class="math inline">\(|x+y|_p=\max(|x|_p,|y|_p)\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>1 is by definition. 2: <span class="math inline">\(|xy|_p=p^{-v_p(x)-v_p(y)}=p^{-v_p(x)}p^{-v_p(y)}\)</span> (if one factor is <span class="math inline">\(0\)</span> both sides are <span class="math inline">\(0\)</span>). 3: the function <span class="math inline">\(t\mapsto p^{-t}\)</span> is decreasing, so <span class="math inline">\(v_p(x+y)\ge\min(v_p(x),v_p(y))\)</span> becomes <span class="math display">\[|x+y|_p=p^{-v_p(x+y)}\le p^{-\min(v_p(x),v_p(y))}=\max(p^{-v_p(x)},p^{-v_p(y)})=\max(|x|_p,|y|_p).\]</span> When <span class="math inline">\(v_p(x)\ne v_p(y)\)</span> the rule for <span class="math inline">\(v_p\)</span> holds with equality, and so does this one. The cases where <span class="math inline">\(x\)</span>, <span class="math inline">\(y\)</span> or <span class="math inline">\(x+y\)</span> is <span class="math inline">\(0\)</span> are checked directly.</p>
+</div>
+<p>The strong triangle inequality is <strong>much stronger</strong> than the ordinary triangle inequality <span class="math inline">\(|x+y|\le|x|+|y|\)</span>: the right side is not the sum of the two but the larger of them. In the language of divisibility: if <span class="math inline">\(p^k\mid a\)</span> and <span class="math inline">\(p^k\mid b\)</span>, then <span class="math inline">\(p^k\mid a+b\)</span>. You knew this in middle school; now it wears the face of an “absolute value”.</p>
+<p>An immediate corollary of the strong triangle inequality: for an integer <span class="math inline">\(n\)</span>, <span class="math inline">\(|n|_p=|1+1+\cdots+1|_p\le|1|_p=1\)</span>. “Adding up many <span class="math inline">\(1\)</span>’s never makes anything bigger”, in sharp contrast with the ordinary absolute value (<span class="math inline">\(|n|_\infty=n\)</span> can be arbitrarily large). This “integers are bounded” property is called the <strong>non-archimedean</strong> property, named after the Archimedean axiom “for any <span class="math inline">\(x&gt;0\)</span>, adding <span class="math inline">\(x\)</span> to itself enough times exceeds any given number”. The ordinary absolute value satisfies the Archimedean axiom; the <span class="math inline">\(p\)</span>-adic one does not.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: &#39;Small&#39; does not mean &#39;a real number close to zero&#39;</span></div>
+<p><span class="math inline">\(|1024|_2=1/1024\)</span> does not mean that the number <span class="math inline">\(1024\)</span> itself has become small; it means that <strong>measured with the 2-adic ruler</strong> it is close to <span class="math inline">\(0\)</span> (because <span class="math inline">\(1024\equiv0\pmod{2^{10}}\)</span>). The same number has different sizes under different rulers, and that is the theme of this chapter: a number has many “absolute values”, and the product formula says that together they are constrained.</p>
+</div>
+<h2 id="s21-5">21.2 Non-archimedean geometry: strange phenomena</h2>
+<p>Once we have an absolute value we can define a distance <span class="math inline">\(d(x,y)=|x-y|_p\)</span>. Multiplicativity and the strong triangle inequality give <span class="math inline">\(d(x,z)\le\max(d(x,y),d(y,z))\)</span>; such a distance is called an <strong>ultrametric</strong>. Under an ultrametric, intuitions from plane geometry fail one after another.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Every triangle is isosceles</span></div>
+<p>For any three rationals <span class="math inline">\(x,y,z\)</span>, among the three “side lengths” <span class="math inline">\(|x-y|_p\)</span>, <span class="math inline">\(|y-z|_p\)</span>, <span class="math inline">\(|x-z|_p\)</span>, the two largest are equal.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Put <span class="math inline">\(a=x-y\)</span>, <span class="math inline">\(b=y-z\)</span>; then <span class="math inline">\(a+b=x-z\)</span>. If <span class="math inline">\(|a|_p\ne|b|_p\)</span>, the equality case of the strong triangle inequality gives <span class="math inline">\(|a+b|_p=\max(|a|_p,|b|_p)\)</span>, so <span class="math inline">\(a+b\)</span> is as long as the longer of <span class="math inline">\(a,b\)</span>, and the two largest sides are equal. If <span class="math inline">\(|a|_p=|b|_p\)</span>, then <span class="math inline">\(|a+b|_p\le|a|_p=|b|_p\)</span>, and again the two largest are equal.</p>
+</div>
+<p>Example: <span class="math inline">\(p=3\)</span>, <span class="math inline">\(x=0\)</span>, <span class="math inline">\(y=9\)</span>, <span class="math inline">\(z=4\)</span>. <span class="math inline">\(|0-9|_3=1/9\)</span>, <span class="math inline">\(|9-4|_3=|5|_3=1\)</span>, <span class="math inline">\(|0-4|_3=1\)</span>. Both long sides are <span class="math inline">\(1\)</span>; the short side is <span class="math inline">\(1/9\)</span>.</p>
+<p>Now look at “balls”. For a rational <span class="math inline">\(a\)</span> and <span class="math inline">\(r&gt;0\)</span>, define the closed ball <span class="math inline">\(B(a,r)=\{x:|x-a|_p\le r\}\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Every point of a ball is its center</span></div>
+<p>If <span class="math inline">\(b\in B(a,r)\)</span>, then <span class="math inline">\(B(b,r)=B(a,r)\)</span>. Hence two balls are either disjoint or one contains the other.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose <span class="math inline">\(|b-a|_p\le r\)</span>. If <span class="math inline">\(|x-a|_p\le r\)</span>, then <span class="math inline">\(|x-b|_p\le\max(|x-a|_p,|a-b|_p)\le r\)</span>, so <span class="math inline">\(B(a,r)\subseteq B(b,r)\)</span>. The roles of <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are symmetric (<span class="math inline">\(|a-b|_p\le r\)</span> says <span class="math inline">\(a\in B(b,r)\)</span>), so the reverse inclusion also holds and the balls are equal. If two balls <span class="math inline">\(B(a,r)\)</span> and <span class="math inline">\(B(a&#39;,r&#39;)\)</span> (say <span class="math inline">\(r\le r&#39;\)</span>) have a common point <span class="math inline">\(c\)</span>, then <span class="math inline">\(B(a,r)=B(c,r)\subseteq B(c,r&#39;)=B(a&#39;,r&#39;)\)</span>.</p>
+</div>
+<p>On the integers these balls are very concrete: the <span class="math inline">\(p\)</span>-adic absolute value only takes the values <span class="math inline">\(p^{-j}\)</span>, and the ball <span class="math inline">\(B(a,p^{-j})\cap\Z\)</span> of radius <span class="math inline">\(p^{-j}\)</span> is <strong>the set of all integers congruent to <span class="math inline">\(a\)</span> mod <span class="math inline">\(p^j\)</span></strong>, <span class="math inline">\(a+p^j\Z\)</span>. “Every point of a ball is its center” just says that any number in a residue class can serve as its representative. “Balls are either disjoint or nested” says that a residue class mod <span class="math inline">\(p^{j}\)</span> splits, mod <span class="math inline">\(p^{j+1}\)</span>, into <span class="math inline">\(p\)</span> smaller classes, like a tree.</p>
+<p>This tree is the best picture for understanding <span class="math inline">\(p\)</span>-adic numbers. Put <span class="math inline">\(0,1,\dots,p^k-1\)</span> on the leaves of a tree with <span class="math inline">\(k\)</span> levels: from the root, the first level branches into <span class="math inline">\(p\)</span> according to <span class="math inline">\(n\bmod p\)</span> (the <span class="math inline">\(p\)</span>-adic units digit of <span class="math inline">\(n\)</span>), the second level branches according to the second <span class="math inline">\(p\)</span>-adic digit, and so on. The <span class="math inline">\(p\)</span>-adic distance between two numbers is <span class="math inline">\(p^{-j}\)</span>, where <span class="math inline">\(j\)</span> is the level of the last common node of their two paths; each subtree is a ball. Figure 21.1 shows <span class="math inline">\(p=3\)</span>, <span class="math inline">\(k=3\)</span>.</p>
+<figure>
+<svg viewBox="0 0 660 340" font-family="sans-serif">
+<rect x="31.1" y="98.0" width="197.8" height="180.0" rx="8" fill="#1d4ed8" fill-opacity="0.06" stroke="#1d4ed8" stroke-opacity="0.5"/><rect x="31.1" y="168.0" width="64.4" height="110.0" rx="8" fill="#2f8f46" fill-opacity="0.1" stroke="#2f8f46" stroke-opacity="0.5"/><line x1="330.0" y1="40.0" x2="130.0" y2="110.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="40.0" x2="330.0" y2="110.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="40.0" x2="530.0" y2="110.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="110.0" x2="63.3" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="110.0" x2="130.0" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="110.0" x2="196.7" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="110.0" x2="263.3" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="110.0" x2="330.0" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="110.0" x2="396.7" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="110.0" x2="463.3" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="110.0" x2="530.0" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="110.0" x2="596.7" y2="180.0" stroke="#bbb" stroke-width="1.3"/><line x1="63.3" y1="180.0" x2="41.1" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="63.3" y1="180.0" x2="63.3" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="63.3" y1="180.0" x2="85.6" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="263.3" y1="180.0" x2="241.1" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="263.3" y1="180.0" x2="263.3" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="263.3" y1="180.0" x2="285.6" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="463.3" y1="180.0" x2="441.1" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="463.3" y1="180.0" x2="463.3" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="463.3" y1="180.0" x2="485.6" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="180.0" x2="107.8" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="180.0" x2="130.0" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="130.0" y1="180.0" x2="152.2" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="180.0" x2="307.8" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="180.0" x2="330.0" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="180.0" x2="352.2" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="180.0" x2="507.8" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="180.0" x2="530.0" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="530.0" y1="180.0" x2="552.2" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="196.7" y1="180.0" x2="174.4" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="196.7" y1="180.0" x2="196.7" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="196.7" y1="180.0" x2="218.9" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="396.7" y1="180.0" x2="374.4" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="396.7" y1="180.0" x2="396.7" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="396.7" y1="180.0" x2="418.9" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="596.7" y1="180.0" x2="574.4" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="596.7" y1="180.0" x2="596.7" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="596.7" y1="180.0" x2="618.9" y2="250.0" stroke="#bbb" stroke-width="1.3"/><line x1="330.0" y1="40.0" x2="130.0" y2="110.0" stroke="#c2620c" stroke-width="2.6"/><line x1="130.0" y1="110.0" x2="63.3" y2="180.0" stroke="#c2620c" stroke-width="2.6"/><line x1="63.3" y1="180.0" x2="41.1" y2="250.0" stroke="#c2620c" stroke-width="2.6"/><line x1="330.0" y1="40.0" x2="130.0" y2="110.0" stroke="#c2620c" stroke-width="2.6"/><line x1="130.0" y1="110.0" x2="63.3" y2="180.0" stroke="#c2620c" stroke-width="2.6"/><line x1="63.3" y1="180.0" x2="63.3" y2="250.0" stroke="#c2620c" stroke-width="2.6"/><line x1="330.0" y1="40.0" x2="330.0" y2="110.0" stroke="#c2620c" stroke-width="2.6"/><line x1="330.0" y1="110.0" x2="330.0" y2="180.0" stroke="#c2620c" stroke-width="2.6"/><line x1="330.0" y1="180.0" x2="307.8" y2="250.0" stroke="#c2620c" stroke-width="2.6"/><circle cx="330.0" cy="40.0" r="3" fill="#1f2328"/><circle cx="130.0" cy="110.0" r="3" fill="#1f2328"/><circle cx="330.0" cy="110.0" r="3" fill="#1f2328"/><circle cx="530.0" cy="110.0" r="3" fill="#1f2328"/><circle cx="63.3" cy="180.0" r="3" fill="#1f2328"/><circle cx="263.3" cy="180.0" r="3" fill="#1f2328"/><circle cx="463.3" cy="180.0" r="3" fill="#1f2328"/><circle cx="130.0" cy="180.0" r="3" fill="#1f2328"/><circle cx="330.0" cy="180.0" r="3" fill="#1f2328"/><circle cx="530.0" cy="180.0" r="3" fill="#1f2328"/><circle cx="196.7" cy="180.0" r="3" fill="#1f2328"/><circle cx="396.7" cy="180.0" r="3" fill="#1f2328"/><circle cx="596.7" cy="180.0" r="3" fill="#1f2328"/><circle cx="41.1" cy="250.0" r="4" fill="#c2620c"/><text x="41.1" y="268.0" font-size="11" text-anchor="middle" fill="#c2620c" font-weight="bold">0</text><circle cx="241.1" cy="250.0" r="4" fill="#1f2328"/><text x="241.1" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">1</text><circle cx="441.1" cy="250.0" r="4" fill="#1f2328"/><text x="441.1" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">2</text><circle cx="107.8" cy="250.0" r="4" fill="#1f2328"/><text x="107.8" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">3</text><circle cx="307.8" cy="250.0" r="4" fill="#c2620c"/><text x="307.8" y="268.0" font-size="11" text-anchor="middle" fill="#c2620c" font-weight="bold">4</text><circle cx="507.8" cy="250.0" r="4" fill="#1f2328"/><text x="507.8" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">5</text><circle cx="174.4" cy="250.0" r="4" fill="#1f2328"/><text x="174.4" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">6</text><circle cx="374.4" cy="250.0" r="4" fill="#1f2328"/><text x="374.4" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">7</text><circle cx="574.4" cy="250.0" r="4" fill="#1f2328"/><text x="574.4" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">8</text><circle cx="63.3" cy="250.0" r="4" fill="#c2620c"/><text x="63.3" y="268.0" font-size="11" text-anchor="middle" fill="#c2620c" font-weight="bold">9</text><circle cx="263.3" cy="250.0" r="4" fill="#1f2328"/><text x="263.3" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">10</text><circle cx="463.3" cy="250.0" r="4" fill="#1f2328"/><text x="463.3" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">11</text><circle cx="130.0" cy="250.0" r="4" fill="#1f2328"/><text x="130.0" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">12</text><circle cx="330.0" cy="250.0" r="4" fill="#1f2328"/><text x="330.0" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">13</text><circle cx="530.0" cy="250.0" r="4" fill="#1f2328"/><text x="530.0" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">14</text><circle cx="196.7" cy="250.0" r="4" fill="#1f2328"/><text x="196.7" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">15</text><circle cx="396.7" cy="250.0" r="4" fill="#1f2328"/><text x="396.7" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">16</text><circle cx="596.7" cy="250.0" r="4" fill="#1f2328"/><text x="596.7" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">17</text><circle cx="85.6" cy="250.0" r="4" fill="#1f2328"/><text x="85.6" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">18</text><circle cx="285.6" cy="250.0" r="4" fill="#1f2328"/><text x="285.6" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">19</text><circle cx="485.6" cy="250.0" r="4" fill="#1f2328"/><text x="485.6" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">20</text><circle cx="152.2" cy="250.0" r="4" fill="#1f2328"/><text x="152.2" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">21</text><circle cx="352.2" cy="250.0" r="4" fill="#1f2328"/><text x="352.2" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">22</text><circle cx="552.2" cy="250.0" r="4" fill="#1f2328"/><text x="552.2" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">23</text><circle cx="218.9" cy="250.0" r="4" fill="#1f2328"/><text x="218.9" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">24</text><circle cx="418.9" cy="250.0" r="4" fill="#1f2328"/><text x="418.9" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">25</text><circle cx="618.9" cy="250.0" r="4" fill="#1f2328"/><text x="618.9" y="268.0" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="normal">26</text><text x="634" y="44.0" font-size="10" fill="#666"></text><text x="634" y="114.0" font-size="10" fill="#666"></text><text x="634" y="184.0" font-size="10" fill="#666"></text><text x="634" y="254.0" font-size="10" fill="#666"></text><text x="8" y="26.0" font-size="11" fill="#666">Root: all of ℤ₃</text><text x="30" y="326.0" font-size="11" fill="#1d4ed8">Blue box: n ≡ 0 (mod 3), the ball of radius 1/3 around any of its points</text><text x="30" y="290.0" font-size="11" fill="#2f8f46">Green box: n ≡ 0 (mod 9) = {0, 9, 18}, a ball of radius 1/9</text><text x="30" y="308.0" font-size="11.5" fill="#8a3b12">Triangle 0, 9, 4: |0−9|₃ = 1/9, |0−4|₃ = |9−4|₃ = 1 (the two long sides are equal)</text>
+</svg>
+<figcaption>
+Figure 21.1. The positions of 0 to 26 in the 3-adic tree: level j branches by the remainder of n mod 3^j. If the last common node of two paths is at level j, the 3-adic distance between the numbers is 1/3^j. Every subtree is a ball.
+</figcaption>
+</figure>
+<p>Note that neighboring leaves are not necessarily “close”: in the figure <span class="math inline">\(0\)</span> sits next to <span class="math inline">\(9\)</span> and <span class="math inline">\(18\)</span>, while <span class="math inline">\(1\)</span> is far away on another branch. Distance on the ordinary number line and <span class="math inline">\(p\)</span>-adic distance have almost nothing to do with each other.</p>
+<div class="widget" data-wid="ch21-tree"><div class="wcap">Interactive demo: The p-adic tree: pick two or three integers to see p-adic distances and &#39;isosceles triangles&#39;; use the slider to change a ball&#39;s radius and see that a ball is a subtree<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s21-6">21.3 The general definition of an absolute value and Ostrowski’s theorem</h2>
+<p><span class="math inline">\(|\cdot|_\infty\)</span> and <span class="math inline">\(|\cdot|_p\)</span> share a common skeleton. Let us extract it:</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Absolute value</span></div>
+<p>An <strong>absolute value</strong> on a field <span class="math inline">\(F\)</span> (Chapter 18) is a function <span class="math inline">\(|\cdot|:F\to\R_{\ge0}\)</span> such that: (1) <span class="math inline">\(|x|=0\iff x=0\)</span>; (2) <span class="math inline">\(|xy|=|x||y|\)</span>; (3) <span class="math inline">\(|x+y|\le|x|+|y|\)</span>. If it satisfies the stronger (3’) <span class="math inline">\(|x+y|\le\max(|x|,|y|)\)</span>, it is called <strong>non-archimedean</strong>; otherwise <strong>archimedean</strong>. The absolute value with <span class="math inline">\(|x|=1\)</span> (<span class="math inline">\(x\ne0\)</span>) is called <strong>trivial</strong>.</p>
+</div>
+<p>By (2), <span class="math inline">\(|1|=|1|^2\)</span>, so <span class="math inline">\(|1|=1\)</span>; <span class="math inline">\(|-1|^2=|1|=1\)</span>, so <span class="math inline">\(|-1|=1\)</span>, and hence <span class="math inline">\(|-x|=|x|\)</span>.</p>
+<p><strong>Equivalent absolute values.</strong> If <span class="math inline">\(|\cdot|\)</span> is an absolute value and <span class="math inline">\(0&lt;s\le1\)</span>, then <span class="math inline">\(|\cdot|^s\)</span> is also an absolute value (for the triangle inequality use <span class="math inline">\((a+b)^s\le a^s+b^s\)</span>, Exercise 2); for a non-archimedean one, any <span class="math inline">\(s&gt;0\)</span> works. <span class="math inline">\(|\cdot|\)</span> and <span class="math inline">\(|\cdot|^s\)</span> define exactly the same notion of “closeness” (<span class="math inline">\(|x_n-x|\to0\iff|x_n-x|^s\to0\)</span>) and are called <strong>equivalent</strong> absolute values. For example <span class="math inline">\(|x|_2^{\ln 2}\)</span> takes values <span class="math inline">\(e^{-v_2(x)(\ln 2)^2}\)</span>; it looks different but is essentially still <span class="math inline">\(|\cdot|_2\)</span>.</p>
+<h3 id="s21-7">Recognizing non-archimedean absolute values</h3>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Bounded on the integers means non-archimedean</span></div>
+<p>An absolute value <span class="math inline">\(|\cdot|\)</span> on <span class="math inline">\(\Q\)</span> is non-archimedean if and only if <span class="math inline">\(|n|\le1\)</span> for every integer <span class="math inline">\(n\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>“Only if” is the argument at the end of Section 21.1: <span class="math inline">\(|n|=|1+\cdots+1|\le\max(|1|,\dots,|1|)=1\)</span> (for negative integers use <span class="math inline">\(|-n|=|n|\)</span>). Conversely, suppose all <span class="math inline">\(|n|\le1\)</span>. For <span class="math inline">\(x,y\in\Q\)</span> and a positive integer <span class="math inline">\(N\)</span>, the binomial theorem gives <span class="math display">\[|x+y|^N=\Big|\sum_{k=0}^N\binom Nk x^ky^{N-k}\Big|\le\sum_{k=0}^N\Big|\binom Nk\Big|\,|x|^k|y|^{N-k}\le(N+1)\max(|x|,|y|)^N .\]</span> Take <span class="math inline">\(N\)</span>-th roots: <span class="math inline">\(|x+y|\le(N+1)^{1/N}\max(|x|,|y|)\)</span>. Let <span class="math inline">\(N\to\infty\)</span>; <span class="math inline">\((N+1)^{1/N}\to1\)</span> (reason: take <span class="math inline">\(t=2/\sqrt N\)</span> and keep only the <span class="math inline">\(t^2\)</span> term of the binomial expansion; for <span class="math inline">\(N\ge3\)</span>, <span class="math inline">\((1+t)^N\ge\binom N2t^2=2(N-1)\ge N+1\)</span>, so <span class="math inline">\(1\le(N+1)^{1/N}\le1+\frac2{\sqrt N}\)</span>; then use the squeeze theorem, Section 2.3), giving <span class="math inline">\(|x+y|\le\max(|x|,|y|)\)</span>.</p>
+</div>
+<h3 id="s21-8">Ostrowski’s theorem</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Ostrowski&#39;s theorem (1916) [standard]</span></div>
+<p>Every nontrivial absolute value on <span class="math inline">\(\Q\)</span> is equivalent either to the ordinary absolute value <span class="math inline">\(|\cdot|_\infty\)</span> or to a <span class="math inline">\(p\)</span>-adic absolute value <span class="math inline">\(|\cdot|_p\)</span> (for a uniquely determined prime <span class="math inline">\(p\)</span>).</p>
+</div>
+<p><strong>Proof of the non-archimedean case.</strong> Let <span class="math inline">\(|\cdot|\)</span> be nontrivial and non-archimedean; by the lemma all <span class="math inline">\(|n|\le1\)</span>. Consider <span class="math display">\[I=\{n\in\Z:|n|&lt;1\}.\]</span> It is an ideal of <span class="math inline">\(\Z\)</span> (Section 18.2): if <span class="math inline">\(a,b\in I\)</span> then <span class="math inline">\(|a+b|\le\max(|a|,|b|)&lt;1\)</span>; if <span class="math inline">\(a\in I\)</span> and <span class="math inline">\(n\in\Z\)</span> then <span class="math inline">\(|na|=|n||a|&lt;1\)</span>. It is not all of <span class="math inline">\(\Z\)</span> (<span class="math inline">\(|1|=1\)</span>). It is not <span class="math inline">\(\{0\}\)</span>: otherwise every nonzero integer has <span class="math inline">\(|n|=1\)</span>, hence <span class="math inline">\(|a/b|=|a|/|b|=1\)</span> and the absolute value is trivial. It is a prime ideal: if <span class="math inline">\(|ab|&lt;1\)</span>, then <span class="math inline">\(|a|\)</span> and <span class="math inline">\(|b|\)</span> cannot both equal <span class="math inline">\(1\)</span>. The only nonzero prime ideals of <span class="math inline">\(\Z\)</span> are the <span class="math inline">\(p\Z\)</span> (by division with remainder every ideal of <span class="math inline">\(\Z\)</span> is <span class="math inline">\(n\Z\)</span>, Section 18.2; and <span class="math inline">\(n\Z\)</span> with <span class="math inline">\(n&gt;1\)</span> is prime if and only if <span class="math inline">\(n\)</span> is prime, by Euclid’s lemma, Section 5.4). So <span class="math inline">\(I=p\Z\)</span>. Write <span class="math inline">\(|p|=p^{-s}\)</span> with <span class="math inline">\(s&gt;0\)</span>. Any nonzero integer can be written <span class="math inline">\(n=p^km\)</span> with <span class="math inline">\(p\nmid m\)</span>; then <span class="math inline">\(m\notin I\)</span>, <span class="math inline">\(|m|=1\)</span>, and <span class="math inline">\(|n|=|p|^k=p^{-sk}=|n|_p^s\)</span>. Multiplicativity extends this to fractions. So <span class="math inline">\(|\cdot|=|\cdot|_p^s\)</span>.</p>
+<p><strong>Idea of the archimedean case.</strong> Suppose some integer has <span class="math inline">\(|n|&gt;1\)</span>. The key estimate is: for integers <span class="math inline">\(m,n\ge2\)</span>, <span class="math display">\[|m|\le\max(1,|n|)^{\ln m/\ln n}.\]</span> To prove it, write <span class="math inline">\(m^k\)</span> in base <span class="math inline">\(n\)</span>: <span class="math inline">\(m^k=\sum_{i=0}^{t}c_in^i\)</span> with <span class="math inline">\(0\le c_i&lt;n\)</span> and <span class="math inline">\(t+1\le k\frac{\ln m}{\ln n}+1\)</span> digits. Each <span class="math inline">\(|c_i|\le c_i&lt;n\)</span> (split <span class="math inline">\(c_i\)</span> as <span class="math inline">\(1+\cdots+1\)</span> and use the triangle inequality), so <span class="math inline">\(|m|^k\le(t+1)\,n\max(1,|n|)^t\)</span>; take <span class="math inline">\(k\)</span>-th roots and let <span class="math inline">\(k\to\infty\)</span>: the prefactor, which grows linearly in <span class="math inline">\(k\)</span>, is crushed to <span class="math inline">\(1\)</span> by the root. From this one first deduces that <span class="math inline">\(|n|&gt;1\)</span> for every <span class="math inline">\(n\ge2\)</span>, then swaps the roles of <span class="math inline">\(m\)</span> and <span class="math inline">\(n\)</span> to get <span class="math inline">\(|m|^{1/\ln m}=|n|^{1/\ln n}\)</span>, i.e. <span class="math inline">\(|n|=n^s\)</span> for a constant <span class="math inline">\(s\in(0,1]\)</span>, so <span class="math inline">\(|\cdot|=|\cdot|_\infty^s\)</span>. For the complete proof see Gouvêa, <em>p-adic Numbers</em>, Section 3.1.</p>
+<h3 id="s21-9">Places</h3>
+<p>Ostrowski’s theorem says: from the point of view of “measuring how close two numbers of <span class="math inline">\(\Q\)</span> are”, the essentially different ways are exactly <span class="math display">\[|\cdot|_\infty,\ |\cdot|_2,\ |\cdot|_3,\ |\cdot|_5,\ |\cdot|_7,\ \dots\]</span> An equivalence class is called a <strong>place</strong> of <span class="math inline">\(\Q\)</span>. The places of <span class="math inline">\(\Q\)</span> are: one <strong>infinite place</strong> <span class="math inline">\(\infty\)</span> (archimedean) and a <strong>finite place</strong> (non-archimedean) for each prime <span class="math inline">\(p\)</span>. By habit the letter <span class="math inline">\(v\)</span> denotes a place, and “<span class="math inline">\(v\le\infty\)</span>” means that <span class="math inline">\(v\)</span> runs over all primes and <span class="math inline">\(\infty\)</span>; at each place we use the standard representative <span class="math inline">\(|\cdot|_v\)</span> written above.</p>
+<p>The origin of the word is plain: each place is a “location” from which to look at the rationals. Standing at <span class="math inline">\(\infty\)</span> you see a number’s size; standing at <span class="math inline">\(p\)</span> you see how divisible it is by <span class="math inline">\(p\)</span>. Why put <span class="math inline">\(\infty\)</span> together with the primes? Because the product formula of the next section says that only <strong>together</strong> are they complete.</p>
+<h2 id="s21-10">21.4 The product formula</h2>
+<h3 id="s21-11">Statement and proof</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The product formula (rationals)</span></div>
+<p>For every nonzero rational <span class="math inline">\(x\)</span>, only finitely many places <span class="math inline">\(v\)</span> have <span class="math inline">\(|x|_v\ne1\)</span>, and <span class="math display">\[\prod_{v\le\infty}|x|_v=|x|_\infty\cdot\prod_p|x|_p=1 .\]</span> Taking logarithms, equivalently <span class="math inline">\(\ln|x|_\infty+\sum_p\ln|x|_p=0\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>By the fundamental theorem of arithmetic (Chapter 5), <span class="math inline">\(x=\pm\prod_pp^{v_p(x)}\)</span>, where only finitely many <span class="math inline">\(v_p(x)\ne0\)</span> (the primes appearing in the numerator or denominator). So <span class="math inline">\(|x|_p\ne1\)</span> only at these finitely many <span class="math inline">\(p\)</span>, the product is really a finite product, and <span class="math display">\[|x|_\infty=\prod_pp^{v_p(x)},\qquad\prod_p|x|_p=\prod_pp^{-v_p(x)} .\]</span> Multiplying the two gives <span class="math inline">\(1\)</span>.</p>
+</div>
+<p>The proof is one line, because it is just unique factorization said in another way. Section 5.4 already wrote it down for positive integers. Its power lies not in the proof but in <strong>how you read it</strong>.</p>
+<p><strong>Example 1.</strong> <span class="math inline">\(x=-12/35=-2^2\cdot3\cdot5^{-1}\cdot7^{-1}\)</span>: <span class="math display">\[|x|_\infty=\tfrac{12}{35},\quad|x|_2=\tfrac14,\quad|x|_3=\tfrac13,\quad|x|_5=5,\quad|x|_7=7,\]</span> and all other <span class="math inline">\(|x|_p=1\)</span>. The product is <span class="math inline">\(\frac{12}{35}\cdot\frac14\cdot\frac13\cdot5\cdot7=1\)</span>.</p>
+<p><strong>Example 2 (a pretty number).</strong> Section 2.4 approximated <span class="math inline">\(\sqrt2\)</span> by the iteration <span class="math inline">\(a_{n+1}=\frac12(a_n+\frac2{a_n})\)</span>. Starting from <span class="math inline">\(a_0=3\)</span>: <span class="math display">\[a_0=3,\quad a_1=\tfrac{11}6,\quad a_2=\tfrac{193}{132},\quad a_3=\tfrac{72097}{50952},\ \dots\]</span> Look at the error <span class="math inline">\(e_n=a_n^2-2\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(e_n=a_n^2-2\)</span></th>
+<th><span class="math inline">\(\lvert e_n\rvert_\infty\)</span></th>
+<th><span class="math inline">\(\lvert e_n\rvert_7\)</span></th>
+<th>factorization of the denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(7^{-1}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(49/36\)</span></td>
+<td><span class="math inline">\(1.361\)</span></td>
+<td><span class="math inline">\(7^{-2}\)</span></td>
+<td><span class="math inline">\(2^2\cdot3^2\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2401/17424\)</span></td>
+<td><span class="math inline">\(0.1378\)</span></td>
+<td><span class="math inline">\(7^{-4}\)</span></td>
+<td><span class="math inline">\(2^4\cdot3^2\cdot11^2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(7^8/2596106304\)</span></td>
+<td><span class="math inline">\(0.00222\)</span></td>
+<td><span class="math inline">\(7^{-8}\)</span></td>
+<td><span class="math inline">\(2^6\cdot3^2\cdot11^2\cdot193^2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The numerators are exactly <span class="math inline">\(7^1,7^2,7^4,7^8\)</span>: this comes from the identity <span class="math inline">\(a_{n+1}^2-2=\frac{(a_n^2-2)^2}{4a_n^2}\)</span> (Exercise 5). So <span class="math inline">\(e_n\)</span> tends to <span class="math inline">\(0\)</span> at <span class="math inline">\(\infty\)</span>, and also tends to <span class="math inline">\(0\)</span> at <span class="math inline">\(7\)</span>, astonishingly fast at <span class="math inline">\(7\)</span>. The product formula says that a nonzero rational cannot be small at every place, so it must grow at other places. Indeed, the absolute values of <span class="math inline">\(e_2\)</span> at <span class="math inline">\(2,3,11\)</span> are <span class="math inline">\(2^4,3^2,11^2\)</span>; check: <span class="math display">\[|e_2|_\infty\,|e_2|_7\,|e_2|_2\,|e_2|_3\,|e_2|_{11}=\frac{2401}{17424}\cdot\frac1{2401}\cdot16\cdot9\cdot121=1 .\]</span> We will meet this example again in Section 21.6: the same sequence of rationals <span class="math inline">\(a_n\)</span> tends to <span class="math inline">\(\sqrt2\)</span> in <span class="math inline">\(\R\)</span>, and in the <span class="math inline">\(7\)</span>-adic sense tends to “the <span class="math inline">\(\sqrt2\)</span> in <span class="math inline">\(\Q_7\)</span>”.</p>
+<p><strong>Example 3 (factorials).</strong> <span class="math inline">\(10!=3628800=2^8\cdot3^4\cdot5^2\cdot7\)</span>, and the exponents come from Legendre’s formula: <span class="math inline">\(v_2(10!)=5+2+1=8\)</span>, <span class="math inline">\(v_3(10!)=3+1=4\)</span>, <span class="math inline">\(v_5(10!)=2\)</span>, <span class="math inline">\(v_7(10!)=1\)</span>. The logarithmic form of the product formula says <span class="math display">\[\ln10!=8\ln2+4\ln3+2\ln5+\ln7\approx15.104 ,\]</span> where the left side is the “size” of <span class="math inline">\(10!\)</span> at the infinite place and the right side is the sum of its “divisibility” at the primes. The formula <span class="math inline">\(\ln n!=\sum_pv_p(n!)\ln p\)</span> of Section 5.9 is precisely the product formula for <span class="math inline">\(n!\)</span>. Section 21.7 will show that in <span class="math inline">\(p\)</span>-adic analysis the factorial is a “loss”; the formula above says that this loss, added up over all primes as <span class="math inline">\(v_p(n!)\ln p\)</span>, equals exactly the logarithm <span class="math inline">\(\ln n!\)</span> of the real size of <span class="math inline">\(n!\)</span>.</p>
+<h3 id="s21-12">How to read it: a nonzero number cannot be small everywhere</h3>
+<p>Split the product formula in two: <span class="math display">\[|x|_\infty=\frac1{\prod_p|x|_p}.\]</span> The denominator on the right is “the product of the sizes at all finite places”; it measures the <strong>divisibility</strong> of <span class="math inline">\(x\)</span>: the more primes divide <span class="math inline">\(x\)</span> to higher powers, the smaller <span class="math inline">\(\prod_p|x|_p\)</span> is. The left side is the <strong>complex size</strong> (here the real size). Hence:</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Size against divisibility</span></div>
+<p>The smaller a nonzero number is at the finite places (the more divisible it is), the larger it must be at the infinite place. It cannot be small at every place at once.</p>
+</div>
+<p>Written as an inequality ready to use:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The squeeze toy</span></div>
+<p>Let <span class="math inline">\(N\)</span> be a nonzero rational and <span class="math inline">\(A,B&gt;0\)</span>. If <span class="math inline">\(|N|_\infty\le A\)</span> and <span class="math inline">\(\prod_p|N|_p\le B\)</span>, then <span class="math inline">\(AB\ge1\)</span>. Taking logarithms: <span class="math inline">\(\ln A+\ln B\ge0\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><span class="math inline">\(1=|N|_\infty\prod_p|N|_p\le AB\)</span>.</p>
+</div>
+<p>The most common use: <span class="math inline">\(N\)</span> is a nonzero integer and we know <span class="math inline">\(p_1^{a_1}\cdots p_r^{a_r}\mid N\)</span>. Then each <span class="math inline">\(|N|_{p_i}\le p_i^{-a_i}\)</span> and the other <span class="math inline">\(|N|_p\le1\)</span>, so we may take <span class="math inline">\(B=\prod p_i^{-a_i}\)</span> and obtain <span class="math display">\[|N|_\infty\ \ge\ \frac1B=p_1^{a_1}\cdots p_r^{a_r}.\]</span> Of course this is obvious (<span class="math inline">\(N\)</span> is a nonzero multiple of that product). But writing it as “<span class="math inline">\(\ln A+\ln B\ge0\)</span>” has two advantages, and these are exactly what the GRH proof uses:</p>
+<ol type="1">
+<li><strong>The two sides can be estimated separately.</strong> <span class="math inline">\(A\)</span> comes from analysis (an upper bound on complex size), <span class="math inline">\(B\)</span> from arithmetic (a lower bound on divisibility); they are obtained with completely different tools and meet only in one inequality at the end.</li>
+<li><strong>It generalizes.</strong> When <span class="math inline">\(N\)</span> is no longer rational but an algebraic number in some number field, the direct statement “<span class="math inline">\(N\)</span> is a multiple of <span class="math inline">\(p_1^{a_1}\cdots\)</span>, so <span class="math inline">\(|N|\ge\cdots\)</span>” no longer works well (an algebraic number can have many conjugates, each with its own size), but the product formula still holds (Section 21.8) and the squeeze still works.</li>
+</ol>
+<p>In the proof, <span class="math inline">\(\ln B\)</span> is a large <strong>negative</strong> number: divisibility comes from Legendre’s formula and congruences at inert primes, and accumulates into a sum over primes (video chapter 3 at 1:31:19 and 1:34:27). <span class="math inline">\(\ln A\)</span> is an upper bound on complex size, obtained by analytic estimates of Taylor coefficients of theta functions. <span class="math inline">\(\ln A+\ln B\ge0\)</span> then becomes “sum over primes <span class="math inline">\(\le\)</span> analytic quantity”, and after the main terms on both sides cancel, what remains is a bound on the error terms (video at 2:05:59 “squeeze from both sides, the main terms cancel”) [inference]. The detailed accounting has to wait for Chapter 28.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Divisible and small at once?</span></div>
+<p>Is there a nonzero integer <span class="math inline">\(N\)</span> divisible by <span class="math inline">\(2^{10}\cdot3^5\)</span> with <span class="math inline">\(|N|\le10^6\)</span>? <span class="math inline">\(2^{10}\cdot3^5=248832\le10^6\)</span>, so yes: <span class="math inline">\(N=248832\)</span>. If we also require <span class="math inline">\(5^2\mid N\)</span>, then <span class="math inline">\(|N|\ge248832\cdot25=6220800&gt;10^6\)</span>, impossible. In product-formula terms: <span class="math inline">\(\ln B=-\ln6220800\approx-15.64\)</span>, <span class="math inline">\(\ln A=\ln10^6\approx13.82\)</span>, and the sum is negative, a contradiction.</p>
+</div>
+<p>The demo below has, on the left, a product-formula calculator: enter a rational and see its size at each place (only those <span class="math inline">\(\ne1\)</span> are drawn); the bar heights are <span class="math inline">\(\log_{10}|x|_v\)</span>, positive and negative cancel, and the total is <span class="math inline">\(0\)</span>. On the right (or below) is “divisibility against size”: use the sliders to impose divisibility requirements and a size bound, and see when they conflict.</p>
+<div class="widget" data-wid="ch21-product"><div class="wcap">Interactive demo: Product formula calculator: the log|x|_v at the various places cancel and sum to zero; then use the sliders to feel &#39;the more divisible, the larger the absolute value&#39;<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Readers on paper can use the following table instead of the demo (<span class="math inline">\(x=2401/17424\)</span>, i.e. <span class="math inline">\(e_2\)</span> above):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>place <span class="math inline">\(v\)</span></th>
+<th><span class="math inline">\(\infty\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th>other <span class="math inline">\(p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\lvert x\rvert_v\)</span></td>
+<td><span class="math inline">\(0.13780\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(9\)</span></td>
+<td><span class="math inline">\(1/2401\)</span></td>
+<td><span class="math inline">\(121\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\log_{10}\lvert x\rvert_v\)</span></td>
+<td><span class="math inline">\(-0.8608\)</span></td>
+<td><span class="math inline">\(1.2041\)</span></td>
+<td><span class="math inline">\(0.9542\)</span></td>
+<td><span class="math inline">\(-3.3804\)</span></td>
+<td><span class="math inline">\(2.0828\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The last row sums to <span class="math inline">\(0\)</span> (with four decimals, <span class="math inline">\(-0.8608+1.2041+0.9542-3.3804+2.0828=-0.0001\)</span>, a rounding error).</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Where the product formula sits in the proof</span></div>
+<ul>
+<li>Video chapter 4 at 1:51:49 “p-adic absolute values and the product formula” is exactly this section; 2:05:59 “squeeze from both sides, the main terms cancel” and 2:09:03 “the main inequality” are its use.</li>
+<li>[code] The core method of the GRH proof compares the divisibility (<span class="math inline">\(p\)</span>-adic size) and the complex size of high derivatives (Taylor coefficients) of theta functions at CM points, squeezing with the product formula. In <code>grh-lean</code> the product formula is <code>New.log_product_formula</code>, and the “nonnegativity” of heights is <code>HeightLe.nonneg_of_one</code>; Section 21.9 reads them line by line.</li>
+<li>[inference] The last step <span class="math inline">\(\ln g=\sum_lv_l(g)\ln l\)</span> of “toy two” in Section 16.10 (covolume plus twice the exponent is nonnegative) is the logarithmic form of this section’s product formula.</li>
+</ul>
+</div>
+<h2 id="s21-13">21.5 The p-adic numbers ℚ_p</h2>
+<h3 id="s21-14">Why complete</h3>
+<p>Section 2.4 showed that <span class="math inline">\(\Q\)</span> has “holes” under the ordinary absolute value: the terms of the iteration <span class="math inline">\(a_{n+1}=\frac12(a_n+\frac2{a_n})\)</span> crowd closer and closer together but have no limit in <span class="math inline">\(\Q\)</span>. Filling these holes gives <span class="math inline">\(\R\)</span>.</p>
+<p>Under the <span class="math inline">\(p\)</span>-adic absolute value <span class="math inline">\(\Q\)</span> has holes too. Example 2 of the previous section is one: all <span class="math inline">\(a_n\)</span> are rational and <span class="math inline">\(|a_n^2-2|_7=7^{-2^n}\to0\)</span>. Moreover the <span class="math inline">\(a_n\)</span> “crowd together” <span class="math inline">\(7\)</span>-adically: from <span class="math inline">\(a_{n+1}-a_n=-\frac{a_n^2-2}{2a_n}\)</span>, and since neither numerator nor denominator of <span class="math inline">\(a_n\)</span> contains <span class="math inline">\(7\)</span> and <span class="math inline">\(a_n\equiv3\pmod7\)</span> (so <span class="math inline">\(|2a_n|_7=1\)</span>), we get <span class="math display">\[|a_{n+1}-a_n|_7=|a_n^2-2|_7=7^{-2^n}.\]</span> If this sequence converged <span class="math inline">\(7\)</span>-adically to some rational <span class="math inline">\(L\)</span>, then <span class="math inline">\(L^2=2\)</span> (take limits; multiplication is continuous <span class="math inline">\(p\)</span>-adically too), which is impossible. So <span class="math inline">\(\Q\)</span> has holes under <span class="math inline">\(|\cdot|_7\)</span> as well, and “inside the hole” there should live a <span class="math inline">\(\sqrt2\)</span>.</p>
+<h3 id="s21-15">Construction</h3>
+<p>Exactly imitating the construction of the reals from Cauchy sequences (mentioned in Section 2.4):</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: The field of p-adic numbers ℚ_p</span></div>
+<p>A sequence of rationals <span class="math inline">\((x_n)\)</span> is a <strong><span class="math inline">\(p\)</span>-adic Cauchy sequence</strong> if for every <span class="math inline">\(\varepsilon&gt;0\)</span> there is <span class="math inline">\(N\)</span> such that <span class="math inline">\(|x_m-x_n|_p&lt;\varepsilon\)</span> for <span class="math inline">\(m,n\ge N\)</span>. Two Cauchy sequences <span class="math inline">\((x_n),(y_n)\)</span> are equivalent if <span class="math inline">\(|x_n-y_n|_p\to0\)</span>. A <strong><span class="math inline">\(p\)</span>-adic number</strong> is an equivalence class of <span class="math inline">\(p\)</span>-adic Cauchy sequences, and the set of all of them is written <span class="math inline">\(\Q_p\)</span>. Addition and multiplication are defined termwise; a rational <span class="math inline">\(q\)</span> corresponds to the constant sequence <span class="math inline">\((q,q,q,\dots)\)</span>, so <span class="math inline">\(\Q\subseteq\Q_p\)</span>.</p>
+</div>
+<p>As for the reals, one checks that <span class="math inline">\(\Q_p\)</span> is a field and that <span class="math inline">\(|\cdot|_p\)</span> extends to <span class="math inline">\(\Q_p\)</span>: <span class="math inline">\(|x|_p=\lim_n|x_n|_p\)</span>. Here there is a phenomenon simpler than for the reals:</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: The absolute value of a limit eventually stabilizes</span></div>
+<p>If <span class="math inline">\((x_n)\)</span> is a <span class="math inline">\(p\)</span>-adic Cauchy sequence not tending to <span class="math inline">\(0\)</span>, then <span class="math inline">\(|x_n|_p\)</span> is constant from some point on.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Not tending to <span class="math inline">\(0\)</span> means there is <span class="math inline">\(c&gt;0\)</span> with <span class="math inline">\(|x_n|_p\ge c\)</span> for infinitely many <span class="math inline">\(n\)</span>. Choose <span class="math inline">\(N\)</span> with <span class="math inline">\(|x_m-x_n|_p&lt;c\)</span> for <span class="math inline">\(m,n\ge N\)</span>. Choose <span class="math inline">\(n_0\ge N\)</span> with <span class="math inline">\(|x_{n_0}|_p\ge c\)</span>. For any <span class="math inline">\(m\ge N\)</span>, <span class="math inline">\(|x_m-x_{n_0}|_p&lt;c\le|x_{n_0}|_p\)</span>, and by the equality case of the strong triangle inequality (isosceles triangles), <span class="math inline">\(|x_m|_p=|x_{n_0}|_p\)</span>.</p>
+</div>
+<p>So the absolute values of nonzero elements of <span class="math inline">\(\Q_p\)</span> are still integer powers of <span class="math inline">\(p\)</span>, and <span class="math inline">\(v_p\)</span> also extends to <span class="math inline">\(\Q_p\)</span> with integer values. Moreover [standard]: <strong><span class="math inline">\(\Q_p\)</span> is complete</strong>, every Cauchy sequence in <span class="math inline">\(\Q_p\)</span> converges in <span class="math inline">\(\Q_p\)</span>; and <strong><span class="math inline">\(\Q\)</span> is dense in <span class="math inline">\(\Q_p\)</span></strong>, every <span class="math inline">\(p\)</span>-adic number is a limit of rationals. By Ostrowski’s theorem the only “completions” of <span class="math inline">\(\Q\)</span> are <span class="math inline">\(\R\)</span> and the various <span class="math inline">\(\Q_p\)</span>: <span class="math inline">\(\R=\Q_\infty\)</span> stands on an equal footing with <span class="math inline">\(\Q_2,\Q_3,\Q_5,\dots\)</span>.</p>
+<h3 id="s21-16">p-adic expansions</h3>
+<p>Real numbers can be written as decimals, extending infinitely to the <strong>right</strong> of the decimal point. <span class="math inline">\(p\)</span>-adic numbers extend infinitely to the <strong>left</strong>:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: p-adic expansion [standard]</span></div>
+<p>Every nonzero <span class="math inline">\(x\in\Q_p\)</span> can be written uniquely as <span class="math display">\[x=\sum_{k=m}^{\infty}a_kp^k=a_mp^m+a_{m+1}p^{m+1}+\cdots,\qquad a_k\in\{0,1,\dots,p-1\},\ a_m\ne0,\]</span> where <span class="math inline">\(m=v_p(x)\)</span>. Conversely, every such series converges in <span class="math inline">\(\Q_p\)</span>.</p>
+</div>
+<p><strong>Idea.</strong> The series converges because <span class="math inline">\(|a_kp^k|_p\le p^{-k}\to0\)</span> (Section 21.7 will prove that a <span class="math inline">\(p\)</span>-adic series converges if and only if its terms tend to <span class="math inline">\(0\)</span>). Existence of the expansion: first assume <span class="math inline">\(|x|_p\le1\)</span>. Choose a rational <span class="math inline">\(q\)</span> with <span class="math inline">\(|x-q|_p\le1/p\)</span> (density); then <span class="math inline">\(|q|_p\le1\)</span>, so <span class="math inline">\(q=b/c\)</span> with <span class="math inline">\(p\nmid c\)</span>. Since <span class="math inline">\(c\)</span> is invertible mod <span class="math inline">\(p\)</span>, there is a unique <span class="math inline">\(a_0\in\{0,\dots,p-1\}\)</span> with <span class="math inline">\(b\equiv a_0c\pmod p\)</span>, i.e. <span class="math inline">\(|q-a_0|_p\le1/p\)</span>, hence <span class="math inline">\(|x-a_0|_p\le1/p\)</span>. Then <span class="math inline">\(x_1=(x-a_0)/p\)</span> still satisfies <span class="math inline">\(|x_1|_p\le1\)</span>; repeat with it to get <span class="math inline">\(a_1\)</span>, and so on. For general <span class="math inline">\(x\)</span>, first multiply by <span class="math inline">\(p^{-m}\)</span>. Uniqueness: if two expansions differ, look at the first digit <span class="math inline">\(k\)</span> where they differ; the absolute value of the difference is exactly <span class="math inline">\(p^{-k}\ne0\)</span>.</p>
+<p>When writing a <span class="math inline">\(p\)</span>-adic number as a string of digits, it is customary to write from <strong>low to high</strong> powers: <span class="math inline">\(x=a_0+a_1p+a_2p^2+\cdots\)</span>. The following examples are all worth computing by hand.</p>
+<p><strong>Example 1: <span class="math inline">\(-1\)</span>.</strong> In <span class="math inline">\(\Q_p\)</span> <span class="math display">\[-1=(p-1)+(p-1)p+(p-1)p^2+\cdots .\]</span> Reason: the partial sums are <span class="math inline">\((p-1)(1+p+\cdots+p^{n-1})=p^n-1\)</span>, and <span class="math inline">\(|p^n-1-(-1)|_p=|p^n|_p=p^{-n}\to0\)</span>. In <span class="math inline">\(\Q_5\)</span> the digits of <span class="math inline">\(-1\)</span> are <span class="math inline">\(4,4,4,4,\dots\)</span>. Picture an odometer: <span class="math inline">\(\cdots4444+1\)</span>; the units digit <span class="math inline">\(4+1=5\)</span> carries, the next digit carries again, the carry propagates leftward forever, and the result is <span class="math inline">\(\cdots0000=0\)</span>.</p>
+<p><strong>Example 2: <span class="math inline">\(1/(1-p)\)</span>.</strong> The partial sums <span class="math inline">\(\frac{1-p^n}{1-p}\)</span> of the geometric series <span class="math inline">\(1+p+p^2+\cdots\)</span> differ from <span class="math inline">\(\frac1{1-p}\)</span> by <span class="math inline">\(\frac{p^n}{1-p}\)</span>, of absolute value <span class="math inline">\(p^{-n}\to0\)</span>. So <span class="math display">\[\frac1{1-p}=1+p+p^2+\cdots\quad\text{in }\Q_p.\]</span> For example, in <span class="math inline">\(\Q_7\)</span>, <span class="math inline">\(-\frac16=1+7+7^2+\cdots\)</span>. The same formula <span class="math inline">\(\sum r^k=\frac1{1-r}\)</span> needs <span class="math inline">\(|r|_\infty&lt;1\)</span> in <span class="math inline">\(\R\)</span> and <span class="math inline">\(|r|_p&lt;1\)</span> in <span class="math inline">\(\Q_p\)</span>: <span class="math inline">\(r=p\)</span> diverges in the reals and converges in <span class="math inline">\(\Q_p\)</span>.</p>
+<p><strong>Example 3: <span class="math inline">\(1/3\)</span> in <span class="math inline">\(\Q_5\)</span>.</strong> Find <span class="math inline">\(a_0\)</span> with <span class="math inline">\(3a_0\equiv1\pmod5\)</span>: <span class="math inline">\(a_0=2\)</span>; then <span class="math inline">\(\frac13-2=-\frac53\)</span>, divide by <span class="math inline">\(5\)</span> to get <span class="math inline">\(-\frac13\)</span>, find its units digit, and so on. The result is <span class="math display">\[\tfrac13=2+3\cdot5+1\cdot5^2+3\cdot5^3+1\cdot5^4+3\cdot5^5+\cdots\]</span> (from the second digit on, <span class="math inline">\(3,1\)</span> repeats). Check the first four digits: <span class="math inline">\(2+15+25+375=417\)</span>, and <span class="math inline">\(3\times417=1251=1+2\cdot625\equiv1\pmod{5^4}\)</span>. As for the reals, <strong>the <span class="math inline">\(p\)</span>-adic expansion of a rational is eventually periodic</strong>, and conversely [standard].</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: There are no &#39;positive numbers&#39; in ℚ_p</span></div>
+<p>In <span class="math inline">\(\Q_p\)</span>, do not ask whether a number is positive or negative. <span class="math inline">\(-1=\lim_{n\to\infty}(p^n-1)\)</span> is the <span class="math inline">\(p\)</span>-adic limit of a sequence of positive integers; the expansion <span class="math inline">\(2+3\cdot5+1\cdot5^2+\cdots\)</span> of <span class="math inline">\(\frac13\in\Q_5\)</span> has only nonnegative digits, yet its partial sums <span class="math inline">\(2,17,42,417,\dots\)</span> are nowhere near “one third” in the real sense. One can prove that <span class="math inline">\(\Q_p\)</span> has no total order compatible with addition and multiplication (for instance, for odd <span class="math inline">\(p\)</span>, <span class="math inline">\(1-p\)</span> is a square in <span class="math inline">\(\Q_p\)</span>, and in an ordered field squares are <span class="math inline">\(\ge0\)</span>, so <span class="math inline">\(1-p\ge0\)</span>; on the other hand <span class="math inline">\(1=1^2&gt;0\)</span> and <span class="math inline">\(p-1=1+\cdots+1&gt;0\)</span>, i.e. <span class="math inline">\(1-p&lt;0\)</span>, a contradiction) [standard]. So real-number arguments like “increasing and bounded” must be replaced in <span class="math inline">\(\Q_p\)</span> by Cauchy sequences and the strong triangle inequality.</p>
+</div>
+<h3 id="s21-17">ℤ_p and ℤ_p^×</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: p-adic integers</span></div>
+<p><span class="math inline">\(\Z_p=\{x\in\Q_p:|x|_p\le1\}\)</span> is called the <strong>ring of <span class="math inline">\(p\)</span>-adic integers</strong>; it consists exactly of the numbers <span class="math inline">\(a_0+a_1p+a_2p^2+\cdots\)</span> whose expansion has no negative powers. <span class="math inline">\(\Z_p^\times=\{x\in\Q_p:|x|_p=1\}\)</span> is the group of <strong>units</strong> (invertible elements) of <span class="math inline">\(\Z_p\)</span>, the numbers with <span class="math inline">\(a_0\ne0\)</span>.</p>
+</div>
+<p>The strong triangle inequality shows that <span class="math inline">\(\Z_p\)</span> is closed under addition and multiplicativity shows it is closed under multiplication, so it is a ring. If <span class="math inline">\(|x|_p=1\)</span> then <span class="math inline">\(|1/x|_p=1\)</span>, so <span class="math inline">\(1/x\in\Z_p\)</span> and <span class="math inline">\(x\)</span> is invertible in <span class="math inline">\(\Z_p\)</span>; conversely if <span class="math inline">\(|x|_p&lt;1\)</span> then <span class="math inline">\(|1/x|_p&gt;1\)</span> and <span class="math inline">\(x\)</span> is not invertible. Every nonzero <span class="math inline">\(x\in\Q_p\)</span> can be written uniquely as <span class="math inline">\(x=p^{v_p(x)}u\)</span> with <span class="math inline">\(u\in\Z_p^\times\)</span>.</p>
+<p><span class="math inline">\(\Z_p\)</span> contains all integers, and also all rationals whose denominator is prime to <span class="math inline">\(p\)</span>, for example <span class="math inline">\(\frac13\in\Z_5\)</span>. But <span class="math inline">\(\frac15\notin\Z_5\)</span>.</p>
+<p><strong>Another view: compatible remainders.</strong> A <span class="math inline">\(p\)</span>-adic integer <span class="math inline">\(x=a_0+a_1p+\cdots\)</span> is completely determined by its “remainders mod <span class="math inline">\(p^n\)</span>” <span class="math display">\[x_n=a_0+a_1p+\cdots+a_{n-1}p^{n-1}\in\{0,1,\dots,p^n-1\},\]</span> and these remainders are compatible: <span class="math inline">\(x_{n+1}\equiv x_n\pmod{p^n}\)</span>. Conversely, every compatible sequence of remainders gives a <span class="math inline">\(p\)</span>-adic integer. So <strong><span class="math inline">\(\Z_p\)</span> consists of the objects whose remainders mod <span class="math inline">\(p,p^2,p^3,\dots\)</span> are all known at once and agree with each other</strong>. In the tree of Figure 21.1, a <span class="math inline">\(p\)</span>-adic integer is a path that goes down from the root forever. Taking the units digit, <span class="math inline">\(\Z_p\to\Z/p\Z\)</span>, <span class="math inline">\(x\mapsto a_0\bmod p\)</span>, is a ring homomorphism (<span class="math inline">\(x\equiv a_0\)</span> modulo the ideal <span class="math inline">\(p\Z_p=\{|x|_p&lt;1\}\)</span>); the next section uses it.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Comparison with the reals</span></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\R\)</span></th>
+<th><span class="math inline">\(\Q_p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>absolute value used to complete</td>
+<td><span class="math inline">\(\lvert\cdot\rvert_\infty\)</span> (archimedean)</td>
+<td><span class="math inline">\(\lvert\cdot\rvert_p\)</span> (non-archimedean)</td>
+</tr>
+<tr class="even">
+<td>expansion</td>
+<td>extends infinitely to the right of the point</td>
+<td>extends infinitely to the left (toward high powers)</td>
+</tr>
+<tr class="odd">
+<td>values of the absolute value</td>
+<td>all nonnegative reals</td>
+<td><span class="math inline">\(\{p^k:k\in\Z\}\cup\{0\}\)</span></td>
+</tr>
+<tr class="even">
+<td>“integer” part</td>
+<td>no good analogue</td>
+<td><span class="math inline">\(\Z_p\)</span>, a ring, and compact [standard]</td>
+</tr>
+<tr class="odd">
+<td>order</td>
+<td>ordered by size</td>
+<td>no order compatible with the operations</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="s21-18">21.6 Hensel’s lemma: solving equations in ℚ_p</h2>
+<h3 id="s21-19">√2 exists in ℚ_7</h3>
+<p>Mod <span class="math inline">\(7\)</span>, <span class="math inline">\(3^2=9\equiv2\)</span>, so <span class="math inline">\(x^2\equiv2\pmod7\)</span> has a solution. Can this solution be “lifted” to mod <span class="math inline">\(49\)</span>, mod <span class="math inline">\(343\)</span>, … and all the way to a genuine <span class="math inline">\(7\)</span>-adic number?</p>
+<p>Try digit by digit: put <span class="math inline">\(x\equiv3+7t\pmod{49}\)</span>; then <span class="math inline">\(x^2\equiv9+42t\pmod{49}\)</span>, and we need <span class="math inline">\(9+42t\equiv2\)</span>, i.e. <span class="math inline">\(42t\equiv-7\)</span>; divide both sides by <span class="math inline">\(7\)</span>: <span class="math inline">\(6t\equiv-1\pmod7\)</span>, <span class="math inline">\(t=1\)</span>. So <span class="math inline">\(x\equiv10\pmod{49}\)</span>; check: <span class="math inline">\(100=2\cdot49+2\)</span>. Each step requires solving a <strong>linear</strong> congruence <span class="math inline">\(6t\equiv\ast\pmod7\)</span>, which always has a unique solution because the coefficient <span class="math inline">\(6=2\cdot3\)</span> is invertible mod <span class="math inline">\(7\)</span>. That coefficient is exactly the value of the derivative <span class="math inline">\(f&#39;(x)=2x\)</span> at <span class="math inline">\(x=3\)</span>. This is the whole idea of Hensel’s lemma: <strong>a simple root mod <span class="math inline">\(p\)</span> lifts uniquely</strong>.</p>
+<h3 id="s21-20">Statement and proof</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hensel&#39;s lemma</span></div>
+<p>Let <span class="math inline">\(f(x)\)</span> be a polynomial with coefficients in <span class="math inline">\(\Z_p\)</span> (for example integer coefficients), and let <span class="math inline">\(a_0\in\Z_p\)</span> satisfy <span class="math display">\[|f(a_0)|_p&lt;1\quad(\text{i.e. }f(a_0)\equiv0\pmod p),\qquad |f&#39;(a_0)|_p=1\quad(\text{i.e. }f&#39;(a_0)\not\equiv0\pmod p).\]</span> Then there is a unique <span class="math inline">\(a\in\Z_p\)</span> with <span class="math inline">\(f(a)=0\)</span> and <span class="math inline">\(|a-a_0|_p&lt;1\)</span> (i.e. <span class="math inline">\(a\equiv a_0\pmod p\)</span>).</p>
+</div>
+<p>We prove it by <strong>Newton iteration</strong>, the same formula as the iteration approximating <span class="math inline">\(\sqrt2\)</span> in Chapter 2: <span class="math display">\[a_{n+1}=a_n-\frac{f(a_n)}{f&#39;(a_n)} .\]</span> We need the “Taylor expansion” of a polynomial (Chapter 3), which for polynomials is purely algebraic:</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Second-order expansion of a polynomial</span></div>
+<p>Let <span class="math inline">\(f\)</span> have coefficients in <span class="math inline">\(\Z_p\)</span> and <span class="math inline">\(x,h\in\Z_p\)</span>. Then <span class="math display">\[f(x+h)=f(x)+f&#39;(x)h+h^2g,\qquad g\in\Z_p .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>It suffices to check <span class="math inline">\(f=x^k\)</span> and take linear combinations. By the binomial theorem <span class="math inline">\((x+h)^k=x^k+kx^{k-1}h+h^2\sum_{i\ge2}\binom ki x^{k-i}h^{i-2}\)</span>, and the final sum is a sum of integer multiples of elements of <span class="math inline">\(\Z_p\)</span>, hence in <span class="math inline">\(\Z_p\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Proof of Hensel&#39;s lemma</span></div>
+<p><strong>Inductive claim</strong>: <span class="math inline">\(a_n\in\Z_p\)</span>, <span class="math inline">\(|f&#39;(a_n)|_p=1\)</span>, <span class="math inline">\(|f(a_n)|_p\le p^{-2^n}\)</span>.</p>
+<p>For <span class="math inline">\(n=0\)</span>, <span class="math inline">\(|f(a_0)|_p&lt;1\)</span> means <span class="math inline">\(|f(a_0)|_p\le p^{-1}=p^{-2^0}\)</span>. Suppose the claim holds for <span class="math inline">\(n\)</span>. Put <span class="math inline">\(h_n=-f(a_n)/f&#39;(a_n)\)</span>; then <span class="math inline">\(|h_n|_p=|f(a_n)|_p\le p^{-2^n}&lt;1\)</span>, so <span class="math inline">\(a_{n+1}=a_n+h_n\in\Z_p\)</span>. By the lemma, <span class="math display">\[f(a_{n+1})=f(a_n)+f&#39;(a_n)h_n+h_n^2g=h_n^2g,\]</span> since the first two terms cancel by the choice of <span class="math inline">\(h_n\)</span>. Hence <span class="math inline">\(|f(a_{n+1})|_p\le|h_n|_p^2\le p^{-2^{n+1}}\)</span>. Apply the same expansion to <span class="math inline">\(f&#39;\)</span> (first order suffices): <span class="math inline">\(f&#39;(a_{n+1})=f&#39;(a_n)+h_ng&#39;\)</span> with <span class="math inline">\(g&#39;\in\Z_p\)</span>, so <span class="math inline">\(|f&#39;(a_{n+1})-f&#39;(a_n)|_p\le|h_n|_p&lt;1=|f&#39;(a_n)|_p\)</span>, and by the isosceles principle <span class="math inline">\(|f&#39;(a_{n+1})|_p=1\)</span>. The claim is proved.</p>
+<p><strong>Convergence.</strong> <span class="math inline">\(|a_{n+1}-a_n|_p=|h_n|_p\le p^{-2^n}\)</span>. For <span class="math inline">\(m&gt;n\)</span>, the strong triangle inequality gives <span class="math inline">\(|a_m-a_n|_p\le\max_{n\le k&lt;m}|h_k|_p\le p^{-2^n}\)</span>, so <span class="math inline">\((a_n)\)</span> is a Cauchy sequence with a limit <span class="math inline">\(a\)</span> in <span class="math inline">\(\Q_p\)</span>; <span class="math inline">\(|a|_p\le1\)</span>, so <span class="math inline">\(a\in\Z_p\)</span>. Polynomials are continuous, so <span class="math inline">\(f(a)=\lim f(a_n)=0\)</span>. And <span class="math inline">\(|a-a_0|_p\le\max_k|h_k|_p&lt;1\)</span>.</p>
+<p><strong>Uniqueness.</strong> Suppose <span class="math inline">\(b\in\Z_p\)</span> also satisfies <span class="math inline">\(f(b)=0\)</span> and <span class="math inline">\(|b-a_0|_p&lt;1\)</span>. Put <span class="math inline">\(h=b-a\)</span>; then <span class="math inline">\(|h|_p&lt;1\)</span> and <span class="math display">\[0=f(b)-f(a)=h\big(f&#39;(a)+hg\big).\]</span> Since <span class="math inline">\(|a-a_0|_p&lt;1\)</span>, as above <span class="math inline">\(|f&#39;(a)|_p=|f&#39;(a_0)|_p=1\)</span>, while <span class="math inline">\(|hg|_p&lt;1\)</span>, so <span class="math inline">\(|f&#39;(a)+hg|_p=1\ne0\)</span>, forcing <span class="math inline">\(h=0\)</span>.</p>
+</div>
+<p>The most important thing in the proof is <span class="math inline">\(|f(a_{n+1})|_p\le|f(a_n)|_p^2\)</span>: <strong>at each step the number of correct <span class="math inline">\(p\)</span>-adic digits doubles</strong>, <span class="math inline">\(1,2,4,8,16,\dots\)</span>. Lifting digit by digit gains only one digit per step; Newton’s method is much faster.</p>
+<h3 id="s21-21">Example: √2 in ℚ_7</h3>
+<p>Take <span class="math inline">\(f(x)=x^2-2\)</span>, <span class="math inline">\(p=7\)</span>, <span class="math inline">\(a_0=3\)</span>: <span class="math inline">\(f(3)=7\)</span>, <span class="math inline">\(|f(3)|_7=1/7&lt;1\)</span>; <span class="math inline">\(f&#39;(3)=6\)</span>, <span class="math inline">\(|6|_7=1\)</span>. The conditions hold. The Newton iteration is <span class="math inline">\(a_{n+1}=\frac12(a_n+\frac2{a_n})\)</span>, exactly the sequence <span class="math inline">\(3,\frac{11}6,\frac{193}{132},\dots\)</span> of Example 2 in Section 21.4. Reduce them to remainders mod <span class="math inline">\(7^{2^n}\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>precision</th>
+<th><span class="math inline">\(a_n\)</span> mod <span class="math inline">\(7^{2^n}\)</span></th>
+<th><span class="math inline">\(7\)</span>-adic digits (low → high)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7^1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(7^2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(3\ 1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(7^4\)</span></td>
+<td><span class="math inline">\(2166\)</span></td>
+<td><span class="math inline">\(3\ 1\ 2\ 6\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(7^8\)</span></td>
+<td><span class="math inline">\(1802916\)</span></td>
+<td><span class="math inline">\(3\ 1\ 2\ 6\ 1\ 2\ 1\ 2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="math display">\[\sqrt2=3+1\cdot7+2\cdot7^2+6\cdot7^3+1\cdot7^4+2\cdot7^5+1\cdot7^6+2\cdot7^7+\cdots\in\Z_7 .\]</span> Check row 2: <span class="math inline">\(2166^2-2=4691554=2\cdot7^4\cdot977\)</span>, divisible by <span class="math inline">\(7^4\)</span>. Starting from <span class="math inline">\(a_0=4\)</span> gives the other root <span class="math inline">\(-\sqrt2=4+5\cdot7+4\cdot7^2+0\cdot7^3+\cdots\)</span> (adding the two, the units digit <span class="math inline">\(3+4=7\)</span> carries, and then every digit gives <span class="math inline">\(1+5+1=7\)</span>, <span class="math inline">\(2+4+1=7\)</span>, …, all carrying, so the sum is <span class="math inline">\(0\)</span>).</p>
+<p>Something wonderful has happened here: <strong>the same sequence of rationals</strong> <span class="math inline">\(a_n=3,\frac{11}6,\frac{193}{132},\dots\)</span> converges in <span class="math inline">\(\R\)</span> to <span class="math inline">\(1.41421\ldots\)</span> and in <span class="math inline">\(\Q_7\)</span> to <span class="math inline">\(3+1\cdot7+2\cdot7^2+\cdots\)</span>. Both limits “are” <span class="math inline">\(\sqrt2\)</span>, but they live in different worlds, and there is no numerical relation by which to compare them.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The starting point must be p-adically close to the root</span></div>
+<p>The same Newton formula makes completely different demands on the starting point in <span class="math inline">\(\R\)</span> and in <span class="math inline">\(\Q_7\)</span>. Chapter 2 started from <span class="math inline">\(2\)</span> and converged to <span class="math inline">\(\sqrt2\)</span> in the reals; but <span class="math inline">\(2^2-2=2\)</span> is not divisible by <span class="math inline">\(7\)</span>, and in <span class="math inline">\(\Q_7\)</span> that sequence (<span class="math inline">\(2,\frac32,\frac{17}{12},\frac{577}{408},\dots\)</span>) does not converge: the numerators of <span class="math inline">\(a_n^2-2\)</span> are <span class="math inline">\(2,1,1,1,\dots\)</span>, and <span class="math inline">\(|a_n^2-2|_7=1\)</span> never shrinks. Conversely, <span class="math inline">\(a_0=-4\)</span> converges to <span class="math inline">\(-\sqrt2\)</span> in the reals, but in <span class="math inline">\(\Q_7\)</span>, since <span class="math inline">\(-4\equiv3\pmod7\)</span>, it converges to the root whose units digit is <span class="math inline">\(3\)</span>. The condition <span class="math inline">\(|f(a_0)|_p&lt;1\)</span> of Hensel’s lemma is “close enough in the <span class="math inline">\(p\)</span>-adic sense”, and <span class="math inline">\(|f&#39;(a_0)|_p=1\)</span> ensures that the division in Newton’s method loses no precision.</p>
+</div>
+<div class="widget" data-wid="ch21-hensel"><div class="wcap">Interactive demo: Hensel-Newton iteration: choose p and a, compute the p-adic digits of √a step by step, and watch the precision double at each step<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s21-22">√2 does not exist in ℚ_5</h3>
+<p>Suppose <span class="math inline">\(x\in\Q_5\)</span> and <span class="math inline">\(x^2=2\)</span>. Then <span class="math inline">\(|x|_5^2=|2|_5=1\)</span>, so <span class="math inline">\(|x|_5=1\)</span> and <span class="math inline">\(x\in\Z_5^\times\)</span>. The units-digit ring homomorphism <span class="math inline">\(\Z_5\to\Z/5\Z\)</span> gives <span class="math inline">\(a_0^2\equiv2\pmod5\)</span>. But the squares mod <span class="math inline">\(5\)</span> are only <span class="math inline">\(0,1,4\)</span>, a contradiction.</p>
+<p>In general, putting the two examples together:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hensel and quadratic residues</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime and <span class="math inline">\(a\)</span> an integer with <span class="math inline">\(p\nmid a\)</span>. Then <span class="math inline">\(a\)</span> is a square in <span class="math inline">\(\Q_p\)</span> (i.e. <span class="math inline">\(\sqrt a\in\Q_p\)</span>) if and only if the Legendre symbol <span class="math inline">\(\left(\frac ap\right)=1\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(\left(\frac ap\right)=1\)</span>, take <span class="math inline">\(a_0\)</span> with <span class="math inline">\(a_0^2\equiv a\pmod p\)</span>; then <span class="math inline">\(p\nmid a_0\)</span>, <span class="math inline">\(f&#39;(a_0)=2a_0\)</span> is not divisible by the odd prime <span class="math inline">\(p\)</span>, and Hensel’s lemma gives <span class="math inline">\(\sqrt a\in\Z_p\)</span>. Conversely if <span class="math inline">\(x^2=a\)</span>, then <span class="math inline">\(|x|_p=1\)</span>, and taking units digits gives <span class="math inline">\(x_0^2\equiv a\pmod p\)</span>.</p>
+</div>
+<p>So the Legendre symbol of Chapter 7 gets a new interpretation: <strong><span class="math inline">\(\left(\frac ap\right)\)</span> decides whether <span class="math inline">\(a\)</span> has a square root in <span class="math inline">\(\Q_p\)</span></strong>. Information mod <span class="math inline">\(p\)</span>, with Hensel’s lemma, settles an “infinite-precision” question.</p>
+<p><strong>The case <span class="math inline">\(p=2\)</span>.</strong> Here <span class="math inline">\(f&#39;(x)=2x\)</span> is always divisible by <span class="math inline">\(2\)</span>, and the Hensel lemma above does not apply. One needs a strengthened version [standard]: if <span class="math inline">\(|f(a_0)|_p&lt;|f&#39;(a_0)|_p^2\)</span>, there is a unique root <span class="math inline">\(a\)</span> with <span class="math inline">\(|a-a_0|_p&lt;|f&#39;(a_0)|_p\)</span> (the proof is the same: put <span class="math inline">\(t=|f(a_0)|_p/|f&#39;(a_0)|_p^2&lt;1\)</span>, replace the inductive claim by <span class="math inline">\(|f&#39;(a_n)|_p=|f&#39;(a_0)|_p\)</span> and <span class="math inline">\(|f(a_n)|_p\le|f&#39;(a_0)|_p^2\,t^{2^n}\)</span>, so that <span class="math inline">\(|h_n|_p\le|f&#39;(a_0)|_p\,t^{2^n}&lt;|f&#39;(a_0)|_p\)</span>, and copy the remaining steps). For <span class="math inline">\(f(x)=x^2-a\)</span> (<span class="math inline">\(a\)</span> odd) and <span class="math inline">\(a_0=1\)</span>: <span class="math inline">\(|f&#39;(1)|_2^2=|2|_2^2=1/4\)</span>, and the condition becomes <span class="math inline">\(|1-a|_2&lt;1/4\)</span>, i.e. <span class="math inline">\(8\mid a-1\)</span>. Conclusion [standard]: <strong>an odd <span class="math inline">\(a\)</span> is a square in <span class="math inline">\(\Q_2\)</span> if and only if <span class="math inline">\(a\equiv1\pmod8\)</span></strong> (necessity: odd squares are all <span class="math inline">\(\equiv1\pmod8\)</span>).</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: d ≡ 7 (mod 8) and &#39;2 splits&#39;</span></div>
+<ul>
+<li>The proof chooses <span class="math inline">\(d\equiv7\pmod8\)</span> (Section 5.7, Chapter 7), so <span class="math inline">\(-d\equiv1\pmod8\)</span>, and by the result above <span class="math inline">\(\sqrt{-d}\in\Q_2\)</span>. From the point of view of <span class="math inline">\(\Q_2\)</span>, <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> brings “nothing new” at <span class="math inline">\(2\)</span>; this is the <span class="math inline">\(p\)</span>-adic way of saying “<span class="math inline">\(2\)</span> splits in <span class="math inline">\(K\)</span>” (Chapter 7, <span class="math inline">\(\chi_K(2)=1\)</span>; for the definition of splitting and why <span class="math inline">\(2\)</span> splits when <span class="math inline">\(-d\equiv1\pmod8\)</span>, see Section 19.5). For example <span class="math inline">\(d=7\)</span>: both roots of <span class="math inline">\(\sqrt{-7}\)</span> have units digit <span class="math inline">\(1\)</span> (they are both odd); the strengthened Hensel lemma with <span class="math inline">\(a_0=1\)</span> produces the one that is <span class="math inline">\(\equiv1\pmod4\)</span>, <span class="math inline">\(\sqrt{-7}=1+0\cdot2+1\cdot2^2+0\cdot2^3+1\cdot2^4+\cdots\in\Z_2\)</span>; check <span class="math inline">\(21^2+7=448=2^6\cdot7\)</span>.</li>
+<li>[code] The lemma <code>ne_two_of_chiK_ne_one</code> in <code>New/Derivatives/FormalGroup/FrobeniusCongruence</code> says (in that file <span class="math inline">\(d\equiv7\pmod8\)</span> is prime): if <span class="math inline">\(p\)</span> does not split in <span class="math inline">\(\Q(\sqrt{-d})\)</span>, then <span class="math inline">\(p\ne2\)</span>, “as 2 splits”.</li>
+<li>Likewise, for an odd prime <span class="math inline">\(p\ne d\)</span>, <span class="math inline">\(p\)</span> is inert in <span class="math inline">\(K\)</span> (<span class="math inline">\(\chi_K(p)=-1\)</span>) if and only if <span class="math inline">\(\left(\frac{-d}p\right)=-1\)</span>, if and only if <span class="math inline">\(\sqrt{-d}\notin\Q_p\)</span>. At inert primes <span class="math inline">\(K\)</span> brings a genuine quadratic extension <span class="math inline">\(\Q_p(\sqrt{-d})\)</span> (Section 21.8). Video chapter 3 at 1:31:19 “divisibility at inert primes” happens at exactly these primes.</li>
+</ul>
+</div>
+<h2 id="s21-23">21.7 A glimpse of p-adic analysis: the price of factorials</h2>
+<h3 id="s21-24">A convergence test for series</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Convergence of p-adic series</span></div>
+<p>A series <span class="math inline">\(\sum_{n\ge0}a_n\)</span> (<span class="math inline">\(a_n\in\Q_p\)</span>) converges in <span class="math inline">\(\Q_p\)</span> if and only if <span class="math inline">\(|a_n|_p\to0\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Necessity is as for the reals: <span class="math inline">\(a_n=S_n-S_{n-1}\to0\)</span>. Sufficiency: for <span class="math inline">\(m&gt;n\)</span>, <span class="math display">\[|S_m-S_n|_p=|a_{n+1}+\cdots+a_m|_p\le\max_{n&lt;k\le m}|a_k|_p,\]</span> and the right side tends to <span class="math inline">\(0\)</span> as <span class="math inline">\(n\to\infty\)</span>, so the partial sums form a Cauchy sequence and converge by completeness.</p>
+</div>
+<p>This is worlds apart from the reals: in <span class="math inline">\(\R\)</span>, the harmonic series <span class="math inline">\(\sum\frac1n\)</span> has terms tending to <span class="math inline">\(0\)</span> but diverges (Section 2.6). In <span class="math inline">\(\Q_p\)</span> this never happens. A fun example: the partial sums of <span class="math inline">\(\sum_{n\ge1}n\cdot n!\)</span> are <span class="math inline">\((N+1)!-1\)</span> (Exercise 8), and <span class="math inline">\(v_p((N+1)!)\to\infty\)</span>, so this series <strong>converges to <span class="math inline">\(-1\)</span> in every <span class="math inline">\(\Q_p\)</span></strong>, while in <span class="math inline">\(\R\)</span> it diverges to <span class="math inline">\(+\infty\)</span>.</p>
+<h3 id="s21-25">Why the exponential series converges only on a small disk</h3>
+<p>In <span class="math inline">\(\R\)</span> and <span class="math inline">\(\C\)</span>, <span class="math inline">\(e^x=\sum_{n\ge0}\frac{x^n}{n!}\)</span> converges for all <span class="math inline">\(x\)</span>, because <span class="math inline">\(n!\)</span> grows very fast and <span class="math inline">\(\frac1{n!}\)</span> is a tiny real number. In <span class="math inline">\(\Q_p\)</span> it is the other way round: <span class="math inline">\(n!\)</span> is divisible by many powers of <span class="math inline">\(p\)</span>, <span class="math inline">\(|n!|_p\)</span> is small, so <span class="math inline">\(\left|\frac1{n!}\right|_p\)</span> is <strong>large</strong>. The factorial in the denominator is a <span class="math inline">\(p\)</span>-adic loss. How much is lost is given precisely by Legendre’s formula from Chapter 5.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: An upper bound for v_p(n!)</span></div>
+<p>For <span class="math inline">\(n\ge1\)</span>, <span class="math display">\[v_p(n!)=\frac{n-s_p(n)}{p-1}\le\frac{n-1}{p-1},\]</span> where <span class="math inline">\(s_p(n)\)</span> is the sum of the base-<span class="math inline">\(p\)</span> digits of <span class="math inline">\(n\)</span>. Equality holds if and only if <span class="math inline">\(n\)</span> is a power of <span class="math inline">\(p\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>The equation is Exercise 8(b) of Chapter 5, whose answer gives the proof: substitute <span class="math inline">\(n=\sum_ia_ip^i\)</span> into Legendre’s formula <span class="math inline">\(v_p(n!)=\sum_{k\ge1}\lfloor n/p^k\rfloor\)</span>; the <span class="math inline">\(i\)</span>-th digit <span class="math inline">\(a_i\)</span> contributes <span class="math inline">\(a_i(p^{i-1}+\cdots+p+1)=a_i\frac{p^i-1}{p-1}\)</span>, and summing over <span class="math inline">\(i\)</span> gives <span class="math inline">\(\frac{n-s_p(n)}{p-1}\)</span>. Since <span class="math inline">\(n\ge1\)</span> has at least one nonzero digit, <span class="math inline">\(s_p(n)\ge1\)</span>, which gives the inequality; <span class="math inline">\(s_p(n)=1\)</span> if and only if the base-<span class="math inline">\(p\)</span> representation of <span class="math inline">\(n\)</span> is <span class="math inline">\(100\cdots0\)</span>, i.e. <span class="math inline">\(n=p^k\)</span>.</p>
+</div>
+<p>Example: <span class="math inline">\(v_3(9!)=\lfloor9/3\rfloor+\lfloor9/9\rfloor=4=\frac{9-1}{2}\)</span> (<span class="math inline">\(9=3^2\)</span>, equality); <span class="math inline">\(v_3(10!)=4\)</span>, and <span class="math inline">\(\frac{10-s_3(10)}{2}=\frac{10-2}2=4\)</span> (<span class="math inline">\(10=101_{(3)}\)</span>).</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Radius of convergence of the p-adic exponential</span></div>
+<p>Let <span class="math inline">\(x\)</span> lie in <span class="math inline">\(\Q_p\)</span> (or in a finite extension of it, where <span class="math inline">\(v_p\)</span> can take fractional values; see the remark below). The series <span class="math inline">\(\sum_{n\ge0}\frac{x^n}{n!}\)</span> converges if and only if <span class="math display">\[v_p(x)&gt;\frac1{p-1},\qquad\text{i.e.}\qquad|x|_p&lt;p^{-1/(p-1)} .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Write <span class="math inline">\(v=v_p(x)\)</span>. The valuation of the <span class="math inline">\(n\)</span>-th term is <span class="math inline">\(v_p\!\left(\frac{x^n}{n!}\right)=nv-v_p(n!)\)</span>.</p>
+<p>If <span class="math inline">\(v&gt;\frac1{p-1}\)</span>: by the lemma, <span class="math display">\[nv-v_p(n!)\ \ge\ nv-\frac{n-1}{p-1}=n\Big(v-\frac1{p-1}\Big)+\frac1{p-1}\ \to\ +\infty,\]</span> i.e. <span class="math inline">\(\left|\frac{x^n}{n!}\right|_p\to0\)</span>, and the series converges by the previous theorem.</p>
+<p>If <span class="math inline">\(v\le\frac1{p-1}\)</span>: take <span class="math inline">\(n=p^k\)</span>, where the lemma is an equality: <span class="math display">\[p^kv-\frac{p^k-1}{p-1}=p^k\Big(v-\frac1{p-1}\Big)+\frac1{p-1}\ \le\ \frac1{p-1}.\]</span> So infinitely many terms have absolute value <span class="math inline">\(\ge p^{-1/(p-1)}\)</span>; the terms do not tend to <span class="math inline">\(0\)</span>, and the series diverges.</p>
+</div>
+<p>In <span class="math inline">\(\Q_p\)</span> itself <span class="math inline">\(v\)</span> only takes integer values, so the condition is: for odd <span class="math inline">\(p\)</span>, <span class="math inline">\(v_p(x)\ge1\)</span> (<span class="math inline">\(x\in p\Z_p\)</span>); for <span class="math inline">\(p=2\)</span>, <span class="math inline">\(v_2(x)\ge2\)</span> (<span class="math inline">\(x\in4\Z_2\)</span>). For example, <span class="math inline">\(\exp(3)\)</span> converges in <span class="math inline">\(\Q_3\)</span>, while <span class="math inline">\(\exp(2)\)</span> diverges in <span class="math inline">\(\Q_2\)</span>: <span class="math inline">\(v_2\big(\frac{2^n}{n!}\big)=n-v_2(n!)=s_2(n)\)</span>, which equals <span class="math inline">\(1\)</span> at <span class="math inline">\(n=2^k\)</span>, so the terms do not tend to <span class="math inline">\(0\)</span>.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Fractional valuations</span></div>
+<p>In finite extensions of <span class="math inline">\(\Q_p\)</span>, <span class="math inline">\(v_p\)</span> can take fractional values. For example, in <span class="math inline">\(\Q_3(\sqrt3)\)</span>, <span class="math inline">\((\sqrt3)^2=3\)</span>, so <span class="math inline">\(v_3(\sqrt3)=\frac12\)</span>. Here the threshold <span class="math inline">\(\frac1{p-1}=\frac12\)</span> bites exactly: <span class="math inline">\(\exp(\sqrt3)\)</span> diverges in <span class="math inline">\(\Q_3(\sqrt3)\)</span>. The phrase “radius of convergence <span class="math inline">\(p^{-1/(p-1)}\)</span>” only makes complete sense in a big field containing all these fractional valuations (the algebraic closure of <span class="math inline">\(\Q_p\)</span> and its completion <span class="math inline">\(\C_p\)</span>) [standard].</p>
+</div>
+<p>The table below lists the valuations of the first 12 terms; the last row is the logarithm series (see below) for comparison:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(12\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(v_3(n!)\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(v_3(3^n/n!)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(v_2(2^n/n!)=s_2(n)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(v_2(4^n/n!)\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(9\)</span></td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The second row tends to infinity (<span class="math inline">\(\exp(3)\)</span> converges in <span class="math inline">\(\Q_3\)</span>), but steps back at <span class="math inline">\(n=9=3^2\)</span>: <span class="math inline">\(9!\)</span> suddenly gains two factors of <span class="math inline">\(3\)</span>. The third row drops back to <span class="math inline">\(1\)</span> at <span class="math inline">\(n=1,2,4,8\)</span> (<span class="math inline">\(\exp(2)\)</span> diverges in <span class="math inline">\(\Q_2\)</span>). The fourth row tends to infinity (<span class="math inline">\(\exp(4)\)</span> converges in <span class="math inline">\(\Q_2\)</span>).</p>
+<p><strong>The logarithm series</strong> <span class="math inline">\(\ln(1+x)=\sum_{n\ge1}(-1)^{n+1}\frac{x^n}n\)</span> converges much better: the denominator is <span class="math inline">\(n\)</span>, not <span class="math inline">\(n!\)</span>, and <span class="math inline">\(v_p(n)\le\log_pn\)</span>, so <span class="math inline">\(v_p\big(\frac{x^n}n\big)\ge nv-\log_pn\to\infty\)</span> as soon as <span class="math inline">\(v&gt;0\)</span>. It converges on <span class="math inline">\(|x|_p&lt;1\)</span>. On <span class="math inline">\(|x|_p&lt;p^{-1/(p-1)}\)</span>, <span class="math inline">\(\exp\)</span> and <span class="math inline">\(\ln\)</span> are inverse to each other [standard].</p>
+<div class="widget" data-wid="ch21-exp"><div class="wcap">Interactive demo: The p-adic exponential series: plot the valuations v_p(xⁿ/n!) = n·v − v_p(n!) of the terms and see when they tend to infinity; at powers of p they hit the Legendre lower bound<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Factorial denominators and the divisibility budget</span></div>
+<ul>
+<li>[inference] Video chapter 3 at 1:27:31 “derivatives, Taylor coefficients and the divisibility budget”: Taylor coefficients are <span class="math inline">\(\frac{f^{(j)}(0)}{j!}\)</span>. Even if all derivatives are “<span class="math inline">\(p\)</span>-adically integral”, dividing by <span class="math inline">\(j!\)</span> loses <span class="math inline">\(v_p(j!)\approx\frac j{p-1}\)</span> <span class="math inline">\(p\)</span>-adic digits, exactly the phenomenon in the exponential series above. The divisibility the proof needs must still show a surplus after deducting this “factorial loss”, hence the word “budget”.</li>
+<li>[code] The size entry in the GUIDE.md glossary: <span class="math inline">\(s_\infty(j)=\ln j!+j\ln(M/\Omega)\)</span> is the amount charged for the <span class="math inline">\(j\)</span>-th derivative. The <span class="math inline">\(\ln j!\)</span> in it satisfies an identity: <span class="math inline">\(\ln j!=\sum_pv_p(j!)\ln p\)</span> (Section 5.9), which is just the logarithm of the product formula <span class="math inline">\(|j!|_\infty\prod_p|j!|_p=1\)</span> for <span class="math inline">\(j!\)</span> itself. [inference] An intuitive reading: <span class="math inline">\(j\)</span>-th derivative <span class="math inline">\(=j!\times\)</span> (Taylor coefficient); the factor <span class="math inline">\(j!\)</span> adds <span class="math inline">\(\ln j!\)</span> to the size at the infinite place and, over all finite places together, subtracts <span class="math inline">\(\sum_pv_p(j!)\ln p\)</span> from the <span class="math inline">\(p\)</span>-adic size; the two are numerically equal and opposite, so in the “total ledger over all places” multiplying by <span class="math inline">\(j!\)</span> or not changes nothing. Note this is only a bookkeeping intuition: the proof does not exploit the divisibility of <span class="math inline">\(j!\)</span> at every prime, and how each term is actually booked will only be clear in Chapter 28.</li>
+<li>[code] The header of <code>FrobeniusCongruence</code> (<span class="math inline">\(d\equiv7\pmod8\)</span> prime, <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>; <span class="math inline">\(\pi_p\)</span> is <span class="math inline">\(\sqrt{-d}\)</span> when <span class="math inline">\(p=d\)</span> and <span class="math inline">\(p\)</span> otherwise; <span class="math inline">\(q_p\)</span> is <span class="math inline">\(p^2\)</span> for inert <span class="math inline">\(p\)</span> and <span class="math inline">\(p\)</span> otherwise): at a non-split prime <span class="math inline">\(p\)</span>, <span class="math inline">\(\theta(\pi_pz)/\theta(z)^{q_p}\)</span> is <span class="math inline">\(1\)</span> mod <span class="math inline">\(\pi_p\)</span> in <span class="math inline">\(\mathcal O[[y]]\)</span>, where <span class="math inline">\(\mathcal O\)</span> is the valuation ring of <span class="math inline">\(\C_p\)</span> (written <code>ℂ_[p]</code> in the code), i.e. the elements with <span class="math inline">\(|x|_p\le1\)</span>; <code>PadicPlace p</code> is a chosen ring homomorphism <span class="math inline">\(\iota_p:\C\to\C_p\)</span>, and <code>taylorVia ιₚ f</code> is the power series obtained by sending the Taylor coefficients of <span class="math inline">\(f\)</span> into <span class="math inline">\(\C_p\)</span> via <span class="math inline">\(\iota_p\)</span>. It follows that <span class="math inline">\(g=-\ln\theta\)</span> satisfies <span class="math inline">\(q_pg(z)-g(\pi_pz)\in\pi_p\mathcal O[[y]]\)</span>. This is one source of the <span class="math inline">\(p\)</span>-adic divisibility of Taylor coefficients of theta functions.</li>
+</ul>
+</div>
+<h2 id="s21-26">21.8 Places, completions and the product formula for number fields</h2>
+<p>So far everything has been over <span class="math inline">\(\Q\)</span>. The numbers in the GRH proof live in number fields (Chapter 18): the quadratic field <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> (Chapter 19), cyclotomic and CM fields <span class="math inline">\(E\)</span> (Chapter 20). This section <strong>only states</strong> results, with notation as in Chapters 18–20: <span class="math inline">\(K\)</span> is a number field of degree <span class="math inline">\(n\)</span>, <span class="math inline">\(\mathcal O_K\)</span> its ring of integers, <span class="math inline">\(\mathfrak p\)</span> a nonzero prime ideal of <span class="math inline">\(\mathcal O_K\)</span>, <span class="math inline">\(N\mathfrak p=|\mathcal O_K/\mathfrak p|\)</span> its norm, and <span class="math inline">\(v_{\mathfrak p}(x)\)</span> the exponent of <span class="math inline">\(\mathfrak p\)</span> in the prime ideal factorization of the principal ideal <span class="math inline">\((x)\)</span>.</p>
+<h3 id="s21-27">Places of a number field</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Places of a number field and their normalized absolute values [standard]</span></div>
+<p>A number field <span class="math inline">\(K\)</span> of degree <span class="math inline">\(n\)</span> has <span class="math inline">\(n\)</span> embeddings <span class="math inline">\(\sigma:K\to\C\)</span>, of which <span class="math inline">\(r_1\)</span> are real (with image in <span class="math inline">\(\R\)</span>) and the rest come in <span class="math inline">\(r_2\)</span> complex-conjugate pairs, <span class="math inline">\(r_1+2r_2=n\)</span>.</p>
+<ul>
+<li><strong>Infinite places</strong>: each real embedding gives a place, <span class="math inline">\(|x|_\sigma=|\sigma(x)|\)</span>; each pair of complex-conjugate embeddings gives a place, <span class="math inline">\(|x|_\sigma=|\sigma(x)|^2\)</span>.</li>
+<li><strong>Finite places</strong>: each nonzero prime ideal <span class="math inline">\(\mathfrak p\)</span> gives a place, <span class="math inline">\(|x|_{\mathfrak p}=N\mathfrak p^{-v_{\mathfrak p}(x)}\)</span>.</li>
+</ul>
+<p>Ostrowski’s theorem for number fields [standard]: every nontrivial absolute value on <span class="math inline">\(K\)</span> is equivalent to one of these places.</p>
+</div>
+<p>Taking the <strong>square</strong> at complex places looks strange, and <span class="math inline">\(|\cdot|^2\)</span> does not satisfy the triangle inequality (<span class="math inline">\(|1+1|^2=4&gt;|1|^2+|1|^2\)</span>). This “normalization” is chosen to make the product formula hold. The unified reason: each place <span class="math inline">\(v\)</span> has a completion <span class="math inline">\(K_v\)</span> (below), and <span class="math inline">\(|x|_v\)</span> equals the absolute value (using <span class="math inline">\(|\cdot|_\infty\)</span> or <span class="math inline">\(|\cdot|_p\)</span> accordingly) of the norm of <span class="math inline">\(x\)</span> from <span class="math inline">\(K_v\)</span> to <span class="math inline">\(\R\)</span> or <span class="math inline">\(\Q_p\)</span>; for a complex place, <span class="math inline">\(N_{\C/\R}(z)=z\bar z=|z|^2\)</span> [standard].</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The product formula for number fields [standard]</span></div>
+<p>For <span class="math inline">\(x\in K^\times\)</span>, only finitely many places have <span class="math inline">\(|x|_v\ne1\)</span>, and <span class="math inline">\(\prod_v|x|_v=1\)</span>.</p>
+</div>
+<p><strong>Idea.</strong> The product over the infinite places is <span class="math inline">\(\prod_{\sigma}|\sigma(x)|\)</span> over all <span class="math inline">\(n\)</span> embeddings (the square at a complex place counts both members of a conjugate pair), which equals <span class="math inline">\(|N_{K/\Q}(x)|\)</span> (Section 18.9: the norm is the product of all conjugates). The product over the finite places is <span class="math inline">\(\prod_{\mathfrak p}N\mathfrak p^{-v_{\mathfrak p}(x)}=N((x))^{-1}\)</span>, where <span class="math inline">\(N((x))\)</span> is the norm of the principal ideal <span class="math inline">\((x)\)</span>; and <span class="math inline">\(N((x))=|N_{K/\Q}(x)|\)</span> (for quadratic fields see Chapter 19). Multiplying gives <span class="math inline">\(1\)</span>. Another view: apply the rational product formula to the rational number <span class="math inline">\(N_{K/\Q}(x)\)</span>, and split each <span class="math inline">\(|N_{K/\Q}(x)|_p\)</span> into the contributions of the places above <span class="math inline">\(p\)</span>.</p>
+<h3 id="s21-28">Checking in quadratic fields</h3>
+<p><strong>Example 1: <span class="math inline">\(K=\Q(\sqrt{-7})\)</span>, <span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span>.</strong> This is the example used often in Chapters 16 and 19; <span class="math inline">\(\mathcal O_K=\Z[\omega]\)</span>. <span class="math inline">\(K\)</span> is imaginary quadratic, <span class="math inline">\(r_1=0\)</span>, <span class="math inline">\(r_2=1\)</span>, with a single complex place: <span class="math inline">\(|\omega|_\infty=|\omega|^2=\omega\bar\omega=\frac{1+7}4=2\)</span>. On the other hand <span class="math inline">\(2=\omega\bar\omega\)</span>, and <span class="math inline">\(2\)</span> splits in <span class="math inline">\(K\)</span> into two prime ideals <span class="math inline">\(\mathfrak p=(\omega)\)</span> and <span class="math inline">\(\bar{\mathfrak p}=(\bar\omega)\)</span>, both of norm <span class="math inline">\(2\)</span>; they are different because <span class="math inline">\(\omega+\bar\omega=1\)</span>, and no proper ideal can contain both <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\bar\omega\)</span>. So <span class="math inline">\(v_{\mathfrak p}(\omega)=1\)</span> and <span class="math inline">\(v_{\bar{\mathfrak p}}(\omega)=0\)</span>: <span class="math display">\[|\omega|_\infty\cdot|\omega|_{\mathfrak p}\cdot|\omega|_{\bar{\mathfrak p}}=2\cdot\tfrac12\cdot1=1 .\]</span> Now take <span class="math inline">\(x=3\)</span>. <span class="math inline">\(\left(\frac{-7}3\right)=\left(\frac23\right)=-1\)</span>, so <span class="math inline">\(3\)</span> is inert in <span class="math inline">\(K\)</span>, <span class="math inline">\((3)\)</span> itself is a prime ideal, of norm <span class="math inline">\(9\)</span>. <span class="math inline">\(|3|_\infty=3^2=9\)</span>, <span class="math inline">\(|3|_{(3)}=9^{-1}\)</span>, and the product is <span class="math inline">\(1\)</span>. Note that without the square at the complex place both examples would be off by a square root.</p>
+<p><strong>Example 2: <span class="math inline">\(K=\Q(\sqrt2)\)</span>.</strong> A real quadratic field with two real places, <span class="math inline">\(\sigma_1(\sqrt2)=\sqrt2\)</span> and <span class="math inline">\(\sigma_2(\sqrt2)=-\sqrt2\)</span>. The unit <span class="math inline">\(u=1+\sqrt2\)</span>: <span class="math inline">\(|u|_{\sigma_1}|u|_{\sigma_2}=(1+\sqrt2)(\sqrt2-1)=1\)</span>, and since <span class="math inline">\(u\)</span> is a unit, <span class="math inline">\(|u|_{\mathfrak p}=1\)</span> at all finite places. The product formula holds, and we see clearly: <strong>a number can be large at one infinite place (<span class="math inline">\(2.414\)</span>) as long as it is correspondingly small at another infinite place (<span class="math inline">\(0.414\)</span>)</strong>. <span class="math inline">\(x=3+\sqrt2\)</span>: norm <span class="math inline">\(9-2=7\)</span>, product over the two real places <span class="math inline">\((3+\sqrt2)(3-\sqrt2)=7\)</span>; <span class="math inline">\(7\)</span> splits in <span class="math inline">\(K\)</span> (<span class="math inline">\(3^2\equiv2\pmod7\)</span>), <span class="math inline">\((3+\sqrt2)\)</span> is a prime ideal of norm <span class="math inline">\(7\)</span>, and <span class="math inline">\(|x|_{(3+\sqrt2)}=\frac17\)</span>. The product is <span class="math inline">\(1\)</span>.</p>
+<h3 id="s21-29">Completions</h3>
+<p>Completing <span class="math inline">\(\Q\)</span> under <span class="math inline">\(|\cdot|_p\)</span> gives <span class="math inline">\(\Q_p\)</span>. Likewise, completing a number field <span class="math inline">\(K\)</span> under the absolute value of each place <span class="math inline">\(v\)</span> gives the <strong>completion</strong> <span class="math inline">\(K_v\)</span> [standard]:</p>
+<ul>
+<li>Real place: <span class="math inline">\(K_v=\R\)</span>; complex place: <span class="math inline">\(K_v=\C\)</span>.</li>
+<li>Finite place <span class="math inline">\(\mathfrak p\)</span> (with <span class="math inline">\(\mathfrak p\)</span> above <span class="math inline">\(p\)</span>, i.e. <span class="math inline">\(p\in\mathfrak p\)</span>): <span class="math inline">\(K_{\mathfrak p}\)</span> is a finite extension of <span class="math inline">\(\Q_p\)</span>; its “ring of integers” <span class="math inline">\(\mathcal O_{K_{\mathfrak p}}\)</span> is the completion of <span class="math inline">\(\mathcal O_K\)</span> at <span class="math inline">\(\mathfrak p\)</span>, and its residue field mod <span class="math inline">\(\mathfrak p\)</span> is <span class="math inline">\(\mathcal O_K/\mathfrak p\)</span>.</li>
+</ul>
+<p>For a quadratic field <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> and an odd prime <span class="math inline">\(p\ne d\)</span>, combining with Section 21.6 [standard]:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span> in <span class="math inline">\(K\)</span></th>
+<th><span class="math inline">\(\sqrt{-d}\in\Q_p\)</span>?</th>
+<th>places above <span class="math inline">\(p\)</span></th>
+<th>completion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>split (<span class="math inline">\(\chi_K(p)=1\)</span>)</td>
+<td>yes</td>
+<td>two</td>
+<td>both are <span class="math inline">\(\Q_p\)</span> (corresponding to the two square roots of <span class="math inline">\(-d\)</span> in <span class="math inline">\(\Q_p\)</span>)</td>
+</tr>
+<tr class="even">
+<td>inert (<span class="math inline">\(\chi_K(p)=-1\)</span>)</td>
+<td>no</td>
+<td>one</td>
+<td><span class="math inline">\(\Q_p(\sqrt{-d})\)</span>, the quadratic <strong>unramified</strong> extension of <span class="math inline">\(\Q_p\)</span>, residue field <span class="math inline">\(\F_{p^2}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>“Unramified” means: <span class="math inline">\(p\)</span> remains a “uniformizer” in the extension (<span class="math inline">\(v(p)=1\)</span>, unlike <span class="math inline">\(\Q_3(\sqrt3)\)</span> where <span class="math inline">\(p\)</span> becomes the square of a uniformizer), and the extension comes entirely from the residue field growing from <span class="math inline">\(\F_p\)</span> to <span class="math inline">\(\F_{p^2}\)</span>. The place at an inert prime has <span class="math inline">\(|p|_v=|N(p)|_p=|p^2|_p=p^{-2}=N\mathfrak p^{-1}\)</span>, consistent with the definition above. In <code>FrobeniusCongruence</code>, the <span class="math inline">\(q_p\)</span> at a non-split prime is <span class="math inline">\(p^2\)</span> for inert <span class="math inline">\(p\)</span> [code], which is exactly the size of this residue field.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: How grh-lean represents &#39;a place at a prime&#39;</span></div>
+<ul>
+<li>[code] <code>New.PrimePadicIso</code> (defined in the <code>Heights</code> file) is a prime <span class="math inline">\(l\)</span> together with a field isomorphism <span class="math inline">\(\iota:\C\cong\overline{\Q}_l\)</span> (the algebraic closure of <span class="math inline">\(\Q_l\)</span>). Such isomorphisms exist but cannot be written down explicitly [standard].</li>
+<li>[inference] For an algebraic number <span class="math inline">\(x\)</span> (in some number field <span class="math inline">\(K\subset\C\)</span>), <span class="math inline">\(\|\iota(x)\|\)</span> is the absolute value of <span class="math inline">\(x\)</span> at some finite place <span class="math inline">\(\mathfrak p\)</span> of <span class="math inline">\(K\)</span> above <span class="math inline">\(l\)</span>, but normalized by “extending <span class="math inline">\(|\cdot|_l\)</span>”: on rationals it is just <span class="math inline">\(|\cdot|_l\)</span> (in the code the norm on <span class="math inline">\(\overline{\Q}_l\)</span> extends the norm on <span class="math inline">\(\Q_l\)</span>), rather than the normalization <span class="math inline">\(N\mathfrak p^{-v_{\mathfrak p}(x)}\)</span> of Section 21.8; the two differ by a power: the normalized <span class="math inline">\(|x|_{\mathfrak p}\)</span> equals <span class="math inline">\(\|\iota(x)\|^{[K_{\mathfrak p}:\Q_l]}\)</span> [standard]. Letting <span class="math inline">\(\iota\)</span> run over all isomorphisms runs over all places above <span class="math inline">\(l\)</span>. Likewise, letting <span class="math inline">\(\sigma\)</span> run over all automorphisms of <span class="math inline">\(\C\)</span>, <span class="math inline">\(|\sigma(x)|\)</span> runs over the sizes of all complex conjugates of <span class="math inline">\(x\)</span>. So the conditions “for all <span class="math inline">\(\sigma\)</span>” and “for all <span class="math inline">\(\iota\)</span>” in the code together mean “at every place”.</li>
+<li>[code] The gauge entry in the GUIDE.md glossary (<code>weylGauge</code>, <code>GaugeLe</code>): the <span class="math inline">\(p\)</span>-adic norm of the values of a form; “integral” means gauge <span class="math inline">\(\le1\)</span>. In <code>CONTENTS.md</code>, <code>New/UpperBound/Kernels/ThetaLiftGauge</code> (“p-adic gauge bounds for one theta lift and data from functions modulo an ideal”) and <code>New/UpperBound/Divisibility/ChainValuation</code> (“p-adic gauge bounds for chains of theta lifts and restrictions to <code>Y_m</code>”) are, judging from their titles, estimating this kind of <span class="math inline">\(p\)</span>-adic size.</li>
+</ul>
+</div>
+<h2 id="s21-30">21.9 Heights and the product formula in grh-lean</h2>
+<p>Now we can read <code>New/Reduction/Lattices/Heights</code> line by line. The file’s title is “The height of a family over all places: products, monotonicity and the product formula” [code].</p>
+<h3 id="s21-31">The rational product formula, Lean version</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: New.log_product_formula [code]</span></div>
+<p>For a rational <span class="math inline">\(q\)</span> and a natural number <span class="math inline">\(M\)</span>, if <span class="math inline">\(M\)</span> exceeds the absolute value of the numerator of <span class="math inline">\(q\)</span> and also exceeds the denominator of <span class="math inline">\(q\)</span>, then <span class="math display">\[\ln q+\sum_{p&lt;M,\ p\text{ prime}}\ln|q|_p=0 .\]</span> Here <code>log q</code> means <span class="math inline">\(\ln|q|\)</span>, with the convention <span class="math inline">\(\ln0=0\)</span> (code and literature write the natural log as log; this book writes ln).</p>
+</div>
+<p>This is the theorem of Section 21.4 written in logarithmic form, with “sum over all primes” truncated to “sum over primes below <span class="math inline">\(M\)</span>”: a sum in Lean must be finite, and at primes larger than the numerator and denominator <span class="math inline">\(\ln|q|_p=0\)</span>, so truncating changes nothing. The proof comment in the code says: factor numerator and denominator into primes and take logs; the <span class="math inline">\(p\)</span> term in <span class="math inline">\(\ln|q|\)</span> is <span class="math inline">\(v_p(q)\ln p\)</span>, which exactly cancels <span class="math inline">\(\ln|q|_p=-v_p(q)\ln p\)</span>. This is the one-line proof of Section 21.4. The convention <span class="math inline">\(\ln 0=0\)</span> makes the equation hold also for <span class="math inline">\(q=0\)</span> (both sides are <span class="math inline">\(0\)</span>), avoiding a case split.</p>
+<h3 id="s21-32">Heights</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Height HeightLe [code]</span></div>
+<p><span class="math inline">\(y\)</span> is a family of complex numbers, giving a <span class="math inline">\(y_\iota\)</span> for each <span class="math inline">\(\iota\)</span> (a prime <span class="math inline">\(l\)</span> and an isomorphism <span class="math inline">\(\C\cong\overline{\Q}_l\)</span>). We say <span class="math inline">\(y\)</span> has <strong>height at most <span class="math inline">\(c\)</span></strong> (<code>HeightLe c y</code>) if there are a complex number <span class="math inline">\(H\ne0\)</span>, a real <span class="math inline">\(\alpha\)</span> and reals <span class="math inline">\(h_l\ge0\)</span> such that:</p>
+<ol type="1">
+<li>for every automorphism <span class="math inline">\(\sigma\)</span> of <span class="math inline">\(\C\)</span>, <span class="math inline">\(\|\sigma H\|\le e^{\alpha}\)</span>;</li>
+<li>for every <span class="math inline">\(\iota\)</span> (with prime <span class="math inline">\(l\)</span>), <span class="math inline">\(\|\iota(H\cdot y_\iota)\|\le l^{h_l}\)</span>;</li>
+<li>for every finite set of primes <span class="math inline">\(T\)</span>, <span class="math inline">\(\alpha+\sum_{l\in T}h_l\ln l\le c\)</span>.</li>
+</ol>
+</div>
+<p>The height bound entry of the GUIDE.md glossary says the same thing and adds: heights add under products and can be negative; for the constant family <span class="math inline">\(1\)</span>, the product formula gives <span class="math inline">\(c\ge0\)</span> (<code>HeightLe.nonneg_of_one</code>) [code].</p>
+<p>How to understand this? First the simplest case: <span class="math inline">\(y\)</span> is a constant family, every <span class="math inline">\(y_\iota\)</span> equal to the same nonzero <strong>rational</strong> <span class="math inline">\(z\)</span>.</p>
+<ul>
+<li>The multiplier <span class="math inline">\(H\)</span> “clears denominators”: the size of <span class="math inline">\(H y_\iota\)</span> at each <span class="math inline">\(l\)</span> is at most <span class="math inline">\(l^{h_l}\)</span>. The smaller <span class="math inline">\(h_l\)</span>, the more “integral” <span class="math inline">\(z\)</span> is at <span class="math inline">\(l\)</span>.</li>
+<li><span class="math inline">\(\alpha\)</span> controls the size of the multiplier at infinity.</li>
+<li><span class="math inline">\(c\)</span> is the total ledger: the cost <span class="math inline">\(\alpha\)</span> at the infinite place plus the cost <span class="math inline">\(h_l\ln l\)</span> at each finite place.</li>
+</ul>
+<p><strong>An asymmetry in the definition.</strong> The file header points out [code]: the multiplier <span class="math inline">\(H\)</span> and the bound at infinity do not depend on <span class="math inline">\(\iota\)</span>, whereas <span class="math inline">\(y_\iota\)</span> may depend on <span class="math inline">\(\iota\)</span>, “so each prime may use its own twist”. In the proof, different primes test divisibility with different numbers (different twists; Section 16.10, “a pair of glasses for each prime”), which is why <code>HeightLe</code> lets <span class="math inline">\(y\)</span> vary with <span class="math inline">\(\iota\)</span>.</p>
+<h3 id="s21-33">Heights are nonnegative: an upgraded product formula</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: HeightLe.nonneg_of_one [code]</span></div>
+<p>If the constant family <span class="math inline">\(1\)</span> has height at most <span class="math inline">\(c\)</span>, then <span class="math inline">\(0\le c\)</span>.</p>
+</div>
+<p>First prove it in the rational case; this is exactly this chapter’s squeeze toy:</p>
+<div class="box proof"><div class="bl">Proof<span class="bt">: When H is rational</span></div>
+<p>The conditions say: <span class="math inline">\(H\ne0\)</span>, <span class="math inline">\(|H|_\infty\le e^\alpha\)</span>, and <span class="math inline">\(|H|_l\le l^{h_l}\)</span> at each prime <span class="math inline">\(l\)</span>. Taking logs and summing over all primes in the numerator and denominator of <span class="math inline">\(H\)</span>, the product formula gives <span class="math display">\[0=\ln|H|_\infty+\sum_l\ln|H|_l\ \le\ \alpha+\sum_lh_l\ln l\ \le\ c .\]</span></p>
+</div>
+<p>Compare with the squeeze toy of Section 21.4: <span class="math inline">\(A=e^{\alpha}\)</span>, <span class="math inline">\(B=\prod_l l^{h_l}\)</span>, conclusion <span class="math inline">\(AB\ge1\)</span>.</p>
+<p><strong>The general case in the code.</strong> <span class="math inline">\(H\)</span> is an arbitrary nonzero complex number. The proof in the code (following its comments) has four steps [code]:</p>
+<ol type="1">
+<li><strong><span class="math inline">\(H\)</span> is algebraic</strong>: its <span class="math inline">\(2\)</span>-adic size is uniformly bounded over all isomorphisms <span class="math inline">\(\iota:\C\cong\overline{\Q}_2\)</span> (here the <code>Heights</code> file cites the lemma <code>isAlgebraic_of_norm_complexToCp_le</code>, whose definition is not in the files this book quotes). [inference] Intuitively, these isomorphisms can send a transcendental number anywhere, so it cannot be bounded everywhere.</li>
+<li>Let <span class="math inline">\(q=N_{\Q(H)/\Q}(H)\)</span>, a nonzero rational, and <span class="math inline">\(n=[\Q(H):\Q]\)</span>.</li>
+<li>At each place, <span class="math inline">\(q\)</span> is the product of the <span class="math inline">\(n\)</span> conjugates of <span class="math inline">\(H\)</span>, so <span class="math inline">\(\ln|q|\le n\alpha\)</span> and <span class="math inline">\(\ln|q|_l\le n\,h_l\ln l\)</span> (lemma <code>norm_algebraMap_norm_gen_le</code>).</li>
+<li>Apply <code>log_product_formula</code> to <span class="math inline">\(q\)</span>: <span class="math inline">\(0=\ln|q|+\sum_l\ln|q|_l\le n(\alpha+\sum_lh_l\ln l)\le nc\)</span>, so <span class="math inline">\(c\ge0\)</span>.</li>
+</ol>
+<p>Steps 3 and 4 are exactly the idea of Section 21.8, “the number-field product formula = the rational product formula applied to the norm”.</p>
+<p><strong>Corollary <code>neg_le_of_norm_map_le</code> [code]</strong>: if <span class="math inline">\(z\ne0\)</span>, the constant family <span class="math inline">\(z\)</span> has height at most <span class="math inline">\(c\)</span>, and <span class="math inline">\(|\sigma z|\le e^{c&#39;}\)</span> for all <span class="math inline">\(\sigma\)</span>, then <span class="math inline">\(-c\le c&#39;\)</span>. The proof multiplies the constant family <span class="math inline">\(z^{-1}\)</span> (height at most <span class="math inline">\(c&#39;\)</span>, lemma <code>inv_const</code>) by <span class="math inline">\(z\)</span> to get the constant family <span class="math inline">\(1\)</span> with height at most <span class="math inline">\(c+c&#39;\)</span>, and then uses <code>nonneg_of_one</code>. How to read it: <span class="math inline">\(c\)</span> is the ledger at the finite places (the more divisible <span class="math inline">\(z\)</span> is, the more negative <span class="math inline">\(c\)</span>), <span class="math inline">\(c&#39;\)</span> is the ledger of complex size; the conclusion “<span class="math inline">\(c+c&#39;\ge0\)</span>” is “divisibility and size cannot both be too good”.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Toy of Section 21.4</th>
+<th><code>grh-lean</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>nonzero rational <span class="math inline">\(N\)</span></td>
+<td>nonzero algebraic number <span class="math inline">\(z\)</span> (or a family <span class="math inline">\(y_\iota\)</span>)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lvert N\rvert_\infty\le A\)</span></td>
+<td><span class="math inline">\(\lvert\sigma z\rvert\le e^{c&#39;}\)</span> for all <span class="math inline">\(\sigma\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\prod_p\lvert N\rvert_p\le B\)</span></td>
+<td><code>HeightLe c</code>: total ledger at finite places <span class="math inline">\(\le c\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(AB\ge1\)</span>, i.e. <span class="math inline">\(\ln A+\ln B\ge0\)</span></td>
+<td><span class="math inline">\(c+c&#39;\ge0\)</span> (<code>neg_le_of_norm_map_le</code>)</td>
+</tr>
+<tr class="odd">
+<td>product formula</td>
+<td><code>log_product_formula</code> plus taking norms</td>
+</tr>
+</tbody>
+</table>
+<p>The remaining lemmas in the file are “arithmetic rules for heights” [code]: <code>HeightLe.mul</code> (the product of two families has height at most <span class="math inline">\(c+c&#39;\)</span>), <code>HeightLe.prod</code>, <code>HeightLe.pow</code> (<span class="math inline">\(y^n\)</span> has height at most <span class="math inline">\(nc\)</span>), <code>HeightLe.mono</code> (a family smaller at each <span class="math inline">\(\iota\)</span> has smaller height), <code>HeightLe.rpow_mul</code> (multiplying by a rational power of a natural number prime to <span class="math inline">\(l\)</span> does not change the size at <span class="math inline">\(l\)</span>). They let the proof split a complicated number into many factors, book each separately, and add up. The <span class="math inline">\(b_{\text{denom}}\)</span> and <span class="math inline">\(b_{\text{volume}}\)</span> in the main theorem <code>covolume_add_index_nonneg</code> of Section 16.10 are heights expressed with <code>HeightLe</code>; the final “<span class="math inline">\(\ge0\)</span>” there comes from this section: the last step of the proof of <code>covolume_add_index_nonneg</code> applies <code>neg_le_of_norm_map_le</code> to <span class="math inline">\(\text{Gram}(1)\)</span>, and the latter follows from <code>nonneg_of_one</code> [code].</p>
+<h2 id="s21-34">21.10 A glimpse of adeles</h2>
+<p>The product formula makes one want to look at all places together. The <strong>adele ring</strong> is such an object: <span class="math display">\[\mathbb A_\Q=\Big\{(a_\infty,a_2,a_3,a_5,\dots):a_\infty\in\R,\ a_p\in\Q_p,\ a_p\in\Z_p\text{ for all but finitely many }p\Big\}.\]</span> Operations are componentwise. The condition “in <span class="math inline">\(\Z_p\)</span> for all but finitely many” is called a <strong>restricted product</strong>. Why this restriction? Because a rational <span class="math inline">\(x\)</span> has only finitely many primes in its denominator, its “diagonal image” <span class="math inline">\((x,x,x,\dots)\)</span> satisfies exactly this condition, so <span class="math inline">\(\Q\subseteq\mathbb A_\Q\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: ℚ is discrete in the adeles</span></div>
+<p>The only rational number in the set <span class="math inline">\(U=\{a\in\mathbb A_\Q:|a_\infty|&lt;\tfrac12,\ a_p\in\Z_p\text{ for all }p\}\)</span> is <span class="math inline">\(0\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(x\in\Q\)</span> has <span class="math inline">\(|x|_p\le1\)</span> for all <span class="math inline">\(p\)</span>, its denominator contains no prime, so <span class="math inline">\(x\in\Z\)</span>; then <span class="math inline">\(|x|&lt;\frac12\)</span> gives <span class="math inline">\(x=0\)</span>.</p>
+</div>
+<p>This is completely parallel to “<span class="math inline">\(\Z\)</span> is discrete in <span class="math inline">\(\R\)</span>” and “lattices are discrete” in Section 16.1: <strong><span class="math inline">\(\Q\)</span> sits in <span class="math inline">\(\mathbb A_\Q\)</span> like <span class="math inline">\(\Z\)</span> in <span class="math inline">\(\R\)</span>, as a “lattice”</strong>. Furthermore [standard], <span class="math inline">\(\mathbb A_\Q/\Q\)</span> is compact, with fundamental domain <span class="math inline">\([0,1)\times\prod_p\Z_p\)</span>, just as <span class="math inline">\([0,1)\)</span> is a fundamental domain for <span class="math inline">\(\R/\Z\)</span>.</p>
+<p><strong>Ideles and the module.</strong> The invertible elements of the adele ring form the <strong>idele group</strong> <span class="math inline">\(\mathbb A_\Q^\times\)</span>: all <span class="math inline">\(a_v\ne0\)</span>, and <span class="math inline">\(a_p\in\Z_p^\times\)</span> for all but finitely many <span class="math inline">\(p\)</span>. It has a <strong>module</strong> <span class="math display">\[|a|=\prod_{v\le\infty}|a_v|_v ,\]</span> a finite product since almost all factors are <span class="math inline">\(1\)</span>. The adelic statement of the product formula is:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Product formula = principal ideles have module 1</span></div>
+<p>For <span class="math inline">\(x\in\Q^\times\)</span>, the diagonal idele <span class="math inline">\((x,x,x,\dots)\)</span> has module <span class="math inline">\(1\)</span>.</p>
+</div>
+<p>The module has a geometric meaning [standard]: <span class="math inline">\(\mathbb A_\Q\)</span> carries a natural “volume” (Haar measure, the product of length on <span class="math inline">\(\R\)</span> and “volume <span class="math inline">\(1\)</span>” for each <span class="math inline">\(\Z_p\)</span>), and multiplying by an idele <span class="math inline">\(a\)</span> scales volume by <span class="math inline">\(|a|\)</span>. Multiplying by a rational <span class="math inline">\(x\)</span> maps the lattice <span class="math inline">\(\Q\)</span> to itself and so preserves the finite volume of the quotient <span class="math inline">\(\mathbb A_\Q/\Q\)</span>; hence <span class="math inline">\(|x|=1\)</span>. This is a “conceptual proof” of the product formula.</p>
+<p>For a number field <span class="math inline">\(K\)</span> one defines <span class="math inline">\(\mathbb A_K\)</span> in the same way (the restricted product of all <span class="math inline">\(K_v\)</span>); <span class="math inline">\(K\)</span> is discrete in <span class="math inline">\(\mathbb A_K\)</span>, and principal ideles have module <span class="math inline">\(1\)</span> (the product formula of Section 21.8) [standard].</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: grh-lean uses adeles heavily</span></div>
+<ul>
+<li>[code] The <code>Lib/Adelic</code> directory in <code>CONTENTS.md</code>, subtitled “Adeles, unitary groups and automorphic forms”. Within it, <code>Lib/Adelic/Adeles/Basic</code>: “Finite adeles of number fields: topology, idempotents, functoriality and base change”; <code>Lib/Adelic/Adeles/IdeleModulus</code>: “The module of an idele, Haar measure scaling and the norm map on finite adeles” (exactly the module and volume scaling above); <code>Lib/Adelic/Adeles/AdditiveCharacter</code>: “The additive character, Haar measures and the rational lattice in the adeles”; <code>Lib/Adelic/Adeles/StrongApproximation</code>: “Standard character, self-duality, strong approximation and one-sided Poisson summation”; <code>Lib/Adelic/Unitary/Defs</code>: “Adelic unitary groups over a CM field: levels, hermitian spaces, lattices and mass”; <code>Lib/Adelic/Reduction/MinkowskiTheorems</code>: “Adelic Minkowski theorems and counts of rational points in boxes”.</li>
+<li>[inference] The “algebraic modular forms on definite unitary groups” of Chapter 24 are functions on the adelic points of a unitary group; writing the local conditions (levels) at all primes into the adeles at once is why Hecke operators and “divisibility at each prime” can be handled uniformly. Video chapter 10 at 4:25:32 “the local dictionary, class field theory and duality” belongs to this layer.</li>
+</ul>
+</div>
+<h2 id="s21-35">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><strong>The <span class="math inline">\(p\)</span>-adic absolute value</strong> <span class="math inline">\(|x|_p=p^{-v_p(x)}\)</span>: the more divisible by <span class="math inline">\(p\)</span>, the smaller; <span class="math inline">\(p\)</span>-adically close means congruent modulo a high power of <span class="math inline">\(p\)</span>. It is multiplicative and satisfies the <strong>strong triangle inequality</strong> <span class="math inline">\(|x+y|_p\le\max(|x|_p,|y|_p)\)</span>, so every triangle is isosceles, every point of a ball is its center, and two balls are disjoint or nested; on the integers balls are residue classes, arranged in a <span class="math inline">\(p\)</span>-ary tree.</li>
+<li>The general definition of an <strong>absolute value</strong>; bounded on the integers if and only if non-archimedean. <strong>Ostrowski’s theorem</strong>: the nontrivial absolute values on <span class="math inline">\(\Q\)</span> are only positive powers of <span class="math inline">\(|\cdot|_\infty\)</span> and <span class="math inline">\(|\cdot|_p\)</span>. The equivalence classes are <strong>places</strong>; the places of <span class="math inline">\(\Q\)</span> are <span class="math inline">\(\infty\)</span> and all primes.</li>
+<li><strong>The product formula</strong> <span class="math inline">\(\prod_{v\le\infty}|x|_v=1\)</span> (<span class="math inline">\(x\in\Q^\times\)</span>), whose proof is the fundamental theorem of arithmetic. Reading: a nonzero number cannot be small everywhere; if <span class="math inline">\(|N|_\infty\le A\)</span> and <span class="math inline">\(\prod_p|N|_p\le B\)</span>, then <span class="math inline">\(AB\ge1\)</span>. This is the core principle of “squeezing from both sides” in the GRH proof.</li>
+<li><strong><span class="math inline">\(\Q_p\)</span></strong> is the Cauchy completion of <span class="math inline">\(\Q\)</span> under <span class="math inline">\(|\cdot|_p\)</span>; its elements have <span class="math inline">\(p\)</span>-adic expansions <span class="math inline">\(\sum_{k\ge m}a_kp^k\)</span>; <span class="math inline">\(\Z_p=\{|x|_p\le1\}\)</span>, <span class="math inline">\(\Z_p^\times=\{|x|_p=1\}\)</span>. <span class="math inline">\(-1=\sum(p-1)p^k\)</span>, <span class="math inline">\(\frac1{1-p}=\sum p^k\)</span>.</li>
+<li><strong>Hensel’s lemma</strong>: a simple root mod <span class="math inline">\(p\)</span> lifts uniquely to a root in <span class="math inline">\(\Z_p\)</span>, and Newton iteration doubles the precision at each step. <span class="math inline">\(\sqrt2\in\Q_7\)</span>, <span class="math inline">\(\sqrt2\notin\Q_5\)</span>; for an odd prime <span class="math inline">\(p\nmid a\)</span>, <span class="math inline">\(\sqrt a\in\Q_p\iff\left(\frac ap\right)=1\)</span>; an odd <span class="math inline">\(a\)</span> is a square in <span class="math inline">\(\Q_2\)</span> <span class="math inline">\(\iff a\equiv1\pmod8\)</span>, so <span class="math inline">\(\sqrt{-d}\in\Q_2\)</span> when <span class="math inline">\(d\equiv7\pmod8\)</span>.</li>
+<li><strong><span class="math inline">\(p\)</span>-adic analysis</strong>: a series converges <span class="math inline">\(\iff\)</span> its terms <span class="math inline">\(\to0\)</span>; since <span class="math inline">\(v_p(n!)\le\frac{n-1}{p-1}\)</span>, <span class="math inline">\(\exp\)</span> converges exactly on <span class="math inline">\(|x|_p&lt;p^{-1/(p-1)}\)</span>. Factorial denominators are a <span class="math inline">\(p\)</span>-adic loss.</li>
+<li><strong>Number fields</strong>: the places are real embeddings, pairs of complex embeddings (using <span class="math inline">\(|\cdot|^2\)</span>) and prime ideals (<span class="math inline">\(N\mathfrak p^{-v_{\mathfrak p}}\)</span>); the product formula still holds; the completion at an inert prime is the quadratic unramified extension of <span class="math inline">\(\Q_p\)</span>. <code>HeightLe</code> in <code>grh-lean</code> records “the size at every place” as one total ledger, and <code>HeightLe.nonneg_of_one</code> is the product formula. <strong>Adeles</strong> put all places together; <span class="math inline">\(\Q\)</span> is discrete in them, and the product formula says principal ideles have module <span class="math inline">\(1\)</span>.</li>
+</ul>
+</div>
+<h2 id="s21-36">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>For <span class="math inline">\(x=600/49\)</span> and <span class="math inline">\(x=-3/1024\)</span>, list all places <span class="math inline">\(v\)</span> with <span class="math inline">\(|x|_v\ne1\)</span> together with <span class="math inline">\(|x|_v\)</span>, and verify the product formula.</li>
+<li><ol type="a">
+<li>Prove that <span class="math inline">\((a+b)^s\le a^s+b^s\)</span> for <span class="math inline">\(a,b\ge0\)</span> and <span class="math inline">\(0&lt;s\le1\)</span>, and deduce that <span class="math inline">\(|\cdot|_\infty^s\)</span> is an absolute value. (b) Explain why <span class="math inline">\(|\cdot|_\infty^2\)</span> is not an absolute value. (c) Prove that <span class="math inline">\(|\cdot|_p^s\)</span> is an absolute value for any <span class="math inline">\(s&gt;0\)</span>.</li>
+</ol></li>
+<li>In <span class="math inline">\(\Q_p\)</span>, suppose <span class="math inline">\(|x-y|_p&lt;|y|_p\)</span>. Prove that <span class="math inline">\(|x|_p=|y|_p\)</span>. Use this to find the <span class="math inline">\(p\)</span>-adic absolute value of <span class="math inline">\(1+p+p^2+\cdots+p^{n}\)</span>. What about <span class="math inline">\(\frac{1}{1-p}\)</span>?</li>
+<li>Find the first 6 <span class="math inline">\(p\)</span>-adic digits of: (a) <span class="math inline">\(\frac23\)</span> in <span class="math inline">\(\Z_5\)</span>; (b) <span class="math inline">\(\frac16\)</span> in <span class="math inline">\(\Z_7\)</span>; (c) <span class="math inline">\(-\frac12\)</span> in <span class="math inline">\(\Z_3\)</span>.</li>
+<li>Let <span class="math inline">\(a_{n+1}=\frac12\big(a_n+\frac2{a_n}\big)\)</span>. (a) Prove <span class="math inline">\(a_{n+1}^2-2=\frac{(a_n^2-2)^2}{4a_n^2}\)</span>. (b) Deduce that if <span class="math inline">\(a_0=3\)</span>, then for all <span class="math inline">\(n\)</span> neither numerator nor denominator of <span class="math inline">\(a_n\)</span> is divisible by <span class="math inline">\(7\)</span>, and <span class="math inline">\(v_7(a_n^2-2)=2^n\)</span>.</li>
+<li><ol type="a">
+<li>Is <span class="math inline">\(-1\)</span> a square in <span class="math inline">\(\Q_5\)</span>, <span class="math inline">\(\Q_7\)</span>, <span class="math inline">\(\Q_{13}\)</span>? (Use the first supplementary law of Chapter 7.) (b) Find the first 4 digits of <span class="math inline">\(\sqrt{-1}\)</span> in <span class="math inline">\(\Z_5\)</span> (the one with <span class="math inline">\(a_0=2\)</span>). (c) Prove <span class="math inline">\(\sqrt3\notin\Q_5\)</span> but <span class="math inline">\(\sqrt7\in\Q_3\)</span>, and find the first 3 digits of the latter (the one with units digit <span class="math inline">\(1\)</span>).</li>
+</ol></li>
+<li>★ Use the strengthened Hensel lemma of Section 21.6 to prove <span class="math inline">\(\sqrt{-7}\in\Q_2\)</span>, and find the residue mod <span class="math inline">\(32\)</span> of the root that is <span class="math inline">\(\equiv1\pmod4\)</span> (both roots are odd with units digit <span class="math inline">\(1\)</span>, so we distinguish them mod <span class="math inline">\(4\)</span>). Then explain why <span class="math inline">\(\sqrt{-3}\notin\Q_2\)</span>. How does this relate to the choice <span class="math inline">\(d\equiv7\pmod8\)</span>?</li>
+<li><ol type="a">
+<li>Prove <span class="math inline">\(\sum_{n=1}^Nn\cdot n!=(N+1)!-1\)</span>, and deduce that <span class="math inline">\(\sum_{n\ge1}n\cdot n!\)</span> converges to <span class="math inline">\(-1\)</span> in every <span class="math inline">\(\Q_p\)</span>. (b) Prove that the logarithm series <span class="math inline">\(\sum_{n\ge1}(-1)^{n+1}x^n/n\)</span> converges for <span class="math inline">\(|x|_p&lt;1\)</span>. (c) Prove <span class="math inline">\(v_2(2^n/n!)=s_2(n)\)</span>, and hence that <span class="math inline">\(\exp(2)\)</span> diverges in <span class="math inline">\(\Q_2\)</span>.</li>
+</ol></li>
+<li>In <span class="math inline">\(K=\Q(i)\)</span> (ring of integers <span class="math inline">\(\Z[i]\)</span>, <span class="math inline">\(5=(2+i)(2-i)\)</span>, <span class="math inline">\(2=-i(1+i)^2\)</span>), for <span class="math inline">\(x=3+4i\)</span> and <span class="math inline">\(x=1+i\)</span> list all places with <span class="math inline">\(|x|_v\ne1\)</span> and verify the product formula. (Hint: <span class="math inline">\(3+4i=(2+i)^2\)</span>.)</li>
+<li>★ (a) Let a nonzero rational <span class="math inline">\(z\)</span> satisfy <span class="math inline">\(|z|_l\le l^{-a_l}\)</span> for every prime <span class="math inline">\(l\)</span> (<span class="math inline">\(a_l\ge0\)</span>, almost all <span class="math inline">\(0\)</span>) and <span class="math inline">\(|z|_\infty\le e^{c&#39;}\)</span>. Use the product formula to prove <span class="math inline">\(c&#39;\ge\sum_la_l\ln l\)</span>. Which <span class="math inline">\(c\)</span> in <code>neg_le_of_norm_map_le</code> does this correspond to? (b) Prove that every adele <span class="math inline">\(a\in\mathbb A_\Q\)</span> can be written <span class="math inline">\(a=x+b\)</span> with <span class="math inline">\(x\in\Q\)</span> and <span class="math inline">\(b\in[0,1)\times\prod_p\Z_p\)</span>. (Hint: for the finitely many <span class="math inline">\(p\)</span> with <span class="math inline">\(a_p\notin\Z_p\)</span>, take the negative-power part of the expansion of <span class="math inline">\(a_p\)</span>; it is a rational whose denominator is a power of <span class="math inline">\(p\)</span>.)</li>
+</ol>
+</div>
+<h2 id="s21-37">Hints and answers</h2>
+<p><strong>1.</strong> <span class="math inline">\(600/49=2^3\cdot3\cdot5^2\cdot7^{-2}\)</span>: <span class="math inline">\(|x|_\infty=600/49\)</span>, <span class="math inline">\(|x|_2=\frac18\)</span>, <span class="math inline">\(|x|_3=\frac13\)</span>, <span class="math inline">\(|x|_5=\frac1{25}\)</span>, <span class="math inline">\(|x|_7=49\)</span>; the product is <span class="math inline">\(\frac{600}{49}\cdot\frac1{600}\cdot49=1\)</span>. <span class="math inline">\(-3/1024=-3\cdot2^{-10}\)</span>: <span class="math inline">\(|x|_\infty=\frac3{1024}\)</span>, <span class="math inline">\(|x|_2=1024\)</span>, <span class="math inline">\(|x|_3=\frac13\)</span>; the product is <span class="math inline">\(1\)</span>.</p>
+<p><strong>2.</strong> (a) Assume <span class="math inline">\(a+b&gt;0\)</span> and put <span class="math inline">\(t=\frac a{a+b}\in[0,1]\)</span>; then <span class="math inline">\(t^s\ge t\)</span> and <span class="math inline">\((1-t)^s\ge1-t\)</span> (since <span class="math inline">\(s\le1\)</span> and the bases are <span class="math inline">\(\le1\)</span>); adding gives <span class="math inline">\(t^s+(1-t)^s\ge1\)</span>, and multiplying by <span class="math inline">\((a+b)^s\)</span> gives the claim. Hence <span class="math inline">\(|x+y|^s\le(|x|+|y|)^s\le|x|^s+|y|^s\)</span>; multiplicativity and positive definiteness are clear. (b) <span class="math inline">\(|1+1|_\infty^2=4&gt;1+1\)</span>. (c) <span class="math inline">\(|x+y|_p^s\le\max(|x|_p,|y|_p)^s=\max(|x|_p^s,|y|_p^s)\)</span>, because <span class="math inline">\(t\mapsto t^s\)</span> is increasing.</p>
+<p><strong>3.</strong> <span class="math inline">\(|x|_p=|(x-y)+y|_p\)</span>; the two terms have different absolute values, so take the larger, <span class="math inline">\(|y|_p\)</span>. <span class="math inline">\(1+p+\cdots+p^n=1+(p+\cdots+p^n)\)</span>, and the latter has absolute value <span class="math inline">\(\le\frac1p&lt;1=|1|_p\)</span>, so the absolute value is <span class="math inline">\(1\)</span>; likewise <span class="math inline">\(\frac1{1-p}\)</span> has absolute value <span class="math inline">\(1\)</span> (or directly: <span class="math inline">\(|1-p|_p=1\)</span>).</p>
+<p><strong>4.</strong> (a) <span class="math inline">\(\frac23\)</span>: <span class="math inline">\(3a_0\equiv2\pmod5\)</span> gives <span class="math inline">\(a_0=4\)</span>; digits <span class="math inline">\(4,1,3,1,3,1\)</span> (check: <span class="math inline">\(4+5+75+125+1875+3125=5209\)</span>, <span class="math inline">\(3\cdot5209=15627=2+5^6\)</span>, so <span class="math inline">\(3\cdot5209\equiv2\pmod{5^6}\)</span>). (b) <span class="math inline">\(\frac16=-\big(-\frac16\big)=-(1+7+7^2+\cdots)\)</span>; digits <span class="math inline">\(6,5,5,5,5,5\)</span> (check: <span class="math inline">\(6+5\cdot(7+\cdots+7^5)=6+5\cdot\frac{7^6-7}6=98041\)</span>, <span class="math inline">\(6\cdot98041=588246=1+5\cdot7^6\)</span>). (c) <span class="math inline">\(-\frac12=\frac1{1-3}=1+3+3^2+\cdots\)</span>; all digits are <span class="math inline">\(1\)</span>.</p>
+<p><strong>5.</strong> (a) <span class="math inline">\(a_{n+1}^2-2=\frac{(a_n^2+2)^2}{4a_n^2}-2=\frac{a_n^4+4a_n^2+4-8a_n^2}{4a_n^2}=\frac{(a_n^2-2)^2}{4a_n^2}\)</span>. (b) Induction: suppose <span class="math inline">\(a_n=r/s\)</span> with <span class="math inline">\(7\nmid rs\)</span> and <span class="math inline">\(r\equiv3s\pmod7\)</span>. Then <span class="math inline">\(a_{n+1}=\frac{r^2+2s^2}{2rs}\)</span>; the denominator <span class="math inline">\(2rs\)</span> is not divisible by <span class="math inline">\(7\)</span>; the numerator <span class="math inline">\(r^2+2s^2\equiv9s^2+2s^2=11s^2\equiv4s^2\not\equiv0\)</span>; and <span class="math inline">\(a_{n+1}\equiv\frac{4s^2}{6s^2}\equiv\frac46\equiv3\pmod7\)</span> (<span class="math inline">\(4\equiv18=6\cdot3\)</span>). (Reducing the fraction only removes common factors and does not affect non-divisibility by <span class="math inline">\(7\)</span>.) Then by (a), <span class="math inline">\(v_7(a_{n+1}^2-2)=2v_7(a_n^2-2)-v_7(4a_n^2)=2v_7(a_n^2-2)\)</span>, and <span class="math inline">\(v_7(a_0^2-2)=v_7(7)=1\)</span>.</p>
+<p><strong>6.</strong> (a) <span class="math inline">\(-1\)</span> is a quadratic residue mod <span class="math inline">\(p\)</span> if and only if <span class="math inline">\(p\equiv1\pmod4\)</span>. <span class="math inline">\(5,13\equiv1\)</span>: yes; <span class="math inline">\(7\equiv3\)</span>: no. (b) Digits <span class="math inline">\(2,1,2,1\)</span>: <span class="math inline">\(a_0=2\)</span>; <span class="math inline">\((2+5t)^2=4+20t+25t^2\equiv-1\pmod{25}\)</span> needs <span class="math inline">\(20t\equiv-5\)</span>, i.e. <span class="math inline">\(4t\equiv-1\pmod5\)</span>, <span class="math inline">\(t=1\)</span>, giving <span class="math inline">\(7\)</span> (<span class="math inline">\(49+1=50\)</span>); continuing gives <span class="math inline">\(57=2+5+2\cdot25\)</span> (<span class="math inline">\(57^2+1=3250=2\cdot5^3\cdot13\)</span>), then <span class="math inline">\(182=57+125\)</span> (<span class="math inline">\(182^2+1=33125=5^4\cdot53\)</span>). (c) The squares mod <span class="math inline">\(5\)</span> are <span class="math inline">\(0,1,4\)</span>, which do not include <span class="math inline">\(3\)</span>; argue as in Section 21.6. <span class="math inline">\(7\equiv1\pmod3\)</span> is a quadratic residue, so Hensel applies. <span class="math inline">\(a_0=1\)</span>: <span class="math inline">\((1+3t)^2\equiv7\pmod9\)</span> needs <span class="math inline">\(6t\equiv6\)</span>, <span class="math inline">\(t=1\)</span>, giving <span class="math inline">\(4\)</span> (<span class="math inline">\(16-7=9\)</span>); then <span class="math inline">\((4+9t)^2=16+72t+\cdots\equiv7\pmod{27}\)</span> needs <span class="math inline">\(72t\equiv-9\)</span>, i.e. <span class="math inline">\(8t\equiv-1\pmod3\)</span>, <span class="math inline">\(t=1\)</span>, giving <span class="math inline">\(13\)</span> (<span class="math inline">\(169-7=162=6\cdot27\)</span>). The first 3 digits are <span class="math inline">\(1,1,1\)</span>.</p>
+<p><strong>7.</strong> <span class="math inline">\(f(x)=x^2+7\)</span>, <span class="math inline">\(a_0=1\)</span>: <span class="math inline">\(f(1)=8\)</span>, <span class="math inline">\(|8|_2=\frac18&lt;|f&#39;(1)|_2^2=|2|_2^2=\frac14\)</span>, and the strengthened Hensel lemma gives a unique root with <span class="math inline">\(|a-1|_2&lt;|2|_2=\frac12\)</span> (i.e. <span class="math inline">\(a\equiv1\pmod4\)</span>). Mod <span class="math inline">\(32\)</span>: search among <span class="math inline">\(1,5,9,\dots\)</span> (<span class="math inline">\(\equiv1\pmod4\)</span>); <span class="math inline">\(21^2+7=448=2^6\cdot7\)</span>, and the actual root is <span class="math inline">\(1+2^2+2^4+2^5+2^7+\cdots\)</span> (digits <span class="math inline">\(1,0,1,0,1,1,0,1\)</span>), which is <span class="math inline">\(21\)</span> mod <span class="math inline">\(32\)</span>. <span class="math inline">\(-3\equiv5\pmod8\)</span>, not <span class="math inline">\(\equiv1\)</span>, so it is not a square (odd squares are <span class="math inline">\(\equiv1\pmod8\)</span>). The relation: <span class="math inline">\(d\equiv7\pmod8\)</span> ensures <span class="math inline">\(-d\equiv1\pmod8\)</span>, so <span class="math inline">\(\sqrt{-d}\in\Q_2\)</span>, i.e. <span class="math inline">\(2\)</span> splits in <span class="math inline">\(K\)</span>; hence all non-split primes are odd (<code>ne_two_of_chiK_ne_one</code>).</p>
+<p><strong>8.</strong> (a) <span class="math inline">\(n\cdot n!=(n+1)!-n!\)</span>, and the sum telescopes. <span class="math inline">\(v_p((N+1)!)\to\infty\)</span>, so <span class="math inline">\(|(N+1)!|_p\to0\)</span> and the partial sums <span class="math inline">\(\to-1\)</span>. (b) <span class="math inline">\(v_p(x^n/n)=nv_p(x)-v_p(n)\ge nv_p(x)-\log_pn\to\infty\)</span> (<span class="math inline">\(v_p(x)\ge1\)</span> in <span class="math inline">\(\Q_p\)</span>; likewise for any <span class="math inline">\(v_p(x)&gt;0\)</span>); apply the convergence test. (c) <span class="math inline">\(v_2(2^n/n!)=n-v_2(n!)=n-(n-s_2(n))=s_2(n)\)</span>; at <span class="math inline">\(n=2^k\)</span> it equals <span class="math inline">\(1\)</span>, so the terms do not tend to <span class="math inline">\(0\)</span>.</p>
+<p><strong>9.</strong> <span class="math inline">\(x=3+4i=(2+i)^2\)</span>: at the complex place <span class="math inline">\(|x|_\infty=|3+4i|^2=25\)</span>; <span class="math inline">\(\mathfrak p=(2+i)\)</span>, <span class="math inline">\(N\mathfrak p=5\)</span>, <span class="math inline">\(v_{\mathfrak p}(x)=2\)</span>, <span class="math inline">\(|x|_{\mathfrak p}=\frac1{25}\)</span>; at <span class="math inline">\(\bar{\mathfrak p}=(2-i)\)</span> the value is <span class="math inline">\(1\)</span> (<span class="math inline">\(2-i\)</span> and <span class="math inline">\(2+i\)</span> generate different prime ideals: <span class="math inline">\((2-i)/(2+i)=\frac{3-4i}5\notin\Z[i]\)</span>). The product is <span class="math inline">\(1\)</span>. <span class="math inline">\(x=1+i\)</span>: <span class="math inline">\(|x|_\infty=2\)</span>; <span class="math inline">\((1+i)\)</span> is a prime ideal of norm <span class="math inline">\(2\)</span>, <span class="math inline">\(|x|_{(1+i)}=\frac12\)</span>; the product is <span class="math inline">\(1\)</span>.</p>
+<p><strong>10.</strong> (a) <span class="math inline">\(1=|z|_\infty\prod_l|z|_l\le e^{c&#39;}\prod_ll^{-a_l}\)</span>; taking logs, <span class="math inline">\(0\le c&#39;-\sum a_l\ln l\)</span>. In <code>neg_le_of_norm_map_le</code>, the constant family <span class="math inline">\(z\)</span> can be given height <span class="math inline">\(c=-\sum_la_l\ln l\)</span>: take the multiplier <span class="math inline">\(H=\prod_ll^{-a_l}\)</span>, <span class="math inline">\(\alpha=-\sum_la_l\ln l\)</span> (<span class="math inline">\(|\sigma H|=H=e^{\alpha}\)</span>), <span class="math inline">\(h_l=0\)</span> (<span class="math inline">\(|Hz|_l=l^{a_l}|z|_l\le1\)</span>); then <span class="math inline">\(\alpha+\sum h_l\ln l=c\)</span>. The conclusion <span class="math inline">\(-c\le c&#39;\)</span> is exactly <span class="math inline">\(c&#39;\ge\sum_la_l\ln l\)</span>. Note that the divisibility information has been moved into the size of the multiplier <span class="math inline">\(H\)</span> at the infinite place. (b) Let <span class="math inline">\(S\)</span> be the finite set of primes with <span class="math inline">\(a_p\notin\Z_p\)</span>. For <span class="math inline">\(p\in S\)</span>, let <span class="math inline">\(r_p\)</span> be the sum of the negative-power part of the expansion of <span class="math inline">\(a_p\)</span>; it is a rational of the form <span class="math inline">\(m/p^k\)</span>, and <span class="math inline">\(a_p-r_p\in\Z_p\)</span>; for <span class="math inline">\(q\ne p\)</span>, <span class="math inline">\(|r_p|_q\le1\)</span>. Put <span class="math inline">\(r=\sum_{p\in S}r_p\)</span>; then <span class="math inline">\(a_p-r\in\Z_p\)</span> for every prime <span class="math inline">\(p\)</span>. Finally let <span class="math inline">\(x=r+\lfloor a_\infty-r\rfloor\)</span> and <span class="math inline">\(b=a-x\)</span>: <span class="math inline">\(b_\infty=a_\infty-x\in[0,1)\)</span> and <span class="math inline">\(b_p=a_p-r-\lfloor a_\infty-r\rfloor\in\Z_p\)</span>.</p>
+<div class="pn"><a href="ch20.html">← Chapter 20 First steps in Galois theory: cyclotomic fields, CM fields and Frobenius</a><span></span><a href="ch22.html">Chapter 22 The upper half-plane and modular forms: Eisenstein series, Δ and 691 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch21.js"></script><script>GRHW.mountAll()</script></body></html>

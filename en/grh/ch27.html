@@ -1,0 +1,1192 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 27 A bird's-eye view of the Langlands program · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="cur" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 27</div><h1>A bird's-eye view of the Langlands program</h1></div><nav class="ltoc"><a href="#s27-1">27.1 Two languages, the same numbers</a><a href="#s27-2">27.2 GL₁: class field theory is one-dimensional Langlands</a><a href="#s27-7">27.3 GL₂: modular forms, elliptic curves and two-dimensional Galois representations</a><a href="#s27-14">27.4 The precise form of the dictionary: Hecke polynomial = characteristic polynomial of Frobenius</a><a href="#s27-18">27.5 Local Langlands in one sentence</a><a href="#s27-19">27.6 Functoriality: base change, induction and the theta correspondence</a><a href="#s27-26">27.7 Building Galois representations from automorphic forms: the pipeline</a><a href="#s27-27">27.8 p-adic Hodge theory: Galois representations at ℓ itself</a><a href="#s27-31">27.9 Checklist of background theorems used by the GRH proof</a><a href="#s27-32">Summary</a><a href="#s27-33">Exercises</a><a href="#s27-34">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>See the big picture of the <strong>Langlands program</strong>: on one side automorphic forms and Hecke eigenvalues, on the other Galois representations and Frobenius traces, connected by “the same numbers <span class="math inline">\(a_p\)</span>” and “the same <span class="math inline">\(L\)</span>-function”.</li>
+<li>Know the one-dimensional case: Dirichlet characters = Hecke characters over <span class="math inline">\(\Q\)</span> = one-dimensional Galois representations, which is class field theory; be able to check identities like <span class="math inline">\(\zeta_{\Q(i)}(s)=\zeta(s)L(s,\chi_{-4})\)</span> concretely.</li>
+<li>Know three concrete examples of the two-dimensional case: <span class="math inline">\(\Delta\)</span> and <span class="math inline">\(\tau(p)\)</span>; the elliptic curve 11a and <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span>; the curve with complex multiplication <span class="math inline">\(y^2=x^3-x\)</span> and a Hecke character over <span class="math inline">\(\Z[i]\)</span>. Be able to count points and match coefficients, and know the Sato–Tate distribution.</li>
+<li>Know what the local Langlands correspondence, functoriality (base change, automorphic induction, the theta correspondence), the pipeline “Galois representations from the cohomology of Shimura varieties” and <span class="math inline">\(p\)</span>-adic Hodge theory each say, and which of them appear in weakened form in <code>Lib</code> of <code>grh-lean</code>.</li>
+<li>Get a checklist: the background theorems used by the GRH proof, each with its entry-point theorem name in <code>Lib</code> and the way it is weakened.</li>
+</ol>
+<p>Prerequisites: Chapters 12–13 (Dirichlet characters, <span class="math inline">\(L\)</span>-functions and Euler products); Chapter 20 (Galois groups, Frobenius elements, the Artin map, Chebotarev); Chapter 21 (<span class="math inline">\(p\)</span>-adic numbers, local fields, a glimpse of adeles); Chapters 22–26 (modular forms and <span class="math inline">\(\Delta\)</span>, Hecke operators, algebraic modular forms, the theta correspondence, Galois representations and Ribet’s method).</p>
+</div>
+<p><strong>Why GRH needs this.</strong> The tools of the previous six chapters all meet in the end in Theorem C (“integral forms are necessarily long”). Video chapter 9 at 3:57:35, “Galois representations”, and 4:00:35, “Ribet’s method: congruences give upper triangular forms”, explain: starting from a Hecke eigenform on a definite unitary group, build an <span class="math inline">\(\ell\)</span>-adic Galois representation, use congruences to get an upper triangular shape, then use upper bounds for Selmer groups to control “local losses” (Chapter 26). The step “eigenform <span class="math inline">\(\Rightarrow\)</span> Galois representation” needed here is exactly the “automorphic <span class="math inline">\(\to\)</span> Galois” direction of the Langlands program; GUIDE line 30 lists a whole row of standard theories that <code>Lib</code> proves for this purpose, for example class field theory <code>artin_reciprocity</code>, Galois representations of eigenforms <code>GaloisRep.sphericalCompat_std</code>, and Shimura varieties <code>Variety.Model.exists_galois_rep</code> [code]. The whole of video chapter 10 at 4:18:41, “the toolbox: a tour of background theorems”, is about this bookshelf, and the section at 4:20:46 is titled “the Langlands program: a dictionary between two languages”.</p>
+<p>This chapter is a bird’s-eye view: deep theorems get only precise statements, numerical examples and ideas, marked [standard]; whatever can be checked by elementary means (point counts, matching coefficients, numerical Euler products) has been computed in Python. The last section matches this against GUIDE, listing the versions the proof actually uses and stating honestly how they are weaker than the textbook versions.</p>
+<h2 id="s27-1">27.1 Two languages, the same numbers</h2>
+<p>Start with a phenomenon. The two rows below come from completely different places. Row (A) is <span class="math inline">\(p-N_p\)</span>, where <span class="math inline">\(N_p\)</span> is the number of solutions <span class="math inline">\((x,y)\)</span> of the congruence <span class="math inline">\(y^2+y\equiv x^3-x^2-10x-20\pmod p\)</span> (<span class="math inline">\(x,y\)</span> ranging over <span class="math inline">\(0,1,\dots,p-1\)</span>); row (B) is the coefficient of <span class="math inline">\(q^p\)</span> in the expansion of the infinite product <span class="math inline">\(q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2\)</span>.</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(A) counting solutions: <span class="math inline">\(p-N_p\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td>(B) expansion coefficient</td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(Python checked every <span class="math inline">\(p&lt;60\)</span>; not a single mismatch.) (A) is <strong>counting solutions of an equation</strong>, pure algebra, a finite computation mod <span class="math inline">\(p\)</span>; (B) is <strong>the coefficients of an infinite product expansion</strong>, which comes from an analytic function with symmetries on the upper half-plane (a modular form, Chapter 22). The two agree term by term. This is no coincidence but one of the most famous instances of the Langlands program (the modularity theorem, Section 27.3).</p>
+<p>The core conjecture of the Langlands program can be put roughly in one sentence:</p>
+<blockquote>
+<p>There is a dictionary between <strong>the automorphic side</strong> (modular forms and automorphic representations, described by eigenvalues of Hecke operators) and <strong>the Galois side</strong> (representations of Galois groups, described by traces of Frobenius elements); objects that correspond under the dictionary give the same numbers at almost every prime <span class="math inline">\(p\)</span>, and hence have the same <span class="math inline">\(L\)</span>-function.</p>
+</blockquote>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif">
+<rect x="10" y="10" width="300" height="280" rx="10" fill="#fdf6ef" stroke="#c2620c"/> <rect x="410" y="10" width="300" height="280" rx="10" fill="#eef3fd" stroke="#1d4ed8"/> <text x="160" y="36" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a3b12">Automorphic side (analysis)</text> <text x="560" y="36" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">Galois side (algebra)</text> <text x="160" y="72" text-anchor="middle" font-size="13">Dirichlet character χ (GL₁)</text> <text x="560" y="72" text-anchor="middle" font-size="13">1-dim. representation Gal(ℚ̄/ℚ) → ℂˣ</text> <text x="160" y="110" text-anchor="middle" font-size="13">modular forms Δ, η(τ)²η(11τ)² (GL₂)</text> <text x="560" y="110" text-anchor="middle" font-size="13">2-dim. ℓ-adic representations (of Δ, of elliptic curves)</text> <text x="160" y="148" text-anchor="middle" font-size="13">automorphic representation π on GLₙ</text> <text x="560" y="148" text-anchor="middle" font-size="13">n-dim. ℓ-adic representation ρ</text> <text x="160" y="196" text-anchor="middle" font-size="13">Hecke eigenvalues / Hecke polynomials</text> <text x="560" y="196" text-anchor="middle" font-size="13">trace of Frobₚ / characteristic polynomial</text> <text x="160" y="244" text-anchor="middle" font-size="13">L(s, π) = ∏ₚ (local factors)</text> <text x="560" y="244" text-anchor="middle" font-size="13">L(s, ρ) = ∏ₚ det(1 − ρ(Frobₚ)p⁻ˢ)⁻¹</text> <line x1="315" y1="68" x2="405" y2="68" stroke="#1f2328" stroke-width="1.4"/> <line x1="315" y1="106" x2="405" y2="106" stroke="#1f2328" stroke-width="1.4"/> <line x1="315" y1="144" x2="405" y2="144" stroke="#1f2328" stroke-width="1.4" stroke-dasharray="5,4"/> <line x1="315" y1="192" x2="405" y2="192" stroke="#2f8f46" stroke-width="2.2"/> <line x1="315" y1="240" x2="405" y2="240" stroke="#2f8f46" stroke-width="2.2"/> <text x="360" y="186" text-anchor="middle" font-size="12" fill="#2f8f46">equal</text> <text x="360" y="234" text-anchor="middle" font-size="12" fill="#2f8f46">equal</text> <text x="360" y="62" text-anchor="middle" font-size="11">class field theory</text> <text x="360" y="100" text-anchor="middle" font-size="11">theorem</text> <text x="360" y="138" text-anchor="middle" font-size="11">conjecture</text>
+</svg>
+<figcaption>
+Figure 27.1. The overall picture of the Langlands dictionary. The top three rows match objects (GL₁ is class field theory, proved; GL₂ is a theorem for the examples in this chapter; general GLₙ is still largely conjectural, dashed); the bottom two rows say what “corresponding” means: the data and the L-functions agree at almost all primes
+</figcaption>
+</figure>
+<p><strong>What equality of <span class="math inline">\(L\)</span>-functions buys.</strong> Two examples. First, the <span class="math inline">\(L\)</span>-function of an elliptic curve, <span class="math inline">\(L(E,s)=\prod_p(1-a_pp^{-s}+p^{1-2s})^{-1}\)</span> (at good primes), converges by definition only for <span class="math inline">\(\operatorname{Re}s&gt;\frac32\)</span>; whether it continues analytically to <span class="math inline">\(s=1\)</span> is completely invisible from the Galois side. Once it is known to equal the <span class="math inline">\(L\)</span>-function of a modular form, the Mellin transform and the symmetry <span class="math inline">\(\tau\mapsto-1/(N\tau)\)</span> of the modular form give the analytic continuation and functional equation, just as Chapter 13, Section 13.5 did for <span class="math inline">\(L(s,\chi)\)</span> [standard]; only then does the <span class="math inline">\(L(E,1)\)</span> of the Birch–Swinnerton-Dyer conjecture make sense. Second, for the <span class="math inline">\(L\)</span>-functions Artin defined for finite Galois representations, analyticity was equally out of reach; the one-dimensional case was settled by class field theory, which turns them into Dirichlet/Hecke <span class="math inline">\(L\)</span>-functions [standard].</p>
+<p>Why is connecting the two sides worthwhile? Because they are good at different things. The Galois side is algebra, suited to congruences and “reduction mod <span class="math inline">\(\ell\)</span>”; Ribet’s method in Chapter 26 works on this side. The automorphic side is analysis: analytic continuation and functional equations of <span class="math inline">\(L\)</span>-functions, spectral theory of Hecke operators, and trace formulas all live there. The dictionary lets you carry a hard problem on one side over to the other. The GRH proof uses both sides: Theorem B’s “enough forms” counts automorphic forms with a trace formula (video at 3:18:39, “counting forms: trace formula and multiplicity comparison”), and Theorem C controls divisibility with Galois representations and Selmer groups (video chapter 9).</p>
+<p>In this chapter the “automorphic side” is discussed only over <span class="math inline">\(\Q\)</span> and CM fields, and the “Galois side” in the language of Chapter 20: <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> is the big group assembled from the Galois groups of all number fields [standard], and for an unramified prime <span class="math inline">\(p\)</span>, <span class="math inline">\(\operatorname{Frob}_p\)</span> is an element of it determined up to conjugacy. An <strong><span class="math inline">\(n\)</span>-dimensional representation</strong> is a continuous homomorphism <span class="math inline">\(\rho:\operatorname{Gal}(\overline\Q/\Q)\to GL_n(\text{some field})\)</span>; <span class="math inline">\(\rho\)</span> is <strong>unramified</strong> at <span class="math inline">\(p\)</span> when <span class="math inline">\(\rho(\operatorname{Frob}_p)\)</span> makes sense (inertia acts trivially), and then its trace <span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)\)</span> and characteristic polynomial <span class="math inline">\(\det(X-\rho(\operatorname{Frob}_p))\)</span> do not depend on the choice within the conjugacy class. With coefficient field <span class="math inline">\(\C\)</span> the image must be finite; to get Frobenius elements of “infinite order” (e.g. with trace <span class="math inline">\(\tau(p)\)</span>), the coefficients must be taken in the <span class="math inline">\(\ell\)</span>-adic field <span class="math inline">\(\overline\Q_\ell\)</span> (Chapters 21 and 26) [standard].</p>
+<h2 id="s27-2">27.2 GL₁: class field theory is one-dimensional Langlands</h2>
+<h3 id="s27-3">The image of Frobenius is <span class="math inline">\(p\bmod n\)</span></h3>
+<p>Chapter 20, Section 20.7 proved that in the cyclotomic field <span class="math inline">\(\Q(\zeta_n)\)</span>, for <span class="math inline">\(p\nmid n\)</span>, <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>, i.e. <span class="math inline">\(\zeta\mapsto\zeta^p\)</span>; under the isomorphism <span class="math inline">\(\operatorname{Gal}(\Q(\zeta_n)/\Q)\cong(\Z/n\Z)^\times\)</span>, <strong>the image of <span class="math inline">\(\operatorname{Frob}_p\)</span> is <span class="math inline">\(p\bmod n\)</span></strong>. This sentence can be read two ways.</p>
+<ul>
+<li>From the Galois side: how a prime factors in <span class="math inline">\(\Q(\zeta_n)\)</span> (<span class="math inline">\(f\)</span> = the order of <span class="math inline">\(p\bmod n\)</span>) is determined by <span class="math inline">\(p\bmod n\)</span> alone.</li>
+<li>From the “automorphic” side: <span class="math inline">\(p\mapsto p\bmod n\)</span> is a <strong>congruence condition</strong>, the most naive “periodic function” on the integers.</li>
+</ul>
+<p>Quadratic reciprocity is its earliest special case. Take <span class="math inline">\(\Q(\sqrt5)\subset\Q(\zeta_5)\)</span>: whether <span class="math inline">\(p\)</span> splits or is inert in <span class="math inline">\(\Q(\sqrt5)\)</span> can be decided by whether <span class="math inline">\(x^2-x-1\)</span> has a root mod <span class="math inline">\(p\)</span> (<span class="math inline">\(\frac{1+\sqrt5}2\)</span> is a root of it). Python counts:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>roots of <span class="math inline">\(x^2-x-1\)</span> mod <span class="math inline">\(p\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\bmod5\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>There are <span class="math inline">\(2\)</span> roots exactly when <span class="math inline">\(p\equiv\pm1\pmod5\)</span>. A question of “whether an equation has a root” is answered by “look at the residue”: this is where the name <strong>reciprocity law</strong> comes from, and why Langlands called his whole set of conjectures “reciprocity”.</p>
+<h3 id="s27-4">The one-dimensional dictionary</h3>
+<p>Let <span class="math inline">\(\chi\)</span> be a Dirichlet character mod <span class="math inline">\(n\)</span> (Chapter 12, Section 12.7). It is a homomorphism on <span class="math inline">\((\Z/n\Z)^\times\)</span>, and the composite <span class="math display">\[\operatorname{Gal}(\overline\Q/\Q)\twoheadrightarrow\operatorname{Gal}(\Q(\zeta_n)/\Q)\cong(\Z/n\Z)^\times\xrightarrow{\ \chi\ }\C^\times\]</span> is a one-dimensional Galois representation <span class="math inline">\(\rho_\chi\)</span>. By “<span class="math inline">\(\operatorname{Frob}_p\mapsto p\bmod n\)</span>”, <span class="math display">\[\rho_\chi(\operatorname{Frob}_p)=\chi(p)\qquad(p\nmid n),\]</span> so the two <span class="math inline">\(L\)</span>-functions agree Euler factor by Euler factor: <span class="math display">\[L(s,\rho_\chi)=\prod_{p\nmid n}\frac1{1-\rho_\chi(\operatorname{Frob}_p)p^{-s}}=\prod_{p\nmid n}\frac1{1-\chi(p)p^{-s}}=L(s,\chi).\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Reciprocity for GL₁ (Kronecker–Weber + Artin)</span></div>
+<p>[standard] There are natural bijections between the following three kinds of objects; corresponding objects take the same value at every prime <span class="math inline">\(p\)</span> not dividing the conductor and have the same <span class="math inline">\(L\)</span>-function:</p>
+<ol type="1">
+<li>primitive Dirichlet characters <span class="math inline">\(\chi\)</span>;</li>
+<li>Hecke characters of finite order over <span class="math inline">\(\Q\)</span> (continuous characters of finite order of the idele class group <span class="math inline">\(\mathbb A_\Q^\times/\Q^\times\)</span>);</li>
+<li>continuous homomorphisms <span class="math inline">\(\rho:\operatorname{Gal}(\overline\Q/\Q)\to\C^\times\)</span>.</li>
+</ol>
+<p>The direction (1)<span class="math inline">\(\leftrightarrow\)</span>(3): the kernel of each <span class="math inline">\(\rho\)</span> cuts out an abelian extension, which by the Kronecker–Weber theorem (Chapter 20, Section 20.5) lies in some <span class="math inline">\(\Q(\zeta_n)\)</span>, so <span class="math inline">\(\rho\)</span> comes from a character of <span class="math inline">\((\Z/n\Z)^\times\)</span>.</p>
+</div>
+<p>Here (2) is just the “adelization” of (1): the idele group of Chapter 21, Section 21.10 can be written <span class="math inline">\(\mathbb A_\Q^\times=\Q^\times\cdot\big(\R_{&gt;0}\times\prod_p\Z_p^\times\big)\)</span> [standard], so finite-order characters of the idele class group are characters of <span class="math inline">\(\prod_p\Z_p^\times\)</span> that factor through some <span class="math inline">\((\Z/n\Z)^\times\)</span>. This seemingly redundant rewriting is no longer redundant over a general number field <span class="math inline">\(F\)</span>: there Dirichlet characters are not enough, and <strong>Hecke characters</strong> (continuous characters of the idele class group <span class="math inline">\(\mathbb A_F^\times/F^\times\)</span>) are the right objects, and class field theory says that finite-order continuous characters of <span class="math inline">\(\mathbb A_F^\times/F^\times\)</span> correspond exactly to one-dimensional representations of <span class="math inline">\(\operatorname{Gal}(\overline\Q/F)\)</span> (Artin reciprocity, the “one-sentence version” in Chapter 20, Section 20.7) [standard]. Since <span class="math inline">\(GL_1(\mathbb A_F)=\mathbb A_F^\times\)</span>, people say: <strong>class field theory is the Langlands program for <span class="math inline">\(GL_1\)</span></strong>.</p>
+<p><strong>A numerical example.</strong> Take the character mod <span class="math inline">\(5\)</span> with <span class="math inline">\(\chi(2)=i\)</span> (<span class="math inline">\(2\)</span> is a primitive root, so <span class="math inline">\(\chi(4)=-1\)</span>, <span class="math inline">\(\chi(3)=-i\)</span>). On the Frobenius side:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{Frob}_p\in(\Z/5)^\times\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\rho_\chi(\operatorname{Frob}_p)=\chi(p)\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="math inline">\(s=2\)</span>, the Dirichlet series <span class="math inline">\(\sum_{n\le 2\cdot10^5}\chi(n)n^{-2}\)</span> and the Euler product <span class="math inline">\(\prod_{p&lt;10^5}(1-\chi(p)p^{-2})^{-1}\)</span> both give <span class="math inline">\(L(2,\chi)\approx0.958716+0.145566\,i\)</span> (Python; the first <span class="math inline">\(8\)</span> digits agree; multiplying only over <span class="math inline">\(p&lt;100\)</span> gives <span class="math inline">\(0.958678+0.145539\,i\)</span>).</p>
+<h3 id="s27-5">A nontrivial identity: <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span></h3>
+<p>The “equality of <span class="math inline">\(L\)</span>-functions” above is, for <span class="math inline">\(GL_1\)</span>, a tautology of definitions. The following is not. The <strong>Dedekind zeta function</strong> of <span class="math inline">\(\Q(i)\)</span> is <span class="math display">\[\zeta_{\Q(i)}(s)=\sum_{\mathfrak a\ne0}\frac1{N(\mathfrak a)^s}=\sum_{n\ge1}\frac{a(n)}{n^s},\qquad a(n)=\#\{\text{ideals of }\Z[i]\text{ of norm }n\}.\]</span> Its Euler factors are determined by how <span class="math inline">\(p\)</span> factors in <span class="math inline">\(\Z[i]\)</span> (Chapter 19, Section 19.5): <span class="math inline">\(p\equiv1\pmod4\)</span> splits into two prime ideals of norm <span class="math inline">\(p\)</span>, giving <span class="math inline">\((1-p^{-s})^{-2}\)</span>; <span class="math inline">\(p\equiv3\pmod4\)</span> is inert, giving <span class="math inline">\((1-p^{-2s})^{-1}\)</span>; <span class="math inline">\(2=-i(1+i)^2\)</span> ramifies, giving <span class="math inline">\((1-2^{-s})^{-1}\)</span>. Comparing term by term with the Euler factors <span class="math inline">\((1-p^{-s})^{-1}(1-\chi_{-4}(p)p^{-s})^{-1}\)</span> of <span class="math inline">\(\zeta(s)L(s,\chi_{-4})\)</span>, they are identical [standard]. Expanded into coefficients, this says <span class="math display">\[a(n)=\sum_{d\mid n}\chi_{-4}(d).\]</span> Python check (<span class="math inline">\(a(n)\)</span> computed as <span class="math inline">\(r_2(n)/4\)</span>, where <span class="math inline">\(r_2(n)\)</span> is the number of ways to write <span class="math inline">\(n\)</span> as a sum of two integer squares, since each ideal has exactly <span class="math inline">\(4\)</span> generators <span class="math inline">\(\pm\alpha,\pm i\alpha\)</span>):</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(25\)</span></th>
+<th><span class="math inline">\(65\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a(n)=r_2(n)/4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sum_{d\mid n}\chi_{-4}(d)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>In Galois language: the regular representation of the Galois group <span class="math inline">\(\{1,c\}\)</span> of <span class="math inline">\(\Q(i)/\Q\)</span> decomposes as the trivial representation <span class="math inline">\(\mathbf 1\)</span> plus the sign representation <span class="math inline">\(\chi_{-4}\)</span>, so <span class="math inline">\(\zeta_{\Q(i)}=L(s,\mathbf 1)L(s,\chi_{-4})\)</span>. Section 27.6 will show that this identity is the first example of “functoriality”: “inducing” the trivial character of <span class="math inline">\(\Q(i)\)</span> up to <span class="math inline">\(\Q\)</span>.</p>
+<p>The same identity holds for the <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> of the proof: <span class="math inline">\(\zeta_K(s)=\zeta(s)L(s,\chi_K)\)</span>. <code>grh-lean</code> proves it in <code>Lib/CM/ChowlaSelberg</code> (<code>New.QuadField.eulerProd_one_eq_zeta_mul</code>, for real <span class="math inline">\(s&gt;1\)</span>), precisely by comparing Euler factors one by one (Chapter 19, Section 19.6) [code].</p>
+<div class="widget" data-wid="ch27-artin"><div class="wcap">Interactive demo: The one-dimensional dictionary: choose a modulus n and a Dirichlet character χ. As the prime p runs over p≤X, see which cell of (ℤ/n)^× Frob_p lands in (bar height = count; Chebotarev predicts uniformity), which direction on the unit circle χ(Frob_p)=χ(p) points in, and how the Euler product and Dirichlet series of L(2,χ) agree<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>The demo above is the same count as the Frobenius demo of Chapter 20, with one more layer: once each cell is colored by the value of <span class="math inline">\(\chi\)</span>, “Frobenius elements are equidistributed among the cells” (Chebotarev, i.e. Dirichlet’s theorem) becomes “<span class="math inline">\(\sum_{p\le X}\chi(p)\)</span> is <span class="math inline">\(o(\pi(X))\)</span>” (for nonprincipal characters), which is exactly what Chapter 13 proved using <span class="math inline">\(L(1,\chi)\ne0\)</span>.</p>
+<h3 id="s27-6">Hecke characters over CM fields: characters with an “infinity type”</h3>
+<p>When the number field is <span class="math inline">\(F\ne\Q\)</span>, Hecke characters can have an <strong>infinite part</strong> and need no longer have finite order. The simplest example is over <span class="math inline">\(F=\Q(i)\)</span>: an ideal <span class="math inline">\(\mathfrak a\)</span> prime to <span class="math inline">\(2\)</span> has exactly one generator <span class="math inline">\(\alpha=a+bi\)</span> with <span class="math inline">\(\alpha\equiv1\pmod{(2+2i)}\)</span>, namely the one with <span class="math display">\[b\ \text{even},\qquad a+b\equiv1\pmod4\]</span> (the elements of <span class="math inline">\((2+2i)\)</span> are <span class="math inline">\(c+di\)</span> with <span class="math inline">\(c,d\)</span> even and <span class="math inline">\(c+d\equiv0\pmod4\)</span>; the unit group of <span class="math inline">\(\Z[i]/(2+2i)\)</span> has <span class="math inline">\(4\)</span> elements, represented exactly by <span class="math inline">\(\pm1,\pm i\)</span>, so such a generator is unique). Let <span class="math display">\[\psi(\mathfrak a)=\alpha .\]</span> This is a multiplicative function on ideals with <span class="math inline">\(|\psi(\mathfrak a)|=N(\mathfrak a)^{1/2}\)</span>; it does not have finite order. For example <span class="math inline">\(5=(1+2i)(1-2i)\)</span>, and the generators of this kind for the two prime ideals are <span class="math inline">\(-1+2i\)</span> and <span class="math inline">\(-1-2i\)</span>; for <span class="math inline">\((3)\)</span> it is <span class="math inline">\(-3\)</span> (<span class="math inline">\(3\equiv3\)</span>, <span class="math inline">\(-3\equiv1\pmod 4\)</span>). A Hecke character of this kind, “equal to <span class="math inline">\(\alpha\)</span> itself (or some power of <span class="math inline">\(\alpha\)</span>) on principal ideals”, is called an <strong>algebraic Hecke character</strong>, and the exponent pattern <span class="math inline">\(\alpha\mapsto\alpha\)</span> is called its <strong>infinity type</strong> [standard]. Section 27.3 will show that <span class="math inline">\(\psi\)</span> is the automorphic incarnation of the curve <span class="math inline">\(y^2=x^3-x\)</span>.</p>
+<p>On the Galois side, algebraic Hecke characters correspond to one-dimensional <span class="math inline">\(\ell\)</span>-adic representations (with coefficients in <span class="math inline">\(\overline\Q_\ell\)</span>, no longer of finite order); this is the classical theory of Weil, Serre and Taniyama [standard]. <code>grh-lean</code> calls this <span class="math inline">\(\ell\)</span>-adic character an <strong>avatar</strong>.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: The one-dimensional dictionary in grh-lean</span></div>
+<ul>
+<li>[code] The file header of <code>Lib/ClassField/Global/ArtinReciprocity</code> is the overview of class field theory in <code>Lib</code> (paraphrased in Chapter 20). Key points: the main theorem <code>New.artin_reciprocity</code>; the case of <span class="math inline">\(K(\mu_q)\)</span> is <code>New.artin_reciprocity_cyclotomic</code>; the overview says explicitly that these results “replace local and global class field theory (finite ideles only, no Weil groups)”, local Tate duality and the Greenberg–Wiles formula (only inequalities for cocycles, no perfect pairing, no dual Selmer group), and continuation of Hecke <span class="math inline">\(L\)</span>-functions (infinity type given by integers, real <span class="math inline">\(s\)</span> only). The same overview lists <code>New.IsHeckeOfType.eulerProd_ne_zero</code>: for a Hecke character with integer infinity type and <span class="math inline">\(\psi^2\ne1\)</span>, <span class="math inline">\(L^S(s,\psi)\)</span> with finitely many Euler factors removed does not vanish at real <span class="math inline">\(s\ge1\)</span>.</li>
+<li>[code] <code>Lib/ClassField/Avatar/LocalGlobalCompatibility</code>: local–global compatibility of the <span class="math inline">\(\ell\)</span>-adic avatar of an algebraic Hecke character <span class="math inline">\(\theta\)</span> over a CM field <span class="math inline">\(E\)</span>, including at places above <span class="math inline">\(\ell\)</span> (<code>New.GaloisRep.avatarCompatAt_of_hasPrimitiveRoot5040</code>). According to the original text, the compatibility <code>AvatarCompatAt</code> says: at each place the avatar is of finite type, its jumps are the negatives of the type of <span class="math inline">\(\theta\)</span>, and inertia and geometric Frobenius act through <span class="math inline">\(\theta\)</span> and local class field theory. The file header cites Serre’s 1968 <em>Abelian ℓ-adic representations and elliptic curves</em>.</li>
+<li>[inference] “Frobenius acts through <span class="math inline">\(\theta\)</span>” here generalizes <span class="math inline">\(\rho_\chi(\operatorname{Frob}_p)=\chi(p)\)</span> of this section: it is the precise form of the one-dimensional dictionary over CM fields.</li>
+</ul>
+</div>
+<h2 id="s27-7">27.3 GL₂: modular forms, elliptic curves and two-dimensional Galois representations</h2>
+<h3 id="s27-8"><span class="math inline">\(\Delta\)</span> and <span class="math inline">\(\tau(p)\)</span></h3>
+<p>The <span class="math inline">\(\Delta(\tau)=q\prod_{n\ge1}(1-q^n)^{24}=\sum\tau(n)q^n\)</span> of Chapter 22 is a cusp form of weight <span class="math inline">\(12\)</span>, and Chapter 23, Section 23.6 showed it is a common eigenvector of all Hecke operators <span class="math inline">\(T_p\)</span>, with <span class="math inline">\(T_p\Delta=\tau(p)\Delta\)</span>. Its <span class="math inline">\(L\)</span>-function has the Euler product <span class="math display">\[L(s,\Delta)=\sum_{n\ge1}\frac{\tau(n)}{n^s}=\prod_p\frac1{1-\tau(p)p^{-s}+p^{11-2s}}\qquad\text{(Mordell, Chapter 23, Section 23.6)}.\]</span> The quadratic <span class="math inline">\(X^2-\tau(p)X+p^{11}\)</span> in the denominator is called the <strong>Hecke polynomial</strong> of <span class="math inline">\(\Delta\)</span> at <span class="math inline">\(p\)</span>.</p>
+<p>Chapter 26, Section 26.3 already stated Deligne’s theorem [standard]: for each prime <span class="math inline">\(\ell\)</span> there is a continuous representation <span class="math inline">\(\rho_{\Delta,\ell}:\operatorname{Gal}(\overline\Q/\Q)\to GL_2(\Z_\ell)\)</span>, unramified at <span class="math inline">\(p\ne\ell\)</span>, with <span class="math display">\[\det\big(X-\rho_{\Delta,\ell}(\operatorname{Frob}_p)\big)=X^2-\tau(p)X+p^{11};\]</span> Deligne later deduced the Ramanujan conjecture <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span> from the Weil conjectures, i.e. both roots of the Hecke polynomial have absolute value <span class="math inline">\(p^{11/2}\)</span>. Here we just view it from another angle: <strong>Hecke polynomial = characteristic polynomial of Frobenius</strong>, exactly the “same numbers” of the dictionary.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(p)\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(4830\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td><span class="math inline">\(534612\)</span></td>
+<td><span class="math inline">\(-577738\)</span></td>
+<td><span class="math inline">\(-6905934\)</span></td>
+<td><span class="math inline">\(10661420\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\tau(p)/(2p^{11/2})\)</span></td>
+<td><span class="math inline">\(-0.265\)</span></td>
+<td><span class="math inline">\(0.299\)</span></td>
+<td><span class="math inline">\(0.346\)</span></td>
+<td><span class="math inline">\(-0.188\)</span></td>
+<td><span class="math inline">\(0.500\)</span></td>
+<td><span class="math inline">\(-0.216\)</span></td>
+<td><span class="math inline">\(-0.590\)</span></td>
+<td><span class="math inline">\(0.494\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The second row lies in <span class="math inline">\([-1,1]\)</span> (Ramanujan–Deligne); at the end of this section we ask how these values are distributed in <span class="math inline">\([-1,1]\)</span>. As for the Ramanujan congruence <span class="math inline">\(\tau(p)\equiv1+p^{11}\pmod{691}\)</span> (Chapter 22, Section 22.8), through the dictionary it says that the reduction of <span class="math inline">\(\rho_{\Delta,691}\)</span> mod <span class="math inline">\(691\)</span> has semisimplification <span class="math inline">\(\mathbf 1\oplus\bar\chi^{11}\)</span>, as proved in Chapter 26, Section 26.4; Ribet’s method starts exactly from this phenomenon of “becoming two one-dimensional representations after reduction”.</p>
+<h3 id="s27-9">Elliptic curves in a hurry</h3>
+<p>An <strong>elliptic curve</strong> here is just an equation <span class="math inline">\(y^2=f(x)\)</span> with <span class="math inline">\(f\)</span> a cubic with integer coefficients and no repeated roots (more generally, forms like <span class="math inline">\(y^2+a_1xy+a_3y=x^3+\cdots\)</span> are allowed). For a prime <span class="math inline">\(p\)</span>, count the solutions mod <span class="math inline">\(p\)</span>: <span class="math display">\[\#E(\F_p)=1+\#\{(x,y)\in\F_p^2:\ y^2\equiv f(x)\},\]</span> where the initial <span class="math inline">\(1\)</span> is the “point at infinity” (geometrically, the curve has one more point in the projective plane). Define <span class="math display">\[a_p=p+1-\#E(\F_p).\]</span> When <span class="math inline">\(f\)</span> still has no repeated roots mod <span class="math inline">\(p\)</span> (<span class="math inline">\(p\)</span> is a prime of <strong>good reduction</strong>), <span class="math inline">\(a_p\)</span> measures “how far the number of solutions deviates from <span class="math inline">\(p+1\)</span>”. For the form <span class="math inline">\(y^2=f(x)\)</span> and odd <span class="math inline">\(p\)</span>, the number of <span class="math inline">\(y\)</span> for each <span class="math inline">\(x\)</span> is <span class="math inline">\(1+\left(\frac{f(x)}p\right)\)</span> (the Legendre symbol of Chapter 7), so <span class="math display">\[a_p=-\sum_{x\bmod p}\left(\frac{f(x)}p\right).\]</span> This gives a <strong>completely elementary</strong> algorithm; all the tables below were computed this way.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hasse bound</span></div>
+<p>[standard] At a prime <span class="math inline">\(p\)</span> of good reduction, <span class="math inline">\(|a_p|\le2\sqrt p\)</span>.</p>
+</div>
+<p>Same shape as Ramanujan–Deligne: <span class="math inline">\(a_p/(2\sqrt p)\in[-1,1]\)</span>. This is no coincidence: elliptic curves correspond to modular forms of weight <span class="math inline">\(2\)</span>, and <span class="math inline">\(2\sqrt p=2p^{(2-1)/2}\)</span>, while <span class="math inline">\(\Delta\)</span> has weight <span class="math inline">\(12\)</span> and <span class="math inline">\(2p^{11/2}=2p^{(12-1)/2}\)</span>.</p>
+<p>On the Galois side, an elliptic curve gives a two-dimensional <span class="math inline">\(\ell\)</span>-adic representation <span class="math inline">\(\rho_{E,\ell}\)</span> (acting on the “Tate module” <span class="math inline">\(T_\ell E\)</span> built from the torsion points of order <span class="math inline">\(\ell^k\)</span>), unramified at primes of good reduction with <span class="math inline">\(p\ne\ell\)</span>, and [standard] <span class="math display">\[\det\big(X-\rho_{E,\ell}(\operatorname{Frob}_p)\big)=X^2-a_pX+p .\]</span> So “counting solutions” is itself computing the Frobenius trace of a Galois representation.</p>
+<h3 id="s27-10">Example one: 11a and <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span></h3>
+<p>Take <span class="math inline">\(E:\ y^2+y=x^3-x^2-10x-20\)</span> (label 11a1 in the literature; its only bad prime is <span class="math inline">\(11\)</span>). After completing the square, <span class="math inline">\((2y+1)^2=4x^3-4x^2-40x-79\)</span>, the Legendre-sum formula above applies. On the automorphic side take <span class="math display">\[f(\tau)=\eta(\tau)^2\eta(11\tau)^2=q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2=\sum_{n\ge1}c(n)q^n,\]</span> a cusp form of weight <span class="math inline">\(2\)</span> on <span class="math inline">\(\Gamma_0(11)\)</span> (that space is one-dimensional) [standard]. Python’s comparison table:</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\#E(\F_p)\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+<td><span class="math inline">\(30\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c(p)\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(This is the table of Section 27.1 plus a row of point counts; Example 4 of Chapter 22, Section 22.9 already checked <span class="math inline">\(p\le19\)</span>. All <span class="math inline">\(p&lt;60\)</span> agree; <span class="math inline">\(p=11\)</span> is the bad prime, and <span class="math inline">\(a_{11}=1\)</span> matches there too.) The coefficients at composite indices are determined by the Hecke relations, e.g. <span class="math inline">\(c(4)=c(2)^2-2=2\)</span> and <span class="math inline">\(c(8)=c(2)c(4)-2c(2)=0\)</span>, in agreement with the expansion.</p>
+<p>Look at the first row again: apart from <span class="math inline">\(p=11\)</span>, every <span class="math inline">\(\#E(\F_p)\)</span> is a multiple of <span class="math inline">\(5\)</span> (Python checked up to <span class="math inline">\(p&lt;5000\)</span>); equivalently <span class="math inline">\(a_p\equiv1+p\pmod5\)</span>. The reason is that <span class="math inline">\(E\)</span> has a rational point of order <span class="math inline">\(5\)</span> [standard], so its mod-<span class="math inline">\(5\)</span> Galois representation is reducible with trace <span class="math inline">\(\equiv1+p\)</span>. This is the same shape as the <span class="math inline">\(691\)</span> congruence for <span class="math inline">\(\Delta\)</span>, and Ribet’s method in Chapter 26 starts from exactly this kind of “reducible mod <span class="math inline">\(\ell\)</span>”.</p>
+<h3 id="s27-11">Example two: <span class="math inline">\(y^2=x^3-x\)</span> and a Hecke character</h3>
+<p>Take <span class="math inline">\(E&#39;:\ y^2=x^3-x\)</span> (its only bad prime is <span class="math inline">\(2\)</span>; conductor <span class="math inline">\(32\)</span>). This curve has an extra symmetry <span class="math inline">\((x,y)\mapsto(-x,iy)\)</span>, i.e. <span class="math inline">\(\Z[i]\)</span> acts on it; this is called <strong>complex multiplication</strong> (CM; Chapter 20, Section 20.8 mentioned where the name comes from).</p>
+<p><strong><span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(p\equiv3\pmod4\)</span>.</strong> There is a one-line proof: <span class="math inline">\(f(x)=x^3-x\)</span> is odd and <span class="math inline">\(\left(\frac{-1}p\right)=-1\)</span>, so <span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>; the terms for <span class="math inline">\(x\)</span> and <span class="math inline">\(-x\)</span> cancel in pairs (<span class="math inline">\(f=0\)</span> at <span class="math inline">\(x=0\)</span>), and the sum is <span class="math inline">\(0\)</span>.</p>
+<p><strong>For <span class="math inline">\(p\equiv1\pmod4\)</span>.</strong> Write <span class="math inline">\(p=a^2+b^2\)</span> with <span class="math inline">\(b\)</span> even, and fix the sign of <span class="math inline">\(a\)</span> by <span class="math inline">\(a+b\equiv1\pmod4\)</span>; that is, take <span class="math inline">\(\pi=a+bi\equiv1\pmod{(2+2i)}\)</span>, which is exactly the value of the <span class="math inline">\(\psi\)</span> of Section 27.2 at a prime ideal above <span class="math inline">\(p\)</span>. Then [standard] <span class="math display">\[a_p=2a=\pi+\bar\pi=\psi(\mathfrak p)+\psi(\bar{\mathfrak p}).\]</span></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+<th><span class="math inline">\(53\)</span></th>
+<th><span class="math inline">\(61\)</span></th>
+<th><span class="math inline">\(73\)</span></th>
+<th><span class="math inline">\(97\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p\)</span> (point count)</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\pi=a+bi\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1+2i\)</span></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(3+2i\)</span></td>
+<td><span class="math inline">\(1+4i\)</span></td>
+<td><span class="math inline">\(-5+2i\)</span></td>
+<td><span class="math inline">\(-1+6i\)</span></td>
+<td><span class="math inline">\(5+4i\)</span></td>
+<td><span class="math inline">\(7+2i\)</span></td>
+<td><span class="math inline">\(-5+6i\)</span></td>
+<td><span class="math inline">\(-3+8i\)</span></td>
+<td><span class="math inline">\(9+4i\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(2a\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+<tr class="even">
+<td>coefficient of <span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(Python checked the rule “<span class="math inline">\(a_p=2a\)</span>” for <span class="math inline">\(3\le p&lt;3000\)</span> and the theta series identity below for <span class="math inline">\(n\le300\)</span>.) The last row of the table comes from the cusp form <span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span> of weight <span class="math inline">\(2\)</span> on <span class="math inline">\(\Gamma_0(32)\)</span>, which in turn equals a <strong>theta series with a Hecke character</strong>: <span class="math display">\[\eta(4\tau)^2\eta(8\tau)^2=\sum_{\mathfrak a\,:\ (\mathfrak a,2)=1}\psi(\mathfrak a)\,q^{N(\mathfrak a)}=\sum_{\substack{a+bi:\ b\text{ even}\\ a+b\equiv1\ (4)}}a\,q^{a^2+b^2}.\]</span> (On the right, the imaginary parts <span class="math inline">\(b\)</span> cancel between <span class="math inline">\(\pm b\)</span>, leaving only the real parts.) For example, the coefficient of <span class="math inline">\(q^{25}\)</span>: the ideals of norm <span class="math inline">\(25\)</span> are <span class="math inline">\((1+2i)^2,(1-2i)^2,(5)\)</span>, with <span class="math inline">\(\psi\)</span>-values <span class="math inline">\(-3-4i\)</span>, <span class="math inline">\(-3+4i\)</span>, <span class="math inline">\(5\)</span>, summing to <span class="math inline">\(-1\)</span>; the coefficient of <span class="math inline">\(q^{25}\)</span> in the expansion is indeed <span class="math inline">\(-1\)</span>. So all three agree: <span class="math display">\[L(E&#39;,s)=L(s,\psi)=L\big(s,\eta(4\tau)^2\eta(8\tau)^2\big).\]</span> This is Hecke’s theorem (theta series with Hecke characters are modular forms) plus Deuring’s theorem (the <span class="math inline">\(L\)</span>-function of a CM elliptic curve is a Hecke <span class="math inline">\(L\)</span>-function) [standard]. In Langlands’s language: the <span class="math inline">\(GL_1\)</span> object <span class="math inline">\(\psi\)</span> over <span class="math inline">\(\Q(i)\)</span> becomes, by “induction”, a <span class="math inline">\(GL_2\)</span> object over <span class="math inline">\(\Q\)</span>; on the Galois side this corresponds to inducing a one-dimensional representation of <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> to a two-dimensional representation of <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span>. That <span class="math inline">\(a_p=0\)</span> at inert primes (<span class="math inline">\(p\equiv3\bmod 4\)</span>) reflects exactly “an induced representation has trace <span class="math inline">\(0\)</span> on elements outside the subgroup” [standard].</p>
+<div class="widget" data-wid="ch27-ap"><div class="wcap">Interactive demo: a_p of elliptic curves and coefficients of modular forms: choose 11a or y²=x³−x and drag the range. The top plot shows a_p (dots) and the Hasse bound ±2√p (curves); the table below compares, one by one, a_p from point counts, the coefficients of the η-product expansion, and (for the CM curve) 2a from p=a²+b²<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s27-12">The modularity theorem</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Modularity theorem (Wiles, Taylor–Wiles, Breuil–Conrad–Diamond–Taylor)</span></div>
+<p>[standard] Let <span class="math inline">\(E\)</span> be an elliptic curve over <span class="math inline">\(\Q\)</span> of conductor <span class="math inline">\(N\)</span>. Then there is a normalized Hecke eigen cusp form <span class="math inline">\(f=\sum c(n)q^n\)</span> of weight <span class="math inline">\(2\)</span> on <span class="math inline">\(\Gamma_0(N)\)</span> such that <span class="math inline">\(c(p)=a_p(E)\)</span> for every prime <span class="math inline">\(p\)</span> of good reduction. Equivalently, <span class="math inline">\(L(E,s)=L(s,f)\)</span>.</p>
+</div>
+<p>In 1995 Wiles (with Taylor) proved the semistable case, and with it Fermat’s Last Theorem; in 2001 Breuil, Conrad, Diamond and Taylor completed the general case [standard]. The method is “<span class="math inline">\(R=T\)</span>”: comparing the deformation ring <span class="math inline">\(R\)</span> of Galois representations with the Hecke algebra <span class="math inline">\(T\)</span>. The <code>CONTENTS.md</code> of <code>grh-lean</code> contains <code>Lib/GaloisRep/TaylorWiles</code> (“Auxiliary places, base level, integral Hecke algebra and operators at the auxiliary places”), named after the auxiliary-prime technique of this method [code]; what exactly it does in the proof belongs to Chapter 26.</p>
+<h3 id="s27-13">Sato–Tate: how <span class="math inline">\(a_p/(2\sqrt p)\)</span> is distributed</h3>
+<p>The Hasse bound says <span class="math inline">\(x_p=a_p/(2\sqrt p)\in[-1,1]\)</span>. Write <span class="math inline">\(x_p=\cos\theta_p\)</span> with <span class="math inline">\(\theta_p\in[0,\pi]\)</span>. How is <span class="math inline">\(\theta_p\)</span> distributed?</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Sato–Tate</span></div>
+<p>[standard] If <span class="math inline">\(E/\Q\)</span> does <strong>not</strong> have complex multiplication, then <span class="math inline">\(\theta_p\)</span> is distributed with density <span class="math inline">\(\frac2\pi\sin^2\theta\)</span>; equivalently, <span class="math inline">\(x_p\)</span> is distributed with density <span class="math inline">\(\frac2\pi\sqrt{1-x^2}\)</span> (the semicircle law). This was proved by Clozel, Harris, Shepherd-Barron, Taylor and others in 2008–2011; the same conclusion holds for <span class="math inline">\(\tau(p)/(2p^{11/2})\)</span>.</p>
+<p>If <span class="math inline">\(E\)</span> <strong>has</strong> complex multiplication (like <span class="math inline">\(y^2=x^3-x\)</span>), then for half the primes (the inert half) <span class="math inline">\(x_p=0\)</span>, and for the other half <span class="math inline">\(\theta_p\)</span> is uniformly distributed on <span class="math inline">\([0,\pi]\)</span>; i.e. <span class="math inline">\(x_p\)</span> is distributed as <span class="math inline">\(\frac1{2\pi\sqrt{1-x^2}}\)</span> plus a mass of <span class="math inline">\(\frac12\)</span> at <span class="math inline">\(0\)</span> (this case follows from properties of Hecke character <span class="math inline">\(L\)</span>-functions).</p>
+</div>
+<p>The “uniformity” in the CM case has a visible reason: <span class="math inline">\(\pi=\sqrt p\,e^{i\theta}\)</span>, <span class="math inline">\(x_p=\cos\theta\)</span>, and the arguments of Gaussian integers <span class="math inline">\(\pi\)</span> are uniformly distributed around the circle (the “equidistribution of angles” proved by Hecke) [standard]. Python statistics for <span class="math inline">\(p&lt;20000\)</span> (excluding the bad primes <span class="math inline">\(2\)</span> and <span class="math inline">\(11\)</span>; <span class="math inline">\(2260\)</span> primes in all):</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>interval of <span class="math inline">\(x_p\)</span></th>
+<th><span class="math inline">\([-1,-.8)\)</span></th>
+<th><span class="math inline">\([-.8,-.6)\)</span></th>
+<th><span class="math inline">\([-.6,-.4)\)</span></th>
+<th><span class="math inline">\([-.4,-.2)\)</span></th>
+<th><span class="math inline">\([-.2,0)\)</span></th>
+<th><span class="math inline">\([0,.2)\)</span></th>
+<th><span class="math inline">\([.2,.4)\)</span></th>
+<th><span class="math inline">\([.4,.6)\)</span></th>
+<th><span class="math inline">\([.6,.8)\)</span></th>
+<th><span class="math inline">\([.8,1]\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11a observed</td>
+<td><span class="math inline">\(.049\)</span></td>
+<td><span class="math inline">\(.083\)</span></td>
+<td><span class="math inline">\(.112\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.128\)</span></td>
+<td><span class="math inline">\(.130\)</span></td>
+<td><span class="math inline">\(.117\)</span></td>
+<td><span class="math inline">\(.106\)</span></td>
+<td><span class="math inline">\(.096\)</span></td>
+<td><span class="math inline">\(.052\)</span></td>
+</tr>
+<tr class="even">
+<td>semicircle prediction</td>
+<td><span class="math inline">\(.052\)</span></td>
+<td><span class="math inline">\(.090\)</span></td>
+<td><span class="math inline">\(.110\)</span></td>
+<td><span class="math inline">\(.121\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.121\)</span></td>
+<td><span class="math inline">\(.110\)</span></td>
+<td><span class="math inline">\(.090\)</span></td>
+<td><span class="math inline">\(.052\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-x\)</span> observed</td>
+<td><span class="math inline">\(.099\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.040\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.535\)</span></td>
+<td><span class="math inline">\(.031\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.044\)</span></td>
+<td><span class="math inline">\(.104\)</span></td>
+</tr>
+<tr class="even">
+<td>CM law prediction</td>
+<td><span class="math inline">\(.102\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.032\)</span></td>
+<td><span class="math inline">\(.532\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.102\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(<span class="math inline">\(x_p=0\)</span> is counted in <span class="math inline">\([0,.2)\)</span>. In 11a the proportion with <span class="math inline">\(x_p=0\)</span> is only <span class="math inline">\(0.010\)</span>; for the CM curve it is <span class="math inline">\(0.502\)</span>.)</p>
+<figure>
+<svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<text x="180.0" y="14" text-anchor="middle" font-size="12">11a (non-CM): p&lt;20000, excluding 2, 11; 2260 primes</text> <line x1="20" y1="204" x2="340" y2="204" stroke="#1f2328"/> <rect x="20.5" y="180.2" width="15.0" height="23.8" fill="#c2620c" opacity="0.75"/> <rect x="36.5" y="158.2" width="15.0" height="45.8" fill="#c2620c" opacity="0.75"/> <rect x="52.5" y="144.4" width="15.0" height="59.6" fill="#c2620c" opacity="0.75"/> <rect x="68.5" y="145.7" width="15.0" height="58.3" fill="#c2620c" opacity="0.75"/> <rect x="84.5" y="122.5" width="15.0" height="81.5" fill="#c2620c" opacity="0.75"/> <rect x="100.5" y="126.3" width="15.0" height="77.7" fill="#c2620c" opacity="0.75"/> <rect x="116.5" y="115.0" width="15.0" height="89.0" fill="#c2620c" opacity="0.75"/> <rect x="132.5" y="114.4" width="15.0" height="89.6" fill="#c2620c" opacity="0.75"/> <rect x="148.5" y="111.2" width="15.0" height="92.8" fill="#c2620c" opacity="0.75"/> <rect x="164.5" y="115.6" width="15.0" height="88.4" fill="#c2620c" opacity="0.75"/> <rect x="180.5" y="108.1" width="15.0" height="95.9" fill="#c2620c" opacity="0.75"/> <rect x="196.5" y="115.6" width="15.0" height="88.4" fill="#c2620c" opacity="0.75"/> <rect x="212.5" y="120.0" width="15.0" height="84.0" fill="#c2620c" opacity="0.75"/> <rect x="228.5" y="122.5" width="15.0" height="81.5" fill="#c2620c" opacity="0.75"/> <rect x="244.5" y="121.3" width="15.0" height="82.7" fill="#c2620c" opacity="0.75"/> <rect x="260.5" y="136.9" width="15.0" height="67.1" fill="#c2620c" opacity="0.75"/> <rect x="276.5" y="132.5" width="15.0" height="71.5" fill="#c2620c" opacity="0.75"/> <rect x="292.5" y="138.8" width="15.0" height="65.2" fill="#c2620c" opacity="0.75"/> <rect x="308.5" y="155.7" width="15.0" height="48.3" fill="#c2620c" opacity="0.75"/> <rect x="324.5" y="178.3" width="15.0" height="25.7" fill="#c2620c" opacity="0.75"/> <polyline points="21.6,191.3 23.2,186.1 24.8,182.1 26.4,178.7 28.0,175.8 29.6,173.2 31.2,170.9 32.8,168.7 34.4,166.6 36.0,164.7 37.6,162.9 39.2,161.2 40.8,159.5 42.4,158.0 44.0,156.5 45.6,155.1 47.2,153.7 48.8,152.4 50.4,151.1 52.0,149.9 53.6,148.7 55.2,147.6 56.8,146.5 58.4,145.4 60.0,144.3 61.6,143.3 63.2,142.4 64.8,141.4 66.4,140.5 68.0,139.6 69.6,138.7 71.2,137.9 72.8,137.0 74.4,136.2 76.0,135.5 77.6,134.7 79.2,134.0 80.8,133.2 82.4,132.5 84.0,131.8 85.6,131.2 87.2,130.5 88.8,129.9 90.4,129.3 92.0,128.7 93.6,128.1 95.2,127.5 96.8,127.0 98.4,126.4 100.0,125.9 101.6,125.4 103.2,124.9 104.8,124.4 106.4,123.9 108.0,123.5 109.6,123.0 111.2,122.6 112.8,122.2 114.4,121.7 116.0,121.3 117.6,121.0 119.2,120.6 120.8,120.2 122.4,119.9 124.0,119.5 125.6,119.2 127.2,118.9 128.8,118.6 130.4,118.3 132.0,118.0 133.6,117.7 135.2,117.4 136.8,117.2 138.4,116.9 140.0,116.7 141.6,116.4 143.2,116.2 144.8,116.0 146.4,115.8 148.0,115.6 149.6,115.5 151.2,115.3 152.8,115.1 154.4,115.0 156.0,114.8 157.6,114.7 159.2,114.6 160.8,114.5 162.4,114.4 164.0,114.3 165.6,114.2 167.2,114.1 168.8,114.0 170.4,114.0 172.0,113.9 173.6,113.9 175.2,113.9 176.8,113.8 178.4,113.8 180.0,113.8 181.6,113.8 183.2,113.8 184.8,113.9 186.4,113.9 188.0,113.9 189.6,114.0 191.2,114.0 192.8,114.1 194.4,114.2 196.0,114.3 197.6,114.4 199.2,114.5 200.8,114.6 202.4,114.7 204.0,114.8 205.6,115.0 207.2,115.1 208.8,115.3 210.4,115.5 212.0,115.6 213.6,115.8 215.2,116.0 216.8,116.2 218.4,116.4 220.0,116.7 221.6,116.9 223.2,117.2 224.8,117.4 226.4,117.7 228.0,118.0 229.6,118.3 231.2,118.6 232.8,118.9 234.4,119.2 236.0,119.5 237.6,119.9 239.2,120.2 240.8,120.6 242.4,121.0 244.0,121.3 245.6,121.7 247.2,122.2 248.8,122.6 250.4,123.0 252.0,123.5 253.6,123.9 255.2,124.4 256.8,124.9 258.4,125.4 260.0,125.9 261.6,126.4 263.2,127.0 264.8,127.5 266.4,128.1 268.0,128.7 269.6,129.3 271.2,129.9 272.8,130.5 274.4,131.2 276.0,131.8 277.6,132.5 279.2,133.2 280.8,134.0 282.4,134.7 284.0,135.5 285.6,136.2 287.2,137.0 288.8,137.9 290.4,138.7 292.0,139.6 293.6,140.5 295.2,141.4 296.8,142.4 298.4,143.3 300.0,144.3 301.6,145.4 303.2,146.5 304.8,147.6 306.4,148.7 308.0,149.9 309.6,151.1 311.2,152.4 312.8,153.7 314.4,155.1 316.0,156.5 317.6,158.0 319.2,159.5 320.8,161.2 322.4,162.9 324.0,164.7 325.6,166.6 327.2,168.7 328.8,170.9 330.4,173.2 332.0,175.8 333.6,178.7 335.2,182.1 336.8,186.1 338.4,191.3" fill="none" stroke="#1d4ed8" stroke-width="1.6"/> <text x="20.0" y="217" text-anchor="middle" font-size="10">-1</text> <text x="100.0" y="217" text-anchor="middle" font-size="10">-0.5</text> <text x="180.0" y="217" text-anchor="middle" font-size="10">0</text> <text x="260.0" y="217" text-anchor="middle" font-size="10">0.5</text> <text x="340.0" y="217" text-anchor="middle" font-size="10">1</text> <text x="540.0" y="14" text-anchor="middle" font-size="12">y²=x³−x (CM): the same primes</text> <line x1="380" y1="204" x2="700" y2="204" stroke="#1f2328"/> <rect x="380.5" y="110.0" width="15.0" height="94.0" fill="#c2620c" opacity="0.75"/> <rect x="396.5" y="158.2" width="15.0" height="45.8" fill="#c2620c" opacity="0.75"/> <rect x="412.5" y="171.4" width="15.0" height="32.6" fill="#c2620c" opacity="0.75"/> <rect x="428.5" y="172.7" width="15.0" height="31.3" fill="#c2620c" opacity="0.75"/> <rect x="444.5" y="173.3" width="15.0" height="30.7" fill="#c2620c" opacity="0.75"/> <rect x="460.5" y="178.3" width="15.0" height="25.7" fill="#c2620c" opacity="0.75"/> <rect x="476.5" y="178.9" width="15.0" height="25.1" fill="#c2620c" opacity="0.75"/> <rect x="492.5" y="182.7" width="15.0" height="21.3" fill="#c2620c" opacity="0.75"/> <rect x="508.5" y="182.1" width="15.0" height="21.9" fill="#c2620c" opacity="0.75"/> <rect x="524.5" y="178.9" width="15.0" height="25.1" fill="#c2620c" opacity="0.75"/> <rect x="540.5" y="34.0" width="15.0" height="170.0" fill="#c2620c" opacity="0.75"/> <text x="548.0" y="31.0" text-anchor="middle" font-size="9">5.2</text> <rect x="556.5" y="179.6" width="15.0" height="24.4" fill="#c2620c" opacity="0.75"/> <rect x="572.5" y="180.8" width="15.0" height="23.2" fill="#c2620c" opacity="0.75"/> <rect x="588.5" y="183.9" width="15.0" height="20.1" fill="#c2620c" opacity="0.75"/> <rect x="604.5" y="175.2" width="15.0" height="28.8" fill="#c2620c" opacity="0.75"/> <rect x="620.5" y="180.8" width="15.0" height="23.2" fill="#c2620c" opacity="0.75"/> <rect x="636.5" y="179.6" width="15.0" height="24.4" fill="#c2620c" opacity="0.75"/> <rect x="652.5" y="166.4" width="15.0" height="37.6" fill="#c2620c" opacity="0.75"/> <rect x="668.5" y="157.6" width="15.0" height="46.4" fill="#c2620c" opacity="0.75"/> <rect x="684.5" y="102.5" width="15.0" height="101.5" fill="#c2620c" opacity="0.75"/> <polyline points="381.6,44.2 383.2,90.7 384.8,111.3 386.4,123.5 388.0,131.8 389.6,137.9 391.2,142.7 392.8,146.5 394.4,149.6 396.0,152.3 397.6,154.6 399.2,156.5 400.8,158.3 402.4,159.8 404.0,161.2 405.6,162.4 407.2,163.6 408.8,164.6 410.4,165.6 412.0,166.4 413.6,167.2 415.2,168.0 416.8,168.7 418.4,169.3 420.0,169.9 421.6,170.5 423.2,171.0 424.8,171.5 426.4,172.0 428.0,172.4 429.6,172.8 431.2,173.2 432.8,173.6 434.4,174.0 436.0,174.3 437.6,174.7 439.2,175.0 440.8,175.3 442.4,175.5 444.0,175.8 445.6,176.1 447.2,176.3 448.8,176.6 450.4,176.8 452.0,177.0 453.6,177.2 455.2,177.4 456.8,177.6 458.4,177.8 460.0,178.0 461.6,178.1 463.2,178.3 464.8,178.5 466.4,178.6 468.0,178.8 469.6,178.9 471.2,179.0 472.8,179.2 474.4,179.3 476.0,179.4 477.6,179.5 479.2,179.6 480.8,179.7 482.4,179.8 484.0,179.9 485.6,180.0 487.2,180.1 488.8,180.2 490.4,180.3 492.0,180.4 493.6,180.4 495.2,180.5 496.8,180.6 498.4,180.7 500.0,180.7 501.6,180.8 503.2,180.8 504.8,180.9 506.4,180.9 508.0,181.0 509.6,181.0 511.2,181.1 512.8,181.1 514.4,181.2 516.0,181.2 517.6,181.2 519.2,181.3 520.8,181.3 522.4,181.3 524.0,181.3 525.6,181.4 527.2,181.4 528.8,181.4 530.4,181.4 532.0,181.4 533.6,181.4 535.2,181.4 536.8,181.4 538.4,181.5 540.0,181.5 541.6,181.5 543.2,181.4 544.8,181.4 546.4,181.4 548.0,181.4 549.6,181.4 551.2,181.4 552.8,181.4 554.4,181.4 556.0,181.3 557.6,181.3 559.2,181.3 560.8,181.3 562.4,181.2 564.0,181.2 565.6,181.2 567.2,181.1 568.8,181.1 570.4,181.0 572.0,181.0 573.6,180.9 575.2,180.9 576.8,180.8 578.4,180.8 580.0,180.7 581.6,180.7 583.2,180.6 584.8,180.5 586.4,180.4 588.0,180.4 589.6,180.3 591.2,180.2 592.8,180.1 594.4,180.0 596.0,179.9 597.6,179.8 599.2,179.7 600.8,179.6 602.4,179.5 604.0,179.4 605.6,179.3 607.2,179.2 608.8,179.0 610.4,178.9 612.0,178.8 613.6,178.6 615.2,178.5 616.8,178.3 618.4,178.1 620.0,178.0 621.6,177.8 623.2,177.6 624.8,177.4 626.4,177.2 628.0,177.0 629.6,176.8 631.2,176.6 632.8,176.3 634.4,176.1 636.0,175.8 637.6,175.5 639.2,175.3 640.8,175.0 642.4,174.7 644.0,174.3 645.6,174.0 647.2,173.6 648.8,173.2 650.4,172.8 652.0,172.4 653.6,172.0 655.2,171.5 656.8,171.0 658.4,170.5 660.0,169.9 661.6,169.3 663.2,168.7 664.8,168.0 666.4,167.2 668.0,166.4 669.6,165.6 671.2,164.6 672.8,163.6 674.4,162.4 676.0,161.2 677.6,159.8 679.2,158.3 680.8,156.5 682.4,154.6 684.0,152.3 685.6,149.6 687.2,146.5 688.8,142.7 690.4,137.9 692.0,131.8 693.6,123.5 695.2,111.3 696.8,90.7 698.4,44.2" fill="none" stroke="#1d4ed8" stroke-width="1.6"/> <text x="380.0" y="217" text-anchor="middle" font-size="10">-1</text> <text x="460.0" y="217" text-anchor="middle" font-size="10">-0.5</text> <text x="540.0" y="217" text-anchor="middle" font-size="10">0</text> <text x="620.0" y="217" text-anchor="middle" font-size="10">0.5</text> <text x="700.0" y="217" text-anchor="middle" font-size="10">1</text>
+</svg>
+<figcaption>
+Figure 27.2. Histograms of a_p/(2√p) (vertical axis is density, p&lt;20000). Left: the non-CM curve 11a; the blue line is the semicircle law (2/π)√(1−x²). Right: the CM curve y²=x³−x; the bar near 0 (the number on top is its truncated height) holds the inert half of the primes, and the blue line is the density 1/(2π√(1−x²)) of the other half
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch27-st"><div class="wcap">Interactive demo: Sato–Tate: increase X and watch the histogram of a_p/(2√p) approach the theoretical curve. Non-CM (11a, Δ) approaches the semicircle law; CM (y²=x³−x) is a tall bar at 0 plus an arcsine shape rising at both ends<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>The place of the semicircle law in the Langlands program is worth noting: its proof needs properties on <span class="math inline">\(\operatorname{Re}s\ge1\)</span> of the <span class="math inline">\(L\)</span>-functions of all symmetric powers <span class="math inline">\(\operatorname{Sym}^n\rho_{E,\ell}\)</span>, which come from moving <span class="math inline">\(\operatorname{Sym}^n\)</span> to the automorphic side (“potential automorphy”), an instance of the functoriality of Section 27.6 [standard].</p>
+<h2 id="s27-14">27.4 The precise form of the dictionary: Hecke polynomial = characteristic polynomial of Frobenius</h2>
+<h3 id="s27-15">Data at unramified places: Satake parameters</h3>
+<p>The three examples of the previous section share a common skeleton. The object on the automorphic side (in the language of representation theory an <strong>automorphic representation</strong> <span class="math inline">\(\pi\)</span>; the representation generated by a Hecke eigenform of Chapter 24 is an example) is “unramified” (spherical, i.e. no level at <span class="math inline">\(p\)</span>) at almost all primes <span class="math inline">\(p\)</span>, and there its entire information is the eigenvalues of Hecke operators, which can be packaged into a polynomial of degree <span class="math inline">\(n\)</span> <span class="math display">\[P_p(X)=(X-\alpha_{1,p})\cdots(X-\alpha_{n,p}),\]</span> called the <strong>Hecke polynomial</strong>; the unordered set of roots <span class="math inline">\(\{\alpha_{i,p}\}\)</span> (equivalently a semisimple conjugacy class in <span class="math inline">\(GL_n(\C)\)</span>) is called the <strong>Satake parameter</strong> [standard]. The local <span class="math inline">\(L\)</span>-factor is <span class="math inline">\(\prod_i(1-\alpha_{i,p}p^{-s})^{-1}\)</span>. For <span class="math inline">\(GL_2\)</span>: <span class="math inline">\(P_p=X^2-\tau(p)X+p^{11}\)</span> for <span class="math inline">\(\Delta\)</span>, and <span class="math inline">\(P_p=X^2-a_pX+p\)</span> for 11a.</p>
+<p>For example <span class="math inline">\(\Delta\)</span> at <span class="math inline">\(p=2\)</span>: the discriminant of <span class="math inline">\(X^2+24X+2048\)</span> is <span class="math inline">\(576-8192=-7616&lt;0\)</span>, the two roots <span class="math inline">\(-12\pm i\sqrt{1904}\)</span> are complex conjugates, and their squared absolute value is <span class="math inline">\(144+1904=2048=2^{11}\)</span>. This is the Ramanujan–Deligne equality <span class="math inline">\(|\alpha|=p^{11/2}\)</span> at <span class="math inline">\(p=2\)</span>.</p>
+<p><strong>How two numbers hold a whole sequence of coefficients.</strong> The claim “the entire information of <span class="math inline">\(\pi_p\)</span> is the Satake parameter” can be checked by hand. Expand the local <span class="math inline">\(L\)</span>-factor in <span class="math inline">\(X=p^{-s}\)</span> as a product of geometric series: <span class="math display">\[\frac1{(1-\alpha X)(1-\beta X)}=\sum_{k\ge0}h_k X^k,\qquad h_k=\alpha^k+\alpha^{k-1}\beta+\cdots+\beta^k .\]</span> These are the coefficients <span class="math inline">\(c(p^k)\)</span> of all <span class="math inline">\(p^k\)</span> terms of the <span class="math inline">\(L\)</span>-function. So knowing just the two numbers <span class="math inline">\(\alpha,\beta\)</span> determines <span class="math inline">\(c(p),c(p^2),c(p^3),\dots\)</span> completely. For 11a at <span class="math inline">\(p=2\)</span>, the roots of <span class="math inline">\(X^2+2X+2\)</span> are <span class="math inline">\(\alpha,\beta=-1\pm i\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(h_k(-1+i,-1-i)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-4\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(-8\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(-32\)</span></td>
+</tr>
+<tr class="even">
+<td>coefficient of <span class="math inline">\(q^{2^k}\)</span> in <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-4\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(-8\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(-32\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(Checked in Python by expanding to <span class="math inline">\(q^{600}\)</span>.) A pattern hides here too: <span class="math inline">\((-1+i)^2=-2i\)</span>, so <span class="math inline">\(\alpha^8=\beta^8=16\)</span> and hence <span class="math inline">\(h_{k+8}=16h_k\)</span>; indeed <span class="math inline">\(c(256)=16c(1)\)</span> and <span class="math inline">\(c(512)=16c(2)\)</span> in the table. This is invisible from the recursion <span class="math inline">\(h_{k+1}=a_p h_k-p\,h_{k-1}\)</span> (used in Exercise 5) but obvious from “two roots”: that is the benefit of packaging Hecke eigenvalues into Satake parameters.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Two normalizations of Satake parameters</span></div>
+<p>The literature writes Satake parameters in two ways, and mixing them up is a common source of confusion. Above we used the <strong>arithmetic normalization</strong>: <span class="math inline">\(\alpha\beta=p^{k-1}\)</span>, <span class="math inline">\(|\alpha|=p^{(k-1)/2}\)</span>, with the advantage that <span class="math inline">\(\alpha+\beta=c(p)\)</span> is an integer. The other is the <strong>unitary normalization</strong>: divide by <span class="math inline">\(p^{(k-1)/2}\)</span> and set <span class="math inline">\(\alpha&#39;=\alpha/p^{(k-1)/2}\)</span>; then Ramanujan–Deligne is equivalent to “<span class="math inline">\(\alpha&#39;,\beta&#39;\)</span> lie on the unit circle”, written <span class="math inline">\(e^{\pm i\theta_p}\)</span>, where <span class="math inline">\(\theta_p\)</span> is exactly the Sato–Tate angle of Section 27.3. For 11a at <span class="math inline">\(p=2\)</span>: <span class="math inline">\(\alpha&#39;=(-1+i)/\sqrt2=e^{3\pi i/4}\)</span> and <span class="math inline">\(\cos\frac{3\pi}4=-0.7071=a_2/(2\sqrt2)\)</span>. The representation-theoretic literature (local Langlands, trace formulas) mostly uses the unitary normalization, the arithmetic literature (Galois representations) mostly the arithmetic one; the two differ by a twist by <span class="math inline">\(|\cdot|^{(k-1)/2}\)</span>.</p>
+</div>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why Hecke operators &#39;know&#39; Frobenius</span></div>
+<p>Both are operations that “only look at the prime <span class="math inline">\(p\)</span>”. The <span class="math inline">\(T_p\)</span> of Chapter 23, Section 23.6 replaces a lattice by its <span class="math inline">\(p+1\)</span> sublattices of index <span class="math inline">\(p\)</span> and averages; on an elliptic curve, sublattices of index <span class="math inline">\(p\)</span> correspond to the <span class="math inline">\(p+1\)</span> subgroups of order <span class="math inline">\(p\)</span>, and after reduction mod <span class="math inline">\(p\)</span> one of them is the kernel of the Frobenius map, while the other <span class="math inline">\(p\)</span> are related to the “transpose” of Frobenius. The Eichler–Shimura congruence relation (Section 27.7) turns this intuition into the equation “<span class="math inline">\(T_p=\operatorname{Frob}+\)</span> the transpose of <span class="math inline">\(\operatorname{Frob}\)</span>”, so the eigenvalue of <span class="math inline">\(T_p\)</span> equals the trace of <span class="math inline">\(\operatorname{Frob}_p\)</span> [standard].</p>
+</div>
+<h3 id="s27-16">The conjecture and known cases</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Langlands reciprocity conjecture (GL_n, rough form)</span></div>
+<p>[standard] Let <span class="math inline">\(\pi\)</span> be an “algebraic” cuspidal automorphic representation of <span class="math inline">\(GL_n(\mathbb A_\Q)\)</span>. For each prime <span class="math inline">\(\ell\)</span> (and an isomorphism <span class="math inline">\(\iota:\C\cong\overline\Q_\ell\)</span>) there should be a continuous semisimple representation <span class="math inline">\(\rho_{\pi,\ell}:\operatorname{Gal}(\overline\Q/\Q)\to GL_n(\overline\Q_\ell)\)</span> such that for almost all <span class="math inline">\(p\)</span>, <span class="math inline">\(\rho_{\pi,\ell}\)</span> is unramified at <span class="math inline">\(p\)</span> and <span class="math display">\[\det\big(X-\rho_{\pi,\ell}(\operatorname{Frob}_p)\big)=\iota\,P_p(X).\]</span> Conversely (the Fontaine–Mazur conjecture), every “geometric” irreducible <span class="math inline">\(\ell\)</span>-adic representation should arise from some <span class="math inline">\(\pi\)</span> in this way.</p>
+</div>
+<p>Known cases (all [standard]): <span class="math inline">\(n=1\)</span> is class field theory; for <span class="math inline">\(n=2\)</span> with <span class="math inline">\(\pi\)</span> coming from a holomorphic Hecke eigenform of weight <span class="math inline">\(k\ge2\)</span>, <span class="math inline">\(\rho_{\pi,\ell}\)</span> was constructed by Eichler–Shimura (<span class="math inline">\(k=2\)</span>) and Deligne (<span class="math inline">\(k\ge2\)</span>), and for <span class="math inline">\(k=1\)</span> by Deligne–Serre; over CM fields, for <strong>conjugate self-dual</strong> regular algebraic cuspidal representations, the Galois representations were constructed by Clozel, Kottwitz, Harris–Taylor, Shin, Chenevier–Harris and others. In the standard literature, Hecke eigenforms on unitary groups land exactly in this last class after base change to <span class="math inline">\(GL_n\)</span> [standard]. The GRH proof needs Galois representations of eigenforms on definite unitary groups, and <code>grh-lean</code> proves they are conjugate self-dual (<code>isConjSelfDual_of_attached</code> at the end of this section) [code]; so the proof uses exactly an analogue of the “conjugate self-dual” class, but <code>Lib</code> does not go through these theorems on <span class="math inline">\(GL_n\)</span>; it builds its own weakened version instead (below and Section 27.7) [inference].</p>
+<p>The dictionary makes sense only because each side has a theorem saying objects are “determined by their data at almost all <span class="math inline">\(p\)</span>”:</p>
+<ul>
+<li>Galois side: a semisimple representation is determined by <span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)\)</span> for <span class="math inline">\(p\)</span> in a set of density <span class="math inline">\(1\)</span>. The reason is Chebotarev (Chapter 20, Section 20.7), which says Frobenius elements are dense in the Galois group, plus “semisimple representations are determined by traces” (Brauer–Nesbitt) [standard].</li>
+<li>Automorphic side: a cuspidal representation of <span class="math inline">\(GL_n\)</span> is determined by its <span class="math inline">\(\pi_p\)</span> at almost all <span class="math inline">\(p\)</span> (the strong multiplicity one theorem, Jacquet–Shalika, Piatetski-Shapiro) [standard].</li>
+</ul>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Three common misunderstandings</span></div>
+<ol type="1">
+<li>“Correspondence” only requires agreement at <strong>almost all</strong> <span class="math inline">\(p\)</span>; the bad primes (<span class="math inline">\(11\)</span> for 11a, <span class="math inline">\(2\)</span> for <span class="math inline">\(y^2=x^3-x\)</span>, <span class="math inline">\(\ell\)</span> for <span class="math inline">\(\rho_{\pi,\ell}\)</span>) need separate treatment (Sections 27.5 and 27.8).</li>
+<li>One <span class="math inline">\(\pi\)</span> corresponds not to one representation but to a <strong>family</strong>: one <span class="math inline">\(\rho_{\pi,\ell}\)</span> for each <span class="math inline">\(\ell\)</span>. Their matrix entries live in different <span class="math inline">\(\ell\)</span>-adic fields and cannot be compared directly, but the characteristic polynomials of Frobenius are all the same polynomial <span class="math inline">\(P_p\)</span> with integer (or algebraic integer) coefficients. This is called a “compatible system” [standard].</li>
+<li>A Galois representation is not the Galois group itself. <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> is too big to “write down”; a representation “takes a photograph of it” with matrices, and Langlands says these photographs can be read off from modular forms.</li>
+</ol>
+</div>
+<h3 id="s27-17">The weakened version in grh-lean</h3>
+<p>The example in the original text of GUIDE line 30 is exactly this [code]: the Galois representations in <code>Lib</code> <strong>match Hecke polynomials only at most Frobenius elements</strong> (“for most Frobenii only, up to each η &gt; 0”, <code>GaloisRep.Attached</code>), <strong>local polynomials only “kill” and need not be characteristic polynomials</strong> (“local polynomials only kill and need not be characteristic”), and <strong>no Weil–Deligne representations are constructed</strong>. “Kill” means <span class="math inline">\(P(\rho(g))=0\)</span>, weaker than “<span class="math inline">\(P\)</span> equals the characteristic polynomial”.</p>
+<p>Why is the weakened version enough? “Determined by almost all <span class="math inline">\(p\)</span>” above gives the hint: as long as the matching Frobenius elements are dense enough, continuity pushes relations to all group elements. The remark in Chapter 26, Section 26.3 already cited a concrete example [code]: <code>New.Selmer.isConjSelfDual_of_attached</code> in <code>New/Congruences/GaloisRepresentations/AttachedRepresentations</code> (the <span class="math inline">\(n\)</span>-dimensional representation attached to a Hecke eigenform satisfies <span class="math inline">\(\operatorname{tr}r(g^c)=\chi(g)^{n-1}\operatorname{tr}r(g^{-1})\)</span>, with <span class="math inline">\(\chi\)</span> the inverse cyclotomic character) first gets the relation at most Frobenius elements and then pushes it to every <span class="math inline">\(g\)</span> along the filter <code>New.mostFrobeniiAt</code>. This is exactly the “density + continuity” argument.</p>
+<h2 id="s27-18">27.5 Local Langlands in one sentence</h2>
+<p>Shrink the view from the “global” (<span class="math inline">\(\Q\)</span>) to a single prime <span class="math inline">\(p\)</span> (the local field <span class="math inline">\(\Q_p\)</span>, Chapter 21), and the dictionary still exists:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Local Langlands correspondence for GL_n (Harris–Taylor, Henniart)</span></div>
+<p>[standard] Let <span class="math inline">\(F\)</span> be a finite extension of <span class="math inline">\(\Q_p\)</span>. There is a unique bijection between irreducible smooth representations of <span class="math inline">\(GL_n(F)\)</span> and <span class="math inline">\(n\)</span>-dimensional Frobenius-semisimple Weil–Deligne representations of the Weil group <span class="math inline">\(W_F\)</span> of <span class="math inline">\(F\)</span>, preserving <span class="math inline">\(L\)</span>-factors and <span class="math inline">\(\varepsilon\)</span>-factors (of pairs).</p>
+</div>
+<p><strong>A concrete <span class="math inline">\(n=1\)</span> example.</strong> Take the character <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(5\)</span> of Section 27.2 (<span class="math inline">\(\chi(2)=i\)</span>) and look at its “local components” at each <span class="math inline">\(\Q_p\)</span>. <span class="math inline">\(\Q_p^\times=p^{\Z}\times\Z_p^\times\)</span> [standard], so a character of <span class="math inline">\(\Q_p^\times\)</span> is determined by two things: its value at the uniformizer <span class="math inline">\(p\)</span> and its restriction to the units <span class="math inline">\(\Z_p^\times\)</span>.</p>
+<ul>
+<li><span class="math inline">\(p\ne5\)</span>: the local component is trivial on <span class="math inline">\(\Z_p^\times\)</span> (<strong>unramified</strong>) and takes the value <span class="math inline">\(\chi(p)\)</span> at <span class="math inline">\(p\)</span>; on the Galois side, inertia acts trivially and <span class="math inline">\(\operatorname{Frob}_p\)</span> acts by <span class="math inline">\(\chi(p)\)</span>. At <span class="math inline">\(p=2\)</span>, for example, it is “<span class="math inline">\(2\mapsto i\)</span>”.</li>
+<li><span class="math inline">\(p=5\)</span>: the local component on <span class="math inline">\(\Z_5^\times\)</span> is <span class="math inline">\(u\mapsto\chi(u\bmod5)^{-1}\)</span> (<strong>ramified</strong>, conductor <span class="math inline">\(5\)</span>); on the Galois side, <span class="math inline">\(5\)</span> is totally ramified in <span class="math inline">\(\Q(\zeta_5)\)</span>, the inertia group is all of <span class="math inline">\((\Z/5)^\times\)</span>, and <span class="math inline">\(\rho_\chi\)</span> is nontrivial on inertia. (Where the inverse comes from: let <span class="math inline">\(\omega=\prod_v\omega_v\)</span> be the corresponding idele class character, which equals <span class="math inline">\(1\)</span> on principal ideles. Take <span class="math inline">\(x=2\)</span>: <span class="math inline">\(2\)</span> is a unit at <span class="math inline">\(p\ne2,5\)</span>, where <span class="math inline">\(\omega\)</span> is unramified, contributing <span class="math inline">\(1\)</span>; <span class="math inline">\(\omega_\infty(2)=1\)</span> (<span class="math inline">\(2&gt;0\)</span>); so <span class="math inline">\(1=\omega_2(2)\,\omega_5(2)=i\cdot\omega_5(2)\)</span>, giving <span class="math inline">\(\omega_5(2)=-i=\chi(2)^{-1}\)</span>.)</li>
+</ul>
+<p>So the “local components” of a global object are just a number (the Satake parameter) at almost all <span class="math inline">\(p\)</span>, and carry genuine ramification information only at finitely many bad primes; local Langlands is the dictionary prepared for those bad primes.</p>
+<p>For <span class="math inline">\(n=1\)</span> it is <strong>local class field theory</strong>: characters of <span class="math inline">\(GL_1(F)=F^\times\)</span> <span class="math inline">\(\leftrightarrow\)</span> one-dimensional representations of <span class="math inline">\(W_F\)</span>, coming from the isomorphism <span class="math inline">\(W_F^{\mathrm{ab}}\cong F^\times\)</span> under which the uniformizer corresponds to Frobenius [standard]. The unramified part is the easiest to understand: an unramified <span class="math inline">\(\pi_p\)</span> is determined by its Satake parameter <span class="math inline">\(\{\alpha_i\}\)</span>, and the corresponding Galois object is the representation “with trivial inertia and Frobenius acting as <span class="math inline">\(\operatorname{diag}(\alpha_1,\dots,\alpha_n)\)</span>”. The global dictionary requires that at each <span class="math inline">\(p\)</span>, the local component <span class="math inline">\(\pi_p\)</span> of <span class="math inline">\(\pi\)</span> and the restriction of <span class="math inline">\(\rho_{\pi,\ell}\)</span> to the decomposition group at <span class="math inline">\(p\)</span> correspond under the local dictionary; this is called <strong>local-global compatibility</strong> [standard].</p>
+<p>How <code>grh-lean</code> puts it [code]: in GUIDE, <code>GaloisRep.sphericalCompat_std</code> is the entry-point theorem name for the theory “Galois representations of eigenforms”; in the proofs of <code>AttachedRepresentations</code> it is used at “places where the form is spherical” (the comment reads: “Elsewhere the form is spherical, and local-global compatibility <code>sphericalCompat_std</code> applies”). Combined with GUIDE’s “no Weil–Deligne representations are constructed” and the class field theory overview’s “no Weil groups”, the local dictionary in <code>Lib</code> covers only the few kinds of places the proof uses (unramified places, chosen places carrying “labels”, places above <span class="math inline">\(\ell\)</span>), not the full local Langlands correspondence [inference]. Video chapter 10 at 4:25:32 is titled “the local dictionary, class field theory and duality”.</p>
+<h2 id="s27-19">27.6 Functoriality: base change, induction and the theta correspondence</h2>
+<h3 id="s27-20">The principle</h3>
+<p>Langlands’s second great conjecture is <strong>functoriality</strong>. On the Galois side it is almost trivial: if <span class="math inline">\(\rho\)</span> is an <span class="math inline">\(n\)</span>-dimensional representation and <span class="math inline">\(r:GL_n\to GL_m\)</span> is a homomorphism of algebraic groups, then <span class="math inline">\(r\circ\rho\)</span> is an <span class="math inline">\(m\)</span>-dimensional representation, and the Frobenius eigenvalues change from <span class="math inline">\(\{\alpha_i\}\)</span> to the eigenvalues after applying <span class="math inline">\(r\)</span>. The functoriality conjecture says the automorphic side should have a corresponding operation: every homomorphism between “<span class="math inline">\(L\)</span>-groups” <span class="math inline">\({}^LH\to{}^LG\)</span> should “transfer” automorphic representations of <span class="math inline">\(H\)</span> to <span class="math inline">\(G\)</span>, with the Satake parameters at unramified places changing by the same rule [standard]. (<span class="math inline">\({}^LG\)</span> is the Langlands dual group of <span class="math inline">\(G\)</span> together with an action of a Galois group; for <span class="math inline">\(GL_n\)</span> it is <span class="math inline">\(GL_n(\C)\)</span>.)</p>
+<p>All the difficulty is on the automorphic side: <span class="math inline">\(r\circ\rho\)</span> can simply be written down, but there is no direct way to “write down” an automorphic form on another group from a modular form. Below are several known instances, each with a concrete example.</p>
+<h3 id="s27-21">Example one: base change and restriction</h3>
+<p>Let <span class="math inline">\(E/\Q\)</span> be an extension of number fields. The simplest operation on the Galois side is <strong>restriction</strong>: restrict <span class="math inline">\(\rho\)</span> to the subgroup <span class="math inline">\(\operatorname{Gal}(\overline\Q/E)\)</span>. The corresponding automorphic operation is <strong>base change</strong>: a representation <span class="math inline">\(\pi\)</span> of <span class="math inline">\(GL_n(\mathbb A_\Q)\)</span> becomes a representation <span class="math inline">\(\pi_E\)</span> of <span class="math inline">\(GL_n(\mathbb A_E)\)</span>. For <span class="math inline">\(n=1\)</span>, the base change of a Dirichlet character <span class="math inline">\(\chi\)</span> is <span class="math inline">\(\chi\circ N_{E/\Q}\)</span>.</p>
+<p><strong>A concrete example.</strong> <span class="math inline">\(\chi_{-4}\)</span> corresponds to <span class="math inline">\(\Q(i)/\Q\)</span> itself, and its restriction to <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> is of course trivial. Automorphic side: for an ideal <span class="math inline">\(\mathfrak a\)</span> of <span class="math inline">\(\Z[i]\)</span> prime to <span class="math inline">\(2\)</span>, <span class="math inline">\(\chi_{-4}(N\mathfrak a)=1\)</span>, because split prime ideals have norm <span class="math inline">\(p\equiv1\pmod4\)</span> and inert ones have norm <span class="math inline">\(p^2\equiv1\pmod 4\)</span>. The two sides agree: base change turns <span class="math inline">\(\chi_{-4}\)</span> into the trivial character.</p>
+<p><strong>A two-dimensional example you can check by counting points.</strong> View 11a as a curve over <span class="math inline">\(\Q(i)\)</span>. On the Galois side, restrict <span class="math inline">\(\rho_{E,\ell}\)</span> to <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span>; what is the Frobenius at a prime ideal <span class="math inline">\(\mathfrak p\)</span> of <span class="math inline">\(\Q(i)\)</span>? If <span class="math inline">\(p\equiv1\pmod4\)</span> splits, the residue field of <span class="math inline">\(\mathfrak p\)</span> is still <span class="math inline">\(\F_p\)</span>, <span class="math inline">\(\operatorname{Frob}_{\mathfrak p}=\operatorname{Frob}_p\)</span>, and the trace is still <span class="math inline">\(a_p\)</span>; if <span class="math inline">\(p\equiv3\pmod4\)</span> is inert, the residue field is the field <span class="math inline">\(\F_{p^2}\)</span> with <span class="math inline">\(p^2\)</span> elements, <span class="math inline">\(\operatorname{Frob}_{\mathfrak p}=\operatorname{Frob}_p^2\)</span>, the eigenvalues change from <span class="math inline">\(\alpha,\beta\)</span> to <span class="math inline">\(\alpha^2,\beta^2\)</span>, and the trace is <span class="math display">\[\alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta=a_p^2-2p .\]</span> This gives a prediction: <span class="math inline">\(\#E(\F_{p^2})=p^2+1-(a_p^2-2p)\)</span>. Counting solutions directly in <span class="math inline">\(\F_{p^2}\)</span> (Python enumeration):</p>
+<table>
+<thead>
+<tr class="header">
+<th>inert <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td>prediction <span class="math inline">\(p^2+1-(a_p^2-2p)\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(60\)</span></td>
+<td><span class="math inline">\(400\)</span></td>
+<td><span class="math inline">\(575\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\#E\)</span> counted in <span class="math inline">\(\F_{p^2}\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(60\)</span></td>
+<td><span class="math inline">\(400\)</span></td>
+<td><span class="math inline">\(575\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>On the automorphic side, the Satake parameters of the base change are “a copy” at split places and “squared” at inert places, exactly the same rule as on the Galois side. Now multiply the local factors at <span class="math inline">\(p\ne2,11\)</span>: at inert places <span class="math inline">\(1-(a_p^2-2p)X^2+p^2X^4=(1-a_pX+pX^2)(1+a_pX+pX^2)\)</span> (<span class="math inline">\(X=p^{-s}\)</span>), and at split places the product of two identical factors; since <span class="math inline">\(\chi_{-4}(p)\)</span> is <span class="math inline">\(1\)</span> at split places and <span class="math inline">\(-1\)</span> at inert ones, <span class="math display">\[L(E/\Q(i),s)=L(E,s)\,L(E\otimes\chi_{-4},s),\]</span> where <span class="math inline">\(E\otimes\chi_{-4}\)</span> has <span class="math inline">\(a_p\)</span> equal to <span class="math inline">\(\chi_{-4}(p)a_p\)</span>. This is the same shape as <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span> of Section 27.2: restricting and then inducing amounts to multiplying by <span class="math inline">\(\mathbf 1\oplus\chi_{-4}\)</span> [standard].</p>
+<p>Base change in <code>grh-lean</code> [code]: the file header of <code>Lib/ClassField/Avatar/HeckeBaseChange</code> says that a character <span class="math inline">\(\nu\)</span> of <span class="math inline">\(U(1)(\mathbb A)\)</span> over a CM field <span class="math inline">\(E\)</span>, trivial on rational points, becomes by base change the Hecke character <span class="math inline">\(x\mapsto\nu(x/\bar x)\)</span> of <span class="math inline">\(E\)</span>, and proves (<code>New.AutChar.HasWeight.L_ne_zero</code>) that for weight <span class="math inline">\(e\ne0\)</span> the <span class="math inline">\(L\)</span>-function with the factors at <span class="math inline">\(S\cup\bar S\)</span> removed does not vanish at real <span class="math inline">\(s\ge1\)</span>. The “twists” in the proof are exactly automorphic characters of <span class="math inline">\(U(1)\)</span> (GUIDE glossary: “automorphic character of U(1) of weight 0 (anticyclotomic)”) [code]. <code>CONTENTS.md</code> also has <code>Lib/GaloisRep/BaseChange</code> (“Cyclic base change for definite unitary groups”), in which <code>PrimeDegreeTransfer</code> is titled “Base change in prime degree for definite U(n): a weak base change eigenform” [code].</p>
+<h3 id="s27-22">Example two: automorphic induction</h3>
+<p>The operation opposite to restriction is <strong>induction</strong>: an <span class="math inline">\(m\)</span>-dimensional representation of <span class="math inline">\(\operatorname{Gal}(\overline\Q/E)\)</span> induces to an <span class="math inline">\(m[E:\Q]\)</span>-dimensional representation of <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span>. On the automorphic side it is called <strong>automorphic induction</strong>. Sections 27.2 and 27.3 already gave two examples:</p>
+<ul>
+<li>The trivial character over <span class="math inline">\(\Q(i)\)</span> induces to <span class="math inline">\(\mathbf 1\oplus\chi_{-4}\)</span>, with <span class="math inline">\(L\)</span>-function identity <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span>. The automorphic counterpart is the theta series <span class="math inline">\(\theta(\tau)^2=\sum r_2(n)q^n\)</span> of the quadratic form <span class="math inline">\(x^2+y^2\)</span> (Chapter 23), whose coefficients are <span class="math inline">\(r_2(n)=4\sum_{d\mid n}\chi_{-4}(d)\)</span>.</li>
+<li>The Hecke character <span class="math inline">\(\psi\)</span> over <span class="math inline">\(\Q(i)\)</span> induces to a two-dimensional representation, whose automorphic counterpart is the theta series <span class="math inline">\(\sum\psi(\mathfrak a)q^{N\mathfrak a}=\eta(4\tau)^2\eta(8\tau)^2\)</span>.</li>
+</ul>
+<p>Both examples “move an object over a quadratic field to a modular form over <span class="math inline">\(\Q\)</span> by a theta series”, the oldest form of the theta correspondence.</p>
+<h3 id="s27-23">Example three: symmetric powers</h3>
+<p><span class="math inline">\(r=\operatorname{Sym}^n:GL_2\to GL_{n+1}\)</span>. On the Galois side the Frobenius eigenvalues of <span class="math inline">\(\operatorname{Sym}^n\rho_{E,\ell}\)</span> are <span class="math inline">\(\alpha^n,\alpha^{n-1}\beta,\dots,\beta^n\)</span>. For 11a at <span class="math inline">\(p=2\)</span>: <span class="math inline">\(\alpha,\beta=-1\pm i\)</span>, the eigenvalues of <span class="math inline">\(\operatorname{Sym}^2\)</span> are <span class="math inline">\(\alpha^2=-2i\)</span>, <span class="math inline">\(\alpha\beta=2\)</span>, <span class="math inline">\(\beta^2=2i\)</span>, with trace <span class="math inline">\(2=a_2^2-2\)</span>. The automorphic side needs an automorphic representation on <span class="math inline">\(GL_3\)</span> whose Hecke polynomial at <span class="math inline">\(2\)</span> is exactly <span class="math inline">\((X+2i)(X-2)(X-2i)\)</span>. Automorphy of <span class="math inline">\(\operatorname{Sym}^2\)</span> is due to Gelbart–Jacquet (1978), and “potential automorphy” for general <span class="math inline">\(n\)</span> yields Sato–Tate (Section 27.3) [standard].</p>
+<h3 id="s27-24">Example four: the theta correspondence as functoriality</h3>
+<p>The theta correspondence of Chapter 25 moves forms on one unitary group <span class="math inline">\(U(V)\)</span> to another unitary group <span class="math inline">\(U(W)\)</span> (the two forming a “dual pair”, with the Weil representation as kernel). It is an instance of functoriality: at unramified places, the Satake parameters of the lift consist of those of the original form plus a string of “filler” parameters determined by the difference in dimensions (Rallis, Kudla and others) [standard]. The GUIDE glossary calls this string a <strong>string</strong>, in its second meaning “the sum of consecutive powers of the inverse cyclotomic character in the representation of a lift” [code]. In the language of this chapter: the Galois representation of a theta lift <span class="math inline">\(\approx\)</span> the Galois representation of the original form <span class="math inline">\(\oplus\)</span> a string <span class="math inline">\(\chi_\ell^{-j},\chi_\ell^{-j-1},\dots\)</span> (<span class="math inline">\(\chi_\ell\)</span> the <span class="math inline">\(\ell\)</span>-adic cyclotomic character, <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>) [inference]. Such “known one-dimensional blocks” are exactly the structure Ribet’s method (Chapter 26) wants to see.</p>
+<h3 id="s27-25">The trace formula: the main tool for proving functoriality</h3>
+<p>Many instances of functoriality (cyclic base change for <span class="math inline">\(GL_2\)</span>, Arthur–Clozel’s cyclic base change for <span class="math inline">\(GL_n\)</span>, and the Jacquet–Langlands correspondence) are proved by <strong>comparing the trace formulas of two groups</strong>: the trace of an operator on the spaces of automorphic forms of the two groups agrees term by term on the geometric side, so the spectral sides (multiplicities of automorphic representations) agree too [standard].</p>
+<p><code>grh-lean</code> uses a simple trace formula [code]: <code>Lib/Adelic/TraceFormula/TraceComparison</code> proves <code>New.trace_comparison</code>: when <span class="math inline">\(E\)</span> contains the <span class="math inline">\(5040\)</span>th roots of unity, has an even number of infinite places, <span class="math inline">\(n\ge2\)</span>, and the parameter has large gaps, then for suitable test functions the trace on the space of forms “depends neither on the space nor on its signature”. The file header cites Labesse (2011), Arthur–Clozel (1989), Flicker–Kazhdan and others, and explains that there is no truncation and no endoscopy here. The GUIDE glossary says: <span class="math inline">\(W_j\)</span> and <span class="math inline">\(Y_0\)</span> differ only in the signs at real places, and every Hecke eigensystem at split places has the same multiplicity in the good forms of both (<code>D.finrank_goodForms_inf_eigenPart_eq</code>) [code]. GUIDE does not say directly that this equality of multiplicities is deduced from <code>trace_comparison</code>; but both concern “spaces differing only in signs at real places”, so we believe this is exactly what the trace formula is used for in the proof [inference]. Such a transfer between two unitary groups “differing only at infinity” is the same kind of phenomenon as the Jacquet–Langlands correspondence (between <span class="math inline">\(GL_2\)</span> and the multiplicative group of a quaternion algebra) [inference]. The video at 3:18:39 is titled “counting forms: trace formula and multiplicity comparison”.</p>
+<h2 id="s27-26">27.7 Building Galois representations from automorphic forms: the pipeline</h2>
+<p>How were the “known cases” of Section 27.4 proved? The standard route has four steps [standard]:</p>
+<ol type="1">
+<li><strong>Forms <span class="math inline">\(\to\)</span> cohomology.</strong> Modular forms of weight <span class="math inline">\(k\)</span> correspond to cohomology classes of <span class="math inline">\(\Gamma_0(N)\)</span> (or of a locally symmetric space) (the Eichler–Shimura isomorphism: <span class="math inline">\(S_k\oplus\overline{S_k}\oplus(\text{Eisenstein})\cong H^1(\Gamma,\operatorname{Sym}^{k-2}\C^2)\)</span>).</li>
+<li><strong>Cohomology <span class="math inline">\(\to\)</span> étale cohomology of algebraic varieties.</strong> When the locally symmetric space is a <strong>Shimura variety</strong> (modular curves are the simplest; there are also Shimura varieties for certain unitary groups <span class="math inline">\(U(n-1,1)\)</span>), it is an algebraic variety defined over a number field, so its <span class="math inline">\(\ell\)</span>-adic étale cohomology carries both Hecke operators and an action of <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span>, commuting with each other.</li>
+<li><strong>Cut out the eigenpart.</strong> Take the piece where the Hecke eigenvalues equal those of <span class="math inline">\(f\)</span>, giving a Galois representation <span class="math inline">\(\rho_f\)</span>.</li>
+<li><strong>The congruence relation.</strong> The Eichler–Shimura congruence relation: after reduction mod <span class="math inline">\(p\)</span>, the Hecke operator <span class="math inline">\(T_p\)</span> equals “Frobenius plus its transpose”, from which <span class="math inline">\(\rho_f(\operatorname{Frob}_p)\)</span> satisfies the Hecke polynomial.</li>
+</ol>
+<p>For <span class="math inline">\(\Delta\)</span> (weight <span class="math inline">\(12\)</span>), the coefficients <span class="math inline">\(\operatorname{Sym}^{10}\)</span> needed in step 2 are not constant; Deligne’s solution is to use the <strong>Kuga–Sato variety</strong> instead (the <span class="math inline">\(10\)</span>-fold fiber power of the universal elliptic curve, of dimension <span class="math inline">\(11\)</span>) and find <span class="math inline">\(\rho_{\Delta,\ell}\)</span> in its <span class="math inline">\(H^{11}\)</span>; the Ramanujan conjecture then follows from his proof of the Weil conjectures [standard].</p>
+<p>The forms of the GRH proof live on <strong>definite</strong> unitary groups (Chapter 24), whose “Shimura varieties” are finite sets of points with no cohomology to use. The standard literature base changes to <span class="math inline">\(GL_n\)</span> and then borrows Shimura varieties of other unitary groups [standard]. The <code>CONTENTS.md</code> of <code>grh-lean</code> shows that <code>Lib</code> takes its own route, whose components can be read off from the folder titles [code]:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder or file in <code>Lib</code></th>
+<th>Title in <code>CONTENTS.md</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Lib/Shimura</code></td>
+<td>Moduli of abelian varieties</td>
+</tr>
+<tr class="even">
+<td><code>Lib/Shimura/HeckeTower</code></td>
+<td>Hecke operators on a tower of Kuga–Sato varieties</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/Shimura/CongruenceRelation/EichlerShimura</code></td>
+<td>The congruence relation and the trivial action of inertia on ℓ-adic cohomology</td>
+</tr>
+<tr class="even">
+<td><code>Lib/Shimura/Eigenspace</code></td>
+<td>Eigenquotients for Hecke eigensystems and the Galois representations they cut out</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Main</code></td>
+<td>Galois representations for definite unitary eigenforms</td>
+</tr>
+<tr class="even">
+<td><code>Lib/GaloisRep/Main/OddRank</code></td>
+<td>Attached Galois representations in odd rank and their descent along weak base change</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Main/AllRanks</code></td>
+<td>Isotypic spaces of eigenforms and attached Galois representations in every positive rank</td>
+</tr>
+<tr class="even">
+<td><code>Lib/GaloisRep/WeightCongruence</code></td>
+<td>ℓ-adic models of algebraic forms and congruences that change the weight</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Pseudocharacter/Pseudorepresentations</code></td>
+<td>Spanning criteria, limits of traces and pseudorepresentations</td>
+</tr>
+</tbody>
+</table>
+<p>“Kuga–Sato”, “congruence relation” and “Eigenquotients” in the titles correspond exactly to steps 2–4 of the pipeline above; “congruences that change the weight” and “limits of traces and pseudorepresentations” suggest that <code>Lib</code> uses congruences and limits of traces to pass from the representations it can build directly to general eigenforms [inference] (passing via congruences and limits of traces, then gluing traces back into representations with pseudorepresentations, is a common idea in the literature; pseudorepresentations were introduced by Wiles and Taylor [standard]). The details of the gluing are beyond the scope of this book. Video chapter 10 at 4:27:48, “Galois representations of automorphic forms and two weakenings”, and 4:30:19, “cohomology, Shimura varieties and the construction pipeline”, cover this part.</p>
+<h2 id="s27-27">27.8 p-adic Hodge theory: Galois representations at ℓ itself</h2>
+<h3 id="s27-28">The problem: at <span class="math inline">\(p=\ell\)</span>, Frobenius no longer makes sense</h3>
+<p>All the statements so far said “<span class="math inline">\(p\ne\ell\)</span>”. This is not laziness: <span class="math inline">\(\ell\)</span>-adic representations are almost always ramified at <span class="math inline">\(\ell\)</span>. The simplest example is the <strong><span class="math inline">\(\ell\)</span>-adic cyclotomic character</strong> <span class="math inline">\(\chi_\ell\)</span>: <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> acts on the <span class="math inline">\(\ell^k\)</span>-th roots of unity by <span class="math inline">\(\sigma(\zeta)=\zeta^{\chi_\ell(\sigma)}\)</span>, <span class="math inline">\(\chi_\ell(\sigma)\in\Z_\ell^\times\)</span>. For <span class="math inline">\(p\ne\ell\)</span>, <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span> (take the limit over <span class="math inline">\(\ell^k\)</span> of “<span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>” from Chapter 20); but <span class="math inline">\(\ell\)</span> is totally ramified in <span class="math inline">\(\Q(\zeta_{\ell^k})\)</span>, and <span class="math inline">\(\chi_\ell\)</span> is nontrivial on the inertia group at <span class="math inline">\(\ell\)</span>. The determinants of all the <span class="math inline">\(\rho_{E,\ell}\)</span> and <span class="math inline">\(\rho_{\Delta,\ell}\)</span> are powers of <span class="math inline">\(\chi_\ell\)</span> (<span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span>, <span class="math inline">\(\det\rho_{\Delta,\ell}=\chi_\ell^{11}\)</span>), so they are all ramified at <span class="math inline">\(\ell\)</span> [standard].</p>
+<p>For <span class="math inline">\(p\ne\ell\)</span> there is a beautiful criterion (Néron–Ogg–Shafarevich) [standard]: <span class="math inline">\(E\)</span> has good reduction at <span class="math inline">\(p\)</span> <span class="math inline">\(\iff\)</span> <span class="math inline">\(\rho_{E,\ell}\)</span> is unramified at <span class="math inline">\(p\)</span>. At <span class="math inline">\(p=\ell\)</span> the right side never holds, and a substitute is needed.</p>
+<h3 id="s27-29">The substitute: crystalline</h3>
+<p>Fontaine’s answer is <strong>crystalline</strong> representations: using a “period ring” <span class="math inline">\(B_{\mathrm{cris}}\)</span>, build from <span class="math inline">\(\rho|_{\operatorname{Gal}(\overline\Q_\ell/\Q_\ell)}\)</span> a vector space <span class="math inline">\(D_{\mathrm{cris}}(\rho)\)</span> with a Frobenius operator <span class="math inline">\(\varphi\)</span>; when its dimension is as large as possible, <span class="math inline">\(\rho\)</span> is called crystalline [standard]. An intuitive comparison table:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(p\ne\ell\)</span></th>
+<th><span class="math inline">\(p=\ell\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“good” condition</td>
+<td>unramified (trivial inertia)</td>
+<td>crystalline</td>
+</tr>
+<tr class="even">
+<td>elliptic curve has good reduction <span class="math inline">\(\iff\)</span></td>
+<td><span class="math inline">\(\rho_{E,\ell}\)</span> unramified at <span class="math inline">\(p\)</span></td>
+<td><span class="math inline">\(\rho_{E,\ell}\)</span> crystalline at <span class="math inline">\(\ell\)</span></td>
+</tr>
+<tr class="odd">
+<td>reading off <span class="math inline">\(a_p\)</span></td>
+<td><span class="math inline">\(\det(X-\rho(\operatorname{Frob}_p))=X^2-a_pX+p\)</span></td>
+<td><span class="math inline">\(\det(X-\varphi\mid D_{\mathrm{cris}})=X^2-a_\ell X+\ell\)</span></td>
+</tr>
+<tr class="even">
+<td>extra discrete data</td>
+<td>none</td>
+<td>Hodge–Tate weights (<span class="math inline">\(E\)</span>: <span class="math inline">\(\{0,1\}\)</span>; <span class="math inline">\(\Delta\)</span>: <span class="math inline">\(\{0,11\}\)</span>; <span class="math inline">\(\chi_\ell\)</span>: <span class="math inline">\(\{1\}\)</span>, under some sign convention)</td>
+</tr>
+</tbody>
+</table>
+<p>So “crystalline is the <span class="math inline">\(p\)</span>-adic analogue of good reduction”: at <span class="math inline">\(\ell\)</span> itself, where Frobenius cannot be taken from the Galois group, it is taken on <span class="math inline">\(D_{\mathrm{cris}}\)</span> instead, and gives the same polynomial (for elliptic curves this follows from comparison theorems of Fontaine, Faltings and others) [standard]. Hodge–Tate weights record “how badly it ramifies”, and a modular form of weight <span class="math inline">\(k\)</span> corresponds to Hodge–Tate weights <span class="math inline">\(\{0,k-1\}\)</span> [standard]. The “geometric” representations of the Fontaine–Mazur conjecture are those unramified almost everywhere and de Rham (slightly weaker than crystalline) at <span class="math inline">\(\ell\)</span> [standard].</p>
+<p><strong>An example you can compute by hand: the <span class="math inline">\(\ell\)</span>-adic size of Frobenius eigenvalues.</strong> There is a visible connection between the last two rows of the table above. The characteristic polynomial of <span class="math inline">\(\varphi\)</span> is the Hecke polynomial, with integer coefficients, so one can ask how large its two roots are in the <span class="math inline">\(\ell\)</span>-adic absolute value (Chapter 21). Write <span class="math inline">\(v=v_\ell\)</span> for the <span class="math inline">\(\ell\)</span>-adic valuation.</p>
+<ul>
+<li>11a, <span class="math inline">\(\ell=5\)</span>: <span class="math inline">\(X^2-X+5\)</span>. Mod <span class="math inline">\(5\)</span> it is <span class="math inline">\(X(X-1)\)</span>, with the simple root <span class="math inline">\(1\)</span>, which Hensel’s lemma (Chapter 21) lifts to a root <span class="math inline">\(u\equiv1\pmod5\)</span> in <span class="math inline">\(\Z_5\)</span>. Digit by digit, <span class="math inline">\(u\equiv21\pmod{25}\)</span>, <span class="math inline">\(u\equiv96\pmod{125}\)</span>, with <span class="math inline">\(5\)</span>-adic expansion <span class="math inline">\(u=1+4\cdot5+3\cdot5^2+2\cdot5^3+4\cdot5^4+\cdots\)</span> (computed in Python up to <span class="math inline">\(5^8\)</span>). The other root is <span class="math inline">\(5/u\)</span>. The two roots have valuations <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>.</li>
+<li>11a, <span class="math inline">\(\ell=2\)</span>: <span class="math inline">\(X^2+2X+2\)</span>, with roots <span class="math inline">\(-1\pm i\)</span> of norm <span class="math inline">\(2\)</span>, both of valuation <span class="math inline">\(\frac12\)</span>.</li>
+</ul>
+<p>In general, for <span class="math inline">\(X^2-aX+b\)</span>: if <span class="math inline">\(v(a)&lt;\frac12v(b)\)</span>, the two roots have valuations <span class="math inline">\(v(a)\)</span> and <span class="math inline">\(v(b)-v(a)\)</span>; otherwise both are <span class="math inline">\(\frac12v(b)\)</span> (provable with the strong triangle inequality, Exercise 10). For <span class="math inline">\(X^2-\tau(\ell)X+\ell^{11}\)</span> of <span class="math inline">\(\Delta\)</span> (Python):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\ell\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(\cdots\)</span></th>
+<th><span class="math inline">\(2411\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(v_\ell(\tau(\ell))\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td>valuations of the two roots (slopes)</td>
+<td><span class="math inline">\(3,8\)</span></td>
+<td><span class="math inline">\(2,9\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+<td><span class="math inline">\(0,11\)</span></td>
+<td><span class="math inline">\(0,11\)</span></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(<span class="math inline">\(\tau(2411)\)</span> is indeed divisible by <span class="math inline">\(2411\)</span>; for <span class="math inline">\(11\le\ell\le23\)</span> the slopes are all <span class="math inline">\(0,11\)</span>.) The pattern: <strong>the slopes always lie in the range <span class="math inline">\([0,k-1]\)</span> of the Hodge–Tate weights, and the two slopes sum to the sum <span class="math inline">\(k-1\)</span> of the two weights.</strong> This is Mazur’s inequality (the simplest case of Fontaine’s “weakly admissible” condition): the “Newton polygon” of <span class="math inline">\(\varphi\)</span> lies above the “Hodge polygon”, with the same endpoints [standard]. The case where the slopes are exactly <span class="math inline">\(\{0,k-1\}\)</span> (i.e. <span class="math inline">\(\ell\nmid a_\ell\)</span>) is called <strong>ordinary</strong>; then there is an <span class="math inline">\(\ell\)</span>-adic unit root <span class="math inline">\(u\)</span>, like <span class="math inline">\(u\equiv96\pmod{125}\)</span> above. The shape of the Galois representation at <span class="math inline">\(\ell\)</span> differs greatly accordingly: in the ordinary case <span class="math inline">\(\rho|_{\operatorname{Gal}(\overline\Q_\ell/\Q_\ell)}\)</span> is upper triangular, otherwise it is not [standard]. So the most naive face of “<span class="math inline">\(p\)</span>-adic Hodge theory” is: <strong>at <span class="math inline">\(\ell\)</span>, the information in the Galois representation becomes the <span class="math inline">\(\ell\)</span>-adic sizes of the two roots of the Hecke polynomial and how those sizes relate to the weight.</strong></p>
+<h3 id="s27-30">In the GRH proof</h3>
+<p><code>grh-lean</code> calls Hodge–Tate weights <strong>jumps</strong>. In the proofs of <code>AttachedRepresentations</code> cited earlier, the “local clauses” to be verified at each place are conditions like <code>IsFiniteTypeAt</code> and <code>HasJumpsAt</code> [code]; <code>New.Selmer.IsConjSelfDualOfLevel</code>, defined in the file header of <code>SelmerHypotheses</code>, requires the representation to have given jumps and be of finite type at places outside the set <span class="math inline">\(S\)</span> and at places above <span class="math inline">\(\ell p_0p_1\)</span>, and to have good reduction at those of them prime to <span class="math inline">\(p_0p_1\)</span> (including the places above <span class="math inline">\(\ell\)</span>) [code]. In <code>CONTENTS.md</code>, <code>Lib/PadicHodge</code> (“p-adic Hodge theory”) contains <code>Crystalline</code> (“Crystalline representations and Hodge–Tate jumps”), <code>Kisin</code> (“Charts, period matrices and Kisin modules”), <code>Limit</code> (“Limits of crystalline and Galois representations”) and <code>PeriodRings</code> (“Fontaine’s period rings A_inf, A, B and B_dR”); <code>New/Congruences/LocalLoss/Basic</code> is titled “Local loss above ℓ: main summand weights, b-places, crystalline relations and crystalline colength” [code].</p>
+<p>Why does the GRH proof care about the place <span class="math inline">\(\ell\)</span>? Chapter 26, Section 26.9 mentioned that the local condition of the Selmer group above <span class="math inline">\(\ell\)</span> is “crystalline extension classes” (the standard Bloch–Kato approach), and Theorem C requires summing the “local losses” over all <span class="math inline">\(\ell\)</span> (video at 4:14:01, “local losses: summing over all ℓ”), so the crystalline conditions above <span class="math inline">\(\ell\)</span> must be worked out for every <span class="math inline">\(\ell\)</span> [inference]. The video at 4:32:39 is titled “p-adic comparison, p-adic Hodge theory and Kisin modules”.</p>
+<h2 id="s27-31">27.9 Checklist of background theorems used by the GRH proof</h2>
+<p>GUIDE line 30 ([code]) first says: “<code>Lib</code> proves parts of several standard theories, often in a weaker form that suffices here and with its own definitions.” It then lists eight theories, each with an overview in the header of the file containing the listed theorem; line 5 of <code>CONTENTS.md</code> lists these eight overview files. The table below follows GUIDE’s order; theorem names are copied from GUIDE (which by convention omits the prefix <code>New.</code>), and the “remarks” column contains only what has textual support in the reference. Neither GUIDE nor <code>CONTENTS.md</code> says explicitly “which theorem is in which file”, so the “overview file” column is our pairing, with varying reliability: the first row is confirmed by the text (the header of <code>ArtinReciprocity</code> in the reference does contain <code>New.artin_reciprocity</code>); for the five rows <code>woods_hole</code>, <code>shaOdd</code>, <code>isCrystalline…Frob…</code>, <code>trace_limit</code> and <code>frame_theorem</code>, the theorem name mirrors the file name, leaving little doubt; the two rows “Galois representations of eigenforms” and “Shimura varieties” are paired only by namespace (<code>GaloisRep.</code>, <code>Variety.</code>) and topic, and are marked [inference].</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Theory</th>
+<th>Entry theorem (GUIDE)</th>
+<th>Overview file (CONTENTS line 5)</th>
+<th>Remarks (textual basis in the reference)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>class field theory and duality</td>
+<td><code>artin_reciprocity</code></td>
+<td><code>Lib/ClassField/Global/ArtinReciprocity</code></td>
+<td>finite ideles only, no Weil groups; local Tate duality and Greenberg–Wiles only as cocycle inequalities; Hecke <span class="math inline">\(L\)</span>-functions only for integer infinity types and real <span class="math inline">\(s\)</span> (file header)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\ell\)</span>-adic and Hodge cohomology</td>
+<td><code>Variety.ellAdicCohom.woods_hole</code></td>
+<td><code>Lib/Cohomology/WoodsHole</code></td>
+<td>title: “Woods Hole (half of Atiyah–Bott): maps killed under λ_h on Hodge classes are h-null”, i.e. half of the Atiyah–Bott fixed point formula (the Woods Hole fixed point theorem)</td>
+</tr>
+<tr class="odd">
+<td>odd classes over cyclotomic fields</td>
+<td><code>exists_length_shaOdd_le</code></td>
+<td><code>Lib/Cyclotomic/OddSha</code></td>
+<td>title: a uniform upper bound for a model of the odd part of Ш; glossary: an odd class is a cocycle class that is odd under complex conjugation</td>
+</tr>
+<tr class="even">
+<td>Galois representations of eigenforms</td>
+<td><code>GaloisRep.sphericalCompat_std</code></td>
+<td><code>Lib/GaloisRep/Main/AllRanks</code> [inference]</td>
+<td>matches Hecke polynomials only at most Frobenius elements (<code>GaloisRep.Attached</code>); local polynomials only kill; no Weil–Deligne representations (GUIDE)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p\)</span>-adic comparison</td>
+<td><code>Variety.ellAdicCohom.isCrystalline_and_linearFrob_rel</code></td>
+<td><code>Lib/PadicComparison/CrystallineFrobenius</code></td>
+<td>title: the <span class="math inline">\(p\)</span>-adic cohomology of a proper scheme with an atlas is crystalline, and the Frobenius congruence</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\)</span>-adic Hodge theory</td>
+<td><code>GaloisRep.local_clauses_of_trace_limit</code></td>
+<td><code>Lib/PadicHodge/Limit/TraceLimit</code></td>
+<td>title: Hodge–Tate jumps with bounded denominators, and local conditions at limits of traces</td>
+</tr>
+<tr class="odd">
+<td>Kisin modules</td>
+<td><code>Lift.KummerChart.JumpLattice.frame_theorem</code></td>
+<td><code>Lib/PadicHodge/Kisin/FrameTheorem</code></td>
+<td>title: the frame theorem for Kisin modules, and its stability under normalized Galois elements</td>
+</tr>
+<tr class="even">
+<td>Shimura varieties</td>
+<td><code>Variety.Model.exists_galois_rep</code></td>
+<td><code>Lib/Shimura/Eigenspace</code> [inference]</td>
+<td>title: eigenquotients for Hecke eigensystems and the Galois representations they cut out</td>
+</tr>
+</tbody>
+</table>
+<p>GUIDE then lists “other inputs” [code]:</p>
+<ul>
+<li>The Siegel–Weil and Rallis formulas: <code>Lib/SiegelWeil</code> (<code>CONTENTS.md</code>: “Siegel–Weil and Rallis formulas”; within it, <code>RallisInner/SharpData</code> is “Rallis’ inner product formula for sharp data and injectivity of the theta lift”). Chapter 25, Section 25.5 covers Siegel–Weil and the Rallis inner product formula (including grh-lean’s version for sharp data), and Chapter 28 covers how they enter Theorem C.</li>
+<li>The simple trace formula: <code>Lib/Adelic/TraceFormula</code> (main result <code>New.trace_comparison</code>, Section 27.6); we believe it is used for the multiplicity comparison in Theorem B [inference].</li>
+<li>The Chowla–Selberg formula: <code>Lib/CM/ChowlaSelberg</code> (Chapter 19, Section 19.10).</li>
+<li>Primes in arithmetic progressions: <code>Lib/Analytic/PrimeNumberTheorem</code> (Chapter 13).</li>
+<li>The choice of <span class="math inline">\(d\)</span> (zero-density counts from Pólya–Vinogradov): <code>Lib/Analytic/QuadraticTwist</code> (Chapter 12, Section 12.10; Chapter 14).</li>
+</ul>
+<p>Compare the timeline of video chapter 10 (titles only): 4:19:17 “background theorems used in the first nine chapters”; 4:20:46 “the Langlands program: a dictionary between two languages” (Sections 27.1–27.4); 4:25:32 “the local dictionary, class field theory and duality” (Sections 27.2, 27.5); 4:27:48 “Galois representations of automorphic forms and two weakenings” (Sections 27.4, 27.7); 4:30:19 “cohomology, Shimura varieties and the construction pipeline” (Section 27.7); 4:32:39 “p-adic comparison, p-adic Hodge theory and Kisin modules” (Section 27.8); 4:34:39 “Siegel–Weil, Rallis and the simple trace formula”; 4:36:21 “Chowla–Selberg, the prime number theorem and zero density”; 4:39:01 “bounds for odd classes, the Weil representation and representations of GL_n”; 4:41:55 “overview of the bookshelf and the three axioms”. The title of the prologue at 30:49 also mentions “formal verification, the three axioms and the current state”; GUIDE line 7 says that to trust the result one should read the five statements of <code>Statements.lean</code> and <code>Main.lean</code> and the list of axioms given by <code>#print axioms</code> [code]. What the three axioms are and what they mean is left to the reading guide in Chapter 29.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: &#39;Weakened&#39; does not mean &#39;not rigorous&#39;</span></div>
+<p>The “weakened versions” in the table mean <strong>the statements are weaker than in the textbooks</strong>, not that the proofs have gaps: every weakened statement in <code>Lib</code> is fully proved in Lean, just only as far as the GRH proof needs. For example, “matching only at most Frobenius elements” is a precisely defined condition (<code>GaloisRep.Attached</code>, the filter <code>mostFrobenii</code>). When reading <code>grh-lean</code> and seeing a familiar name (“Galois representation”, “crystalline”, “class field theory”), check its definition first; do not assume it is the strongest textbook version.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: The interface between this chapter and the proof</span></div>
+<ul>
+<li>[code] The congruence part of Theorem C (<code>New/Congruences</code>) uses Galois representations (<code>GaloisRepresentations</code>), Ribet’s first-order congruences (<code>FirstOrder</code>), Selmer groups (<code>Selmer</code>), local losses above <span class="math inline">\(\ell\)</span> (<code>LocalLoss</code>), and “lifting crystalline extension classes at large weight” (<code>Lifting</code>; GUIDE says this folder is <span class="math inline">\(p\)</span>-adic Hodge theory). These titles are in GUIDE’s table of contents.</li>
+<li>[code] <code>D.finrank_goodForms_inf_eigenPart_eq</code>: Hecke eigensystems have the same multiplicities on <span class="math inline">\(W_j\)</span> and <span class="math inline">\(Y_0\)</span> (GUIDE glossary); [inference] this comes from the simple trace formula <code>New.trace_comparison</code> (Section 27.6).</li>
+<li>[inference] In one sentence: the proof does constructions and counting on the automorphic side (algebraic modular forms on definite unitary groups, Chapter 24) and divisibility estimates on the Galois side (the attached <span class="math inline">\(\ell\)</span>-adic representations, Chapter 26); the dictionary of this chapter is the bridge between the two. Chapter 28 assembles these inputs into the main inequality, and Chapter 29 replays the whole proof.</li>
+</ul>
+</div>
+<h2 id="s27-32">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>The Langlands dictionary: automorphic representations <span class="math inline">\(\leftrightarrow\)</span> Galois representations; Hecke polynomials (Satake parameters) <span class="math inline">\(\leftrightarrow\)</span> characteristic polynomials of <span class="math inline">\(\operatorname{Frob}_p\)</span>; equal <span class="math inline">\(L\)</span>-functions on both sides. Each side has a theorem “determined by almost all <span class="math inline">\(p\)</span>” (Chebotarev + Brauer–Nesbitt; strong multiplicity one).</li>
+<li><span class="math inline">\(GL_1\)</span> is class field theory: <span class="math inline">\(\operatorname{Frob}_p\mapsto p\bmod n\)</span>; Dirichlet characters = finite-order Hecke characters over <span class="math inline">\(\Q\)</span> = one-dimensional Galois representations. A nontrivial example: <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span>, i.e. <span class="math inline">\(r_2(n)/4=\sum_{d\mid n}\chi_{-4}(d)\)</span>. Over CM fields there are algebraic Hecke characters with an infinity type, such as <span class="math inline">\(\psi(\mathfrak a)=\alpha\)</span> with <span class="math inline">\(\alpha\equiv1\pmod{2+2i}\)</span>.</li>
+<li><span class="math inline">\(GL_2\)</span>: <span class="math inline">\(\rho_{\Delta,\ell}\)</span> has trace <span class="math inline">\(\tau(p)\)</span> and determinant <span class="math inline">\(p^{11}\)</span>, <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>, and is reducible mod <span class="math inline">\(691\)</span>. Elliptic curves: <span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span>, <span class="math inline">\(|a_p|\le2\sqrt p\)</span>; the <span class="math inline">\(a_p\)</span> of 11a = the coefficients of <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span>; for <span class="math inline">\(y^2=x^3-x\)</span>, <span class="math inline">\(a_p=2a\)</span> (<span class="math inline">\(p=a^2+b^2\)</span>, <span class="math inline">\(a+b\equiv1\bmod 4\)</span>) <span class="math inline">\(=\psi(\mathfrak p)+\psi(\bar{\mathfrak p})\)</span>. The modularity theorem. Sato–Tate: semicircle law for non-CM; for CM, half are <span class="math inline">\(0\)</span> and half arcsine.</li>
+<li>Local Langlands: representations of <span class="math inline">\(GL_n(F)\)</span> <span class="math inline">\(\leftrightarrow\)</span> <span class="math inline">\(n\)</span>-dimensional Weil–Deligne representations; <span class="math inline">\(n=1\)</span> is local class field theory; at unramified places it is Satake parameters = Frobenius eigenvalues. Two Satake parameters determine all <span class="math inline">\(c(p^k)=\alpha^k+\alpha^{k-1}\beta+\cdots+\beta^k\)</span>; mind the difference between arithmetic and unitary normalizations.</li>
+<li>Functoriality: restriction <span class="math inline">\(\leftrightarrow\)</span> base change (<span class="math inline">\(\chi_{-4}\)</span> becomes trivial over <span class="math inline">\(\Q(i)\)</span>; in <code>grh-lean</code>, the <span class="math inline">\(U(1)\)</span> character <span class="math inline">\(\nu\mapsto\nu(x/\bar x)\)</span>); moving 11a to <span class="math inline">\(\Q(i)\)</span>, Frobenius is squared at inert places, <span class="math inline">\(\#E(\F_{p^2})=p^2+1-(a_p^2-2p)\)</span>; induction <span class="math inline">\(\leftrightarrow\)</span> theta series; <span class="math inline">\(\operatorname{Sym}^n\)</span> and Sato–Tate; the theta correspondence adds a string of cyclotomic characters (the string). Comparison of trace formulas is the main tool (<code>New.trace_comparison</code>).</li>
+<li>Building Galois representations: forms <span class="math inline">\(\to\)</span> cohomology <span class="math inline">\(\to\)</span> étale cohomology of Shimura varieties <span class="math inline">\(\to\)</span> cut out the eigenpart <span class="math inline">\(\to\)</span> the Eichler–Shimura congruence relation. <span class="math inline">\(p\)</span>-adic Hodge theory: at <span class="math inline">\(\ell\)</span>, crystalline replaces unramified, <span class="math inline">\(\varphi\)</span> on <span class="math inline">\(D_{\mathrm{cris}}\)</span> replaces Frobenius, and Hodge–Tate weights (“jumps”) record the weight; the <span class="math inline">\(\ell\)</span>-adic valuations (slopes) of the two roots of the Hecke polynomial lie in <span class="math inline">\([0,k-1]\)</span> and sum to <span class="math inline">\(k-1\)</span>; ordinary when <span class="math inline">\(\ell\nmid a_\ell\)</span>.</li>
+<li><code>Lib</code> proves weakened versions of standard theories: the entry points of eight theories <code>artin_reciprocity</code>, <code>woods_hole</code>, <code>exists_length_shaOdd_le</code>, <code>sphericalCompat_std</code>, <code>isCrystalline_and_linearFrob_rel</code>, <code>local_clauses_of_trace_limit</code>, <code>frame_theorem</code>, <code>exists_galois_rep</code>, plus Siegel–Weil/Rallis, the simple trace formula, Chowla–Selberg, the prime number theorem and zero density.</li>
+</ul>
+</div>
+<h2 id="s27-33">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Use <span class="math inline">\(a(n)=\sum_{d\mid n}\chi_{-4}(d)\)</span> to find the number of ideals of <span class="math inline">\(\Z[i]\)</span> of norm <span class="math inline">\(65\)</span> and <span class="math inline">\(21\)</span>, then verify by directly counting <span class="math inline">\(r_2\)</span>, the number of ways to write <span class="math inline">\(65\)</span> and <span class="math inline">\(21\)</span> as sums of two squares.</li>
+<li>For <span class="math inline">\(p=13\)</span>, compute <span class="math inline">\(a_{13}=-\sum_{x}\left(\frac{x^3-x}{13}\right)\)</span> for <span class="math inline">\(y^2=x^3-x\)</span> directly (the quadratic residues mod <span class="math inline">\(13\)</span> are <span class="math inline">\(1,3,4,9,10,12\)</span>), then verify <span class="math inline">\(a_{13}=2a\)</span> with the rule <span class="math inline">\(13=a^2+b^2\)</span>, <span class="math inline">\(a+b\equiv1\pmod4\)</span>.</li>
+<li>Prove that every ideal <span class="math inline">\(\mathfrak a\)</span> of <span class="math inline">\(\Z[i]\)</span> prime to <span class="math inline">\(2\)</span> satisfies <span class="math inline">\(N(\mathfrak a)\equiv1\pmod4\)</span>. Deduce that the base change of <span class="math inline">\(\chi_{-4}\)</span> to <span class="math inline">\(\Q(i)\)</span> is the trivial character, and explain the same fact via “restriction” on the Galois side.</li>
+<li>The <span class="math inline">\(a_p\)</span> of 11a satisfy <span class="math inline">\(a_p\equiv1+p\pmod5\)</span> (<span class="math inline">\(p\ne11\)</span>). Verify this with the table of Section 27.3 for <span class="math inline">\(p=2,3,5,7,13\)</span>, and explain why it is equivalent to “<span class="math inline">\(\#E(\F_p)\)</span> is a multiple of <span class="math inline">\(5\)</span>”.</li>
+<li><ol type="a">
+<li>Write down the Hecke polynomial <span class="math inline">\(X^2-a_2X+2\)</span> of 11a at <span class="math inline">\(p=2\)</span>, find its two roots and verify that their absolute values are <span class="math inline">\(\sqrt2\)</span>. (b) Use the Hecke relations <span class="math inline">\(c(p^2)=c(p)^2-p\)</span>, <span class="math inline">\(c(p^3)=c(p)c(p^2)-p\,c(p)\)</span> to find <span class="math inline">\(c(4)\)</span>, <span class="math inline">\(c(8)\)</span>, and compare with the expansion of <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span>.</li>
+</ol></li>
+<li>Let <span class="math inline">\(\alpha,\beta\)</span> be the Satake parameters of <span class="math inline">\(\Delta\)</span> at <span class="math inline">\(p=2\)</span> (the two roots of <span class="math inline">\(X^2+24X+2048\)</span>). Find <span class="math inline">\(\alpha^2+\beta^2\)</span> and <span class="math inline">\(\tau(4)=\alpha^2+\alpha\beta+\beta^2\)</span>, and verify with <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}\)</span>.</li>
+<li>★ Prove that for any odd prime <span class="math inline">\(p\equiv3\pmod4\)</span> and any odd polynomial <span class="math inline">\(f\)</span> (<span class="math inline">\(f(-x)=-f(x)\)</span>), <span class="math inline">\(\sum_{x\bmod p}\left(\frac{f(x)}p\right)=0\)</span>. Explain why this accounts for the tall bar at <span class="math inline">\(0\)</span> in the Sato–Tate histogram of the CM curve <span class="math inline">\(y^2=x^3-x\)</span>. Why does the same argument fail for <span class="math inline">\(y^2=x^3-x+1\)</span> (<span class="math inline">\(f\)</span> not odd)?</li>
+<li>★ The <span class="math inline">\(\ell\)</span>-adic cyclotomic character <span class="math inline">\(\chi_\ell\)</span> satisfies <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span> (<span class="math inline">\(p\ne\ell\)</span>). (a) Show that <span class="math inline">\(L(s,\chi_\ell):=\prod_{p\ne\ell}(1-\chi_\ell(\operatorname{Frob}_p)p^{-s})^{-1}\)</span> equals <span class="math inline">\(\zeta(s-1)\)</span> with the Euler factor at <span class="math inline">\(\ell\)</span> removed. (b) Explain why <span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span> is the same statement as “the constant term of the Hecke polynomial is <span class="math inline">\(p\)</span>”.</li>
+<li>★ In the demo of Section 27.2, take <span class="math inline">\(n=8\)</span>. (a) How many characters does <span class="math inline">\((\Z/8)^\times\)</span> have? Which are real? Which quadratic subfields of <span class="math inline">\(\Q(\zeta_8)\)</span> do they correspond to? (b) Use Chebotarev to explain why the proportion of <span class="math inline">\(p\le X\)</span> with <span class="math inline">\(p\equiv3\pmod8\)</span> tends to <span class="math inline">\(\frac14\)</span>.</li>
+<li>★ (a) Let <span class="math inline">\(r_1,r_2\)</span> be the two roots of <span class="math inline">\(X^2-aX+b\)</span> (in some field containing <span class="math inline">\(\Q_\ell\)</span>), with <span class="math inline">\(v(a)&lt;\frac12v(b)\)</span>. Using <span class="math inline">\(r_1+r_2=a\)</span>, <span class="math inline">\(r_1r_2=b\)</span> and the strong triangle inequality, prove that the roots have valuations <span class="math inline">\(v(a)\)</span> and <span class="math inline">\(v(b)-v(a)\)</span>. Use this to find the <span class="math inline">\(3\)</span>-adic valuations of the two roots of <span class="math inline">\(X^2-252X+3^{11}\)</span> for <span class="math inline">\(\Delta\)</span> at <span class="math inline">\(\ell=3\)</span>. (b) Find the root <span class="math inline">\(u\)</span> of <span class="math inline">\(X^2-X+5\)</span> in <span class="math inline">\(\Z_5\)</span> with <span class="math inline">\(u\equiv1\pmod5\)</span>, modulo <span class="math inline">\(25\)</span>, and verify <span class="math inline">\(u^2-u+5\equiv0\pmod{25}\)</span>.</li>
+</ol>
+</div>
+<h2 id="s27-34">Hints and answers</h2>
+<ol type="1">
+<li><p><span class="math inline">\(65=5\cdot13\)</span>; the divisors <span class="math inline">\(1,5,13,65\)</span> are all <span class="math inline">\(\equiv1\pmod4\)</span>, so <span class="math inline">\(a(65)=4\)</span>; <span class="math inline">\(r_2(65)=16\)</span>: <span class="math inline">\(65=1^2+8^2=4^2+7^2\)</span>, each with <span class="math inline">\(8\)</span> variations of signs and order, and <span class="math inline">\(16/4=4\)</span>. <span class="math inline">\(21=3\cdot7\)</span>; the divisors <span class="math inline">\(1,3,7,21\)</span> have <span class="math inline">\(\chi_{-4}\)</span>-values <span class="math inline">\(1,-1,-1,1\)</span>, summing to <span class="math inline">\(0\)</span>; <span class="math inline">\(21\)</span> is indeed not a sum of two squares (<span class="math inline">\(21-0,21-1,21-4,21-9,21-16\)</span> are not squares).</p></li>
+<li><p>For <span class="math inline">\(x=0,\dots,12\)</span>, <span class="math inline">\(x^3-x\bmod13\)</span> is <span class="math inline">\(0,0,6,11,8,3,2,11,10,5,2,7,0\)</span>, with Legendre symbols <span class="math inline">\(0,0,-1,-1,-1,1,-1,-1,1,-1,-1,-1,0\)</span>, summing to <span class="math inline">\(-6\)</span>, so <span class="math inline">\(a_{13}=6\)</span>. <span class="math inline">\(13=3^2+2^2\)</span>, <span class="math inline">\(b=2\)</span>, <span class="math inline">\(a=\pm3\)</span>, and <span class="math inline">\(a+b\equiv1\pmod 4\)</span> requires <span class="math inline">\(a=3\)</span>, so <span class="math inline">\(2a=6\)</span>. They agree.</p></li>
+<li><p>Prime ideals have norm <span class="math inline">\(p\equiv1\pmod 4\)</span> (split) or <span class="math inline">\(p^2\)</span> (<span class="math inline">\(p\equiv3\)</span> inert, <span class="math inline">\(p^2\equiv1\)</span>); norms are multiplicative, so odd ideals have norm <span class="math inline">\(\equiv1\pmod4\)</span> and <span class="math inline">\(\chi_{-4}(N\mathfrak a)=1\)</span>. Galois side: <span class="math inline">\(\chi_{-4}\)</span> is the sign character of <span class="math inline">\(\operatorname{Gal}(\Q(i)/\Q)\)</span>, and its restriction to <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> (which acts trivially on <span class="math inline">\(\Q(i)\)</span>) is of course trivial.</p></li>
+<li><p><span class="math inline">\(p=2\)</span>: <span class="math inline">\(1+2=3\)</span>, <span class="math inline">\(a_2=-2\equiv3\)</span>. <span class="math inline">\(p=3\)</span>: <span class="math inline">\(4\)</span>, <span class="math inline">\(-1\equiv4\)</span>. <span class="math inline">\(p=5\)</span>: <span class="math inline">\(6\equiv1\)</span>, <span class="math inline">\(a_5=1\)</span>. <span class="math inline">\(p=7\)</span>: <span class="math inline">\(8\equiv3\)</span>, <span class="math inline">\(-2\equiv3\)</span>. <span class="math inline">\(p=13\)</span>: <span class="math inline">\(14\equiv4\)</span>, <span class="math inline">\(a_{13}=4\)</span>. Equivalence: <span class="math inline">\(\#E(\F_p)=p+1-a_p\equiv0\iff a_p\equiv p+1\pmod 5\)</span>.</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(X^2+2X+2\)</span>, roots <span class="math inline">\(-1\pm i\)</span>, absolute value <span class="math inline">\(\sqrt2\)</span>. (b) <span class="math inline">\(c(4)=(-2)^2-2=2\)</span>, <span class="math inline">\(c(8)=c(2)c(4)-2c(2)=-4+4=0\)</span>. In the expansion <span class="math inline">\(q-2q^2-q^3+2q^4+q^5+2q^6-2q^7+0\cdot q^8+\cdots\)</span> the coefficients of <span class="math inline">\(q^4\)</span>, <span class="math inline">\(q^8\)</span> are exactly <span class="math inline">\(2\)</span>, <span class="math inline">\(0\)</span>.</li>
+</ol></li>
+<li><p><span class="math inline">\(\alpha+\beta=-24\)</span>, <span class="math inline">\(\alpha\beta=2048\)</span>. <span class="math inline">\(\alpha^2+\beta^2=576-4096=-3520\)</span>, <span class="math inline">\(\tau(4)=-3520+2048=-1472\)</span>; <span class="math inline">\(\tau(2)^2-2^{11}=576-2048=-1472\)</span>. They agree. (<span class="math inline">\(\Delta=q-24q^2+252q^3-1472q^4+\cdots\)</span>.)</p></li>
+<li><p><span class="math inline">\(x\mapsto-x\)</span> is a bijection of <span class="math inline">\(\F_p\)</span> and <span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>, so the sum <span class="math inline">\(S\)</span> satisfies <span class="math inline">\(S=-S\)</span>, <span class="math inline">\(S=0\)</span>. Hence all primes <span class="math inline">\(p\equiv3\pmod4\)</span> (half of them, by Dirichlet’s theorem) have <span class="math inline">\(a_p=0\)</span>, <span class="math inline">\(x_p=0\)</span>, piling up at <span class="math inline">\(0\)</span>. For <span class="math inline">\(x^3-x+1\)</span>, <span class="math inline">\(f(-x)=-x^3+x+1\ne-f(x)\)</span>, so the pairwise cancellation fails; this curve has no complex multiplication, and <span class="math inline">\(a_p=0\)</span> is rare (Python: only about <span class="math inline">\(1\%\)</span> of <span class="math inline">\(p&lt;20000\)</span>).</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(\prod_{p\ne\ell}(1-p\cdot p^{-s})^{-1}=\prod_{p\ne\ell}(1-p^{-(s-1)})^{-1}=(1-\ell^{1-s})\zeta(s-1)\)</span>. (b) The constant term of the Hecke polynomial <span class="math inline">\(X^2-a_pX+p\)</span> is the determinant of <span class="math inline">\(\rho_{E,\ell}(\operatorname{Frob}_p)\)</span>, so it equals <span class="math inline">\(p=\chi_\ell(\operatorname{Frob}_p)\)</span> for all good <span class="math inline">\(p\)</span>; by Chebotarev the Frobenius elements are dense, and the two continuous characters <span class="math inline">\(\det\rho_{E,\ell}\)</span> and <span class="math inline">\(\chi_\ell\)</span> agree on a dense set, hence are equal.</li>
+</ol></li>
+<li><ol type="a">
+<li><span class="math inline">\((\Z/8)^\times=\{1,3,5,7\}\cong(\Z/2)^2\)</span> has <span class="math inline">\(4\)</span> characters, all real (values <span class="math inline">\(\pm1\)</span>). Apart from the principal character, the three nonprincipal characters have kernels <span class="math inline">\(\{1,3\}\)</span>, <span class="math inline">\(\{1,5\}\)</span>, <span class="math inline">\(\{1,7\}\)</span>, corresponding to the quadratic subfields <span class="math inline">\(\Q(\sqrt{-2})\)</span>, <span class="math inline">\(\Q(i)\)</span>, <span class="math inline">\(\Q(\sqrt2)\)</span> (i.e. <span class="math inline">\(\chi_{-8},\chi_{-4},\chi_8\)</span>). (b) <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>, and <span class="math inline">\(p\equiv3\)</span> means <span class="math inline">\(\operatorname{Frob}_p=\sigma_3\)</span>; Chebotarev says each element has density <span class="math inline">\(1/|G|=1/4\)</span>.</li>
+</ol></li>
+<li><ol type="a">
+<li>Assume <span class="math inline">\(v(r_1)\le v(r_2)\)</span>. If <span class="math inline">\(v(r_1)=v(r_2)\)</span>, then <span class="math inline">\(v(b)=2v(r_1)\)</span> while <span class="math inline">\(v(a)=v(r_1+r_2)\ge v(r_1)=\frac12v(b)\)</span>, contradicting the hypothesis; so <span class="math inline">\(v(r_1)&lt;v(r_2)\)</span>, and the strong triangle inequality is an equality: <span class="math inline">\(v(a)=v(r_1)\)</span>, hence <span class="math inline">\(v(r_2)=v(b)-v(a)\)</span>. For <span class="math inline">\(\ell=3\)</span>: <span class="math inline">\(252=2^2\cdot3^2\cdot7\)</span>, <span class="math inline">\(v(a)=2&lt;\frac{11}2\)</span>, and the roots have valuations <span class="math inline">\(2\)</span> and <span class="math inline">\(9\)</span>. (b) Write <span class="math inline">\(u=1+5t\)</span>: <span class="math inline">\(u^2-u+5=5t+25t^2+5\equiv5(t+1)\pmod{25}\)</span>, so <span class="math inline">\(t\equiv-1\equiv4\)</span> and <span class="math inline">\(u\equiv21\pmod{25}\)</span>; <span class="math inline">\(21^2-21+5=425=17\cdot25\)</span>.</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch26.html">← Chapter 26 Galois representations, Ribet's method and Selmer groups</a><span></span><a href="ch28.html">Chapter 28 The main inequality and Theorems A, B and C →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch27.js"></script><script>GRHW.mountAll()</script></body></html>

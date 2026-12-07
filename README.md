@@ -6,7 +6,7 @@ Interactive lessons and printable PDFs that start from high-school mathematics a
 
 Read online: https://melon-claw.github.io/math-courses/
 
-The material was written in Chinese first (`zh/`). English translations live in `en/` and are being added in batches; anything not yet translated links to the Chinese version.
+The material was written in Chinese first (`zh/`). Every page and PDF now has an English translation in `en/`.
 
 | Course | English | Chinese |
 |---|---|---|
@@ -17,13 +17,13 @@ The material was written in Chinese first (`zh/`). English translations live in 
 | Intro to TLA+ | [en/tla/](en/tla/) | [zh/tla/](zh/tla/) |
 | Lean 4 from Zero: Reading grh-lean (14 chapters) | [en/lean/](en/lean/) · [PDF](en/pdf/lean4-intro.pdf) | [zh/lean/](zh/lean/) · [PDF](zh/pdf/lean4-intro.pdf) |
 | From High-School Math to Fermat's Last Theorem (19 chapters) | [en/flt/](en/flt/) · [PDF](en/pdf/flt-from-high-school.pdf) | [zh/flt/](zh/flt/) · [PDF](zh/pdf/flt-from-high-school.pdf) |
-| From High-School Math to GRH (30 chapters) | planned | [zh/grh/](zh/grh/) · [PDF](zh/pdf/grh-from-high-school.pdf) |
+| From High-School Math to GRH (30 chapters) | [en/grh/](en/grh/) · [PDF](en/pdf/grh-from-high-school.pdf) | [zh/grh/](zh/grh/) · [PDF](zh/pdf/grh-from-high-school.pdf) |
 
 ## Repository layout
 
 - One folder per language (`zh/`, `en/`) holding the published static pages and a `pdf/` folder. GitHub Pages serves the `main` branch root; the root `index.html` redirects to `en/` and links every language.
 - `src/<lang>/`: Markdown sources, interactive widgets and build tools for the books.
-  - `src/zh/grh`, `src/zh/flt`, `src/en/flt`, `src/zh/lean`, `src/en/lean`: `python3 tools/build.py` builds `site/` and the PDF (needs pandoc, Node `katex@0.16.11`, Python `playwright`, Chrome and Noto CJK fonts). Lean code blocks are compiled with Lean v4.35.0 + Mathlib; results are cached in `leancheck/results.json`. The English Lean book keeps every code block line-for-line identical to the Chinese one (only comments were translated), so it reuses the same compiled results.
+  - `src/zh/grh`, `src/en/grh`, `src/zh/flt`, `src/en/flt`, `src/zh/lean`, `src/en/lean`: `python3 tools/build.py` builds `site/` and the PDF (needs pandoc, Node `katex@0.16.11`, Python `playwright`, Chrome and Noto CJK fonts). Lean code blocks are compiled with Lean v4.35.0 + Mathlib; results are cached in `leancheck/results.json`. The English Lean book keeps every code block line-for-line identical to the Chinese one (only comments were translated), so it reuses the same compiled results.
   - `src/zh/pqc`, `src/en/pqc`: `bash tools/build.sh book1 src` and so on (pandoc → KaTeX → headless Chrome; the scripts expect a working copy in `/tmp/build` or `/tmp/build-en` with `node_modules` holding `katex` and `@fontsource/noto-serif-sc`, `noto-sans-sc`).
   - `src/zh/tla`: TLA+ specs, TLC output, Hypothesis tests and the matching Lean files.
 

@@ -1,0 +1,1235 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7 Quadratic residues, the Legendre symbol and quadratic reciprocity · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="cur" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 7</div><h1>Quadratic residues, the Legendre symbol and quadratic reciprocity</h1></div><nav class="ltoc"><a href="#s7-1">7.1 A seemingly simple question</a><a href="#s7-3">7.2 Quadratic residues and nonresidues</a><a href="#s7-5">7.3 The Legendre symbol and Euler’s criterion</a><a href="#s7-8">7.4 The two supplementary laws and Gauss’s lemma</a><a href="#s7-12">7.5 Quadratic reciprocity</a><a href="#s7-15">7.6 Computing with reciprocity</a><a href="#s7-19">7.7 The Jacobi symbol and the Kronecker symbol</a><a href="#s7-21">7.8 The quadratic character <span class="math inline">\(\chi_K\)</span></a><a href="#s7-24">7.9 <span class="math inline">\(d=7\)</span>: a complete example</a><a href="#s7-27">7.10 Back to the proof: the weight <span class="math inline">\(1-\chi_K(n)\)</span> and inert primes</a><a href="#s7-28">Summary</a><a href="#s7-29">Exercises</a><a href="#s7-30">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ol type="1">
+<li>Understand when “taking square roots mod <span class="math inline">\(p\)</span>” is possible: residues and nonresidues each make up half, and they can be characterized with a primitive root (even indices).</li>
+<li>Master the Legendre symbol <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> and Euler’s criterion, and understand that <span class="math inline">\(a\mapsto\left(\frac{a}{p}\right)\)</span> is a homomorphism with values <span class="math inline">\(\pm1\)</span>, i.e. a “quadratic character”.</li>
+<li>Prove the two supplementary laws with Gauss’s lemma and quadratic reciprocity with Eisenstein’s lattice-point count, and compute symbols such as <span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span> fluently with them.</li>
+<li>Meet the Jacobi and Kronecker symbols, and understand the protagonist of the proof, <span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span>: it is an odd real Dirichlet character modulo <span class="math inline">\(d\)</span>, and <span class="math inline">\(\chi_K(p)=\left(\frac{p}{d}\right)\)</span>.</li>
+<li>Follow the complete example <span class="math inline">\(d=7\)</span>, meet “split, inert, ramified” in advance, and see why the weight <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> on prime powers (apart from powers of <span class="math inline">\(d\)</span>) “lights up” only at (odd powers of) inert primes.</li>
+</ol>
+<p>Prerequisites: Chapter 5 (divisibility, primes, congruences); Chapter 6 (the groups <span class="math inline">\((\Z/p\Z)^\times\)</span>, order of an element, Fermat’s little theorem, primitive roots).</p>
+</div>
+<p>Why does the GRH proof need this chapter? At the start of the Alpöge–Claude proof, the authors fix a prime <span class="math inline">\(d\)</span>, consider the imaginary quadratic field <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>, and study a weighted prime sum with weight <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>. Here <span class="math inline">\(\chi_K\)</span> is the “quadratic character” constructed in this chapter, and its value <span class="math inline">\(\chi_K(p)\)</span> answers an elementary question: is <span class="math inline">\(-d\)</span> a square modulo <span class="math inline">\(p\)</span>? Video chapter 2 introduces “quadratic fields and <span class="math inline">\(\chi_K\)</span>” at 1:12:53 and switches to “the new weight <span class="math inline">\(1-\chi_K(n)\)</span>” at 1:16:46; video chapter 3 discusses “divisibility at inert primes” at 1:31:19, and “inert” means precisely <span class="math inline">\(\chi_K(p)=-1\)</span>. To follow these steps you must first be able to compute <span class="math inline">\(\chi_K(p)\)</span> and know why it is a character. That is the task of this chapter.</p>
+<h2 id="s7-1">7.1 A seemingly simple question</h2>
+<p>Over the reals, <span class="math inline">\(x^2=a\)</span> has a solution if and only if <span class="math inline">\(a\ge 0\)</span>. In “clock arithmetic” the question becomes:</p>
+<blockquote>
+<p>Given an odd prime <span class="math inline">\(p\)</span> and an integer <span class="math inline">\(a\)</span>, does the congruence <span class="math inline">\(x^2\equiv a\pmod p\)</span> have an integer solution?</p>
+</blockquote>
+<p>Since <span class="math inline">\(x\)</span> only needs to be tried among <span class="math inline">\(0,1,\dots,p-1\)</span>, this question can always be answered by exhaustive search. For example <span class="math inline">\(p=11\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x^2 \bmod 11\)</span></td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>9</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>9</td>
+<td>4</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>So modulo <span class="math inline">\(11\)</span>, <span class="math inline">\(a\equiv 1,3,4,5,9\)</span> have square roots and <span class="math inline">\(a\equiv 2,6,7,8,10\)</span> do not. But if <span class="math inline">\(p=9907\)</span>, exhaustive search is impractical; more importantly, we want to know the <strong>pattern</strong>: given <span class="math inline">\(a\)</span>, for which primes <span class="math inline">\(p\)</span> does <span class="math inline">\(a\)</span> have a square root? That pattern is the climax of this chapter, quadratic reciprocity.</p>
+<h3 id="s7-2">General quadratic congruences only need square roots</h3>
+<p>You may ask: why study only <span class="math inline">\(x^2\equiv a\)</span> and not the general <span class="math inline">\(ax^2+bx+c\equiv0\pmod p\)</span>? Because the latter always reduces to the former, by exactly the high-school method for quadratic equations: completing the square. Let <span class="math inline">\(p\)</span> be an odd prime and <span class="math inline">\(p\nmid a\)</span>. Multiply both sides by <span class="math inline">\(4a\)</span> (invertible mod <span class="math inline">\(p\)</span>, so the solution set does not change): <span class="math display">\[4a^2x^2+4abx+4ac\equiv0\iff(2ax+b)^2\equiv b^2-4ac\pmod p .\]</span> Let <span class="math inline">\(y=2ax+b\)</span>. Since <span class="math inline">\(2a\)</span> is invertible mod <span class="math inline">\(p\)</span>, <span class="math inline">\(x\mapsto y\)</span> is a one-to-one correspondence on <span class="math inline">\(\Z/p\Z\)</span>, so the solutions of the original equation correspond one-to-one to the solutions of <span class="math inline">\(y^2\equiv \Delta\)</span>, where <span class="math inline">\(\Delta=b^2-4ac\)</span> is the familiar <strong>discriminant</strong>.</p>
+<p>For example <span class="math inline">\(x^2+x+2\equiv0\pmod{11}\)</span>: <span class="math inline">\(\Delta=1-8=-7\equiv4\)</span>, <span class="math inline">\(y\equiv\pm2\)</span>, <span class="math inline">\(2x+1\equiv\pm2\)</span>, giving <span class="math inline">\(x\equiv 6\)</span> or <span class="math inline">\(x\equiv 4\)</span> (the inverse of <span class="math inline">\(2\)</span> is <span class="math inline">\(6\)</span>). Substituting to check: <span class="math inline">\(36+6+2=44\)</span> and <span class="math inline">\(16+4+2=22\)</span> are both multiples of <span class="math inline">\(11\)</span>. But <span class="math inline">\(x^2+x+2\equiv0\pmod{13}\)</span> has no solution, since <span class="math inline">\(-7\equiv6\)</span> is not a square mod <span class="math inline">\(13\)</span> (see the list in Section 7.2).</p>
+<p>So “how many roots a quadratic equation has mod <span class="math inline">\(p\)</span>” is decided entirely by “whether the discriminant is a square mod <span class="math inline">\(p\)</span>”, just as over the reals it is decided by the sign of <span class="math inline">\(\Delta\)</span>. Remember the polynomial <span class="math inline">\(x^2+x+2\)</span> and its discriminant <span class="math inline">\(-7\)</span>; they reappear in Sections 7.8 and 7.9.</p>
+<p>This question is closely tied to another ancient one: which primes are values of a given quadratic form?</p>
+<p><strong>Sums of two squares.</strong> Try some small primes: <span class="math display">\[2=1^2+1^2,\quad 5=1^2+2^2,\quad 13=2^2+3^2,\quad 17=1^2+4^2,\quad 29=2^2+5^2,\quad 37=1^2+6^2,\]</span> while <span class="math inline">\(3,7,11,19,23,31\)</span> cannot be written as sums of two squares. The pattern: an odd prime <span class="math inline">\(p\)</span> can be written as <span class="math inline">\(x^2+y^2\)</span> if and only if <span class="math inline">\(p\equiv 1\pmod 4\)</span> (asserted by Fermat, proved by Euler). The “only if” half is easy: squares are <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span> mod <span class="math inline">\(4\)</span>, so a sum of two squares is <span class="math inline">\(0,1,2\)</span> mod <span class="math inline">\(4\)</span>, never <span class="math inline">\(3\)</span>. The “if” half is much harder. We will see that the key is this: <span class="math inline">\(p\equiv1\pmod 4\)</span> is exactly the condition for <span class="math inline">\(-1\)</span> to have a square root mod <span class="math inline">\(p\)</span>.</p>
+<p><strong>The norm form <span class="math inline">\(x^2+xy+2y^2\)</span>.</strong> Now a less familiar quadratic form. A computer search shows that the primes <span class="math inline">\(p&lt;60\)</span> representable as <span class="math inline">\(x^2+xy+2y^2\)</span> (<span class="math inline">\(x,y\)</span> integers) are <span class="math display">\[2,\ 7,\ 11,\ 23,\ 29,\ 37,\ 43,\ 53,\]</span> for example <span class="math inline">\(11=1^2+1\cdot2+2\cdot2^2\)</span>, <span class="math inline">\(23=3^2+3\cdot2+2\cdot2^2\)</span>, <span class="math inline">\(2=0^2+0+2\cdot1^2\)</span>. But <span class="math inline">\(3,5,13,17,19,31,41,47,59\)</span> cannot be written this way. The pattern looks mysterious, but by the end of this chapter you will see: apart from <span class="math inline">\(7\)</span> itself, these are exactly the primes for which <span class="math inline">\(-7\)</span> has a square root mod <span class="math inline">\(p\)</span>, i.e. the primes <span class="math inline">\(p\equiv 1,2,4\pmod 7\)</span>.</p>
+<p>Why <span class="math inline">\(-7\)</span> of all numbers? Because <span class="math display">\[x^2+xy+2y^2=\Bigl(x+\tfrac{1+\sqrt{-7}}{2}\,y\Bigr)\Bigl(x+\tfrac{1-\sqrt{-7}}{2}\,y\Bigr),\]</span> the “norm” of an element of the number field <span class="math inline">\(\Q(\sqrt{-7})\)</span>. A prime <span class="math inline">\(p\)</span> being represented by this form means that <span class="math inline">\(p\)</span> splits in <span class="math inline">\(\Q(\sqrt{-7})\)</span> into a product of two conjugate factors. This is exactly the topic of Chapter 19, “factorization of primes in quadratic fields”, and exactly where the <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> of the GRH proof comes from. This chapter first does everything that can be done “with integers only”.</p>
+<h2 id="s7-3">7.2 Quadratic residues and nonresidues</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Quadratic residue</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime and <span class="math inline">\(a\)</span> an integer with <span class="math inline">\(p\nmid a\)</span>. If the congruence <span class="math inline">\(x^2\equiv a\pmod p\)</span> has a solution, <span class="math inline">\(a\)</span> is called a <strong>quadratic residue</strong> modulo <span class="math inline">\(p\)</span>; otherwise <span class="math inline">\(a\)</span> is called a <strong>quadratic nonresidue</strong> modulo <span class="math inline">\(p\)</span>.</p>
+</div>
+<p>Two remarks. First, <span class="math inline">\(a\equiv 0\)</span> is excluded separately: <span class="math inline">\(0\)</span> is of course <span class="math inline">\(0^2\)</span>, but it counts as neither a residue nor a nonresidue. Second, whether <span class="math inline">\(a\)</span> is a quadratic residue depends only on <span class="math inline">\(a\bmod p\)</span>, so we regard it as a property of elements of <span class="math inline">\((\Z/p\Z)^\times\)</span>.</p>
+<p>The table above for <span class="math inline">\(p=11\)</span> shows a phenomenon: <span class="math inline">\(x\)</span> and <span class="math inline">\(p-x\)</span> have the same square (<span class="math inline">\(1\)</span> and <span class="math inline">\(10\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(9\)</span>, …), so the table is symmetric and each nonzero square value occurs exactly twice. This holds for every odd prime.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Residues and nonresidues each make up half</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime. Among <span class="math inline">\(1,2,\dots,p-1\)</span> there are exactly <span class="math inline">\(\frac{p-1}{2}\)</span> quadratic residues and <span class="math inline">\(\frac{p-1}{2}\)</span> quadratic nonresidues. The quadratic residues are exactly the remainders of <span class="math inline">\(1^2,2^2,\dots,\left(\frac{p-1}{2}\right)^2\)</span> mod <span class="math inline">\(p\)</span>, and these remainders are pairwise distinct.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Consider the squaring map <span class="math inline">\(s:(\Z/p\Z)^\times\to(\Z/p\Z)^\times\)</span>, <span class="math inline">\(s(x)=x^2\)</span>. Its image is the set of all quadratic residues.</p>
+<p>If <span class="math inline">\(x^2\equiv y^2\pmod p\)</span>, then <span class="math inline">\(p\mid (x-y)(x+y)\)</span>. Since <span class="math inline">\(p\)</span> is prime (Euclid’s lemma, Chapter 5), <span class="math inline">\(p\mid x-y\)</span> or <span class="math inline">\(p\mid x+y\)</span>, i.e. <span class="math inline">\(y\equiv \pm x\)</span>. Conversely <span class="math inline">\((\pm x)^2=x^2\)</span>. Also, since <span class="math inline">\(p\)</span> is odd, <span class="math inline">\(x\not\equiv -x\)</span> (otherwise <span class="math inline">\(p\mid 2x\)</span>, impossible). So each quadratic residue has exactly two square roots <span class="math inline">\(\pm x\)</span>; the squaring map is “two-to-one”, and its image has size <span class="math inline">\(\frac{p-1}{2}\)</span>.</p>
+<p>Among <span class="math inline">\(1,\dots,p-1\)</span>, each pair <span class="math inline">\(\{x,p-x\}\)</span> has exactly one member in <span class="math inline">\(1,\dots,\frac{p-1}{2}\)</span>, so the quadratic residues are exactly the squares of these <span class="math inline">\(\frac{p-1}{2}\)</span> numbers, and by “two-to-one” they are pairwise distinct. The remaining <span class="math inline">\(\frac{p-1}{2}\)</span> numbers are the nonresidues.</p>
+</div>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(p=13\)</span>: <span class="math inline">\(1^2,\dots,6^2\)</span> mod <span class="math inline">\(13\)</span> are <span class="math inline">\(1,4,9,3,12,10\)</span>, so the quadratic residues mod <span class="math inline">\(13\)</span> are <span class="math inline">\(\{1,3,4,9,10,12\}\)</span> and the nonresidues are <span class="math inline">\(\{2,5,6,7,8,11\}\)</span>. Note that <span class="math inline">\(12\equiv -1\)</span> is a quadratic residue (<span class="math inline">\(5^2=25\equiv -1\)</span>), while mod <span class="math inline">\(11\)</span>, <span class="math inline">\(10\equiv-1\)</span> is a nonresidue. Section 7.4 gives the rule behind this “depends on <span class="math inline">\(p\)</span>” behavior of <span class="math inline">\(-1\)</span>.</p>
+</div>
+<h3 id="s7-4">Characterization by a primitive root</h3>
+<p>Chapter 6 proved that modulo a prime <span class="math inline">\(p\)</span> there is a primitive root <span class="math inline">\(g\)</span>, i.e. <span class="math inline">\(g\)</span> has order exactly <span class="math inline">\(p-1\)</span>, so <span class="math inline">\(1,g,g^2,\dots,g^{p-2}\)</span> run through all of <span class="math inline">\((\Z/p\Z)^\times\)</span>. Every <span class="math inline">\(a\)</span> can be written uniquely as <span class="math inline">\(a\equiv g^k\)</span>, <span class="math inline">\(0\le k\le p-2\)</span>, and <span class="math inline">\(k\)</span> is called the <strong>index</strong> of <span class="math inline">\(a\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Quadratic residues are the even indices</span></div>
+<p>Let <span class="math inline">\(g\)</span> be a primitive root modulo an odd prime <span class="math inline">\(p\)</span> and <span class="math inline">\(a\equiv g^k\pmod p\)</span>. Then <span class="math inline">\(a\)</span> is a quadratic residue if and only if <span class="math inline">\(k\)</span> is even.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(k=2j\)</span>, then <span class="math inline">\(a\equiv (g^j)^2\)</span> is a quadratic residue. Conversely, if <span class="math inline">\(a\equiv x^2\)</span>, write <span class="math inline">\(x\equiv g^j\)</span>; then <span class="math inline">\(g^k\equiv g^{2j}\)</span>, so <span class="math inline">\(g^{k-2j}\equiv 1\)</span>. Since <span class="math inline">\(g\)</span> has order <span class="math inline">\(p-1\)</span>, <span class="math inline">\(p-1\mid k-2j\)</span>. And <span class="math inline">\(p-1\)</span> is even, so <span class="math inline">\(k-2j\)</span> is even, hence <span class="math inline">\(k\)</span> is even.</p>
+</div>
+<p>This gives a second proof of “half and half”: exactly <span class="math inline">\(\frac{p-1}{2}\)</span> of <span class="math inline">\(0,1,\dots,p-2\)</span> are even.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(2\)</span> is a primitive root modulo <span class="math inline">\(13\)</span>, with powers <span class="math display">\[g^0,g^1,\dots,g^{11}\equiv 1,\ 2,\ 4,\ 8,\ 3,\ 6,\ 12,\ 11,\ 9,\ 5,\ 10,\ 7 .\]</span> The numbers at even indices are <span class="math inline">\(1,4,3,12,9,10\)</span>, exactly the quadratic residues computed above; those at odd indices, <span class="math inline">\(2,8,6,11,5,7\)</span>, are the nonresidues.</p>
+</div>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p>Think of <span class="math inline">\((\Z/p\Z)^\times\)</span> as a clock face with <span class="math inline">\(p-1\)</span> positions, the primitive root being “one step”. The quadratic residues are the positions reachable from <span class="math inline">\(1\)</span> in an even number of steps; they form a subgroup (even plus even is even) and make up exactly half. The nonresidues are the other half, and multiplying two nonresidues means “odd steps plus odd steps”, landing back on an even position. This “parity” structure is the whole secret behind the multiplicativity of the Legendre symbol in the next section.</p>
+</div>
+<p>The demo below arranges <span class="math inline">\(0,1,\dots,p-1\)</span> around a circle and draws a chord from each <span class="math inline">\(x\)</span> to <span class="math inline">\(x^2\bmod p\)</span>. Drag <span class="math inline">\(p\)</span> and you will see that the points hit by chords (quadratic residues, blue) are always exactly half, and each blue point has exactly two square roots <span class="math inline">\(x\)</span> and <span class="math inline">\(p-x\)</span>, i.e. is hit by two chords (the only exception is <span class="math inline">\(1\)</span>: its square root <span class="math inline">\(1\)</span> is itself, that “chord” degenerates to a point, so only the chord from <span class="math inline">\(p-1\)</span> is visible).</p>
+<div class="widget" data-wid="ch07-squares"><div class="wcap">Interactive demo: Squares mod p: x² mod p marked on a circle, quadratic residues highlighted, with the Legendre symbol shown<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 520 360" style="max-width:560px;width:100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<circle cx="170" cy="165" r="125" fill="none" stroke="#d0d7de"/> <defs><marker id="a71" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#555"/></marker></defs> <line x1="282.1" y1="124.0" x2="266.0" y2="236.0" stroke="#c2620c" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="283.2" y1="179.7" x2="66.9" y2="116.2" stroke="#2f8f46" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="255.2" y1="252.8" x2="214.5" y2="279.0" stroke="#8a3b12" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="212.4" y1="276.6" x2="286.5" y2="191.1" stroke="#7c3aed" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="144.0" y1="279.0" x2="284.5" y2="188.7" stroke="#7c3aed" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="86.1" y1="250.0" x2="194.7" y2="281.8" stroke="#8a3b12" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="47.8" y1="171.9" x2="54.7" y2="124.0" stroke="#2f8f46" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="65.5" y1="119.0" x2="255.2" y2="240.9" stroke="#c2620c" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="113.4" y1="59.8" x2="226.6" y2="59.8" stroke="#1d4ed8" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <circle cx="170.0" cy="40.0" r="9" fill="#e5e7eb" stroke="#888"/> <text x="170.0" y="23.0" text-anchor="middle" font-size="15" fill="#1f2328">0</text> <circle cx="237.6" cy="59.8" r="9" fill="#1d4ed8"/> <text x="249.5" y="46.3" text-anchor="middle" font-size="15" fill="#1f2328">1</text> <circle cx="283.7" cy="113.1" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="303.7" y="108.9" text-anchor="middle" font-size="15" fill="#1f2328">2</text> <circle cx="293.7" cy="182.8" r="9" fill="#1d4ed8"/> <text x="315.5" y="190.9" text-anchor="middle" font-size="15" fill="#1f2328">3</text> <circle cx="264.5" cy="246.9" r="9" fill="#1d4ed8"/> <text x="281.1" y="266.3" text-anchor="middle" font-size="15" fill="#1f2328">4</text> <circle cx="205.2" cy="284.9" r="9" fill="#1d4ed8"/> <text x="211.4" y="311.0" text-anchor="middle" font-size="15" fill="#1f2328">5</text> <circle cx="134.8" cy="284.9" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="128.6" y="311.0" text-anchor="middle" font-size="15" fill="#1f2328">6</text> <circle cx="75.5" cy="246.9" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="58.9" y="266.3" text-anchor="middle" font-size="15" fill="#1f2328">7</text> <circle cx="46.3" cy="182.8" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="24.5" y="190.9" text-anchor="middle" font-size="15" fill="#1f2328">8</text> <circle cx="56.3" cy="113.1" r="9" fill="#1d4ed8"/> <text x="36.3" y="108.9" text-anchor="middle" font-size="15" fill="#1f2328">9</text> <circle cx="102.4" cy="59.8" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="90.5" y="46.3" text-anchor="middle" font-size="15" fill="#1f2328">10</text> <text x="345" y="40" font-size="15" fill="#1f2328">x² mod 11</text> <text x="345" y="84" font-size="14" fill="#1f2328">1² = 1 ≡ <tspan fill="#1d4ed8" font-weight="bold">1</tspan></text> <text x="345" y="106" font-size="14" fill="#1f2328">2² = 4 ≡ <tspan fill="#1d4ed8" font-weight="bold">4</tspan></text> <text x="345" y="128" font-size="14" fill="#1f2328">3² = 9 ≡ <tspan fill="#1d4ed8" font-weight="bold">9</tspan></text> <text x="345" y="150" font-size="14" fill="#1f2328">4² = 16 ≡ <tspan fill="#1d4ed8" font-weight="bold">5</tspan></text> <text x="345" y="172" font-size="14" fill="#1f2328">5² = 25 ≡ <tspan fill="#1d4ed8" font-weight="bold">3</tspan></text> <text x="345" y="194" font-size="14" fill="#1f2328">6² = 36 ≡ <tspan fill="#1d4ed8" font-weight="bold">3</tspan></text> <text x="345" y="216" font-size="14" fill="#1f2328">7² = 49 ≡ <tspan fill="#1d4ed8" font-weight="bold">5</tspan></text> <text x="345" y="238" font-size="14" fill="#1f2328">8² = 64 ≡ <tspan fill="#1d4ed8" font-weight="bold">9</tspan></text> <text x="345" y="260" font-size="14" fill="#1f2328">9² = 81 ≡ <tspan fill="#1d4ed8" font-weight="bold">4</tspan></text> <text x="345" y="282" font-size="14" fill="#1f2328">10² = 100 ≡ <tspan fill="#1d4ed8" font-weight="bold">1</tspan></text> <text x="345" y="326" font-size="13" fill="#1f2328">residues: 1, 3, 4, 5, 9</text> <text x="345" y="344" font-size="13" fill="#8a3b12">nonresidues: 2, 6, 7, 8, 10</text>
+</svg>
+<figcaption>
+Figure 7.1. The squaring map mod 11. A chord is drawn from x to x² mod 11 (the two chords of the same color come from x and 11−x; 1² = 1 lands on itself, so only the chord from 10 is drawn for 1). The solid blue points 1, 3, 4, 5, 9 are quadratic residues; the hollow brown points are nonresidues.
+</figcaption>
+</figure>
+<h2 id="s7-5">7.3 The Legendre symbol and Euler’s criterion</h2>
+<p>To turn “is it a residue” into a computable number, Legendre introduced a notation.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Legendre symbol</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime and <span class="math inline">\(a\)</span> an integer. Define the <strong>Legendre symbol</strong> <span class="math display">\[\left(\frac{a}{p}\right)=\begin{cases}\ \ 1, &amp; a \text{ is a quadratic residue mod } p,\\ -1, &amp; a \text{ is a quadratic nonresidue mod } p,\\ \ \ 0, &amp; p\mid a.\end{cases}\]</span></p>
+</div>
+<p>It looks like a fraction but has nothing to do with division; it is read “the Legendre symbol of <span class="math inline">\(a\)</span> over <span class="math inline">\(p\)</span>”. By definition it depends only on <span class="math inline">\(a\bmod p\)</span>: if <span class="math inline">\(a\equiv b\pmod p\)</span>, then <span class="math inline">\(\left(\frac{a}{p}\right)=\left(\frac{b}{p}\right)\)</span>. Another useful observation: the number of solutions of <span class="math inline">\(x^2\equiv a\pmod p\)</span> is exactly <span class="math inline">\(1+\left(\frac{a}{p}\right)\)</span> (2 for a residue, 0 for a nonresidue, 1 for <span class="math inline">\(a\equiv0\)</span>).</p>
+<p>For example, from Section 7.2: <span class="math inline">\(\left(\frac{3}{11}\right)=1\)</span>, <span class="math inline">\(\left(\frac{2}{11}\right)=-1\)</span>, <span class="math inline">\(\left(\frac{-1}{13}\right)=\left(\frac{12}{13}\right)=1\)</span>, <span class="math inline">\(\left(\frac{-1}{11}\right)=-1\)</span>.</p>
+<h3 id="s7-6">Euler’s criterion</h3>
+<p>(Chapter 6 previewed this result in the language of indices; here we write it as a computational tool for the Legendre symbol.) Fermat’s little theorem says <span class="math inline">\(a^{p-1}\equiv 1\pmod p\)</span> when <span class="math inline">\(p\nmid a\)</span>. Split the exponent in half: <span class="math inline">\(a^{p-1}=\bigl(a^{(p-1)/2}\bigr)^2\)</span>, so <span class="math inline">\(a^{(p-1)/2}\)</span> is a square root of <span class="math inline">\(1\)</span> and can only be <span class="math inline">\(\pm1\)</span>. Euler discovered that which sign occurs tells us exactly whether <span class="math inline">\(a\)</span> is a residue.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Euler&#39;s criterion</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime and <span class="math inline">\(a\)</span> any integer. Then <span class="math display">\[\left(\frac{a}{p}\right)\equiv a^{\frac{p-1}{2}}\pmod p .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(p\mid a\)</span>, both sides are <span class="math inline">\(0\)</span> mod <span class="math inline">\(p\)</span>. Now assume <span class="math inline">\(p\nmid a\)</span>. Take a primitive root <span class="math inline">\(g\)</span> and write <span class="math inline">\(h=\frac{p-1}{2}\)</span>.</p>
+<p>First consider <span class="math inline">\(g^h\)</span>. It satisfies <span class="math inline">\((g^h)^2=g^{p-1}\equiv 1\)</span>, so <span class="math inline">\(p\mid (g^h-1)(g^h+1)\)</span>, i.e. <span class="math inline">\(g^h\equiv\pm1\)</span>. Since <span class="math inline">\(g\)</span> has order <span class="math inline">\(p-1&gt;h\)</span>, <span class="math inline">\(g^h\not\equiv 1\)</span>. So <span class="math inline">\(g^h\equiv -1\)</span>.</p>
+<p>Now write <span class="math inline">\(a\equiv g^k\)</span>; then <span class="math display">\[a^h\equiv (g^k)^h=(g^h)^k\equiv(-1)^k\pmod p.\]</span> By the theorem of Section 7.2, <span class="math inline">\(k\)</span> is even if and only if <span class="math inline">\(a\)</span> is a quadratic residue. So <span class="math inline">\(a^h\equiv 1\)</span> if and only if <span class="math inline">\(\left(\frac{a}{p}\right)=1\)</span>, and <span class="math inline">\(a^h\equiv -1\)</span> if and only if <span class="math inline">\(\left(\frac{a}{p}\right)=-1\)</span>.</p>
+</div>
+<p>Since <span class="math inline">\(p\ge3\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(-1\)</span> are not congruent mod <span class="math inline">\(p\)</span>, so the “congruence” actually determines an equality: <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> is whichever of <span class="math inline">\(\{1,p-1\}\)</span> the residue of <span class="math inline">\(a^{(p-1)/2}\)</span> mod <span class="math inline">\(p\)</span> lands on, reading <span class="math inline">\(p-1\)</span> as <span class="math inline">\(-1\)</span>.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p>Is <span class="math inline">\(5\)</span> a quadratic residue modulo <span class="math inline">\(13\)</span>? <span class="math inline">\(h=6\)</span>, <span class="math inline">\(5^2=25\equiv -1\)</span>, so <span class="math inline">\(5^6=(5^2)^3\equiv(-1)^3=-1\pmod{13}\)</span>. Hence <span class="math inline">\(\left(\frac{5}{13}\right)=-1\)</span>, agreeing with the list in Section 7.2 (another view: <span class="math inline">\(5\equiv 2^9\)</span> with odd index <span class="math inline">\(9\)</span>).</p>
+<p>Now <span class="math inline">\(\left(\frac{2}{31}\right)\)</span>: <span class="math inline">\(2^5=32\equiv1\pmod{31}\)</span>, so <span class="math inline">\(2^{15}=(2^5)^3\equiv 1\)</span>, and <span class="math inline">\(2\)</span> is a quadratic residue mod <span class="math inline">\(31\)</span>. Indeed <span class="math inline">\(8^2=64\equiv 2\pmod{31}\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: Actually taking square roots when p ≡ 3 (mod 4)</span></div>
+<p>Euler’s criterion also yields a square-root formula as a by-product. Let <span class="math inline">\(p\equiv3\pmod 4\)</span>, <span class="math inline">\(a\)</span> a quadratic residue, and <span class="math inline">\(x\equiv a^{(p+1)/4}\)</span> (<span class="math inline">\(\frac{p+1}{4}\)</span> is an integer). Then <span class="math display">\[x^2\equiv a^{\frac{p+1}{2}}=a\cdot a^{\frac{p-1}{2}}\equiv a\cdot 1=a\pmod p .\]</span> For example <span class="math inline">\(p=11\)</span>, <span class="math inline">\(a=3\)</span>: <span class="math inline">\(x\equiv3^3=27\equiv5\)</span>, and indeed <span class="math inline">\(5^2=25\equiv3\pmod{11}\)</span>. For <span class="math inline">\(p\equiv1\pmod 4\)</span> there is no such simple formula; cleverer algorithms are needed (such as the Tonelli–Shanks algorithm), which we do not go into.</p>
+</div>
+<div class="box warn"><div class="bl">Caution</div>
+<p>Euler’s criterion gives an algorithm for deciding solvability <strong>without finding a square root</strong>: compute <span class="math inline">\(a^{(p-1)/2}\bmod p\)</span> by “repeated squaring”, needing only about <span class="math inline">\(2\log_2 p\)</span> multiplications. But it only answers “is there a solution”, not what the solution is. Also, it requires <span class="math inline">\(p\)</span> to be prime; for composite moduli the analogous formula goes wrong (see Section 7.7).</p>
+</div>
+<p>How exactly does “repeated squaring” work? The exponent <span class="math inline">\(\frac{p-1}{2}\)</span> may be large, but we need not multiply by <span class="math inline">\(a\)</span> one step at a time. Instead, square <span class="math inline">\(a\)</span> repeatedly to get <span class="math inline">\(a^1,a^2,a^4,a^8,\dots\)</span>, reducing mod <span class="math inline">\(p\)</span> immediately at each step, and then multiply together the terms selected by the binary expansion of the exponent.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Repeated squaring: computing (7/43) by hand</span></div>
+<p><span class="math inline">\(p=43\)</span>, <span class="math inline">\(h=\frac{p-1}{2}=21=16+4+1\)</span>. Square successively and reduce mod <span class="math inline">\(43\)</span>:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>power</th>
+<th><span class="math inline">\(7^1\)</span></th>
+<th><span class="math inline">\(7^2\)</span></th>
+<th><span class="math inline">\(7^4\)</span></th>
+<th><span class="math inline">\(7^8\)</span></th>
+<th><span class="math inline">\(7^{16}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>computation</td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(49-43\)</span></td>
+<td><span class="math inline">\(6^2\)</span></td>
+<td><span class="math inline">\(36^2=1296=30\cdot43+6\)</span></td>
+<td><span class="math inline">\(6^2\)</span></td>
+</tr>
+<tr class="even">
+<td>mod <span class="math inline">\(43\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(36\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(36\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="math inline">\(7^{21}=7^{16}\cdot7^4\cdot7^1\equiv36\cdot36\cdot7\equiv6\cdot7=42\equiv-1\pmod{43}\)</span>, and <span class="math inline">\(\left(\frac{7}{43}\right)=-1\)</span>. The whole computation took 4 squarings and 2 multiplications, and no intermediate number exceeded <span class="math inline">\(42^2\)</span>. After learning quadratic reciprocity in Section 7.5 we can check this by a completely different method: <span class="math inline">\(7\)</span> and <span class="math inline">\(43\)</span> are both <span class="math inline">\(\equiv3\pmod 4\)</span>, so <span class="math inline">\(\left(\frac{7}{43}\right)=-\left(\frac{43}{7}\right)=-\left(\frac{1}{7}\right)=-1\)</span>.</p>
+</div>
+<h3 id="s7-7">Complete multiplicativity and the “quadratic character”</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The Legendre symbol is completely multiplicative</span></div>
+<p>For any integers <span class="math inline">\(a,b\)</span>, <span class="math display">\[\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>By Euler’s criterion, <span class="math inline">\(\left(\frac{ab}{p}\right)\equiv (ab)^{h}=a^h b^h\equiv \left(\frac{a}{p}\right)\left(\frac{b}{p}\right)\pmod p\)</span>. Both sides lie in <span class="math inline">\(\{0,1,-1\}\)</span>, and any two of these three numbers differ by at most <span class="math inline">\(2&lt;p\)</span> in absolute value, so the congruence implies equality.</p>
+</div>
+<p>In words: residue times residue is a residue, residue times nonresidue is a nonresidue, and <strong>nonresidue times nonresidue is a residue</strong>. The last one is not obvious; for example mod <span class="math inline">\(11\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(6\)</span> are both nonresidues, while <span class="math inline">\(2\cdot 6=12\equiv 1\)</span> is a residue. In the language of primitive roots it is plain: odd index plus odd index gives even index.</p>
+<p>Restricting the theorem to <span class="math inline">\(p\nmid a\)</span>, we get a structural statement:</p>
+<div class="box cor"><div class="bl">Corollary<span class="bt">: The Legendre symbol is a homomorphism</span></div>
+<p>The map <span class="math display">\[(\Z/p\Z)^\times\longrightarrow\{1,-1\},\qquad a\longmapsto\left(\frac{a}{p}\right)\]</span> is a group homomorphism (<span class="math inline">\(\{1,-1\}\)</span> is a group under multiplication). It is surjective, and its kernel is exactly the subgroup of quadratic residues, of index <span class="math inline">\(2\)</span>.</p>
+</div>
+<p>A homomorphism from a finite abelian group to the multiplicative group of nonzero complex numbers is called a <strong>character</strong> of that group, and Chapter 12 studies them systematically. The Legendre symbol is a character with values only <span class="math inline">\(\pm1\)</span>, hence called a <strong>quadratic character</strong>. Now view it as a function on the integers, <span class="math inline">\(n\mapsto\left(\frac{n}{p}\right)\)</span>: it has period <span class="math inline">\(p\)</span>, is completely multiplicative, and is <span class="math inline">\(0\)</span> where <span class="math inline">\(p\mid n\)</span>. Chapter 12 calls functions with these three properties <strong>Dirichlet characters modulo <span class="math inline">\(p\)</span></strong>. So the Legendre symbol is the first nontrivial Dirichlet character we meet.</p>
+<div class="box cor"><div class="bl">Corollary<span class="bt">: The character sum is zero</span></div>
+<p><span class="math display">\[\sum_{a=1}^{p-1}\left(\frac{a}{p}\right)=0 .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>There are <span class="math inline">\(\frac{p-1}{2}\)</span> residues and <span class="math inline">\(\frac{p-1}{2}\)</span> nonresidues, and the <span class="math inline">\(+1\)</span>s and <span class="math inline">\(-1\)</span>s cancel exactly.</p>
+</div>
+<p>This seemingly trivial fact is very important later: it says that the average of <span class="math inline">\(1-\left(\frac{n}{p}\right)\)</span> over the nonzero residue classes is exactly <span class="math inline">\(1\)</span>. Chapter 3 of the GRH tutorial uses precisely this to show that the weight <span class="math inline">\(1-\chi_d(n)\)</span> is “on average” as large as the ordinary weight (the tutorial’s <span class="math inline">\(\chi_d(n)=\left(\frac nd\right)\)</span> is the <span class="math inline">\(\chi_K\)</span> of Section 7.8; see the note at the end of Section 7.10).</p>
+<h2 id="s7-8">7.4 The two supplementary laws and Gauss’s lemma</h2>
+<p>To compute <span class="math inline">\(\left(\frac{a}{p}\right)\)</span>, multiplicativity means we only need three cases: <span class="math inline">\(a=-1\)</span>, <span class="math inline">\(a=2\)</span>, and <span class="math inline">\(a=\)</span> an odd prime <span class="math inline">\(q\)</span>. The first two are the “supplementary laws”; the third is handled by quadratic reciprocity.</p>
+<h3 id="s7-9">The first supplementary law: <span class="math inline">\(-1\)</span></h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: First supplementary law</span></div>
+<p>For an odd prime <span class="math inline">\(p\)</span>, <span class="math display">\[\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}}=\begin{cases}\ \ 1,&amp; p\equiv 1\pmod 4,\\ -1,&amp; p\equiv 3\pmod 4.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>By Euler’s criterion, <span class="math inline">\(\left(\frac{-1}{p}\right)\equiv(-1)^{(p-1)/2}\pmod p\)</span>; both sides are <span class="math inline">\(\pm1\)</span>, so they are equal. For <span class="math inline">\(p=4m+1\)</span>, <span class="math inline">\(\frac{p-1}{2}=2m\)</span> is even; for <span class="math inline">\(p=4m+3\)</span>, <span class="math inline">\(\frac{p-1}{2}=2m+1\)</span> is odd.</p>
+</div>
+<p>This is exactly the condition from the sums-of-two-squares problem: if an odd prime <span class="math inline">\(p=x^2+y^2\)</span>, then <span class="math inline">\(p\nmid y\)</span> (otherwise <span class="math inline">\(p\mid x\)</span> and <span class="math inline">\(p^2\mid p\)</span>), so <span class="math inline">\((xy^{-1})^2\equiv -1\pmod p\)</span>; <span class="math inline">\(-1\)</span> is a residue and <span class="math inline">\(p\equiv1\pmod 4\)</span>. The converse (<span class="math inline">\(p\)</span> really is a sum of two squares when <span class="math inline">\(p\equiv1\pmod4\)</span>) needs a few more tools; Chapter 19 gives a beautiful proof using the Gaussian integers <span class="math inline">\(\Z[i]\)</span>.</p>
+<h3 id="s7-10">Gauss’s lemma</h3>
+<p>For <span class="math inline">\(a=2\)</span>, Euler’s criterion asks us to compute <span class="math inline">\(2^{(p-1)/2}\bmod p\)</span>, which shows no pattern. Gauss came up with a clever counting method.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Gauss&#39;s lemma</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime, <span class="math inline">\(p\nmid a\)</span>, and <span class="math inline">\(h=\frac{p-1}{2}\)</span>. Reduce each of <span class="math display">\[a,\ 2a,\ 3a,\ \dots,\ ha\]</span> mod <span class="math inline">\(p\)</span> to lie between <span class="math inline">\(1\)</span> and <span class="math inline">\(p-1\)</span>, and let <span class="math inline">\(\mu\)</span> be the number of them greater than <span class="math inline">\(\frac p2\)</span>. Then <span class="math display">\[\left(\frac{a}{p}\right)=(-1)^{\mu}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>For <span class="math inline">\(k=1,\dots,h\)</span>, let <span class="math inline">\(r_k\)</span> be the remainder of <span class="math inline">\(ka\)</span> mod <span class="math inline">\(p\)</span> (<span class="math inline">\(1\le r_k\le p-1\)</span>). Let <span class="math display">\[r_k&#39;=\begin{cases} r_k, &amp; r_k&lt;\frac p2,\\ p-r_k, &amp; r_k&gt;\frac p2;\end{cases}\]</span> then <span class="math inline">\(1\le r_k&#39;\le h\)</span> and <span class="math inline">\(ka\equiv \pm r_k&#39;\pmod p\)</span>, where the minus sign occurs exactly <span class="math inline">\(\mu\)</span> times.</p>
+<p><strong>Claim: <span class="math inline">\(r_1&#39;,\dots,r_h&#39;\)</span> are pairwise distinct.</strong> If <span class="math inline">\(r_i&#39;=r_j&#39;\)</span>, then <span class="math inline">\(ia\equiv\pm ja\)</span>; cancelling <span class="math inline">\(a\)</span> (<span class="math inline">\(p\nmid a\)</span>) gives <span class="math inline">\(i\equiv\pm j\pmod p\)</span>. But <span class="math inline">\(1\le i,j\le h\)</span>, so <span class="math inline">\(|i-j|&lt;p\)</span> and <span class="math inline">\(2\le i+j\le p-1\)</span>, and <span class="math inline">\(i+j\)</span> cannot be a multiple of <span class="math inline">\(p\)</span>. So <span class="math inline">\(i=j\)</span>.</p>
+<p>Hence <span class="math inline">\(r_1&#39;,\dots,r_h&#39;\)</span> are <span class="math inline">\(h\)</span> distinct numbers in <span class="math inline">\(\{1,\dots,h\}\)</span>, i.e. a permutation of <span class="math inline">\(1,2,\dots,h\)</span>. Multiply the <span class="math inline">\(h\)</span> congruences <span class="math inline">\(ka\equiv\pm r_k&#39;\)</span>: <span class="math display">\[a^h\cdot h!\equiv(-1)^{\mu}\, r_1&#39;r_2&#39;\cdots r_h&#39;=(-1)^{\mu}\,h!\pmod p .\]</span> <span class="math inline">\(h!\)</span> is coprime to <span class="math inline">\(p\)</span> and can be cancelled, giving <span class="math inline">\(a^h\equiv(-1)^\mu\)</span>. By Euler’s criterion, <span class="math inline">\(\left(\frac{a}{p}\right)=(-1)^\mu\)</span>.</p>
+</div>
+<p>On a first reading, the step most likely to cause trouble is “the <span class="math inline">\(r_k&#39;\)</span> are exactly a permutation of <span class="math inline">\(1,\dots,h\)</span>”. Let us take a concrete example and fill in numbers for every line of the proof.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Walking through the proof of Gauss&#39;s lemma: a = 5, p = 13</span></div>
+<p><span class="math inline">\(h=6\)</span>. Row by row, compute <span class="math inline">\(ka\)</span>, the remainder <span class="math inline">\(r_k\)</span>, whether it exceeds <span class="math inline">\(\frac{13}{2}=6.5\)</span>, and the folded value <span class="math inline">\(r_k&#39;\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(5k\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+<td><span class="math inline">\(30\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r_k\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(r_k&gt;6.5\)</span>?</td>
+<td>no</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r_k&#39;\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(5k\equiv\)</span></td>
+<td><span class="math inline">\(+5\)</span></td>
+<td><span class="math inline">\(-3\)</span></td>
+<td><span class="math inline">\(+2\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The row <span class="math inline">\(r_k&#39;\)</span> is <span class="math inline">\(5,3,2,6,1,4\)</span>, indeed a permutation of <span class="math inline">\(1,\dots,6\)</span>; the minus signs occur at <span class="math inline">\(k=2,4,5\)</span>, so <span class="math inline">\(\mu=3\)</span>. Multiplying the six congruences, the left side is <span class="math inline">\(5^6\cdot6!\)</span> and the right side <span class="math inline">\((-1)^3\cdot6!\)</span>; cancelling <span class="math inline">\(6!\)</span> gives <span class="math inline">\(5^6\equiv-1\pmod{13}\)</span>. So <span class="math inline">\(\left(\frac{5}{13}\right)=-1\)</span>, agreeing with both the list of Section 7.2 and the Euler’s criterion computation of Section 7.3.</p>
+</div>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Where the idea of the proof comes from</span></div>
+<p>This proof mirrors one proof of Fermat’s little theorem in Chapter 6: there, <span class="math inline">\(a,2a,\dots,(p-1)a\)</span> are all multiplied together, using that they are a permutation of <span class="math inline">\(1,\dots,p-1\)</span>, giving <span class="math inline">\(a^{p-1}(p-1)!\equiv(p-1)!\)</span>. Gauss used only <strong>half</strong>: <span class="math inline">\(a,2a,\dots,ha\)</span>. Mod <span class="math inline">\(p\)</span> these are no longer a permutation of <span class="math inline">\(1,\dots,h\)</span>, but they are “after the signs are dropped”. The discarded signs record exactly whether <span class="math inline">\(a^h\)</span> is <span class="math inline">\(+1\)</span> or <span class="math inline">\(-1\)</span>. So Gauss’s lemma can be seen as “half of Fermat’s little theorem”.</p>
+</div>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(a=3\)</span>, <span class="math inline">\(p=7\)</span>: <span class="math inline">\(h=3\)</span>; <span class="math inline">\(3,6,9\)</span> mod <span class="math inline">\(7\)</span> are <span class="math inline">\(3,6,2\)</span>; only <span class="math inline">\(6\)</span> exceeds <span class="math inline">\(3.5\)</span>, so <span class="math inline">\(\mu=1\)</span> and <span class="math inline">\(\left(\frac{3}{7}\right)=-1\)</span>. Check: the squares mod <span class="math inline">\(7\)</span> are <span class="math inline">\(1,4,2\)</span>, and indeed <span class="math inline">\(3\)</span> is not among them.</p>
+<p><span class="math inline">\(a=5\)</span>, <span class="math inline">\(p=11\)</span>: <span class="math inline">\(h=5\)</span>; <span class="math inline">\(5,10,15,20,25\)</span> mod <span class="math inline">\(11\)</span> are <span class="math inline">\(5,10,4,9,3\)</span>; those exceeding <span class="math inline">\(5.5\)</span> are <span class="math inline">\(10,9\)</span>, so <span class="math inline">\(\mu=2\)</span> and <span class="math inline">\(\left(\frac{5}{11}\right)=1\)</span>. Check: <span class="math inline">\(4^2=16\equiv5\)</span>.</p>
+</div>
+<h3 id="s7-11">The second supplementary law: <span class="math inline">\(2\)</span></h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Second supplementary law</span></div>
+<p>For an odd prime <span class="math inline">\(p\)</span>, <span class="math display">\[\left(\frac{2}{p}\right)=(-1)^{\frac{p^2-1}{8}}=\begin{cases}\ \ 1,&amp; p\equiv \pm1\pmod 8,\\ -1,&amp; p\equiv \pm3\pmod 8.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Use Gauss’s lemma with <span class="math inline">\(a=2\)</span>. The numbers <span class="math inline">\(2,4,6,\dots,2h=p-1\)</span> already lie between <span class="math inline">\(1\)</span> and <span class="math inline">\(p-1\)</span>, so no reduction is needed. The even numbers <span class="math inline">\(2k\)</span> not exceeding <span class="math inline">\(\frac p2\)</span> satisfy <span class="math inline">\(k\le \frac p4\)</span>; there are <span class="math inline">\(\lfloor p/4\rfloor\)</span> of them, so <span class="math display">\[\mu=h-\left\lfloor \frac p4\right\rfloor .\]</span> Try the formula on <span class="math inline">\(p=13\)</span> first: among <span class="math inline">\(2,4,6,8,10,12\)</span>, those not exceeding <span class="math inline">\(6.5\)</span> are <span class="math inline">\(2,4,6\)</span>, <span class="math inline">\(\lfloor13/4\rfloor=3\)</span> of them, so <span class="math inline">\(\mu=6-3=3\)</span> and <span class="math inline">\(\left(\frac{2}{13}\right)=-1\)</span>. Why look at <span class="math inline">\(p\bmod 8\)</span> next? Because we only care about the parity of <span class="math inline">\(\mu\)</span>; the parity of <span class="math inline">\(h=\frac{p-1}{2}\)</span> is determined by <span class="math inline">\(p\bmod 4\)</span>, and the parity of <span class="math inline">\(\lfloor p/4\rfloor\)</span> by <span class="math inline">\(p\bmod 8\)</span> (each time <span class="math inline">\(p\)</span> increases by <span class="math inline">\(8\)</span>, <span class="math inline">\(\lfloor p/4\rfloor\)</span> increases by exactly <span class="math inline">\(2\)</span>). So sorting by <span class="math inline">\(p\bmod 8\)</span> suffices (looking only at <span class="math inline">\(p\bmod4\)</span> is not enough: <span class="math inline">\(p=5\)</span> and <span class="math inline">\(p=17\)</span> are both <span class="math inline">\(\equiv1\pmod 4\)</span>, yet <span class="math inline">\(\mu\)</span> is <span class="math inline">\(1\)</span> and <span class="math inline">\(4\)</span> respectively). The four cases by <span class="math inline">\(p\bmod 8\)</span> (<span class="math inline">\(m\)</span> a nonnegative integer):</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(h=\frac{p-1}{2}\)</span></th>
+<th><span class="math inline">\(\lfloor p/4\rfloor\)</span></th>
+<th><span class="math inline">\(\mu\)</span></th>
+<th>parity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(8m+1\)</span></td>
+<td><span class="math inline">\(4m\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td>even</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(8m+3\)</span></td>
+<td><span class="math inline">\(4m+1\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td>odd</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(8m+5\)</span></td>
+<td><span class="math inline">\(4m+2\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td>odd</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(8m+7\)</span></td>
+<td><span class="math inline">\(4m+3\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td><span class="math inline">\(2m+2\)</span></td>
+<td>even</td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="math inline">\(\left(\frac{2}{p}\right)=1\)</span> for <span class="math inline">\(p\equiv\pm1\pmod 8\)</span> and <span class="math inline">\(-1\)</span> for <span class="math inline">\(p\equiv\pm3\pmod8\)</span>. Finally, <span class="math inline">\(\frac{p^2-1}{8}\)</span> equals <span class="math inline">\(8m^2\pm2m\)</span> (even) for <span class="math inline">\(p=8m\pm1\)</span> and <span class="math inline">\(8m^2\pm6m+1\)</span> (odd) for <span class="math inline">\(p=8m\pm3\)</span>, consistent with the table.</p>
+</div>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(p=7\)</span>: among <span class="math inline">\(2,4,6\)</span>, those exceeding <span class="math inline">\(3.5\)</span> are <span class="math inline">\(4,6\)</span>, so <span class="math inline">\(\mu=2\)</span> and <span class="math inline">\(\left(\frac27\right)=1\)</span>; indeed <span class="math inline">\(3^2=9\equiv2\pmod 7\)</span>. <span class="math inline">\(p=11\)</span>: among <span class="math inline">\(2,4,6,8,10\)</span>, three exceed <span class="math inline">\(5.5\)</span>, so <span class="math inline">\(\left(\frac{2}{11}\right)=-1\)</span>, consistent with the table of Section 7.1. <span class="math inline">\(p=17\equiv1\pmod 8\)</span>: <span class="math inline">\(6^2=36\equiv 2\pmod{17}\)</span>. <span class="math inline">\(p=29\equiv 5\pmod 8\)</span>: <span class="math inline">\(\left(\frac{2}{29}\right)=-1\)</span>, which Euler’s criterion confirms: <span class="math inline">\(2^{14}\equiv 28\equiv-1\pmod{29}\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: An application: factors of Mersenne numbers</span></div>
+<p>Let <span class="math inline">\(p\equiv3\pmod4\)</span> be prime with <span class="math inline">\(q=2p+1\)</span> also prime. Then <span class="math inline">\(q\mid 2^p-1\)</span>.</p>
+<p>Proof: <span class="math inline">\(q=2p+1\equiv 2\cdot3+1=7\pmod 8\)</span>, so by the second supplementary law <span class="math inline">\(\left(\frac2q\right)=1\)</span>. By Euler’s criterion, <span class="math inline">\(2^{(q-1)/2}=2^p\equiv1\pmod q\)</span>.</p>
+<p>For example <span class="math inline">\(p=11\)</span>, <span class="math inline">\(q=23\)</span>: <span class="math inline">\(2^{11}-1=2047=23\times89\)</span>. <span class="math inline">\(p=23\)</span>, <span class="math inline">\(q=47\)</span>: <span class="math inline">\(47\mid 2^{23}-1\)</span>. This argument shows that the Mersenne number <span class="math inline">\(2^p-1\)</span> is never prime in this situation (as long as <span class="math inline">\(p&gt;3\)</span>, since then <span class="math inline">\(2^p-1&gt;q\)</span>). Here the Legendre symbol turns a question about “exponents” into one about “remainders mod 8”.</p>
+</div>
+<h2 id="s7-12">7.5 Quadratic reciprocity</h2>
+<p>Now we reach the center of the chapter. Given two distinct odd primes <span class="math inline">\(p,q\)</span>, there are two questions: is <span class="math inline">\(q\)</span> a square mod <span class="math inline">\(p\)</span>? Is <span class="math inline">\(p\)</span> a square mod <span class="math inline">\(q\)</span>? On the surface, one question is about “the world mod <span class="math inline">\(p\)</span>” and the other about “the world mod <span class="math inline">\(q\)</span>”, and there is no reason for them to be related. Euler guessed from extensive computation, and Gauss first proved in 1796 (at age 18), that they almost always have the same answer.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Quadratic reciprocity (Gauss)</span></div>
+<p>Let <span class="math inline">\(p,q\)</span> be distinct odd primes. Then <span class="math display">\[\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.\]</span> In other words: if at least one of <span class="math inline">\(p,q\)</span> is <span class="math inline">\(\equiv1\pmod4\)</span>, then <span class="math inline">\(\left(\frac pq\right)=\left(\frac qp\right)\)</span>; if <span class="math inline">\(p\equiv q\equiv 3\pmod 4\)</span>, then <span class="math inline">\(\left(\frac pq\right)=-\left(\frac qp\right)\)</span>.</p>
+</div>
+<p>(This is the law of quadratic reciprocity. The exponent <span class="math inline">\(\frac{p-1}{2}\cdot\frac{q-1}{2}\)</span> is odd if and only if both factors are odd, i.e. <span class="math inline">\(p\equiv q\equiv3\pmod4\)</span>.)</p>
+<p>This theorem has an interesting history. Euler had already guessed an equivalent rule from extensive numerical computation; Legendre gave proofs in 1785 and 1798, but both relied on assumptions not yet proved at the time (such as special cases of “arithmetic progressions contain infinitely many primes”); Gauss gave the first complete proof in 1796 and published it in his 1801 <em>Disquisitiones Arithmeticae</em>, calling it the “fundamental theorem” (theorema fundamentale). He found eight different proofs in his lifetime (six published while he was alive), showing that he believed something deeper lay behind it. Later developments proved him right: generalizations of quadratic reciprocity (higher reciprocity laws, class field theory) lead all the way to the Langlands program (Chapter 27), and many of the tools used in the GRH proof grow on this soil.</p>
+<p>The table below lists <span class="math inline">\(\left(\frac qp\right)\)</span> (row <span class="math inline">\(q\)</span>, column <span class="math inline">\(p\)</span>). If one of the two primes is <span class="math inline">\(\equiv1\pmod 4\)</span> (i.e. <span class="math inline">\(5,13,17\)</span>), the corresponding row and column are symmetric; if both are <span class="math inline">\(\equiv3\pmod 4\)</span> (any two of <span class="math inline">\(3,7,11,19,23\)</span>), the symmetric entries are exactly opposite.</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(q\backslash p\)</span></th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>5</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>7</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>11</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>13</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>17</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>19</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>23</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>For example, row 3, column 7 is <span class="math inline">\(\left(\frac37\right)=-1\)</span>, while row 7, column 3 is <span class="math inline">\(\left(\frac73\right)=\left(\frac13\right)=+1\)</span>: opposite. Row 5, column 11 and row 11, column 5 are both <span class="math inline">\(+1\)</span>: the same.</p>
+<p>First check a few examples. <span class="math inline">\(p=5,q=11\)</span>: <span class="math inline">\(5\equiv1\pmod 4\)</span>, so we should have <span class="math inline">\(\left(\frac{5}{11}\right)=\left(\frac{11}{5}\right)\)</span>. The left side is <span class="math inline">\(1\)</span> by Section 7.4; on the right, <span class="math inline">\(11\equiv1\pmod5\)</span> and <span class="math inline">\(\left(\frac15\right)=1\)</span>. They match. <span class="math inline">\(p=7,q=11\)</span> are both <span class="math inline">\(\equiv3\pmod4\)</span>: for <span class="math inline">\(\left(\frac{7}{11}\right)\)</span>, the residues mod <span class="math inline">\(11\)</span> are <span class="math inline">\(1,3,4,5,9\)</span>, which do not include <span class="math inline">\(7\)</span>, so it is <span class="math inline">\(-1\)</span>; <span class="math inline">\(\left(\frac{11}{7}\right)=\left(\frac{4}{7}\right)=1\)</span>. Indeed they differ by a sign.</p>
+<p>Quadratic reciprocity has hundreds of proofs. We present Eisenstein’s geometric proof, which uses only Gauss’s lemma and counting lattice points.</p>
+<h3 id="s7-13">Step 1: rewrite Gauss’s lemma as a sum of integer parts</h3>
+<p>Why rewrite it? The <span class="math inline">\(\mu\)</span> in Gauss’s lemma is “the number of remainders landing in the right half”; it requires computing remainders and comparing sizes, and is hard to relate to anything else. The integer part <span class="math inline">\(\left\lfloor\frac{ka}{p}\right\rfloor\)</span>, on the other hand, has an intuitive geometric meaning: it counts the lattice points <span class="math inline">\((k,y)\)</span> on the vertical line <span class="math inline">\(x=k\)</span> above the horizontal axis and not above the line <span class="math inline">\(y=\frac apx\)</span> (<span class="math inline">\(1\le y\le\frac{ka}{p}\)</span>). Eisenstein’s idea: if <span class="math inline">\(\mu\)</span> can be replaced by a sum of integer parts (we only care about parity, so a difference by an even number is allowed), quadratic reciprocity becomes a problem of counting lattice points.</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Eisenstein&#39;s lemma</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime, <span class="math inline">\(a\)</span> <strong>odd</strong> with <span class="math inline">\(p\nmid a\)</span>, and <span class="math inline">\(h=\frac{p-1}{2}\)</span>. Then <span class="math display">\[\left(\frac{a}{p}\right)=(-1)^{T(a,p)},\qquad T(a,p)=\sum_{k=1}^{h}\left\lfloor\frac{ka}{p}\right\rfloor .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Keep the notation of the proof of Gauss’s lemma. Divide with remainder: <span class="math inline">\(ka=p\left\lfloor\frac{ka}{p}\right\rfloor+r_k\)</span>. Call the remainders <span class="math inline">\(r_k\)</span> less than <span class="math inline">\(\frac p2\)</span> <span class="math inline">\(s_1,\dots,s_\lambda\)</span> and those greater than <span class="math inline">\(\frac p2\)</span> <span class="math inline">\(t_1,\dots,t_\mu\)</span> (<span class="math inline">\(\lambda+\mu=h\)</span>). Summing over <span class="math inline">\(k=1,\dots,h\)</span>: <span class="math display">\[a\sum_{k=1}^h k=p\,T(a,p)+\sum_i s_i+\sum_j t_j. \tag{1}\]</span> On the other hand, the proof of Gauss’s lemma shows that <span class="math inline">\(\{s_1,\dots,s_\lambda,\ p-t_1,\dots,p-t_\mu\}\)</span> is exactly <span class="math inline">\(\{1,\dots,h\}\)</span>, so <span class="math display">\[\sum_{k=1}^h k=\sum_i s_i+\mu p-\sum_j t_j. \tag{2}\]</span> Subtract (2) from (1): <span class="math display">\[(a-1)\sum_{k=1}^h k=p\,T(a,p)-\mu p+2\sum_j t_j .\]</span> Look mod <span class="math inline">\(2\)</span>: <span class="math inline">\(a\)</span> is odd, so the left side is even; <span class="math inline">\(2\sum t_j\)</span> is even; <span class="math inline">\(p\)</span> is odd. So <span class="math inline">\(T(a,p)-\mu\)</span> is even, and <span class="math inline">\((-1)^{T(a,p)}=(-1)^\mu=\left(\frac ap\right)\)</span>.</p>
+</div>
+<p>Plugging a concrete example into (1) and (2) makes each term clearer. Take <span class="math inline">\(a=11\)</span>, <span class="math inline">\(p=7\)</span>, <span class="math inline">\(h=3\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(11k\)</span></th>
+<th><span class="math inline">\(\left\lfloor\frac{11k}{7}\right\rfloor\)</span></th>
+<th>remainder <span class="math inline">\(r_k\)</span></th>
+<th>type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(t\)</span> (<span class="math inline">\(&gt;3.5\)</span>)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(22\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(s\)</span> (<span class="math inline">\(&lt;3.5\)</span>)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(33\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(t\)</span> (<span class="math inline">\(&gt;3.5\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p>So <span class="math inline">\(T(11,7)=1+3+4=8\)</span>, <span class="math inline">\(s_1=1\)</span>, <span class="math inline">\(t_1=4\)</span>, <span class="math inline">\(t_2=5\)</span>, <span class="math inline">\(\mu=2\)</span>. Equation (1): <span class="math inline">\(11\cdot(1+2+3)=66=7\cdot8+1+(4+5)\)</span>. Equation (2): <span class="math inline">\(1+2+3=6=1+2\cdot7-(4+5)\)</span>; that is, <span class="math inline">\(\{s_1,\,7-t_1,\,7-t_2\}=\{1,3,2\}\)</span> is exactly <span class="math inline">\(\{1,2,3\}\)</span>. <span class="math inline">\(T=8\)</span> and <span class="math inline">\(\mu=2\)</span> are both even, so <span class="math inline">\(\left(\frac{11}{7}\right)=1\)</span>; directly, <span class="math inline">\(11\equiv4=2^2\pmod7\)</span> is indeed a residue. Note that <span class="math inline">\(T\)</span> and <span class="math inline">\(\mu\)</span> are not themselves equal; only their parities agree, which is enough for computing <span class="math inline">\((-1)^{T}\)</span>.</p>
+<p>(The condition that <span class="math inline">\(a\)</span> is odd really is needed: for <span class="math inline">\(a=2\)</span>, <span class="math inline">\(p=7\)</span>, <span class="math inline">\(T=\lfloor 2/7\rfloor+\lfloor4/7\rfloor+\lfloor 6/7\rfloor=0\)</span> and <span class="math inline">\(\mu=2\)</span>, whose parities happen to agree; but for <span class="math inline">\(p=11\)</span>, <span class="math inline">\(T=0\)</span> while <span class="math inline">\(\mu=3\)</span>, and they do not.)</p>
+<h3 id="s7-14">Step 2: counting lattice points</h3>
+<p>Now take <span class="math inline">\(a=q\)</span> (another odd prime) and write <span class="math inline">\(h_p=\frac{p-1}{2}\)</span>, <span class="math inline">\(h_q=\frac{q-1}{2}\)</span>. Then <span class="math display">\[\left(\frac{q}{p}\right)=(-1)^{T(q,p)},\qquad\left(\frac{p}{q}\right)=(-1)^{T(p,q)},\]</span> and it suffices to prove <span class="math display">\[T(q,p)+T(p,q)=h_p\,h_q. \tag{3}\]</span></p>
+<p>Draw the rectangle <span class="math inline">\(0&lt;x&lt;\frac p2\)</span>, <span class="math inline">\(0&lt;y&lt;\frac q2\)</span> in the plane. Its lattice points (points with integer coordinates) are those with <span class="math inline">\(1\le x\le h_p\)</span>, <span class="math inline">\(1\le y\le h_q\)</span>, <span class="math inline">\(h_ph_q\)</span> in all. The diagonal <span class="math inline">\(y=\frac qp x\)</span> cuts the rectangle into two triangles.</p>
+<ul>
+<li><strong>No lattice points on the line.</strong> If a lattice point <span class="math inline">\((x,y)\)</span> satisfies <span class="math inline">\(py=qx\)</span>, then <span class="math inline">\(p\mid qx\)</span>, and since <span class="math inline">\(p\nmid q\)</span>, <span class="math inline">\(p\mid x\)</span>, contradicting <span class="math inline">\(1\le x\le h_p&lt;p\)</span>.</li>
+<li><strong>The lower triangle has <span class="math inline">\(T(q,p)\)</span> lattice points.</strong> Fix <span class="math inline">\(x=k\)</span> (<span class="math inline">\(1\le k\le h_p\)</span>); there are <span class="math inline">\(\left\lfloor\frac{qk}{p}\right\rfloor\)</span> integers <span class="math inline">\(y\)</span> with <span class="math inline">\(1\le y&lt;\frac{qk}{p}\)</span> (<span class="math inline">\(\frac{qk}p\)</span> is not an integer). Check that they all lie in the rectangle: <span class="math inline">\(\frac{qk}{p}\le\frac{q(p-1)}{2p}&lt;\frac q2\)</span>, so <span class="math inline">\(\left\lfloor\frac{qk}{p}\right\rfloor\le h_q\)</span>. Summing over <span class="math inline">\(k\)</span> gives <span class="math inline">\(T(q,p)\)</span>.</li>
+<li><strong>The upper triangle has <span class="math inline">\(T(p,q)\)</span> lattice points.</strong> Symmetrically, fix <span class="math inline">\(y=k\)</span> (<span class="math inline">\(1\le k\le h_q\)</span>); there are <span class="math inline">\(\left\lfloor\frac{pk}{q}\right\rfloor\)</span> values of <span class="math inline">\(x\)</span> with <span class="math inline">\(x&lt;\frac pq k\)</span>.</li>
+</ul>
+<p>Together the two parts make up all the lattice points, which proves (3), and hence <span class="math display">\[\left(\frac pq\right)\left(\frac qp\right)=(-1)^{T(p,q)+T(q,p)}=(-1)^{h_ph_q}. \qquad\blacksquare\]</span></p>
+<div class="box ex"><div class="bl">Example<span class="bt">: p = 7, q = 11</span></div>
+<p><span class="math inline">\(h_p=3\)</span>, <span class="math inline">\(h_q=5\)</span>, and the rectangle contains <span class="math inline">\(15\)</span> lattice points. Lower triangle: <span class="math inline">\(\lfloor 11/7\rfloor+\lfloor22/7\rfloor+\lfloor 33/7\rfloor=1+3+4=8\)</span>, so <span class="math inline">\(\left(\frac{11}{7}\right)=(-1)^8=1\)</span>. Upper triangle: <span class="math inline">\(\lfloor7/11\rfloor+\lfloor14/11\rfloor+\lfloor21/11\rfloor+\lfloor28/11\rfloor+\lfloor35/11\rfloor=0+1+1+2+3=7\)</span>, so <span class="math inline">\(\left(\frac{7}{11}\right)=(-1)^7=-1\)</span>. <span class="math inline">\(8+7=15=3\times5\)</span>, and the product is <span class="math inline">\(-1=(-1)^{15}\)</span>. See Figure 7.2.</p>
+</div>
+<figure>
+<svg viewBox="0 0 330 340" style="max-width:360px;width:100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<rect x="50" y="47.0" width="161.0" height="253.0" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/> <text x="50" y="318" text-anchor="middle" font-size="13" fill="#1f2328">0</text> <text x="96" y="318" text-anchor="middle" font-size="13" fill="#1f2328">1</text> <text x="142" y="318" text-anchor="middle" font-size="13" fill="#1f2328">2</text> <text x="188" y="318" text-anchor="middle" font-size="13" fill="#1f2328">3</text> <text x="38" y="304" text-anchor="end" font-size="13" fill="#1f2328">0</text> <text x="38" y="258" text-anchor="end" font-size="13" fill="#1f2328">1</text> <text x="38" y="212" text-anchor="end" font-size="13" fill="#1f2328">2</text> <text x="38" y="166" text-anchor="end" font-size="13" fill="#1f2328">3</text> <text x="38" y="120" text-anchor="end" font-size="13" fill="#1f2328">4</text> <text x="38" y="74" text-anchor="end" font-size="13" fill="#1f2328">5</text> <text x="211.0" y="318" text-anchor="middle" font-size="12" fill="#57606a">p/2</text> <text x="40" y="51.0" text-anchor="end" font-size="12" fill="#57606a">q/2</text> <line x1="50" y1="300" x2="211.0" y2="47.0" stroke="#1f2328" stroke-width="1.6"/> <text x="219.0" y="59.0" font-size="13" fill="#1f2328">y = 11x/7</text> <circle cx="96" cy="254" r="6" fill="#1d4ed8"/> <circle cx="96" cy="208" r="6" fill="#c2620c"/> <circle cx="96" cy="162" r="6" fill="#c2620c"/> <circle cx="96" cy="116" r="6" fill="#c2620c"/> <circle cx="96" cy="70" r="6" fill="#c2620c"/> <circle cx="142" cy="254" r="6" fill="#1d4ed8"/> <circle cx="142" cy="208" r="6" fill="#1d4ed8"/> <circle cx="142" cy="162" r="6" fill="#1d4ed8"/> <circle cx="142" cy="116" r="6" fill="#c2620c"/> <circle cx="142" cy="70" r="6" fill="#c2620c"/> <circle cx="188" cy="254" r="6" fill="#1d4ed8"/> <circle cx="188" cy="208" r="6" fill="#1d4ed8"/> <circle cx="188" cy="162" r="6" fill="#1d4ed8"/> <circle cx="188" cy="116" r="6" fill="#1d4ed8"/> <circle cx="188" cy="70" r="6" fill="#c2620c"/> <text x="220.20000000000002" y="254" font-size="13" fill="#1d4ed8">8 below the line</text> <text x="59.2" y="37.0" font-size="13" fill="#c2620c">7 above the line</text>
+</svg>
+<figcaption>
+Figure 7.2. Eisenstein’s proof, p = 7, q = 11. The 3×5 = 15 lattice points in the rectangle are split by the diagonal y = 11x/7 into two groups: 8 below the line (blue) and 7 above (orange). No lattice point lies on the line.
+</figcaption>
+</figure>
+<p>The demo below lets you choose any two odd primes <span class="math inline">\(p,q\)</span>, see how the lattice points are separated by the diagonal, and check the counts on both sides against the Legendre symbols.</p>
+<div class="widget" data-wid="ch07-eisenstein"><div class="wcap">Interactive demo: Eisenstein&#39;s lattice-point proof: adjust p and q, count the lattice points on each side of the diagonal, and verify (p/q)(q/p) = (−1)^((p−1)/2 · (q−1)/2)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s7-15">7.6 Computing with reciprocity</h2>
+<p>The power of quadratic reciprocity is that it replaces <span class="math inline">\(\left(\frac qp\right)\)</span> by <span class="math inline">\(\left(\frac pq\right)\)</span>, and in the latter <span class="math inline">\(p\)</span> can first be reduced mod <span class="math inline">\(q\)</span>. Together with multiplicativity and the two supplementary laws, any Legendre symbol can be computed quickly, much like the Euclidean algorithm.</p>
+<h3 id="s7-16">Example: <span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span></h3>
+<p><span class="math inline">\(9907\)</span> is prime and <span class="math inline">\(9907\equiv 3\pmod 4\)</span>. Factor <span class="math inline">\(1001=7\times11\times13\)</span>: <span class="math display">\[\left(\frac{1001}{9907}\right)=\left(\frac{7}{9907}\right)\left(\frac{11}{9907}\right)\left(\frac{13}{9907}\right).\]</span></p>
+<ul>
+<li><span class="math inline">\(\left(\frac{7}{9907}\right)\)</span>: <span class="math inline">\(7\)</span> and <span class="math inline">\(9907\)</span> are both <span class="math inline">\(\equiv3\pmod4\)</span>, so flipping changes the sign. <span class="math inline">\(9907=7\times1415+2\)</span>, so <span class="math inline">\(\left(\frac{7}{9907}\right)=-\left(\frac{9907}{7}\right)=-\left(\frac{2}{7}\right)=-1\)</span> (<span class="math inline">\(7\equiv-1\pmod8\)</span>, <span class="math inline">\(\left(\frac27\right)=1\)</span>).</li>
+<li><span class="math inline">\(\left(\frac{11}{9907}\right)\)</span>: <span class="math inline">\(11\equiv3\pmod 4\)</span>, so the sign changes. <span class="math inline">\(9907=11\times900+7\)</span>, so <span class="math inline">\(\left(\frac{11}{9907}\right)=-\left(\frac{7}{11}\right)\)</span>. Flip again (both <span class="math inline">\(\equiv3\pmod4\)</span> again): <span class="math inline">\(\left(\frac{7}{11}\right)=-\left(\frac{11}{7}\right)=-\left(\frac{4}{7}\right)=-1\)</span>. So <span class="math inline">\(\left(\frac{11}{9907}\right)=+1\)</span>.</li>
+<li><span class="math inline">\(\left(\frac{13}{9907}\right)\)</span>: <span class="math inline">\(13\equiv1\pmod4\)</span>, so the sign does not change. <span class="math inline">\(9907=13\times762+1\)</span>, so <span class="math inline">\(\left(\frac{13}{9907}\right)=\left(\frac{1}{13}\right)=1\)</span>.</li>
+</ul>
+<p>So <span class="math inline">\(\left(\frac{1001}{9907}\right)=(-1)(+1)(+1)=-1\)</span>: <span class="math inline">\(x^2\equiv1001\pmod{9907}\)</span> has no solution. (A computer gives <span class="math inline">\(1001^{4953}\bmod 9907=9906\)</span>, i.e. <span class="math inline">\(-1\)</span>, consistent with Euler’s criterion.)</p>
+<h3 id="s7-17">Example: when is <span class="math inline">\(3\)</span> a quadratic residue</h3>
+<p>Let <span class="math inline">\(p\ne 2,3\)</span> be prime. By reciprocity, <span class="math inline">\(\left(\frac3p\right)=\left(\frac p3\right)(-1)^{\frac{p-1}{2}}\)</span>. The first factor depends on <span class="math inline">\(p\bmod 3\)</span>: <span class="math inline">\(\left(\frac p3\right)=1\)</span> if and only if <span class="math inline">\(p\equiv1\pmod 3\)</span>. The second depends on <span class="math inline">\(p\bmod 4\)</span>. Why combine them into mod <span class="math inline">\(12\)</span>? Because <span class="math inline">\(p\ne2,3\)</span> is coprime to <span class="math inline">\(12\)</span>, <span class="math inline">\(p\bmod 12\)</span> can only be <span class="math inline">\(1,5,7,11\)</span>; and knowing <span class="math inline">\(p\bmod 12\)</span> means knowing both <span class="math inline">\(p\bmod 3\)</span> and <span class="math inline">\(p\bmod 4\)</span> (<span class="math inline">\(12=3\times4\)</span>, and the Chinese Remainder Theorem of Chapter 5 guarantees a one-to-one correspondence: <span class="math inline">\(1\leftrightarrow(1,1)\)</span>, <span class="math inline">\(5\leftrightarrow(2,1)\)</span>, <span class="math inline">\(7\leftrightarrow(1,3)\)</span>, <span class="math inline">\(11\leftrightarrow(2,3)\)</span>). So the two factors together depend only on <span class="math inline">\(p\bmod 12\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\bmod 12\)</span></th>
+<th><span class="math inline">\(\left(\frac p3\right)\)</span></th>
+<th><span class="math inline">\((-1)^{(p-1)/2}\)</span></th>
+<th><span class="math inline">\(\left(\frac 3p\right)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: <span class="math inline">\(\left(\frac 3p\right)=1\iff p\equiv\pm1\pmod{12}\)</span>. For example <span class="math inline">\(p=11\)</span>: <span class="math inline">\(5^2=25\equiv3\)</span>; <span class="math inline">\(p=13\)</span>: <span class="math inline">\(4^2=16\equiv 3\)</span>; <span class="math inline">\(p=23\)</span>: <span class="math inline">\(7^2=49\equiv3\)</span>. For <span class="math inline">\(p=5,7,17,19\)</span>, <span class="math inline">\(3\)</span> is not a residue.</p>
+<p>Note how remarkable this is: “whether <span class="math inline">\(3\)</span> is a square mod <span class="math inline">\(p\)</span>” was originally a property of <span class="math inline">\(p\)</span> with no apparent pattern, yet reciprocity says it depends only on <span class="math inline">\(p\bmod 12\)</span>.</p>
+<h3 id="s7-18">Example: <span class="math inline">\(-3\)</span> and <span class="math inline">\(-7\)</span></h3>
+<p>Multiply in the first supplementary law, and the sign <span class="math inline">\((-1)^{(p-1)/2}\)</span> cancels: <span class="math display">\[\left(\frac{-3}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{3}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac p3\right)(-1)^{\frac{p-1}{2}}=\left(\frac p3\right).\]</span> So <span class="math inline">\(-3\)</span> is a residue mod <span class="math inline">\(p\)</span> if and only if <span class="math inline">\(p\equiv 1\pmod 3\)</span>. Likewise, for <span class="math inline">\(p\ne2,7\)</span>: <span class="math display">\[\left(\frac{-7}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{7}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{p}{7}\right)(-1)^{\frac{p-1}{2}\cdot 3}=\left(\frac p7\right).\]</span> Here we used that <span class="math inline">\(\frac{7-1}{2}=3\)</span> is odd, so <span class="math inline">\((-1)^{\frac{p-1}{2}\cdot3}=(-1)^{\frac{p-1}{2}}\)</span>, and the two factors <span class="math inline">\((-1)^{\frac{p-1}{2}}\)</span> multiply to <span class="math inline">\(1\)</span>. The quadratic residues mod <span class="math inline">\(7\)</span> are <span class="math inline">\(1,2,4\)</span>, so <span class="math display">\[\left(\frac{-7}{p}\right)=1\iff p\equiv 1,2,4\pmod 7 .\]</span> This is exactly the pattern seen in <span class="math inline">\(x^2+xy+2y^2\)</span> in Section 7.1. What <span class="math inline">\(-3\)</span> and <span class="math inline">\(-7\)</span> have in common is <span class="math inline">\(3\equiv7\equiv3\pmod4\)</span>; Section 7.8 generalizes this computation to all such primes.</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>The most common mistake is <strong>forgetting to factor the numerator into primes first</strong>: reciprocity holds only for two odd primes (the Jacobi symbol of Section 7.7 relaxes this), so <span class="math inline">\(\left(\frac{15}{p}\right)\)</span> must be split as <span class="math inline">\(\left(\frac3p\right)\left(\frac5p\right)\)</span>. The second most common mistake is the sign condition: the sign changes only when <strong>both</strong> numbers are <span class="math inline">\(\equiv3\pmod4\)</span>.</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Symbols that cannot be flipped</span></div>
+<p>Reciprocity can only flip “two odd primes” (relaxed after Section 7.7 to two coprime positive odd numbers). When the numerator is <span class="math inline">\(-1\)</span>, <span class="math inline">\(2\)</span> or even, it <strong>cannot</strong> be flipped; these must first be pulled out with the supplementary laws. A typical wrong computation is <span class="math display">\[\left(\frac{6}{7}\right)\ \overset{?}{=}\ \left(\frac{7}{6}\right)=\left(\frac{1}{6}\right)=1 .\]</span> This step has no justification: <span class="math inline">\(6\)</span> is even, and <span class="math inline">\(\left(\frac76\right)\)</span> is not even defined. The correct way is <span class="math inline">\(\left(\frac67\right)=\left(\frac27\right)\left(\frac37\right)=1\cdot(-1)=-1\)</span>, or simply note <span class="math inline">\(6\equiv-1\)</span> and <span class="math inline">\(\left(\frac{-1}{7}\right)=-1\)</span>. Check: the squares mod <span class="math inline">\(7\)</span> are only <span class="math inline">\(1,2,4\)</span>, not <span class="math inline">\(6\)</span>. Also remember to reduce the new numerator mod the new denominator immediately after flipping; otherwise the numbers do not get smaller and the computation never stops.</p>
+</div>
+<h2 id="s7-19">7.7 The Jacobi symbol and the Kronecker symbol</h2>
+<p>When computing <span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span> above, we first factored <span class="math inline">\(1001\)</span>. For very large numbers, factoring itself is hard. Jacobi’s generalization lets us avoid factoring completely.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Jacobi symbol</span></div>
+<p>Let <span class="math inline">\(n\)</span> be a positive odd number, <span class="math inline">\(n=p_1p_2\cdots p_r\)</span> (primes may repeat). For an integer <span class="math inline">\(a\)</span> define the <strong>Jacobi symbol</strong> <span class="math display">\[\left(\frac{a}{n}\right)=\left(\frac{a}{p_1}\right)\left(\frac{a}{p_2}\right)\cdots\left(\frac{a}{p_r}\right),\]</span> where the right side consists of Legendre symbols. By convention <span class="math inline">\(\left(\frac a1\right)=1\)</span>.</p>
+</div>
+<p>[standard] One can prove (from the corresponding properties of the Legendre symbol, checking prime factor by prime factor) that for positive odd <span class="math inline">\(m,n\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(\left(\frac{a}{n}\right)\)</span> depends only on <span class="math inline">\(a\bmod n\)</span> and is completely multiplicative in <span class="math inline">\(a\)</span>;</li>
+<li><span class="math inline">\(\left(\frac{-1}{n}\right)=(-1)^{\frac{n-1}{2}}\)</span>, <span class="math inline">\(\left(\frac{2}{n}\right)=(-1)^{\frac{n^2-1}{8}}\)</span>;</li>
+<li>if <span class="math inline">\(\gcd(m,n)=1\)</span>, then <span class="math inline">\(\left(\frac mn\right)\left(\frac nm\right)=(-1)^{\frac{m-1}{2}\cdot\frac{n-1}{2}}\)</span>.</li>
+</ol>
+<p>The key to properties 2 and 3: <span class="math inline">\(\frac{n-1}{2}\)</span> and <span class="math inline">\(\frac{n^2-1}{8}\)</span> are “additive” mod <span class="math inline">\(2\)</span> under multiplication (for example <span class="math inline">\(\frac{ab-1}{2}\equiv\frac{a-1}{2}+\frac{b-1}{2}\pmod 2\)</span> for odd <span class="math inline">\(a,b\)</span>, because the difference of the two sides is <span class="math inline">\(\frac{(a-1)(b-1)}{2}\)</span>, which is even). Exercise 7 asks you to verify this.</p>
+<p>An example shows how property 3 is “assembled” from the Legendre version. Take <span class="math inline">\(m=7\)</span>, <span class="math inline">\(n=15=3\cdot5\)</span>. Split the denominator by definition and pair up the same primes: <span class="math display">\[\left(\frac{7}{15}\right)\left(\frac{15}{7}\right)=\left(\frac{7}{3}\right)\left(\frac{7}{5}\right)\left(\frac{3}{7}\right)\left(\frac{5}{7}\right)=\Bigl[\left(\tfrac{7}{3}\right)\left(\tfrac{3}{7}\right)\Bigr]\Bigl[\left(\tfrac{7}{5}\right)\left(\tfrac{5}{7}\right)\Bigr].\]</span> Each bracket is reciprocity between two odd primes, equal to <span class="math inline">\((-1)^{3\cdot1}\)</span> and <span class="math inline">\((-1)^{3\cdot2}\)</span> respectively, with product <span class="math inline">\((-1)^{3\cdot(1+2)}=-1\)</span>. The formula requires <span class="math inline">\((-1)^{3\cdot7}=-1\)</span>. The two agree precisely because <span class="math inline">\(\frac{15-1}{2}=7\equiv1+2=\frac{3-1}{2}+\frac{5-1}{2}\pmod 2\)</span>, the “additivity mod <span class="math inline">\(2\)</span>” above. Direct check: <span class="math inline">\(\left(\frac{15}{7}\right)=\left(\frac17\right)=1\)</span>, <span class="math inline">\(\left(\frac{7}{15}\right)=\left(\frac13\right)\left(\frac25\right)=1\cdot(-1)=-1\)</span>, and the product is indeed <span class="math inline">\(-1\)</span>.</p>
+<p>So the Jacobi symbol can be computed like the Euclidean algorithm; each step only needs “pulling out factors of 2” and “flipping”, and never factors an odd number.</p>
+<p>Concretely, to compute <span class="math inline">\(\left(\frac an\right)\)</span> (<span class="math inline">\(n\)</span> a positive odd number), repeat the following three steps until the numerator becomes <span class="math inline">\(1\)</span> (the answer is the accumulated sign) or the numerator and denominator share a factor (the answer is <span class="math inline">\(0\)</span>):</p>
+<ol type="1">
+<li><strong>Reduce</strong>: replace <span class="math inline">\(a\)</span> by <span class="math inline">\(a\bmod n\)</span>.</li>
+<li><strong>Pull out 2s</strong>: if <span class="math inline">\(a\)</span> is even, write <span class="math inline">\(a=2^e a&#39;\)</span> and multiply by <span class="math inline">\(\left(\frac2n\right)^e\)</span>, which is determined by <span class="math inline">\(n\bmod 8\)</span>. A minus sign can likewise be pulled out with <span class="math inline">\(\left(\frac{-1}{n}\right)\)</span>.</li>
+<li><strong>Flip</strong>: <span class="math inline">\(a\)</span> is now a positive odd number; replace <span class="math inline">\(\left(\frac an\right)\)</span> by <span class="math inline">\(\left(\frac na\right)\)</span>, multiplying by <span class="math inline">\(-1\)</span> if <span class="math inline">\(a\equiv n\equiv3\pmod4\)</span>.</li>
+</ol>
+<p>Each round replaces the denominator by a smaller number (as in Euclid’s algorithm), so the number of steps is of order <span class="math inline">\(\log n\)</span>. This is how computers actually compute Legendre symbols: when <span class="math inline">\(n=p\)</span> is prime, the Jacobi symbol is the Legendre symbol, and the intermediate steps never need to know whether the intermediate denominators are prime.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Computing (1001/9907) without factoring</span></div>
+<p><span class="math inline">\(1001\equiv1\pmod4\)</span>, so flipping does not change the sign: <span class="math inline">\(\left(\frac{1001}{9907}\right)=\left(\frac{9907}{1001}\right)=\left(\frac{898}{1001}\right)\)</span> (<span class="math inline">\(9907-9\times1001=898\)</span>). <span class="math inline">\(898=2\times449\)</span> and <span class="math inline">\(1001\equiv1\pmod8\)</span>, so <span class="math inline">\(\left(\frac{2}{1001}\right)=1\)</span> and the symbol equals <span class="math inline">\(\left(\frac{449}{1001}\right)\)</span>. <span class="math inline">\(449\equiv1\pmod 4\)</span>: <span class="math inline">\(=\left(\frac{1001}{449}\right)=\left(\frac{103}{449}\right)=\left(\frac{449}{103}\right)=\left(\frac{37}{103}\right)=\left(\frac{103}{37}\right)=\left(\frac{29}{37}\right)=\left(\frac{37}{29}\right)=\left(\frac{8}{29}\right)=\left(\frac{2}{29}\right)^3\)</span>. <span class="math inline">\(29\equiv5\pmod 8\)</span>, so <span class="math inline">\(\left(\frac2{29}\right)=-1\)</span> and the result is <span class="math inline">\(-1\)</span>, agreeing with Section 7.6. (At each flip one side is <span class="math inline">\(\equiv1\pmod4\)</span>, so there are no sign changes.)</p>
+</div>
+<div class="box warn"><div class="bl">Caution</div>
+<p>The Jacobi symbol <strong>no longer</strong> decides solvability. If <span class="math inline">\(\left(\frac an\right)=-1\)</span>, then <span class="math inline">\(a\)</span> is not a square modulo some <span class="math inline">\(p_i\)</span>, so certainly not modulo <span class="math inline">\(n\)</span>; but <span class="math inline">\(\left(\frac an\right)=1\)</span> does not guarantee that <span class="math inline">\(a\)</span> is a square mod <span class="math inline">\(n\)</span>. For example <span class="math inline">\(\left(\frac{2}{15}\right)=\left(\frac23\right)\left(\frac25\right)=(-1)(-1)=1\)</span>, yet the squares mod <span class="math inline">\(15\)</span> are only <span class="math inline">\(0,1,4,6,9,10\)</span>, not <span class="math inline">\(2\)</span>. Only when the denominator is prime does the symbol regain its original meaning of “is it a square”.</p>
+</div>
+<h3 id="s7-20">The Kronecker symbol</h3>
+<p>The Jacobi symbol requires a positive odd denominator. Kronecker went further and allowed the denominators <span class="math inline">\(2\)</span> and <span class="math inline">\(-1\)</span>, thus defining <span class="math inline">\(\left(\frac{a}{n}\right)\)</span> for all integers <span class="math inline">\(n\)</span>. We only need the case of numerators <span class="math inline">\(a\equiv 0,1\pmod 4\)</span>, where the definition is as follows.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Kronecker symbol (brief)</span></div>
+<p>Let <span class="math inline">\(a\)</span> be an integer with <span class="math inline">\(a\equiv0\)</span> or <span class="math inline">\(1\pmod 4\)</span>. For a prime <span class="math inline">\(p\)</span>: if <span class="math inline">\(p\)</span> is odd, <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> is the Legendre symbol; for <span class="math inline">\(p=2\)</span>, <span class="math display">\[\left(\frac{a}{2}\right)=\begin{cases}\ \ 0,&amp; a \text{ even},\\ \ \ 1,&amp; a\equiv \pm1\pmod 8,\\ -1,&amp; a\equiv\pm3\pmod 8.\end{cases}\]</span> Further set <span class="math inline">\(\left(\frac{a}{1}\right)=1\)</span>, <span class="math inline">\(\left(\frac{a}{-1}\right)=1\)</span> (<span class="math inline">\(a&gt;0\)</span>) or <span class="math inline">\(-1\)</span> (<span class="math inline">\(a&lt;0\)</span>), and extend completely multiplicatively in the denominator: for <span class="math inline">\(n=\pm p_1\cdots p_r\)</span>, <span class="math inline">\(\left(\frac an\right)=\left(\frac{a}{\pm1}\right)\prod\left(\frac{a}{p_i}\right)\)</span>. This is the <strong>Kronecker symbol</strong>.</p>
+</div>
+<p>The definition at <span class="math inline">\(p=2\)</span> looks arbitrary, but it actually imitates the second supplementary law: for odd <span class="math inline">\(a\)</span>, <span class="math inline">\(\left(\frac a2\right)=\left(\frac 2{|a|}\right)\)</span> (part of Exercise 8). The benefit of this definition appears in the next section: for suitable <span class="math inline">\(a\)</span>, <span class="math inline">\(n\mapsto\left(\frac an\right)\)</span> is a periodic function of <span class="math inline">\(n\)</span>, i.e. a Dirichlet character.</p>
+<h2 id="s7-21">7.8 The quadratic character <span class="math inline">\(\chi_K\)</span></h2>
+<p>Now we can define the protagonist of the GRH proof. Throughout this section, <span class="math inline">\(d\)</span> is a prime with <span class="math inline">\(d\equiv3\pmod 4\)</span>. Then <span class="math inline">\(-d\equiv1\pmod 4\)</span>, so the Kronecker symbol <span class="math inline">\(\left(\frac{-d}{n}\right)\)</span> is defined.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: The quadratic character χ_K</span></div>
+<p>Let <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>. For integers <span class="math inline">\(n\)</span> define <span class="math display">\[\chi_K(n)=\left(\frac{-d}{n}\right)\quad(\text{Kronecker symbol}).\]</span></p>
+</div>
+<p>(The subscript <span class="math inline">\(K\)</span> indicates that it is attached to the quadratic field <span class="math inline">\(K\)</span>; Chapter 19 explains that <span class="math inline">\(-d\)</span> is exactly the “discriminant” of <span class="math inline">\(K\)</span> and <span class="math inline">\(\chi_K\)</span> is the “quadratic character” of <span class="math inline">\(K\)</span>. In this chapter we treat it simply as an arithmetic function.)</p>
+<p>The following theorem is where the whole chapter lands: it turns “is <span class="math inline">\(-d\)</span> a square mod <span class="math inline">\(p\)</span>” (a question about mod <span class="math inline">\(p\)</span>) into “is <span class="math inline">\(p\)</span> a square mod <span class="math inline">\(d\)</span>” (a question about mod <span class="math inline">\(d\)</span>).</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Values of χ_K at primes</span></div>
+<p>Let <span class="math inline">\(d\)</span> be prime with <span class="math inline">\(d\equiv 3\pmod 4\)</span>. Then</p>
+<ol type="1">
+<li>for odd primes <span class="math inline">\(p\ne d\)</span>: <span class="math inline">\(\chi_K(p)=\left(\frac{-d}{p}\right)=\left(\frac{p}{d}\right)\)</span>;</li>
+<li><span class="math inline">\(\chi_K(d)=0\)</span>;</li>
+<li><span class="math inline">\(\chi_K(2)=\left(\frac{2}{d}\right)\)</span>, i.e. <span class="math inline">\(\chi_K(2)=1\)</span> when <span class="math inline">\(d\equiv7\pmod8\)</span> and <span class="math inline">\(\chi_K(2)=-1\)</span> when <span class="math inline">\(d\equiv3\pmod 8\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<ol type="1">
+<li><p>By multiplicativity, the first supplementary law and quadratic reciprocity: <span class="math display">\[\left(\frac{-d}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{d}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{p}{d}\right)(-1)^{\frac{p-1}{2}\cdot\frac{d-1}{2}}.\]</span> Since <span class="math inline">\(d\equiv3\pmod4\)</span>, <span class="math inline">\(\frac{d-1}{2}\)</span> is odd, so <span class="math inline">\((-1)^{\frac{p-1}{2}\cdot\frac{d-1}{2}}=(-1)^{\frac{p-1}{2}}\)</span>. The two factors <span class="math inline">\((-1)^{\frac{p-1}2}\)</span> multiply to <span class="math inline">\(1\)</span>, giving <span class="math inline">\(\left(\frac{-d}{p}\right)=\left(\frac pd\right)\)</span>.</p></li>
+<li><p><span class="math inline">\(d\mid -d\)</span>, so the Legendre symbol is <span class="math inline">\(0\)</span>.</p></li>
+<li><p>By the definition of the Kronecker symbol at <span class="math inline">\(2\)</span>, look at <span class="math inline">\(-d\bmod 8\)</span>. <span class="math inline">\(d\equiv 3\pmod 4\)</span> means <span class="math inline">\(d\equiv3\)</span> or <span class="math inline">\(7\pmod 8\)</span>. If <span class="math inline">\(d\equiv7\)</span>, then <span class="math inline">\(-d\equiv1\pmod8\)</span> and <span class="math inline">\(\chi_K(2)=1\)</span>; if <span class="math inline">\(d\equiv3\)</span>, then <span class="math inline">\(-d\equiv5\equiv-3\pmod 8\)</span> and <span class="math inline">\(\chi_K(2)=-1\)</span>. Compare with the second supplementary law: <span class="math inline">\(\left(\frac2d\right)=1\)</span> when <span class="math inline">\(d\equiv7\equiv-1\pmod8\)</span> and <span class="math inline">\(\left(\frac2d\right)=-1\)</span> when <span class="math inline">\(d\equiv3\pmod8\)</span>. The two agree.</p></li>
+</ol>
+</div>
+<p>It is worth feeling by hand how much work part 1 of the theorem saves. Take <span class="math inline">\(d=11\)</span> (the quadratic residues mod <span class="math inline">\(11\)</span> are <span class="math inline">\(1,3,4,5,9\)</span>). The left side requires finding square roots one by one in “the world mod <span class="math inline">\(p\)</span>”, redone for every new <span class="math inline">\(p\)</span>; the right side only needs the same single table mod <span class="math inline">\(11\)</span>:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(-11\bmod p\)</span></th>
+<th>square roots mod <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(\left(\frac{-11}{p}\right)\)</span></th>
+<th><span class="math inline">\(p\bmod 11\)</span></th>
+<th><span class="math inline">\(\left(\frac{p}{11}\right)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1,2\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(2,3\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td>none (squares are only <span class="math inline">\(1,2,4\)</span>)</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(13\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td>none (squares are only <span class="math inline">\(1,3,4,9,10,12\)</span>)</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(23\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(9,14\)</span> (<span class="math inline">\(81=3\cdot23+12\)</span>)</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The two columns agree row by row. For primes near <span class="math inline">\(10^6\)</span>, “finding square roots” on the left is already laborious, while the right side is still just dividing by <span class="math inline">\(11\)</span> and looking at the remainder.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: χ_K(2) is not whether −d has a square root mod 2</span></div>
+<p>There are only two remainders mod <span class="math inline">\(2\)</span>, <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, and <span class="math inline">\(0=0^2\)</span>, <span class="math inline">\(1=1^2\)</span>, so <strong>every</strong> integer is a square mod <span class="math inline">\(2\)</span>. If one naively read <span class="math inline">\(\left(\frac{-d}{2}\right)\)</span> as “is <span class="math inline">\(-d\)</span> a square mod <span class="math inline">\(2\)</span>”, it would always be <span class="math inline">\(1\)</span> and carry no information. Kronecker’s definition at <span class="math inline">\(2\)</span> looks at <span class="math inline">\(-d\bmod 8\)</span>: the square of an odd number is always <span class="math inline">\(1\)</span> mod <span class="math inline">\(8\)</span>, so the question with real discriminating power is “is <span class="math inline">\(-d\)</span> a square mod <span class="math inline">\(8\)</span>” (Exercise 8). For example, for <span class="math inline">\(d=3\)</span>, <span class="math inline">\(-3\equiv5\pmod 8\)</span> is not a square mod <span class="math inline">\(8\)</span> and <span class="math inline">\(\chi_K(2)=-1\)</span>; for <span class="math inline">\(d=7\)</span>, <span class="math inline">\(-7\equiv1\pmod 8\)</span> is, and <span class="math inline">\(\chi_K(2)=1\)</span>.</p>
+</div>
+<h3 id="s7-22">Another view: the number of roots of a quadratic polynomial</h3>
+<p>Why did Kronecker define the value at <span class="math inline">\(2\)</span> that way? The following theorem gives a unified explanation that treats <span class="math inline">\(p=2\)</span> and odd primes alike. Since <span class="math inline">\(d\equiv3\pmod4\)</span>, <span class="math inline">\(\frac{1+d}{4}\)</span> is an integer; consider the polynomial <span class="math display">\[f_d(x)=x^2+x+\frac{1+d}{4},\qquad\text{with discriminant }1-(1+d)=-d .\]</span> For <span class="math inline">\(d=7\)</span>, <span class="math inline">\(f_7(x)=x^2+x+2\)</span>, exactly the polynomial of Section 7.1; for <span class="math inline">\(d=3\)</span>, <span class="math inline">\(f_3=x^2+x+1\)</span>; for <span class="math inline">\(d=11\)</span>, <span class="math inline">\(f_{11}=x^2+x+3\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: χ_K(p) counts the roots of f_d mod p</span></div>
+<p>Let <span class="math inline">\(d\)</span> be prime with <span class="math inline">\(d\equiv3\pmod4\)</span>. For every prime <span class="math inline">\(p\)</span> (including <span class="math inline">\(p=2\)</span> and <span class="math inline">\(p=d\)</span>), the number of solutions of <span class="math inline">\(f_d(x)\equiv0\pmod p\)</span> in <span class="math inline">\(\Z/p\Z\)</span> is exactly <span class="math inline">\(1+\chi_K(p)\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong><span class="math inline">\(p\)</span> an odd prime.</strong> By completing the square as in Section 7.1, <span class="math inline">\(4f_d(x)=(2x+1)^2+d\)</span>, so the number of solutions equals that of <span class="math inline">\(y^2\equiv-d\pmod p\)</span>, namely <span class="math inline">\(1+\left(\frac{-d}{p}\right)=1+\chi_K(p)\)</span> (for <span class="math inline">\(p=d\)</span>, <span class="math inline">\(y\equiv0\)</span> is the only solution and <span class="math inline">\(\chi_K(d)=0\)</span>, which also fits).</p>
+<p><strong><span class="math inline">\(p=2\)</span>.</strong> Mod <span class="math inline">\(2\)</span>, <span class="math inline">\(x^2\equiv x\)</span>, so <span class="math inline">\(f_d(x)\equiv 2x+\frac{1+d}4\equiv\frac{1+d}{4}\pmod 2\)</span> for both <span class="math inline">\(x=0,1\)</span>. If <span class="math inline">\(d\equiv7\pmod8\)</span>, <span class="math inline">\(\frac{1+d}4\)</span> is even, both <span class="math inline">\(x=0,1\)</span> are roots, <span class="math inline">\(2\)</span> in all, and <span class="math inline">\(\chi_K(2)=1\)</span>; if <span class="math inline">\(d\equiv3\pmod8\)</span>, <span class="math inline">\(\frac{1+d}{4}\)</span> is odd, there are no roots, and <span class="math inline">\(\chi_K(2)=-1\)</span>. In both cases the number of solutions is <span class="math inline">\(1+\chi_K(2)\)</span>.</p>
+</div>
+<p>So <span class="math inline">\(\chi_K(p)\)</span> has a definition independent of the parity of <span class="math inline">\(p\)</span>: <strong><span class="math inline">\(f_d\)</span> having two roots, one root or no root mod <span class="math inline">\(p\)</span> corresponds to <span class="math inline">\(\chi_K(p)=1,0,-1\)</span> respectively</strong>. Completing the square fails at <span class="math inline">\(p=2\)</span> (we cannot divide by <span class="math inline">\(2\)</span>), and Kronecker’s odd-looking definition at <span class="math inline">\(2\)</span> is exactly what extends this unified rule to <span class="math inline">\(p=2\)</span>. Chapter 19 shows that <span class="math inline">\(f_d\)</span> is precisely the equation satisfied by <span class="math inline">\(\frac{-1+\sqrt{-d}}{2}\)</span> (which differs by <span class="math inline">\(1\)</span> from the generator <span class="math inline">\(\frac{1+\sqrt{-d}}{2}\)</span> of the ring of integers, so it generates the same ring), and “roots mod <span class="math inline">\(p\)</span>” correspond to the prime factors of <span class="math inline">\(p\)</span> in <span class="math inline">\(K\)</span>; this is the origin of “split, inert, ramified” in the next section.</p>
+<p>For example <span class="math inline">\(d=7\)</span>: the roots of <span class="math inline">\(f_7=x^2+x+2\)</span> mod <span class="math inline">\(2\)</span> are <span class="math inline">\(0,1\)</span>; mod <span class="math inline">\(7\)</span> the only root is <span class="math inline">\(x\equiv3\)</span> (<span class="math inline">\(9+3+2=14\)</span>); mod <span class="math inline">\(11\)</span> the roots are <span class="math inline">\(4,6\)</span>; mod <span class="math inline">\(23\)</span> they are <span class="math inline">\(9,13\)</span>; mod <span class="math inline">\(3,5,13\)</span> there are none. This agrees with the table in Section 7.9.</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>The condition <span class="math inline">\(d\equiv3\pmod4\)</span> cannot be dropped. If <span class="math inline">\(d\equiv1\pmod4\)</span> (for example <span class="math inline">\(d=5\)</span>), the same computation gives <span class="math inline">\(\left(\frac{-d}{p}\right)=(-1)^{\frac{p-1}{2}}\left(\frac pd\right)\)</span>, with an extra factor depending on <span class="math inline">\(p\bmod4\)</span>, and <span class="math inline">\(\left(\frac{-d}{\cdot}\right)\)</span> is no longer periodic mod <span class="math inline">\(d\)</span> (in that case <span class="math inline">\(-d\equiv3\pmod4\)</span>, the discriminant of the corresponding quadratic field is <span class="math inline">\(-4d\)</span>, and the modulus of the character is <span class="math inline">\(4d\)</span>). The <span class="math inline">\(d\)</span> in the proof satisfies <span class="math inline">\(d\equiv7\pmod 8\)</span>, which naturally falls in the case <span class="math inline">\(d\equiv 3\pmod 4\)</span>.</p>
+</div>
+<h3 id="s7-23"><span class="math inline">\(\chi_K\)</span> is a real Dirichlet character modulo <span class="math inline">\(d\)</span></h3>
+<p>The theorem above shows that for positive integers <span class="math inline">\(n\)</span>, <span class="math inline">\(\chi_K(n)\)</span> and <span class="math inline">\(\left(\frac nd\right)\)</span> agree at every prime; both are completely multiplicative in <span class="math inline">\(n\)</span> (the Kronecker symbol is multiplicative in the denominator by definition, the Legendre symbol in the numerator), so for all positive integers <span class="math inline">\(n\)</span>: <span class="math display">\[\chi_K(n)=\left(\frac{n}{d}\right)\qquad(n\ge1).\]</span> (We checked this identity by computer for <span class="math inline">\(d=3,7,11,19,23,31,43,47\)</span> and every <span class="math inline">\(1\le n&lt;2000\)</span>.)</p>
+<p>This step “from primes to all positive integers” may seem too quick, so look at an example with a factor <span class="math inline">\(2\)</span>. Take <span class="math inline">\(d=7\)</span>, <span class="math inline">\(n=12=2^2\cdot3\)</span>. Split the left side using multiplicativity of the Kronecker symbol in the denominator: <span class="math display">\[\chi_K(12)=\left(\frac{-7}{2}\right)^2\left(\frac{-7}{3}\right)=(+1)^2\cdot\left(\frac{2}{3}\right)=-1,\]</span> where <span class="math inline">\(-7\equiv1\pmod 8\)</span> gives <span class="math inline">\(\left(\frac{-7}{2}\right)=1\)</span>, and <span class="math inline">\(-7\equiv2\pmod3\)</span> with <span class="math inline">\(2\)</span> not a square mod <span class="math inline">\(3\)</span>. Split the right side using multiplicativity of the Legendre symbol in the numerator: <span class="math display">\[\left(\frac{12}{7}\right)=\left(\frac{2}{7}\right)^2\left(\frac{3}{7}\right)=(+1)^2\cdot(-1)=-1 .\]</span> The two sides agree prime factor by prime factor (<span class="math inline">\(\chi_K(2)=\left(\frac27\right)\)</span>, <span class="math inline">\(\chi_K(3)=\left(\frac37\right)\)</span>), so their products agree; computing directly, <span class="math inline">\(12\equiv5\pmod 7\)</span> and <span class="math inline">\(\left(\frac57\right)=-1\)</span>, which matches too.</p>
+<p>This immediately gives:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Basic properties of χ_K</span></div>
+<p>Let <span class="math inline">\(d\)</span> be prime with <span class="math inline">\(d\equiv3\pmod4\)</span>.</p>
+<ol type="1">
+<li><strong>Period <span class="math inline">\(d\)</span></strong>: <span class="math inline">\(\chi_K(n+d)=\chi_K(n)\)</span>.</li>
+<li><strong>Completely multiplicative</strong>: <span class="math inline">\(\chi_K(mn)=\chi_K(m)\chi_K(n)\)</span>.</li>
+<li><strong>Support</strong>: <span class="math inline">\(\chi_K(n)=0\iff d\mid n\)</span>; on all other <span class="math inline">\(n\)</span> it takes the values <span class="math inline">\(\pm1\)</span>.</li>
+<li><strong>Odd character</strong>: <span class="math inline">\(\chi_K(-1)=-1\)</span>.</li>
+<li><strong>The character sum vanishes</strong>: <span class="math inline">\(\sum_{n=1}^{d}\chi_K(n)=0\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>1–3 follow directly from <span class="math inline">\(\chi_K(n)=\left(\frac nd\right)\)</span> and the properties of the Legendre symbol. They also hold for negative <span class="math inline">\(n\)</span>: by Kronecker’s convention and multiplicativity in the denominator, <span class="math inline">\(\chi_K(-n)=\left(\frac{-d}{-1}\right)\chi_K(n)=-\chi_K(n)\)</span> (since <span class="math inline">\(-d&lt;0\)</span>); and <span class="math inline">\(\left(\frac{-n}{d}\right)=\left(\frac{-1}{d}\right)\left(\frac nd\right)=-\left(\frac nd\right)\)</span> (first supplementary law, <span class="math inline">\(d\equiv3\pmod4\)</span>). So <span class="math inline">\(\chi_K(n)=\left(\frac nd\right)\)</span> holds for all nonzero integers <span class="math inline">\(n\)</span> (for <span class="math inline">\(n=0\)</span> both sides are <span class="math inline">\(0\)</span>), and periodicity holds for negative numbers too. Property 4 can be seen in two ways: by Kronecker’s convention, <span class="math inline">\(-d&lt;0\)</span> so <span class="math inline">\(\left(\frac{-d}{-1}\right)=-1\)</span>; by the Legendre symbol, <span class="math inline">\(\left(\frac{-1}{d}\right)=(-1)^{\frac{d-1}{2}}=-1\)</span> since <span class="math inline">\(d\equiv3\pmod4\)</span>. The two agree. Property 5 is the “character sum is zero” of Section 7.3.</p>
+</div>
+<p>Periodicity, complete multiplicativity, and vanishing where <span class="math inline">\(n\)</span> is not coprime to <span class="math inline">\(d\)</span>: these three properties are exactly the definition of a <strong>Dirichlet character</strong> in Chapter 12. So <span class="math inline">\(\chi_K\)</span> is a Dirichlet character modulo <span class="math inline">\(d\)</span>, real-valued (a real character), and <strong>odd</strong> (<span class="math inline">\(\chi(-1)=-1\)</span>). The parity determines which kind of <span class="math inline">\(\Gamma\)</span> factor appears in the functional equation of its L-function <span class="math inline">\(L(s,\chi_K)\)</span> (Chapters 10, 13). There are <span class="math inline">\(d-1\)</span> Dirichlet characters modulo <span class="math inline">\(d\)</span> in all, and only one of them is a nontrivial real-valued character, namely the Legendre symbol <span class="math inline">\(\left(\frac{\cdot}{d}\right)\)</span> (reason: <span class="math inline">\((\Z/d\Z)^\times\)</span> is cyclic, so a homomorphism to <span class="math inline">\(\{\pm1\}\)</span> can only look at the parity of the index; Chapter 12 explains this in detail).</p>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p><span class="math inline">\(\chi_K(p)\)</span> originally asks “does <span class="math inline">\(-d\)</span> have a square root in the world mod <span class="math inline">\(p\)</span>”, a different world for each <span class="math inline">\(p\)</span>. Reciprocity turns it into “which residue class mod <span class="math inline">\(d\)</span> does <span class="math inline">\(p\)</span> fall in”. So <span class="math inline">\(\chi_K\)</span> becomes a barcode of period <span class="math inline">\(d\)</span>: remember the pattern of <span class="math inline">\(\pm1\)</span> on <span class="math inline">\(1,\dots,d-1\)</span>, and you know how every prime behaves.</p>
+</div>
+<h2 id="s7-24">7.9 <span class="math inline">\(d=7\)</span>: a complete example</h2>
+<p>Take <span class="math inline">\(d=7\)</span>, <span class="math inline">\(K=\Q(\sqrt{-7})\)</span>. By Section 7.8, <span class="math inline">\(\chi_K(n)=\left(\frac n7\right)\)</span> for <span class="math inline">\(n\ge1\)</span>. The quadratic residues mod <span class="math inline">\(7\)</span> are <span class="math inline">\(1,2,4\)</span>, so the barcode repeats with period <span class="math inline">\(7\)</span>:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\bmod 7\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_K(n)\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Check a few properties: the sum over one period is <span class="math inline">\(0+1+1-1+1-1-1=0\)</span>; <span class="math inline">\(\chi_K(6)=\chi_K(-1)=-1\)</span> (odd character); <span class="math inline">\(\chi_K(2)=+1\)</span>, consistent with <span class="math inline">\(7\equiv7\pmod 8\)</span>; <span class="math inline">\(\chi_K(3)\chi_K(5)=(-1)(-1)=1=\chi_K(15)=\chi_K(1)\)</span> (complete multiplicativity).</p>
+<p>The table below lists all primes <span class="math inline">\(p&lt;60\)</span>. The “representable” column is the result of a computer search over <span class="math inline">\(x^2+xy+2y^2\)</span> with <span class="math inline">\(|x|,|y|\le40\)</span> (enough for <span class="math inline">\(p&lt;60\)</span>, since <span class="math inline">\(x^2+xy+2y^2=(x+\frac y2)^2+\frac74y^2\ge\frac74y^2\)</span>, so representing <span class="math inline">\(p\)</span> forces <span class="math inline">\(|y|\le\sqrt{4p/7}\)</span>, and <span class="math inline">\(|x|\)</span> is bounded accordingly).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(p\bmod7\)</span></th>
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th>type</th>
+<th><span class="math inline">\(x^2+xy+2y^2=p\)</span>?</th>
+<th>example <span class="math inline">\((x,y)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((0,1)\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>0</td>
+<td><span class="math inline">\(0\)</span></td>
+<td>ramified</td>
+<td>yes</td>
+<td><span class="math inline">\((1,-2)\)</span></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>4</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((1,2)\)</span></td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>6</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>19</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((3,2)\)</span></td>
+</tr>
+<tr class="even">
+<td>29</td>
+<td>1</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((1,-4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>31</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>37</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((5,-4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>41</td>
+<td>6</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>43</td>
+<td>1</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((5,2)\)</span></td>
+</tr>
+<tr class="odd">
+<td>47</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>53</td>
+<td>4</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>split</td>
+<td>yes</td>
+<td><span class="math inline">\((3,4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>59</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>inert</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>(The examples can be checked by substitution: <span class="math inline">\(1-2+8=7\)</span>, <span class="math inline">\(1+2+8=11\)</span>, <span class="math inline">\(9+6+8=23\)</span>, <span class="math inline">\(1-4+32=29\)</span>, <span class="math inline">\(25-20+32=37\)</span>, <span class="math inline">\(25+10+8=43\)</span>, <span class="math inline">\(9+12+32=53\)</span>.)</p>
+<p>Conclusion: in the range <span class="math inline">\(p&lt;60\)</span>, <strong><span class="math inline">\(p\)</span> is represented by <span class="math inline">\(x^2+xy+2y^2\)</span> if and only if <span class="math inline">\(\chi_K(p)\ne-1\)</span></strong>, i.e. <span class="math inline">\(\chi_K(p)=+1\)</span> or <span class="math inline">\(p=7\)</span>. In particular <span class="math inline">\(p=2\)</span> is no exception: <span class="math inline">\(\chi_K(2)=\left(\frac{-7}{2}\right)=+1\)</span> (<span class="math inline">\(-7\equiv1\pmod 8\)</span>), and <span class="math inline">\(2=0^2+0\cdot1+2\cdot1^2\)</span> is indeed represented.</p>
+<p>This pattern holds for all primes [standard]. One direction is completely elementary:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: A represented prime has χ_K(p) ≠ −1</span></div>
+<p>If a prime <span class="math inline">\(p\ne7\)</span> satisfies <span class="math inline">\(p=x^2+xy+2y^2\)</span> (<span class="math inline">\(x,y\in\Z\)</span>), then <span class="math inline">\(\chi_K(p)=1\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>For <span class="math inline">\(p=2\)</span> we already computed <span class="math inline">\(\chi_K(2)=1\)</span>. Let <span class="math inline">\(p\)</span> be an odd prime. Complete the square: <span class="math display">\[4p=4x^2+4xy+8y^2=(2x+y)^2+7y^2 .\]</span> If <span class="math inline">\(p\mid y\)</span>, then <span class="math inline">\(p\mid(2x+y)^2\)</span>, hence <span class="math inline">\(p\mid 2x+y\)</span>, and <span class="math inline">\(p^2\)</span> divides the right side <span class="math inline">\(=4p\)</span>, impossible. So <span class="math inline">\(y\)</span> is invertible mod <span class="math inline">\(p\)</span>, and <span class="math inline">\((2x+y)^2\equiv-7y^2\pmod p\)</span> gives <span class="math display">\[\bigl((2x+y)y^{-1}\bigr)^2\equiv-7\pmod p,\]</span> i.e. <span class="math inline">\(\left(\frac{-7}{p}\right)=1\)</span>.</p>
+</div>
+<p>The converse (<span class="math inline">\(p\)</span> really is represented when <span class="math inline">\(\chi_K(p)=1\)</span>) is less elementary. It relies on a special fact: the ring of integers of <span class="math inline">\(\Q(\sqrt{-7})\)</span> is a unique factorization domain (“class number 1”). Chapter 19 returns to supply this proof when discussing class groups. For general <span class="math inline">\(d\)</span> with class number greater than 1, the primes with <span class="math inline">\(\chi_K(p)=1\)</span> may need several different quadratic forms to be represented, which is exactly the information the class group records. (Practice: <span class="math inline">\(d=11\)</span> also has class number 1, and the primes represented by <span class="math inline">\(x^2+xy+3y^2\)</span> are exactly <span class="math inline">\(11\)</span> and the primes with <span class="math inline">\(\chi(p)=\left(\frac{-11}{p}\right)=1\)</span>; see Exercise 9.)</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: When the class number is not 1: d = 23</span></div>
+<p>Take <span class="math inline">\(d=23\)</span>. <span class="math inline">\(\chi_K(p)=\left(\frac{p}{23}\right)\)</span>, and the primes <span class="math inline">\(p&lt;120\)</span> with <span class="math inline">\(\chi_K(p)=1\)</span> are <span class="math display">\[2,\ 3,\ 13,\ 29,\ 31,\ 41,\ 47,\ 59,\ 71,\ 73,\ 101 .\]</span> By analogy with <span class="math inline">\(d=7\)</span>, the natural quadratic form is <span class="math inline">\(x^2+xy+6y^2\)</span> (discriminant <span class="math inline">\(1-24=-23\)</span>). But a search shows that among these primes it represents only <span class="math inline">\(59=5^2+5\cdot2+6\cdot2^2\)</span> and <span class="math inline">\(101=1^2+1\cdot4+6\cdot4^2\)</span>; the others (such as <span class="math inline">\(2,3,13,29\)</span>) need another form of the same discriminant <span class="math inline">\(-23\)</span>, namely <span class="math inline">\(2x^2+xy+3y^2\)</span> (for example <span class="math inline">\(2=2\cdot1^2\)</span>, <span class="math inline">\(3=3\cdot1^2\)</span>, <span class="math inline">\(13=2\cdot2^2+2\cdot1+3\cdot1^2\)</span>). That is, “<span class="math inline">\(\chi_K(p)=1\)</span>” still characterizes “split” exactly, but the split primes are divided into several classes, each corresponding to a quadratic form. The class number of <span class="math inline">\(\Q(\sqrt{-23})\)</span> is <span class="math inline">\(3\)</span> [standard], and these classes of forms are exactly the elements of the class group (Chapter 19).</p>
+</div>
+<h3 id="s7-25">Split and inert each make up half</h3>
+<p>Among the <span class="math inline">\(16\)</span> primes <span class="math inline">\(p&lt;60\)</span> in the table (excluding <span class="math inline">\(7\)</span>), <span class="math inline">\(7\)</span> have <span class="math inline">\(\chi_K(p)=+1\)</span> and <span class="math inline">\(9\)</span> have <span class="math inline">\(-1\)</span>. What happens to the ratio over larger ranges? A computer count (<span class="math inline">\(p=7\)</span> excluded):</p>
+<table>
+<thead>
+<tr class="header">
+<th>range</th>
+<th>primes with <span class="math inline">\(\chi_K(p)=+1\)</span></th>
+<th>primes with <span class="math inline">\(\chi_K(p)=-1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;100\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;1000\)</span></td>
+<td><span class="math inline">\(81\)</span></td>
+<td><span class="math inline">\(86\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;10^4\)</span></td>
+<td><span class="math inline">\(608\)</span></td>
+<td><span class="math inline">\(620\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;10^5\)</span></td>
+<td><span class="math inline">\(4778\)</span></td>
+<td><span class="math inline">\(4813\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The ratio approaches <span class="math inline">\(1:1\)</span>. This is no coincidence: by Section 7.8, <span class="math inline">\(\chi_K(p)=1\)</span> is equivalent to <span class="math inline">\(p\)</span> lying in one of the three residue classes <span class="math inline">\(1,2,4\)</span> mod <span class="math inline">\(7\)</span> (<span class="math inline">\(p=2\)</span> included), and the quantitative form of Dirichlet’s theorem (Chapter 13) says that primes are evenly distributed among the <span class="math inline">\(d-1\)</span> reduced residue classes mod <span class="math inline">\(d\)</span>. So <strong>about half the primes split and half are inert</strong> [standard]. The key step in proving Dirichlet’s theorem, <span class="math inline">\(L(1,\chi)\ne0\)</span>, is hardest precisely for real characters <span class="math inline">\(\chi_K\)</span>; Chapter 13 explains it.</p>
+<p>An attentive reader will notice that the inert primes are always slightly ahead in the table. This phenomenon is called Chebyshev’s bias: primes in the nonresidue classes tend to “lead”. The rough reason is that the square <span class="math inline">\(p^2\)</span> of every prime (<span class="math inline">\(p\ne d\)</span>) lands in a residue class: if prime powers are counted together with weight <span class="math inline">\(\Lambda(n)\)</span>, as in <span class="math inline">\(\psi(x)\)</span>, this systematic bias disappears, leaving only oscillation around <span class="math inline">\(0\)</span>. A precise description of the bias in the prime counts themselves (for example the “proportion of time” the inert side leads, Rubinstein–Sarnak, 1994) requires assuming GRH and the linear independence of the imaginary parts of the zeros of <span class="math inline">\(L\)</span>-functions [standard].</p>
+<h3 id="s7-26">Preview: split, inert, ramified</h3>
+<p>The “type” column of the table uses the terminology of Chapter 19 [standard]. In the ring of integers of <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>, a prime <span class="math inline">\(p\)</span> has one of three fates, distinguished exactly by the three values of <span class="math inline">\(\chi_K(p)\)</span>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th>name</th>
+<th>meaning (made precise in Chapter 19)</th>
+<th>examples for <span class="math inline">\(d=7\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(+1\)</span></td>
+<td><strong>split</strong></td>
+<td><span class="math inline">\(p\)</span> factors into two distinct conjugate prime ideals</td>
+<td><span class="math inline">\(2,11,23,29,37,43,53\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(-1\)</span></td>
+<td><strong>inert</strong></td>
+<td><span class="math inline">\(p\)</span> remains prime in <span class="math inline">\(K\)</span></td>
+<td><span class="math inline">\(3,5,13,17,19,31,41,47,59\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0\)</span></td>
+<td><strong>ramified</strong></td>
+<td><span class="math inline">\(p\)</span> is the square of a prime ideal</td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>When the class number is 1, “split” means “<span class="math inline">\(p=\alpha\bar\alpha\)</span> with <span class="math inline">\(\alpha\)</span> in the ring of integers of <span class="math inline">\(K\)</span>”, which for <span class="math inline">\(d=7\)</span> is <span class="math inline">\(p=x^2+xy+2y^2\)</span>; the ramified <span class="math inline">\(7=-(\sqrt{-7})^2\)</span>; inert primes cannot be split apart. Intuitively: when <span class="math inline">\(\chi_K(p)=1\)</span>, <span class="math inline">\(x^2\equiv-d\pmod p\)</span> has two roots, corresponding to the two prime factors of <span class="math inline">\(p\)</span>; when <span class="math inline">\(\chi_K(p)=-1\)</span> there are no roots and <span class="math inline">\(p\)</span> cannot be split; when <span class="math inline">\(\chi_K(p)=0\)</span> there is only one (double) root, and the two factors merge into one.</p>
+<p>The demo below draws the barcode of <span class="math inline">\(\chi_K(n)\)</span> for <span class="math inline">\(n=1,\dots,N\)</span> and marks the weight <span class="math inline">\(1-\chi_K(n)\)</span> at prime powers. The default is <span class="math inline">\(d=7\)</span>; change <span class="math inline">\(d\)</span> to other primes <span class="math inline">\(\equiv3\pmod4\)</span> and observe the period, the value of <span class="math inline">\(\chi_K(2)\)</span>, and “<span class="math inline">\(2\)</span> splits when <span class="math inline">\(d\equiv7\pmod8\)</span>”.</p>
+<div class="widget" data-wid="ch07-chik"><div class="wcap">Interactive demo: The barcode of χ_K: choose a prime d ≡ 3 (mod 4), plot χ_K(n), and mark the weight 1 − χ_K(n) at prime powers<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 650 190" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<line x1="26" y1="70" x2="622.0" y2="70" stroke="#999"/> <text x="22" y="40" text-anchor="end" font-size="11" fill="#2f8f46">+1</text> <text x="22" y="108" text-anchor="end" font-size="11" fill="#8a3b12">−1</text> <line x1="98.2" y1="30" x2="98.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="171.8" y1="30" x2="171.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="245.2" y1="30" x2="245.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="318.8" y1="30" x2="318.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="392.2" y1="30" x2="392.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="465.8" y1="30" x2="465.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="539.2" y1="30" x2="539.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="612.8" y1="30" x2="612.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <rect x="31.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <text x="35.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">1</text> <rect x="41.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="52.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="62.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="73.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="83.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="98.2" cy="70" r="3.5" fill="#888"/> <text x="98.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">7</text> <rect x="104.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="115.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="125.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="136.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="146.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="157.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="171.8" cy="70" r="3.5" fill="#888"/> <text x="171.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">14</text> <rect x="178.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="188.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="199.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="209.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="220.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="230.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="245.2" cy="70" r="3.5" fill="#888"/> <text x="245.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">21</text> <rect x="251.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="262.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="272.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="283.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="293.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="304.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="318.8" cy="70" r="3.5" fill="#888"/> <text x="318.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">28</text> <rect x="325.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="335.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="346.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="356.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="367.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="377.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="392.2" cy="70" r="3.5" fill="#888"/> <text x="392.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">35</text> <rect x="398.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="409.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="419.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="430.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="440.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="451.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="465.8" cy="70" r="3.5" fill="#888"/> <text x="465.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">42</text> <rect x="472.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="482.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="493.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="503.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="514.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="524.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="539.2" cy="70" r="3.5" fill="#888"/> <text x="539.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">49</text> <rect x="545.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="556.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="566.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="577.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="587.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="598.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="612.8" cy="70" r="3.5" fill="#888"/> <text x="612.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">56</text> <text x="22" y="154" text-anchor="end" font-size="11" fill="#1f2328">1−χ</text> <text x="45.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="45.8" y1="141" x2="45.8" y2="136" stroke="#bbb"/> <text x="56.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="56.2" y1="141" x2="56.2" y2="136" stroke="#bbb"/> <text x="66.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="66.8" y1="141" x2="66.8" y2="136" stroke="#bbb"/> <text x="77.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="77.2" y1="141" x2="77.2" y2="136" stroke="#bbb"/> <text x="98.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#57606a">1</text> <line x1="98.2" y1="141" x2="98.2" y2="136" stroke="#bbb"/> <text x="108.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="108.8" y1="141" x2="108.8" y2="136" stroke="#bbb"/> <text x="119.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="119.2" y1="141" x2="119.2" y2="136" stroke="#bbb"/> <text x="140.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="140.2" y1="141" x2="140.2" y2="136" stroke="#bbb"/> <text x="161.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="161.2" y1="141" x2="161.2" y2="136" stroke="#bbb"/> <text x="192.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="192.8" y1="141" x2="192.8" y2="136" stroke="#bbb"/> <text x="203.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="203.2" y1="141" x2="203.2" y2="136" stroke="#bbb"/> <text x="224.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="224.2" y1="141" x2="224.2" y2="136" stroke="#bbb"/> <text x="266.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="266.2" y1="141" x2="266.2" y2="136" stroke="#bbb"/> <text x="287.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="287.2" y1="141" x2="287.2" y2="136" stroke="#bbb"/> <text x="308.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="308.2" y1="141" x2="308.2" y2="136" stroke="#bbb"/> <text x="329.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="329.2" y1="141" x2="329.2" y2="136" stroke="#bbb"/> <text x="350.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="350.2" y1="141" x2="350.2" y2="136" stroke="#bbb"/> <text x="360.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="360.8" y1="141" x2="360.8" y2="136" stroke="#bbb"/> <text x="413.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="413.2" y1="141" x2="413.2" y2="136" stroke="#bbb"/> <text x="455.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="455.2" y1="141" x2="455.2" y2="136" stroke="#bbb"/> <text x="476.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="476.2" y1="141" x2="476.2" y2="136" stroke="#bbb"/> <text x="518.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="518.2" y1="141" x2="518.2" y2="136" stroke="#bbb"/> <text x="539.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#57606a">1</text> <line x1="539.2" y1="141" x2="539.2" y2="136" stroke="#bbb"/> <text x="581.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="581.2" y1="141" x2="581.2" y2="136" stroke="#bbb"/> <text x="30" y="176" font-size="11" fill="#57606a">The bottom row marks the weight 1 − χ_K(n) only at prime powers n; elsewhere Λ(n) = 0.</text>
+</svg>
+<figcaption>
+Figure 7.3. The barcode of χ_K(n) (n = 1, …, 56) for d = 7: up for +1, down for −1, gray dots for 0 (multiples of 7); the pattern has period 7. The bottom row marks the weight 1 − χ_K(n) at prime powers n: the brown “2” appears only at odd powers of inert primes (3, 5, 13, 17, 19, 27, 31, 41, 47), the weight is 1 at 7 and 49, and 0 at all other prime powers.
+</figcaption>
+</figure>
+<h2 id="s7-27">7.10 Back to the proof: the weight <span class="math inline">\(1-\chi_K(n)\)</span> and inert primes</h2>
+<p>Now we connect the computations of this chapter to the GRH proof.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: K and χ_K in the proof</span></div>
+<p><strong>[code]</strong> The proof chooses a prime <span class="math inline">\(d\)</span> with <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>, where <span class="math inline">\(18480\mid q_0\)</span>; let <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> and <span class="math inline">\(\chi_K\)</span> the quadratic character of <span class="math inline">\(K\)</span>. Since <span class="math inline">\(18480=2^4\cdot3\cdot5\cdot7\cdot11\)</span>, <span class="math inline">\(q_0/2\)</span> is a multiple of <span class="math inline">\(8\)</span>, so <span class="math inline">\(d\equiv-1\equiv7\pmod 8\)</span>.</p>
+<p><strong>[standard] + computations of this chapter</strong> From <span class="math inline">\(d\equiv 7\pmod8\)</span>: <span class="math inline">\(d\equiv3\pmod 4\)</span>, so all the results of Section 7.8 apply: <span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span> is an odd real Dirichlet character modulo <span class="math inline">\(d\)</span>, and <span class="math inline">\(\chi_K(p)=\left(\frac pd\right)\)</span>; moreover <span class="math inline">\(-d\equiv1\pmod 8\)</span>, so <span class="math inline">\(\chi_K(2)=+1\)</span> and <strong>2 splits in <span class="math inline">\(K\)</span></strong>.</p>
+<p><strong>Computations of this chapter (purely arithmetic consequences)</strong> From <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> we get <span class="math inline">\(d+1\equiv q_0/2\pmod{q_0}\)</span>; <span class="math inline">\(q_0/2\)</span> divides both <span class="math inline">\(q_0\)</span> and itself, so <span class="math inline">\(q_0/2\mid d+1\)</span>. And <span class="math inline">\(q_0/2\)</span> is a multiple of <span class="math inline">\(18480/2=9240=8\cdot3\cdot5\cdot7\cdot11\)</span>, so <span class="math inline">\(d\equiv-1\pmod{9240}\)</span>, hence <span class="math inline">\(-d\equiv1\)</span> modulo each of <span class="math inline">\(3,5,7,11\)</span>, and <span class="math inline">\(\chi_K(\ell)=\left(\frac{-d}{\ell}\right)=\left(\frac1\ell\right)=1\)</span>. Together with <span class="math inline">\(\chi_K(2)=1\)</span> above: <span class="math inline">\(2,3,5,7,11\)</span> <strong>all split</strong> in <span class="math inline">\(K\)</span>. The same argument works for every odd prime factor <span class="math inline">\(\ell\)</span> of <span class="math inline">\(q_0\)</span> (<span class="math inline">\(\ell\mid q_0/2\mid d+1\)</span>), consistent with the fact stated in the grh-lean documentation: <strong>[code]</strong> the prime factors of <span class="math inline">\(q_0\)</span> all split in <span class="math inline">\(K\)</span>, so the non-split (inert or ramified) primes are at least <span class="math inline">\(13\)</span>. As for why the proof needs this, this chapter does not speculate.</p>
+<p><strong>[code]</strong> The weight of the weighted prime sum is <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> (video chapter 2 at 1:16:46, “the new weight <span class="math inline">\(1-\chi_K(n)\)</span>”). <span class="math inline">\(\Lambda(n)\)</span> is the von Mangoldt function (Chapter 5), nonzero only on prime powers <span class="math inline">\(n=p^k\)</span>, where it equals <span class="math inline">\(\ln p\)</span>.</p>
+</div>
+<p>So we only need <span class="math inline">\(1-\chi_K(p^k)\)</span> on prime powers. By complete multiplicativity <span class="math inline">\(\chi_K(p^k)=\chi_K(p)^k\)</span>, giving three cases:</p>
+<table>
+<thead>
+<tr class="header">
+<th>type of <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th><span class="math inline">\(\chi_K(p^k)\)</span></th>
+<th><span class="math inline">\(1-\chi_K(p^k)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>split</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(0\)</span> (all <span class="math inline">\(k\)</span>)</td>
+</tr>
+<tr class="even">
+<td>inert</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\((-1)^k\)</span></td>
+<td><span class="math inline">\(2\)</span> for odd <span class="math inline">\(k\)</span>, <span class="math inline">\(0\)</span> for even <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td>ramified (<span class="math inline">\(p=d\)</span>)</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>For example <span class="math inline">\(d=7\)</span>: <span class="math inline">\(1-\chi_K(3)=2\)</span>, <span class="math inline">\(1-\chi_K(9)=1-(-1)^2=0\)</span>, <span class="math inline">\(1-\chi_K(27)=2\)</span>; <span class="math inline">\(1-\chi_K(11)=1-\chi_K(121)=0\)</span>; <span class="math inline">\(1-\chi_K(7)=1-\chi_K(49)=1\)</span>. Note that although <span class="math inline">\(9\)</span> is a power of the inert prime <span class="math inline">\(3\)</span>, its weight is <span class="math inline">\(0\)</span>: you cannot look only at the type of the base <span class="math inline">\(p\)</span>, but must compute <span class="math inline">\(\chi_K(p)^k\)</span> (this is also why <span class="math inline">\(\lambda_4(9)=0\)</span> in Example 5 of Chapter 3 of the GRH tutorial).</p>
+<p>Putting it together: <span class="math display">\[\Lambda(n)\bigl(1-\chi_K(n)\bigr)=\begin{cases}2\ln p,&amp; n=p^k,\ p \text{ inert},\ k \text{ odd},\\ \ln d,&amp; n=d^k,\\ 0,&amp; \text{otherwise}.\end{cases}\]</span> Split primes are “switched off” completely, (odd powers of) inert primes are doubled, and the only ramified prime is <span class="math inline">\(d\)</span>, with little effect. Also, by the “character sum is zero” of Section 7.3, the weight <span class="math inline">\(1-\chi_K\)</span> averages <span class="math inline">\(1\)</span> over the nonzero residue classes mod <span class="math inline">\(d\)</span>, and it is nonnegative everywhere (for <span class="math inline">\(d=7\)</span>, the weights on <span class="math inline">\(n\equiv1,\dots,6\)</span> are <span class="math inline">\(0,0,2,0,2,2\)</span>, whose average is exactly <span class="math inline">\(1\)</span>). So this new weight is on average as large as the ordinary <span class="math inline">\(\Lambda(n)\)</span>, but “lives” only on inert primes.</p>
+<p>Let us compute this weighted sum <span class="math inline">\(\sum_{n\le x}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> for <span class="math inline">\(d=7\)</span> by computer and compare it with the unweighted Chebyshev function <span class="math inline">\(\psi(x)=\sum_{n\le x}\Lambda(n)\)</span> (Chapter 5):</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(\sum_{n\le x}\Lambda(n)(1-\chi_K(n))\)</span></th>
+<th><span class="math inline">\(\psi(x)\)</span></th>
+<th>former <span class="math inline">\(/x\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(10^2\)</span></td>
+<td><span class="math inline">\(102.1\)</span></td>
+<td><span class="math inline">\(94.0\)</span></td>
+<td><span class="math inline">\(1.021\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^3\)</span></td>
+<td><span class="math inline">\(989.5\)</span></td>
+<td><span class="math inline">\(996.7\)</span></td>
+<td><span class="math inline">\(0.990\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^4\)</span></td>
+<td><span class="math inline">\(10007.9\)</span></td>
+<td><span class="math inline">\(10013.4\)</span></td>
+<td><span class="math inline">\(1.001\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^5\)</span></td>
+<td><span class="math inline">\(100059.9\)</span></td>
+<td><span class="math inline">\(100051.6\)</span></td>
+<td><span class="math inline">\(1.001\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^6\)</span></td>
+<td><span class="math inline">\(999829.0\)</span></td>
+<td><span class="math inline">\(999586.6\)</span></td>
+<td><span class="math inline">\(1.000\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Both are approximately <span class="math inline">\(x\)</span>. The contribution of split primes is thrown away and that of inert primes doubled, which exactly makes up for it. What the proof really cares about is how small the <strong>error</strong> between the weighted sum and the main term <span class="math inline">\(x\)</span> is; that is the remainder handled by the “one-sided criterion” of Chapter 14.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Why inert primes are especially important</span></div>
+<p><strong>[inference]</strong> By the formula above, the weighted prime sum is really just a sum over inert primes (plus a small part from powers of <span class="math inline">\(d\)</span>). The second half of the proof turns “prime sums” into “divisibility”: Legendre’s formula <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span> (video chapter 3 at 1:25:15) links the prime factors of factorials to prime sums, and then one proves that the Taylor coefficients of theta functions at CM points are divisible by high powers of certain primes (video chapter 3, 1:27:31–1:31:19). The title of video chapter 3 at 1:31:19 is exactly “divisibility at inert primes”. Our understanding: precisely because the weight falls only on inert primes, the proof only needs this divisibility at inert primes, and the property of inert primes of “not splitting” in <span class="math inline">\(K\)</span> (Chapter 19) is what the divisibility argument relies on. The concrete mechanism can only be explained in Chapters 20, 21, 23 and 28; there, <code>grh-lean</code> and the video are the authority.</p>
+<p><strong>[standard]</strong> Another viewpoint: for <span class="math inline">\(\Re s&gt;1\)</span>, <span class="math inline">\(-\frac{\zeta&#39;}{\zeta}(s)=\sum_{n\ge1}\Lambda(n)n^{-s}\)</span> and <span class="math inline">\(-\frac{L&#39;}{L}(s,\chi_K)=\sum_{n\ge1}\Lambda(n)\chi_K(n)n^{-s}\)</span>; subtracting gives <span class="math display">\[-\frac{\mathrm{d}}{\mathrm{d}s}\ln\frac{\zeta(s)}{L(s,\chi_K)}=-\frac{\zeta&#39;}{\zeta}(s)+\frac{L&#39;}{L}(s,\chi_K)=\sum_{n\ge1}\frac{\Lambda(n)\bigl(1-\chi_K(n)\bigr)}{n^s},\]</span> i.e. the new weights are exactly the Dirichlet series coefficients of the negative logarithmic derivative of <span class="math inline">\(\zeta(s)/L(s,\chi_K)\)</span> (Chapters 8, 11 and 13 discuss logarithmic derivatives and <span class="math inline">\(\Lambda\)</span>). By contrast, the Dedekind ζ function of the quadratic field, <span class="math inline">\(\zeta_K(s)=\zeta(s)L(s,\chi_K)\)</span> (Chapter 19), corresponds to the weight <span class="math inline">\(1+\chi_K(n)\)</span>, which on primes lives only at split primes (and <span class="math inline">\(d\)</span>). How the new weight enters the one-sided criterion: see Chapter 14.</p>
+</div>
+<div class="box rem"><div class="bl">Remark</div>
+<p>Chapter 3 of the GRH tutorial writes the same character as <span class="math inline">\(\chi_d(n)=\left(\frac nd\right)\)</span> (a Legendre symbol with denominator <span class="math inline">\(d\)</span>), while the video and this book write <span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span>. Section 7.8 proved that the two agree for all positive integers <span class="math inline">\(n\)</span> (the key being <span class="math inline">\(d\equiv3\pmod4\)</span>), so there is no contradiction. In the tutorial, <span class="math inline">\(1-\chi_d(n)\)</span> equals <span class="math inline">\(1\)</span> where <span class="math inline">\(d\mid n\)</span>, also consistent with the “ramified” row of the table above.</p>
+</div>
+<h2 id="s7-28">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Modulo an odd prime <span class="math inline">\(p\)</span>, there are <span class="math inline">\(\frac{p-1}{2}\)</span> quadratic residues and <span class="math inline">\(\frac{p-1}{2}\)</span> nonresidues among <span class="math inline">\(1,\dots,p-1\)</span>; with a primitive root <span class="math inline">\(g\)</span>, <span class="math inline">\(g^k\)</span> is a residue if and only if <span class="math inline">\(k\)</span> is even.</li>
+<li>The Legendre symbol <span class="math inline">\(\left(\frac ap\right)\in\{0,\pm1\}\)</span>; Euler’s criterion <span class="math inline">\(\left(\frac ap\right)\equiv a^{(p-1)/2}\pmod p\)</span>; it is completely multiplicative, and <span class="math inline">\(a\mapsto\left(\frac ap\right)\)</span> is a surjective homomorphism <span class="math inline">\((\Z/p\Z)^\times\to\{\pm1\}\)</span>, i.e. a quadratic character, whose sum is <span class="math inline">\(0\)</span>.</li>
+<li>Supplementary laws: <span class="math inline">\(\left(\frac{-1}p\right)=(-1)^{\frac{p-1}2}\)</span>; <span class="math inline">\(\left(\frac2p\right)=(-1)^{\frac{p^2-1}8}\)</span> (proved with Gauss’s lemma).</li>
+<li>Quadratic reciprocity: <span class="math inline">\(\left(\frac pq\right)\left(\frac qp\right)=(-1)^{\frac{p-1}2\cdot\frac{q-1}2}\)</span>; Eisenstein’s proof interprets the exponent as the <span class="math inline">\(\frac{p-1}{2}\cdot\frac{q-1}{2}\)</span> lattice points in a rectangle, split into two parts by the diagonal.</li>
+<li>The Jacobi symbol makes computation possible without factoring but no longer decides solvability; the Kronecker symbol extends the denominator to <span class="math inline">\(2\)</span> and <span class="math inline">\(-1\)</span>.</li>
+<li>For a prime <span class="math inline">\(d\equiv3\pmod4\)</span>, <span class="math inline">\(\chi_K(n)=\left(\frac{-d}n\right)=\left(\frac nd\right)\)</span> (<span class="math inline">\(n\ge1\)</span>) is an odd real Dirichlet character modulo <span class="math inline">\(d\)</span>; <span class="math inline">\(\chi_K(2)=+1\iff d\equiv7\pmod8\)</span>.</li>
+<li><span class="math inline">\(\chi_K(p)=+1,-1,0\)</span> correspond to split, inert, ramified; for <span class="math inline">\(d=7\)</span>, a prime <span class="math inline">\(p\)</span> can be written as <span class="math inline">\(x^2+xy+2y^2\)</span> if and only if <span class="math inline">\(\chi_K(p)\ne-1\)</span>.</li>
+<li>The weight <span class="math inline">\(1-\chi_K(p^k)=1-\chi_K(p)^k\)</span> is <span class="math inline">\(0\)</span> on powers of split primes, <span class="math inline">\(2\)</span> on odd powers and <span class="math inline">\(0\)</span> on even powers of inert primes, and <span class="math inline">\(1\)</span> on powers of <span class="math inline">\(d\)</span>. In the proof <span class="math inline">\(d\equiv7\pmod8\)</span>, so <span class="math inline">\(2\)</span> splits.</li>
+</ul>
+</div>
+<h2 id="s7-29">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>List all quadratic residues mod <span class="math inline">\(17\)</span>. Verify that <span class="math inline">\(3\)</span> is a primitive root mod <span class="math inline">\(17\)</span>, and check that the elements of even index are exactly these quadratic residues.</li>
+<li>Compute <span class="math inline">\(\left(\frac{-1}{29}\right)\)</span>, <span class="math inline">\(\left(\frac{-1}{31}\right)\)</span>, <span class="math inline">\(\left(\frac{2}{29}\right)\)</span>, <span class="math inline">\(\left(\frac{2}{31}\right)\)</span> both with Euler’s criterion and with the supplementary laws, and confirm that the two methods agree.</li>
+<li>Prove that for primes <span class="math inline">\(p\ne2,5\)</span>, <span class="math inline">\(\left(\frac5p\right)=1\)</span> if and only if <span class="math inline">\(p\equiv\pm1\pmod 5\)</span>.</li>
+<li>Compute <span class="math inline">\(\left(\frac{219}{383}\right)\)</span> (<span class="math inline">\(383\)</span> is prime), once by factoring and then using reciprocity, and once with Jacobi symbols without factoring.</li>
+<li>Use Eisenstein’s lattice-point count to verify quadratic reciprocity directly for <span class="math inline">\(p=5\)</span>, <span class="math inline">\(q=13\)</span>: count the lattice points on each side of the diagonal.</li>
+<li>★ Prove that there are infinitely many primes of the form <span class="math inline">\(4m+1\)</span>. (Hint: let <span class="math inline">\(N=(2\,p_1p_2\cdots p_r)^2+1\)</span> and consider the prime factors of <span class="math inline">\(N\)</span>.)</li>
+<li>Let <span class="math inline">\(a,b\)</span> be odd. Prove <span class="math inline">\(\frac{ab-1}{2}\equiv\frac{a-1}{2}+\frac{b-1}{2}\pmod 2\)</span> and <span class="math inline">\(\frac{a^2b^2-1}{8}\equiv\frac{a^2-1}{8}+\frac{b^2-1}{8}\pmod 2\)</span>. Explain why these let the Jacobi symbol inherit the supplementary laws.</li>
+<li>Let <span class="math inline">\(d\)</span> be prime with <span class="math inline">\(d\equiv3\pmod 8\)</span>. Compute <span class="math inline">\(\chi_K(2)\)</span>, and verify <span class="math inline">\(\chi_K(2)=\left(\frac2d\right)\)</span> directly for <span class="math inline">\(d=3,11,19\)</span>. For <span class="math inline">\(d=7\)</span>, find a solution of <span class="math inline">\(x^2\equiv-7\pmod{8}\)</span> and get a feel for what “<span class="math inline">\(-7\)</span> is a 2-adic square” means (hint: the square of an odd number is always 1 mod 8).</li>
+<li>For <span class="math inline">\(d=11\)</span>: list <span class="math inline">\(\chi_K(p)=\left(\frac{-11}{p}\right)\)</span> for the primes <span class="math inline">\(p&lt;60\)</span>, and verify (with a calculator or program) that the primes representable as <span class="math inline">\(x^2+xy+3y^2\)</span> are exactly <span class="math inline">\(11\)</span> and the primes with <span class="math inline">\(\chi_K(p)=1\)</span>. Prove the direction “representable <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\chi_K(p)\ne-1\)</span>”.</li>
+<li>★ Take <span class="math inline">\(d=7\)</span>. Compute <span class="math inline">\(1-\chi_K(n)\)</span> at <span class="math inline">\(n=9,\,27,\,49,\,121,\,125\)</span>, and write down all nonzero terms of <span class="math inline">\(\sum_{n\le 30}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>.</li>
+<li>Use Gauss’s lemma to compute <span class="math inline">\(\left(\frac{6}{13}\right)\)</span>: list the remainders of <span class="math inline">\(6,12,18,\dots,36\)</span> mod <span class="math inline">\(13\)</span> and count <span class="math inline">\(\mu\)</span>. Then check it two ways: Euler’s criterion (compute <span class="math inline">\(6^6\bmod 13\)</span>), and multiplicativity <span class="math inline">\(\left(\frac{6}{13}\right)=\left(\frac{2}{13}\right)\left(\frac{3}{13}\right)\)</span>.</li>
+<li>★ Take <span class="math inline">\(d=19\)</span> (note <span class="math inline">\(19\equiv3\pmod 8\)</span>, unlike the <span class="math inline">\(d\equiv7\pmod8\)</span> of the proof). (a) Find <span class="math inline">\(\chi_K(2)\)</span> and say whether <span class="math inline">\(2\)</span> splits or is inert in <span class="math inline">\(K=\Q(\sqrt{-19})\)</span>. (b) Write down all nonzero terms of <span class="math inline">\(\sum_{n\le 30}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>. (c) Compare with Exercise 10 (<span class="math inline">\(d=7\)</span>): how do the weights at <span class="math inline">\(n=2,4,8,16\)</span> differ?</li>
+</ol>
+</div>
+<h2 id="s7-30">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(1^2,\dots,8^2\)</span> mod <span class="math inline">\(17\)</span> are <span class="math inline">\(1,4,9,16,8,2,15,13\)</span>, so the residues are <span class="math inline">\(\{1,2,4,8,9,13,15,16\}\)</span>. Powers of <span class="math inline">\(3\)</span>: <span class="math inline">\(3,9,10,13,5,15,11,16,14,8,7,4,12,2,6,1\)</span>; only the 16th returns to <span class="math inline">\(1\)</span>, so it is a primitive root; the even powers <span class="math inline">\(3^0,3^2,\dots,3^{14}\)</span> are <span class="math inline">\(1,9,13,15,16,8,4,2\)</span>, exactly the set above.</li>
+<li><span class="math inline">\(29\equiv1\pmod4\)</span>, <span class="math inline">\(\left(\frac{-1}{29}\right)=1\)</span> (<span class="math inline">\(12^2=144\equiv-1\)</span>); <span class="math inline">\(31\equiv3\pmod4\)</span>, <span class="math inline">\(\left(\frac{-1}{31}\right)=-1\)</span>. <span class="math inline">\(29\equiv5\pmod8\)</span>, <span class="math inline">\(\left(\frac2{29}\right)=-1\)</span>; Euler: <span class="math inline">\(2^{14}\equiv28\equiv-1\pmod{29}\)</span>. <span class="math inline">\(31\equiv7\pmod8\)</span>, <span class="math inline">\(\left(\frac2{31}\right)=1\)</span>; Euler: <span class="math inline">\(2^{15}=(2^5)^3\equiv1\pmod{31}\)</span>.</li>
+<li><span class="math inline">\(5\equiv1\pmod4\)</span>, so reciprocity does not change the sign: <span class="math inline">\(\left(\frac5p\right)=\left(\frac p5\right)\)</span>; the residues mod <span class="math inline">\(5\)</span> are <span class="math inline">\(1,4\)</span>, i.e. <span class="math inline">\(\pm1\)</span>.</li>
+<li><span class="math inline">\(219=3\times73\)</span>. <span class="math inline">\(\left(\frac{3}{383}\right)\)</span>: both <span class="math inline">\(\equiv3\pmod4\)</span>, so <span class="math inline">\(=-\left(\frac{383}{3}\right)=-\left(\frac23\right)=1\)</span>. <span class="math inline">\(\left(\frac{73}{383}\right)=\left(\frac{383}{73}\right)=\left(\frac{18}{73}\right)=\left(\frac{2}{73}\right)\left(\frac{9}{73}\right)=1\)</span> (<span class="math inline">\(73\equiv1\pmod8\)</span>). Answer: <span class="math inline">\(1\)</span>. Jacobi method: <span class="math inline">\(\left(\frac{219}{383}\right)=-\left(\frac{383}{219}\right)=-\left(\frac{164}{219}\right)=-\left(\frac{4}{219}\right)\left(\frac{41}{219}\right)=-\left(\frac{219}{41}\right)=-\left(\frac{14}{41}\right)=-\left(\frac{2}{41}\right)\left(\frac{7}{41}\right)=-\left(\frac{41}{7}\right)=-\left(\frac{6}{7}\right)=-(-1)=1\)</span>. (In the first step both are <span class="math inline">\(\equiv3\pmod4\)</span>, so the sign changes; <span class="math inline">\(\left(\frac2{41}\right)=1\)</span>; <span class="math inline">\(\left(\frac67\right)=\left(\frac{-1}7\right)=-1\)</span>.)</li>
+<li><span class="math inline">\(h_p=2\)</span>, <span class="math inline">\(h_q=6\)</span>, <span class="math inline">\(12\)</span> points in all. Below the line: <span class="math inline">\(\lfloor13/5\rfloor+\lfloor26/5\rfloor=2+5=7\)</span>; above: <span class="math inline">\(\sum_{k=1}^{6}\lfloor5k/13\rfloor=0+0+1+1+1+2=5\)</span>. <span class="math inline">\(7+5=12\)</span>. <span class="math inline">\(\left(\frac{13}5\right)=(-1)^7=-1\)</span> (indeed <span class="math inline">\(13\equiv3\)</span> is a nonresidue mod <span class="math inline">\(5\)</span>), <span class="math inline">\(\left(\frac5{13}\right)=(-1)^5=-1\)</span>, and the product is <span class="math inline">\(1=(-1)^{12}\)</span>.</li>
+<li><span class="math inline">\(N\)</span> is odd, and none of its prime factors <span class="math inline">\(p\)</span> is a <span class="math inline">\(p_i\)</span> or <span class="math inline">\(2\)</span>. From <span class="math inline">\(p\mid N\)</span>, <span class="math inline">\((2p_1\cdots p_r)^2\equiv-1\pmod p\)</span>, so <span class="math inline">\(\left(\frac{-1}p\right)=1\)</span> and <span class="math inline">\(p\equiv1\pmod 4\)</span>. If <span class="math inline">\(p_1,\dots,p_r\)</span> were all the primes of the form <span class="math inline">\(4m+1\)</span>, this is a contradiction.</li>
+<li><span class="math inline">\(\frac{ab-1}{2}-\frac{a-1}{2}-\frac{b-1}{2}=\frac{(a-1)(b-1)}{2}\)</span>, a product of two even numbers divided by <span class="math inline">\(2\)</span>, still even. Likewise <span class="math inline">\(\frac{a^2b^2-1}{8}-\frac{a^2-1}{8}-\frac{b^2-1}{8}=\frac{(a^2-1)(b^2-1)}{8}\)</span>, and <span class="math inline">\(8\mid a^2-1\)</span>, <span class="math inline">\(8\mid b^2-1\)</span>, so the quotient is a multiple of <span class="math inline">\(8\)</span>. Hence <span class="math inline">\((-1)^{\frac{n-1}2}\)</span> and <span class="math inline">\((-1)^{\frac{n^2-1}8}\)</span> are multiplicative in <span class="math inline">\(n\)</span>, and multiplying over the prime factors gives the Jacobi version of the supplementary laws; reciprocity likewise.</li>
+<li>For <span class="math inline">\(d\equiv3\pmod 8\)</span>, <span class="math inline">\(-d\equiv5\pmod8\)</span> and <span class="math inline">\(\chi_K(2)=-1\)</span>; <span class="math inline">\(\left(\frac23\right)=\left(\frac2{11}\right)=\left(\frac2{19}\right)=-1\)</span> (<span class="math inline">\(3,11,19\equiv3\pmod 8\)</span>). <span class="math inline">\(-7\equiv1\pmod 8\)</span>, so <span class="math inline">\(x=1\)</span> is a solution; in fact <span class="math inline">\(x^2\equiv-7\)</span> is solvable modulo every power of <span class="math inline">\(2\)</span>, which is why <span class="math inline">\(-7\)</span> is a 2-adic square and <span class="math inline">\(2\)</span> splits in <span class="math inline">\(\Q(\sqrt{-7})\)</span> (Chapters 19, 21).</li>
+<li><span class="math inline">\(\chi_K(p)\)</span>: <span class="math inline">\(2{:}-1\)</span>, <span class="math inline">\(3{:}+1\)</span>, <span class="math inline">\(5{:}+1\)</span>, <span class="math inline">\(7{:}-1\)</span>, <span class="math inline">\(11{:}0\)</span>, <span class="math inline">\(13{:}-1\)</span>, <span class="math inline">\(17{:}-1\)</span>, <span class="math inline">\(19{:}-1\)</span>, <span class="math inline">\(23{:}+1\)</span>, <span class="math inline">\(29{:}-1\)</span>, <span class="math inline">\(31{:}+1\)</span>, <span class="math inline">\(37{:}+1\)</span>, <span class="math inline">\(41{:}-1\)</span>, <span class="math inline">\(43{:}-1\)</span>, <span class="math inline">\(47{:}+1\)</span>, <span class="math inline">\(53{:}+1\)</span>, <span class="math inline">\(59{:}+1\)</span>. Representable primes: <span class="math inline">\(3,5,11,23,31,37,47,53,59\)</span> (for example <span class="math inline">\(3=(0,1)\)</span>, <span class="math inline">\(5=(1,1)\)</span>, <span class="math inline">\(11=(-1,2)\)</span> gives <span class="math inline">\(1-2+12=11\)</span>). Proof: <span class="math inline">\(4p=(2x+y)^2+11y^2\)</span>, as in the text. Note that <span class="math inline">\(2\)</span> is not representable, consistent with <span class="math inline">\(\chi_K(2)=-1\)</span> (<span class="math inline">\(11\equiv3\pmod8\)</span>).</li>
+<li><span class="math inline">\(\chi_K(3)=-1\)</span>: <span class="math inline">\(9\)</span> has weight <span class="math inline">\(0\)</span>, <span class="math inline">\(27\)</span> has weight <span class="math inline">\(2\)</span>; <span class="math inline">\(49\)</span> has weight <span class="math inline">\(1\)</span>; <span class="math inline">\(\chi_K(11)=1\)</span>: <span class="math inline">\(121\)</span> has weight <span class="math inline">\(0\)</span>; <span class="math inline">\(\chi_K(5)=-1\)</span>: <span class="math inline">\(125=5^3\)</span> has weight <span class="math inline">\(2\)</span>. The nonzero terms for <span class="math inline">\(n\le30\)</span>: at <span class="math inline">\(n=3,5,13,17,19,27\)</span> they are <span class="math inline">\(2\ln3,2\ln5,2\ln13,2\ln17,2\ln19,2\ln3\)</span> (<span class="math inline">\(27=3^3\)</span>, <span class="math inline">\(\Lambda(27)=\ln3\)</span>), plus <span class="math inline">\(\ln 7\)</span> at <span class="math inline">\(n=7\)</span>. (The weight is <span class="math inline">\(0\)</span> at <span class="math inline">\(n=2,4,8,16,9,11,23,25,29\)</span>: <span class="math inline">\(2,11,23,29\)</span> split, <span class="math inline">\(4,8,16\)</span> are powers of the split prime <span class="math inline">\(2\)</span>, and <span class="math inline">\(9=3^2\)</span>, <span class="math inline">\(25=5^2\)</span> are even powers of inert primes.)</li>
+<li><span class="math inline">\(6k\ (k=1,\dots,6)\)</span> mod <span class="math inline">\(13\)</span> are <span class="math inline">\(6,12,5,11,4,10\)</span>; those exceeding <span class="math inline">\(6.5\)</span> are <span class="math inline">\(12,11,10\)</span>, so <span class="math inline">\(\mu=3\)</span> and <span class="math inline">\(\left(\frac{6}{13}\right)=-1\)</span>. Euler: <span class="math inline">\(6^2=36\equiv10\)</span>, <span class="math inline">\(6^4\equiv100\equiv9\)</span>, <span class="math inline">\(6^6=6^4\cdot6^2\equiv90\equiv12\equiv-1\pmod{13}\)</span>. Multiplicativity: <span class="math inline">\(13\equiv5\pmod 8\)</span>, so <span class="math inline">\(\left(\frac2{13}\right)=-1\)</span>; <span class="math inline">\(4^2=16\equiv3\)</span>, so <span class="math inline">\(\left(\frac3{13}\right)=1\)</span>; the product is <span class="math inline">\(-1\)</span>. All three methods agree; compare Section 7.2, where <span class="math inline">\(6\)</span> is indeed among the nonresidues mod <span class="math inline">\(13\)</span>.</li>
+<li><ol type="a">
+<li><span class="math inline">\(-19\equiv5\pmod 8\)</span>, so <span class="math inline">\(\chi_K(2)=-1\)</span> and <span class="math inline">\(2\)</span> is inert (this also follows from <span class="math inline">\(\left(\frac{2}{19}\right)=-1\)</span>). (b) By <span class="math inline">\(\chi_K(p)=\left(\frac p{19}\right)\)</span> and the quadratic residues mod <span class="math inline">\(19\)</span>, <span class="math inline">\(1,4,5,6,7,9,11,16,17\)</span>, the primes <span class="math inline">\(p\le30\)</span> with <span class="math inline">\(\chi_K(p)=-1\)</span> are <span class="math inline">\(2,3,13,29\)</span>, and those with <span class="math inline">\(\chi_K(p)=+1\)</span> are <span class="math inline">\(5,7,11,17,23\)</span>. Nonzero terms: <span class="math inline">\(2\ln2\)</span> at each of <span class="math inline">\(n=2,8\)</span> (odd powers of <span class="math inline">\(2\)</span>); <span class="math inline">\(2\ln3\)</span> at each of <span class="math inline">\(n=3,27\)</span>; <span class="math inline">\(2\ln13\)</span> at <span class="math inline">\(n=13\)</span>; <span class="math inline">\(2\ln29\)</span> at <span class="math inline">\(n=29\)</span>; <span class="math inline">\(\ln19\)</span> at <span class="math inline">\(n=19\)</span>. Prime powers with weight <span class="math inline">\(0\)</span> include <span class="math inline">\(4,16\)</span> (even powers of <span class="math inline">\(2\)</span>), <span class="math inline">\(9\)</span> (an even power of <span class="math inline">\(3\)</span>), and <span class="math inline">\(5,7,11,17,23,25\)</span>. (c) For <span class="math inline">\(d=7\)</span>, <span class="math inline">\(2\)</span> splits and the weights at <span class="math inline">\(n=2,4,8,16\)</span> are all <span class="math inline">\(0\)</span>; for <span class="math inline">\(d=19\)</span>, <span class="math inline">\(2\)</span> is inert, the weights at <span class="math inline">\(n=2,8\)</span> are <span class="math inline">\(2\)</span> and at <span class="math inline">\(n=4,16\)</span> are <span class="math inline">\(0\)</span>. The <span class="math inline">\(d\)</span> in the proof satisfies <span class="math inline">\(d\equiv7\pmod8\)</span>, the former case (Section 7.10).</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch06.html">← Chapter 6 First steps with groups: residue groups, order, Fermat–Euler and primitive roots</a><span></span><a href="ch08.html">Chapter 8 Infinite products and Euler products →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch07.js"></script><script>GRHW.mountAll()</script></body></html>

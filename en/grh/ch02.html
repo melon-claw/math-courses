@@ -1,0 +1,713 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2 Limits, sequences and series · From High-School Math to GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to GRH</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Bridges</div>
+<a class="" href="ch01.html"><b>1</b> Language</a>
+<a class="cur" href="ch02.html"><b>2</b> Limits and series</a>
+<a class="" href="ch03.html"><b>3</b> Calculus</a>
+<a class="" href="ch04.html"><b>4</b> Complex numbers</a>
+<div class="sp">Part II: Elementary number theory</div>
+<a class="" href="ch05.html"><b>5</b> Divisibility</a>
+<a class="" href="ch06.html"><b>6</b> Residue groups</a>
+<a class="" href="ch07.html"><b>7</b> Quadratic residues</a>
+<div class="sp">Part III: Analysis</div>
+<a class="" href="ch08.html"><b>8</b> Euler products</a>
+<a class="" href="ch09.html"><b>9</b> Complex analysis</a>
+<a class="" href="ch10.html"><b>10</b> Continuation</a>
+<a class="" href="ch11.html"><b>11</b> Prime number theorem</a>
+<div class="sp">Part IV: Characters and L-functions</div>
+<a class="" href="ch12.html"><b>12</b> Characters</a>
+<a class="" href="ch13.html"><b>13</b> L-functions</a>
+<a class="" href="ch14.html"><b>14</b> One-sided criterion</a>
+<div class="sp">Part V: Linear algebra and lattices</div>
+<a class="" href="ch15.html"><b>15</b> Linear algebra</a>
+<a class="" href="ch16.html"><b>16</b> Lattices</a>
+<a class="" href="ch17.html"><b>17</b> Unitary groups</a>
+<div class="sp">Part VI: Algebraic number theory</div>
+<a class="" href="ch18.html"><b>18</b> Rings and fields</a>
+<a class="" href="ch19.html"><b>19</b> Quadratic fields</a>
+<a class="" href="ch20.html"><b>20</b> Galois theory</a>
+<a class="" href="ch21.html"><b>21</b> p-adic numbers</a>
+<div class="sp">Part VII: Modular and automorphic forms</div>
+<a class="" href="ch22.html"><b>22</b> Modular forms</a>
+<a class="" href="ch23.html"><b>23</b> Theta and Hecke</a>
+<a class="" href="ch24.html"><b>24</b> Algebraic modular forms</a>
+<a class="" href="ch25.html"><b>25</b> Theta correspondence</a>
+<a class="" href="ch26.html"><b>26</b> Galois reps</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">Part VIII: Back to the proof</div>
+<a class="" href="ch28.html"><b>28</b> Theorems A, B, C</a>
+<a class="" href="ch29.html"><b>29</b> Replay</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 2</div><h1>Limits, sequences and series</h1></div><nav class="ltoc"><a href="#s2-1">2.1 Why “infinity” must be taken seriously</a><a href="#s2-2">2.2 Limits of sequences: from intuition to ε-N</a><a href="#s2-9">2.3 The algebra of limits and the squeeze theorem</a><a href="#s2-11">2.4 The monotone convergence theorem and completeness of the reals</a><a href="#s2-16">2.5 The number e</a><a href="#s2-17">2.6 Series: adding up infinitely many numbers</a><a href="#s2-25">2.7 Absolute convergence, conditional convergence and rearrangement</a><a href="#s2-29">2.8 Limits of functions and continuity (brief version)</a><a href="#s2-30">2.9 The ζ function makes its first appearance</a><a href="#s2-36">Summary</a><a href="#s2-37">Exercises</a><a href="#s2-38">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Read and use the ε-N definition of the limit of a sequence, and write “given ε, find N” proofs for simple sequences.</li>
+<li>Master the algebra of limits and the squeeze theorem, and understand why the monotone convergence theorem is the key property that distinguishes the reals <span class="math inline">\(\R\)</span> from the rationals <span class="math inline">\(\Q\)</span>.</li>
+<li>Decide convergence of the common series: geometric, harmonic, p-series and alternating series; tell absolute from conditional convergence, and know what rearrangement can do.</li>
+<li>Have an intuitive grasp of the limit superior limsup, and read the ε-δ definitions of limits of functions and continuity.</li>
+<li>Meet the Riemann ζ function <span class="math inline">\(\zeta(s)=\sum n^{-s}\)</span>: know that it converges for real <span class="math inline">\(s&gt;1\)</span> and diverges at <span class="math inline">\(s=1\)</span>, and remember a few values.</li>
+</ul>
+<p>Prerequisites: Chapter 1 (sets, functions, the quantifiers “for all ∀ / there exists ∃”, methods of proof).</p>
+</div>
+<p>The protagonists of GRH are a family of “infinite sums”. The Riemann ζ function <span class="math inline">\(\zeta(s)=1+2^{-s}+3^{-s}+\cdots\)</span> and the Dirichlet L-functions <span class="math inline">\(L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}\)</span> are both defined in the first place by infinite series, and when an infinite series “makes sense”, and whether its order of summation can be changed at will, are exactly the questions this chapter answers. At the heart of the proof, the Alpöge–Claude argument uses a so-called “one-sided criterion” to reduce GRH to a <strong>one-sided upper bound</strong> for a remainder <span class="math inline">\(R_{q_0}(x)\)</span> as <span class="math inline">\(x\to\infty\)</span>: it only needs the remainder not to be too large, and does not need it not to be too small. “As <span class="math inline">\(x\)</span> tends to infinity, some quantity is eventually held below some curve”: the precise way to say this is the language of limits in this chapter, in particular the limit superior (limsup). Also, the weights <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span> used in the proof are never negative, and series “with nonnegative terms” have a set of especially convenient tools, covered in Sections 2.6 and 2.7. This chapter is the foundation of the whole analysis part of the book.</p>
+<h2 id="s2-1">2.1 Why “infinity” must be taken seriously</h2>
+<p>In high school we saw <span class="math inline">\(0.999\cdots=1\)</span> and the formula for an infinite geometric series, <span class="math inline">\(1+\frac12+\frac14+\cdots=2\)</span>. These are correct, but if we are careless about “adding infinitely many numbers”, things go wrong quickly. Look at this classic “proof”:</p>
+<p><span class="math display">\[S=1-1+1-1+\cdots\]</span></p>
+<p>Bracketing in pairs gives <span class="math inline">\((1-1)+(1-1)+\cdots=0\)</span>; bracketing from the second term gives <span class="math inline">\(1-(1-1)-(1-1)-\cdots=1\)</span>; with one more trick, <span class="math inline">\(S=1-(1-1+1-\cdots)=1-S\)</span>, so <span class="math inline">\(S=\frac12\)</span>. The same expression gives three answers.</p>
+<p>What went wrong? We assumed that an “infinite sum”, like a finite sum, exists and can be bracketed at will. In fact this <span class="math inline">\(S\)</span> has no well-defined value at all. Mathematicians of the 17th and 18th centuries (Euler included) used infinite series boldly and obtained many correct and deep results, but occasionally fell into traps of this kind. In the 19th century Cauchy, Weierstrass and others put everything on a rigorous footing using “limits”, and the core idea fits in one sentence:</p>
+<blockquote>
+<p>Describe infinite things in the finite language of “as close as you like”.</p>
+</blockquote>
+<p>This chapter follows that idea: starting from limits of sequences, we go on to series, and finally meet the ζ function.</p>
+<h2 id="s2-2">2.2 Limits of sequences: from intuition to ε-N</h2>
+<h3 id="s2-3">Intuition</h3>
+<p>A <strong>sequence</strong> is a list of numbers in order, <span class="math inline">\(a_1,a_2,a_3,\dots\)</span>, that is, a function <span class="math inline">\(n\mapsto a_n\)</span> defined on the positive integers. For example</p>
+<ul>
+<li><span class="math inline">\(a_n=\frac1n\)</span>: <span class="math inline">\(1,\ 0.5,\ 0.333\ldots,\ 0.25,\ \dots\)</span>, getting closer and closer to 0;</li>
+<li><span class="math inline">\(a_n=(-1)^n\)</span>: <span class="math inline">\(-1,1,-1,1,\dots\)</span>, jumping back and forth, approaching no number at all;</li>
+<li><span class="math inline">\(a_n=0.9^n\)</span>: <span class="math inline">\(0.9,\ 0.81,\ 0.729,\ \dots\)</span>, <span class="math inline">\(a_{50}\approx 0.0052\)</span>, also getting closer and closer to 0.</li>
+</ul>
+<p>The intuition behind “<span class="math inline">\(a_n\)</span> tends to <span class="math inline">\(L\)</span>” is: <strong>once <span class="math inline">\(n\)</span> is large enough, <span class="math inline">\(a_n\)</span> is as close to <span class="math inline">\(L\)</span> as you like</strong>. The difficulty is to make “large enough” and “as close as you like” precise.</p>
+<p>Imagine a conversation. A sceptic says: “I demand that <span class="math inline">\(a_n\)</span> be within <span class="math inline">\(0.01\)</span> of <span class="math inline">\(L\)</span>.” You answer: “No problem, from the 101st term on it is.” The sceptic: “And <span class="math inline">\(0.0001\)</span>?” You: “From the 10001st term on.” If, however demanding the sceptic’s precision, you can always name a position “from here on”, we say the sequence tends to <span class="math inline">\(L\)</span>. The sceptic’s precision is written <span class="math inline">\(\varepsilon\)</span> (epsilon), and the position you name is written <span class="math inline">\(N\)</span>.</p>
+<h3 id="s2-4">Definition</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Limit of a sequence</span></div>
+<p>Let <span class="math inline">\((a_n)\)</span> be a real sequence and <span class="math inline">\(L\)</span> a real number. If</p>
+<p><span class="math display">\[\forall\varepsilon&gt;0,\ \exists N\in\N,\ \forall n&gt;N:\quad |a_n-L|&lt;\varepsilon,\]</span></p>
+<p>we say the sequence <span class="math inline">\((a_n)\)</span> <strong>converges</strong> to <span class="math inline">\(L\)</span>, and <span class="math inline">\(L\)</span> is its <strong>limit</strong>, written <span class="math inline">\(\lim_{n\to\infty}a_n=L\)</span> or <span class="math inline">\(a_n\to L\)</span>. A sequence that does not converge is said to <strong>diverge</strong>.</p>
+</div>
+<p>Read it in the quantifier language of Chapter 1: “for all” comes first and “there exists” second, so <span class="math inline">\(N\)</span> may depend on <span class="math inline">\(\varepsilon\)</span>. The smaller <span class="math inline">\(\varepsilon\)</span>, usually the larger the <span class="math inline">\(N\)</span> needed. <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> is equivalent to <span class="math inline">\(L-\varepsilon&lt;a_n&lt;L+\varepsilon\)</span>; geometrically: draw a horizontal band centred at <span class="math inline">\(L\)</span> with half-width <span class="math inline">\(\varepsilon\)</span>; from term <span class="math inline">\(N+1\)</span> on, all the points fall inside the band. It does not matter that finitely many early terms lie outside.</p>
+<figure>
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" fill="#1f2328" style="max-width:640px;width:100%">
+<rect x="50.0" y="75.63636363636363" width="570.0" height="37.09090909090909" fill="#1d4ed8" fill-opacity="0.12"/><line x1="50.0" y1="224.0" x2="620.0" y2="224.0" stroke="#1f2328" stroke-width="1"/><line x1="50.0" y1="224.0" x2="50.0" y2="20.0" stroke="#1f2328" stroke-width="1"/><line x1="68.7" y1="224.0" x2="68.7" y2="228.0" stroke="#1f2328"/><text x="68.7" y="240.0" font-size="11" text-anchor="middle">1</text><line x1="143.4" y1="224.0" x2="143.4" y2="228.0" stroke="#1f2328"/><text x="143.4" y="240.0" font-size="11" text-anchor="middle">5</text><line x1="236.9" y1="224.0" x2="236.9" y2="228.0" stroke="#1f2328"/><text x="236.9" y="240.0" font-size="11" text-anchor="middle">10</text><line x1="330.3" y1="224.0" x2="330.3" y2="228.0" stroke="#1f2328"/><text x="330.3" y="240.0" font-size="11" text-anchor="middle">15</text><line x1="423.8" y1="224.0" x2="423.8" y2="228.0" stroke="#1f2328"/><text x="423.8" y="240.0" font-size="11" text-anchor="middle">20</text><line x1="517.2" y1="224.0" x2="517.2" y2="228.0" stroke="#1f2328"/><text x="517.2" y="240.0" font-size="11" text-anchor="middle">25</text><line x1="610.7" y1="224.0" x2="610.7" y2="228.0" stroke="#1f2328"/><text x="610.7" y="240.0" font-size="11" text-anchor="middle">30</text><line x1="46.0" y1="217.8" x2="50.0" y2="217.8" stroke="#1f2328"/><text x="43.0" y="221.8" font-size="11" text-anchor="end">-1</text><line x1="46.0" y1="156.0" x2="50.0" y2="156.0" stroke="#1f2328"/><text x="43.0" y="160.0" font-size="11" text-anchor="end">-0.5</text><line x1="46.0" y1="94.2" x2="50.0" y2="94.2" stroke="#1f2328"/><text x="43.0" y="98.2" font-size="11" text-anchor="end">0</text><line x1="46.0" y1="32.4" x2="50.0" y2="32.4" stroke="#1f2328"/><text x="43.0" y="36.4" font-size="11" text-anchor="end">0.5</text><line x1="50.0" y1="94.18181818181816" x2="620.0" y2="94.18181818181816" stroke="#1d4ed8" stroke-dasharray="4 3"/><line x1="171.47540983606558" y1="20.0" x2="171.47540983606558" y2="224.0" stroke="#8a3b12" stroke-dasharray="3 3"/><text x="175.47540983606558" y="30.0" font-size="12" fill="#8a3b12">N = 6</text><circle cx="68.7" cy="217.8" r="3.2" fill="#c2620c"/><circle cx="87.4" cy="32.4" r="3.2" fill="#c2620c"/><circle cx="106.1" cy="135.4" r="3.2" fill="#c2620c"/><circle cx="124.8" cy="63.3" r="3.2" fill="#c2620c"/><circle cx="143.4" cy="118.9" r="3.2" fill="#c2620c"/><circle cx="162.1" cy="73.6" r="3.2" fill="#c2620c"/><circle cx="180.8" cy="111.8" r="3.2" fill="#2f8f46"/><circle cx="199.5" cy="78.7" r="3.2" fill="#2f8f46"/><circle cx="218.2" cy="107.9" r="3.2" fill="#2f8f46"/><circle cx="236.9" cy="81.8" r="3.2" fill="#2f8f46"/><circle cx="255.6" cy="105.4" r="3.2" fill="#2f8f46"/><circle cx="274.3" cy="83.9" r="3.2" fill="#2f8f46"/><circle cx="293.0" cy="103.7" r="3.2" fill="#2f8f46"/><circle cx="311.6" cy="85.4" r="3.2" fill="#2f8f46"/><circle cx="330.3" cy="102.4" r="3.2" fill="#2f8f46"/><circle cx="349.0" cy="86.5" r="3.2" fill="#2f8f46"/><circle cx="367.7" cy="101.5" r="3.2" fill="#2f8f46"/><circle cx="386.4" cy="87.3" r="3.2" fill="#2f8f46"/><circle cx="405.1" cy="100.7" r="3.2" fill="#2f8f46"/><circle cx="423.8" cy="88.0" r="3.2" fill="#2f8f46"/><circle cx="442.5" cy="100.1" r="3.2" fill="#2f8f46"/><circle cx="461.1" cy="88.6" r="3.2" fill="#2f8f46"/><circle cx="479.8" cy="99.6" r="3.2" fill="#2f8f46"/><circle cx="498.5" cy="89.0" r="3.2" fill="#2f8f46"/><circle cx="517.2" cy="99.1" r="3.2" fill="#2f8f46"/><circle cx="535.9" cy="89.4" r="3.2" fill="#2f8f46"/><circle cx="554.6" cy="98.8" r="3.2" fill="#2f8f46"/><circle cx="573.3" cy="89.8" r="3.2" fill="#2f8f46"/><circle cx="592.0" cy="98.4" r="3.2" fill="#2f8f46"/><circle cx="610.7" cy="90.1" r="3.2" fill="#2f8f46"/><text x="610.655737704918" y="70.63636363636363" font-size="11" text-anchor="end" fill="#1d4ed8">L ± ε, ε = 0.15</text>
+</svg>
+<figcaption>
+Figure 2.1. The sequence aₙ = (−1)ⁿ/n and the band for ε = 0.15: the first 6 terms (orange) lie outside the band, and from term 7 on all of them lie inside (green), so N = 6 works.
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch02-epsband"><div class="wcap">Interactive demo: The ε-N band: pick a sequence and drag to change the width of the ε band; watch how the smallest N changes with ε<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s2-5">Examples</h3>
+<div class="box ex"><div class="bl">Example<span class="bt">: 1/n → 0</span></div>
+<p>Given <span class="math inline">\(\varepsilon&gt;0\)</span>, we need an <span class="math inline">\(N\)</span> such that for <span class="math inline">\(n&gt;N\)</span>, <span class="math inline">\(\left|\frac1n-0\right|=\frac1n&lt;\varepsilon\)</span>, that is, <span class="math inline">\(n&gt;\frac1\varepsilon\)</span>. Any positive integer <span class="math inline">\(N\)</span> not less than <span class="math inline">\(\frac1\varepsilon\)</span> will do, for example <span class="math inline">\(N=\lceil 1/\varepsilon\rceil\)</span>.</p>
+<p>Concretely: for <span class="math inline">\(\varepsilon=0.01\)</span>, <span class="math inline">\(N=100\)</span>, and from the 101st term on, <span class="math inline">\(\frac1n\le\frac1{101}&lt;0.01\)</span>. Note that <span class="math inline">\(N=99\)</span> fails, because <span class="math inline">\(a_{100}=0.01\)</span> is not strictly less than <span class="math inline">\(0.01\)</span>.</p>
+</div>
+<p>This used a fact that looks trivial: for any real number <span class="math inline">\(x\)</span> there is a positive integer <span class="math inline">\(N&gt;x\)</span>. It is called the <strong>Archimedean property</strong>, and we will use it silently many times.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: (−1)ⁿ does not converge</span></div>
+<p>Suppose <span class="math inline">\((-1)^n\to L\)</span>. Take <span class="math inline">\(\varepsilon=1\)</span>; then there is an <span class="math inline">\(N\)</span> with <span class="math inline">\(|(-1)^n-L|&lt;1\)</span> for all <span class="math inline">\(n&gt;N\)</span>. Choosing one even and one odd <span class="math inline">\(n&gt;N\)</span> gives <span class="math inline">\(|1-L|&lt;1\)</span> and <span class="math inline">\(|-1-L|&lt;1\)</span>. By the triangle inequality</p>
+<p><span class="math display">\[2=|1-(-1)|\le|1-L|+|L-(-1)|&lt;1+1=2,\]</span></p>
+<p>a contradiction. So <span class="math inline">\((-1)^n\)</span> diverges. Intuitively: an open band of width 2 cannot hold two points at distance 2, and these two values come back infinitely often.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: qⁿ → 0 (|q| &lt; 1)</span></div>
+<p><span class="math inline">\(q=0\)</span> is obvious. Let <span class="math inline">\(0&lt;|q|&lt;1\)</span> and write <span class="math inline">\(\frac1{|q|}=1+h\)</span> with <span class="math inline">\(h&gt;0\)</span>. By the binomial theorem, <span class="math inline">\((1+h)^n=1+nh+\binom n2h^2+\cdots\ge 1+nh&gt;nh\)</span> (this is called Bernoulli’s inequality), so</p>
+<p><span class="math display">\[|q^n-0|=|q|^n=\frac1{(1+h)^n}&lt;\frac1{nh}.\]</span></p>
+<p>Given <span class="math inline">\(\varepsilon\)</span>, take <span class="math inline">\(N\ge\frac1{h\varepsilon}\)</span>; then for <span class="math inline">\(n&gt;N\)</span>, <span class="math inline">\(|q^n|&lt;\frac1{nh}&lt;\varepsilon\)</span>.</p>
+<p>For <span class="math inline">\(q=0.9\)</span>, <span class="math inline">\(h=\frac19\)</span>, and this proof gives <span class="math inline">\(N=900\)</span> as enough to guarantee <span class="math inline">\(0.9^n&lt;0.01\)</span>. In fact <span class="math inline">\(0.9^{43}\approx0.0108\)</span> and <span class="math inline">\(0.9^{44}\approx0.0097\)</span>, so the smallest <span class="math inline">\(N\)</span> is 43. The proof’s <span class="math inline">\(N\)</span> is far too big, but that does not matter at all: the definition only asks that <strong>some</strong> <span class="math inline">\(N\)</span> exist, not that we find the smallest one.</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Common misconceptions</span></div>
+<ol type="1">
+<li>“<span class="math inline">\(a_n\)</span> gets closer and closer to <span class="math inline">\(L\)</span>” is not the same as “<span class="math inline">\(a_n\to L\)</span>”. <span class="math inline">\(a_n=\frac1n\)</span> also gets closer and closer to <span class="math inline">\(-1\)</span>, but its limit is 0, not <span class="math inline">\(-1\)</span>. The key is “as close as you like”, not “closer at every step”.</li>
+<li>A convergent sequence need not be monotone: <span class="math inline">\(\frac{(-1)^n}{n}\)</span> jumps from one side of 0 to the other and still converges to 0.</li>
+<li><span class="math inline">\(N\)</span> depending on <span class="math inline">\(\varepsilon\)</span> is allowed, but <span class="math inline">\(N\)</span> may not depend on <span class="math inline">\(n\)</span>. Saying “for each <span class="math inline">\(n\)</span> there is an <span class="math inline">\(N\)</span>” gets the order of quantifiers backwards.</li>
+</ol>
+</div>
+<h3 id="s2-6">How to write an ε-N proof</h3>
+<p>The commonest difficulty for beginners is not knowing where to start. In fact an ε-N proof almost always has two stages, which we can call “rough work” and “fair copy”.</p>
+<p><strong>Rough work: work backwards.</strong> Start from the desired conclusion <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> and simplify and enlarge <span class="math inline">\(|a_n-L|\)</span> until it becomes a simple expression that obviously decreases as <span class="math inline">\(n\)</span> grows, such as <span class="math inline">\(\frac Cn\)</span>. Enlarging is allowed, and it is the key: we do not need the exact value of <span class="math inline">\(|a_n-L|\)</span>, only an upper bound. Then solve “how large must <span class="math inline">\(n\)</span> be for this upper bound to be less than <span class="math inline">\(\varepsilon\)</span>”.</p>
+<p><strong>Fair copy: write it forwards.</strong> The formal proof follows the order of the definition: “Given <span class="math inline">\(\varepsilon&gt;0\)</span>, take <span class="math inline">\(N=\cdots\)</span> (a number depending only on <span class="math inline">\(\varepsilon\)</span>). Then for <span class="math inline">\(n&gt;N\)</span>, <span class="math inline">\(|a_n-L|\le\cdots&lt;\varepsilon\)</span>.”</p>
+<p>Take <span class="math inline">\(a_n=\frac{n}{n^2+1}\to0\)</span> as an example. Rough work: <span class="math inline">\(\left|\frac{n}{n^2+1}\right|=\frac{n}{n^2+1}&lt;\frac{n}{n^2}=\frac1n\)</span>, so <span class="math inline">\(n&gt;\frac1\varepsilon\)</span> suffices. Fair copy: given <span class="math inline">\(\varepsilon&gt;0\)</span>, take a positive integer <span class="math inline">\(N\ge\frac1\varepsilon\)</span>; for <span class="math inline">\(n&gt;N\)</span>, <span class="math inline">\(\left|\frac n{n^2+1}-0\right|&lt;\frac1n&lt;\frac1N\le\varepsilon\)</span>. Done.</p>
+<p>The enlarging step threw away the “<span class="math inline">\(+1\)</span>” in the denominator and got an inequality that is easy to solve in return. The cost is that <span class="math inline">\(N\)</span> may be a little larger than the minimum, but as the <span class="math inline">\(0.9^n\)</span> example above shows, this does not matter in the least.</p>
+<p>Two details that do not affect anything, while we are at it. First, whether the definition says <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> or <span class="math inline">\(\le\varepsilon\)</span>, <span class="math inline">\(n&gt;N\)</span> or <span class="math inline">\(n\ge N\)</span>, the resulting notion of “convergence” is exactly the same: for example, if <span class="math inline">\(\le\varepsilon\)</span> can be achieved for every <span class="math inline">\(\varepsilon\)</span>, then achieving <span class="math inline">\(\le\frac\varepsilon2\)</span> for <span class="math inline">\(\frac\varepsilon2\)</span> automatically gives <span class="math inline">\(&lt;\varepsilon\)</span>. Second, <span class="math inline">\(N\)</span> need not be an integer; a real number works too, because “<span class="math inline">\(n&gt;N\)</span>” is only used to select positive integers <span class="math inline">\(n\)</span>. Different textbooks phrase this slightly differently; there is no need to agonize over it.</p>
+<h3 id="s2-7">What it means not to converge</h3>
+<p>Chapter 1 explained how to negate a quantified statement: swap ∀ and ∃, then negate the innermost statement. Doing this to “<span class="math inline">\(a_n\to L\)</span>” gives</p>
+<p><span class="math display">\[\exists\varepsilon&gt;0,\ \forall N,\ \exists n&gt;N:\quad |a_n-L|\ge\varepsilon.\]</span></p>
+<p>In pictures: there is some band such that however far out you start looking, there are always later points outside it. A sequence diverges when this happens for <strong>every</strong> <span class="math inline">\(L\)</span>. The proof for <span class="math inline">\((-1)^n\)</span> essentially finds, for every <span class="math inline">\(L\)</span>, the band <span class="math inline">\(\varepsilon=1\)</span> that “can never hold it”. Choose <span class="math inline">\((-1)^n\)</span> in the demo above and you will see that whatever <span class="math inline">\(\varepsilon\)</span> (at most 1), orange points keep appearing forever.</p>
+<p>One special kind of divergence deserves a name of its own. If for every <span class="math inline">\(M\)</span> there is an <span class="math inline">\(N\)</span> with <span class="math inline">\(a_n&gt;M\)</span> for <span class="math inline">\(n&gt;N\)</span>, we say <span class="math inline">\(a_n\)</span> <strong>tends to plus infinity</strong> and write <span class="math inline">\(a_n\to+\infty\)</span>. For example <span class="math inline">\(n^2\to+\infty\)</span> and <span class="math inline">\(2^n\to+\infty\)</span>. Note that <span class="math inline">\(+\infty\)</span> is not a real number, and “tending to infinity” still counts as divergence; we merely borrow the notation of limits to describe this particularly regular kind of divergence, “growing without bound”. <span class="math inline">\((-1)^n n\)</span> tends neither to <span class="math inline">\(+\infty\)</span> nor to <span class="math inline">\(-\infty\)</span>.</p>
+<h3 id="s2-8">Two basic properties</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Limits are unique; convergent sequences are bounded</span></div>
+<ol type="1">
+<li>A sequence has at most one limit. (2) A convergent sequence is bounded: there is an <span class="math inline">\(M\)</span> with <span class="math inline">\(|a_n|\le M\)</span> for all <span class="math inline">\(n\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<ol type="1">
+<li><p>Suppose <span class="math inline">\(a_n\to L\)</span> and <span class="math inline">\(a_n\to L&#39;\)</span> with <span class="math inline">\(L\ne L&#39;\)</span>. Take <span class="math inline">\(\varepsilon=\frac{|L-L&#39;|}2\)</span>; for <span class="math inline">\(n\)</span> large enough, <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> and <span class="math inline">\(|a_n-L&#39;|&lt;\varepsilon\)</span> both hold, so <span class="math inline">\(|L-L&#39;|\le|L-a_n|+|a_n-L&#39;|&lt;2\varepsilon=|L-L&#39;|\)</span>, a contradiction.</p></li>
+<li><p>Take <span class="math inline">\(\varepsilon=1\)</span>: there is an <span class="math inline">\(N\)</span> with <span class="math inline">\(|a_n|&lt;|L|+1\)</span> for <span class="math inline">\(n&gt;N\)</span>. There are only finitely many earlier terms, so <span class="math inline">\(M=\max\{|a_1|,\dots,|a_N|,\ |L|+1\}\)</span> works.</p></li>
+</ol>
+</div>
+<h2 id="s2-9">2.3 The algebra of limits and the squeeze theorem</h2>
+<p>Proving every limit from ε-N is exhausting. Fortunately there are a few “rules of calculation” that reduce limits of complicated sequences to limits of simple ones.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Arithmetic of limits</span></div>
+<p>Let <span class="math inline">\(a_n\to A\)</span> and <span class="math inline">\(b_n\to B\)</span>. Then</p>
+<p><span class="math display">\[a_n+b_n\to A+B,\qquad a_n-b_n\to A-B,\qquad a_nb_n\to AB,\]</span></p>
+<p>and when <span class="math inline">\(B\ne0\)</span>, <span class="math inline">\(\dfrac{a_n}{b_n}\to\dfrac AB\)</span> (for <span class="math inline">\(n\)</span> large enough <span class="math inline">\(b_n\ne0\)</span>, so the quotient is defined).</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>Sum</strong>: given <span class="math inline">\(\varepsilon&gt;0\)</span>, find <span class="math inline">\(N_1\)</span>, <span class="math inline">\(N_2\)</span> for <span class="math inline">\(\frac\varepsilon2\)</span>, so that <span class="math inline">\(|a_n-A|&lt;\frac\varepsilon2\)</span> for <span class="math inline">\(n&gt;N_1\)</span> and <span class="math inline">\(|b_n-B|&lt;\frac\varepsilon2\)</span> for <span class="math inline">\(n&gt;N_2\)</span>. Take <span class="math inline">\(N=\max(N_1,N_2)\)</span>; then for <span class="math inline">\(n&gt;N\)</span></p>
+<p><span class="math display">\[|(a_n+b_n)-(A+B)|\le|a_n-A|+|b_n-B|&lt;\varepsilon.\]</span></p>
+<p>“Splitting <span class="math inline">\(\varepsilon\)</span> into two halves” is the standard move in proofs like this. Differences are the same.</p>
+<p><strong>Product</strong>: the key is the identity obtained by adding and subtracting a term,</p>
+<p><span class="math display">\[a_nb_n-AB=a_n(b_n-B)+B(a_n-A).\]</span></p>
+<p>By the previous section a convergent sequence is bounded, say <span class="math inline">\(|a_n|\le M\)</span> (we may assume <span class="math inline">\(M&gt;0\)</span>). Then <span class="math inline">\(|a_nb_n-AB|\le M|b_n-B|+|B||a_n-A|\)</span>. Make <span class="math inline">\(|b_n-B|&lt;\frac{\varepsilon}{2M}\)</span> and <span class="math inline">\(|a_n-A|&lt;\frac{\varepsilon}{2(|B|+1)}\)</span> hold together (<span class="math inline">\(n\)</span> larger than the bigger of the two corresponding <span class="math inline">\(N\)</span>), and the right side is less than <span class="math inline">\(\varepsilon\)</span>.</p>
+<p><strong>Quotient</strong>: it suffices to prove <span class="math inline">\(\frac1{b_n}\to\frac1B\)</span> and then use the product rule. Since <span class="math inline">\(b_n\to B\ne0\)</span>, for <span class="math inline">\(n\)</span> large enough <span class="math inline">\(|b_n|&gt;\frac{|B|}2\)</span>, hence <span class="math inline">\(\left|\frac1{b_n}-\frac1B\right|=\frac{|b_n-B|}{|b_n||B|}&lt;\frac{2}{|B|^2}|b_n-B|\)</span>, which can be made smaller than any given <span class="math inline">\(\varepsilon\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: Computing limits with the rules</span></div>
+<p><span class="math display">\[\frac{2n+1}{n+3}=\frac{2+\frac1n}{1+\frac3n}\ \longrightarrow\ \frac{2+0}{1+0}=2.\]</span></p>
+<p>Dividing numerator and denominator by <span class="math inline">\(n\)</span> turns it into a combination of the known limit <span class="math inline">\(\frac1n\to0\)</span>. A direct check works too: <span class="math inline">\(\left|\frac{2n+1}{n+3}-2\right|=\frac{5}{n+3}&lt;\frac5n\)</span>, so take <span class="math inline">\(N=\lceil5/\varepsilon\rceil\)</span>. For <span class="math inline">\(\varepsilon=0.01\)</span>, <span class="math inline">\(N=500\)</span>; the actual smallest <span class="math inline">\(N\)</span> is 497 (<span class="math inline">\(\frac5{500}=0.01\)</span> is not less than <span class="math inline">\(0.01\)</span>, while <span class="math inline">\(\frac5{501}&lt;0.01\)</span>).</p>
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The hypotheses of the rules</span></div>
+<p>The rules of arithmetic require <strong>both limits to exist and be finite</strong>. With <span class="math inline">\(a_n=n\)</span> and <span class="math inline">\(b_n=-n\)</span>, <span class="math inline">\(a_n+b_n=0\to0\)</span>, but <span class="math inline">\(\lim a_n\)</span> does not exist, and one cannot write “<span class="math inline">\(\infty-\infty=0\)</span>”. <span class="math inline">\(\frac{n^2}{n}\)</span> and <span class="math inline">\(\frac{n}{n^2}\)</span> are both of type “<span class="math inline">\(\frac\infty\infty\)</span>”, yet one tends to infinity and the other to 0.</p>
+</div>
+<h3 id="s2-10">The squeeze theorem</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Squeeze theorem</span></div>
+<p>If from some term on <span class="math inline">\(b_n\le a_n\le c_n\)</span>, and <span class="math inline">\(b_n\to L\)</span>, <span class="math inline">\(c_n\to L\)</span>, then <span class="math inline">\(a_n\to L\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Given <span class="math inline">\(\varepsilon&gt;0\)</span>, for <span class="math inline">\(n\)</span> large enough <span class="math inline">\(L-\varepsilon&lt;b_n\)</span> and <span class="math inline">\(c_n&lt;L+\varepsilon\)</span>, so <span class="math inline">\(L-\varepsilon&lt;b_n\le a_n\le c_n&lt;L+\varepsilon\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example</div>
+<ol type="1">
+<li><p><span class="math inline">\(\frac{\sin n}{n}\to0\)</span>: since <span class="math inline">\(-\frac1n\le\frac{\sin n}n\le\frac1n\)</span> and both sides tend to 0. We do not need to know what <span class="math inline">\(\sin n\)</span> actually is.</p></li>
+<li><p><span class="math inline">\(\frac{n}{2^n}\to0\)</span>: by the binomial theorem, for <span class="math inline">\(n\ge2\)</span>, <span class="math inline">\(2^n=(1+1)^n\ge\binom n2=\frac{n(n-1)}2\)</span>, so <span class="math inline">\(0&lt;\frac n{2^n}\le\frac{2}{n-1}\to0\)</span>. Numerically <span class="math inline">\(\frac{10}{2^{10}}\approx0.0098\)</span> and <span class="math inline">\(\frac{20}{2^{20}}\approx0.000019\)</span>: exponential growth leaves polynomial growth far behind.</p></li>
+<li><p><span class="math inline">\(\sqrt{n+1}-\sqrt n\to0\)</span>: this is of type “<span class="math inline">\(\infty-\infty\)</span>”, so the rules do not apply. Rationalize the numerator: <span class="math inline">\(\sqrt{n+1}-\sqrt n=\frac{(\sqrt{n+1}-\sqrt n)(\sqrt{n+1}+\sqrt n)}{\sqrt{n+1}+\sqrt n}=\frac{1}{\sqrt{n+1}+\sqrt n}\)</span>, so <span class="math inline">\(0&lt;\sqrt{n+1}-\sqrt n&lt;\frac1{2\sqrt n}\to0\)</span>. For example <span class="math inline">\(\sqrt{10001}-\sqrt{10000}\approx0.0049999\)</span>, indeed less than <span class="math inline">\(\frac1{200}=0.005\)</span>.</p></li>
+</ol>
+</div>
+<p>The spirit of the squeeze theorem is “control something complicated with something simple”. Estimating series, estimating the ζ function, even the “main inequality” in the proof of GRH, all work in this spirit: we often cannot compute the exact value of a quantity, but we can trap it between two quantities we can compute.</p>
+<h2 id="s2-11">2.4 The monotone convergence theorem and completeness of the reals</h2>
+<h3 id="s2-12">A question that needs “existence”</h3>
+<p>In the examples so far we first guessed the limit <span class="math inline">\(L\)</span> and then checked it. But often we do not know what the limit is, and the limit may not even have a simple expression (like <span class="math inline">\(e\)</span> and <span class="math inline">\(\zeta(3)\)</span> later). How then do we prove that a limit <strong>exists</strong>?</p>
+<p>The most common tool is the following theorem.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Monotone convergence theorem</span></div>
+<p>A real sequence that is increasing (<span class="math inline">\(a_1\le a_2\le a_3\le\cdots\)</span>) and bounded above converges; a real sequence that is decreasing and bounded below converges.</p>
+</div>
+<p>Intuitively this is easy to accept: a sequence that keeps going up but never passes some ceiling has to “come to rest” somewhere. But think again: why must this resting point exist? The answer: <strong>it cannot be derived from the rational numbers; it captures exactly what the reals have that the rationals lack</strong>.</p>
+<h3 id="s2-13">It fails in ℚ</h3>
+<div class="box ex"><div class="bl">Example<span class="bt">: A rational sequence with no limit in ℚ</span></div>
+<p>Let <span class="math inline">\(a_1=2\)</span> and <span class="math inline">\(a_{n+1}=\frac12\left(a_n+\frac{2}{a_n}\right)\)</span>. Every term is rational:</p>
+<p><span class="math display">\[a_1=2,\quad a_2=\frac32=1.5,\quad a_3=\frac{17}{12}\approx1.41667,\quad a_4=\frac{577}{408}\approx1.4142157,\ \dots\]</span></p>
+<p><strong>Bounded below</strong>: by the AM–GM inequality, <span class="math inline">\(a_{n+1}=\frac12\left(a_n+\frac2{a_n}\right)\ge\sqrt{a_n\cdot\frac2{a_n}}=\sqrt2\)</span>.</p>
+<p><strong>Decreasing</strong>: <span class="math inline">\(a_{n+1}\le a_n\iff\frac2{a_n}\le a_n\iff a_n^2\ge2\)</span>, and the previous step already showed <span class="math inline">\(a_n\ge\sqrt2\)</span>.</p>
+<p>So in <span class="math inline">\(\R\)</span>, by the monotone convergence theorem, <span class="math inline">\(a_n\to L\)</span> with <span class="math inline">\(L\ge\sqrt2&gt;0\)</span>. Taking limits on both sides of the recursion (by the rules of arithmetic) gives <span class="math inline">\(L=\frac12\left(L+\frac2L\right)\)</span>, i.e. <span class="math inline">\(L^2=2\)</span>, <span class="math inline">\(L=\sqrt2\)</span>.</p>
+<p>But <span class="math inline">\(\sqrt2\)</span> is not rational (the classic example of proof by contradiction). So if we lived only in <span class="math inline">\(\Q\)</span>, this decreasing rational sequence, bounded below, would <strong>have no limit</strong>: the place it wants to go is a “hole” in <span class="math inline">\(\Q\)</span>. <span class="math inline">\(a_4\)</span> already differs from <span class="math inline">\(\sqrt2\approx1.4142136\)</span> by only <span class="math inline">\(2\times10^{-6}\)</span>; the neighbourhood of the “hole” is crowded with rationals, but the hole itself is not in <span class="math inline">\(\Q\)</span>.</p>
+</div>
+<p>An even plainer example: the decimal approximations to <span class="math inline">\(\sqrt2\)</span> from below, <span class="math inline">\(1,\ 1.4,\ 1.41,\ 1.414,\ 1.4142,\ \dots\)</span>, also form an increasing rational sequence bounded above by 2, which likewise has no limit in <span class="math inline">\(\Q\)</span>.</p>
+<h3 id="s2-14">Taking it as an axiom</h3>
+<p>So why does the monotone convergence theorem hold in <span class="math inline">\(\R\)</span>? A rigorous answer needs a “construction” of the reals first (via Dedekind cuts or Cauchy sequences), which is beyond the scope of this book. We do what the first chapter of most analysis textbooks does:</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Completeness of the reals (this book&#39;s axiomatic statement)</span></div>
+<p>The set of real numbers <span class="math inline">\(\R\)</span> is an ordered field containing <span class="math inline">\(\Q\)</span>, and it satisfies: <strong>every bounded monotone real sequence converges to some real number.</strong> This property is called the <strong>completeness</strong> of <span class="math inline">\(\R\)</span>.</p>
+</div>
+<p>You can understand it through infinite decimals: for an increasing sequence that is bounded above, the integer part eventually stops changing (it can only increase, and cannot pass the bound); after that the tenths digit eventually stops changing, then the hundredths digit, and so on. The digits “frozen” one by one in this way form an infinite decimal, which is the limit. The reals are “all infinite decimals”, so this limit is always in <span class="math inline">\(\R\)</span>; but an infinite non-repeating decimal is not rational, so it may not be found in <span class="math inline">\(\Q\)</span>.</p>
+<p>Why spend so many words on this axiom? Because almost every “existence” statement later in the book rests on it: the existence of <span class="math inline">\(e\)</span> and <span class="math inline">\(\pi\)</span>, of numbers like <span class="math inline">\(\zeta(3)\)</span> with no closed form, of sums of series and integrals, and even of the function values produced by analytic continuation in Chapter 10. If the stage were <span class="math inline">\(\Q\)</span> instead, all of these would fall into “holes”.</p>
+<div class="box rem"><div class="bl">Remark</div>
+<p>Completeness has several equivalent formulations: the supremum principle (a nonempty set bounded above has a least upper bound sup), the nested interval theorem, and the Cauchy criterion (a sequence whose terms get closer and closer to one another converges). On <span class="math inline">\(\R\)</span> each implies the others [standard]. This book mainly uses the monotone form. The idea of completeness reappears in another guise in Chapter 21: completing <span class="math inline">\(\Q\)</span> with respect to a different “distance” (the p-adic absolute value) gives the p-adic numbers <span class="math inline">\(\Q_p\)</span>.</p>
+</div>
+<h3 id="s2-15">Limit superior and limit inferior (intuitively)</h3>
+<p>A sequence that does not converge can still have an “eventual upper limit”. Look at <span class="math inline">\(a_n=(-1)^n\left(1+\frac1n\right)\)</span>:</p>
+<p><span class="math display">\[-2,\ 1.5,\ -1.333,\ 1.25,\ -1.2,\ 1.167,\ \dots\]</span></p>
+<p>It jumps back and forth near <span class="math inline">\(1\)</span> and <span class="math inline">\(-1\)</span> and does not converge. But its even terms tend to 1 from above and its odd terms tend to <span class="math inline">\(-1\)</span> from below. We say its <strong>limit superior</strong> is 1 and its <strong>limit inferior</strong> is <span class="math inline">\(-1\)</span>, written</p>
+<p><span class="math display">\[\limsup_{n\to\infty}a_n=1,\qquad \liminf_{n\to\infty}a_n=-1.\]</span></p>
+<p>The formal definition is once again an application of the monotone convergence theorem. For a bounded sequence, let <span class="math inline">\(M_n=\sup\{a_n,a_{n+1},a_{n+2},\dots\}\)</span>, “the least upper bound of the terms from the <span class="math inline">\(n\)</span>-th on” (its existence uses the supremum principle from the remark above, which is another form of completeness). The larger <span class="math inline">\(n\)</span>, the fewer terms are compared, so <span class="math inline">\(M_n\)</span> is decreasing; the sequence is bounded below, so <span class="math inline">\(M_n\)</span> has the same lower bound, and therefore <span class="math inline">\(M_n\)</span> converges. Its limit is defined to be <span class="math inline">\(\limsup a_n\)</span>. In the example above, <span class="math inline">\(M_n\)</span> equals <span class="math inline">\(1+\frac1m\)</span>, where <span class="math inline">\(m\)</span> is the first even number not less than <span class="math inline">\(n\)</span>, so <span class="math inline">\(M_n\to1\)</span>. The limit inferior is defined the same way using the infimum inf.</p>
+<p>You only need to remember three things:</p>
+<ol type="1">
+<li><span class="math inline">\(\limsup a_n\)</span> is the “highest level the sequence keeps reaching in the end”. <span class="math inline">\(\limsup a_n\le c\)</span> means: for every <span class="math inline">\(\varepsilon&gt;0\)</span>, from some term on all <span class="math inline">\(a_n&lt;c+\varepsilon\)</span>.</li>
+<li>It only controls the top, not the bottom. <span class="math inline">\(\limsup a_n\le c\)</span> puts no restriction at all on how negative <span class="math inline">\(a_n\)</span> can be.</li>
+<li>A sequence converges to <span class="math inline">\(L\)</span> if and only if <span class="math inline">\(\limsup a_n=\liminf a_n=L\)</span>.</li>
+</ol>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: limsup and the one-sided criterion</span></div>
+<p>[code] Through a one-sided criterion (Landau’s lemma), the Alpöge–Claude proof reduces GRH to a one-sided upper bound for a remainder: for <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span> and all sufficiently large <span class="math inline">\(x\)</span>, <span class="math display">\[R_{q_0}(x)\le C\cdot x^{-1/2+6\varepsilon},\qquad C=64\,\varphi(q_0)+3 .\]</span> Here <span class="math inline">\(\varepsilon\)</span> is a small parameter fixed in advance, not the “given <span class="math inline">\(\varepsilon\)</span>” of the ε-N definition; <span class="math inline">\(\varphi\)</span> is Euler’s function (Chapter 5).</p>
+<p>[inference] The word “one-sided” means exactly point 2 above: it only requires <span class="math inline">\(R_{q_0}(x)\)</span> not to be too large, not that <span class="math inline">\(|R_{q_0}(x)|\)</span> be small. Rewriting it in the language of this section (<span class="math inline">\(x\)</span> is a continuous variable, and the function version of the definition is <span class="math inline">\(\limsup_{x\to\infty}f(x)=\lim_{X\to\infty}\sup_{x\ge X}f(x)\)</span>, entirely analogous to the sequence version): the inequality above implies <span class="math display">\[\limsup_{x\to\infty}\,R_{q_0}(x)\,x^{1/2-6\varepsilon}\le C;\]</span> conversely, as long as this limsup is finite, there is some constant <span class="math inline">\(C&#39;\)</span> with <span class="math inline">\(R_{q_0}(x)\le C&#39;x^{-1/2+6\varepsilon}\)</span> for sufficiently large <span class="math inline">\(x\)</span>. So “a one-sided upper bound with some constant” and “the limsup is finite” are the same thing, except that the latter does not record the specific constant. This formula makes no demand at all on how negative <span class="math inline">\(R_{q_0}(x)\)</span> can be. Chapter 14 explains in detail why this criterion only needs an estimate from above; video chapter 2, “Landau’s lemma” (1:08:47), is about the same thing.</p>
+</div>
+<h2 id="s2-16">2.5 The number e</h2>
+<p>High-school textbooks tell us <span class="math inline">\(e\approx2.718\)</span> is “the base of the natural logarithm”. Now we can define it rigorously.</p>
+<p>First, where <span class="math inline">\(e\)</span> comes from. Invest 1 unit of money at 100% annual interest. Compounding once a year gives 2 at the end of the year; compounding every half year at 50% each time gives <span class="math inline">\(1.5^2=2.25\)</span>; compounding monthly gives <span class="math inline">\(\left(1+\frac1{12}\right)^{12}\approx2.613\)</span>. The more often interest is compounded, the more money, but the growth slows down. The limiting amount for “continuous compounding at every instant” is <span class="math inline">\(e\)</span>. Jacob Bernoulli first posed this question in 1683. The question is: does this limit really exist? Or does it grow without bound as the number of compoundings increases?</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Existence of e</span></div>
+<p>The sequence <span class="math inline">\(a_n=\left(1+\frac1n\right)^n\)</span> is increasing and bounded above by 3, and therefore converges. Its limit is written <span class="math inline">\(e\)</span>. Moreover</p>
+<p><span class="math display">\[e=\sum_{k=0}^{\infty}\frac1{k!}=1+1+\frac1{2!}+\frac1{3!}+\cdots.\]</span></p>
+</div>
+<p>First look at the numbers, to get a feel for how fast the two expressions converge:</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 15%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(n\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\left(1+\frac1n\right)^n\)</span></th>
+<th></th>
+<th style="text-align: right;"><span class="math inline">\(m\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\sum_{k=0}^{m}\frac1{k!}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">2</td>
+<td></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">2.25</td>
+<td></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">2.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">2.593742…</td>
+<td></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">2.708333…</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: left;">2.704814…</td>
+<td></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">2.718056…</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1000</td>
+<td style="text-align: left;">2.716924…</td>
+<td></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">2.718279…</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><span class="math inline">\(10^6\)</span></td>
+<td style="text-align: left;">2.718280…</td>
+<td></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">2.7182818011…</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(e=2.718281828459\ldots\)</span>. The left side needs a million terms to get 5 decimal places right; the right side has 7 correct decimal places by <span class="math inline">\(k=10\)</span>.</p>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>Expand</strong>. By the binomial theorem,</p>
+<p><span class="math display">\[a_n=\sum_{k=0}^{n}\binom nk\frac1{n^k},\qquad \binom nk\frac1{n^k}=\frac1{k!}\cdot\frac{n(n-1)\cdots(n-k+1)}{n^k}=\frac1{k!}\left(1-\frac1n\right)\left(1-\frac2n\right)\cdots\left(1-\frac{k-1}n\right).\]</span></p>
+<p><strong>Increasing</strong>. Replace <span class="math inline">\(n\)</span> by <span class="math inline">\(n+1\)</span>: each factor <span class="math inline">\(1-\frac jn\)</span> becomes the larger <span class="math inline">\(1-\frac j{n+1}\)</span>, so every term gets bigger; and <span class="math inline">\(a_{n+1}\)</span> has an extra term <span class="math inline">\(k=n+1\)</span> (a positive number). So <span class="math inline">\(a_{n+1}&gt;a_n\)</span>.</p>
+<p><strong>Bounded above</strong>. Each bracket is at most 1, so <span class="math inline">\(a_n\le\sum_{k=0}^n\frac1{k!}\)</span>. And for <span class="math inline">\(k\ge1\)</span>, <span class="math inline">\(k!=1\cdot2\cdot3\cdots k\ge2^{k-1}\)</span>, so</p>
+<p><span class="math display">\[a_n\le1+\sum_{k=1}^{n}\frac1{2^{k-1}}&lt;1+2=3.\]</span></p>
+<p>By the monotone convergence theorem <span class="math inline">\(a_n\)</span> converges; call the limit <span class="math inline">\(e\)</span>; and <span class="math inline">\(e\le3\)</span>.</p>
+<p><strong>Equals <span class="math inline">\(\sum 1/k!\)</span></strong>. Write <span class="math inline">\(s_m=\sum_{k=0}^m\frac1{k!}\)</span>; it too is increasing and bounded above by 3, so it converges to some <span class="math inline">\(S\)</span>. We showed above that <span class="math inline">\(a_n\le s_n\le S\)</span>, and taking the limit gives <span class="math inline">\(e\le S\)</span>. Conversely, fix <span class="math inline">\(m\)</span>; for <span class="math inline">\(n&gt;m\)</span> keep only the first <span class="math inline">\(m+1\)</span> terms (the rest are all nonnegative):</p>
+<p><span class="math display">\[a_n\ge\sum_{k=0}^{m}\frac1{k!}\left(1-\frac1n\right)\cdots\left(1-\frac{k-1}n\right).\]</span></p>
+<p>Let <span class="math inline">\(n\to\infty\)</span>: the right side has a <strong>fixed finite number of terms</strong>, each tending to <span class="math inline">\(\frac1{k!}\)</span>, so <span class="math inline">\(e\ge s_m\)</span>. This holds for every <span class="math inline">\(m\)</span>; letting <span class="math inline">\(m\to\infty\)</span> gives <span class="math inline">\(e\ge S\)</span>. So <span class="math inline">\(e=S\)</span>.</p>
+</div>
+<div class="box rem"><div class="bl">Remark</div>
+<p>There is a detail in this proof worth noticing: a finite sum can be taken to the limit term by term, but a sum “whose number of terms grows with <span class="math inline">\(n\)</span>” cannot be treated so casually. We first truncated to a fixed <span class="math inline">\(m\)</span> terms, took the limit, and then let <span class="math inline">\(m\)</span> grow. “Truncate, take the limit, then release the truncation” is an extremely common technique in analysis.</p>
+</div>
+<h2 id="s2-17">2.6 Series: adding up infinitely many numbers</h2>
+<h3 id="s2-18">Partial sums</h3>
+<p>Zeno’s paradox from ancient Greece says: to catch the tortoise, Achilles must first reach where the tortoise was, but by then the tortoise has crawled a bit further, and so on without end, so he never catches it. In the language of series, the time Achilles needs is <span class="math inline">\(1+\frac1{10}+\frac1{100}+\cdots\)</span> (assuming he runs 10 times as fast as the tortoise and the first stretch takes 1 second), and the sum of these infinitely many stretches of time is a finite <span class="math inline">\(\frac{10}9\)</span> seconds. The crux of the paradox is mistaking “infinitely many stretches” for “infinitely long”. The definition below gives “the sum of infinitely many stretches” a precise meaning.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Series and partial sums</span></div>
+<p>Given a sequence <span class="math inline">\((a_n)\)</span>, the formal sum <span class="math inline">\(\sum_{n=1}^\infty a_n=a_1+a_2+\cdots\)</span> is called a <strong>series</strong>. Its <span class="math inline">\(N\)</span>-th <strong>partial sum</strong> is the finite sum</p>
+<p><span class="math display">\[S_N=a_1+a_2+\cdots+a_N.\]</span></p>
+<p>If the sequence <span class="math inline">\((S_N)\)</span> converges to <span class="math inline">\(S\)</span>, the series is said to <strong>converge</strong>, with <strong>sum</strong> <span class="math inline">\(S\)</span>, written <span class="math inline">\(\sum_{n=1}^\infty a_n=S\)</span>; otherwise the series is said to <strong>diverge</strong>.</p>
+</div>
+<p>This definition turns “adding infinitely many numbers” into “the limit of a sequence”, and all the earlier tools apply. For the <span class="math inline">\(1-1+1-\cdots\)</span> of Section 2.1, the partial sums are <span class="math inline">\(1,0,1,0,\dots\)</span>, which diverge just like <span class="math inline">\((-1)^n\)</span>, so it has no sum and none of the three “answers” counts.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: A necessary condition for convergence</span></div>
+<p>If <span class="math inline">\(\sum a_n\)</span> converges, then <span class="math inline">\(a_n\to0\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><span class="math inline">\(a_n=S_n-S_{n-1}\)</span>, and both tend to the same <span class="math inline">\(S\)</span>, so <span class="math inline">\(a_n\to S-S=0\)</span>.</p>
+</div>
+<p>The converse is false: a series whose terms tend to 0 may still diverge; the harmonic series is the most famous example.</p>
+<h3 id="s2-19">Tails: convergence depends only on the tail</h3>
+<p>Removing or changing finitely many initial terms of a series does not affect whether it converges (only its sum). The reason: after removing the first <span class="math inline">\(k\)</span> terms, the new partial sums equal the old ones minus the constant <span class="math inline">\(S_k\)</span>. Therefore the <strong>tail</strong> of a convergent series</p>
+<p><span class="math display">\[r_N=\sum_{n=N+1}^{\infty}a_n=S-S_N\]</span></p>
+<p>always makes sense, and <span class="math inline">\(r_N\to0\)</span>. “How large is the error when the first <span class="math inline">\(N\)</span> terms approximate the sum” asks how large the tail is. Many estimates in this chapter and later end up in the form “the tail is controlled by some quantity tending to 0”.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Telescoping</span></div>
+<p><span class="math inline">\(\frac1{n(n+1)}=\frac1n-\frac1{n+1}\)</span>, so <span class="math display">\[S_N=\left(1-\frac12\right)+\left(\frac12-\frac13\right)+\cdots+\left(\frac1N-\frac1{N+1}\right)=1-\frac1{N+1}\to1.\]</span> So <span class="math inline">\(\sum_{n\ge1}\frac1{n(n+1)}=1\)</span>, and the tail is exactly <span class="math inline">\(r_N=\frac1{N+1}\)</span>. Series whose partial sums have a closed form like this are rare; the geometric series is another. For most series (including <span class="math inline">\(\sum\frac1{n^2}\)</span>) the partial sums have no closed form, and convergence has to be decided by comparison.</p>
+</div>
+<h3 id="s2-20">The geometric series</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Geometric series</span></div>
+<p>For <span class="math inline">\(|q|&lt;1\)</span>, <span class="math inline">\(\sum_{n=0}^\infty q^n=\frac1{1-q}\)</span>; for <span class="math inline">\(|q|\ge1\)</span> the series diverges.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>For <span class="math inline">\(q\ne1\)</span>, <span class="math inline">\(S_N=1+q+\cdots+q^{N}=\frac{1-q^{N+1}}{1-q}\)</span> (check by multiplying both sides by <span class="math inline">\(1-q\)</span>). For <span class="math inline">\(|q|&lt;1\)</span>, <span class="math inline">\(q^{N+1}\to0\)</span>, so <span class="math inline">\(S_N\to\frac1{1-q}\)</span>. For <span class="math inline">\(|q|\ge1\)</span>, <span class="math inline">\(|q^n|\ge1\)</span>, the terms do not tend to 0, and the necessary condition shows divergence.</p>
+</div>
+<p>For example <span class="math inline">\(\sum_{n\ge1}\left(\frac12\right)^n=\frac{1}{1-1/2}-1=1\)</span>; <span class="math inline">\(0.999\cdots=\sum_{n\ge1}\frac9{10^n}=9\cdot\frac{1/10}{1-1/10}=1\)</span>, which is the rigorous meaning of <span class="math inline">\(0.999\cdots=1\)</span>. The geometric series is the “yardstick” for all later comparisons.</p>
+<figure>
+<svg viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" fill="#1f2328" style="max-width:640px;width:100%">
+<line x1="50.0" y1="244.0" x2="620.0" y2="244.0" stroke="#1f2328" stroke-width="1"/><line x1="50.0" y1="244.0" x2="50.0" y2="20.0" stroke="#1f2328" stroke-width="1"/><line x1="64.1" y1="244.0" x2="64.1" y2="248.0" stroke="#1f2328"/><text x="64.1" y="260.0" font-size="11" text-anchor="middle">1</text><line x1="190.7" y1="244.0" x2="190.7" y2="248.0" stroke="#1f2328"/><text x="190.7" y="260.0" font-size="11" text-anchor="middle">10</text><line x1="331.5" y1="244.0" x2="331.5" y2="248.0" stroke="#1f2328"/><text x="331.5" y="260.0" font-size="11" text-anchor="middle">20</text><line x1="472.2" y1="244.0" x2="472.2" y2="248.0" stroke="#1f2328"/><text x="472.2" y="260.0" font-size="11" text-anchor="middle">30</text><line x1="613.0" y1="244.0" x2="613.0" y2="248.0" stroke="#1f2328"/><text x="613.0" y="260.0" font-size="11" text-anchor="middle">40</text><line x1="46.0" y1="244.0" x2="50.0" y2="244.0" stroke="#1f2328"/><text x="43.0" y="248.0" font-size="11" text-anchor="end">0</text><line x1="46.0" y1="193.1" x2="50.0" y2="193.1" stroke="#1f2328"/><text x="43.0" y="197.1" font-size="11" text-anchor="end">1</text><line x1="46.0" y1="142.2" x2="50.0" y2="142.2" stroke="#1f2328"/><text x="43.0" y="146.2" font-size="11" text-anchor="end">2</text><line x1="46.0" y1="91.3" x2="50.0" y2="91.3" stroke="#1f2328"/><text x="43.0" y="95.3" font-size="11" text-anchor="end">3</text><line x1="46.0" y1="40.4" x2="50.0" y2="40.4" stroke="#1f2328"/><text x="43.0" y="44.4" font-size="11" text-anchor="end">4</text><polyline points="64.1,193.1 78.1,167.6 92.2,150.7 106.3,137.9 120.4,127.8 134.4,119.3 148.5,112.0 162.6,105.6 176.7,100.0 190.7,94.9 204.8,90.3 218.9,86.0 233.0,82.1 247.0,78.5 261.1,75.1 275.2,71.9 289.3,68.9 303.3,66.1 317.4,63.4 331.5,60.8 345.6,58.4 359.6,56.1 373.7,53.9 387.8,51.8 401.9,49.7 415.9,47.8 430.0,45.9 444.1,44.1 458.1,42.3 472.2,40.6 486.3,39.0 500.4,37.4 514.4,35.8 528.5,34.3 542.6,32.9 556.7,31.5 570.7,30.1 584.8,28.8 598.9,27.5 613.0,26.2" fill="none" stroke="#c2620c" stroke-width="1.8"/><text x="614.9629629629629" y="20.2" font-size="11" text-anchor="end" fill="#c2620c">Σ1/n (diverges)</text><polyline points="64.1,193.1 78.1,180.4 92.2,174.7 106.3,171.5 120.4,169.5 134.4,168.1 148.5,167.0 162.6,166.2 176.7,165.6 190.7,165.1 204.8,164.7 218.9,164.3 233.0,164.0 247.0,163.8 261.1,163.5 275.2,163.3 289.3,163.2 303.3,163.0 317.4,162.9 331.5,162.7 345.6,162.6 359.6,162.5 373.7,162.4 387.8,162.3 401.9,162.3 415.9,162.2 430.0,162.1 444.1,162.0 458.1,162.0 472.2,161.9 486.3,161.9 500.4,161.8 514.4,161.8 528.5,161.7 542.6,161.7 556.7,161.7 570.7,161.6 584.8,161.6 598.9,161.5 613.0,161.5" fill="none" stroke="#1d4ed8" stroke-width="1.8"/><line x1="50.0" y1="160.3" x2="620.0" y2="160.3" stroke="#1d4ed8" stroke-dasharray="4 3" stroke-width="1"/><text x="614.9629629629629" y="154.3" font-size="11" text-anchor="end" fill="#1d4ed8">Σ1/n² → π²/6 ≈ 1.645</text><polyline points="64.1,218.5 78.1,205.8 92.2,199.5 106.3,196.3 120.4,194.7 134.4,193.9 148.5,193.5 162.6,193.3 176.7,193.2 190.7,193.1 204.8,193.1 218.9,193.1 233.0,193.1 247.0,193.1 261.1,193.1 275.2,193.1 289.3,193.1 303.3,193.1 317.4,193.1 331.5,193.1 345.6,193.1 359.6,193.1 373.7,193.1 387.8,193.1 401.9,193.1 415.9,193.1 430.0,193.1 444.1,193.1 458.1,193.1 472.2,193.1 486.3,193.1 500.4,193.1 514.4,193.1 528.5,193.1 542.6,193.1 556.7,193.1 570.7,193.1 584.8,193.1 598.9,193.1 613.0,193.1" fill="none" stroke="#2f8f46" stroke-width="1.8"/><line x1="50.0" y1="193.1" x2="620.0" y2="193.1" stroke="#2f8f46" stroke-dasharray="4 3" stroke-width="1"/><text x="614.9629629629629" y="193.2" font-size="11" text-anchor="end" fill="#2f8f46">Σ(1/2)ⁿ → 1</text>
+</svg>
+<figcaption>
+Figure 2.2. The first 40 partial sums of three series: the geometric series Σ(1/2)ⁿ quickly hugs 1; Σ1/n² slowly approaches π²/6; the harmonic series Σ1/n keeps slowly rising and has no limit.
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch02-partial"><div class="wcap">Interactive demo: Partial sums of series: choose a series and adjust the number of terms N (or press play); see whether the polyline of partial sums approaches a limit line<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s2-21">The harmonic series diverges</h3>
+<p>The <strong>harmonic series</strong> <span class="math inline">\(\sum\frac1n=1+\frac12+\frac13+\cdots\)</span> has terms tending to 0, and its partial sums grow very slowly:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(N\)</span></th>
+<th>10</th>
+<th>100</th>
+<th>1000</th>
+<th><span class="math inline">\(10^6\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(H_N=\sum_{n\le N}\frac1n\)</span></td>
+<td>2.928968…</td>
+<td>5.187377…</td>
+<td>7.485470…</td>
+<td>14.392726…</td>
+</tr>
+</tbody>
+</table>
+<p>A million terms get it only just past 14. Getting the partial sum above 10 takes 12367 terms. It looks as if it will stop somewhere, but it does not.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The harmonic series diverges (Oresme, c. 1350)</span></div>
+<p><span class="math inline">\(\sum_{n=1}^\infty\frac1n=\infty\)</span>, that is, the partial sums are unbounded.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Group the terms by powers of 2:</p>
+<p><span class="math display">\[1+\frac12+\underbrace{\left(\frac13+\frac14\right)}_{\ge\frac14+\frac14=\frac12}+\underbrace{\left(\frac15+\cdots+\frac18\right)}_{\ge4\cdot\frac18=\frac12}+\underbrace{\left(\frac19+\cdots+\frac1{16}\right)}_{\ge8\cdot\frac1{16}=\frac12}+\cdots\]</span></p>
+<p>Group <span class="math inline">\(k\)</span> is <span class="math inline">\(n=2^{k-1}+1,\dots,2^k\)</span>, with <span class="math inline">\(2^{k-1}\)</span> terms, each at least <span class="math inline">\(\frac1{2^k}\)</span>, so each group sums to at least <span class="math inline">\(\frac12\)</span>. Hence</p>
+<p><span class="math display">\[H_{2^k}\ge1+\frac k2.\]</span></p>
+<p><span class="math inline">\(k\)</span> can be arbitrarily large, so the partial sums are unbounded and the series diverges.</p>
+</div>
+<p>This lower bound is crude: <span class="math inline">\(H_{2^{10}}=H_{1024}\approx7.51\)</span>, while the bound only gives 6. But it is enough for “diverges”. Chapter 3 uses integrals to get the far more precise <span class="math inline">\(H_N\approx\ln N+0.5772\)</span> (<span class="math inline">\(0.5772\ldots\)</span> is Euler’s constant <span class="math inline">\(\gamma\)</span>).</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Stacking blocks</span></div>
+<p>The divergence of the harmonic series has a surprising physical meaning. Stack <span class="math inline">\(n\)</span> identical blocks of length 1 and uniform mass one on top of another at the edge of a table (one block per layer), so that the top block sticks out as far as possible without toppling. One can show (by computing centres of mass) [standard]: in the optimal stack, the <span class="math inline">\(k\)</span>-th block from the top sticks out <span class="math inline">\(\frac1{2k}\)</span> beyond the block below it (the bottom, <span class="math inline">\(n\)</span>-th block sticks out <span class="math inline">\(\frac1{2n}\)</span> beyond the table edge), and the total overhang is <span class="math inline">\(\frac12H_n\)</span>. The reason: the combined centre of mass of the top <span class="math inline">\(k\)</span> blocks must lie exactly at the edge of block <span class="math inline">\(k+1\)</span> (or the table), and shifting block <span class="math inline">\(k\)</span> out by <span class="math inline">\(\frac1{2k}\)</span> makes this condition hold exactly. Since <span class="math inline">\(H_n\to\infty\)</span>, with enough blocks the top one can stick out arbitrarily far beyond the table. But “enough” is a great many: an overhang of 2 block lengths needs <span class="math inline">\(H_n&gt;4\)</span>, i.e. 31 blocks; an overhang of 5 block lengths needs <span class="math inline">\(H_n&gt;10\)</span>, i.e. 12367 blocks. (If several blocks may sit side by side in a layer, one can get further still; that is a different problem.)</p>
+</div>
+<h3 id="s2-22">Series with nonnegative terms and the comparison test</h3>
+<p>If every term <span class="math inline">\(a_n\ge0\)</span>, the series is called a <strong>series with nonnegative terms</strong>. Its partial sums increase (each step adds a nonnegative number), so by the monotone convergence theorem:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Basic theorem on series with nonnegative terms</span></div>
+<p>A series with nonnegative terms converges if and only if its partial sums are bounded above. If it diverges, its partial sums tend to <span class="math inline">\(+\infty\)</span>.</p>
+</div>
+<p>For series with nonnegative terms, “convergence” becomes a <strong>pure question of upper bounds</strong>: we do not need to know the sum, only to show that the partial sums never exceed some number. This leads to the most useful test of all.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Comparison test</span></div>
+<p>Suppose <span class="math inline">\(0\le a_n\le b_n\)</span> from some term on. (1) If <span class="math inline">\(\sum b_n\)</span> converges, so does <span class="math inline">\(\sum a_n\)</span>; (2) if <span class="math inline">\(\sum a_n\)</span> diverges, so does <span class="math inline">\(\sum b_n\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Finitely many initial terms do not affect convergence (they only shift the partial sums by a constant), so we may assume the inequality holds for all <span class="math inline">\(n\)</span>. (1) <span class="math inline">\(\sum_{n\le N}a_n\le\sum_{n\le N}b_n\le\sum_{n=1}^\infty b_n\)</span>, so the partial sums are bounded above and the series converges. (2) is the contrapositive of (1).</p>
+</div>
+<div class="box cor"><div class="bl">Corollary<span class="bt">: Limit form</span></div>
+<p>Suppose <span class="math inline">\(a_n,b_n&gt;0\)</span> and <span class="math inline">\(\frac{a_n}{b_n}\to c\)</span> with <span class="math inline">\(0&lt;c&lt;\infty\)</span>. Then <span class="math inline">\(\sum a_n\)</span> and <span class="math inline">\(\sum b_n\)</span> either both converge or both diverge.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>For <span class="math inline">\(n\)</span> large enough, <span class="math inline">\(\frac c2&lt;\frac{a_n}{b_n}&lt;2c\)</span>, i.e. <span class="math inline">\(\frac c2b_n&lt;a_n&lt;2cb_n\)</span>; apply the comparison test once in each direction.</p>
+</div>
+<p>For example <span class="math inline">\(\sum\frac{1}{n^2+n+1}\)</span>: <span class="math inline">\(\frac{1/(n^2+n+1)}{1/n^2}\to1\)</span>, so it behaves like <span class="math inline">\(\sum\frac1{n^2}\)</span>. Whether <span class="math inline">\(\sum\frac1{n^2}\)</span> converges is exactly what the next theorem answers.</p>
+<h3 id="s2-23">The ratio test</h3>
+<p>Comparing a series with a geometric series gives a very convenient test.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Ratio test</span></div>
+<p>Suppose <span class="math inline">\(a_n&gt;0\)</span> and <span class="math inline">\(\frac{a_{n+1}}{a_n}\to\rho\)</span>. If <span class="math inline">\(\rho&lt;1\)</span>, <span class="math inline">\(\sum a_n\)</span> converges; if <span class="math inline">\(\rho&gt;1\)</span>, it diverges. If <span class="math inline">\(\rho=1\)</span> the test is inconclusive.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(\rho&lt;1\)</span>, pick <span class="math inline">\(r\)</span> with <span class="math inline">\(\rho&lt;r&lt;1\)</span>. From some <span class="math inline">\(n=m\)</span> on, <span class="math inline">\(\frac{a_{n+1}}{a_n}&lt;r\)</span>, so <span class="math inline">\(a_{m+j}&lt;a_m r^j\)</span>; comparison with the convergent geometric series <span class="math inline">\(\sum a_mr^j\)</span> gives convergence. If <span class="math inline">\(\rho&gt;1\)</span>, from some term on <span class="math inline">\(a_{n+1}&gt;a_n\)</span>, the terms do not tend to 0, and the series diverges.</p>
+</div>
+<p>Examples: for <span class="math inline">\(\sum\frac1{k!}\)</span> the ratio is <span class="math inline">\(\frac{1/(k+1)!}{1/k!}=\frac1{k+1}\to0\)</span>, so it converges; for <span class="math inline">\(\sum\frac{n}{2^n}\)</span> the ratio is <span class="math inline">\(\frac{n+1}{2n}\to\frac12\)</span>, so it converges. But for both <span class="math inline">\(\sum\frac1n\)</span> and <span class="math inline">\(\sum\frac1{n^2}\)</span> the ratio tends to 1, and one diverges while the other converges, so <span class="math inline">\(\rho=1\)</span> really says nothing. The p-series fall exactly in the blind spot of the ratio test and need the finer grouping argument below. The ratio test is used again in Chapter 9 to find the radius of convergence of power series.</p>
+<h3 id="s2-24">p-series</h3>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: p-series</span></div>
+<p>Let <span class="math inline">\(p\)</span> be real. The series <span class="math inline">\(\sum_{n=1}^\infty\frac1{n^p}\)</span> converges for <span class="math inline">\(p&gt;1\)</span> and diverges for <span class="math inline">\(p\le1\)</span>. Moreover, for <span class="math inline">\(p&gt;1\)</span></p>
+<p><span class="math display">\[\sum_{n=1}^\infty\frac1{n^p}\le\frac1{1-2^{1-p}}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong><span class="math inline">\(p\le1\)</span></strong>: then <span class="math inline">\(n^p\le n\)</span>, i.e. <span class="math inline">\(\frac1{n^p}\ge\frac1n\)</span>. The harmonic series diverges, so by the comparison test (2), <span class="math inline">\(\sum\frac1{n^p}\)</span> diverges.</p>
+<p><strong><span class="math inline">\(p&gt;1\)</span></strong>: group by powers of 2 again, but this time enlarge using the <strong>first term</strong> of each group. Group <span class="math inline">\(k\)</span> (<span class="math inline">\(k=0,1,2,\dots\)</span>) is <span class="math inline">\(n=2^k,\dots,2^{k+1}-1\)</span>, with <span class="math inline">\(2^k\)</span> terms, each <span class="math inline">\(\frac1{n^p}\le\frac1{2^{kp}}\)</span>, so</p>
+<p><span class="math display">\[\sum_{n=2^k}^{2^{k+1}-1}\frac1{n^p}\le2^k\cdot\frac1{2^{kp}}=\left(2^{1-p}\right)^k.\]</span></p>
+<p>Since <span class="math inline">\(p&gt;1\)</span>, <span class="math inline">\(r=2^{1-p}&lt;1\)</span>. Any partial sum <span class="math inline">\(S_N\)</span> is completely covered by the first few groups, so</p>
+<p><span class="math display">\[S_N\le\sum_{k=0}^{\infty}r^k=\frac1{1-r}=\frac{1}{1-2^{1-p}}.\]</span></p>
+<p>The partial sums are bounded above, and the series with nonnegative terms converges.</p>
+</div>
+<p>For <span class="math inline">\(p=2\)</span>: the upper bound is <span class="math inline">\(\frac1{1-1/2}=2\)</span>, while the true sum is <span class="math inline">\(1.6449\ldots\)</span> (Section 2.9 says it equals <span class="math inline">\(\frac{\pi^2}6\)</span>). The same grouping, with “enlarge” changed to “shrink”, is Oresme’s proof. This technique of “grouping by powers of 2” is called Cauchy condensation; it ties a series to a geometric series.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: When p is close to 1</span></div>
+<p>The p-series converges for <span class="math inline">\(p&gt;1\)</span>, but the closer <span class="math inline">\(p\)</span> is to 1, the more slowly it converges. For <span class="math inline">\(p=1.1\)</span> the sum is about <span class="math inline">\(10.58\)</span>, yet getting the partial sum within 1 of it takes about <span class="math inline">\(10^{10}\)</span> terms. So “it looks as if it has stopped” numerically and “it really converges” are two different things; only a proof can tell. Set <span class="math inline">\(p\)</span> to 1.1 in the demo above to get a feel for this.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Series with nonnegative terms and the weights in the proof</span></div>
+<p>[code] The weighted prime sum in the one-sided criterion uses the weight <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span>, where <span class="math inline">\(\chi_K\)</span> is the quadratic character of the quadratic field <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>.</p>
+<p>[standard] <span class="math inline">\(\Lambda(n)\ge0\)</span> (the von Mangoldt function, previewed in Chapter 1 and formally defined in Chapter 5) and <span class="math inline">\(\chi_K(n)\in\{-1,0,1\}\)</span> (Chapters 7 and 19), so every weight is <span class="math inline">\(\ge0\)</span>. For series with nonnegative coefficients the facts of this section (partial sums increase, convergence is equivalent to boundedness above) all hold.</p>
+<p>[standard] Nonnegativity has a classic use in analytic number theory, <strong>Landau’s theorem</strong>: suppose the Dirichlet series <span class="math inline">\(f(s)=\sum_{n\ge1}a_nn^{-s}\)</span> has coefficients <span class="math inline">\(a_n\ge0\)</span> and a finite real abscissa of convergence <span class="math inline">\(\sigma_c\)</span> (that is, the series converges for <span class="math inline">\(\operatorname{Re}s&gt;\sigma_c\)</span> and diverges for <span class="math inline">\(\operatorname{Re}s&lt;\sigma_c\)</span>). Then <span class="math inline">\(f\)</span> has a singularity at the real point <span class="math inline">\(s=\sigma_c\)</span>: <span class="math inline">\(f\)</span> cannot be analytically continued to any neighbourhood of <span class="math inline">\(\sigma_c\)</span> (complex <span class="math inline">\(s\)</span> is in Chapter 4 and analytic continuation in Chapter 10; for now just remember the shape of the result). In other words, for a series with nonnegative coefficients, “where it stops converging, a singularity appears at that point on the real axis”. The proof expands <span class="math inline">\(f\)</span> in a Taylor series at a real point to the right of <span class="math inline">\(\sigma_c\)</span> and then swaps the order of summation of a double series; that step is legitimate precisely because all the terms are nonnegative (next section: series with nonnegative terms can be rearranged freely).</p>
+<p>[inference] In the usual derivation of the one-sided criterion, Landau’s theorem (and its integral form) is applied to quantities like “the upper bound minus the remainder”, which the one-sided upper bound itself guarantees to be nonnegative. So “only a one-sided estimate is needed” comes mainly from here. As for why the proof chooses the nonnegative weight <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span>, and in which step it is used, we leave that to Chapter 14 and draw no conclusions here.</p>
+</div>
+<h2 id="s2-25">2.7 Absolute convergence, conditional convergence and rearrangement</h2>
+<h3 id="s2-26">Alternating series</h3>
+<p>When the terms have both signs, positive and negative terms can cancel, and a series may converge even though the comparison test does not apply. The most important example is the <strong>alternating harmonic series</strong></p>
+<p><span class="math display">\[1-\frac12+\frac13-\frac14+\cdots.\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Leibniz test (alternating series)</span></div>
+<p>Suppose <span class="math inline">\(b_1\ge b_2\ge b_3\ge\cdots\ge0\)</span> and <span class="math inline">\(b_n\to0\)</span>. Then <span class="math inline">\(\sum_{n=1}^\infty(-1)^{n-1}b_n=b_1-b_2+b_3-\cdots\)</span> converges, and the error of each partial sum is at most the next term: <span class="math inline">\(|S-S_n|\le b_{n+1}\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Look at the even and odd partial sums:</p>
+<ul>
+<li><span class="math inline">\(S_{2m+2}=S_{2m}+(b_{2m+1}-b_{2m+2})\ge S_{2m}\)</span>, so the even partial sums increase;</li>
+<li><span class="math inline">\(S_{2m+1}=S_{2m-1}-(b_{2m}-b_{2m+1})\le S_{2m-1}\)</span>, so the odd partial sums decrease;</li>
+<li><span class="math inline">\(S_{2m}=S_{2m-1}-b_{2m}\le S_{2m-1}\le S_1=b_1\)</span>.</li>
+</ul>
+<p>So <span class="math inline">\((S_{2m})\)</span> is increasing and bounded above by <span class="math inline">\(b_1\)</span>, converging to some <span class="math inline">\(A\)</span>; <span class="math inline">\((S_{2m+1})\)</span> is decreasing and bounded below by <span class="math inline">\(S_2\)</span>, converging to some <span class="math inline">\(B\)</span>. Also <span class="math inline">\(S_{2m+1}-S_{2m}=b_{2m+1}\to0\)</span>, so <span class="math inline">\(A=B\)</span>. The even and odd terms tend to the same number, so the whole sequence of partial sums tends to it (for a given <span class="math inline">\(\varepsilon\)</span>, take the larger of the two <span class="math inline">\(N\)</span> for the even and odd terms).</p>
+<p>The error: by the monotonicity above, <span class="math inline">\(S\)</span> always lies between consecutive partial sums <span class="math inline">\(S_n\)</span> and <span class="math inline">\(S_{n+1}\)</span>, so <span class="math inline">\(|S-S_n|\le|S_{n+1}-S_n|=b_{n+1}\)</span>.</p>
+</div>
+<p>The sum of the alternating harmonic series is <span class="math inline">\(\ln2=0.693147\ldots\)</span>. Proving this needs the Taylor expansion of the logarithm, left to Chapter 3; this chapter only needs to know that it converges. Numerically <span class="math inline">\(S_{10}\approx0.6456\)</span>, <span class="math inline">\(S_{100}\approx0.6882\)</span>, <span class="math inline">\(S_{1000}\approx0.69265\)</span>, and the errors are indeed at most <span class="math inline">\(\frac1{11}\)</span>, <span class="math inline">\(\frac1{101}\)</span>, <span class="math inline">\(\frac1{1001}\)</span> respectively.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Inserting and removing brackets</span></div>
+<p>Inserting brackets into a <strong>convergent</strong> series in any way does not change the sum: the partial sums after bracketing are just part (a subsequence) of the original sequence of partial sums, and a subsequence tends to the same limit. Oresme’s grouping uses this too: for a series with nonnegative terms, the bracketed partial sums <span class="math inline">\(H_{2^k}\)</span> are a subsequence of the original partial sums; the subsequence is unbounded, so of course the original sequence is unbounded. But <strong>removing</strong> brackets is not always allowed: <span class="math inline">\((1-1)+(1-1)+\cdots=0\)</span> converges, while <span class="math inline">\(1-1+1-1+\cdots\)</span> with the brackets removed diverges. The paradox of Section 2.1 comes from removing brackets without discrimination. If after removing brackets the terms tend to 0 and the number of terms in each bracket is bounded, removing brackets is safe (try proving it yourself). The rearrangement example in Section 2.7 first computes <span class="math inline">\(T_{3m}\)</span> and then handles <span class="math inline">\(T_{3m+1}\)</span> and <span class="math inline">\(T_{3m+2}\)</span> separately, which is exactly this.</p>
+</div>
+<h3 id="s2-27">Absolute convergence</h3>
+<div class="box def"><div class="bl">Definition<span class="bt">: Absolute and conditional convergence</span></div>
+<p>If <span class="math inline">\(\sum|a_n|\)</span> converges, <span class="math inline">\(\sum a_n\)</span> is called <strong>absolutely convergent</strong>. If <span class="math inline">\(\sum a_n\)</span> converges but <span class="math inline">\(\sum|a_n|\)</span> diverges, it is called <strong>conditionally convergent</strong>.</p>
+</div>
+<p>The alternating harmonic series is conditionally convergent: it converges, but taking absolute values gives the harmonic series, which diverges. <span class="math inline">\(\sum\frac{(-1)^{n-1}}{n^2}\)</span> on the other hand is absolutely convergent.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Absolute convergence implies convergence</span></div>
+<p>If <span class="math inline">\(\sum|a_n|\)</span> converges, then <span class="math inline">\(\sum a_n\)</span> converges, and <span class="math inline">\(\left|\sum a_n\right|\le\sum|a_n|\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Let <span class="math inline">\(c_n=a_n+|a_n|\)</span>. Then <span class="math inline">\(0\le c_n\le2|a_n|\)</span>, so <span class="math inline">\(\sum c_n\)</span> converges by comparison. Hence <span class="math inline">\(\sum a_n=\sum c_n-\sum|a_n|\)</span> is a difference of two convergent series: its partial sums are a difference of two convergent sequences, which converges by the rules of arithmetic. The inequality follows by taking the limit in the finite triangle inequality <span class="math inline">\(\left|\sum_{n\le N}a_n\right|\le\sum_{n\le N}|a_n|\)</span>.</p>
+</div>
+<p>The power of this theorem is that it turns a series with terms of both signs (and later, complex terms) into a question about a <strong>series with nonnegative terms</strong>, and for those we only need an upper bound.</p>
+<h3 id="s2-28">Rearrangement: common sense about finite sums fails for infinite sums</h3>
+<p>When adding finitely many numbers, order does not matter. What about infinite series?</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Rearrangement changes the sum</span></div>
+<p>Let <span class="math inline">\(S=1-\frac12+\frac13-\frac14+\cdots\)</span> (<span class="math inline">\(=\ln2\)</span>). Rearrange the same terms so that each positive term is followed by two negative terms:</p>
+<p><span class="math display">\[1-\frac12-\frac14+\frac13-\frac16-\frac18+\frac15-\frac1{10}-\frac1{12}+\cdots\]</span></p>
+<p>The reciprocal of each odd number is used exactly once (with a plus sign), and so is the reciprocal of each even number (<span class="math inline">\(4k-2\)</span> and <span class="math inline">\(4k\)</span> run through all even numbers), so this really is a <strong>rearrangement</strong> of the original series. Now look at group <span class="math inline">\(k\)</span> of three terms:</p>
+<p><span class="math display">\[\frac1{2k-1}-\frac1{4k-2}-\frac1{4k}=\frac1{4k-2}-\frac1{4k}=\frac12\left(\frac1{2k-1}-\frac1{2k}\right).\]</span></p>
+<p>So the <span class="math inline">\(3m\)</span>-th partial sum of the rearranged series is <span class="math inline">\(T_{3m}=\frac12S_{2m}\to\frac S2\)</span>; and <span class="math inline">\(T_{3m+1}\)</span>, <span class="math inline">\(T_{3m+2}\)</span> differ from <span class="math inline">\(T_{3m}\)</span> by at most <span class="math inline">\(\frac1{2m+1}\)</span>, so they also tend to <span class="math inline">\(\frac S2\)</span>. Conclusion:</p>
+<p><span class="math display">\[1-\frac12-\frac14+\frac13-\frac16-\frac18+\cdots=\frac12\ln2\approx0.3466.\]</span></p>
+<p>The same terms in a different order, and the sum is halved!</p>
+</div>
+<p>You can check numerically: <span class="math inline">\(T_{3}=1-\frac12-\frac14=0.25\)</span>, <span class="math inline">\(T_{30}\approx0.3344\)</span>, <span class="math inline">\(T_{300}\approx0.3453\)</span>, <span class="math inline">\(T_{3000}\approx0.34645\)</span>, indeed approaching <span class="math inline">\(\frac12\ln2=0.346574\ldots\)</span>, while the partial sums of the original series approach <span class="math inline">\(0.693147\ldots\)</span>.</p>
+<p>Mathematics has not broken down; this is a reminder that the sum of a conditionally convergent series depends on a delicate balance of “positive and negative cancelling”, and the rhythm of the cancellation is set by the order. An analogy: a conditionally convergent series is like two pools, each with infinitely much water, one filling (the positive terms) and one draining (the negative terms); the water level settles at <span class="math inline">\(\ln2\)</span> only because the valves are opened alternately in the original order. Change the rhythm, say opening the filling valve more often, and the level settles somewhere else. An absolutely convergent series is different: both pools hold only finitely much water, so however the valves are worked, the final net amount of water is the same. The two theorems below make this precise.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Absolutely convergent series can be rearranged freely</span></div>
+<p>If <span class="math inline">\(\sum a_n\)</span> converges absolutely, then every rearrangement of it converges absolutely, with the same sum.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>First, nonnegative terms.</strong> Let <span class="math inline">\(a_n\ge0\)</span> with sum <span class="math inline">\(S\)</span>, and let <span class="math inline">\(\sum b_n\)</span> be a rearrangement. The finitely many terms <span class="math inline">\(b_1,\dots,b_M\)</span> all occur among <span class="math inline">\(a_1,\dots,a_K\)</span> (<span class="math inline">\(K\)</span> the largest of their original positions), so <span class="math inline">\(\sum_{n\le M}b_n\le\sum_{n\le K}a_n\le S\)</span>. So the rearranged partial sums are bounded above, the series converges, and its sum <span class="math inline">\(T\le S\)</span>. Conversely <span class="math inline">\(\sum a_n\)</span> is a rearrangement of <span class="math inline">\(\sum b_n\)</span>, so likewise <span class="math inline">\(S\le T\)</span>. Hence <span class="math inline">\(T=S\)</span>.</p>
+<p><strong>The general case.</strong> Let <span class="math inline">\(a_n^+=\max(a_n,0)\)</span> and <span class="math inline">\(a_n^-=\max(-a_n,0)\)</span>; then <span class="math inline">\(a_n=a_n^+-a_n^-\)</span> and <span class="math inline">\(0\le a_n^\pm\le|a_n|\)</span>. By comparison, <span class="math inline">\(\sum a_n^+\)</span> and <span class="math inline">\(\sum a_n^-\)</span> both converge; they have nonnegative terms, so rearranging does not change their sums. Hence the sum of a rearrangement of <span class="math inline">\(\sum a_n\)</span>, which is <span class="math inline">\(\sum a_n^+-\sum a_n^-\)</span>, does not change either.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Riemann rearrangement theorem</span></div>
+<p>If <span class="math inline">\(\sum a_n\)</span> converges conditionally, then for every real number <span class="math inline">\(T\)</span> there is a rearrangement converging to <span class="math inline">\(T\)</span>; there are also rearrangements whose partial sums tend to <span class="math inline">\(+\infty\)</span> or <span class="math inline">\(-\infty\)</span>.</p>
+</div>
+<p>We sketch the proof; it is really a greedy algorithm.</p>
+<ol type="1">
+<li>For a conditionally convergent series, the positive part <span class="math inline">\(\sum a_n^+\)</span> and the negative part <span class="math inline">\(\sum a_n^-\)</span> <strong>both diverge to <span class="math inline">\(+\infty\)</span></strong>. Otherwise, if <span class="math inline">\(\sum a_n^+\)</span> converged, then <span class="math inline">\(\sum a_n^-=\sum(a_n^+-a_n)\)</span> would converge too, and <span class="math inline">\(\sum|a_n|=\sum a_n^++\sum a_n^-\)</span> would converge, contradicting “conditionally convergent”; similarly for <span class="math inline">\(\sum a_n^-\)</span>.</li>
+<li><strong>Greedy</strong>: take positive terms in their original order until the partial sum just exceeds <span class="math inline">\(T\)</span>; then take negative terms in order until the partial sum just drops below <span class="math inline">\(T\)</span>; and repeat. Since both the positive and the negative terms add up to infinity, every step can be completed, and every term is eventually used.</li>
+<li><strong>Convergence</strong>: each time we “overshoot” <span class="math inline">\(T\)</span>, the overshoot is at most the absolute value of the last term added; and <span class="math inline">\(a_n\to0\)</span>, so the overshoots get smaller and smaller and the partial sums are squeezed towards <span class="math inline">\(T\)</span>.</li>
+</ol>
+<p>For the alternating harmonic series with target <span class="math inline">\(T=1.5\)</span>, the greedy algorithm gives</p>
+<p><span class="math display">\[1+\frac13+\frac15-\frac12+\frac17+\frac19+\frac1{11}+\frac1{13}+\frac1{15}-\frac14+\cdots,\]</span></p>
+<p>The partial sums are <span class="math inline">\(1,\ 1.333,\ 1.533,\ 1.033,\ 1.176,\ \dots\)</span>: after passing 1.5 one negative term pulls it back, and then a run of positive terms pushes it up again. The figure and demo below show the process.</p>
+<figure>
+<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" fill="#1f2328" style="max-width:640px;width:100%">
+<line x1="50.0" y1="224.0" x2="620.0" y2="224.0" stroke="#1f2328" stroke-width="1"/><line x1="50.0" y1="224.0" x2="50.0" y2="20.0" stroke="#1f2328" stroke-width="1"/><line x1="52.9" y1="224.0" x2="52.9" y2="228.0" stroke="#1f2328"/><text x="52.9" y="240.0" font-size="11" text-anchor="middle">1</text><line x1="192.5" y1="224.0" x2="192.5" y2="228.0" stroke="#1f2328"/><text x="192.5" y="240.0" font-size="11" text-anchor="middle">50</text><line x1="335.0" y1="224.0" x2="335.0" y2="228.0" stroke="#1f2328"/><text x="335.0" y="240.0" font-size="11" text-anchor="middle">100</text><line x1="477.5" y1="224.0" x2="477.5" y2="228.0" stroke="#1f2328"/><text x="477.5" y="240.0" font-size="11" text-anchor="middle">150</text><line x1="620.0" y1="224.0" x2="620.0" y2="228.0" stroke="#1f2328"/><text x="620.0" y="240.0" font-size="11" text-anchor="middle">200</text><line x1="46.0" y1="224.0" x2="50.0" y2="224.0" stroke="#1f2328"/><text x="43.0" y="228.0" font-size="11" text-anchor="end">0</text><line x1="46.0" y1="170.3" x2="50.0" y2="170.3" stroke="#1f2328"/><text x="43.0" y="174.3" font-size="11" text-anchor="end">0.5</text><line x1="46.0" y1="116.6" x2="50.0" y2="116.6" stroke="#1f2328"/><text x="43.0" y="120.6" font-size="11" text-anchor="end">1</text><line x1="46.0" y1="62.9" x2="50.0" y2="62.9" stroke="#1f2328"/><text x="43.0" y="66.9" font-size="11" text-anchor="end">1.5</text><line x1="50.0" y1="62.94736842105263" x2="620.0" y2="62.94736842105263" stroke="#8a3b12" stroke-dasharray="4 3"/><line x1="50.0" y1="149.6" x2="620.0" y2="149.6" stroke="#1d4ed8" stroke-dasharray="4 3"/><polyline points="52.9,116.6 55.7,80.8 58.5,59.4 61.4,113.1 64.2,97.7 67.1,85.8 70.0,76.0 72.8,67.8 75.7,60.6 78.5,87.4 81.3,81.1 84.2,75.5 87.1,70.4 89.9,65.7 92.8,61.4 95.6,79.3 98.5,75.3 101.3,71.6 104.2,68.2 107.0,64.9 109.8,61.8 112.7,75.3 115.5,72.4 118.4,69.6 121.2,67.0 124.1,64.5 127.0,62.1 129.8,72.8 132.6,70.6 135.5,68.4 138.3,66.3 141.2,64.2 144.1,62.3 146.9,71.2 149.8,69.3 152.6,67.5 155.4,65.8 158.3,64.1 161.2,62.4 164.0,70.1 166.8,68.5 169.7,66.9 172.6,65.4 175.4,63.9 178.2,62.5 181.1,69.2 183.9,67.8 186.8,66.5 189.7,65.1 192.5,63.8 195.3,62.6 198.2,68.5 201.1,67.3 203.9,66.1 206.8,64.9 209.6,63.8 212.4,62.6 215.3,68.0 218.1,66.9 221.0,65.8 223.8,64.8 226.7,63.7 229.6,62.7 232.4,67.6 235.2,66.6 238.1,65.6 241.0,64.6 243.8,63.7 246.6,62.7 249.5,67.2 252.3,66.3 255.2,65.4 258.0,64.5 260.9,63.6 263.8,62.8 266.6,66.9 269.5,66.0 272.3,65.2 275.1,64.4 278.0,63.6 280.9,62.8 283.7,66.6 286.5,65.8 289.4,65.1 292.2,64.3 295.1,63.6 297.9,62.8 300.8,66.4 303.6,65.7 306.5,64.9 309.4,64.2 312.2,63.5 315.1,62.8 317.9,66.2 320.8,65.5 323.6,64.8 326.4,64.2 329.3,63.5 332.1,62.9 335.0,66.0 337.9,65.4 340.7,64.7 343.6,64.1 346.4,63.5 349.2,62.9 352.1,65.9 355.0,65.3 357.8,64.7 360.7,64.1 363.5,63.5 366.4,62.9 369.2,65.7 372.0,65.1 374.9,64.6 377.8,64.0 380.6,63.5 383.4,62.9 386.3,65.6 389.1,65.0 392.0,64.5 394.8,64.0 397.7,63.4 400.6,62.9 403.4,65.5 406.2,65.0 409.1,64.4 411.9,63.9 414.8,63.4 417.7,62.9 420.5,65.4 423.4,64.9 426.2,64.4 429.1,63.9 431.9,63.4 434.8,62.9 437.6,65.3 440.5,64.8 443.3,64.3 446.1,63.9 449.0,63.4 451.8,63.0 454.7,62.5 457.5,64.7 460.4,64.3 463.2,63.8 466.1,63.4 468.9,63.0 471.8,62.5 474.6,64.7 477.5,64.2 480.4,63.8 483.2,63.4 486.1,63.0 488.9,62.6 491.8,64.6 494.6,64.2 497.5,63.8 500.3,63.4 503.2,63.0 506.0,62.6 508.9,64.6 511.7,64.2 514.5,63.8 517.4,63.4 520.2,63.0 523.1,62.6 526.0,64.5 528.8,64.1 531.6,63.7 534.5,63.4 537.3,63.0 540.2,62.6 543.0,64.5 545.9,64.1 548.8,63.7 551.6,63.4 554.5,63.0 557.3,62.6 560.2,64.4 563.0,64.1 565.9,63.7 568.7,63.4 571.6,63.0 574.4,62.7 577.2,64.4 580.1,64.0 583.0,63.7 585.8,63.3 588.6,63.0 591.5,62.7 594.4,64.3 597.2,64.0 600.0,63.7 602.9,63.3 605.8,63.0 608.6,62.7 611.5,64.3 614.3,64.0 617.1,63.7 620.0,63.3" fill="none" stroke="#c2620c" stroke-width="1.5"/><polyline points="52.9,116.6 55.7,170.3 58.5,134.5 61.4,161.4 64.2,139.9 67.1,157.8 70.0,142.5 72.8,155.9 75.7,143.9 78.5,154.7 81.3,144.9 84.2,153.9 87.1,145.6 89.9,153.3 92.8,146.1 95.6,152.8 98.5,146.5 101.3,152.5 104.2,146.8 107.0,152.2 109.8,147.1 112.7,152.0 115.5,147.3 118.4,151.8 121.2,147.5 124.1,151.6 127.0,147.6 129.8,151.5 132.6,147.8 135.5,151.3 138.3,147.9 141.2,151.2 144.1,148.0 146.9,151.1 149.8,148.1 152.6,151.0 155.4,148.1 158.3,151.0 161.2,148.2 164.0,150.9 166.8,148.3 169.7,150.8 172.6,148.3 175.4,150.8 178.2,148.4 181.1,150.7 183.9,148.4 186.8,150.7 189.7,148.5 192.5,150.6 195.3,148.5 198.2,150.6 201.1,148.6 203.9,150.6 206.8,148.6 209.6,150.5 212.4,148.6 215.3,150.5 218.1,148.7 221.0,150.5 223.8,148.7 226.7,150.4 229.6,148.7 232.4,150.4 235.2,148.8 238.1,150.4 241.0,148.8 243.8,150.4 246.6,148.8 249.5,150.3 252.3,148.8 255.2,150.3 258.0,148.8 260.9,150.3 263.8,148.9 266.6,150.3 269.5,148.9 272.3,150.3 275.1,148.9 278.0,150.2 280.9,148.9 283.7,150.2 286.5,148.9 289.4,150.2 292.2,149.0 295.1,150.2 297.9,149.0 300.8,150.2 303.6,149.0 306.5,150.2 309.4,149.0 312.2,150.2 315.1,149.0 317.9,150.1 320.8,149.0 323.6,150.1 326.4,149.0 329.3,150.1 332.1,149.0 335.0,150.1 337.9,149.0 340.7,150.1 343.6,149.1 346.4,150.1 349.2,149.1 352.1,150.1 355.0,149.1 357.8,150.1 360.7,149.1 363.5,150.1 366.4,149.1 369.2,150.1 372.0,149.1 374.9,150.0 377.8,149.1 380.6,150.0 383.4,149.1 386.3,150.0 389.1,149.1 392.0,150.0 394.8,149.1 397.7,150.0 400.6,149.1 403.4,150.0 406.2,149.2 409.1,150.0 411.9,149.2 414.8,150.0 417.7,149.2 420.5,150.0 423.4,149.2 426.2,150.0 429.1,149.2 431.9,150.0 434.8,149.2 437.6,150.0 440.5,149.2 443.3,150.0 446.1,149.2 449.0,150.0 451.8,149.2 454.7,150.0 457.5,149.2 460.4,149.9 463.2,149.2 466.1,149.9 468.9,149.2 471.8,149.9 474.6,149.2 477.5,149.9 480.4,149.2 483.2,149.9 486.1,149.2 488.9,149.9 491.8,149.2 494.6,149.9 497.5,149.2 500.3,149.9 503.2,149.2 506.0,149.9 508.9,149.2 511.7,149.9 514.5,149.2 517.4,149.9 520.2,149.3 523.1,149.9 526.0,149.3 528.8,149.9 531.6,149.3 534.5,149.9 537.3,149.3 540.2,149.9 543.0,149.3 545.9,149.9 548.8,149.3 551.6,149.9 554.5,149.3 557.3,149.9 560.2,149.3 563.0,149.9 565.9,149.3 568.7,149.9 571.6,149.3 574.4,149.9 577.2,149.3 580.1,149.9 583.0,149.3 585.8,149.9 588.6,149.3 591.5,149.9 594.4,149.3 597.2,149.9 600.0,149.3 602.9,149.9 605.8,149.3 608.6,149.9 611.5,149.3 614.3,149.8 617.1,149.3 620.0,149.8" fill="none" stroke="#1d4ed8" stroke-width="1.2" opacity="0.8"/><text x="620.0" y="56.94736842105263" font-size="11" text-anchor="end" fill="#8a3b12">rearranged partial sums → target 1.5</text><text x="620.0" y="165.6" font-size="11" text-anchor="end" fill="#1d4ed8">original order 1 − 1/2 + 1/3 − … → ln 2 ≈ 0.693</text>
+</svg>
+<figcaption>
+Figure 2.3. In its original order (blue) the alternating harmonic series converges to ln 2; rearranging the same terms greedily (orange), the first 200 partial sums oscillate around the target 1.5 and gradually close in.
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch02-riemann"><div class="wcap">Interactive demo: Riemann rearrangement: adjust the target sum T and greedily rearrange the alternating harmonic series 1 − 1/2 + 1/3 − …; the partial sums are pulled towards T<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Why this book cares about rearrangement</span></div>
+<p>To prove the Euler product <span class="math inline">\(\zeta(s)=\prod_p\frac1{1-p^{-s}}\)</span> in Chapter 8, we expand the product into a sum of infinitely many terms and then reorganize them in the order <span class="math inline">\(n=1,2,3,\dots\)</span>. This step is legitimate precisely because “absolutely convergent series can be rearranged freely”. From now on, whenever we swap the order of summation or split a double sum into two single sums, we must first check absolute convergence.</p>
+</div>
+<h2 id="s2-29">2.8 Limits of functions and continuity (brief version)</h2>
+<p>Chapter 3 treats derivatives and integrals, which need limits of functions. A slight change to the definition for sequences does it: “<span class="math inline">\(n\)</span> large enough” becomes “<span class="math inline">\(x\)</span> close enough to <span class="math inline">\(a\)</span>”.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Limit of a function (ε-δ)</span></div>
+<p>Let <span class="math inline">\(f\)</span> be defined near the point <span class="math inline">\(a\)</span> (<span class="math inline">\(a\)</span> itself may be excluded). If</p>
+<p><span class="math display">\[\forall\varepsilon&gt;0,\ \exists\delta&gt;0,\ \forall x:\ 0&lt;|x-a|&lt;\delta\ \Longrightarrow\ |f(x)-L|&lt;\varepsilon,\]</span></p>
+<p>we say the limit of <span class="math inline">\(f(x)\)</span> as <span class="math inline">\(x\)</span> tends to <span class="math inline">\(a\)</span> is <span class="math inline">\(L\)</span>, written <span class="math inline">\(\lim_{x\to a}f(x)=L\)</span>.</p>
+</div>
+<p>The condition <span class="math inline">\(0&lt;|x-a|\)</span> excludes the point <span class="math inline">\(x=a\)</span>: a limit only cares about the behaviour of <span class="math inline">\(f\)</span> <strong>near</strong> <span class="math inline">\(a\)</span>, regardless of what <span class="math inline">\(f(a)\)</span> is or even whether it is defined.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: lim x² = 4 (x → 2)</span></div>
+<p><span class="math inline">\(|x^2-4|=|x-2|\cdot|x+2|\)</span>. First agree that <span class="math inline">\(|x-2|&lt;1\)</span>; then <span class="math inline">\(1&lt;x&lt;3\)</span> and <span class="math inline">\(|x+2|&lt;5\)</span>, so <span class="math inline">\(|x^2-4|&lt;5|x-2|\)</span>. Then also requiring <span class="math inline">\(|x-2|&lt;\frac\varepsilon5\)</span> does it. So take <span class="math inline">\(\delta=\min\left(1,\frac\varepsilon5\right)\)</span>.</p>
+<p>Concretely, for <span class="math inline">\(\varepsilon=0.01\)</span>, <span class="math inline">\(\delta=0.002\)</span>: when <span class="math inline">\(|x-2|&lt;0.002\)</span>, <span class="math inline">\(|x^2-4|&lt;5\times0.002=0.01\)</span>.</p>
+</div>
+<p>Limits as <span class="math inline">\(x\to+\infty\)</span> are defined the same way: <span class="math inline">\(\lim_{x\to+\infty}f(x)=L\)</span> means that for every <span class="math inline">\(\varepsilon&gt;0\)</span> there is an <span class="math inline">\(X\)</span> with <span class="math inline">\(|f(x)-L|&lt;\varepsilon\)</span> for <span class="math inline">\(x&gt;X\)</span>. This is almost word for word the limit of a sequence, with <span class="math inline">\(n\)</span> replaced by a continuous variable <span class="math inline">\(x\)</span>. “The size of the remainder as <span class="math inline">\(x\to\infty\)</span>” in the proof of GRH is a limit of this kind.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Continuity</span></div>
+<p>If <span class="math inline">\(\lim_{x\to a}f(x)=f(a)\)</span>, <span class="math inline">\(f\)</span> is called <strong>continuous</strong> at <span class="math inline">\(a\)</span>. A function continuous at every point of an interval is called continuous on that interval.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: A limit that does not exist, and a discontinuity</span></div>
+<p>Let <span class="math inline">\(f(x)=1\)</span> (<span class="math inline">\(x&gt;0\)</span>), <span class="math inline">\(f(x)=-1\)</span> (<span class="math inline">\(x&lt;0\)</span>), <span class="math inline">\(f(0)=0\)</span>. Near <span class="math inline">\(0\)</span>, however small <span class="math inline">\(\delta\)</span> is, <span class="math inline">\((-\delta,\delta)\)</span> contains points with <span class="math inline">\(f=1\)</span> and points with <span class="math inline">\(f=-1\)</span>, at distance 2 apart, so <span class="math inline">\(\lim_{x\to0}f(x)\)</span> does not exist (the argument is exactly the one for <span class="math inline">\((-1)^n\)</span>, with <span class="math inline">\(\varepsilon=1\)</span>). <span class="math inline">\(f\)</span> is discontinuous at 0 and continuous at every other point.</p>
+<p>Now look at <span class="math inline">\(g(x)=\frac{x^2-4}{x-2}\)</span>. It is not defined at <span class="math inline">\(x=2\)</span>, but for <span class="math inline">\(x\ne2\)</span>, <span class="math inline">\(g(x)=x+2\)</span>, so <span class="math inline">\(\lim_{x\to2}g(x)=4\)</span>. The limit exists while the function value does not, which shows precisely that a limit only looks “nearby”. The definition of the derivative (Chapter 3) is a limit of this “<span class="math inline">\(\frac00\)</span> type”.</p>
+</div>
+<p>The results of this chapter carry over [standard]:</p>
+<ul>
+<li>Limits of functions also obey the rules of arithmetic and the squeeze theorem (with the same proofs as in Section 2.3). Hence polynomials are continuous everywhere, and rational functions are continuous wherever the denominator is nonzero.</li>
+<li><strong>Sequential characterization</strong>: <span class="math inline">\(\lim_{x\to a}f(x)=L\)</span> if and only if <span class="math inline">\(f(x_n)\to L\)</span> for every sequence with <span class="math inline">\(x_n\ne a\)</span> and <span class="math inline">\(x_n\to a\)</span>. In particular, a continuous function commutes with limits of sequences: <span class="math inline">\(x_n\to a\)</span> implies <span class="math inline">\(f(x_n)\to f(a)\)</span>. This is what Section 2.4 used when “taking limits” on both sides of the recursion.</li>
+<li><strong>Intermediate value theorem</strong>: if a continuous function on a closed interval <span class="math inline">\([a,b]\)</span> has <span class="math inline">\(f(a)&lt;0&lt;f(b)\)</span>, then there is a <span class="math inline">\(c\)</span> with <span class="math inline">\(f(c)=0\)</span>. The proof needs completeness of the reals: over <span class="math inline">\(\Q\)</span>, <span class="math inline">\(f(x)=x^2-2\)</span> has opposite signs at the ends of <span class="math inline">\([1,2]\)</span> yet no rational zero.</li>
+</ul>
+<p>The exponential functions <span class="math inline">\(2^x\)</span>, <span class="math inline">\(e^x\)</span>, the logarithm <span class="math inline">\(\ln x\)</span> and the trigonometric function <span class="math inline">\(\sin x\)</span> are all continuous on their domains; Chapter 3 discusses them more systematically.</p>
+<p>Chapter 3 uses the language of this section in three places: the derivative is the limit of the “slope of a secant” <span class="math inline">\(\frac{f(x+h)-f(x)}{h}\)</span> as <span class="math inline">\(h\to0\)</span>; the integral is the limit of “sums of areas of small rectangles” as the partition gets finer; and big O notation <span class="math inline">\(f(x)=O(g(x))\)</span> is shorthand for “<span class="math inline">\(\frac{f(x)}{g(x)}\)</span> is eventually bounded”, a close relative of the limsup above. So brief as this section is, it is the entrance to the next chapter.</p>
+<h2 id="s2-30">2.9 The ζ function makes its first appearance</h2>
+<p>Now we have enough tools to meet the protagonist of the whole book.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: The Riemann ζ function (real version)</span></div>
+<p>For real <span class="math inline">\(s&gt;1\)</span>, define</p>
+<p><span class="math display">\[\zeta(s)=\sum_{n=1}^{\infty}\frac1{n^s}=1+\frac1{2^s}+\frac1{3^s}+\cdots.\]</span></p>
+</div>
+<p>By the p-series theorem of Section 2.6, this series converges for <span class="math inline">\(s&gt;1\)</span> and diverges for <span class="math inline">\(s\le1\)</span>; in particular at <span class="math inline">\(s=1\)</span> it is the harmonic series. So <span class="math inline">\(\zeta(s)\)</span> is a function defined on the interval <span class="math inline">\((1,+\infty)\)</span>.</p>
+<h3 id="s2-31">Estimates by squeezing</h3>
+<p>Doing the grouping argument for p-series a little more carefully traps <span class="math inline">\(\zeta(s)\)</span> between two explicit expressions. We already have the upper bound; for the lower bound, shrink using the <strong>last term</strong> of each group: group <span class="math inline">\(k\)</span> is <span class="math inline">\(n=2^k+1,\dots,2^{k+1}\)</span> (<span class="math inline">\(k\ge0\)</span>), with <span class="math inline">\(2^k\)</span> terms, each at least <span class="math inline">\(\frac1{2^{(k+1)s}}\)</span>, so the group sum is at least <span class="math inline">\(2^{-s}\left(2^{1-s}\right)^k\)</span>. Adding the term 1 for <span class="math inline">\(n=1\)</span> gives</p>
+<p><span class="math display">\[1+\frac{2^{-s}}{1-2^{1-s}}\ \le\ \zeta(s)\ \le\ \frac1{1-2^{1-s}}\qquad(s&gt;1).\]</span></p>
+<p>From this we can read off how ζ behaves at the two ends:</p>
+<ul>
+<li><strong><span class="math inline">\(s\to1^+\)</span></strong>: <span class="math inline">\(1-2^{1-s}\to0^+\)</span>, the lower bound on the left tends to <span class="math inline">\(+\infty\)</span>, so <span class="math inline">\(\zeta(s)\to+\infty\)</span>. This echoes “the series diverges at <span class="math inline">\(s=1\)</span>”. Chapter 3 uses integrals to get the more precise <span class="math inline">\(\zeta(s)=\frac1{s-1}+O(1)\)</span>; numerically <span class="math inline">\(\zeta(1.01)\approx100.578\)</span>, almost exactly <span class="math inline">\(\frac1{0.01}+0.5772\)</span>.</li>
+<li><strong><span class="math inline">\(s\to+\infty\)</span></strong>: <span class="math inline">\(0\le\zeta(s)-1\le\frac{2^{1-s}}{1-2^{1-s}}\to0\)</span>, so <span class="math inline">\(\zeta(s)\to1\)</span>. Intuitively, for large <span class="math inline">\(s\)</span> the terms <span class="math inline">\(2^{-s},3^{-s},\dots\)</span> are all negligible.</li>
+<li>Also, each term <span class="math inline">\(n^{-s}\)</span> decreases as <span class="math inline">\(s\)</span> increases, so <span class="math inline">\(\zeta(s)\)</span> is strictly decreasing on <span class="math inline">\((1,\infty)\)</span>.</li>
+</ul>
+<h3 id="s2-32">Table of values</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(s\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\zeta(s)\)</span></th>
+<th style="text-align: left;">lower bound <span class="math inline">\(1+\frac{2^{-s}}{1-2^{1-s}}\)</span></th>
+<th style="text-align: left;">upper bound <span class="math inline">\(\frac1{1-2^{1-s}}\)</span></th>
+<th style="text-align: left;">note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1.01</td>
+<td style="text-align: left;">100.5779…</td>
+<td style="text-align: left;">72.89</td>
+<td style="text-align: left;">144.77</td>
+<td style="text-align: left;">close to the point of divergence <span class="math inline">\(s=1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.1</td>
+<td style="text-align: left;">10.58445…</td>
+<td style="text-align: left;">7.966</td>
+<td style="text-align: left;">14.93</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.5</td>
+<td style="text-align: left;">2.612375…</td>
+<td style="text-align: left;">2.207</td>
+<td style="text-align: left;">3.414</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">1.644934…</td>
+<td style="text-align: left;">1.5</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><span class="math inline">\(=\pi^2/6\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">1.202057…</td>
+<td style="text-align: left;">1.167</td>
+<td style="text-align: left;">1.333</td>
+<td style="text-align: left;">Apéry’s constant, no known closed form</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">1.082323…</td>
+<td style="text-align: left;">1.071</td>
+<td style="text-align: left;">1.143</td>
+<td style="text-align: left;"><span class="math inline">\(=\pi^4/90\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">1.017343…</td>
+<td style="text-align: left;">1.016</td>
+<td style="text-align: left;">1.032</td>
+<td style="text-align: left;"><span class="math inline">\(=\pi^6/945\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">1.000995…</td>
+<td style="text-align: left;">1.000978</td>
+<td style="text-align: left;">1.001957</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s2-33">The Basel problem</h3>
+<p>What is <span class="math inline">\(\zeta(2)=1+\frac14+\frac19+\frac1{16}+\cdots\)</span>? The question was posed by the Italian mathematician Mengoli around 1650 and defeated many mathematicians, including the brothers Jacob and Johann Bernoulli; it is named after Basel, the Swiss city that was home to the Bernoulli family and to Euler. In 1734–1735 Euler gave the answer:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The Basel problem (Euler)</span></div>
+<p><span class="math display">\[\zeta(2)=\sum_{n=1}^\infty\frac1{n^2}=\frac{\pi^2}{6}=1.6449340668\ldots\]</span></p>
+</div>
+<p>A sum about integers, with <span class="math inline">\(\pi\)</span> in the answer: this was astonishing at the time. This chapter does not prove it: the tools in hand (ε-N and comparison) can only show that it converges and that it lies between 1.5 and 2. Numerically, <span class="math inline">\(\sum_{n\le1000}\frac1{n^2}\approx1.643935\)</span>, about <span class="math inline">\(0.001\)</span> short of <span class="math inline">\(\frac{\pi^2}6\)</span>, roughly <span class="math inline">\(\frac1{1000}\)</span>, consistent with the estimate “tail <span class="math inline">\(\sum_{n&gt;N}\frac1{n^2}\approx\frac1N\)</span>” (explained with integrals in Chapter 3).</p>
+<p>Euler’s original argument was very bold. He knew that a polynomial factors according to its roots, so “by analogy” he took <span class="math inline">\(\frac{\sin x}{x}\)</span> (zero at <span class="math inline">\(x=\pm\pi,\pm2\pi,\dots\)</span>, with value 1 at <span class="math inline">\(x=0\)</span>) to be expressible as</p>
+<p><span class="math display">\[\frac{\sin x}{x}=\left(1-\frac{x^2}{\pi^2}\right)\left(1-\frac{x^2}{4\pi^2}\right)\left(1-\frac{x^2}{9\pi^2}\right)\cdots.\]</span></p>
+<p>On the other hand <span class="math inline">\(\sin x=x-\frac{x^3}{6}+\cdots\)</span> (the Taylor expansion of Chapter 3), so <span class="math inline">\(\frac{\sin x}x=1-\frac{x^2}6+\cdots\)</span>. Compare the coefficients of <span class="math inline">\(x^2\)</span> on the two sides: multiplying out the right side, the coefficient of <span class="math inline">\(x^2\)</span> is <span class="math inline">\(-\frac1{\pi^2}\left(1+\frac14+\frac19+\cdots\right)\)</span>, so <span class="math inline">\(\zeta(2)=\frac{\pi^2}6\)</span>. The argument was not rigorous at the time (can an infinite product be expanded like this?); later Euler himself and others gave more rigorous arguments. The idea of “treating an infinite product like a polynomial” itself becomes rigorous in Chapter 8 (infinite products) and Chapter 10 (the Γ function).</p>
+<p>We will meet it again in other ways. With the complex-analytic tools of Chapter 9 (residues) one can recompute <span class="math inline">\(\frac{\pi^2}6\)</span>. More generally, every <span class="math inline">\(\zeta(2k)\)</span> (<span class="math inline">\(k\in\Z_{&gt;0}\)</span>) is a rational multiple of <span class="math inline">\(\pi^{2k}\)</span>, with coefficient given by the Bernoulli number <span class="math inline">\(B_{2k}\)</span> [standard]: <span class="math inline">\(\zeta(2k)=\frac{(-1)^{k+1}B_{2k}(2\pi)^{2k}}{2\,(2k)!}\)</span>; for example <span class="math inline">\(B_2=\frac16\)</span> gives <span class="math inline">\(\zeta(2)=\frac{\pi^2}6\)</span>. In Chapter 22, on the modular form <span class="math inline">\(\Delta\)</span> and 691, that 691 is the numerator of <span class="math inline">\(B_{12}=-\frac{691}{2730}\)</span>, and it also appears in <span class="math inline">\(\zeta(12)=\frac{691\,\pi^{12}}{638512875}\)</span>.</p>
+<h3 id="s2-34">ζ and the primes: a preview</h3>
+<p>Why should a sum of <span class="math inline">\(\frac1{n^s}\)</span> have anything to do with primes? Euler discovered that for <span class="math inline">\(s&gt;1\)</span>,</p>
+<p><span class="math display">\[\zeta(s)=\prod_{p\ \text{prime}}\frac{1}{1-p^{-s}}=\frac1{1-2^{-s}}\cdot\frac1{1-3^{-s}}\cdot\frac1{1-5^{-s}}\cdots.\]</span></p>
+<p>Each factor <span class="math inline">\(\frac1{1-p^{-s}}=1+p^{-s}+p^{-2s}+\cdots\)</span> is a geometric series (an old friend from this chapter); multiplying them all out, by the fundamental theorem of arithmetic (Chapter 5), each <span class="math inline">\(n^{-s}\)</span> appears exactly once. This step multiplies infinitely many infinite series and rearranges the result; doing it rigorously needs absolute convergence and infinite products, which is the content of Chapter 8.</p>
+<p>Here is just one pretty consequence: if there were only finitely many primes, the right side would be a product of finitely many numbers and would tend to the finite value <span class="math inline">\(\prod_p\frac1{1-p^{-1}}\)</span> as <span class="math inline">\(s\to1^+\)</span>; but the left side <span class="math inline">\(\zeta(s)\to+\infty\)</span>. Contradiction! So there are infinitely many primes. This is the first example of “studying primes with analysis”, and the starting point of all of analytic number theory, GRH included. The fact proved in this chapter, “<span class="math inline">\(\zeta(s)\to+\infty\)</span> (<span class="math inline">\(s\to1^+\)</span>)”, is a key link here.</p>
+<h3 id="s2-35">Looking ahead: the alternating ζ and complex s</h3>
+<p><strong>The alternating version.</strong> Let <span class="math inline">\(\eta(s)=1-\frac1{2^s}+\frac1{3^s}-\cdots\)</span>. By the Leibniz test it converges for all <span class="math inline">\(s&gt;0\)</span> (the terms <span class="math inline">\(\frac1{n^s}\)</span> decrease to 0), a larger range than for <span class="math inline">\(\zeta(s)\)</span>. Exercise 8 asks you to prove that for <span class="math inline">\(s&gt;1\)</span></p>
+<p><span class="math display">\[\eta(s)=\left(1-2^{1-s}\right)\zeta(s).\]</span></p>
+<p>For example <span class="math inline">\(\eta(2)=\frac12\cdot\frac{\pi^2}6=\frac{\pi^2}{12}\approx0.8225\)</span> and <span class="math inline">\(\eta(1)=\ln2\)</span>. The right side of this identity makes no sense for <span class="math inline">\(0&lt;s&lt;1\)</span>, but the left side does, so we can <strong>use the left side to define</strong> <span class="math inline">\(\zeta(s)=\frac{\eta(s)}{1-2^{1-s}}\)</span> for <span class="math inline">\(0&lt;s&lt;1\)</span>. Computed this way, for example, <span class="math inline">\(\zeta(\tfrac12)\approx-1.4604\)</span>. This is the simplest shadow of “analytic continuation” in Chapter 10: the series itself diverges there, but the function can be extended there in a reasonable way.</p>
+<p><strong>Complex <span class="math inline">\(s\)</span>.</strong> The Riemann Hypothesis is about complex <span class="math inline">\(s=\sigma+it\)</span>. Chapter 4 defines complex powers <span class="math inline">\(n^{-s}=e^{-s\ln n}\)</span> and shows <span class="math inline">\(|n^{-s}|=n^{-\sigma}\)</span>. So for <span class="math inline">\(\sigma&gt;1\)</span>, <span class="math inline">\(\sum|n^{-s}|=\sum n^{-\sigma}\)</span> is a convergent p-series, the series <span class="math inline">\(\sum n^{-s}\)</span> <strong>converges absolutely</strong>, and so its sum does not depend on the order of summation and is a well-defined number. But the nontrivial zeros the Riemann Hypothesis is about all lie in <span class="math inline">\(0&lt;\sigma&lt;1\)</span>, where the series <span class="math inline">\(\sum n^{-s}\)</span> does not converge at all [standard] (roughly speaking, the partial sum <span class="math inline">\(\sum_{n\le N}n^{-s}\)</span> has size about <span class="math inline">\(\frac{N^{1-\sigma}}{|1-s|}\)</span>, which grows without bound with <span class="math inline">\(N\)</span>), so analytic continuation must come first.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Where the definition of ζ is used</span></div>
+<p>[standard] In the Dirichlet L-function <span class="math inline">\(L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}\)</span> we have <span class="math inline">\(|\chi(n)|\le1\)</span>, so by comparison with p-series it converges absolutely for <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>. This is the first step in defining L-functions in Chapter 13.</p>
+<p>[code] The statement <code>grh</code> that the proof proves is: for every Dirichlet character <span class="math inline">\(\chi\)</span>, <span class="math inline">\(L(s,\chi)\)</span> has no zeros in <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>. Note that the strip <span class="math inline">\(\frac12&lt;\operatorname{Re}s\le1\)</span> is already outside the range where the series converges absolutely, so the series definition of this chapter is only the starting point; talking about zeros there needs the analytic continuation of Chapter 10.</p>
+<p>The video prologue’s “ζ and the Euler product” (09:02) and “analytic continuation” (14:00) start from the series definition of this section; chapter 1 of the GRH tutorial (Dirichlet characters and Euler products) assumes the reader already knows the absolute convergence and rearrangement of this chapter.</p>
+</div>
+<h2 id="s2-36">Summary</h2>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>The ε-N definition of the limit of a sequence: for every precision <span class="math inline">\(\varepsilon\)</span> there is a position <span class="math inline">\(N\)</span> after which all terms are within <span class="math inline">\(\varepsilon\)</span> of <span class="math inline">\(L\)</span>. <span class="math inline">\(N\)</span> may depend on <span class="math inline">\(\varepsilon\)</span> and need not be the smallest.</li>
+<li>The rules of arithmetic and the squeeze theorem save us from going back to the definition every time; the spirit of squeezing (controlling what we cannot compute with what we can) runs through the whole book.</li>
+<li>The monotone convergence theorem is the axiomatic form of completeness of the reals; it fails in <span class="math inline">\(\Q\)</span> (rational approximations to <span class="math inline">\(\sqrt2\)</span>). It guarantees limits like <span class="math inline">\(e\)</span> and <span class="math inline">\(\zeta(3)\)</span> that “cannot be written down but exist”, and gives the definition of limsup.</li>
+<li><span class="math inline">\(\limsup\)</span> is the “eventual upper limit” and controls only the top; GRH’s one-sided criterion needs only an estimate of the remainder from above.</li>
+<li>The sum of a series is the limit of its partial sums. The geometric series converges for <span class="math inline">\(|q|&lt;1\)</span>; the harmonic series diverges (Oresme’s grouping); the p-series converges for <span class="math inline">\(p&gt;1\)</span> and diverges for <span class="math inline">\(p\le1\)</span> (grouping by powers of 2).</li>
+<li>A series with nonnegative terms converges if and only if its partial sums are bounded above; the comparison test is the most used tool.</li>
+<li>Absolute convergence implies convergence and allows arbitrary rearrangement; the sum of a conditionally convergent series (like <span class="math inline">\(1-\frac12+\frac13-\cdots\)</span>) depends on the order, and Riemann’s rearrangement theorem says it can be rearranged to any value.</li>
+<li>The ε-δ definitions of limits of functions and continuity are translations of the sequence definition, preparing for Chapter 3.</li>
+<li><span class="math inline">\(\zeta(s)=\sum n^{-s}\)</span> converges for real <span class="math inline">\(s&gt;1\)</span> and tends to infinity as <span class="math inline">\(s\to1^+\)</span>; <span class="math inline">\(\zeta(2)=\frac{\pi^2}6\)</span>. For complex <span class="math inline">\(s\)</span> it converges absolutely when <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>; further left needs analytic continuation.</li>
+</ul>
+</div>
+<h2 id="s2-37">Exercises</h2>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove <span class="math inline">\(\frac{3n-1}{n+2}\to3\)</span> from the ε-N definition, and for <span class="math inline">\(\varepsilon=0.01\)</span> find a workable <span class="math inline">\(N\)</span> and the smallest <span class="math inline">\(N\)</span>.</li>
+<li>Let <span class="math inline">\(|q|&gt;1\)</span>. Prove that the sequence <span class="math inline">\(q^n\)</span> diverges. (Hint: it is unbounded.)</li>
+<li>Use the squeeze theorem to prove <span class="math inline">\(\frac{n^2}{2^n}\to0\)</span>. (Hint: for <span class="math inline">\(n\ge3\)</span>, <span class="math inline">\(2^n\ge\binom n3\)</span>.)</li>
+<li><ol type="1">
+<li>Prove <span class="math inline">\(\sum_{n=1}^\infty\frac1{n(n+1)}=1\)</span>. (2) Use <span class="math inline">\(\frac1{n^2}\le\frac1{n(n-1)}\)</span> (<span class="math inline">\(n\ge2\)</span>) to give another proof that <span class="math inline">\(\sum\frac1{n^2}\le2\)</span>.</li>
+</ol></li>
+<li>Decide convergence and give reasons: (a) <span class="math inline">\(\sum\frac{n}{n^2+1}\)</span>; (b) <span class="math inline">\(\sum\frac{1}{n\sqrt n}\)</span>; (c) <span class="math inline">\(\sum\frac{2^n}{3^n+n}\)</span>; (d) <span class="math inline">\(\sum\frac{(-1)^n}{\sqrt n}\)</span> (absolutely or conditionally convergent?).</li>
+<li>Find the limit superior and limit inferior of <span class="math inline">\(a_n=(-1)^n+\frac1n\)</span>. What about <span class="math inline">\(b_n=\sin\frac{n\pi}{2}\)</span>?</li>
+<li>★ Prove that <span class="math inline">\(e\)</span> is irrational. (Hint: if <span class="math inline">\(e=\frac pq\)</span>, consider <span class="math inline">\(q!\left(e-\sum_{k=0}^q\frac1{k!}\right)\)</span> and show it is an integer strictly between 0 and 1.)</li>
+<li>★ Prove that for <span class="math inline">\(s&gt;1\)</span>, <span class="math inline">\(\eta(s)=\left(1-2^{1-s}\right)\zeta(s)\)</span>, where <span class="math inline">\(\eta(s)=\sum_{n\ge1}(-1)^{n-1}n^{-s}\)</span>.</li>
+<li>★ Let <span class="math inline">\(S=1-\frac12+\frac13-\cdots\)</span>. Prove that the rearrangement <span class="math inline">\(1+\frac13-\frac12+\frac15+\frac17-\frac14+\cdots\)</span> (two positive terms followed by one negative term) has sum <span class="math inline">\(\frac32S\)</span>.</li>
+<li>Prove from the ε-δ definition: (a) <span class="math inline">\(\lim_{x\to3}(2x+1)=7\)</span>; (b) <span class="math inline">\(\lim_{x\to1}\frac1x=1\)</span>.</li>
+</ol>
+</div>
+<h2 id="s2-38">Hints and answers</h2>
+<p><strong>1.</strong> <span class="math inline">\(\left|\frac{3n-1}{n+2}-3\right|=\frac7{n+2}&lt;\frac7n\)</span>, so take <span class="math inline">\(N=\lceil7/\varepsilon\rceil\)</span>; for <span class="math inline">\(\varepsilon=0.01\)</span>, <span class="math inline">\(N=700\)</span> works. Exactly: <span class="math inline">\(\frac7{n+2}&lt;0.01\iff n&gt;698\)</span>, so the smallest <span class="math inline">\(N\)</span> is 698.</p>
+<p><strong>2.</strong> Write <span class="math inline">\(|q|=1+h\)</span> with <span class="math inline">\(h&gt;0\)</span>; then <span class="math inline">\(|q^n|\ge1+nh\)</span> is unbounded. A convergent sequence is bounded (Section 2.2), so it diverges.</p>
+<p><strong>3.</strong> For <span class="math inline">\(n\ge3\)</span>, <span class="math inline">\(2^n\ge\binom n3=\frac{n(n-1)(n-2)}6\)</span>, so <span class="math inline">\(0&lt;\frac{n^2}{2^n}\le\frac{6n}{(n-1)(n-2)}\to0\)</span>.</p>
+<p><strong>4.</strong> (1) <span class="math inline">\(\frac1{n(n+1)}=\frac1n-\frac1{n+1}\)</span>, and the partial sums telescope to <span class="math inline">\(1-\frac1{N+1}\to1\)</span>. (2) <span class="math inline">\(\sum_{n\le N}\frac1{n^2}\le1+\sum_{n=2}^N\frac1{(n-1)n}=1+\left(1-\frac1N\right)&lt;2\)</span>.</p>
+<p><strong>5.</strong> (a) Diverges: <span class="math inline">\(\frac{n/(n^2+1)}{1/n}\to1\)</span>, so it behaves like the harmonic series. (b) Converges: a p-series with <span class="math inline">\(p=\frac32&gt;1\)</span>. (c) Converges: <span class="math inline">\(\frac{2^n}{3^n+n}\le\left(\frac23\right)^n\)</span>; compare with a geometric series. (d) Converges by the Leibniz test; the series of absolute values is the p-series with <span class="math inline">\(p=\frac12\)</span>, which diverges, so the convergence is conditional.</p>
+<p><strong>6.</strong> The even terms <span class="math inline">\(1+\frac1n\to1\)</span> and the odd terms <span class="math inline">\(-1+\frac1n\to-1\)</span>, so <span class="math inline">\(\limsup a_n=1\)</span> and <span class="math inline">\(\liminf a_n=-1\)</span>. <span class="math inline">\(b_n\)</span> runs <span class="math inline">\(1,0,-1,0,1,0,-1,0,\dots\)</span>, so <span class="math inline">\(\limsup b_n=1\)</span> and <span class="math inline">\(\liminf b_n=-1\)</span>.</p>
+<p><strong>7.</strong> Suppose <span class="math inline">\(e=\frac pq\)</span>. Let <span class="math inline">\(x=q!\left(e-\sum_{k=0}^q\frac1{k!}\right)\)</span>. Since <span class="math inline">\(q!\,e=(q-1)!\,p\)</span> and <span class="math inline">\(q!/k!\)</span> (<span class="math inline">\(k\le q\)</span>) are integers, <span class="math inline">\(x\)</span> is an integer. On the other hand <span class="math inline">\(x=\sum_{k&gt;q}\frac{q!}{k!}=\frac1{q+1}+\frac1{(q+1)(q+2)}+\cdots\)</span>, which is greater than 0 and less than <span class="math inline">\(\frac1{q+1}+\frac1{(q+1)^2}+\cdots=\frac1q\le1\)</span>. There is no integer between 0 and 1, a contradiction.</p>
+<p><strong>8.</strong> For <span class="math inline">\(s&gt;1\)</span> both series converge absolutely and can be split and rearranged freely. <span class="math inline">\(\eta(s)=\sum_n n^{-s}-2\sum_{n\text{ even}}n^{-s}=\zeta(s)-2\sum_{m\ge1}(2m)^{-s}=\zeta(s)-2\cdot2^{-s}\zeta(s)=\left(1-2^{1-s}\right)\zeta(s)\)</span>.</p>
+<p><strong>9.</strong> Write <span class="math inline">\(S\)</span> and <span class="math inline">\(\frac S2=\frac12-\frac14+\frac16-\frac18+\cdots\)</span> with zeros inserted: <span class="math inline">\(\frac S2=0+\frac12+0-\frac14+0+\frac16+0-\frac18+\cdots\)</span>. Adding two convergent series term by term (adding partial sums, by the rules of arithmetic) gives <span class="math inline">\(\frac32S=1+0+\frac13-\frac12+\frac15+0+\frac17-\frac14+\cdots\)</span>, and removing the zero terms (which does not change the limit of the partial sums; it only deletes some repeated partial sums) gives the required rearrangement.</p>
+<p><strong>10.</strong> (a) <span class="math inline">\(|2x+1-7|=2|x-3|\)</span>; take <span class="math inline">\(\delta=\frac\varepsilon2\)</span>. (b) Agree that <span class="math inline">\(|x-1|&lt;\frac12\)</span>; then <span class="math inline">\(x&gt;\frac12\)</span> and <span class="math inline">\(\left|\frac1x-1\right|=\frac{|x-1|}{x}&lt;2|x-1|\)</span>; take <span class="math inline">\(\delta=\min\left(\frac12,\frac\varepsilon2\right)\)</span>.</p>
+<div class="pn"><a href="ch01.html">← Chapter 1 The language of mathematics: sets, functions, quantifiers and proofs</a><span></span><a href="ch03.html">Chapter 3 Calculus in a hurry: derivatives, integrals, Taylor expansions and big O →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch02.js"></script><script>GRHW.mountAll()</script></body></html>
