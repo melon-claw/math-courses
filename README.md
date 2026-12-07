@@ -12,7 +12,7 @@ The material was written in Chinese first (`zh/`). English translations live in 
 |---|---|---|
 | The Riemann Zeros Blackboard | [en/riemann/](en/riemann/) | [zh/riemann/](zh/riemann/) |
 | The Story of the Proof of Fermat's Last Theorem | [en/fermat-story/](en/fermat-story/) | [zh/fermat-story/](zh/fermat-story/) |
-| Post-Quantum Cryptography Blackboard | [en/pqc/](en/pqc/) | [zh/pqc/](zh/pqc/) + 4 PDF volumes |
+| Post-Quantum Cryptography Blackboard + 4 PDF volumes | [en/pqc/](en/pqc/) · [PDFs](en/pdf/) `pqc-1` … `pqc-4-ecc` | [zh/pqc/](zh/pqc/) · [PDFs](zh/pdf/) |
 | GRH Proof Chapter Guide | [en/grh-lean-guide/](en/grh-lean-guide/) | [zh/grh-lean-guide/](zh/grh-lean-guide/) |
 | Intro to TLA+ | [en/tla/](en/tla/) | [zh/tla/](zh/tla/) |
 | Lean 4 from Zero: Reading grh-lean (14 chapters) | planned | [zh/lean/](zh/lean/) · [PDF](zh/pdf/lean4-intro.pdf) |
@@ -24,7 +24,7 @@ The material was written in Chinese first (`zh/`). English translations live in 
 - One folder per language (`zh/`, `en/`) holding the published static pages and a `pdf/` folder. GitHub Pages serves the `main` branch root; the root `index.html` redirects to `en/` and links every language.
 - `src/<lang>/`: Markdown sources, interactive widgets and build tools for the books.
   - `src/zh/grh`, `src/zh/flt`, `src/zh/lean`: `python3 tools/build.py` builds `site/` and the PDF (needs pandoc, Node `katex@0.16.11`, Python `playwright`, Chrome and Noto CJK fonts). Lean code blocks are compiled with Lean v4.35.0 + Mathlib; results are cached in `leancheck/results.json`.
-  - `src/zh/pqc`: `bash tools/build.sh book1 src` and so on (pandoc → KaTeX → headless Chrome).
+  - `src/zh/pqc`, `src/en/pqc`: `bash tools/build.sh book1 src` and so on (pandoc → KaTeX → headless Chrome; the scripts expect a working copy in `/tmp/build` or `/tmp/build-en` with `node_modules` holding `katex` and `@fontsource/noto-serif-sc`, `noto-sans-sc`).
   - `src/zh/tla`: TLA+ specs, TLC output, Hypothesis tests and the matching Lean files.
 
 ## Notes
