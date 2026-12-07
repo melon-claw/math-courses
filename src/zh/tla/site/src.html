@@ -221,7 +221,7 @@ StarvationFree == \A i \in {0,1} : []&lt;&gt;(pc[i] = "cs")   <span class="c">\*
 <li>装好 Java 11 以上版本，从 <a href="https://github.com/tlaplus/tlaplus/releases">TLA+ 的 GitHub 发布页</a>下载 <code>tla2tools.jar</code>。也可以直接在 VS Code 里装 TLA+ 插件。</li>
 <li>模型检查：<code>java -cp tla2tools.jar tlc2.TLC DieHard</code>（会自动读同名的 <code>DieHard.cfg</code>；要换配置就加 <code>-config 其他.cfg</code>）。</li>
 <li>PlusCal 要先翻译：<code>java -cp tla2tools.jar pcal.trans -nocfg Transfer.tla</code>，翻译结果会直接写回同一个文件。</li>
-<li>本文所有 <code>.tla</code>、<code>.cfg</code>、<code>.lean</code> 和 Python 测试文件，都在项目文件夹 <code>tla-intro/</code> 里。</li>
+<li>本文所有 <code>.tla</code>、<code>.cfg</code>、<code>.lean</code> 和 Python 测试文件，都在本仓库的 <a href="https://github.com/melon-claw/math-courses/tree/main/src/zh/tla"><code>src/zh/tla/</code></a> 目录里。</li>
 </ol>
 <div class="box ex"><div class="bl">写规约的套路</div>
 <p>1. 先列出变量，再写 <code>TypeOK</code>（每个变量的取值范围）。2. 写 Init，然后把每一种“事件”写成一个动作，Next 就是这些动作的“或”。3. 先检查 TypeOK，再加真正关心的不变式。4. <b>故意改坏规约</b>，确认 TLC 能抓到错误。这一步可以防止你的性质是平凡成立的，后面 AI 那一节会再提到。5. 最后加上公平性，检查活性。</p></div>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro to TLA+: from model checking to Lean</title>
+<style>
+
+:root{color-scheme:light dark;
+--paper:light-dark(#fdfcf8,#16181b);--ink:light-dark(#1f2328,#e6e3dc);--mute:light-dark(#6b7280,#9aa0a8);
+--line:light-dark(#e5e2d9,#2e3238);--accent:light-dark(#8a3b12,#e39a6b);--blue:light-dark(#1d4ed8,#8ab4ff);
+--code:light-dark(#f3f1ea,#1f2226);--icode:light-dark(#f0ede4,#262a2f);
+--ok:light-dark(#2f8f46,#6fd08a);--bad:light-dark(#c53030,#ff8a8a);
+--box:light-dark(#f6f4ee,#1d2024);--boxb:light-dark(#8b8571,#6b6658);
+--ex:light-dark(#effaf1,#17241b);--exb:#2f8f46;--warn:light-dark(#fff1f1,#2a1a1a);--warnb:#c53030;
+--def:light-dark(#eef4ff,#18202e);--defb:#3b6fd8;--out:light-dark(#f7f7f4,#1a1c1f);--outbad:light-dark(#fff4f4,#261b1b);--outok:light-dark(#f1faf3,#18231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;font-size:17px;line-height:1.85;overflow-x:clip}
+h1,h2,h3,nav,table,.bl,.w,.tag,button,.cap{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--icode);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:.8em 1em;border-radius:6px;overflow-x:auto;font-size:.82em;line-height:1.5;margin:.8em 0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+pre .c{color:light-dark(#7a8a7a,#8fa58f);font-style:italic}
+main{max-width:860px;margin:0 auto;padding:1.5em clamp(1em,4vw,2.5em) 5em}
+header.cover{padding:2.2em 0 1em;border-bottom:2px solid var(--line)}
+header.cover h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:.1em 0 .3em;color:var(--accent);text-wrap:balance}
+header.cover .sub{color:var(--mute);font-size:1.05em}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:.2em 1.1em;overflow-x:auto;padding:.5em clamp(1em,4vw,2.5em);font-size:.82em;white-space:nowrap;padding-inline:max(clamp(1em,4vw,2.5em),calc((100% - 860px)/2 + 2.5em))}
+nav.toc a{flex:none;color:var(--mute)}nav.toc a:hover{color:var(--accent)}
+html{scroll-padding-top:56px}
+h2{font-size:1.45em;margin:2.4em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--line);color:var(--accent);line-height:1.35}
+h3{font-size:1.12em;margin:1.6em 0 .4em}
+table{border-collapse:collapse;margin:1em 0;font-size:.85em;width:100%}
+th,td{border:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.box{margin:1.2em 0;padding:.7em 1em .5em;border-left:4px solid var(--boxb);background:var(--box);border-radius:0 6px 6px 0}
+.box .bl{font-size:.8em;font-weight:700;color:var(--boxb);margin-bottom:.1em}
+.box.ex{background:var(--ex);border-color:var(--exb)}.box.ex .bl{color:var(--exb)}
+.box.warn{background:var(--warn);border-color:var(--warnb)}.box.warn .bl{color:var(--warnb)}
+.box.def{background:var(--def);border-color:var(--defb)}.box.def .bl{color:var(--defb)}
+.box p{margin:.3em 0 .5em}
+.run{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:1em 0}
+.run .cap{display:flex;flex-wrap:wrap;gap:.2em .8em;font-size:.74em;padding:.3em .9em;background:var(--box);color:var(--mute)}
+.run .cap b{color:var(--ink)}
+.run pre{margin:0;border-radius:0;background:var(--out);max-height:26em}
+.run.bad pre{background:var(--outbad)}.run.bad .cap .tag{color:var(--bad);font-weight:700}
+.run.ok pre{background:var(--outok)}.run.ok .cap .tag{color:var(--ok);font-weight:700}
+.run.src pre{background:var(--code)}
+.w{border:1px solid var(--line);border-radius:10px;padding:1em;margin:1.2em 0;background:light-dark(#fff,#1b1e22);font-size:.92em}
+.w .wt{font-weight:700;color:var(--accent);margin-bottom:.5em}
+.btns{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+button{font-size:15px;min-height:40px;padding:.3em .8em;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--accent);color:light-dark(#fff,#16181b);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.jugs{display:flex;gap:2em;align-items:flex-end;justify-content:center;padding:.5em 0}
+.jug{display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:.85em}
+.jug .glass{position:relative;width:70px;border:3px solid var(--mute);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;background:light-dark(#fafafa,#121417)}
+.jug .water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(light-dark(#5aa9e6,#3b7fb8),light-dark(#2b6cb0,#24527e));transition:height .35s}
+.jug .lvl{position:absolute;left:0;right:0;border-top:1px dashed light-dark(#bbb,#444);font-size:10px;color:var(--mute);text-align:right;padding-right:3px}
+.jug .num{font-size:1.4em;font-weight:700}
+.hist{font-family:"JetBrains Mono",Menlo,monospace;font-size:.8em;background:var(--code);border-radius:6px;padding:.5em .8em;max-height:12em;overflow:auto;white-space:pre-wrap}
+.procs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8em;margin:.6em 0}
+.proc{border:1px solid var(--line);border-radius:8px;padding:.6em .8em;font-family:"JetBrains Mono",Menlo,monospace;font-size:.8em;line-height:1.7}
+.proc .ln{padding:0 .4em;border-radius:3px}.proc .ln.cur{background:light-dark(#ffe8c2,#4a3416);box-shadow:inset 3px 0 #c2620c}
+.vars{display:flex;flex-wrap:wrap;gap:1.2em;font-size:1.05em;margin:.3em 0}
+.vars b{font-size:1.25em}.neg{color:var(--bad)}
+.msg{min-height:1.6em;font-size:.9em}
+.msg.bad{color:var(--bad);font-weight:700}.msg.ok{color:var(--ok);font-weight:700}
+label.tg{display:inline-flex;align-items:center;gap:.4em;font-size:.9em;cursor:pointer}
+.small{font-size:.85em;color:var(--mute)}
+ol.refs{font-size:.88em;padding-left:1.4em}ol.refs li{margin:.25em 0}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.jug .water{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main style="padding-bottom:0">
+<header class="cover">
+<h1>Intro to TLA+: finding concurrency bugs with a model checker, then comparing with Lean</h1>
+<div class="sub">A companion to <i>Lean 4 from Zero</i> · for engineers who code and are learning Lean · every piece of TLA+, Python and Lean code here was actually run, and the output is pasted verbatim (TLC build 2026.12.06, Hypothesis 6.170, Lean 4.35.0)</div>
+</header>
+</main>
+<nav class="toc" aria-label="Sections">
+<a href="#map">Tool map</a><a href="#what">What is TLA+</a><a href="#clock">Ex 1 Clock</a><a href="#jugs">Ex 2 Jugs</a><a href="#bank">Ex 3 Transfer race</a><a href="#mutex">Ex 4 Mutex</a><a href="#howto">Try it yourself</a><a href="#pbt">PBT</a><a href="#lean">Same examples in Lean</a><a href="#vs">TLA+ vs Lean</a><a href="#ai">AI &amp; formal methods</a><a href="#refs">References</a>
+</nav>
+<main>
+
+<p>This piece starts from the Pragmatic Engineer podcast interview with Hillel Wayne<a href="#r1">[1]</a>, a formal methods consultant and author of <i>Logic for Programmers</i>. It answers three questions: what tools engineers use for "formal verification"; what TLA+ actually is and how to get started; and how it compares with Lean.</p>
+
+<div class="box def"><div class="bl">The one-sentence version</div>
+<p><b>PBT is spot-checking, TLA+ is checking everything in a small world, and Lean gives a proof for the whole infinite world.</b> They don't conflict: guard everyday code with PBT, check concurrent and distributed designs with TLA+, and hand the most critical core algorithms to Lean, Dafny or Verus for proof.</p></div>
+
+<h2 id="map">1. Tool map: verifying the "design" or the "code"</h2>
+<p>"Formal verification" covers two very different routes. <b>The first verifies the design</b>: write a separate mathematical model, far more abstract than the code, and let a machine walk through every state of the model. <b>The second verifies the code</b>: write preconditions, postconditions and invariants into the real code and prove the code satisfies them. Besides these there are <b>lightweight methods</b> such as property-based testing, which are by far the most widely used.</p>
+
+<table class="stack">
+<thead><tr><th>Category</th><th>Tool</th><th>Good at</th><th>Who uses it (with sources)</th></tr></thead>
+<tbody>
+<tr><td>Design · model checking</td><td><b>TLA+ / PlusCal</b> (Lamport), TLC, Apalache</td><td>Concurrency, distributed protocols, consistency</td><td>AWS: 10 systems including DynamoDB and S3, finding a data-loss bug whose shortest reproduction took 35 steps<a href="#r2">[2]</a>; Azure Cosmos DB consistency levels<a href="#r4">[4]</a></td></tr>
+<tr><td>Design · model checking</td><td><b>P</b> (open-sourced by AWS)</td><td>Models written as state machines, close to how engineers think</td><td>Verifying the index protocol when S3 moved to strongly consistent reads; EBS, DynamoDB, Aurora; PObserve checks production logs against the spec<a href="#r3">[3]</a></td></tr>
+<tr><td>Design · model checking</td><td><b>Quint</b></td><td>TLA+'s logic with syntax familiar to programmers</td><td>Mostly blockchain protocol teams</td></tr>
+<tr><td>Design · relational modelling</td><td><b>Alloy</b></td><td>Data structures, permissions, relational constraints</td><td>Zave used it to find bugs in the Chord protocol<a href="#r2">[2]</a></td></tr>
+<tr><td>Design · other</td><td>NuSMV, PRISM (probabilistic), mCRL2, Event-B</td><td>Hardware, protocols, probabilistic systems</td><td>The "other tools" mentioned on the podcast<a href="#r1">[1]</a></td></tr>
+<tr><td>Code · automated proof</td><td><b>Dafny</b></td><td>A programming language with specs, proved automatically by SMT</td><td>Early versions of AWS's Cedar authorization language<a href="#r3">[3]</a></td></tr>
+<tr><td>Code · Rust</td><td><b>Verus</b>, <b>Kani</b>, Prusti, Creusot</td><td>Verus for proofs; Kani for bounded model checking</td><td>Kani is used on Firecracker<a href="#r3">[3]</a>, and AWS launched a challenge to verify the Rust standard library<a href="#r6">[6]</a>; Verus comes from Microsoft Research<a href="#r7">[7]</a></td></tr>
+<tr><td>Code · other languages</td><td>SPARK/Ada, Frama-C (C), OpenJML (Java), Why3, F*, KeYmaera X</td><td>Aviation, railways, embedded systems, crypto libraries, hybrid systems</td><td>The podcast mentions SPARK, Frama-C, OpenJML and KeYmaera X<a href="#r1">[1]</a></td></tr>
+<tr><td>Theorem provers</td><td><b>Lean 4</b>, Rocq (Coq), Isabelle/HOL, HOL Light</td><td>Proofs for all cases, the most expressive</td><td>Cedar is now modelled in Lean with differential testing against Rust<a href="#r5">[5]</a>; seL4 (Isabelle); CompCert (Rocq); AWS used HOL Light to prove RSA optimizations on Graviton<a href="#r3">[3]</a></td></tr>
+<tr><td>Lightweight methods</td><td>Property-based testing (Hypothesis, QuickCheck, proptest, fast-check), deterministic simulation</td><td>Tests the real code directly, lowest cost</td><td>S3's ShardStore uses PBT throughout<a href="#r3">[3]</a></td></tr>
+</tbody></table>
+
+<h2 id="what">2. What is TLA+?</h2>
+<p>TLA+ is a specification language designed by Leslie Lamport; the name stands for "Temporal Logic of Actions". It is not a programming language: there is no compiler and it generates no code. You write down <b>how the system is allowed to change</b> and <b>what you want the system to satisfy</b>, then hand it to the model checker TLC, which enumerates every reachable state.</p>
+
+<div class="box def"><div class="bl">Five core concepts</div>
+<p><b>State</b>: a value for each variable, such as <code>hr = 3</code>. <b>Behaviour</b>: a sequence of states, that is, one run of the system.</p>
+<p><b>Init</b>: a predicate describing the initial states. <b>Next</b>: a predicate describing "one step". It mentions both the current value <code>x</code> and the next value <code>x'</code>, so <code>x' = x + 1</code> is not an assignment but a statement about two consecutive states.</p>
+<p><b>Invariant</b>: holds in every reachable state; it says "something bad never happens". <b>Liveness</b>: says "something good eventually happens"; for example <code>&lt;&gt;P</code> means P eventually holds and <code>[]&lt;&gt;P</code> means P holds infinitely often.</p>
+<p><b>Stuttering</b>: by default TLA+ allows a step in which the system does nothing. So to prove that something "eventually happens" you need a <b>fairness</b> condition such as <code>WF</code> (weak fairness): if an action stays enabled, it is eventually taken.</p></div>
+
+<table>
+<thead><tr><th>Syntax</th><th>Meaning</th><th>Syntax</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>/\</code>  <code>\/</code>  <code>~</code></td><td>and, or, not</td><td><code>x'</code></td><td>value of x in the next state</td></tr>
+<tr><td><code>#</code></td><td>not equal</td><td><code>[][Next]_v</code></td><td>each step either satisfies Next or leaves v unchanged</td></tr>
+<tr><td><code>\in</code>  <code>1..12</code></td><td>element of, integer range</td><td><code>[]P</code>  <code>&lt;&gt;P</code></td><td>P always holds, P eventually holds</td></tr>
+<tr><td><code>[i \in S |-&gt; e]</code></td><td>function (like a dictionary)</td><td><code>WF_v(A)</code></td><td>weak fairness of action A</td></tr>
+<tr><td><code>\A x \in S : P</code></td><td>for all</td><td><code>\E x \in S : P</code></td><td>exists</td></tr>
+</tbody></table>
+<p><b>PlusCal</b> is a C-like pseudocode written inside TLA+ comments. The translator <code>pcal.trans</code> turns it into real TLA+. <b>Labels</b> in PlusCal (<code>Check:</code>, <code>Withdraw:</code>) mark the atomic steps: statements under one label run in a single step, and other processes can interleave between labels. Examples 3 and 4 are written in PlusCal and read more like ordinary code. AWS engineers also report finding PlusCal easier than writing TLA+ directly<a href="#r2">[2]</a>.</p>
+
+<h2 id="clock">3. Example 1: a clock (Lamport's first lesson)</h2>
+<p>Start with a system whose answer everyone knows, to get familiar with TLC's output. The model is a clock that shows only the hour; the hand has positions 1 to 12. It starts at 1, adds one each step, and goes back to 1 after 12. The spec needs only two lines: <code>HCini</code> says it starts at 1 and <code>HCnxt</code> says how it steps (<code>hr'</code> is "hr in the next step", <code>#</code> means "not equal").</p>
+<p>Then we <b>deliberately</b> write a false property: <code>NeverMidnight == hr # 12</code>, meaning "this clock never points at 12" (Midnight in the name means 12 o'clock). It is obviously false, so how does TLC refute it? It prints a concrete run, step by step, up to the state that violates the property. That path is called a <b>counterexample</b>. In later examples the counterexample becomes a real concurrency bug, but the output format is exactly the same.</p>
+<div class="run src"><div class="cap"><b>HourClock.tla</b></div><pre><code>---------------------------- MODULE HourClock ----------------------------
+EXTENDS Naturals
+VARIABLE hr
+
+HCini  == hr = 1                 <span class="c">\* start at 1 (Lamport's original has hr \in 1..12)</span>
+HCnxt  == hr&#x27; = IF hr # 12 THEN hr + 1 ELSE 1
+HC     == HCini /\ [][HCnxt]_hr /\ WF_hr(HCnxt)
+EventuallyNoon == []&lt;&gt;(hr = 12)   <span class="c">\* liveness: keeps coming back to 12</span>
+
+TypeOK == hr \in 1..12
+NeverMidnight == hr # 12          <span class="c">\* a deliberately false "property" for TLC to refute</span>
+=============================================================================</code></pre></div>
+<div class="run src"><div class="cap"><b>HourClock.cfg</b><span>model config: which Init/Next to use and which properties to check</span></div><pre><code>INIT HCini
+NEXT HCnxt
+INVARIANT TypeOK
+INVARIANT NeverMidnight</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC output</b><span class="tag">violation found</span><span>(parsing log omitted)</span></div><pre>Error: Invariant NeverMidnight is violated.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+hr = 1
+
+State 2: &lt;HCnxt&gt;
+hr = 2
+
+State 3: &lt;HCnxt&gt;
+hr = 3
+
+State 4: &lt;HCnxt&gt;
+hr = 4
+
+State 5: &lt;HCnxt&gt;
+hr = 5
+
+State 6: &lt;HCnxt&gt;
+hr = 6
+
+State 7: &lt;HCnxt&gt;
+hr = 7
+
+State 8: &lt;HCnxt&gt;
+hr = 8
+
+State 9: &lt;HCnxt&gt;
+hr = 9
+
+State 10: &lt;HCnxt&gt;
+hr = 10
+
+State 11: &lt;HCnxt&gt;
+hr = 11
+
+State 12: &lt;HCnxt&gt;
+hr = 12
+
+12 states generated, 12 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 12.</pre></div>
+<p>TLC searches breadth-first, so the counterexample it gives is always the <b>shortest</b>: 11 steps from 1 o'clock to 12.</p>
+<p>Next check the liveness property <code>EventuallyNoon == []&lt;&gt;(hr = 12)</code>, "the clock keeps coming back to 12". First without fairness, giving only <code>INIT</code> and <code>NEXT</code>:</p>
+<div class="run bad"><div class="cap"><b>TLC output: HourClockNoFair.cfg</b><span class="tag">liveness violated</span></div><pre>Error: Temporal property EventuallyNoon was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: &lt;Initial predicate&gt;
+hr = 1
+
+State 2: &lt;HCnxt&gt;
+hr = 2
+
+State 3: &lt;HCnxt&gt;
+hr = 3
+
+State 4: &lt;HCnxt&gt;
+hr = 4
+
+State 5: &lt;HCnxt&gt;
+hr = 5
+
+State 6: &lt;HCnxt&gt;
+hr = 6
+
+State 7: &lt;HCnxt&gt;
+hr = 7
+
+State 8: &lt;HCnxt&gt;
+hr = 8
+
+State 9: &lt;HCnxt&gt;
+hr = 9
+
+State 10: &lt;HCnxt&gt;
+hr = 10
+
+State 11: &lt;HCnxt&gt;
+hr = 11
+
+State 12: Stuttering
+13 states generated, 12 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 12.</pre></div>
+<p>The last line of the counterexample is <code>Stuttering</code>: after reaching 11 the clock can stop forever. In TLA+ that is a legal behaviour. With <code>SPECIFICATION HC</code>, the spec that includes <code>WF_hr(HCnxt)</code>, it passes:</p>
+<div class="run ok"><div class="cap"><b>TLC output: HourClockLive.cfg</b><span class="tag">passes</span></div><pre>Model checking completed. No error has been found.
+13 states generated, 12 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 12.</pre></div>
+<div class="box"><div class="bl">Why stuttering is allowed by default</div><p>Lamport designed it this way on purpose. A spec only describes what is "allowed to happen" and never forces anything to happen. That way a spec of just a clock does not conflict when combined with a larger spec of the whole system: the clock may stay still while other parts move. "Must happen" has to be written explicitly as a fairness condition.</p></div>
+
+<h2 id="jugs">4. Example 2: the water jug puzzle, where the counterexample is the answer</h2>
+<p>In the film <i>Die Hard with a Vengeance</i> there is a puzzle: with only a 5-gallon jug and a 3-gallon jug, measure exactly 4 gallons. You may fill a jug, empty it, or pour one into the other until the first is empty or the second is full.</p>
+<p>The trick: write "<b>you can never measure 4 gallons</b>" as the invariant <code>big # 4</code>. If the puzzle has a solution, TLC will report that this invariant is violated, and the counterexample it gives is exactly the solution.</p>
+<div class="run src"><div class="cap"><b>DieHard.tla</b></div><pre><code>------------------------------ MODULE DieHard ------------------------------
+EXTENDS Naturals
+VARIABLES big, small      <span class="c">\* 5-gallon jug, 3-gallon jug</span>
+
+TypeOK == small \in 0..3 /\ big \in 0..5
+
+Init == big = 0 /\ small = 0
+
+FillSmall  == small&#x27; = 3 /\ big&#x27; = big
+FillBig    == big&#x27; = 5   /\ small&#x27; = small
+EmptySmall == small&#x27; = 0 /\ big&#x27; = big
+EmptyBig   == big&#x27; = 0   /\ small&#x27; = small
+
+Min(m, n) == IF m &lt; n THEN m ELSE n
+SmallToBig == /\ big&#x27;   = Min(big + small, 5)
+              /\ small&#x27; = small - (big&#x27; - big)
+BigToSmall == /\ small&#x27; = Min(big + small, 3)
+              /\ big&#x27;   = big - (small&#x27; - small)
+
+Next == \/ FillSmall \/ FillBig \/ EmptySmall \/ EmptyBig
+        \/ SmallToBig \/ BigToSmall
+
+NotSolved == big # 4      <span class="c">\* "you can never measure 4 gallons": TLC's counterexample is the solution</span>
+=============================================================================</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC output</b><span class="tag">NotSolved violated = solution found</span></div><pre>Error: Invariant NotSolved is violated.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ big = 0
+/\ small = 0
+
+State 2: &lt;FillBig&gt;
+/\ big = 5
+/\ small = 0
+
+State 3: &lt;BigToSmall&gt;
+/\ big = 2
+/\ small = 3
+
+State 4: &lt;EmptySmall&gt;
+/\ big = 2
+/\ small = 0
+
+State 5: &lt;BigToSmall&gt;
+/\ big = 0
+/\ small = 2
+
+State 6: &lt;FillBig&gt;
+/\ big = 5
+/\ small = 2
+
+State 7: &lt;BigToSmall&gt;
+/\ big = 4
+/\ small = 3
+
+73 states generated, 14 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 7.</pre></div>
+
+<div class="w" id="wjug">
+<div class="wt">Try it: pour the water yourself, or let the model checker do it</div>
+<div class="jugs">
+ <div class="jug"><div class="glass" id="gb" style="height:150px"></div><div><span class="num" id="nb">0</span> / 5 gallons</div></div>
+ <div class="jug"><div class="glass" id="gs" style="height:90px"></div><div><span class="num" id="ns">0</span> / 3 gallons</div></div>
+</div>
+<div class="btns" id="jbtns"></div>
+<div class="btns"><button class="pri" id="jbfs">Let TLC do it: breadth-first search</button><button id="jreset">Reset</button></div>
+<div class="msg" id="jmsg">Goal: exactly 4 gallons in the 5-gallon jug.</div>
+<div class="hist" id="jhist" aria-live="polite"></div>
+</div>
+<p>The whole state space has only 16 states (TLC had found 14 of them by the time it found the solution), so TLC finishes in under a second. Real systems have far larger state spaces, which is why specs use small constants, such as only 2 or 3 processes in Example 3.</p>
+
+<h2 id="bank">5. Example 3: a transfer race, the classic check-then-act bug</h2>
+<p>Alice has $10, and N transfer requests arrive at once, each for any amount from 1 to 10. Each transfer first checks the balance, then withdraws, then credits Bob. The problem is that "check" and "withdraw" sit under two different labels, so another process can run in between.</p>
+<div class="run src"><div class="cap"><b>Transfer.tla</b> (PlusCal part; the TLA+ translation below it is generated by pcal.trans and omitted here)</div><pre><code>------------------------------ MODULE Transfer ------------------------------
+EXTENDS Integers, TLC
+CONSTANT N            <span class="c">\* number of simultaneous transfer requests</span>
+
+(* --algorithm transfer
+variables alice = 10, bob = 0;
+
+process Wire \in 1..N
+variables amount \in 1..10;
+begin
+  Check:
+    if alice &gt;= amount then        <span class="c">\* first check the balance ...</span>
+  Withdraw:
+      alice := alice - amount;      <span class="c">\* ... then withdraw: others can run in between</span>
+  Deposit:
+      bob := bob + amount;
+    end if;
+end process;
+end algorithm; *)
+
+NoOverdraft == alice &gt;= 0</code></pre></div>
+<div class="run src"><div class="cap"><b>Transfer.cfg</b></div><pre><code>CONSTANT N = 2
+SPECIFICATION Spec
+INVARIANT NoOverdraft</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC output</b><span class="tag">overdraft</span></div><pre>Error: Invariant NoOverdraft is violated.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ alice = 10
+/\ bob = 0
+/\ amount = &lt;&lt;1, 10&gt;&gt;
+/\ pc = &lt;&lt;&quot;Check&quot;, &quot;Check&quot;&gt;&gt;
+
+State 2: &lt;Check(1)&gt;
+/\ alice = 10
+/\ bob = 0
+/\ amount = &lt;&lt;1, 10&gt;&gt;
+/\ pc = &lt;&lt;&quot;Withdraw&quot;, &quot;Check&quot;&gt;&gt;
+
+State 3: &lt;Check(2)&gt;
+/\ alice = 10
+/\ bob = 0
+/\ amount = &lt;&lt;1, 10&gt;&gt;
+/\ pc = &lt;&lt;&quot;Withdraw&quot;, &quot;Withdraw&quot;&gt;&gt;
+
+State 4: &lt;Withdraw(1)&gt;
+/\ alice = 9
+/\ bob = 0
+/\ amount = &lt;&lt;1, 10&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Withdraw&quot;&gt;&gt;
+
+State 5: &lt;Withdraw(2)&gt;
+/\ alice = -1
+/\ bob = 0
+/\ amount = &lt;&lt;1, 10&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Deposit&quot;&gt;&gt;
+
+1358 states generated, 1140 distinct states found, 500 states left on queue.
+The depth of the complete state graph search is 5.</pre></div>
+<p>Reading this trace: the two requests are for 1 and 10. Both processes pass the balance check while alice is still 10; then both withdraw in turn, 10 − 1 − 10 = −1. This is the <b>TOCTOU</b> (time-of-check to time-of-use) bug Hillel specifically mentions on the show<a href="#r1">[1]</a>. Note that <code>amount = &lt;&lt;1, 10&gt;&gt;</code> was also chosen by TLC itself: the spec only says <code>amount \in 1..10</code>, and it tries all 100 combinations.</p>
+
+<div class="w" id="wbank">
+<div class="wt">Try it: you are the thread scheduler</div>
+<div class="small">The two transfers are fixed at 6 and 7, and alice starts with $10. Press P1 or P2 to advance that process by one step (one label). Try to make the balance negative.</div>
+<div class="btns"><label class="tg"><input type="checkbox" id="batomic"> Use the fixed version (check and withdraw under one label)</label></div>
+<div class="procs" id="bprocs"></div>
+<div class="vars" id="bvars"></div>
+<div class="btns"><button id="bp1">Step P1</button><button id="bp2">Step P2</button><button id="bfs2" class="pri">Enumerate all interleavings</button><button id="breset">Reset</button></div>
+<div class="msg" id="bmsg"></div>
+</div>
+
+<h3>The fix: merge check and withdraw into one atomic step</h3>
+<div class="run src"><div class="cap"><b>TransferFixed.tla</b> (PlusCal part)</div><pre><code>(* --algorithm transfer
+variables alice = 10, bob = 0;
+
+fair process Wire \in 1..N
+variables amount \in 1..10;
+begin
+  Check:
+    if alice &gt;= amount then        <span class="c">\* check and withdraw under the same label</span>
+      alice := alice - amount;      <span class="c">\* = one atomic step</span>
+  Deposit:
+      bob := bob + amount;
+    end if;
+end process;
+end algorithm; *)
+
+NoOverdraft == alice &gt;= 0
+EventuallyBalanced == &lt;&gt;[](alice + bob = 10)   <span class="c">\* in the end the books always balance</span></code></pre></div>
+<p>At first I wrote <code>process</code> without <code>fair</code>. The invariant passed, but the liveness property <code>EventuallyBalanced</code> did not:</p>
+<div class="run bad"><div class="cap"><b>TLC output: version without fair (N = 3)</b><span class="tag">liveness violated</span></div><pre>Error: Temporal property EventuallyBalanced was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: &lt;Initial predicate&gt;
+/\ alice = 10
+/\ bob = 0
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Check&quot;, &quot;Check&quot;, &quot;Check&quot;&gt;&gt;
+
+State 2: &lt;Check(1)&gt;
+/\ alice = 9
+/\ bob = 0
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Check&quot;, &quot;Check&quot;&gt;&gt;
+
+State 3: &lt;Check(2)&gt;
+/\ alice = 8
+/\ bob = 0
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Deposit&quot;, &quot;Check&quot;&gt;&gt;
+
+State 4: &lt;Deposit(2)&gt;
+/\ alice = 8
+/\ bob = 1
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Done&quot;, &quot;Check&quot;&gt;&gt;
+
+State 5: &lt;Check(3)&gt;
+/\ alice = 7
+/\ bob = 1
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Done&quot;, &quot;Deposit&quot;&gt;&gt;
+
+State 6: &lt;Deposit(3)&gt;
+/\ alice = 7
+/\ bob = 2
+/\ amount = &lt;&lt;1, 1, 1&gt;&gt;
+/\ pc = &lt;&lt;&quot;Deposit&quot;, &quot;Done&quot;, &quot;Done&quot;&gt;&gt;
+
+State 7: Stuttering
+48053 states generated, 25763 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 7.</pre></div>
+<p>Process 2 has already withdrawn but stops before <code>Deposit</code> forever, so that $1 is forever "in transit". Same lesson as the clock in Example 1. After changing to <code>fair process</code>:</p>
+<div class="run ok"><div class="cap"><b>TLC output: TransferFixed, N = 3</b><span class="tag">passes</span></div><pre>Model checking completed. No error has been found.
+48053 states generated, 25763 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 7.</pre></div>
+<div class="box warn"><div class="bl">TLC's limits</div><p>Passing only shows there is no problem for <b>N = 3 with amounts in 1..10</b>. N = 4 needs another run, and the number of states blows up quickly (the "state explosion"). TLC cannot conclude "this holds for every N"; that needs a proof (TLAPS, or Lean in section 9). The practical experience is that most bugs show up in very small models.</p></div>
+
+<h2 id="mutex">6. Example 4: a mutex trilogy: violation, deadlock, pass</h2>
+<p>Two processes use a shared array <code>flag</code> to compete for a critical section <code>cs</code>. The property to check: the two processes are never in <code>cs</code> at the same time.</p>
+<h3>Attempt A: check whether the other has raised its flag, then raise your own</h3>
+<div class="run src"><div class="cap"><b>LockA.tla</b> (PlusCal part)</div><pre><code>(* --algorithm LockA
+variables flag = [i \in {0,1} |-&gt; FALSE];
+process P \in {0,1}
+begin
+  wait: await ~flag[1 - self];     <span class="c">\* the other's flag is down, so I go in</span>
+  set:  flag[self] := TRUE;
+  cs:   skip;                        <span class="c">\* critical section</span>
+  exit: flag[self] := FALSE;
+end process;
+end algorithm; *)
+MutualExclusion == ~(pc[0] = "cs" /\ pc[1] = "cs")</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC output</b><span class="tag">mutual exclusion violated</span></div><pre>Error: Invariant MutualExclusion is violated.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ flag = (0 :&gt; FALSE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;wait&quot; @@ 1 :&gt; &quot;wait&quot;)
+
+State 2: &lt;wait(0)&gt;
+/\ flag = (0 :&gt; FALSE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;set&quot; @@ 1 :&gt; &quot;wait&quot;)
+
+State 3: &lt;wait(1)&gt;
+/\ flag = (0 :&gt; FALSE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;set&quot; @@ 1 :&gt; &quot;set&quot;)
+
+State 4: &lt;set(0)&gt;
+/\ flag = (0 :&gt; TRUE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;cs&quot; @@ 1 :&gt; &quot;set&quot;)
+
+State 5: &lt;set(1)&gt;
+/\ flag = (0 :&gt; TRUE @@ 1 :&gt; TRUE)
+/\ pc = (0 :&gt; &quot;cs&quot; @@ 1 :&gt; &quot;cs&quot;)
+
+14 states generated, 13 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 5.</pre></div>
+<p>Check-then-act again: both processes see the other's flag down, then both enter the critical section.</p>
+<h3>Attempt B: raise your flag first, then wait for the other to lower theirs</h3>
+<div class="run src"><div class="cap"><b>LockB.tla</b> (PlusCal part)</div><pre><code>(* --algorithm LockB
+variables flag = [i \in {0,1} |-&gt; FALSE];
+process P \in {0,1}
+begin
+  set:  flag[self] := TRUE;          <span class="c">\* raise the flag first</span>
+  wait: await ~flag[1 - self];       <span class="c">\* then wait for the other to lower theirs</span>
+  cs:   skip;
+  exit: flag[self] := FALSE;
+end process;
+end algorithm; *)</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC output</b><span class="tag">deadlock</span></div><pre>Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ flag = (0 :&gt; FALSE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;set&quot; @@ 1 :&gt; &quot;set&quot;)
+
+State 2: &lt;set(0)&gt;
+/\ flag = (0 :&gt; TRUE @@ 1 :&gt; FALSE)
+/\ pc = (0 :&gt; &quot;wait&quot; @@ 1 :&gt; &quot;set&quot;)
+
+State 3: &lt;set(1)&gt;
+/\ flag = (0 :&gt; TRUE @@ 1 :&gt; TRUE)
+/\ pc = (0 :&gt; &quot;wait&quot; @@ 1 :&gt; &quot;wait&quot;)
+
+9 states generated, 8 distinct states found, 3 states left on queue.
+The depth of the complete state graph search is 4.</pre></div>
+<p>Mutual exclusion holds now, but once both raise their flags they wait for each other and neither can move. TLC <b>checks for deadlock by default</b>; no extra property is needed.</p>
+<h3>Peterson's algorithm: raise your flag, then "defer"</h3>
+<div class="run src"><div class="cap"><b>Peterson.tla</b> (PlusCal part)</div><pre><code>(* --algorithm Peterson
+variables flag = [i \in {0,1} |-&gt; FALSE], turn = 0;
+fair process P \in {0,1}
+begin
+  loop: while TRUE do
+    set:  flag[self] := TRUE;
+    give: turn := 1 - self;          <span class="c">\* defer: let the other go first</span>
+    wait: await ~flag[1 - self] \/ turn = self;
+    cs:   skip;
+    exit: flag[self] := FALSE;
+  end while;
+end process;
+end algorithm; *)
+MutualExclusion == ~(pc[0] = "cs" /\ pc[1] = "cs")
+StarvationFree == \A i \in {0,1} : []&lt;&gt;(pc[i] = "cs")   <span class="c">\* each process enters the critical section infinitely often</span></code></pre></div>
+<div class="run ok"><div class="cap"><b>TLC output</b><span class="tag">mutual exclusion + no starvation + no deadlock: all pass</span></div><pre>Model checking completed. No error has been found.
+77 states generated, 42 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 11.</pre></div>
+<p>42 states, done in under a second. Peterson's algorithm was published in 1981, and why it is correct is not obvious to a human reader; with TLC you can let the machine confirm it first, then work out why.</p>
+
+<h2 id="howto">7. Try it yourself</h2>
+<ol>
+<li>Install Java 11 or later and download <code>tla2tools.jar</code> from the <a href="https://github.com/tlaplus/tlaplus/releases">TLA+ GitHub releases page</a>. Or install the TLA+ extension in VS Code.</li>
+<li>Model checking: <code>java -cp tla2tools.jar tlc2.TLC DieHard</code> (it reads <code>DieHard.cfg</code> automatically; add <code>-config Other.cfg</code> to use another config).</li>
+<li>PlusCal must be translated first: <code>java -cp tla2tools.jar pcal.trans -nocfg Transfer.tla</code>; the translation is written back into the same file.</li>
+<li>All the <code>.tla</code>, <code>.cfg</code>, <code>.lean</code> and Python test files in this article are in the repository folder <a href="https://github.com/melon-claw/math-courses/tree/main/src/zh/tla"><code>src/zh/tla/</code></a> (comments in Chinese).</li>
+</ol>
+<div class="box ex"><div class="bl">A recipe for writing specs</div>
+<p>1. List the variables, then write <code>TypeOK</code> (the range of each variable). 2. Write Init, then write each kind of "event" as an action; Next is the "or" of these actions. 3. Check TypeOK first, then add the invariants you actually care about. 4. <b>Deliberately break the spec</b> and confirm TLC catches it. This guards against properties that hold trivially, which comes up again in the AI section. 5. Finally add fairness and check liveness.</p></div>
+
+<h2 id="pbt">8. Property-based testing: "good enough" for most engineers</h2>
+<p>Takeaway 7 on the podcast page says: "Hillel recommends most engineers adopt property-based testing and stop there." The reasoning is that real-world specs are very hard to write, and formal methods are a niche tool for most engineers<a href="#r1">[1]</a>. Note that this sentence is the show editor's summary, not a verbatim quote.</p>
+<p>In an ordinary unit test you pick the inputs and write the expected results. PBT writes no specific results; instead you write a <b>property that should hold for every input</b>, and the framework generates hundreds or thousands of random inputs to try. When one fails, the framework <b>shrinks</b> the counterexample to its simplest form before reporting it.</p>
+<div class="run src"><div class="cap"><b>test_rle.py</b> (Hypothesis)</div><pre><code>from hypothesis import given, strategies as st
+
+def encode(s: str) -&gt; list[tuple[str, int]]:
+    out = []
+    for ch in s:
+        if out and out[-1][0] == ch:
+            out[-1] = (ch, out[-1][1] + 1)
+        else:
+            out.append((ch, 1))
+    return out
+
+def decode(pairs) -&gt; str:
+    return &quot;&quot;.join(ch * n for ch, n in pairs)
+
+def encode_str(s: str) -&gt; str:          <span class="c"># compress to a string like &quot;3a2b&quot;</span>
+    return &quot;&quot;.join(f&quot;{n}{ch}&quot; for ch, n in encode(s))
+
+def decode_str(t: str) -&gt; str:
+    out, num = [], &quot;&quot;
+    for c in t:
+        if c.isdigit(): num += c
+        else: out.append(c * int(num)); num = &quot;&quot;
+    return &quot;&quot;.join(out)
+
+<span class="c"># property: compress then decompress must give back the original, for "all" strings</span>
+@given(st.text())
+def test_roundtrip(s):
+    assert decode_str(encode_str(s)) == s</code></pre></div>
+<div class="run bad"><div class="cap"><b>pytest output (excerpt)</b><span class="tag">fails</span></div><pre>E       AssertionError: assert &#x27;&#x27; == &#x27;0&#x27;
+E         
+E         - 0
+E       Failing test case: test_roundtrip(
+E           s=&#x27;0&#x27;,
+E       )</pre></div>
+<p>When the original text itself contains digits, you can't tell whether "10" means "ten 0s" or "1 then 0". Humans rarely think of such a case; Hypothesis not only found it but shrank it to the shortest possible, <code>'0'</code>.</p>
+<p><b>Stateful PBT</b> is closest to TLA+: write a "dumb but obviously correct" model, let the framework generate random sequences of operations, and check the real implementation against the model at every step. Below we test an LRU cache of capacity 2 whose bug is that updating an existing key also triggers an eviction:</p>
+<div class="run src"><div class="cap"><b>test_lru.py</b></div><pre><code>from collections import OrderedDict
+from hypothesis import strategies as st
+from hypothesis.stateful import RuleBasedStateMachine, rule, invariant
+
+class LRU:
+    &quot;&quot;&quot;LRU cache of capacity cap (with a bug)&quot;&quot;&quot;
+    def __init__(self, cap):
+        self.cap, self.d = cap, OrderedDict()
+    def get(self, k):
+        if k not in self.d: return None
+        self.d.move_to_end(k)
+        return self.d[k]
+    def put(self, k, v):
+        if len(self.d) &gt;= self.cap:          <span class="c"># bug: updating an existing key also triggers eviction</span>
+            self.d.popitem(last=False)
+        self.d[k] = v
+        self.d.move_to_end(k)
+
+class LRUModel(RuleBasedStateMachine):
+    &quot;&quot;&quot;Model: a reference implementation too simple to be wrong, checked against the real one at every step&quot;&quot;&quot;
+    def __init__(self):
+        super().__init__()
+        self.cache = LRU(2)
+        self.model = []          <span class="c"># [(k, v)], newest last</span>
+
+    @rule(k=st.integers(0, 3), v=st.integers())
+    def put(self, k, v):
+        self.cache.put(k, v)
+        self.model = [p for p in self.model if p[0] != k] + [(k, v)]
+        self.model = self.model[-2:]
+
+    @rule(k=st.integers(0, 3))
+    def get(self, k):
+        hit = [v for kk, v in self.model if kk == k]
+        got = self.cache.get(k)
+        assert got == (hit[0] if hit else None)
+        if hit:
+            self.model = [p for p in self.model if p[0] != k] + [(k, hit[0])]
+
+    @invariant()
+    def size_ok(self):
+        assert len(self.cache.d) &lt;= 2
+
+TestLRU = LRUModel.TestCase</code></pre></div>
+<div class="run bad"><div class="cap"><b>pytest output (excerpt)</b><span class="tag">fails: a shortest sequence of operations</span></div><pre>E       assert None == 0
+E       Failing test case: &lt;state machine&gt;
+E       state = LRUModel()
+E       state.size_ok()
+E       state.put(k=0, v=0)
+E       state.size_ok()
+E       state.put(k=1, v=0)
+E       state.size_ok()
+E       state.put(k=1, v=0)
+E       state.size_ok()
+E       state.get(k=0)
+E       state.teardown()</pre></div>
+<table class="stack">
+<thead><tr><th>Common properties</th><th>Form</th><th>Good for testing</th></tr></thead>
+<tbody>
+<tr><td>Round trip</td><td><code>decode(encode(x)) == x</code></td><td>Serialization, parsing, compression</td></tr>
+<tr><td>Against a model</td><td>The implementation agrees with a simple reference implementation</td><td>Caches, data structures, optimized algorithms</td></tr>
+<tr><td>Invariant</td><td>Output is sorted, balance ≥ 0, size ≤ cap</td><td>Almost any code</td></tr>
+<tr><td>Metamorphic relation</td><td>Shuffle the input and the result is unchanged; tighten a filter and the result can only shrink</td><td>Search, queries, machine learning</td></tr>
+<tr><td>Idempotence</td><td><code>f(f(x)) == f(x)</code></td><td>Formatting, deduplication, normalization</td></tr>
+</tbody></table>
+<div class="box warn"><div class="bl">Where PBT can't reach</div>
+<p>PBT is <b>random sampling</b>: a bug 35 steps deep along a narrow path is very unlikely to be hit at random; it does not control how threads interleave, so it might run ten thousand times without hitting the race in Example 3; and it can barely express liveness properties like "every request is eventually handled". These are TLA+'s territory (along with deterministic schedulers such as loom for Rust and AWS's open-source shuttle).</p></div>
+
+<h2 id="lean">9. The same examples in Lean</h2>
+<p>Lean has no "model checker" button. We write the state machine as an <b>inductively defined "reachable" predicate</b> and replace enumeration with proof. All code below compiles with Lean 4.35.0 using only the core library, no Mathlib.</p>
+<div class="run ok"><div class="cap"><b>Tla.lean</b><span class="tag">compiles</span><span>clock + jugs</span></div><pre><code>/-! ## Example 1: the clock -/
+def next (h : Nat) : Nat := if h = 12 then 1 else h + 1
+
+/<span class="c">-- Reachable states: hours reachable from 1 by some steps of next -/</span>
+inductive Reach : Nat → Prop
+  | init : Reach 1
+  | step {h : Nat} : Reach h → Reach (next h)
+
+/<span class="c">-- TypeOK: every reachable state is in 1..12 (TLC's INVARIANT TypeOK) -/</span>
+theorem typeOK {h : Nat} (r : Reach h) : 1 ≤ h ∧ h ≤ 12 := by
+  induction r with
+  | init =&gt; decide
+  | step _ ih =&gt; unfold next; split &lt;;&gt; omega
+
+/<span class="c">-- NeverMidnight is false: 12 is reachable. The counterexample must be built by hand -/</span>
+theorem reach_succ : ∀ k, k &lt; 12 → Reach (k + 1)
+  | 0, _ =&gt; Reach.init
+  | k + 1, hk =&gt; by
+      have r := Reach.step (reach_succ k (by omega))
+      have e : next (k + 1) = k + 2 := by unfold next; split &lt;;&gt; omega
+      rwa [e] at r
+
+theorem not_neverMidnight : ¬ (∀ h, Reach h → h ≠ 12) :=
+  fun H =&gt; H 12 (reach_succ 11 (by decide)) rfl
+
+/-! ## Example 2: jugs. Write a tiny BFS model checker in Lean -/
+abbrev St := Nat × Nat   <span class="c">-- (big, small)</span>
+
+def succs : St → List St
+  | (b, s) =&gt;
+    [ (b, 3), (5, s), (b, 0), (0, s),
+      (min (b + s) 5, s - (min (b + s) 5 - b)),
+      (b - (min (b + s) 3 - s), min (b + s) 3) ]
+
+/<span class="c">-- Breadth-first search, returning a path to the goal (built in reverse) -/</span>
+partial def bfs (goal : St → Bool) : List (List St) → List St → Option (List St)
+  | [], _ =&gt; none
+  | path :: rest, seen =&gt;
+    match path with
+    | [] =&gt; none
+    | cur :: _ =&gt;
+      if goal cur then some path.reverse else
+      let nexts := (succs cur).filter (fun t =&gt; !seen.contains t)
+      bfs goal (rest ++ nexts.map (· :: path)) (seen ++ nexts)
+
+#eval bfs (fun (b, _) =&gt; b == 4) [[(0, 0)]] [(0, 0)]
+
+/<span class="c">-- Turn that path into a proof: 4 gallons is reachable -/</span>
+inductive JReach : St → Prop
+  | init : JReach (0, 0)
+  | step {x y : St} : JReach x → y ∈ succs x → JReach y
+
+theorem four_reachable : ∃ s, JReach (4, s) :=
+  ⟨3, by
+    refine .step (x := (5, 2)) ?_ (by decide)
+    refine .step (x := (0, 2)) ?_ (by decide)
+    refine .step (x := (2, 0)) ?_ (by decide)
+    refine .step (x := (2, 3)) ?_ (by decide)
+    refine .step (x := (5, 0)) ?_ (by decide)
+    exact .step .init (by decide)⟩</code></pre></div>
+<div class="run ok"><div class="cap"><b>Output of #eval</b></div><pre>some [(0, 0), (5, 0), (2, 3), (2, 0), (0, 2), (5, 2), (4, 3)]</pre></div>
+<p>Side by side:</p>
+<ul>
+<li><code>typeOK</code> corresponds to TLC's <code>INVARIANT TypeOK</code>. TLC checks the 12 states one by one; Lean instead <b>does induction on reachability</b>: the initial state satisfies it and every step preserves it. That is an "inductive invariant", which is also the standard way TLAPS proves TLA+ specs.</li>
+<li>To refute <code>NeverMidnight</code>, TLC finds the counterexample automatically. In Lean you construct it yourself (<code>reach_succ</code>).</li>
+<li>For the jugs, we wrote a 15-line breadth-first search in Lean by hand, and the path <code>#eval</code> finds is identical to TLC's. Then we wrote that path as the proof <code>four_reachable</code>. "Search with a program, then confirm with a proof" is common in the Lean community.</li>
+</ul>
+<div class="run ok"><div class="cap"><b>Transfer.lean</b><span class="tag">compiles</span><span>safety proved for any N, plus a counterexample for the buggy version</span></div><pre><code>/-! ## Example 3: transfers. pending = requests not yet run, flight = amounts withdrawn but not yet deposited -/
+structure Bank where
+  alice   : Int
+  bob     : Int
+  pending : List Int
+  flight  : List Int
+
+/<span class="c">-- The fixed version: check + withdraw is one atomic step -/</span>
+inductive Step : Bank → Bank → Prop
+  | checkOk {a b l₁ l₂ fl} (amt : Int) (h : amt ≤ a) :
+      Step ⟨a, b, l₁ ++ amt :: l₂, fl⟩ ⟨a - amt, b, l₁ ++ l₂, amt :: fl⟩
+  | checkNo {a b l₁ l₂ fl} (amt : Int) (h : a &lt; amt) :
+      Step ⟨a, b, l₁ ++ amt :: l₂, fl⟩ ⟨a, b, l₁ ++ l₂, fl⟩
+  | deposit {a b p f₁ f₂} (amt : Int) :
+      Step ⟨a, b, p, f₁ ++ amt :: f₂⟩ ⟨a, b + amt, p, f₁ ++ f₂⟩
+
+inductive Reach (init : Bank) : Bank → Prop
+  | refl : Reach init init
+  | step {x y} : Reach init x → Step x y → Reach init y
+
+/<span class="c">-- Inductive invariant: no overdraft, and alice + bob + in-flight = 10 -/</span>
+def BankInv (s : Bank) : Prop := 0 ≤ s.alice ∧ s.alice + s.bob + s.flight.sum = 10
+
+/<span class="c">-- Holds for any number of processes, any amounts, any interleaving; TLC can only check N = 3 -/</span>
+theorem safe (reqs : List Int) (s : Bank)
+    (r : Reach ⟨10, 0, reqs, []⟩ s) : BankInv s := by
+  induction r with
+  | refl =&gt; simp [BankInv]
+  | step _ st ih =&gt;
+    cases st with
+    | checkOk amt h =&gt; simp_all [BankInv, List.sum_cons]; omega
+    | checkNo amt h =&gt; exact ih
+    | deposit amt =&gt; simp_all [BankInv, List.sum_append, List.sum_cons]; omega
+
+/-! The buggy version: check (moving into checked) and withdraw are two steps -/
+structure Bank2 where
+  alice   : Int
+  pending : List Int
+  checked : List Int
+
+inductive BStep : Bank2 → Bank2 → Prop
+  | check {a l₁ l₂ c} (amt : Int) (h : amt ≤ a) :
+      BStep ⟨a, l₁ ++ amt :: l₂, c⟩ ⟨a, l₁ ++ l₂, amt :: c⟩
+  | withdraw {a p c₁ c₂} (amt : Int) :
+      BStep ⟨a, p, c₁ ++ amt :: c₂⟩ ⟨a - amt, p, c₁ ++ c₂⟩
+
+inductive BReach (init : Bank2) : Bank2 → Prop
+  | refl : BReach init init
+  | step {x y} : BReach init x → BStep x y → BReach init y
+
+/<span class="c">-- Counterexample: two requests [1, 10] can drive alice to -1. Same trace TLC printed -/</span>
+theorem overdraft : BReach ⟨10, [1, 10], []⟩ ⟨-1, [], []⟩ := by
+  have s1 : BReach ⟨10, [1, 10], []⟩ ⟨10, [10], [1]⟩ :=
+    .step .refl (BStep.check (l₁ := []) 1 (by decide))
+  have s2 : BReach ⟨10, [1, 10], []⟩ ⟨10, [], [10, 1]⟩ :=
+    .step s1 (BStep.check (l₁ := []) 10 (by decide))
+  have s3 : BReach ⟨10, [1, 10], []⟩ ⟨9, [], [10]⟩ :=
+    .step s2 (BStep.withdraw (c₁ := [10]) (c₂ := []) 1)
+  exact .step s3 (BStep.withdraw (c₁ := []) (c₂ := []) 10)</code></pre></div>
+<p>This is where Lean genuinely beats TLC: the theorem <code>safe</code> holds for <b>any number of requests, any amounts and any interleaving</b>. TLC only checked N = 3 with amounts in 1..10. The price is designing the state to be proof-friendly: <code>l₁ ++ amt :: l₂</code> means "take a request from anywhere in the list", and you must find the inductive invariant <code>alice + bob + in-flight = 10</code> yourself. TLC needs no inductive invariant, but it can only check finite models.</p>
+
+<h2 id="vs">10. TLA+ and Lean: similarities and differences</h2>
+<table class="stack">
+<thead><tr><th>Aspect</th><th>TLA+ (TLC)</th><th>Lean 4</th></tr></thead>
+<tbody>
+<tr><td>Logical foundation</td><td>Untyped ZF set theory + linear temporal logic</td><td>Dependent type theory (calculus of inductive constructions)</td></tr>
+<tr><td>"Types"</td><td>None; <code>TypeOK</code> is just an invariant you write yourself</td><td>Built into the type system; type checking is itself part of verification</td></tr>
+<tr><td>How you get "correct"</td><td>Automatic exhaustive search of a finite model</td><td>Humans write proofs (tactics automate part of it), valid for infinitely many cases</td></tr>
+<tr><td>On failure</td><td>A concrete counterexample trace, great for debugging</td><td>Only "this goal can't be proved"; you find counterexamples yourself (or randomly with <code>plausible</code>)</td></tr>
+<tr><td>Time and concurrency</td><td>Native: <code>'</code>, <code>[]</code>, <code>&lt;&gt;</code>, fairness</td><td>You define traces, reachability and temporal operators yourself</td></tr>
+<tr><td>What is verified</td><td>The design; the gap to the code is up to humans</td><td>Can be the real code: spec, implementation and proof in one file</td></tr>
+<tr><td>Learning curve</td><td>AWS engineers produced useful results within 2 to 3 weeks<a href="#r2">[2]</a></td><td>Months; proof engineering is a craft in itself</td></tr>
+<tr><td>Can it prove?</td><td>Yes: TLAPS writes proofs with inductive invariants, using Isabelle and SMT back ends</td><td>Yes: that is its main job</td></tr>
+<tr><td>Can it enumerate?</td><td>Yes: TLC's main job</td><td>On a small scale: <code>decide</code>, <code>native_decide</code>, or your own search as in section 9</td></tr>
+</tbody></table>
+<p><b>What they share</b>: both write "what the system should satisfy" as mathematical statements rather than a pile of test cases. <code>Next</code> in TLA+ is a statement about <code>x</code> and <code>x'</code>, which corresponds to a binary relation <code>Step : S → S → Prop</code> in Lean; TLA+'s "reachable states" are the reflexive transitive closure of <code>Step</code>; and a TLA+ inductive invariant is the <code>induction r</code> step in Lean. Read TLA+ after learning Lean and it looks like "set theory without types, plus time".</p>
+<p><b>How to choose</b>: designing a distributed protocol or concurrent algorithm, use TLA+ or P and get counterexamples within days. Implementing a core function that must have zero defects for all inputs, such as an authorization engine, cryptography or a compiler, use Lean, Dafny or Verus. AWS's Cedar takes a hybrid route: model and prove in Lean, then compare the Rust implementation against it on millions of random inputs<a href="#r5">[5]</a>.</p>
+
+<h2 id="ai">11. AI and formal methods: articles cited by the podcast</h2>
+<ul>
+<li><b>Hillel's view</b>: AI will make formal methods more widely used, but not mainstream<a href="#r1">[1]</a>. In "LLMs are bad at vibing specifications" (March 2026) he counts that about 4% of TLA+ specs on GitHub mention Claude. But many AI-written properties he saw hold trivially: for example, a "no vulnerability" property that follows directly from the definition of one action, so it checks nothing. He thinks LLMs help experts more and beginners only a little<a href="#r8">[8]</a>.</li>
+<li><b>Cheng Huang's Lamport Agent</b>: has AI read the source of DeepSeek 3FS, extract architecture, failure paths and invariants in stages, and finally write a TLA+ spec of the CRAQ protocol<a href="#r9">[9]</a>.</li>
+<li><b>Claudia Cauli</b>: her EuroSys 2026 experience paper from Huawei Cloud estimates TLA+ modelling effort in person-months. On her blog she says that with LLMs these estimates have dropped to person-days, so the paper is "obsolete". But she also warns that an over-constrained model makes many safety properties hold trivially; it looks "verified", yet nobody knows why<a href="#r10">[10]</a>.</li>
+</ul>
+<div class="box ex"><div class="bl">Advice for learners</div><p>If you use AI to help write specs, always do step 4 of section 7: deliberately break the spec and confirm TLC reports an error. That is why every "passing" example in this article sits next to a "failing" version.</p></div>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li id="r1">Gergely Orosz. <a href="https://newsletter.pragmaticengineer.com/p/formal-methods-with-hillel-wayne">Formal methods with Hillel Wayne</a>. The Pragmatic Engineer, 2026-07-29.</li>
+<li id="r2">Newcombe et al. <a href="https://cacm.acm.org/research/how-amazon-web-services-uses-formal-methods/">How Amazon Web Services Uses Formal Methods</a>. CACM, 2015.</li>
+<li id="r3">Marc Brooker, Ankush Desai. <a href="https://queue.acm.org/detail.cfm?id=3712057">Systems Correctness Practices at Amazon Web Services</a>. ACM Queue.</li>
+<li id="r4"><a href="https://arxiv.org/abs/2210.13661v1">Understanding Inconsistency in Azure Cosmos DB with TLA+</a>. arXiv:2210.13661.</li>
+<li id="r5"><a href="https://lean-lang.org/use-cases/cedar/">Lean Powers Secure Software at AWS: Cedar</a>; <a href="https://arxiv.org/abs/2407.01688">How We Built Cedar: A Verification-Guided Approach</a>.</li>
+<li id="r6"><a href="https://aws.amazon.com/blogs/opensource/verify-the-safety-of-the-rust-standard-library">Verify the Safety of the Rust Standard Library</a>. AWS Open Source Blog.</li>
+<li id="r7"><a href="https://www.microsoft.com/en-us/research/publication/verus-a-practical-foundation-for-systems-verification/">Verus: A Practical Foundation for Systems Verification</a>. Microsoft Research.</li>
+<li id="r8">Hillel Wayne. <a href="https://buttondown.com/hillelwayne/archive/llms-are-bad-at-vibing-specifications/">LLMs are bad at vibing specifications</a>. 2026-03-10.</li>
+<li id="r9">Cheng Huang. <a href="https://zfhuang99.github.io/github%20copilot/formal%20verification/tla+/2025/11/14/lamport-agent.html">Lamport Agent</a>. 2025-11-14.</li>
+<li id="r10">Claudia Cauli. <a href="https://claudiacauli.com/2026/03/08/my-eurosys-2026-paper-is-obsolete">My EuroSys 2026 paper is obsolete</a>. 2026-03-08.</li>
+<li>TLA+ tools and examples: <a href="https://github.com/tlaplus">github.com/tlaplus</a>; Alloy: <a href="https://alloytools.org">alloytools.org</a>; P: <a href="https://github.com/p-org/P">github.com/p-org/P</a>; Quint: <a href="https://quint.sh">quint.sh</a>; Dafny: <a href="https://dafny.org">dafny.org</a>.</li>
+</ol>
+</main>
+
+<script>
+{
+/* ---------- jugs ---------- */
+const CAP={b:5,s:3};let J={b:0,s:0},trail=[];
+const acts=[
+ ['Fill big',s=>({b:5,s:s.s})],['Fill small',s=>({b:s.b,s:3})],
+ ['Empty big',s=>({b:0,s:s.s})],['Empty small',s=>({b:s.b,s:0})],
+ ['Small into big',s=>{const b=Math.min(s.b+s.s,5);return{b,s:s.s-(b-s.b)}}],
+ ['Big into small',s=>{const sm=Math.min(s.b+s.s,3);return{b:s.b-(sm-s.s),s:sm}}]];
+const $=id=>document.getElementById(id);
+const gb=$('gb'),gs=$('gs');
+function glass(g,cap,h){g.innerHTML='<div class="water"></div>'+Array.from({length:cap-1},(_,i)=>`<div class="lvl" style="bottom:${(i+1)/cap*100}%">${i+1}</div>`).join('');}
+glass(gb,5);glass(gs,3);
+function jdraw(){gb.firstChild.style.height=J.b/5*100+'%';gs.firstChild.style.height=J.s/3*100+'%';$('nb').textContent=J.b;$('ns').textContent=J.s;
+ $('jhist').textContent=trail.length?trail.map((t,i)=>`State ${i+2}: <${t[0]}>  big=${t[1].b} small=${t[1].s}`).join('\n'):'State 1: <Initial predicate>  big=0 small=0';
+ const m=$('jmsg');if(J.b===4){m.textContent=`Measured! Took ${trail.length} steps. The shortest solution TLC found is 6 steps too.`;m.className='msg ok'}else{m.textContent='Goal: exactly 4 gallons in the 5-gallon jug.';m.className='msg'}}
+$('jbtns').innerHTML=acts.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
+$('jbtns').addEventListener('click',e=>{const i=e.target.dataset.i;if(i===undefined)return;J=acts[i][1](J);trail.push([acts[i][0],J]);jdraw()});
+$('jreset').onclick=()=>{J={b:0,s:0};trail=[];jdraw()};
+$('jbfs').onclick=()=>{
+ const key=s=>s.b+','+s.s,start={b:0,s:0},prev=new Map([[key(start),null]]),q=[start];let goal=null;
+ while(q.length){const c=q.shift();if(c.b===4){goal=c;break}for(const [n,f] of acts){const t=f(c),k=key(t);if(!prev.has(k)){prev.set(k,[c,n]);q.push(t)}}}
+ const path=[];for(let c=goal;prev.get(key(c));){const [p,n]=prev.get(key(c));path.unshift([n,c]);c=p}
+ let all=new Set([key(start)]),qq=[start];while(qq.length){const c=qq.shift();for(const [,f] of acts){const k=key(f(c));if(!all.has(k)){all.add(k);qq.push(f(c))}}}
+ J={b:0,s:0};trail=[];jdraw();let i=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stepf=()=>{if(i>=path.length){$('jmsg').textContent=`Breadth-first search found the shortest solution, 6 steps. There are ${all.size} reachable states in total.`;$('jmsg').className='msg ok';return}J=path[i][1];trail.push(path[i]);i++;jdraw();setTimeout(stepf,reduce?0:550)};stepf();};
+jdraw();
+
+/* ---------- transfer scheduler ---------- */
+const AMT=[6,7];let B,atomic=false;
+const LBUG=['Check:    if alice >= amount then','Withdraw:   alice := alice - amount;','Deposit:    bob := bob + amount;','Done'];
+const LFIX=['Check:    if alice >= amount then\n             alice := alice - amount;','Deposit:    bob := bob + amount;','Done'];
+function binit(){B={alice:10,bob:0,pc:['Check','Check']};bdraw('')}
+function bstep(st,i){const s={alice:st.alice,bob:st.bob,pc:st.pc.slice()},a=AMT[i],p=s.pc[i];
+ if(p==='Check'){if(s.alice>=a){if(atomic){s.alice-=a;s.pc[i]='Deposit'}else s.pc[i]='Withdraw'}else s.pc[i]='Done'}
+ else if(p==='Withdraw'){s.alice-=a;s.pc[i]='Deposit'}
+ else if(p==='Deposit'){s.bob+=a;s.pc[i]='Done'}
+ else return null;return s}
+function bdraw(note){const L=atomic?LFIX:LBUG;
+ $('bprocs').innerHTML=[0,1].map(i=>`<div class="proc"><b>P${i+1}</b> (amount = ${AMT[i]})<br>`+L.map(l=>`<div class="ln${l.startsWith(B.pc[i])?' cur':''}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}</div>`).join('')+'</div>').join('');
+ $('bvars').innerHTML=`<span>alice = <b class="${B.alice<0?'neg':''}">${B.alice}</b></span><span>bob = <b>${B.bob}</b></span><span>alice + bob = <b>${B.alice+B.bob}</b></span>`;
+ $('bp1').disabled=B.pc[0]==='Done';$('bp2').disabled=B.pc[1]==='Done';
+ const m=$('bmsg');if(note){m.textContent=note;return}
+ if(B.alice<0){m.textContent='Overdraft! NoOverdraft violated. This is exactly the kind of interleaving TLC reports.';m.className='msg bad'}
+ else if(B.pc.every(p=>p==='Done')){m.textContent='Both processes finished with no overdraft. Try letting both processes pass Check first?';m.className='msg'}
+ else{m.textContent='';m.className='msg'}}
+$('bp1').onclick=()=>{const s=bstep(B,0);if(s){B=s;bdraw('')}};
+$('bp2').onclick=()=>{const s=bstep(B,1);if(s){B=s;bdraw('')}};
+$('breset').onclick=binit;
+$('batomic').onchange=e=>{atomic=e.target.checked;binit()};
+$('bfs2').onclick=()=>{const k=s=>s.alice+'|'+s.bob+'|'+s.pc.join(),seen=new Map(),q=[];const s0={alice:10,bob:0,pc:['Check','Check']};seen.set(k(s0),null);q.push(s0);let bad=null;
+ while(q.length){const c=q.shift();if(c.alice<0){bad=c;break}for(const i of [0,1]){const t=bstep(c,i);if(t&&!seen.has(k(t))){seen.set(k(t),[c,i]);q.push(t)}}}
+ const m=$('bmsg');
+ if(bad){const steps=[];for(let c=bad;seen.get(k(c));){const [p,i]=seen.get(k(c));steps.unshift('P'+(i+1));c=p}
+  B=bad;bdraw('');m.textContent=`Explored ${seen.size} states and found a shortest counterexample: ${steps.join(' → ')}, alice = ${bad.alice}`;m.className='msg bad'}
+ else{m.textContent=`Enumerated all ${seen.size} reachable states; none overdraws.`;m.className='msg ok'}};
+binit();
+}
+</script>
+</body>
+</html>
