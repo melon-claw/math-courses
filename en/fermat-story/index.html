@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Story of the Proof of Fermat's Last Theorem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a story told on a lecture-hall blackboard; calm, exact, a little chalk dust
+   IDEA the three blackboards of the Newton Institute, 23 June 1993: one board per era, chalk timeline across the top
+   PICTURE two chalk strips: 1637 to 2026 at true scale, then the 15 months from the lecture to the fix, month by month
+   COLOUR slate-green board in both themes, chalk white ink, chalk yellow for the proof thread, chalk pink for failures and gaps, pale blue for machines
+   TYPE Long Cang (chalk hand) for titles and picture labels + Noto Sans SC body, Noto Serif SC for big numbers
+   LAYOUT title across the top, picture full width beneath; then bands with a narrow date rail on the left of text; stack under 600px */
+:root{color-scheme:dark;--bg:#1d2a25;--board:#22322c;--ink:#ecebe3;--dim:#b7bdb2;--rule:#3b4d45;--yel:#f2d16b;--pink:#f29bb0;--blue:#9fd0ef;--panel:#26382f}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+a{color:var(--yel);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Long Cang","Noto Serif SC",serif;font-weight:400;line-height:1.1;letter-spacing:.01em;margin:0}
+h1{font-size:clamp(40px,5.4vw,60px);color:var(--ink);text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,46px);color:var(--yel);margin-bottom:.3em}
+h3{font-size:28px;color:var(--ink);margin:1.2em 0 .2em}
+p{margin:.55em 0;max-width:46em}
+.lead{font-size:18px;color:var(--ink);max-width:44em}
+.dim{color:var(--dim)}
+.top{background:var(--board);border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24em);gap:24px 48px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;border-left:2px solid var(--rule);padding-left:18px}
+.facts b{display:block;font:700 clamp(24px,2.6vw,32px)/1.15 "Noto Serif SC",serif;color:var(--yel);white-space:nowrap}
+.facts span{font-size:13.5px;color:var(--dim)}
+.fig{position:relative;margin-top:26px}
+.fig svg{display:block;width:100%}
+.fig .cap{font-size:14px;color:var(--dim);margin-top:4px}
+svg text{font-family:"Long Cang","Noto Sans SC",sans-serif}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav.toc .scroll{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto;white-space:nowrap}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:4px 0;border-bottom:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--yel);outline:none}
+section+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.rail{list-style:none;margin:14px 0;padding:0}
+.rail li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px dashed var(--rule)}
+.rail li:first-child{border-top:0}
+.rail time{font:600 15px/1.6 "Noto Serif SC",serif;color:var(--yel);white-space:nowrap}
+.rail li.bad time{color:var(--pink)}
+.rail li.mach time{color:var(--blue)}
+.rail p{margin:0}
+.note{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 20px}
+.note h3{margin-top:0;font-size:26px}
+.note p,.note li{font-size:15.5px}
+.note ul{margin:.4em 0;padding-left:1.2em}
+.q{font-family:"Long Cang",serif;font-size:26px;line-height:1.3;color:var(--yel);margin:14px 0}
+.tag{display:inline-block;font-size:13px;line-height:1;padding:5px 8px;border-radius:99px;border:1px solid currentColor;color:var(--blue);vertical-align:2px;margin-left:6px}
+.chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.chain div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:15px}
+.chain b{display:block;font-family:"Long Cang",serif;font-weight:400;font-size:24px;color:var(--yel);line-height:1.2}
+.layers{counter-reset:l;list-style:none;padding:0;margin:12px 0}
+.layers li{position:relative;padding:10px 0 10px 54px;border-top:1px dashed var(--rule)}
+.layers li::before{counter-increment:l;content:counter(l);position:absolute;left:0;top:8px;width:38px;height:38px;border:2px solid var(--yel);border-radius:50%;display:grid;place-items:center;font:700 18px "Noto Serif SC",serif;color:var(--yel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{color:var(--yel);font-weight:600;white-space:nowrap}
+td:first-child{color:var(--dim);white-space:nowrap}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.src li{margin:.3em 0;font-size:15px}
+footer{color:var(--dim);font-size:14px}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.facts{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:12px}.rail li{grid-template-columns:minmax(0,1fr);gap:2px}.chain{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--yel)}}
+@media(prefers-reduced-motion:no-preference){.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="hero">
+<div>
+<h1>Fermat's Last Theorem<br>358 years of one proof</h1>
+<p class="lead">From one sentence in a margin in 1637, to "I think I'll stop here" at a Cambridge blackboard in 1993, to the gap found during refereeing, a year of agony, and the insight on the morning of 19 September 1994. This page uses Simon Singh's <i>Fermat's Last Theorem</i> (1997) as its backbone and adds the thirty years since the book: new tools, AI formalization, and the four colour theorem as a counterpoint.</p>
+</div>
+<div class="facts">
+<div><b>7 years</b><span>Wiles working in secret in his attic</span></div>
+<div><b>6</b><span>referees splitting a 200-page manuscript</span></div>
+<div><b>14 months</b><span>from finding the gap to fixing it</span></div>
+</div>
+</div>
+<div class="fig" id="tl1" aria-label="Timeline 1637 to 2026"><svg></svg><div class="cap">Top: 1637–2026 drawn to scale by year. Yellow is the main line towards the proof, pink the failures and gaps, blue the computers. Click anywhere to jump to that section.</div></div>
+<div class="fig" id="tl2" aria-label="Timeline June 1993 to May 1995"><svg></svg><div class="cap">Bottom: the two hardest years, zoomed in and drawn to scale by month.</div></div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+<a href="#film">Film &amp; book</a><a href="#margin">The margin</a><a href="#failures">300 years of failure</a><a href="#bridge">Taniyama–Shimura bridge</a><a href="#attic">Seven years in the attic</a><a href="#lecture">Lecture of the century</a><a href="#msri">MSRI 7·28</a><a href="#gap">The gap</a><a href="#review">Refereeing</a><a href="#trust">Becoming sure</a><a href="#legacy">The mathematics after</a><a href="#ai">Heroes and machines</a><a href="#fourcolor">Four colours</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+
+<section class="band" id="film"><div class="wrap two">
+<div>
+<h2>A film, a book, and a recording</h2>
+<p>The best-known documentary is the BBC <i>Horizon</i> film <i>Fermat's Last Theorem</i> (1996) by Simon Singh and John Lynch: about 50 minutes, winner of the BAFTA for best documentary and nominated for an Emmy. PBS in the US broadcast it in 1997 as <i>The Proof</i> on NOVA. Singh expanded the long interviews with Wiles from the filming into a book, published in the UK in 1997; the US edition is called <i>Fermat's Enigma</i>.</p>
+<p>Another recording circulating online is often mistaken for the documentary: the public lecture MSRI held in San Francisco on 28 July 1993 (see the <a href="#msri">MSRI 7·28</a> section below). It took place after the proof was announced and before the gap was found, the happiest moment in this story.</p>
+</div>
+<div class="note">
+<h3>How the film came about</h3>
+<p>Lynch writes in the book's foreword that in autumn 1993 he spent a week in Princeton trying to persuade Wiles to appear on camera: notes, friends as go-betweens, even gifts of English tea and Marmite, all without reply. Only on the day he was leaving did they meet by chance at the four o'clock tea and talk for fifteen minutes. By then Wiles knew the proof had a hole. They agreed to talk about the film again if it was fixed. Lynch flew back to London thinking the film was dead. A year later the phone rang.</p>
+</div>
+</div></section>
+
+<section class="band" id="margin"><div class="wrap two">
+<div>
+<h2>The margin: 1637</h2>
+<p>Pierre de Fermat was a judge in the parliament of Toulouse; mathematics was only a hobby. Judges were expected to avoid socializing (in case they later met acquaintances in court), which gave him peace and quiet. His teacher was a book: Bachet's 1621 Greek–Latin edition of the <i>Arithmetica</i> of Diophantus (around AD 250), which had wide margins.</p>
+<p>Beside Book II, Problem 8 (split a square into two squares) he wrote: a cube cannot be split into two cubes, nor a fourth power into two fourth powers, nor in general any power higher than the second. Then the famous addition: he had found "a truly marvellous proof", but the margin was too narrow to contain it.</p>
+<p>He never published proofs and liked to tease colleagues with bare results: Descartes called him a braggart, and the English mathematician Wallis called him "that damned Frenchman". He died in 1665; his eldest son Clément-Samuel spent five years sorting his papers and in 1670 published a new edition of the <i>Arithmetica</i> with his father's 48 notes. The other notes were proved one by one; only this one remained, hence the "last theorem".</p>
+</div>
+<div class="note">
+<h3>Did Fermat have a proof?</h3>
+<p>The only case he wrote out fairly completely is n = 4, using "infinite descent": if there were a solution you could build a smaller one, and so on forever, contradicting the fact that positive integers have a smallest value.</p>
+<p>Most mathematicians think his "proof" was wrong, probably the same mistake Lamé made two hundred years later (see the next section). None of the tools Wiles used, modular forms, Galois representations, the Taniyama–Shimura conjecture, existed in the 17th century. A few romantics still believe an elementary proof exists; nobody has found one.</p>
+</div>
+</div></section>
+
+<section class="band" id="failures"><div class="wrap">
+<h2>Three hundred years of failure, and what it left behind</h2>
+<p class="lead">The problem itself seemed "useless"; Gauss said that as an isolated proposition it did not interest him much. But every failure forced new mathematics into being.</p>
+<div class="two">
+<ol class="rail">
+<li><time>1753</time><p><b>Euler</b> announced a proof for n = 3 in a letter to Goldbach, introducing imaginary numbers to do it. This was the first progress in the century after Fermat. He later went blind and still produced papers at an astonishing rate.</p></li>
+<li><time>early 1800s</time><p><b>Sophie Germain</b>, using the name "Monsieur Le Blanc", secretly followed courses at the École Polytechnique; Lagrange found her out and became her mentor. She wrote to Gauss under the same name. She was the first to give a "general method" handling a whole class of exponents at once (today's Germain primes). When Napoleon's army invaded Prussia in 1806 she asked a general to protect Gauss, which revealed her identity; Gauss wrote back in warm praise.</p></li>
+<li><time>1825</time><p>Dirichlet (just 20) and Legendre (in his seventies and poor) each proved n = 5 using Germain's method. In 1839 Lamé proved n = 7.</p></li>
+<li class="bad"><time>1847.3.1</time><p>Lamé announced to the French Academy that he would soon prove all cases; Cauchy stood up on the spot and said he was nearly there too. Three weeks later each deposited a <b>sealed envelope</b> to secure priority.</p></li>
+<li class="bad"><time>1847.5.24</time><p>Liouville read out a letter from the German <b>Kummer</b>: both had assumed "unique factorization", which fails once complex numbers are introduced. For example 12 = 2·2·3 = (1+√−11)(1−√−11). Kummer pointed out that "irregular primes" such as 37, 59 and 67 had to be handled one by one. Lamé sighed: if only you had been in Paris or I in Berlin, none of this would have happened. The Academy eventually gave its medal to Kummer.</p></li>
+<li><time>1908</time><p>The industrialist <b>Wolfskehl</b> left a prize of 100 000 marks, open until 13 September 2007. Legend says that, rejected by a lady, he set a time for his suicide at midnight; while waiting he went to the library, read Kummer's paper, found a gap, worked on it until dawn, missed his appointment and no longer wanted to die. The first year brought 621 "proofs".</p></li>
+<li class="mach"><time>1950s–1990s</time><p>Computers checked exponents one by one with Kummer's method, reaching about n = 4 million by the 1990s. To mathematicians that is evidence, not proof: a similar conjecture of Euler held up on computers for two hundred years before Elkies found a counterexample in 1988.</p></li>
+</ol>
+<div class="note">
+<h3>How Germain's story ended</h3>
+<p>After Gauss turned to astronomy in 1808 he stopped answering, and she gradually left pure mathematics for the vibration of elastic plates, laying foundations of elasticity theory. She died of breast cancer before receiving an honorary degree from Göttingen; her death certificate gave her occupation as "single woman of no profession". When the Eiffel Tower was built, 72 scientists' names were engraved on it; hers was not among them.</p>
+<h3>Daily life at the Wolfskehl committee</h3>
+<p>Landau printed stacks of cards reading "There is an error on page __, line __" and handed submissions with a card to students to fill in. An assistant in the 1970s wrote that the files had grown to about 3 metres, with three or four letters still arriving each month; some people sent half a proof and demanded 1000 marks before sending the other half.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="bridge"><div class="wrap">
+<h2>The bridge: the Taniyama–Shimura conjecture (1955–1986)</h2>
+<div class="two">
+<div>
+<p>In January 1954 Goro Shimura at the University of Tokyo went to the library for volume 24 of <i>Mathematische Annalen</i> and found that Yutaka Taniyama had borrowed it. He wrote asking for it back; Taniyama replied on a postcard that he was stuck on the same calculation and suggested they work together. From then on the two often discussed mathematics in coffee shops and a whale-meat restaurant. Post-war professors were "tired and jaded", so the students ran their own seminars, studying <b>modular forms</b>, a subject considered out of date in the West.</p>
+<p>At the international conference in Tokyo–Nikko in September 1955 the young mathematicians handed out 36 problems; four of Taniyama's hinted that every <b>elliptic curve</b> corresponds to a modular form, with identical "DNA" (point counts mod p and Fourier coefficients). Nobody took it seriously. On 17 November 1958, five days after his 31st birthday, Taniyama took his own life; a few weeks later his fiancée Misako Suzuki followed him.</p>
+<p>Shimura developed the conjecture alone. When a colleague asked "I hear you think some elliptic curves are related to modular forms", he corrected him: not some, every one. He said it came from his "philosophy of the good": mathematics should be good. Weil introduced the conjecture to the West. Langlands saw it as the first brick of a far larger unifying programme. By the 1970s hundreds of papers began with "assuming the Taniyama–Shimura conjecture", like a house of cards.</p>
+</div>
+<div>
+<div class="chain">
+<div><b>Suppose</b> Fermat's equation has a solution Aⁿ + Bⁿ = Cⁿ</div>
+<div><b>Frey 1984</b> builds the elliptic curve y² = x(x − Aⁿ)(x + Bⁿ)</div>
+<div><b>Ribet 1986</b> proves this curve cannot be modular</div>
+<div><b>Taniyama–Shimura</b> says every curve is modular: contradiction</div>
+</div>
+<p>In autumn 1984, at an Oberwolfach meeting in the Black Forest, Gerhard Frey proposed the chain above, but his argument had a gap. After the talk the audience rushed to the photocopier. Everyone expected it to be patched in days; it took a year and a half.</p>
+<p>In summer 1986 Ken Ribet was drinking cappuccino with Barry Mazur at Café Strada in Berkeley and mentioned he had only proved a special case. Mazur looked at him and said: you've already done it, just add some Γ₀(M) structure. From then on, proving Fermat's Last Theorem was equivalent to proving the Taniyama–Shimura conjecture for (semistable) elliptic curves. Even Ribet thought the latter completely out of reach.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="attic"><div class="wrap two">
+<div>
+<h2>Seven years in the attic (1986–1993)</h2>
+<p>In 1963, ten-year-old Andrew Wiles read E. T. Bell's <i>The Last Problem</i> at the Milton Road library in Cambridge and never let it go. In 1975, as a Cambridge PhD student, his supervisor John Coates set him to work on elliptic curves, which at the time had nothing to do with Fermat and yet became exactly the weapon he would need.</p>
+<p>In late summer 1986, drinking iced tea at a friend's house, he heard of Ribet's result and felt "electrified". He made an unusual decision: total secrecy. He stopped going to conferences and shut himself in his attic. To avoid suspicion he split a finished piece of research into small papers and published one every six months. The only person who knew was his new wife Nada, whom he told on their honeymoon. He said he used no computer, only paper, pencil and walks.</p>
+<p>He compared doing mathematics to groping through a dark mansion: you stumble around each room for months before finding the light switch.</p>
+</div>
+<ol class="rail">
+<li><time>1986–88</time><p>Spent 18 months absorbing the literature. Used Galois representations to topple the "first domino": showing the mod 3 information of every curve is modular.</p></li>
+<li class="bad"><time>1988.3.8</time><p>Front pages of the <i>Washington Post</i> and the <i>New York Times</i>: Yoichi Miyaoka has proved Fermat's Last Theorem with differential geometry. Within weeks Faltings and others found a flaw, and two months later it was declared a failure. Graffiti appeared in a New York subway station: I have a marvellous proof, but my train is coming.</p></li>
+<li class="bad"><time>1990–91</time><p>The darkest room: two fruitless years trying to make the dominoes fall one after another using Iwasawa theory. He said he might have been "born in the wrong century".</p></li>
+<li><time>summer 1991</time><p>At a conference in Boston, Coates mentioned that his student Matthias Flach had extended Kolyvagin's method. Wiles abandoned the old route and worked day and night adapting the Kolyvagin–Flach method, conquering the elliptic curves "family" by family.</p></li>
+<li><time>1993.1</time><p>Worried that this technical part was shaky, he called his colleague Nick Katz into his office during a tea break and shut the door. They gave a graduate course with a deliberately dull title, "Calculations with elliptic curves". Within weeks the students dropped out one by one until Katz was the only listener. Katz did not spot a problem at the time.</p></li>
+<li><time>late May 1993</time><p>With Nada out with the children, he was leafing through a paper of Mazur's when a remark about a 19th-century construction let him take the last family. He forgot lunch, came downstairs at teatime and told his wife: Fermat's Last Theorem is solved.</p></li>
+</ol>
+</div></section>
+
+<section class="band" id="lecture"><div class="wrap two">
+<div>
+<h2>The lecture of the century: 21–23 June 1993</h2>
+<p>The workshop at the Isaac Newton Institute in Cambridge was called "L-functions and arithmetic", and Coates was one of the organizers. Wiles asked for three lecture slots; Coates gave up his own. The three lectures were titled "Modular forms, elliptic curves and Galois representations", again without mentioning Fermat. Two and a half weeks earlier he had given the manuscript to Mazur to check.</p>
+<p>Rumours spread by email. Karl Rubin emailed American colleagues after each lecture. A Cambridge student tried to bet £10 at a bookmaker that Fermat would be proved within a week and was turned away: he was the fifth that day. At the third lecture the room was packed and people in the corridor stood on tiptoe to look through the windows; Mazur, Ribet and Kolyvagin were all there. Ribet sat in the front row with a camera, and the director had champagne ready.</p>
+<p class="q">"I think I'll stop here."</p>
+<p>After the applause there were a few technical questions, then a second round of applause. The next speaker was Ribet, who says nobody remembered anything he said. Wiles had mixed feelings: for seven years the problem had been his alone, and now he had let it go.</p>
+</div>
+<div class="note">
+<h3>Media frenzy</h3>
+<ul>
+<li><i>The Guardian</i>: the end of maths' last riddle; <i>Le Monde</i> front page: Fermat's theorem finally solved.</li>
+<li>Shimura learned from the front page of the <i>New York Times</i> that his conjecture had been proved. He later remarked that everyone wrote "the Taniyama–Shimura conjecture" but nobody wrote about Taniyama and Shimura.</li>
+<li><i>People</i> magazine named Wiles one of the 25 most intriguing people of the year, alongside Princess Diana and Oprah; a clothing chain even asked him to model menswear.</li>
+</ul>
+<p class="dim">Strictly speaking, Wiles proved the Taniyama–Shimura conjecture for semistable elliptic curves, which is enough for Fermat's Last Theorem. The full version was only finished in 2001.</p>
+</div>
+</div></section>
+
+<section class="band" id="msri"><div class="wrap two">
+<div>
+<h2>MSRI 7·28: a night of celebration</h2>
+<p>On Wednesday evening, 28 July 1993, the Mathematical Sciences Research Institute (MSRI) in Berkeley rented the Palace of Fine Arts theatre in San Francisco for a public lecture: "Fermat's Last Theorem: the theorem and its proof". Tickets cost $5, about 1000 people came, and according to reports at the time scalpers were selling tickets for $25.</p>
+<p>The host was Will Hearst, publisher of the <i>San Francisco Examiner</i>. Robert Osserman opened; Lenore Blum, Karl Rubin (Wiles's former student, the one who sent the emails from Cambridge) and Ken Ribet spoke in turn, with John Conway closing. Between talks the pianist Morris Bobrow sang mathematical songs by Tom Lehrer, and reportedly got the most applause.</p>
+<p>In hindsight the timing was delicate: a month later Katz would send that fax. Nobody on stage or in the audience knew that the proof still faced a year of repair. The YouTube recording that circulates online is of this event.</p>
+</div>
+<div class="note">
+<h3>Meanwhile in Princeton</h3>
+<p>The manuscript was by then with six referees. Katz was spending the summer at the IHÉS near Paris, reading the 70 pages of Chapter 3 line by line. Ribet became what people called the "Fermat information desk": Wiles had him speak on his behalf for the first <i>New York Times</i> story, and from then on journalists and colleagues worldwide came to him; he gave many talks over two or three months, until people started asking awkward questions.</p>
+</div>
+</div></section>
+
+<section class="band" id="gap"><div class="wrap two">
+<div>
+<h2>What the gap was</h2>
+<p><b>Wiles's overall strategy.</b> To prove an elliptic curve E is modular, look at its reduction mod p, ρ̄ (the first domino), and prove ρ̄ comes from a modular form; then prove that every "lift that looks like ρ̄" is modular. In today's language: the deformation ring R of Galois representations equals the Hecke algebra T, that is, <b>R = T</b>.</p>
+<p><b>What was needed.</b> R = T reduces to a numerical criterion: the size of a certain Selmer group (the "tangent space" of R) must not exceed a computable quantity on the T side. In other words, the Selmer group needs an <b>upper bound</b>.</p>
+<p><b>Where it went wrong.</b> Wiles wanted to extend the method of Kolyvagin and Flach, constructing an <b>Euler system</b> (a compatible family of cohomology classes) for this Selmer group and using it to get the bound. Flach had already made a "one-step" version for the symmetric square; Wiles needed to extend it to a full system. That is where the problem lay: in general this Euler system could not be constructed, so the bound on the Selmer group had no foundation. The rest of the manuscript was fine.</p>
+<p><b>How it was fixed.</b> On the morning of 19 September 1994 Wiles was trying to understand exactly why Kolyvagin–Flach failed, and realised that what remained of it was just enough to make the Iwasawa theory approach he had abandoned three years earlier work. Combined with the <b>Taylor–Wiles method</b> he devised with Taylor (introduce a set of auxiliary primes, "patch" together larger rings, and prove the Hecke algebra is a complete intersection), it gave R = T directly, with no need for the Euler system.</p>
+</div>
+<div class="note">
+<h3>Wiles's own description</h3>
+<p>He told Singh in the book that the error was too abstract to explain in simple terms; even a mathematician would need two or three months of studying that chapter first.</p>
+<p>Sarnak's image is more vivid: like laying a carpet that may be bigger than the room; press down one corner and another pops up.</p>
+<h3>Singh's "domino" metaphor</h3>
+<p>The book tells the proof as dominoes: the Galois group knocks over the first, and Kolyvagin–Flach makes each one knock over the next. The image captures the structure, but the book does not mention that the first domino depends on the Langlands–Tunnell theorem, or Wiles's clever "3–5 switch" (look at mod 5 when mod 3 is not enough).</p>
+</div>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+<h2>How the refereeing worked</h2>
+<div class="two">
+<ol class="rail">
+<li><time>late June 1993</time><p>Wiles submitted to <i>Inventiones Mathematicae</i>. The editor, <b>Barry Mazur</b>, took the unusual step of appointing <b>six referees</b> (two or three is normal), splitting the roughly 200-page manuscript into six chapters, one per referee.</p></li>
+<li><time>summer 1993</time><p>Chapter 3 (about 70 pages, exactly the Kolyvagin–Flach part) went to <b>Nick Katz</b>. He was in Paris and insisted on bringing in <b>Luc Illusie</b> as co-referee. They met several times a week, lectured to each other and went through the manuscript line by line, emailing Wiles questions once or twice a day and usually getting answers the same or the next day.</p></li>
+<li class="bad"><time>around 23 Aug 1993</time><p>Katz raised another "seemingly small" question. It was intricate, so Wiles replied by fax; Katz was not satisfied, asked again, got another fax, and was still not satisfied.</p></li>
+<li class="bad"><time>1993.9</time><p>Wiles realised this was not a slip but a fundamental flaw. He hoped to fix it quietly before the outside world knew. Nada said the only present she wanted for her birthday (6 October) was a correct proof; he could not give it to her.</p></li>
+<li class="bad"><time>autumn 1993</time><p>Only the referees and Wiles knew about the gap. Katz considered referees bound to confidentiality and said nothing. As the manuscript failed to appear, rumours spread; some said the gap was in "Chapter 3". Mathematicians began to argue about whether to go public ahead of the referees.</p></li>
+<li class="bad"><time>1993.12.4</time><p>Wiles posted a short email admitting a problem, saying he believed it would soon be fixed, and promising a course on the details in February. Few were convinced; people remembered Miyaoka in 1988.</p></li>
+<li><time>1994.1</time><p>Persuaded by Sarnak, Wiles invited his former student <b>Richard Taylor</b>, who was also one of the referees, to Princeton to help repair it.</p></li>
+<li class="bad"><time>1994.4.1</time><p>An email circulated: Elkies has found a counterexample to Fermat's equation! A few days later people noticed its original date was 1 April; it was an April Fool's joke by Henri Darmon.</p></li>
+<li><time>1994.9.19</time><p>Taylor persuaded him to keep going for one more month; if nothing worked by the end of September, he would release the flawed manuscript. In that month Wiles had his insight. At Nada's birthday dinner on 6 October he gave her the complete manuscript as her present.</p></li>
+<li><time>1994.10–1995.5</time><p>Two papers went to the <i>Annals of Mathematics</i>: Wiles's long paper plus a short one by Taylor and Wiles, about 130 pages in all. Faltings and others refereed them within weeks. In May 1995 the two papers filled an entire issue.</p></li>
+</ol>
+<div class="note">
+<h3>Why didn't Katz spot it at first?</h3>
+<p>He later reflected that, in a lecture, there is a tension between "understanding everything" and "letting the speaker get on". Interrupt every sentence and the speaker never gets anywhere; never interrupt and you just nod politely and check nothing. Later in that course he asked too few questions.</p>
+<h3>The Princeton tea room</h3>
+<p>Conway recalled: at three in the afternoon everyone grabbed biscuits and talked about the O. J. Simpson case, and about Andrew. Nobody dared ask directly, so they acted like Kremlinologists: "Saw Andrew this morning." "Was he smiling?"</p>
+<h3>Why Wiles didn't release the manuscript</h3>
+<p>Some felt that such an important proof should not stay in one person's hands. Wiles refused: after seven years of work he did not want someone else to fill in the last piece and take the credit, and once it was public a flood of questions would ruin his own chance to fix it.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="trust"><div class="wrap two">
+<div>
+<h2>How people became sure it was right</h2>
+<p>Not from any single round of refereeing, but from several independent layers of confidence:</p>
+<ol class="layers">
+<li><b>The second version is shorter, and its core can be checked on its own.</b> The new argument concentrated the difficulty in one independently checkable statement, R = T. Faltings and others read it within weeks, and he soon gave a simplification.</li>
+<li><b>Many experts absorbed it.</b> In 1995 Darmon, Diamond and Taylor wrote a survey of more than a hundred pages; that August Boston University held a conference explaining the whole proof from the ground up, and the lecture notes later became a book of over 500 pages.</li>
+<li><b>Others used it to prove more.</b> Diamond, Fujiwara, Kisin and others simplified and generalized R = T. In 2001 Breuil, Conrad, Diamond and Taylor used the same ideas to prove modularity of all elliptic curves (BCDT). A wrong proof rarely survives being extended again and again like this.</li>
+<li><b>Official recognition.</b> The Wolfskehl rules required at least two years after publication for mathematicians worldwide to assess it. On 27 June 1997 Wiles collected the prize, about $50 000. In 1996 he shared the Wolf Prize with Langlands, and in 2016 he received the Abel Prize.</li>
+<li><b>Line-by-line machine confirmation (2026).</b> In September 2026 Anthropic released Claude's complete formalization of Fermat's Last Theorem in Lean: dozens of Claude agents, 11 days, about 13 million lines, using only Lean's three standard axioms. Buzzard said it faithfully follows the 1995 Darmon–Diamond–Taylor route and adds no new mathematics; he had earlier put the probability that the proof is correct at 99.9%.</li>
+</ol>
+</div>
+<div class="note">
+<h3>The line of defence beyond the referees</h3>
+<p>Ribet recalled a scare of his own: lecturing at MSRI on his 1986 result, someone asked "how do you know this step holds?" and he broke into a sweat. Back at his desk with the foundational literature, he patched it in a day or two.</p>
+<p>He said that after an error is found, things go one of two ways: confidence quickly returns, or every patch makes it worse. Wiles's manuscript was several important papers in one; even without Chapter 3 the rest was excellent. But without Chapter 3, there was no Fermat.</p>
+<p class="dim">The book mentions an anecdote: Alan Baker of Cambridge supposedly bet 100 bottles of wine to 1 that the proof would be overturned within a year. He denied it, admitting only to "healthy scepticism".</p>
+</div>
+</div></section>
+
+<section class="band" id="legacy"><div class="wrap">
+<h2>After the proof: the fields and tools it opened up</h2>
+<p class="lead">Coates called it the number-theory equivalent of "splitting the atom". What really mattered was not Fermat but the machinery built to prove it.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>When</th><th>Advance</th><th>Connection to Wiles</th></tr></thead>
+<tbody>
+<tr><td>from 1995</td><td>Modularity lifting theorems (R = T) and the Taylor–Wiles "patching" method</td><td>The core machinery of the proof, repeatedly upgraded by Kisin, Calegari–Geraghty, Scholze and others; it became the standard tool for proving "reciprocity laws" in the Langlands programme.</td></tr>
+<tr><td>2001</td><td>The full modularity theorem (BCDT)</td><td>Breuil, Conrad, Diamond and Taylor removed the "semistable" hypothesis: every elliptic curve over the rationals is modular.</td></tr>
+<tr><td>2006–2011</td><td>The Sato–Tate conjecture</td><td>Clozel, Harris, Shepherd-Barron, Taylor and others used "potential modularity" to prove that the error in the number of points of an elliptic curve mod p follows a semicircle law.</td></tr>
+<tr><td>2008–09</td><td>Serre's modularity conjecture</td><td>Proved by Khare and Wintenberger, with key contributions from Kisin. Wiles's 3–5 switch itself grew into a research direction.</td></tr>
+<tr><td>2015–2018</td><td>Modularity over real quadratic and CM fields</td><td>Freitas, Le Hung and Siksek proved modularity of elliptic curves over real quadratic fields; the 2018 "ten-author paper" extended potential modularity to CM fields.</td></tr>
+<tr><td>2025</td><td>Modularity of abelian surfaces</td><td>Boxer, Calegari, Gee and Pilloni proved that "ordinary" abelian surfaces are modular, in about 230 pages, building on the Wiles–Taylor framework.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The book ends by quoting Ribet: if you were stranded on a desert island with only this manuscript, you would have all the ideas of modern number theory. He also said that after the proof people dared to tackle problems they had been afraid of, and papers no longer had to begin with "assuming the Taniyama–Shimura conjecture".</p>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap two">
+<div>
+<h2>Heroes and machines</h2>
+<p>Fermat's Last Theorem is almost the archetype of "mathematical heroism": one person inspired by a childhood book, seven years in seclusion, a gap found after the announcement, fourteen months of agony with the world watching, and finally an insight one morning. Recalling that moment on camera he was moved to tears and said nothing would ever mean as much to him again.</p>
+<p>Two events in 2026 changed this picture. In September Claude formalized the whole proof in 11 days, about 13 million lines of Lean, using about 6 billion output tokens. In November Levent Alpöge and Claude released a proof of the generalized Riemann Hypothesis, about 17.4 million lines of Lean. This time AI was not just the checker; it helped produce the argument itself.</p>
+<p>My view (not the book's): AI removes the scarcity of "finding a proof" and "confirming a proof", but not of "understanding". The value of the Fermat proof lies not in its conclusion but in tools like R = T and patching, which fed the next thirty years of mathematics. On the GRH side, Sernau himself says he "cannot say very much" about the methods; it is now Rubinstein's guides and the Polymath group who are reading tens of millions of lines of code back into ideas humans can grasp. The hero's role may be shifting from "the one who climbs the summit alone" to "the one who turns the machine's trail markers into a map".</p>
+</div>
+<div class="note">
+<h3>Three proofs, three kinds of certainty</h3>
+<div class="scroll">
+<table>
+<thead><tr><th></th><th>Fermat (1995)</th><th>Four colours (1976)</th><th>GRH (2026)</th></tr></thead>
+<tbody>
+<tr><td>Who found it</td><td>Humans</td><td>Humans set the strategy, machines enumerate</td><td>Humans and AI</td></tr>
+<tr><td>Who checked it</td><td>Humans, plus machines in 2026</td><td>Machines; Coq formalization in 2005</td><td>Lean machine check</td></tr>
+<tr><td>Can humans read it?</td><td>A few experts</td><td>The strategy yes; too many cases</td><td>Work in progress</td></tr>
+</tbody>
+</table>
+</div>
+<p class="dim">At the end of the book Wiles says some people complained that he had taken their problem away and asked if he could give them another. He felt a sense of loss too, but mostly relief: his mind was finally at rest.</p>
+</div>
+</div></section>
+
+<section class="band" id="fourcolor"><div class="wrap two">
+<div>
+<h2>The four colour theorem: another kind of proof</h2>
+<p>Any planar map can be coloured with four colours so that neighbouring regions differ. The problem is as simple to state as Fermat's, but its proof went the opposite way.</p>
+<ol class="rail">
+<li><time>1852</time><p>Francis Guthrie poses the conjecture while colouring a map of England.</p></li>
+<li class="bad"><time>1879</time><p>Kempe publishes a "proof"; 11 years later (1890) Heawood finds an error. But Kempe's "chain" method survives, and Heawood uses it to prove the five colour theorem.</p></li>
+<li class="mach"><time>1976</time><p>Appel and Haken at the University of Illinois prove it: first find an "unavoidable set" (every map contains one of its configurations), then show each configuration is "reducible". About 1500 configurations and over a thousand hours of computer time. The university postmark read "Four colors suffice". It was highly controversial: nobody could check it by hand, and some small errors were later found and fixed.</p></li>
+<li class="mach"><time>1996–97</time><p>Robertson, Sanders, Seymour and Thomas redo it: 633 configurations, 32 discharging rules, with public programs anyone can rerun.</p></li>
+<li class="mach"><time>2005</time><p>Georges Gonthier (with Benjamin Werner) fully formalizes it in the Coq proof assistant, removing doubts about whether the program has bugs. A milestone in the history of formalized mathematics.</p></li>
+<li class="mach"><time>2026</time><p>Kawarabayashi, Mohar, Thomassen, Thorup and students give a completely new proof, presented at FOCS in November: 8202 configurations, still computer-assisted, but yielding a faster colouring algorithm along the way.</p></li>
+</ol>
+</div>
+<div class="note">
+<h3>Has anyone found an elegant proof?</h3>
+<p><b>No.</b> There is still no accepted proof without computers. Thomassen, one of the authors of the 2026 proof, still says he wants a computer-free proof. Commenting on the new proof, Gonthier joked that they had "used electricity quite generously". Claims of elementary proofs appear on arXiv from time to time (including this year); none has been accepted by experts.</p>
+<h3>Is it really pure brute force?</h3>
+<p>Not quite. The strategy "unavoidable set + reducible configurations + discharging" was devised by generations: Kempe, Birkhoff, Heesch. The computer only checks the enormous number of cases. The lesson of the four colour theorem is that a proof no human can read line by line can still be accepted, provided the programs are public and reproducible, ideally with formal verification on top.</p>
+<p>This contrasts neatly with Fermat: Wiles convinced a few experts with 130 pages; the four colour theorem convinced everyone with reproducible computation. The AI proofs of 2026 stand on both sides at once: produced by machines, checked by machines, and still being understood by humans.</p>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<div class="cols3">
+<ul class="src">
+<li>Simon Singh, <i>Fermat's Last Theorem</i> (1997; US edition <i>Fermat's Enigma</i>), the main narrative source for this page, including John Lynch's foreword.</li>
+<li><a href="https://simonsingh.net/books/fermats-last-theorem/fermats-last-theorem-the-documentary-1996">Singh: the BBC Horizon documentary (1996)</a></li>
+<li><a href="https://www.pbs.org/wgbh/nova/transcripts/2414proof.html">PBS NOVA <i>The Proof</i> transcript</a></li>
+<li><a href="https://www.youtube.com/watch?v=6ymTZEeTjI8">Recording of the MSRI lecture, 28 July 1993</a></li>
+<li><a href="https://legacy.slmath.org/online-videos/special-productions-events/fermats-last-theorem">SLMath (formerly MSRI) event page</a></li>
+</ul>
+<ul class="src">
+<li><a href="https://langston.com/Fun_People/1993/1993AHF.html">Reprint of the 1993 <i>San Francisco Chronicle</i> report</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Wiles'_proof_of_Fermat's_Last_Theorem">Wikipedia: Wiles's proof of Fermat's Last Theorem</a></li>
+<li><a href="https://nautil.us/how-maths-most-famous-proof-nearly-broke-235447">Nautilus: how math's most famous proof nearly broke</a></li>
+<li><a href="https://www.math.mcgill.ca/darmon/pub/Articles/Surveys/2.Notices/paper.pdf">Darmon: survey in the Notices</a></li>
+<li><a href="https://arxiv.org/pdf/2109.14145v1">Calegari: reciprocity in the Langlands programme since Fermat's Last Theorem</a></li>
+</ul>
+<ul class="src">
+<li><a href="https://thenextweb.com/news/anthropic-claude-fermat-last-theorem-lean-buzzard">TNW: Claude formalizes FLT in 11 days</a></li>
+<li><a href="https://www.quantamagazine.org/the-core-of-fermats-last-theorem-just-got-superpowered-20250602/">Quanta: modularity of abelian surfaces (2025)</a></li>
+<li><a href="https://www.quantamagazine.org/the-four-color-theorem-gets-a-rare-new-proof-20260910/">Quanta: a new proof of the four colour theorem (2026)</a></li>
+<li>The other pages in this series on the GRH proof (Alpöge–Claude, November 2026).</li>
+</ul>
+</div>
+<footer><p>Quotations from the book are paraphrased. Dates follow the book and the sources above; the "my view" paragraph is the author's opinion, not the book's.</p></footer>
+</div></section>
+
+</main>
+
+<script>
+{
+const E1=[
+ {y:1637,t:'Fermat\'s margin note',c:'y',h:'margin'},
+ {y:1753,t:'Euler proves n=3',c:'y',h:'failures'},
+ {y:1825,t:'Germain and n=5',c:'y',h:'failures'},
+ {y:1847,t:'Lamé fails / Kummer',c:'p',h:'failures'},
+ {y:1908,t:'Wolfskehl prize',c:'y',h:'failures'},
+ {y:1955,t:'Taniyama\'s problems',c:'y',h:'bridge'},
+ {y:1976,t:'Four colours (computer)',c:'b',h:'fourcolor'},
+ {y:1984,t:'Frey',c:'y',h:'bridge'},
+ {y:1986,t:'Ribet',c:'y',h:'bridge'},
+ {y:1993,t:'Wiles announces',c:'y',h:'lecture'},
+ {y:1994,t:'Gap fixed',c:'y',h:'gap'},
+ {y:2001,t:'BCDT',c:'y',h:'legacy'},
+ {y:2026,t:'Claude formalization',c:'b',h:'ai'}
+];
+const E2=[
+ {m:'1993-06-23',t:'"stop here"',c:'y',h:'lecture'},
+ {m:'1993-07-28',t:'MSRI celebration',c:'y',h:'msri'},
+ {m:'1993-08-23',t:'Katz\'s fax',c:'p',h:'review'},
+ {m:'1993-09-20',t:'Flaw recognised',c:'p',h:'review'},
+ {m:'1993-10-06',t:'The present not given',c:'p',h:'review'},
+ {m:'1993-12-04',t:'Public admission',c:'p',h:'review'},
+ {m:'1994-01-10',t:'Taylor joins',c:'y',h:'review'},
+ {m:'1994-04-01',t:'April Fool email',c:'p',h:'review'},
+ {m:'1994-09-19',t:'Insight',c:'y',h:'gap'},
+ {m:'1994-10-06',t:'Birthday present',c:'y',h:'review'},
+ {m:'1995-05-01',t:'Annals',c:'y',h:'review'}
+];
+const col=c=>c==='p'?'var(--pink)':c==='b'?'var(--blue)':'var(--yel)';
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const cx=document.createElement('canvas').getContext('2d');
+const tw=(s,fs)=>{cx.font=`${fs}px "Long Cang", "Noto Sans SC", sans-serif`;return cx.measureText(s).width};
+function strip(box,ev,x0,x1,ticks,title){
+ const svg=box.querySelector('svg');
+ const draw=()=>{
+  const W=box.clientWidth;if(!W)return;
+  const narrow=W<560,fs=narrow?14:17,L=16,R=16,iw=W-L-R;
+  const sx=v=>L+(v-x0)/(x1-x0)*iw;
+  const items=ev.map(e=>({...e,x:sx(e.v)}));
+  const lanes=[],gap=8;
+  for(const it of items){
+   const w=tw(it.t,fs);it.w=w;it.ax=Math.min(Math.max(it.x,L+w/2),W-R-w/2);let k=0;
+   while(lanes[k]!==undefined&&lanes[k]>it.ax-w/2-gap)k++;
+   lanes[k]=it.ax+w/2;it.lane=k;
+  }
+  const nl=Math.max(1,lanes.length),lh=fs+12,top=34,axis=top+nl*lh+14,H=axis+40;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  let s=`<text x="${L}" y="20" fill="var(--dim)" font-size="${narrow?17:20}">${esc(title)}</text>`;
+  s+=`<path class="draw" pathLength="1" d="M${L} ${axis} H${W-R}" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+  const tk=narrow?ticks.filter((_,i)=>i%2===0):ticks;
+  for(const t of tk){const x=sx(t.v);s+=`<line x1="${x}" x2="${x}" y1="${axis-5}" y2="${axis+5}" stroke="var(--dim)"/><text x="${x}" y="${axis+26}" fill="var(--dim)" font-size="${fs}" text-anchor="middle">${esc(t.l)}</text>`}
+  let ls='',ts='';
+  for(const it of items){
+   const ly=top+it.lane*lh+fs,c=col(it.c);
+   ls+=`<line x1="${it.x}" x2="${it.x}" y1="${ly+5}" y2="${axis-7}" stroke="${c}" stroke-width="1.2" opacity=".45"/>`;
+   ts+=`<a href="#${it.h}"><circle cx="${it.x}" cy="${axis}" r="6" fill="${c}" stroke="var(--board)" stroke-width="2"/><rect x="${it.ax-it.w/2-3}" y="${ly-fs}" width="${it.w+6}" height="${fs+6}" fill="var(--board)"/><text x="${it.ax}" y="${ly}" fill="${c}" font-size="${fs}" text-anchor="middle">${esc(it.t)}</text></a>`;
+  }
+  s+=ls+ts;
+  svg.innerHTML=s;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(box);draw();
+ if(document.fonts)document.fonts.ready.then(draw);
+}
+const t1=[1650,1700,1750,1800,1850,1900,1950,2000].map(v=>({v,l:String(v)}));
+strip(document.getElementById('tl1'),E1.map(e=>({...e,v:e.y})),1630,2030,t1,'1637 → 2026: three and a half centuries');
+const mv=s=>{const [y,m,d]=s.split('-').map(Number);return y*12+(m-1)+(d-1)/31};
+const t2=[];for(let y=1993;y<=1995;y++)for(let m=1;m<=12;m+=3){const v=y*12+m-1;if(v>=mv('1993-06-01')&&v<=mv('1995-06-01'))t2.push({v,l:`${String(y).slice(2)}.${m}`})}
+strip(document.getElementById('tl2'),E2.map(e=>({...e,v:mv(e.m)})),mv('1993-06-01'),mv('1995-06-01'),t2,'June 1993 → May 1995: the two hardest years');
+}
+</script>
+</body>
+</html>
