@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 12 Galois representations of elliptic curves and modular forms · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="cur" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 12</div><h1>Galois representations of elliptic curves and modular forms</h1></div><nav class="ltoc"><a href="#s12-1">12.1 The Galois action on torsion points</a><a href="#s12-2">12.2 The Tate module and ℓ-adic representations</a><a href="#s12-3">12.3 Galois representations of modular forms</a><a href="#s12-4">12.4 The Galois form of the modularity theorem</a><a href="#s12-5">12.5 Residual representations and congruences</a><a href="#s12-6">12.6 Serre’s conjecture</a><a href="#s12-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Understand how <span class="math inline">\(G_\Q\)</span> acts on the <span class="math inline">\(n\)</span>-torsion points <span class="math inline">\(E[n]\cong(\Z/n)^2\)</span> of an elliptic curve, giving <span class="math inline">\(\bar\rho_{E,n}:G_\Q\to\mathrm{GL}_2(\Z/n)\)</span>.</li>
+<li>Define the Tate module <span class="math inline">\(T_\ell(E)\cong\Z_\ell^2\)</span> and the <span class="math inline">\(\ell\)</span>-adic representation <span class="math inline">\(\rho_{E,\ell}\)</span>, and prove (in outline) that <span class="math inline">\(\operatorname{tr}\rho_{E,\ell}(\mathrm{Frob}_p)=a_p\)</span> and <span class="math inline">\(\det=p\)</span>.</li>
+<li>Know that modular forms have Galois representations too (Eichler–Shimura, Deligne), and use them to restate the modularity theorem as <span class="math inline">\(\rho_{E,\ell}\cong\rho_{f,\ell}\)</span>.</li>
+<li>Understand <strong>residual representations</strong> <span class="math inline">\(\bar\rho\)</span> (reduction mod <span class="math inline">\(\ell\)</span>) and “congruent modular forms ⇔ the same residual representation”, with two concrete congruences: <span class="math inline">\(a_p(E_{11})\equiv p+1\pmod5\)</span> and <span class="math inline">\(\tau(p)\equiv a_p(E_{11})\pmod{11}\)</span>.</li>
+<li>State Serre’s conjecture (1987) precisely; it reduces Fermat’s Last Theorem to “the <span class="math inline">\(\bar\rho_{E,p}\)</span> of the Frey curve has level 2”.</li>
+</ul>
+<p>Prerequisites: Chapter 5 (torsion points), Chapter 6 (<span class="math inline">\(a_p\)</span>, <span class="math inline">\(\alpha\bar\alpha=p\)</span>), Chapters 9–10 (newforms), Chapter 11 (Frobenius, <span class="math inline">\(\Z_\ell\)</span>, unramified).</p>
+</div>
+<p>Conceptually, this is the most important chapter of the book. Until now “modularity” has been a mysterious coincidence between sequences of numbers. Galois representations turn it into an isomorphism between two <strong>group representations</strong>, which can then be attacked with algebraic methods (deformations, congruences, Hecke algebras).</p>
+<h2 id="s12-1">12.1 The Galois action on torsion points</h2>
+<p>Let <span class="math inline">\(E:y^2=x^3+ax+b\)</span> with <span class="math inline">\(a,b\in\Q\)</span>. The <span class="math inline">\(n\)</span>-torsion points <span class="math display">\[E[n]=\{P\in E(\bar\Q):\ nP=O\}\]</span> form the group <span class="math inline">\((\Z/n)^2\)</span> (Section 5.5: in <span class="math inline">\(\C/\Lambda\)</span> it is <span class="math inline">\(\frac1n\Lambda/\Lambda\)</span>). The coordinates of these points are all <strong>algebraic numbers</strong> (roots of the “<span class="math inline">\(n\)</span>-division polynomial”), and the formulas of the group law have rational coefficients. So for <span class="math inline">\(\sigma\in G_\Q\)</span>:</p>
+<ul>
+<li><span class="math inline">\(\sigma\)</span> maps points of <span class="math inline">\(E\)</span> to points of <span class="math inline">\(E\)</span> (the coefficients of the equation are rational and fixed by <span class="math inline">\(\sigma\)</span>);</li>
+<li><span class="math inline">\(\sigma(P+Q)=\sigma(P)+\sigma(Q)\)</span> (the addition formulas have rational coefficients);</li>
+<li>so <span class="math inline">\(\sigma\)</span> maps <span class="math inline">\(E[n]\)</span> to <span class="math inline">\(E[n]\)</span>, and is a <strong>group homomorphism</strong>.</li>
+</ul>
+<p>Choosing a basis <span class="math inline">\(P_1,P_2\)</span> with <span class="math inline">\(E[n]=\Z/n\cdot P_1\oplus\Z/n\cdot P_2\)</span>, we can write <span class="math inline">\(\sigma\)</span> as a <span class="math inline">\(2\times2\)</span> matrix: <span class="math display">\[\bar\rho_{E,n}:\ G_\Q\to\mathrm{GL}_2(\Z/n).\]</span></p>
+<div class="box ex"><div class="bl">Example<span class="bt">: n = 2</span></div>
+<p><span class="math inline">\(E[2]=\{O,(e_1,0),(e_2,0),(e_3,0)\}\)</span>, where the <span class="math inline">\(e_i\)</span> are the roots of <span class="math inline">\(x^3+ax+b\)</span>. <span class="math inline">\(\sigma\)</span> permutes the three roots, and <span class="math inline">\(\mathrm{GL}_2(\F_2)\cong S_3\)</span>. So the image of <span class="math inline">\(\bar\rho_{E,2}\)</span> is the Galois group of the polynomial <span class="math inline">\(x^3+ax+b\)</span>.</p>
+<ul>
+<li>For the Frey curve <span class="math inline">\(y^2=x(x-a^p)(x+b^p)\)</span>, all three roots are rational and <span class="math inline">\(\bar\rho_{E,2}\)</span> is the <strong>trivial representation</strong>.</li>
+<li>For <span class="math inline">\(y^2=x^3-x-1\)</span> (a change of notation), the three roots generate the <span class="math inline">\(S_3\)</span> extension of Chapter 11, and the image of <span class="math inline">\(\bar\rho_{E,2}\)</span> is all of <span class="math inline">\(\mathrm{GL}_2(\F_2)\)</span>.</li>
+</ul>
+</div>
+<div class="widget" data-wid="ch12-torsion"><div class="wcap">Interactive demo: Choose a curve, a prime p and n: mark the points of E[n] fixed by Frob_p (the n-torsion points with coordinates in F_p); when all n² points appear, Frob_p acts on E[n] as the identity, so a_p ≡ 2 and p ≡ 1 (mod n)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s12-2">12.2 The Tate module and ℓ-adic representations</h2>
+<p>Looking only at <span class="math inline">\(E[\ell]\)</span> loses information (it is only mod <span class="math inline">\(\ell\)</span>). String <span class="math inline">\(E[\ell],E[\ell^2],E[\ell^3],\dots\)</span> together with the “multiply by <span class="math inline">\(\ell\)</span>” maps: <span class="math display">\[\cdots\xrightarrow{\ \ell\ }E[\ell^3]\xrightarrow{\ \ell\ }E[\ell^2]\xrightarrow{\ \ell\ }E[\ell].\]</span></p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Tate module</span></div>
+<p><span class="math display">\[T_\ell(E)=\varprojlim_nE[\ell^n]=\{(P_1,P_2,\dots):\ P_n\in E[\ell^n],\ \ell P_{n+1}=P_n\}\cong\Z_\ell^2.\]</span> <span class="math inline">\(G_\Q\)</span> acts componentwise, giving the <strong><span class="math inline">\(\ell\)</span>-adic Galois representation</strong> <span class="math display">\[\rho_{E,\ell}:\ G_\Q\to\mathrm{GL}_2(\Z_\ell).\]</span> Its reduction mod <span class="math inline">\(\ell\)</span> is <span class="math inline">\(\bar\rho_{E,\ell}\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Basic properties of ρ_{E,ℓ}</span></div>
+<p>Let <span class="math inline">\(E\)</span> have conductor <span class="math inline">\(N\)</span> and let <span class="math inline">\(\ell\)</span> be prime.</p>
+<ol type="1">
+<li><strong>(Unramified)</strong> For <span class="math inline">\(p\nmid\ell N\)</span>, <span class="math inline">\(\rho_{E,\ell}\)</span> is unramified at <span class="math inline">\(p\)</span> (Néron–Ogg–Shafarevich).</li>
+<li><strong>(Trace and determinant)</strong> For <span class="math inline">\(p\nmid\ell N\)</span>, <span class="math display">\[\operatorname{tr}\rho_{E,\ell}(\mathrm{Frob}_p)=a_p(E),\qquad\det\rho_{E,\ell}(\mathrm{Frob}_p)=p.\]</span></li>
+<li><strong>(The determinant is the cyclotomic character)</strong> <span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span> (from the Weil pairing <span class="math inline">\(E[\ell^n]\times E[\ell^n]\to\mu_{\ell^n}\)</span>).</li>
+<li><strong>(Oddness)</strong> Complex conjugation <span class="math inline">\(c\)</span> satisfies <span class="math inline">\(\det\rho_{E,\ell}(c)=-1\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea of 2</span></div>
+<p>On the curve <span class="math inline">\(\tilde E\)</span> mod <span class="math inline">\(p\)</span>, the points fixed by the Frobenius map <span class="math inline">\(\phi:(x,y)\mapsto(x^p,y^p)\)</span> are exactly <span class="math inline">\(\tilde E(\F_p)\)</span>, i.e. <span class="math inline">\(\ker(1-\phi)\)</span>. One can show <span class="math inline">\(\#\ker(1-\phi)=\deg(1-\phi)=\det(1-\phi)\)</span> (as a matrix acting on <span class="math inline">\(T_\ell\)</span>). For a <span class="math inline">\(2\times2\)</span> matrix <span class="math inline">\(M\)</span>, <span class="math inline">\(\det(1-M)=1-\operatorname{tr}M+\det M\)</span>. The degree of <span class="math inline">\(\phi\)</span> is <span class="math inline">\(p\)</span>, so <span class="math inline">\(\det\phi=p\)</span>. Hence <span class="math display">\[\#\tilde E(\F_p)=1-\operatorname{tr}\phi+p,\qquad\operatorname{tr}\phi=p+1-\#\tilde E(\F_p)=a_p.\]</span> Finally, <span class="math inline">\(\rho_{E,\ell}(\mathrm{Frob}_p)\)</span> acts on <span class="math inline">\(T_\ell\)</span> as <span class="math inline">\(\phi\)</span> (with good reduction, reduction is injective on <span class="math inline">\(\ell\)</span>-power torsion, Section 7.3).</p>
+</div>
+<p><strong>This is the true identity of the sequence of numbers from Chapter 6</strong>: <span class="math inline">\(a_p\)</span> is the trace of a <span class="math inline">\(2\times2\)</span> matrix, <span class="math inline">\(p\)</span> is its determinant, <span class="math inline">\(1-a_pT+pT^2\)</span> is its characteristic polynomial <span class="math inline">\(\det(1-\rho(\mathrm{Frob}_p)T)\)</span>, and <span class="math inline">\(\alpha,\bar\alpha\)</span> are its two eigenvalues. The Hasse bound <span class="math inline">\(|\alpha|=\sqrt p\)</span> says “the eigenvalues of this matrix have the same size”.</p>
+<h2 id="s12-3">12.3 Galois representations of modular forms</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Eichler–Shimura (k = 2), Deligne (k ≥ 2), Deligne–Serre (k = 1)</span></div>
+<p>Let <span class="math inline">\(f=\sum a_nq^n\)</span> be a newform of weight <span class="math inline">\(k\)</span> and level <span class="math inline">\(N\)</span>, let <span class="math inline">\(K_f=\Q(a_n)\)</span> be the number field generated by its coefficients, and let <span class="math inline">\(\lambda\)</span> be a prime of <span class="math inline">\(K_f\)</span> above <span class="math inline">\(\ell\)</span>. Then there is a continuous representation <span class="math display">\[\rho_{f,\lambda}:\ G_\Q\to\mathrm{GL}_2(K_{f,\lambda})\]</span> (<span class="math inline">\(K_{f,\lambda}\)</span> is the <span class="math inline">\(\lambda\)</span>-adic completion, equal to <span class="math inline">\(\Q_\ell\)</span> when <span class="math inline">\(a_n\in\Z\)</span>), unramified at <span class="math inline">\(p\nmid\ell N\)</span>, with <span class="math display">\[\operatorname{tr}\rho_{f,\lambda}(\mathrm{Frob}_p)=a_p(f),\qquad\det\rho_{f,\lambda}(\mathrm{Frob}_p)=p^{k-1}.\]</span></p>
+</div>
+<p>The construction in weight 2: <span class="math inline">\(f\)</span> corresponds to a quotient of the Jacobian of <span class="math inline">\(X_0(N)\)</span>, an “abelian variety” (a higher-dimensional elliptic curve), and one takes part of its Tate module. With rational coefficients this quotient is the <span class="math inline">\(E_f\)</span> of Section 10.3, and then <span class="math inline">\(\rho_{f,\ell}=\rho_{E_f,\ell}\)</span>.</p>
+<h2 id="s12-4">12.4 The Galois form of the modularity theorem</h2>
+<p>By the Chebotarev density theorem, the <span class="math inline">\(\mathrm{Frob}_p\)</span> (<span class="math inline">\(p\)</span> running over unramified primes) are dense in <span class="math inline">\(G_\Q\)</span>; and by the Brauer–Nesbitt theorem a (semisimple) representation is determined by all the <span class="math inline">\(\operatorname{tr}\rho(\mathrm{Frob}_p)\)</span>. Hence:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The modularity theorem (Galois form)</span></div>
+<p><span class="math inline">\(E/\Q\)</span> is modular <span class="math inline">\(\iff\)</span> there are a weight-2 newform <span class="math inline">\(f\)</span> and a prime <span class="math inline">\(\ell\)</span> with <span class="math inline">\(\rho_{E,\ell}\cong\rho_{f,\ell}\)</span> <span class="math inline">\(\iff\)</span> this holds for all <span class="math inline">\(\ell\)</span>.</p>
+</div>
+<p><strong>Wiles’s strategy</strong> was exactly this: prove that “<span class="math inline">\(\rho_{E,\ell}\)</span> comes from some modular form”, rather than comparing the <span class="math inline">\(a_p\)</span> directly. He did it in two steps:</p>
+<ol type="1">
+<li><strong>Residual modularity</strong>: first show that the mod <span class="math inline">\(\ell\)</span> shadow <span class="math inline">\(\bar\rho_{E,\ell}\)</span> comes from some modular form (for <span class="math inline">\(\ell=3\)</span>, by Langlands–Tunnell, Section 11.3).</li>
+<li><strong>Modularity lifting</strong>: if <span class="math inline">\(\bar\rho_{E,\ell}\)</span> is modular (and some technical conditions hold), then <span class="math inline">\(\rho_{E,\ell}\)</span> itself is modular. This is the <span class="math inline">\(R=\mathbb T\)</span> theorem (Chapter 14).</li>
+</ol>
+<h2 id="s12-5">12.5 Residual representations and congruences</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Residual representation</span></div>
+<p><span class="math inline">\(\bar\rho_{E,\ell}=\rho_{E,\ell}\bmod\ell:G_\Q\to\mathrm{GL}_2(\F_\ell)\)</span>, the action of <span class="math inline">\(G_\Q\)</span> on <span class="math inline">\(E[\ell]\)</span>. Define <span class="math inline">\(\bar\rho_{f,\lambda}\)</span> similarly for modular forms. If <span class="math inline">\(\bar\rho\cong\bar\rho_{f,\lambda}\)</span> for some newform <span class="math inline">\(f\)</span>, <span class="math inline">\(\bar\rho\)</span> is called <strong>modular</strong>.</p>
+</div>
+<p>By Brauer–Nesbitt (mod <span class="math inline">\(\ell\)</span> version), two semisimple residual representations are isomorphic if and only if for almost all <span class="math inline">\(p\)</span> <span class="math display">\[a_p(f)\equiv a_p(g)\pmod\lambda.\]</span> So <strong>“the coefficients of two modular forms are congruent” means “they have the same residual representation”</strong>. This puts the 691 congruence of Chapter 8, Ribet’s work and Wiles’s work into one framework.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: A reducible example: E₁₁ mod 5</span></div>
+<p>The curve <span class="math inline">\(E_{11}:y^2+y=x^3-x^2\)</span> has 5 rational points (Exercise 8 of Chapter 7: it is <span class="math inline">\(X_1(11)\)</span>), so <span class="math inline">\(E(\Q)_{\rm tors}\cong\Z/5\)</span>. By Chapter 7, <span class="math inline">\(5\mid\#\tilde E(\F_p)\)</span> for every good prime <span class="math inline">\(p\ne5\)</span> (and it holds for <span class="math inline">\(p=5\)</span> too), i.e. <span class="math display">\[a_p(E_{11})\equiv p+1\pmod5.\]</span> In Galois language: <span class="math inline">\(E[5]\)</span> contains a Galois-invariant <span class="math inline">\(\Z/5\)</span> (the subgroup generated by a rational point of order 5), so <span class="math inline">\(\bar\rho_{E,5}\)</span> is <strong>reducible</strong>, of the form <span class="math inline">\(\begin{pmatrix}1&amp;*\\0&amp;\chi_5\end{pmatrix}\)</span>, with trace <span class="math inline">\(1+p\)</span>. This corresponds to <span class="math inline">\(f_{11}\)</span> being congruent mod 5 to the Eisenstein series of level 11, exactly the prototype of Mazur’s “Eisenstein ideal” (Section 7.4).</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: A congruence between two cusp forms: Δ and f₁₁ mod 11</span></div>
+<p><span class="math display">\[\Delta=q\prod(1-q^n)^{24},\qquad f_{11}=q\prod(1-q^n)^2(1-q^{11n})^2.\]</span> Mod 11, <span class="math inline">\((1-q^{11n})\equiv(1-q^n)^{11}\)</span> (the binomial coefficients <span class="math inline">\(\binom{11}{k}\)</span> are divisible by 11), so <span class="math inline">\((1-q^{11n})^2\equiv(1-q^n)^{22}\)</span>, and therefore <span class="math display">\[f_{11}\equiv\Delta\pmod{11},\qquad a_p(E_{11})\equiv\tau(p)\pmod{11}.\]</span> A form of weight 2 and level 11 is congruent mod 11 to a form of weight 12 and level 1! Their residual representations <span class="math inline">\(\bar\rho_{f_{11},11}\cong\bar\rho_{\Delta,11}\)</span> agree. Here “level 11” has been traded for “weight 12”: at <span class="math inline">\(\ell\)</span> itself, level and weight can be exchanged. This is exactly the kind of phenomenon Serre’s conjecture describes precisely.</p>
+</div>
+<div class="widget" data-wid="ch12-congr"><div class="wcap">Interactive demo: Experiments with congruences mod ℓ: compare a_p(E₁₁) with p + 1 and τ(p), and τ(p) with 1 + p¹¹; the bar chart shows for each ℓ the proportion of primes where the congruence holds, with 100% bars in orange<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s12-6">12.6 Serre’s conjecture</h2>
+<p>In 1987 Serre published a famous paper in the <em>Duke Mathematical Journal</em> proposing:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Serre&#39;s modularity conjecture (proved by Khare–Wintenberger, 2009)</span></div>
+<p>Let <span class="math inline">\(\bar\rho:G_\Q\to\mathrm{GL}_2(\bar\F_\ell)\)</span> be continuous, irreducible and odd (<span class="math inline">\(\det\bar\rho(c)=-1\)</span>). Then <span class="math inline">\(\bar\rho\)</span> comes from some newform; more precisely, from a newform of level <span class="math inline">\(N(\bar\rho)\)</span> and weight <span class="math inline">\(k(\bar\rho)\)</span>, where:</p>
+<ul>
+<li><span class="math inline">\(N(\bar\rho)\)</span> is the <strong>Artin conductor</strong> of <span class="math inline">\(\bar\rho\)</span> (measuring only the ramification of <span class="math inline">\(\bar\rho\)</span> at primes other than <span class="math inline">\(\ell\)</span>);</li>
+<li><span class="math inline">\(k(\bar\rho)\)</span> is determined by the local behaviour of <span class="math inline">\(\bar\rho\)</span> at <span class="math inline">\(\ell\)</span>.</li>
+</ul>
+</div>
+<p>Serre’s conjecture has a “weak form” (some level and weight exist) and a “strong form” (namely <span class="math inline">\(N(\bar\rho)\)</span> and <span class="math inline">\(k(\bar\rho)\)</span>). Serre himself noticed: <strong>the strong form ⇒ Fermat’s Last Theorem</strong>.</p>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Serre&#39;s argument</span></div>
+<p>Suppose <span class="math inline">\(a^p+b^p=c^p\)</span> with <span class="math inline">\(p\ge5\)</span>; let <span class="math inline">\(E\)</span> be the Frey curve and <span class="math inline">\(\bar\rho=\bar\rho_{E,p}\)</span>.</p>
+<ul>
+<li><span class="math inline">\(\bar\rho\)</span> is irreducible (Section 7.4, Mazur). <span class="math inline">\(\bar\rho\)</span> is odd (property 4 of Section 12.2).</li>
+<li>At an odd prime <span class="math inline">\(\ell\mid abc\)</span>, <span class="math inline">\(\ell\ne p\)</span>, <span class="math inline">\(E\)</span> has multiplicative reduction and <span class="math inline">\(v_\ell(\Delta_{\min})=2p\,v_\ell(abc)\)</span> is divisible by <span class="math inline">\(p\)</span>. The theory of the Tate curve then shows that <span class="math inline">\(\bar\rho\)</span> is <strong>unramified</strong> at <span class="math inline">\(\ell\)</span> (Section 13.2). So these <span class="math inline">\(\ell\)</span> do not appear in <span class="math inline">\(N(\bar\rho)\)</span>. At 2, a computation shows that <span class="math inline">\(\bar\rho\)</span> is ramified, contributing a factor 2. So <span class="math inline">\(N(\bar\rho)=2\)</span>.</li>
+<li>At <span class="math inline">\(p\)</span>, <span class="math inline">\(v_p(\Delta_{\min})\)</span> is also divisible by <span class="math inline">\(p\)</span>, and <span class="math inline">\(\bar\rho\)</span> is “finite flat”, so <span class="math inline">\(k(\bar\rho)=2\)</span>.</li>
+<li>The strong Serre conjecture ⇒ <span class="math inline">\(\bar\rho\)</span> comes from a newform of level 2 and weight 2. But <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span> (Chapter 9). Contradiction.</li>
+</ul>
+</div>
+<p>By 1986 the problem had been split in two:</p>
+<ul>
+<li><strong>(A)</strong> <span class="math inline">\(\bar\rho_{E,p}\)</span> is modular (comes from a newform of <strong>some</strong> level). By the modularity theorem this holds for the Frey curve (with level <span class="math inline">\(\operatorname{rad}(abc)\)</span>), so (A) reduces to “semistable curves are modular”.</li>
+<li><strong>(B)</strong> Go down from “comes from some level” to “comes from level <span class="math inline">\(N(\bar\rho)=2\)</span>”. This is the part Serre called the “<span class="math inline">\(\varepsilon\)</span>-conjecture”, and <strong>Ribet proved it in 1986</strong> (Chapter 13).</li>
+</ul>
+<p>After Ribet, all that remained of Fermat’s Last Theorem was (A), which is what Wiles set out to prove.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] Galois representations, Ribet’s lemma, Selmer groups: Chapter 26 of the companion tutorial. The “Ribet method” there (building Galois extensions from congruences between modular forms) is the same thing as the congruences of Section 12.5.</li>
+<li>[standard] The correspondence “Galois representations ↔︎ automorphic representations” in the Langlands program: Chapter 27 of the companion tutorial. The modularity theorem is the case of <span class="math inline">\(\mathrm{GL}_2/\Q\)</span> in weight 2.</li>
+<li>[standard] The strong form of Serre’s conjecture ⇒ FLT; Ribet proved the level-lowering part; Khare–Wintenberger (2009) proved the full Serre conjecture, and their proof itself makes heavy use of Wiles’s modularity lifting method.</li>
+<li>[standard] Chapter 17: Anthropic’s formalization had to write all of this “infrastructure” (Tate modules, Galois representations, Néron–Ogg–Shafarevich) from scratch, one reason it reached thirteen million lines.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><span class="math inline">\(G_\Q\)</span> acting on <span class="math inline">\(E[n]\cong(\Z/n)^2\)</span> gives <span class="math inline">\(\bar\rho_{E,n}\)</span>; acting on the Tate module <span class="math inline">\(T_\ell\cong\Z_\ell^2\)</span> it gives <span class="math inline">\(\rho_{E,\ell}\)</span>.</li>
+<li><span class="math inline">\(\operatorname{tr}\rho_{E,\ell}(\mathrm{Frob}_p)=a_p\)</span> and <span class="math inline">\(\det=p\)</span>; the true identity of <span class="math inline">\(a_p\)</span> is the trace of the Frobenius matrix.</li>
+<li>Newforms have Galois representations too, with <span class="math inline">\(\operatorname{tr}=a_p(f)\)</span>; modularity <span class="math inline">\(\iff\rho_{E,\ell}\cong\rho_{f,\ell}\)</span>.</li>
+<li>Coefficients congruent mod <span class="math inline">\(\lambda\)</span> <span class="math inline">\(\iff\)</span> isomorphic residual representations. Examples: <span class="math inline">\(a_p(E_{11})\equiv p+1\pmod5\)</span> (reducible), <span class="math inline">\(a_p(E_{11})\equiv\tau(p)\pmod{11}\)</span>.</li>
+<li>Serre’s conjecture (strong form) ⇒ FLT; it splits into “residual modularity” (Wiles) and “level lowering” (Ribet).</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove that <span class="math inline">\(\mathrm{GL}_2(\F_2)\)</span> has 6 elements and is isomorphic to <span class="math inline">\(S_3\)</span>.</li>
+<li>For <span class="math inline">\(y^2=x^3-2\)</span>, what is the image of <span class="math inline">\(\bar\rho_{E,2}\)</span>? (Hint: the Galois group of <span class="math inline">\(x^3-2\)</span>.)</li>
+<li>Check that <span class="math inline">\(\det(1-M)=1-\operatorname{tr}M+\det M\)</span> for <span class="math inline">\(2\times2\)</span> matrices.</li>
+<li>Use the table of <span class="math inline">\(a_p(E_{11})\)</span> (Chapter 6) to check <span class="math inline">\(a_p\equiv p+1\pmod5\)</span> for <span class="math inline">\(p=2,3,7,13\)</span>.</li>
+<li>Check that <span class="math inline">\(\tau(2)=-24\equiv-2=a_2(E_{11})\pmod{11}\)</span> and <span class="math inline">\(\tau(3)=252\equiv-1\pmod{11}\)</span>.</li>
+<li>Why is the <span class="math inline">\(\bar\rho_{E,2}\)</span> of the Frey curve trivial while <span class="math inline">\(\bar\rho_{E,p}\)</span> (<span class="math inline">\(p\ge5\)</span>) is irreducible? Is this a contradiction?</li>
+<li>★ Prove that <span class="math inline">\((1-x)^{11}\equiv1-x^{11}\pmod{11}\)</span> (as polynomials), and deduce <span class="math inline">\(f_{11}\equiv\Delta\pmod{11}\)</span>.</li>
+<li>★ Explain why “<span class="math inline">\(\bar\rho_{E,5}\)</span> is reducible” means <span class="math inline">\(E_{11}\)</span> cannot be used for Wiles’s mod 5 argument, while the Frey curve never runs into this problem (for <span class="math inline">\(p\ge5\)</span>).</li>
+</ol>
+</div>
+<h2 id="s12-7">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(\F_2^2\)</span> has 3 nonzero vectors, <span class="math inline">\(\mathrm{GL}_2(\F_2)\)</span> permutes them faithfully, and <span class="math inline">\(\#\mathrm{GL}_2(\F_2)=(4-1)(4-2)=6\)</span>.</li>
+<li>The splitting field of <span class="math inline">\(x^3-2\)</span> is <span class="math inline">\(\Q(\sqrt[3]2,\omega)\)</span> with Galois group <span class="math inline">\(S_3\)</span>, so the image is all of <span class="math inline">\(\mathrm{GL}_2(\F_2)\)</span>.</li>
+<li><span class="math inline">\(M=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\)</span>: <span class="math inline">\((1-a)(1-d)-bc=1-(a+d)+(ad-bc)\)</span>.</li>
+<li><span class="math inline">\(p=2\)</span>: <span class="math inline">\(-2\equiv3=2+1\)</span> ✓; <span class="math inline">\(p=3\)</span>: <span class="math inline">\(-1\equiv4\)</span> ✓; <span class="math inline">\(p=7\)</span>: <span class="math inline">\(-2\equiv8\equiv3\)</span> ✓; <span class="math inline">\(p=13\)</span>: <span class="math inline">\(4\equiv14\equiv4\)</span> ✓.</li>
+<li><span class="math inline">\(-24+22=-2\)</span> ✓; <span class="math inline">\(252=22\cdot11+10\equiv-1\)</span> ✓.</li>
+<li>No contradiction: different <span class="math inline">\(\ell\)</span> give different residual representations. The points of <span class="math inline">\(E[2]\)</span> are all rational, while <span class="math inline">\(E[p]\)</span> has no Galois-invariant line (Mazur).</li>
+<li><span class="math inline">\(\binom{11}k\)</span> (<span class="math inline">\(1\le k\le10\)</span>) is divisible by 11. Hence <span class="math inline">\(\prod(1-q^{11n})^2\equiv\prod(1-q^n)^{22}\)</span>, and multiplying by <span class="math inline">\(q\prod(1-q^n)^2\)</span> gives <span class="math inline">\(\Delta\)</span>.</li>
+<li>Wiles’s modularity lifting theorem requires <span class="math inline">\(\bar\rho\)</span> to be (absolutely) irreducible; in the reducible case the structures of <span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbb T\)</span> are completely different (the Eisenstein case). For the Frey curve, <span class="math inline">\(\bar\rho_{E,p}\)</span> is guaranteed irreducible by Mazur’s theorem.</li>
+</ol>
+<div class="pn"><a href="ch11.html">← Chapter 11 Galois groups, p-adic numbers and Frobenius</a><span></span><a href="ch13.html">Chapter 13 The Frey curve, Serre's conjecture and Ribet's theorem →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch12.js"></script><script>GRHW.mountAll()</script></body></html>

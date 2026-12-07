@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 14 Wiles: deformation rings, Hecke algebras and R = T · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="cur" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 14</div><h1>Wiles: deformation rings, Hecke algebras and R = T</h1></div><nav class="ltoc"><a href="#s14-1">14.1 What is to be proved</a><a href="#s14-2">14.2 Deformations: “lifting” a mod ℓ representation</a><a href="#s14-3">14.3 Hecke algebras: the ring on the modular-form side</a><a href="#s14-4">14.4 R = T and “counting”</a><a href="#s14-5">14.5 The starting point: the 3–5 trick</a><a href="#s14-6">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Understand Wiles’s overall strategy: rather than compare <span class="math inline">\(a_p(E)\)</span> and <span class="math inline">\(a_p(f)\)</span> directly, prove that “all <span class="math inline">\(\ell\)</span>-adic representations satisfying certain conditions are modular”, of which <span class="math inline">\(\rho_{E,\ell}\)</span> is just one.</li>
+<li>Meet two rings: Mazur’s <strong>universal deformation ring</strong> <span class="math inline">\(R\)</span> (the Galois side) and the <strong>Hecke algebra</strong> <span class="math inline">\(\mathbb T\)</span> (the modular-form side), and the natural surjection <span class="math inline">\(R\to\mathbb T\)</span>.</li>
+<li>See what “<span class="math inline">\(R=\mathbb T\)</span>” means and why it comes down to a “counting” inequality: size of a Selmer group ≤ size of a congruence module.</li>
+<li>Master the “3–5 trick”: use the Langlands–Tunnell theorem to get a starting point (<span class="math inline">\(\bar\rho_{E,3}\)</span> is modular), and use 5 to get around the case where <span class="math inline">\(\bar\rho_{E,3}\)</span> is reducible.</li>
+</ul>
+<p>Prerequisites: Chapter 9 (Hecke operators, newforms), Chapters 11–12 (<span class="math inline">\(\Z_\ell\)</span>, Galois representations, residual representations and congruences), Chapter 13 (Ribet reduces the problem to semistable modularity). This chapter and Chapter 15 together form the core of the proof; this one covers the “framework”, Chapter 15 “the gap and the repair”.</p>
+</div>
+<h2 id="s14-1">14.1 What is to be proved</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Wiles (1995), Taylor–Wiles (1995)</span></div>
+<p>Every semistable elliptic curve over <span class="math inline">\(\Q\)</span> is modular.</p>
+</div>
+<p>By Chapter 13 this implies Fermat’s Last Theorem. The paper is A. Wiles, <em>Modular elliptic curves and Fermat’s Last Theorem</em>, Annals of Mathematics 141 (1995), pp. 443–551, followed by R. Taylor and A. Wiles, <em>Ring-theoretic properties of certain Hecke algebras</em>, same volume, pp. 553–572. Wiles first announced the proof in three lectures at the Isaac Newton Institute in Cambridge in June 1993; that autumn a gap was found during refereeing, and in September 1994 he repaired it together with Taylor (Chapter 15).</p>
+<p>Proving “<span class="math inline">\(a_p(E)=a_p(f)\)</span> for all <span class="math inline">\(p\)</span>” directly is hopeless: we do not even know where <span class="math inline">\(f\)</span> is. Wiles’s approach has three layers:</p>
+<ol type="1">
+<li><strong>Starting point</strong>: first prove, at a small prime <span class="math inline">\(\ell\)</span>, that the residual representation <span class="math inline">\(\bar\rho_{E,\ell}\)</span> is modular (the mod <span class="math inline">\(\ell\)</span> reduction of <strong>some</strong> modular form).</li>
+<li><strong>Lifting</strong>: prove “the residual representation is modular” ⇒ “every <span class="math inline">\(\ell\)</span>-adic lift satisfying natural conditions is modular”. This is the <strong>modularity lifting theorem</strong>, and its core is <span class="math inline">\(R=\mathbb T\)</span>.</li>
+<li><strong>Application</strong>: <span class="math inline">\(\rho_{E,\ell}\)</span> is a lift of <span class="math inline">\(\bar\rho_{E,\ell}\)</span> satisfying these conditions, so it is modular, i.e. <span class="math inline">\(E\)</span> is modular.</li>
+</ol>
+<p>Layer 2 was completely new mathematics, and it is the protagonist of this chapter.</p>
+<h2 id="s14-2">14.2 Deformations: “lifting” a mod ℓ representation</h2>
+<p>Fix a residual representation <span class="math inline">\(\bar\rho:G_\Q\to\mathrm{GL}_2(\F)\)</span>, where <span class="math inline">\(\F\)</span> is a finite field of characteristic <span class="math inline">\(\ell\)</span> (for example <span class="math inline">\(\F_\ell\)</span>).</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Lifts and deformations</span></div>
+<p>Let <span class="math inline">\(A\)</span> be a complete local ring with residue field <span class="math inline">\(\F\)</span> (for example <span class="math inline">\(\Z_\ell\)</span>, <span class="math inline">\(\Z/\ell^n\)</span>, <span class="math inline">\(\F[\varepsilon]/(\varepsilon^2)\)</span>, <span class="math inline">\(\Z_\ell[[T]]\)</span>). A <strong>lift</strong> of <span class="math inline">\(\bar\rho\)</span> to <span class="math inline">\(A\)</span> is a continuous representation <span class="math inline">\(\rho:G_\Q\to\mathrm{GL}_2(A)\)</span> whose reduction modulo the maximal ideal is <span class="math inline">\(\bar\rho\)</span>. Two lifts that differ by conjugation by a matrix that is “the identity mod <span class="math inline">\(\mathfrak m_A\)</span>” are regarded as the same <strong>deformation</strong>.</p>
+</div>
+<p>For example <span class="math inline">\(\rho_{E,\ell}:G_\Q\to\mathrm{GL}_2(\Z_\ell)\)</span> is a deformation of <span class="math inline">\(\bar\rho_{E,\ell}\)</span>; reducing it mod <span class="math inline">\(\ell^n\)</span> gives a deformation over <span class="math inline">\(\Z/\ell^n\)</span>. In the interactive demo of Chapter 12, <span class="math inline">\(a_p\)</span> being pinned down mod <span class="math inline">\(\ell\)</span>, mod <span class="math inline">\(\ell^2\)</span>, mod <span class="math inline">\(\ell^3\)</span>, … layer by layer is exactly this process of “lifting higher and higher”.</p>
+<p>Around 1987 Barry Mazur proved a structure theorem (published in 1989):</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Mazur: the universal deformation ring</span></div>
+<p>Let <span class="math inline">\(\bar\rho\)</span> be absolutely irreducible and <span class="math inline">\(S\)</span> a finite set of primes. Then there are a complete local Noetherian ring <span class="math inline">\(R=R_S\)</span> and a deformation <span class="math inline">\(\rho^{\rm univ}:G_{\Q,S}\to\mathrm{GL}_2(R)\)</span> such that every deformation <span class="math inline">\(\rho:G_\Q\to\mathrm{GL}_2(A)\)</span> of <span class="math inline">\(\bar\rho\)</span> unramified outside <span class="math inline">\(S\)</span> comes from exactly one ring homomorphism <span class="math inline">\(R\to A\)</span>.</p>
+</div>
+<p><span class="math inline">\(R\)</span> is like a “map of all deformations”: <span class="math inline">\(A\)</span>-valued deformations <span class="math inline">\(=\)</span> ring homomorphisms <span class="math inline">\(R\to A\)</span>. In Wiles’s application, local conditions are added to the definition of <span class="math inline">\(R\)</span> (“flat” or “ordinary” at <span class="math inline">\(\ell\)</span>, “semistable” type at the primes of <span class="math inline">\(S\)</span>, determinant equal to the cyclotomic character), and these conditions characterize exactly the representations that “look as if they came from semistable elliptic curves”.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: The one-dimensional case: deforming a character</span></div>
+<p>Replace <span class="math inline">\(\mathrm{GL}_2\)</span> by <span class="math inline">\(\mathrm{GL}_1\)</span>, take <span class="math inline">\(\bar\chi\)</span> the trivial character, and allow ramification only at <span class="math inline">\(\ell\)</span> (<span class="math inline">\(\ell\)</span> odd). A deformation is a continuous homomorphism <span class="math inline">\(G_\Q\to A^\times\)</span> that is 1 mod <span class="math inline">\(\mathfrak m_A\)</span>. By Kronecker–Weber, the abelian quotient of <span class="math inline">\(G_\Q\)</span> ramified only at <span class="math inline">\(\ell\)</span> is <span class="math inline">\(\mathrm{Gal}(\Q(\zeta_{\ell^\infty})/\Q)\cong\Z_\ell^\times\cong\mu_{\ell-1}\times(1+\ell\Z_\ell)\)</span>, and <span class="math inline">\(1+\ell\Z_\ell\cong\Z_\ell\)</span>. So <span class="math display">\[R\cong\Z_\ell[[1+\ell\Z_\ell]]\cong\Z_\ell[[T]].\]</span> This is the family of “characters ramified only at <span class="math inline">\(\ell\)</span>”, far bigger than any single character. For <span class="math inline">\(\mathrm{GL}_2\)</span>, <span class="math inline">\(R\)</span> generally cannot be written down this directly: that is exactly the difficulty.</p>
+</div>
+<h2 id="s14-3">14.3 Hecke algebras: the ring on the modular-form side</h2>
+<p>On the modular-form side there is a similar “map”. Consider the weight-2 cusp forms <span class="math inline">\(S_2(\Gamma_0(N))\)</span> of level <span class="math inline">\(N\)</span> and the ring <span class="math inline">\(\mathbb T\)</span> generated by all Hecke operators <span class="math inline">\(T_q\)</span> (<span class="math inline">\(q\nmid N\ell\)</span>) (with <span class="math inline">\(\Z_\ell\)</span> coefficients). Chapter 9 said that newforms <span class="math inline">\(f\)</span> are simultaneous eigenvectors of these operators, with eigenvalues <span class="math inline">\(a_q(f)\)</span>. So: <span class="math display">\[\{\text{newforms } f\}\ \longleftrightarrow\ \{\text{ring homomorphisms } \mathbb T\to\bar\Q_\ell,\ T_q\mapsto a_q(f)\}.\]</span> Take the maximal ideal <span class="math inline">\(\mathfrak m\)</span> corresponding to <span class="math inline">\(\bar\rho\)</span> (<span class="math inline">\(T_q\mapsto\operatorname{tr}\bar\rho(\mathrm{Frob}_q)\)</span>) and localize <span class="math inline">\(\mathbb T\)</span> to <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span>: it “sees” only the newforms congruent to <span class="math inline">\(\bar\rho\)</span> mod <span class="math inline">\(\ell\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Galois representations over the Hecke algebra (Eichler–Shimura, Deligne, Carayol and others)</span></div>
+<p>If <span class="math inline">\(\bar\rho\)</span> is irreducible and modular, there is a <span class="math inline">\(\rho_{\mathbb T}:G_\Q\to\mathrm{GL}_2(\mathbb T_{\mathfrak m})\)</span> that is a deformation of <span class="math inline">\(\bar\rho\)</span> and satisfies <span class="math inline">\(\operatorname{tr}\rho_{\mathbb T}(\mathrm{Frob}_q)=T_q\)</span>.</p>
+</div>
+<p>By the universality of <span class="math inline">\(R\)</span>, this gives a ring homomorphism <span class="math display">\[\varphi:\ R\longrightarrow\mathbb T_{\mathfrak m},\qquad \operatorname{tr}\rho^{\rm univ}(\mathrm{Frob}_q)\mapsto T_q.\]</span> Since <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span> is generated by the <span class="math inline">\(T_q\)</span>, <span class="math inline">\(\varphi\)</span> is <strong>surjective</strong>. (This requires the local conditions on <span class="math inline">\(R\)</span> and the level of <span class="math inline">\(\mathbb T\)</span> to be chosen consistently.)</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Two maps</span></div>
+<p>The “points” of <span class="math inline">\(R\)</span> (homomorphisms <span class="math inline">\(R\to\bar\Q_\ell\)</span>) are all <span class="math inline">\(\ell\)</span>-adic lifts of <span class="math inline">\(\bar\rho\)</span> satisfying the conditions; the “points” of <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span> are the representations of all newforms that satisfy the conditions and are congruent to <span class="math inline">\(\bar\rho\)</span>. The surjection <span class="math inline">\(R\to\mathbb T\)</span> says: <strong>the modular lifts are some of the lifts</strong>. <span class="math inline">\(R=\mathbb T\)</span> says: <strong>all lifts are modular</strong>.</p>
+</div>
+<div class="widget" data-wid="ch14-gl2f3"><div class="wcap">Interactive demo: The distribution of Frobenius in GL₂(F₃): for each good prime q record the characteristic polynomial x² − a_q x + q (mod 3) and compare with the distribution over all 48 matrices of GL₂(F₃); reducible curves (such as 14a, 19a) land only in the “split” classes<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s14-4">14.4 R = T and “counting”</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Modularity lifting theorem (Wiles, Taylor–Wiles)</span></div>
+<p>Let <span class="math inline">\(\ell\)</span> be odd and <span class="math inline">\(\bar\rho\)</span> modular, and suppose its restriction to <span class="math inline">\(\Q(\sqrt{(-1)^{(\ell-1)/2}\ell})\)</span> is still absolutely irreducible (plus some local conditions). Then <span class="math inline">\(\varphi:R\to\mathbb T_{\mathfrak m}\)</span> is an isomorphism, and both rings are <strong>complete intersections</strong>.</p>
+</div>
+<p>Corollary: <span class="math inline">\(\rho_{E,\ell}\)</span> corresponds to a homomorphism <span class="math inline">\(R\to\Z_\ell\)</span>; through <span class="math inline">\(R=\mathbb T_{\mathfrak m}\)</span> it becomes <span class="math inline">\(\mathbb T_{\mathfrak m}\to\Z_\ell\)</span>, that is, a newform <span class="math inline">\(f\)</span> with <span class="math inline">\(a_q(f)=a_q(E)\)</span>. <span class="math inline">\(E\)</span> is modular.</p>
+<p>How do you prove two rings are equal? Wiles discovered that whether a surjection is an isomorphism can be decided by <strong>comparing the sizes of two finite groups</strong>. Let <span class="math inline">\(\pi:\mathbb T_{\mathfrak m}\to\mathcal O\)</span> correspond to a fixed newform <span class="math inline">\(f\)</span> (<span class="math inline">\(\mathcal O\)</span> the ring of <span class="math inline">\(\ell\)</span>-adic integers), <span class="math inline">\(\mathfrak p_R=\ker(\pi\circ\varphi)\)</span>, <span class="math inline">\(\mathfrak p_{\mathbb T}=\ker\pi\)</span>. Define</p>
+<ul>
+<li><strong>the tangent space</strong> (Galois side): <span class="math inline">\(\Phi_R=\mathfrak p_R/\mathfrak p_R^2\)</span>. It equals a <strong>Selmer group</strong>: the Galois cohomology classes of the adjoint representation <span class="math inline">\(\mathrm{ad}^0\rho_f\)</span> satisfying the local conditions, <span class="math inline">\(H^1_{\mathcal D}(\Q,\mathrm{ad}^0\rho_f\otimes\Q_\ell/\Z_\ell)\)</span>.</li>
+<li><strong>the congruence module</strong> (modular-form side): <span class="math inline">\(\eta=\pi(\mathrm{Ann}_{\mathbb T}\mathfrak p_{\mathbb T})\)</span>. <span class="math inline">\(\mathcal O/\eta\)</span> measures “how many congruences <span class="math inline">\(f\)</span> has with the other newforms of the level”.</li>
+</ul>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Wiles&#39;s numerical criterion (simplified by Lenstra)</span></div>
+<p>One always has <span class="math inline">\(\#\Phi_R\ \ge\ \#\Phi_{\mathbb T}\ \ge\ \#(\mathcal O/\eta)\)</span>. If <span class="math display">\[\#\Phi_R\ \le\ \#(\mathcal O/\eta),\]</span> then <span class="math inline">\(R\to\mathbb T\)</span> is an isomorphism and both are complete intersections.</p>
+</div>
+<p>And the congruence module has a beautiful analytic formula (Hida): <span class="math inline">\(\#(\mathcal O/\eta)\)</span> is given by the <span class="math inline">\(\ell\)</span>-adic valuation of <span class="math display">\[\frac{L(\mathrm{Sym}^2f,1)}{\text{period}}.\]</span> So <span class="math inline">\(R=\mathbb T\)</span> comes down to:</p>
+<p><span class="math display">\[\#\,\text{Selmer group}\ \le\ \#\,\mathcal O\Big/\frac{L(\mathrm{Sym}^2f,1)}{\Omega}.\]</span></p>
+<p>This is a statement of “<strong>class number formula</strong>” type: the left side is algebraic (Galois cohomology), the right side analytic (an <span class="math inline">\(L\)</span>-value). Kummer’s class number formula from Chapter 4, the Herbrand–Ribet theorem and the Iwasawa main conjecture of Mazur–Wiles are all of this type. Wiles had more than a decade of experience with such problems, one reason he dared to take this one on.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Where the bound on the Selmer group comes from</span></div>
+<p>The classical tool for bounding Selmer groups is an <strong>Euler system</strong> (Kolyvagin used one in 1988 to prove parts of the BSD conjecture in ranks 0 and 1; in 1992 Flach constructed the beginnings of a “geometric Euler system” for the symmetric square). Wiles’s 1993 manuscript tried precisely to extend Flach’s method and build a complete Euler system to control <span class="math inline">\(\#\Phi_R\)</span>. That step went wrong; see Chapter 15.</p>
+</div>
+<h2 id="s14-5">14.5 The starting point: the 3–5 trick</h2>
+<p>Modularity lifting needs a starting point: <span class="math inline">\(\bar\rho_{E,\ell}\)</span> itself must be modular. For general <span class="math inline">\(\ell\)</span> this is itself Serre’s conjecture (then far from proved). Wiles chose <span class="math inline">\(\ell=3\)</span>, because there a theorem was already available.</p>
+<p><strong>Why 3.</strong> The image of <span class="math inline">\(\bar\rho_{E,3}\)</span> lies in <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span>, a group of 48 elements; modulo the center <span class="math inline">\(\{\pm1\}\)</span> it becomes <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span>. <span class="math inline">\(S_4\)</span> is a <strong>solvable group</strong>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Langlands (1980) – Tunnell (1981)</span></div>
+<p>Let <span class="math inline">\(\sigma:G_\Q\to\mathrm{GL}_2(\C)\)</span> be an odd irreducible representation whose projective image is solvable (for example <span class="math inline">\(S_4\)</span>). Then <span class="math inline">\(\sigma\)</span> comes from a modular form of weight 1.</p>
+</div>
+<p>Embed <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span> in <span class="math inline">\(\mathrm{GL}_2(\Z[\sqrt{-2}])\)</span> (such an embedding exists, and reducing mod <span class="math inline">\(1+\sqrt{-2}\)</span> returns to <span class="math inline">\(\F_3\)</span>), view <span class="math inline">\(\bar\rho_{E,3}\)</span> as a complex representation, and use Langlands–Tunnell to get a weight-1 form <span class="math inline">\(g\)</span>. Multiply by a weight-1 Eisenstein series congruent to 1 mod 3 to get a weight-2 form whose reduction mod 3 is still <span class="math inline">\(\bar\rho_{E,3}\)</span>. Hence: <strong>if <span class="math inline">\(\bar\rho_{E,3}\)</span> is irreducible, it is modular</strong>. Langlands’s proof relies on “base change” via the trace formula (a tool Langlands himself developed), and Tunnell completed the <span class="math inline">\(S_4\)</span> (octahedral) case.</p>
+<p><strong>Why 5 is also needed.</strong> If <span class="math inline">\(\bar\rho_{E,3}\)</span> is reducible (<span class="math inline">\(E\)</span> has a rational subgroup of order 3, e.g. 14a, 19a), the argument above fails. Wiles’s clever move:</p>
+<ol type="1">
+<li>Then <span class="math inline">\(\bar\rho_{E,5}\)</span> must be irreducible. Otherwise <span class="math inline">\(E\)</span> would have rational subgroups of order 3 and 5, hence a rational cyclic subgroup of order 15; but the rational points of <span class="math inline">\(X_0(15)\)</span> only give curves of conductor 50, which are not semistable.</li>
+<li>Consider all elliptic curves <span class="math inline">\(E&#39;\)</span> with <span class="math inline">\(E&#39;[5]\cong E[5]\)</span> (as Galois modules, preserving the Weil pairing). They are parametrized by a curve of <strong>genus 0</strong> (a twist of <span class="math inline">\(X(5)\)</span>), which has infinitely many rational points. By Hilbert’s irreducibility theorem one can choose <span class="math inline">\(E&#39;\)</span> semistable with <span class="math inline">\(\bar\rho_{E&#39;,3}\)</span> irreducible.</li>
+<li>Apply the argument at 3 to <span class="math inline">\(E&#39;\)</span>: <span class="math inline">\(E&#39;\)</span> is modular. Hence <span class="math inline">\(\bar\rho_{E,5}=\bar\rho_{E&#39;,5}\)</span> is modular (it comes from the modular form of <span class="math inline">\(E&#39;\)</span>).</li>
+<li>Apply the modularity lifting theorem to <span class="math inline">\(E\)</span> at <span class="math inline">\(\ell=5\)</span>: <span class="math inline">\(E\)</span> is modular.</li>
+</ol>
+<div class="widget" data-wid="ch14-35"><div class="wcap">Interactive demo: The branching of the 3–5 trick: choose a semistable curve, use the characteristic polynomials of a_q to test whether ρ̄₃ and ρ̄₅ are reducible (reducible iff every x² − a_q x + q has a root in F_ℓ), and see which path Wiles takes<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Where “semistable” is used</span></div>
+<p>The semistability hypothesis appears in several places: Ribet’s level lowering (Chapter 13), the local conditions on <span class="math inline">\(R\)</span> (“multiplicative type” at bad primes), the local analysis at <span class="math inline">\(\ell=3,5\)</span>, and “no subgroup of order 15” in the 3–5 trick. Later Diamond (1996), Conrad–Diamond–Taylor (1999) and finally Breuil–Conrad–Diamond–Taylor (2001) removed all conditions: <strong>every elliptic curve over <span class="math inline">\(\Q\)</span> is modular</strong>. For Fermat’s Last Theorem, semistable is already enough.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] Mazur, <em>Deforming Galois representations</em> (1989); Darmon–Diamond–Taylor, <em>Fermat’s Last Theorem</em> (a 1995 survey; Anthropic’s formalization follows exactly this route, Chapter 17).</li>
+<li>[standard] Cornell–Silverman–Stevens (eds.), <em>Modular Forms and Fermat’s Last Theorem</em> (1997), the lecture notes of the 1995 Boston conference, are good further reading for this chapter and the next.</li>
+<li>[vs. GRH] The “squeeze between upper and lower bounds” of Selmer group vs. congruence module has the same flavour as the structure of Theorems A/B in the GRH proof (on one side an upper bound for a sum over primes, on the other a lower bound from integrality; Chapter 28 of the companion tutorial): <strong>one quantity is estimated by two completely different methods, and the estimates collide</strong>.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Strategy: starting point (<span class="math inline">\(\bar\rho\)</span> modular) + lifting (<span class="math inline">\(R=\mathbb T\)</span>) + application (<span class="math inline">\(\rho_{E,\ell}\)</span> is one lift).</li>
+<li><span class="math inline">\(R\)</span>: Mazur’s universal deformation ring, parametrizing all lifts satisfying the conditions; <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span>: the localized Hecke algebra, parametrizing modular lifts; <span class="math inline">\(R\to\mathbb T_{\mathfrak m}\)</span> is surjective.</li>
+<li>Numerical criterion: <span class="math inline">\(\#\text{Selmer}\le\#\mathcal O/\eta\)</span> ⇒ <span class="math inline">\(R=\mathbb T\)</span>; <span class="math inline">\(\eta\)</span> is related to <span class="math inline">\(L(\mathrm{Sym}^2f,1)\)</span>: a statement of class-number-formula type.</li>
+<li>The 3–5 trick: <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span> is solvable, so Langlands–Tunnell gives the starting point; if <span class="math inline">\(\bar\rho_{E,3}\)</span> is reducible, detour through 5.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove that <span class="math inline">\(\#\mathrm{GL}_2(\F_3)=48\)</span> and <span class="math inline">\(\#\mathrm{SL}_2(\F_3)=24\)</span>.</li>
+<li>How many matrices in <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span> have trace 0 and determinant <span class="math inline">\(-1\)</span>? (The interactive demo can check this.)</li>
+<li>Explain why complex conjugation <span class="math inline">\(c\)</span> satisfies <span class="math inline">\(\det\bar\rho_{E,3}(c)=-1\)</span>, so that the characteristic polynomial of <span class="math inline">\(\bar\rho_{E,3}(c)\)</span> is <span class="math inline">\(x^2-1\)</span>.</li>
+<li>For 14a (<span class="math inline">\(y^2+xy+y=x^3+4x-6\)</span>, which has a rational point of order 6), explain why <span class="math inline">\(x^2-a_qx+q\)</span> has a root in <span class="math inline">\(\F_3\)</span> for every good prime <span class="math inline">\(q\)</span>.</li>
+<li>Use Kronecker–Weber to show that the Galois group of an abelian extension of <span class="math inline">\(\Q\)</span> ramified only at 5 is a quotient of <span class="math inline">\(\Z_5^\times\)</span>.</li>
+<li>Why is <span class="math inline">\(\#\Phi_R\ge\#\Phi_{\mathbb T}\)</span> the “easy” direction of the numerical criterion? (Hint: a surjection induces a surjection of tangent spaces.)</li>
+<li>★ <span class="math inline">\(\mathrm{PGL}_2(\F_3)\)</span> acts on the projective line <span class="math inline">\(\mathbb P^1(\F_3)\)</span> over <span class="math inline">\(\F_3\)</span> (4 points). Use this to prove <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span>.</li>
+<li>★ Why didn’t Wiles use <span class="math inline">\(\ell=5\)</span> as the starting point directly? (Hint: <span class="math inline">\(\mathrm{PGL}_2(\F_5)\cong S_5\)</span> is not solvable.)</li>
+</ol>
+</div>
+<h2 id="s14-6">Hints and answers</h2>
+<ol type="1">
+<li>The first column has <span class="math inline">\(9-1=8\)</span> choices, and the second must avoid the line spanned by the first, <span class="math inline">\(9-3=6\)</span> choices: 48 in all. The determinant is a surjective homomorphism onto <span class="math inline">\(\F_3^\times\)</span> (2 elements), with a kernel of 24 elements.</li>
+<li>The characteristic polynomial is <span class="math inline">\(x^2-1=(x-1)(x+1)\)</span>, diagonalizable to <span class="math inline">\(\mathrm{diag}(1,-1)\)</span>; the conjugacy class has size <span class="math inline">\(48/\#\text{centralizer}=48/4=12\)</span>.</li>
+<li><span class="math inline">\(\det\bar\rho_{E,3}=\chi_3\)</span> (Chapter 12), and <span class="math inline">\(\chi_3(c)=-1\)</span> (complex conjugation sends <span class="math inline">\(\zeta_3\)</span> to <span class="math inline">\(\zeta_3^{-1}\)</span>). Trace: <span class="math inline">\(c^2=1\)</span> and <span class="math inline">\(c\ne\pm1\)</span>, so the eigenvalues are <span class="math inline">\(1,-1\)</span> and the trace is 0.</li>
+<li>A rational point of order 3 spans a Galois-invariant line in <span class="math inline">\(E[3]\)</span>, on which Frobenius acts by a number <span class="math inline">\(\lambda\)</span>, so <span class="math inline">\(\lambda\)</span> is a root of the characteristic polynomial. In fact <span class="math inline">\(\lambda=1\)</span>: <span class="math inline">\(a_q\equiv1+q\pmod3\)</span>.</li>
+<li>An abelian extension ramified only at 5 is contained in some <span class="math inline">\(\Q(\zeta_{5^n})\)</span>, whose Galois group <span class="math inline">\((\Z/5^n)^\times\)</span> is a quotient of <span class="math inline">\(\Z_5^\times\)</span>.</li>
+<li><span class="math inline">\(R\to\mathbb T\)</span> surjective ⇒ <span class="math inline">\(\mathfrak p_R\to\mathfrak p_{\mathbb T}\)</span> surjective ⇒ <span class="math inline">\(\mathfrak p_R/\mathfrak p_R^2\to\mathfrak p_{\mathbb T}/\mathfrak p_{\mathbb T}^2\)</span> surjective.</li>
+<li>The action is faithful (only scalar matrices fix every line), and <span class="math inline">\(\#\mathrm{PGL}_2(\F_3)=48/2=24=\#S_4\)</span>.</li>
+<li>Langlands–Tunnell needs a solvable projective image; <span class="math inline">\(S_5\)</span> contains the non-solvable <span class="math inline">\(A_5\)</span>, and its modularity (the icosahedral case of Artin’s conjecture) was not known at the time.</li>
+</ol>
+<div class="pn"><a href="ch13.html">← Chapter 13 The Frey curve, Serre's conjecture and Ribet's theorem</a><span></span><a href="ch15.html">Chapter 15 The gap and the repair: the Taylor–Wiles method →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch14.js"></script><script>GRHW.mountAll()</script></body></html>

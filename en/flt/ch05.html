@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5 Elliptic curves and the chord-and-tangent group law · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="cur" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 5</div><h1>Elliptic curves and the chord-and-tangent group law</h1></div><nav class="ltoc"><a href="#s5-1">5.1 The Weierstrass equation</a><a href="#s5-2">5.2 The point at infinity</a><a href="#s5-3">5.3 The chord-and-tangent method</a><a href="#s5-5">5.4 The group law</a><a href="#s5-6">5.5 Why “elliptic”: complex points and the torus</a><a href="#s5-7">5.6 Frey-type curves</a><a href="#s5-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Get to know the Weierstrass equation <span class="math inline">\(y^2=x^3+ax+b\)</span>, the discriminant, and what “smooth” means.</li>
+<li>Understand the projective plane and the point at infinity <span class="math inline">\(O\)</span>, and why we need it.</li>
+<li>Master the chord-and-tangent method: three collinear points ⇒ their sum is zero; compute <span class="math inline">\(P+Q\)</span> and <span class="math inline">\(2P\)</span> with formulas.</li>
+<li>Know that this addition forms a commutative group (what associativity says and how to check it).</li>
+<li>Learn where the word “elliptic” comes from: the complex points form a torus <span class="math inline">\(\C/\Lambda\)</span>, a thread that leads to modular forms (Chapter 8).</li>
+<li>Meet Frey-type curves <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> for the first time and compute their discriminant.</li>
+</ul>
+<p>Prerequisites: Section 1.6 (genus and the idea of chords and tangents), Section 2.4, Section 3.6.</p>
+</div>
+<p>Elliptic curves have already appeared three times: the congruent number curve <span class="math inline">\(y^2=x^3-N^2x\)</span> (Chapter 2), the curve <span class="math inline">\(Y^2=X^3-432\)</span> for <span class="math inline">\(n=3\)</span> (Chapter 3), and the Frey curve in the roadmap (Chapter 0). From this chapter on they are the protagonists. This chapter does just one thing: make you fluent in “points on a curve can be added”.</p>
+<h2 id="s5-1">5.1 The Weierstrass equation</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Elliptic curve</span></div>
+<p>Let <span class="math inline">\(a,b\)</span> be rational numbers. The equation <span class="math display">\[E:\ y^2=x^3+ax+b\]</span> is called a (short) <strong>Weierstrass equation</strong>. If the cubic on the right has no repeated root, that is, <span class="math display">\[\Delta=-16(4a^3+27b^2)\neq0,\]</span> then <span class="math inline">\(E\)</span> is called an <strong>elliptic curve</strong> (defined over <span class="math inline">\(\Q\)</span>). <span class="math inline">\(\Delta\)</span> is its <strong>discriminant</strong>.</p>
+</div>
+<p>Why require no repeated roots? If <span class="math inline">\(x^3+ax+b=(x-r)^2(x-s)\)</span>, the curve has a cusp or a self-crossing (a “singular point”) at <span class="math inline">\((r,0)\)</span>; there is no unique tangent there and the chord-and-tangent method breaks down. <span class="math inline">\(4a^3+27b^2\)</span> is exactly the discriminant of the cubic <span class="math inline">\(x^3+ax+b\)</span> (up to sign); it vanishes if and only if there is a repeated root. The factor <span class="math inline">\(-16\)</span> in front is a historical convention that is useful when we work mod 2 in Chapter 6.</p>
+<p>The more general Weierstrass equation is <span class="math display">\[y^2+a_1xy+a_3y=x^3+a_2x^2+a_4x+a_6,\]</span> which can be brought to short form by completing the square and the cube when the characteristic is not 2 or 3. Number theorists often use the general form because it behaves better mod 2 and mod 3. An example is the curve <span class="math inline">\(y^2+y=x^3-x^2\)</span> in Chapter 6.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: A few curves</span></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Curve</th>
+<th><span class="math inline">\(\Delta\)</span></th>
+<th>Origin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-x\)</span></td>
+<td><span class="math inline">\(64\)</span></td>
+<td>congruent number <span class="math inline">\(N=1\)</span>, Fermat <span class="math inline">\(n=4\)</span> (Chapter 2)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3-36x\)</span></td>
+<td><span class="math inline">\(2985984=2^{12}3^6\)</span></td>
+<td>congruent number <span class="math inline">\(N=6\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-432\)</span></td>
+<td><span class="math inline">\(-2^{12}3^9\)</span></td>
+<td>Fermat <span class="math inline">\(n=3\)</span> (Chapter 3)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3+17\)</span></td>
+<td><span class="math inline">\(-16\cdot27\cdot289=-124848\)</span></td>
+<td>main example of this chapter</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td>cusp, not an elliptic curve</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3+x^2\)</span></td>
+<td><span class="math inline">\(0\)</span> in the general form</td>
+<td>self-crossing, not an elliptic curve</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The real points come in two shapes: when <span class="math inline">\(x^3+ax+b\)</span> has three real roots the curve has two components (an “egg” plus an infinite branch); when it has only one real root there is a single component.</p>
+<div class="widget" data-wid="ch05-shape"><div class="wcap">Interactive demo: Drag a and b to see the shape of y² = x³ + ax + b; a singular point appears when the discriminant is 0<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s5-2">5.2 The point at infinity</h2>
+<p>A vertical line <span class="math inline">\(x=c\)</span> meets the curve in at most two points <span class="math inline">\((c,\pm y)\)</span>. If we want “every line meets the curve in exactly three points (counted with multiplicity)”, we must admit that vertical lines meet it in a third point: a point at infinity that every vertical line passes through, written <span class="math inline">\(O\)</span>.</p>
+<p>The rigorous version uses the <strong>projective plane</strong>: points are given in homogeneous coordinates <span class="math inline">\([X:Y:Z]\)</span> (not all zero, with <span class="math inline">\([X:Y:Z]=[\lambda X:\lambda Y:\lambda Z]\)</span>), and points with <span class="math inline">\(Z\neq0\)</span> correspond to ordinary points <span class="math inline">\((x,y)=(X/Z,Y/Z)\)</span>. The equation of the curve becomes homogeneous: <span class="math display">\[Y^2Z=X^3+aXZ^2+bZ^3.\]</span> Setting <span class="math inline">\(Z=0\)</span> gives <span class="math inline">\(X^3=0\)</span>, so the line <span class="math inline">\(Z=0\)</span> contains only one point of the curve, <span class="math inline">\([0:1:0]\)</span>; this is <span class="math inline">\(O\)</span>. Every vertical line <span class="math inline">\(X=cZ\)</span> passes through it.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Bézout&#39;s theorem</span></div>
+<p>In the projective plane a curve of degree <span class="math inline">\(m\)</span> and a curve of degree <span class="math inline">\(n\)</span> (with no common component) meet in exactly <span class="math inline">\(mn\)</span> points (over the complex numbers, counted with multiplicity). A line meets a cubic in 3 points, which is the basis of the chord-and-tangent method. In Chapter 1 a line met a circle in 2 points, another special case of Bézout’s theorem.</p>
+</div>
+<h2 id="s5-3">5.3 The chord-and-tangent method</h2>
+<p>Let <span class="math inline">\(P,Q\)</span> be points on <span class="math inline">\(E\)</span>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Addition</span></div>
+<ol type="1">
+<li>Draw the line through <span class="math inline">\(P,Q\)</span> (if <span class="math inline">\(P=Q\)</span>, the tangent at <span class="math inline">\(P\)</span>); it meets <span class="math inline">\(E\)</span> in a third point <span class="math inline">\(R\)</span>.</li>
+<li>Define <span class="math inline">\(P+Q\)</span> to be the reflection of <span class="math inline">\(R\)</span> in the <span class="math inline">\(x\)</span>-axis (that is, the third intersection of <span class="math inline">\(E\)</span> with the line through <span class="math inline">\(R\)</span> and <span class="math inline">\(O\)</span>).</li>
+</ol>
+<p><span class="math inline">\(O\)</span> is the zero: <span class="math inline">\(P+O=P\)</span>. The negative of <span class="math inline">\(P=(x,y)\)</span> is <span class="math inline">\(-P=(x,-y)\)</span>.</p>
+</div>
+<p>An equivalent, more symmetric statement: <strong><span class="math inline">\(P+Q+R=O\)</span> if and only if <span class="math inline">\(P,Q,R\)</span> are collinear</strong> (counted with multiplicity).</p>
+<figure>
+<svg viewBox="0 0 520 330" font-family="sans-serif" font-size="12">
+<line x1="20" y1="165" x2="500" y2="165" stroke="#bbb"/><line x1="200" y1="10" x2="200" y2="320" stroke="#bbb"/> <path d="M 147.2,165 C 147.2,120 175,95 200,96 C 240,98 270,70 330,20" fill="none" stroke="#1f2328" stroke-width="1.6"/> <path d="M 147.2,165 C 147.2,210 175,235 200,234 C 240,232 270,260 330,310" fill="none" stroke="#1f2328" stroke-width="1.6"/> <line x1="60" y1="252" x2="480" y2="40" stroke="#c2620c" stroke-width="1.4"/> <circle cx="157" cy="203" r="4.5" fill="#1d4ed8"/><text x="125" y="223">P</text> <circle cx="214" cy="174" r="4.5" fill="#1d4ed8"/><text x="220" y="192">Q</text> <circle cx="313" cy="124" r="4.5" fill="#8a3b12"/><text x="320" y="118">R</text> <line x1="313" y1="124" x2="313" y2="206" stroke="#8a3b12" stroke-dasharray="4 3"/> <circle cx="313" cy="206" r="4.5" fill="#2f8f46"/><text x="320" y="222">P + Q = −R</text>
+</svg>
+<figcaption>
+Figure 5.1. The chord-and-tangent method (sketch): the line through <span class="math inline">\(P,Q\)</span> meets the curve at <span class="math inline">\(R\)</span>, and <span class="math inline">\(P+Q\)</span> is the reflection of <span class="math inline">\(R\)</span> in the <span class="math inline">\(x\)</span>-axis.
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch05-add"><div class="wcap">Interactive demo: Click P and Q on the curve to see the chord (or tangent), the third intersection R, and P + Q<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s5-4">Formulas</h3>
+<p>Let <span class="math inline">\(P=(x_1,y_1)\)</span>, <span class="math inline">\(Q=(x_2,y_2)\)</span>, neither equal to <span class="math inline">\(O\)</span>, with <span class="math inline">\(Q\neq-P\)</span>. Let the slope be <span class="math display">\[\lambda=\begin{cases}\dfrac{y_2-y_1}{x_2-x_1}, &amp; P\neq Q,\\[2mm] \dfrac{3x_1^2+a}{2y_1}, &amp; P=Q.\end{cases}\]</span> (The tangent slope comes from implicit differentiation, <span class="math inline">\(2y\,y&#39;=3x^2+a\)</span>.) Substituting the line <span class="math inline">\(y=\lambda(x-x_1)+y_1\)</span> into <span class="math inline">\(y^2=x^3+ax+b\)</span> gives a cubic equation <span class="math display">\[x^3-\lambda^2x^2+\dots=0,\]</span> whose three roots are <span class="math inline">\(x_1,x_2,x_3\)</span>. By Vieta’s formulas the roots sum to <span class="math inline">\(\lambda^2\)</span>, so <span class="math display">\[x_3=\lambda^2-x_1-x_2,\qquad y_3=\lambda(x_1-x_3)-y_1,\qquad P+Q=(x_3,y_3).\]</span> (<span class="math inline">\(R=(x_3,\lambda(x_3-x_1)+y_1)\)</span>, and negating gives <span class="math inline">\(y_3\)</span>.)</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Rationality</span></div>
+<p>If <span class="math inline">\(a,b\)</span> and the coordinates of <span class="math inline">\(P,Q\)</span> are rational, then so are the coordinates of <span class="math inline">\(P+Q\)</span>. Hence the set of rational points <span class="math inline">\(E(\Q)=\{(x,y)\in\Q^2\text{ on }E\}\cup\{O\}\)</span> is closed under addition.</p>
+</div>
+<p>This is the cubic version of Chapter 1’s “the second intersection point is automatically rational”: the sum of the three roots is rational; subtract two rational roots and the third is rational too.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: y² = x³ + 17</span></div>
+<p>This curve has many integer points: <span class="math inline">\((-2,\pm3)\)</span>, <span class="math inline">\((-1,\pm4)\)</span>, <span class="math inline">\((2,\pm5)\)</span>, <span class="math inline">\((4,\pm9)\)</span>, <span class="math inline">\((8,\pm23)\)</span>, <span class="math inline">\((43,\pm282)\)</span>, <span class="math inline">\((52,\pm375)\)</span>, <span class="math inline">\((5234,\pm378661)\)</span>. (Nagell proved these are all of them.)</p>
+<p>Take <span class="math inline">\(P=(-2,3)\)</span>, <span class="math inline">\(Q=(-1,4)\)</span>: <span class="math inline">\(\lambda=\dfrac{4-3}{-1+2}=1\)</span>, <span class="math inline">\(x_3=1+2+1=4\)</span>, <span class="math inline">\(y_3=1\cdot(-2-4)-3=-9\)</span>. So <span class="math inline">\(P+Q=(4,-9)\)</span>. ✓ (<span class="math inline">\(4^3+17=81=9^2\)</span>)</p>
+<p><span class="math inline">\(2P\)</span>: <span class="math inline">\(\lambda=\dfrac{3\cdot4}{2\cdot3}=2\)</span>, <span class="math inline">\(x_3=4+4=8\)</span>, <span class="math inline">\(y_3=2(-2-8)-3=-23\)</span>. So <span class="math inline">\(2P=(8,-23)\)</span>. ✓</p>
+<p>Continuing: <span class="math inline">\(3P=\big(\tfrac{19}{25},\tfrac{522}{125}\big)\)</span>, <span class="math inline">\(4P=\big(\tfrac{752}{529},-\tfrac{54239}{12167}\big)\)</span>, <span class="math inline">\(5P=\big(\tfrac{174598}{32761},\tfrac{76943337}{5929741}\big)\)</span>. The number of digits in the denominators grows roughly like <span class="math inline">\(k^2\)</span>: this is the “height” mentioned in Section 2.5.</p>
+</div>
+<div class="widget" data-wid="ch05-multiples"><div class="wcap">Interactive demo: Compute P, 2P, 3P, … on y² = x³ + 17 and watch the numerators and denominators explode<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s5-5">5.4 The group law</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The group structure of an elliptic curve</span></div>
+<p>Under chord-and-tangent addition, <span class="math inline">\(E(\Q)\)</span> is a <strong>commutative group</strong> (an abelian group):</p>
+<ol type="1">
+<li>Closure: <span class="math inline">\(P+Q\in E(\Q)\)</span>;</li>
+<li>Zero: <span class="math inline">\(P+O=P\)</span>;</li>
+<li>Negatives: <span class="math inline">\(P+(-P)=O\)</span>;</li>
+<li>Commutativity: <span class="math inline">\(P+Q=Q+P\)</span> (the line through <span class="math inline">\(P,Q\)</span> does not depend on the order);</li>
+<li><strong>Associativity</strong>: <span class="math inline">\((P+Q)+R=P+(Q+R)\)</span>.</li>
+</ol>
+</div>
+<p>The first four are immediate from the definition. Associativity is <strong>not obvious at all</strong>: it says that two completely different constructions produce the same point. There are several proofs:</p>
+<ul>
+<li><strong>Direct algebraic verification</strong>: plug in the formulas and expand. This is a huge but finite polynomial identity; a computer algebra system checks it in seconds, while by hand it takes pages (with separate cases such as <span class="math inline">\(P=Q\)</span>).</li>
+<li><strong>The Cayley–Bacharach theorem</strong>: of the 9 intersection points of two cubics, any cubic through 8 of them passes through the 9th. Apply it to two cubics that are each a “product of three lines”.</li>
+<li><strong>The Riemann–Roch theorem</strong> (the modern approach): send a point <span class="math inline">\(P\)</span> to the divisor class <span class="math inline">\([P]-[O]\)</span>; the group law becomes addition in the divisor class group, and associativity is automatic.</li>
+</ul>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The view from formalization</span></div>
+<p>Associativity is an example of something “obvious to humans, hard for computers”. In Lean’s Mathlib, associativity of the elliptic curve group law was at first hard to prove directly because the algebra is so large; Angdinata and Xu (2023) gave an elementary proof based on the “ideal class group” and formalized it, avoiding brute-force expansion. This echoes Chapter 4: once points are viewed as ideals (or divisors), associativity comes from associativity of ideal multiplication. Chapter 17 explains that the complete 2026 formalization needed a great deal of “infrastructure” of this kind.</p>
+</div>
+<h2 id="s5-6">5.5 Why “elliptic”: complex points and the torus</h2>
+<p>The connection between elliptic curves and ellipses is indirect. Computing the perimeter of an ellipse leads to integrals of the form <span class="math display">\[\int\frac{dx}{\sqrt{x^3+ax+b}},\]</span> called <strong>elliptic integrals</strong>. Their inverse function is the <strong>Weierstrass <span class="math inline">\(\wp\)</span> function</strong>, which satisfies the differential equation <span class="math display">\[(\wp&#39;)^2=4\wp^3-g_2\wp-g_3.\]</span> So <span class="math inline">\((x,y)=(\wp(z),\wp&#39;(z)/2)\)</span> (after adjusting the coefficients) is a point on an elliptic curve.</p>
+<p><span class="math inline">\(\wp\)</span> is <strong>doubly periodic</strong>: there are two complex numbers <span class="math inline">\(\omega_1,\omega_2\)</span>, linearly independent over the reals, with <span class="math inline">\(\wp(z+\omega_1)=\wp(z+\omega_2)=\wp(z)\)</span>. They generate a <strong>lattice</strong> <span class="math display">\[\Lambda=\Z\omega_1+\Z\omega_2\subset\C.\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: A complex elliptic curve is a torus</span></div>
+<p>The map <span class="math inline">\(z\mapsto(\wp(z),\wp&#39;(z)/2)\)</span> gives a group isomorphism <span class="math display">\[\C/\Lambda\ \xrightarrow{\ \sim\ }\ E(\C).\]</span> On the left, addition is ordinary addition of complex numbers (mod <span class="math inline">\(\Lambda\)</span>); on the right, it is chord-and-tangent addition.</p>
+</div>
+<p><span class="math inline">\(\C/\Lambda\)</span> is a parallelogram with opposite sides glued together: a <strong>doughnut</strong> (a torus). So the complex points of an elliptic curve form a torus, and chord-and-tangent addition is “translation” on the torus. This immediately explains associativity (addition of complex numbers is associative) and the structure of multiples: the solutions of <span class="math inline">\(nP=O\)</span> in <span class="math inline">\(\C/\Lambda\)</span> are <span class="math inline">\(\frac{1}{n}\Lambda/\Lambda\)</span>, a set of <span class="math inline">\(n^2\)</span> points forming <span class="math inline">\((\Z/n)^2\)</span>. This fact is the starting point of the Galois representations in Chapter 12.</p>
+<figure>
+<svg viewBox="0 0 560 200" font-family="sans-serif" font-size="12">
+<g transform="translate(20,20)"><polygon points="0,150 160,150 220,40 60,40" fill="#eef4ff" stroke="#1d4ed8"/> <g fill="#1f2328"><circle cx="0" cy="150" r="3"/><circle cx="160" cy="150" r="3"/><circle cx="60" cy="40" r="3"/><circle cx="220" cy="40" r="3"/></g> <text x="-5" y="170">0</text><text x="150" y="170">ω₁</text><text x="45" y="32">ω₂</text> <g fill="#c2620c"><circle cx="53.3" cy="150" r="2.5"/><circle cx="106.7" cy="150" r="2.5"/><circle cx="20" cy="113.3" r="2.5"/><circle cx="73.3" cy="113.3" r="2.5"/><circle cx="126.7" cy="113.3" r="2.5"/><circle cx="40" cy="76.7" r="2.5"/><circle cx="93.3" cy="76.7" r="2.5"/><circle cx="146.7" cy="76.7" r="2.5"/></g> <text x="20" y="195" fill="#c2620c">orange: the 9 points of order dividing 3</text></g> <g transform="translate(330,100)"><ellipse cx="90" cy="0" rx="110" ry="50" fill="#eef4ff" stroke="#1d4ed8"/><path d="M50,0 Q90,22 130,0" fill="none" stroke="#1d4ed8"/><path d="M58,6 Q90,-14 122,6" fill="none" stroke="#1d4ed8"/><text x="25" y="75">glue opposite sides → torus</text></g> <text x="270" y="105" font-size="20" fill="#8a3b12">→</text>
+</svg>
+<figcaption>
+Figure 5.2. <span class="math inline">\(\C/\Lambda\)</span>: gluing opposite sides of the parallelogram gives a torus. The <span class="math inline">\(n\)</span>-division points form <span class="math inline">\((\Z/n)^2\)</span>, <span class="math inline">\(n^2\)</span> of them.
+</figcaption>
+</figure>
+<p>The lattice <span class="math inline">\(\Lambda\)</span> can be scaled and rotated into the form <span class="math inline">\(\Z+\Z\tau\)</span> with <span class="math inline">\(\tau=\omega_2/\omega_1\)</span> in the upper half-plane. Different <span class="math inline">\(\tau\)</span> give different elliptic curves, while <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\gamma\tau=\frac{a\tau+b}{c\tau+d}\)</span> (with <span class="math inline">\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z)\)</span>) give <strong>the same</strong> curve (two bases of the same lattice). So a complex elliptic curve is determined by a point of “the upper half-plane modulo <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>”, and the coordinate of that point is the <strong><span class="math inline">\(j\)</span>-invariant</strong> <span class="math display">\[j(E)=1728\cdot\frac{4a^3}{4a^3+27b^2}.\]</span> The upper half-plane and <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> are exactly the stage for modular forms in Chapter 8. <strong>From here on, elliptic curves and modular forms are two sides of one thing.</strong> This complex-analytic connection is not enough to give the modularity theorem, though; modularity requires an <strong>arithmetic</strong> connection (Chapter 10).</p>
+<h2 id="s5-7">5.6 Frey-type curves</h2>
+<p>The Frey curve of Chapter 0 is <span class="math inline">\(y^2=x(x-A)(x+B)\)</span>, where <span class="math inline">\(A=a^p\)</span>, <span class="math inline">\(B=b^p\)</span>, <span class="math inline">\(A+B=c^p\)</span>. Its right-hand side is already factored, with roots <span class="math inline">\(0,A,-B\)</span>. For any curve of the form <span class="math inline">\(y^2=(x-e_1)(x-e_2)(x-e_3)\)</span> the discriminant is <span class="math display">\[\Delta=16\,(e_1-e_2)^2(e_2-e_3)^2(e_3-e_1)^2.\]</span> Substituting <span class="math inline">\(e_1=0,e_2=A,e_3=-B\)</span>: <span class="math display">\[\Delta=16\,A^2B^2(A+B)^2.\]</span></p>
+<p>For the Frey curve, <span class="math inline">\(\Delta=16\,a^{2p}b^{2p}c^{2p}=16\,(abc)^{2p}\)</span>. <strong>Apart from the 16, the discriminant is a perfect <span class="math inline">\(2p\)</span>-th power.</strong> Normal elliptic curves do not have discriminants like this. Frey’s intuition was that such a curve is too “strange” to exist. Chapter 13 turns that intuition into a theorem.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p>Get a feel for it with “fake” data: <span class="math inline">\(A=1\)</span>, <span class="math inline">\(B=8\)</span>, <span class="math inline">\(A+B=9\)</span> (<span class="math inline">\(1+2^3=3^2\)</span>, though not a relation among <span class="math inline">\(p\)</span>-th powers). The curve <span class="math inline">\(y^2=x(x-1)(x+8)\)</span> has <span class="math inline">\(\Delta=16\cdot1\cdot64\cdot81=82944\)</span>.</p>
+</div>
+<p>Another important fact: the 2-torsion points <span class="math inline">\((0,0)\)</span>, <span class="math inline">\((A,0)\)</span>, <span class="math inline">\((-B,0)\)</span> of the Frey curve are all rational (points with <span class="math inline">\(y=0\)</span> satisfy <span class="math inline">\(2P=O\)</span>, because the tangent there is vertical). This “full rational 2-torsion” is crucial both for Mazur’s theorem in Chapter 7 and for Ribet’s theorem in Chapter 13.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] Chords, tangents and the group law are the entire foundation for the Frey curve, Galois representations and Tate modules. The <span class="math inline">\(\rho_{E,p}\)</span> of Chapter 12 is the action of the Galois group on the <span class="math inline">\(p\)</span>-torsion group <span class="math inline">\(E[p]\cong(\Z/p)^2\)</span>.</li>
+<li>[standard] <span class="math inline">\(E(\C)\cong\C/\Lambda\)</span> and the <span class="math inline">\(j\)</span>-invariant bring elliptic curves to the upper half-plane, the entrance to Chapter 8. Chapter 22 of the companion tutorial starts from the same upper half-plane to discuss modular forms.</li>
+<li>[standard] The Frey curve’s discriminant <span class="math inline">\(16(abc)^{2p}\)</span> is the key data for computing the “conductor” and for “level lowering” in Chapter 13.</li>
+<li>[standard] Mathlib’s <code>WeierstrassCurve</code>, <code>EllipticCurve</code> and their point groups (<code>WeierstrassCurve.Affine.Point</code>) provide these definitions; for the proof of associativity see the remark in Section 5.4 above.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>An elliptic curve: <span class="math inline">\(y^2=x^3+ax+b\)</span> with <span class="math inline">\(\Delta=-16(4a^3+27b^2)\neq0\)</span>, plus the point at infinity <span class="math inline">\(O\)</span>.</li>
+<li>Chords and tangents: three collinear points ⇒ <span class="math inline">\(P+Q+R=O\)</span>; formulas <span class="math inline">\(x_3=\lambda^2-x_1-x_2\)</span>, <span class="math inline">\(y_3=\lambda(x_1-x_3)-y_1\)</span>.</li>
+<li><span class="math inline">\(E(\Q)\)</span> is a commutative group; associativity is not obvious and has algebraic, geometric and divisor-based proofs.</li>
+<li><span class="math inline">\(E(\C)\cong\C/\Lambda\)</span> is a torus; the <span class="math inline">\(n\)</span>-torsion points form <span class="math inline">\((\Z/n)^2\)</span>; the <span class="math inline">\(j\)</span>-invariant places the curve in the upper half-plane modulo <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>.</li>
+<li>A Frey-type curve <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> has discriminant <span class="math inline">\(16A^2B^2(A+B)^2\)</span>; the Frey curve’s discriminant is almost a perfect <span class="math inline">\(2p\)</span>-th power.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Compute the discriminants of <span class="math inline">\(y^2=x^3-x\)</span> and <span class="math inline">\(y^2=x^3+17\)</span> and check the values in the table.</li>
+<li>Prove that a point <span class="math inline">\(P\)</span> with <span class="math inline">\(y=0\)</span> on <span class="math inline">\(y^2=x^3+ax+b\)</span> satisfies <span class="math inline">\(2P=O\)</span>.</li>
+<li>On <span class="math inline">\(y^2=x^3+17\)</span> compute <span class="math inline">\((2,5)+(4,9)\)</span> and <span class="math inline">\((-1,4)+(2,5)\)</span>.</li>
+<li>On <span class="math inline">\(y^2=x^3+17\)</span> with <span class="math inline">\(P=(-2,3)\)</span>, check that <span class="math inline">\(3P=\big(\tfrac{19}{25},\tfrac{522}{125}\big)\)</span>.</li>
+<li>On the congruent number curve <span class="math inline">\(y^2=x^3-36x\)</span>, let <span class="math inline">\(P=(-3,9)\)</span>. Compute <span class="math inline">\(2P\)</span>, and use the correspondence of Section 2.4 to look for a new rational right triangle of area 6.</li>
+<li>Prove that the discriminant of <span class="math inline">\(y^2=(x-e_1)(x-e_2)(x-e_3)\)</span> is <span class="math inline">\(16\prod_{i&lt;j}(e_i-e_j)^2\)</span>. (Hint: reducing to short form needs a shift in <span class="math inline">\(x\)</span> first; or use directly the definition “discriminant = product of squared root differences”.)</li>
+<li>★ Check associativity on concrete values with computer algebra (or patience): on <span class="math inline">\(y^2=x^3+17\)</span> take <span class="math inline">\(P=(-2,3)\)</span>, <span class="math inline">\(Q=(-1,4)\)</span>, <span class="math inline">\(R=(2,5)\)</span> and compute <span class="math inline">\((P+Q)+R\)</span> and <span class="math inline">\(P+(Q+R)\)</span>.</li>
+<li>★ Compute the <span class="math inline">\(j\)</span>-invariant of <span class="math inline">\(y^2=x^3+ax+b\)</span> and show that <span class="math inline">\(y^2=x^3-x\)</span> has <span class="math inline">\(j=1728\)</span> and <span class="math inline">\(y^2=x^3+17\)</span> has <span class="math inline">\(j=0\)</span>.</li>
+</ol>
+</div>
+<h2 id="s5-8">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(y^2=x^3-x\)</span>: <span class="math inline">\(a=-1,b=0\)</span>, <span class="math inline">\(\Delta=-16(-4)=64\)</span>. <span class="math inline">\(y^2=x^3+17\)</span>: <span class="math inline">\(\Delta=-16\cdot27\cdot289=-124848\)</span>.</li>
+<li>The tangent slope <span class="math inline">\(\lambda=(3x^2+a)/(2y)\)</span> has denominator 0, so the tangent is vertical and the third intersection is <span class="math inline">\(O\)</span>; hence <span class="math inline">\(P+P=-O=O\)</span>.</li>
+<li><span class="math inline">\((2,5)+(4,9)\)</span>: <span class="math inline">\(\lambda=2\)</span>, <span class="math inline">\(x_3=4-6=-2\)</span>, <span class="math inline">\(y_3=2(2+2)-5=3\)</span>, giving <span class="math inline">\((-2,3)\)</span>. <span class="math inline">\((-1,4)+(2,5)\)</span>: <span class="math inline">\(\lambda=1/3\)</span>, <span class="math inline">\(x_3=1/9-1=-8/9\)</span>, <span class="math inline">\(y_3=\tfrac13(-1+\tfrac89)-4=-\tfrac{109}{27}\)</span>, giving <span class="math inline">\(\big(-\tfrac89,-\tfrac{109}{27}\big)\)</span>. Check: <span class="math inline">\(-\tfrac{512}{729}+17=\tfrac{11881}{729}=\big(\tfrac{109}{27}\big)^2\)</span>.</li>
+<li><span class="math inline">\(3P=2P+P=(8,-23)+(-2,3)\)</span>: <span class="math inline">\(\lambda=\tfrac{3+23}{-10}=-\tfrac{13}{5}\)</span>, <span class="math inline">\(x_3=\tfrac{169}{25}-6=\tfrac{19}{25}\)</span>, <span class="math inline">\(y_3=-\tfrac{13}5(8-\tfrac{19}{25})+23=\tfrac{522}{125}\)</span>.</li>
+<li><span class="math inline">\(\lambda=\tfrac{27-36}{18}=-\tfrac12\)</span>, <span class="math inline">\(x_3=\tfrac14+6=\tfrac{25}4\)</span>, <span class="math inline">\(y_3=-\tfrac12(-3-\tfrac{25}4)-9=-\tfrac{35}8\)</span>. <span class="math inline">\(2P=(\tfrac{25}4,-\tfrac{35}8)\)</span>, which is exactly the point obtained from <span class="math inline">\((3,4,5)\)</span> in Section 2.4. The triangle it gives back is <span class="math inline">\((3,4,5)\)</span>; to get a new triangle, compute <span class="math inline">\(3P\)</span> or <span class="math inline">\(P+(12,36)\)</span> and so on.</li>
+<li>The discriminant is <span class="math inline">\(\prod_{i&lt;j}(e_i-e_j)^2\)</span> times the conventional constant 16.</li>
+<li>Both equal the same point (compute step by step with the formulas of Section 5.3; the answer is <span class="math inline">\((P+Q)+R=(4,-9)+(2,5)\)</span>, <span class="math inline">\(\lambda=-7\)</span>, <span class="math inline">\(x=49-6=43\)</span>, <span class="math inline">\(y=-7(4-43)+9=282\)</span>, i.e. <span class="math inline">\((43,282)\)</span>).</li>
+<li><span class="math inline">\(y^2=x^3-x\)</span>: <span class="math inline">\(a=-1\)</span>, <span class="math inline">\(j=1728\cdot\frac{-4}{-4}=1728\)</span>. <span class="math inline">\(y^2=x^3+17\)</span>: <span class="math inline">\(a=0\)</span>, <span class="math inline">\(j=0\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch04.html">← Chapter 4 Kummer, ideals and regular primes</a><span></span><a href="ch06.html">Chapter 6 Reduction mod p, point counts a_p and the Hasse bound →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch05.js"></script><script>GRHW.mountAll()</script></body></html>

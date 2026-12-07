@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4 Kummer, ideals and regular primes · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="cur" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 4</div><h1>Kummer, ideals and regular primes</h1></div><nav class="ltoc"><a href="#s4-1">4.1 Paris, March 1847</a><a href="#s4-2">4.2 The simplest failure of unique factorization</a><a href="#s4-3">4.3 Ideals: recovering the lost prime factors</a><a href="#s4-4">4.4 The class group and the class number</a><a href="#s4-5">4.5 Regular primes and Kummer’s theorem</a><a href="#s4-7">4.6 Why Kummer’s route cannot reach the end</a><a href="#s4-8">4.7 Kummer’s legacy: from class groups to Galois representations</a><a href="#s4-9">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Understand Lamé’s 1847 “general proof” and its gap: unique factorization can fail in the cyclotomic integers <span class="math inline">\(\Z[\zeta_p]\)</span>.</li>
+<li>See the failure of unique factorization with your own eyes in <span class="math inline">\(\Z[\sqrt{-5}]\)</span>: <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span>.</li>
+<li>Meet Kummer’s “ideal numbers” and Dedekind’s <strong>ideals</strong>: ideals restore unique factorization, and the <strong>class group</strong> and <strong>class number</strong> <span class="math inline">\(h\)</span> measure how badly it fails.</li>
+<li>Understand regular primes and Kummer’s theorem; test regularity with Bernoulli numbers, and watch the number 691 make its first appearance.</li>
+<li>See why Kummer’s route could never prove the theorem for all <span class="math inline">\(p\)</span>, and what deep legacy it left behind (the Herbrand–Ribet theorem is the forerunner of Ribet’s 1986 work).</li>
+</ul>
+<p>Prerequisites: Chapter 3 (<span class="math inline">\(\Z[\omega]\)</span>, norms, units, unique factorization).</p>
+</div>
+<p>The proof in Chapter 3 can be compressed into one sentence: <strong>factor <span class="math inline">\(x^3+y^3\)</span> into three factors in <span class="math inline">\(\Z[\omega]\)</span>, use unique factorization to show each factor is a cube, then descend.</strong> For a general odd prime <span class="math inline">\(p\)</span> the natural move is to factor in <span class="math inline">\(\Z[\zeta_p]\)</span>: <span class="math display">\[x^p+y^p=\prod_{k=0}^{p-1}(x+\zeta_p^k y),\qquad \zeta_p=e^{2\pi i/p}.\]</span> This chapter tells how far that road goes and where it breaks.</p>
+<h2 id="s4-1">4.1 Paris, March 1847</h2>
+<p>On 1 March 1847 Gabriel Lamé announced to the Paris Academy of Sciences that he had proved Fermat’s Last Theorem. His idea was exactly the factorization above: if <span class="math inline">\(x^p+y^p=z^p\)</span>, the right-hand side is a <span class="math inline">\(p\)</span>-th power and the <span class="math inline">\(p\)</span> factors on the left are “pairwise coprime”, so each factor is a <span class="math inline">\(p\)</span>-th power, and then one derives a contradiction as Euler did.</p>
+<p>Joseph Liouville immediately pointed out that the argument needs unique factorization in <span class="math inline">\(\Z[\zeta_p]\)</span>, which Lamé had not proved. In the following weeks Lamé and Cauchy both tried to fill the gap. In May Liouville read out a letter from the German mathematician Ernst Kummer: Kummer had discovered as early as 1844 that unique factorization in <span class="math inline">\(\Z[\zeta_p]\)</span> <strong>really does fail</strong>, the first example being <span class="math inline">\(p=23\)</span>. He had also developed a theory of “ideal numbers” to repair it, and had proved Fermat’s Last Theorem for a large class of primes (the regular primes).</p>
+<p>This was a turning point in the history of mathematics. “Unique factorization” went from a piece of common sense everyone took for granted to a property that needs proof and often fails. To deal with it, Kummer and later Dedekind created the notion of an <strong>ideal</strong>, which became the basic language of all of modern algebra.</p>
+<h2 id="s4-2">4.2 The simplest failure of unique factorization</h2>
+<p>Cyclotomic examples are too big, so we start with a small one. Consider <span class="math display">\[\Z[\sqrt{-5}]=\{a+b\sqrt{-5}:\ a,b\in\Z\},\qquad N(a+b\sqrt{-5})=a^2+5b^2.\]</span> The norm is multiplicative, and the only units are <span class="math inline">\(\pm1\)</span> (<span class="math inline">\(a^2+5b^2=1\)</span> only for <span class="math inline">\(a=\pm1,b=0\)</span>).</p>
+<p><span class="math display">\[6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5}).\]</span></p>
+<div class="box lem"><div class="bl">Lemma</div>
+<p><span class="math inline">\(2,\ 3,\ 1+\sqrt{-5},\ 1-\sqrt{-5}\)</span> are all <strong>irreducible</strong> in <span class="math inline">\(\Z[\sqrt{-5}]\)</span> (not a product of two non-units), and no two of them are associates (differ only by a unit).</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Their norms are <span class="math inline">\(4,9,6,6\)</span>. If one of them were a product of two non-units, the factors would have norm <span class="math inline">\(2\)</span> or <span class="math inline">\(3\)</span>. But <span class="math inline">\(a^2+5b^2=2\)</span> and <span class="math inline">\(a^2+5b^2=3\)</span> have no integer solutions (for <span class="math inline">\(b\ne0\)</span> the left side is <span class="math inline">\(\ge5\)</span>; for <span class="math inline">\(b=0\)</span>, <span class="math inline">\(a^2\)</span> is not 2 or 3). So all four are irreducible. The only units are <span class="math inline">\(\pm1\)</span>, and <span class="math inline">\(2\neq\pm(1\pm\sqrt{-5})\)</span>, so the two factorizations are essentially different.</p>
+</div>
+<div class="box warn"><div class="bl">Caution</div>
+<p>Irreducible ≠ prime. In <span class="math inline">\(\Z\)</span> the two agree; in <span class="math inline">\(\Z[\sqrt{-5}]\)</span> they do not: <span class="math inline">\(2\)</span> is irreducible, but <span class="math inline">\(2\mid(1+\sqrt{-5})(1-\sqrt{-5})\)</span> while <span class="math inline">\(2\)</span> divides neither factor. The failure of “a prime dividing a product divides one of the factors” is exactly the failure of unique factorization.</p>
+</div>
+<p>The consequences show up at once: Chapter 1’s “a product of coprime numbers is a square ⇒ each is a square” breaks here. For example <span class="math inline">\(\mathfrak p^2=(2)\)</span>: the square of the ideal <span class="math inline">\(\mathfrak p\)</span> is principal, but <span class="math inline">\(\mathfrak p\)</span> itself corresponds to no element (Section 4.3). At the level of elements this shows up as products that are squares whose factors are not.</p>
+<div class="widget" data-wid="ch04-norms"><div class="wcap">Interactive demo: Hunting for failures of unique factorization in Z[√−d]: which primes have non-principal prime factors, which numbers have two factorizations<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s4-3">4.3 Ideals: recovering the lost prime factors</h2>
+<p>Kummer’s idea: the factorization <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> looks “non-unique” because the true prime factors <strong>are not in this number system</strong>. If there were “ideal” prime factors <span class="math inline">\(\mathfrak p,\mathfrak q,\mathfrak q&#39;\)</span> with <span class="math display">\[2=\mathfrak p^2,\quad 3=\mathfrak q\mathfrak q&#39;,\quad 1+\sqrt{-5}=\mathfrak p\mathfrak q,\quad 1-\sqrt{-5}=\mathfrak p\mathfrak q&#39;,\]</span> then both factorizations would read <span class="math inline">\(6=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>, just grouped differently. Dedekind later found that these “ideal numbers” can be realized by a concrete object: an <strong>ideal</strong>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Ideal</span></div>
+<p>Let <span class="math inline">\(R\)</span> be a number system (a commutative ring). A subset <span class="math inline">\(I\)</span> of <span class="math inline">\(R\)</span> is an <strong>ideal</strong> if it is closed under addition and subtraction and under multiplication by arbitrary elements of <span class="math inline">\(R\)</span>. The ideal generated by <span class="math inline">\(\alpha_1,\dots,\alpha_k\)</span> is <span class="math display">\[(\alpha_1,\dots,\alpha_k)=\{r_1\alpha_1+\dots+r_k\alpha_k:\ r_i\in R\}.\]</span> An ideal generated by a single element, <span class="math inline">\((\alpha)=\alpha R\)</span>, is called <strong>principal</strong>. The product <span class="math inline">\(IJ\)</span> of two ideals is the ideal of all sums <span class="math inline">\(\sum a_ib_i\)</span> (<span class="math inline">\(a_i\in I\)</span>, <span class="math inline">\(b_i\in J\)</span>).</p>
+</div>
+<p>Intuitively, an ideal <span class="math inline">\(I\)</span> stands for “the common factor of all elements of <span class="math inline">\(I\)</span>”. The principal ideal <span class="math inline">\((\alpha)\)</span> is “all multiples of <span class="math inline">\(\alpha\)</span>”. An ideal that is not principal is a “common factor” with no matching element in <span class="math inline">\(R\)</span>: an “ideal number”.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Ideal factorization in Z[√−5]</span></div>
+<p>Let <span class="math inline">\(\mathfrak p=(2,\,1+\sqrt{-5})\)</span>, <span class="math inline">\(\mathfrak q=(3,\,1+\sqrt{-5})\)</span>, <span class="math inline">\(\mathfrak q&#39;=(3,\,1-\sqrt{-5})\)</span>.</p>
+<ul>
+<li><span class="math inline">\(\mathfrak p^2=(4,\ 2+2\sqrt{-5},\ (1+\sqrt{-5})^2)=(4,\ 2+2\sqrt{-5},\ -4+2\sqrt{-5})\)</span>. Here <span class="math inline">\((2+2\sqrt{-5})-(-4+2\sqrt{-5})=6\)</span> and <span class="math inline">\(6-4=2\)</span>, so <span class="math inline">\(2\in\mathfrak p^2\)</span>; and every generator is a multiple of 2. So <span class="math inline">\(\mathfrak p^2=(2)\)</span>.</li>
+<li><span class="math inline">\(\mathfrak p\mathfrak q=(6,\ 2+2\sqrt{-5},\ 3+3\sqrt{-5},\ (1+\sqrt{-5})^2)\)</span>. Here <span class="math inline">\((3+3\sqrt{-5})-(2+2\sqrt{-5})=1+\sqrt{-5}\)</span>, and <span class="math inline">\(6=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> and <span class="math inline">\((1+\sqrt{-5})^2\)</span> are multiples of <span class="math inline">\(1+\sqrt{-5}\)</span>. So <span class="math inline">\(\mathfrak p\mathfrak q=(1+\sqrt{-5})\)</span>.</li>
+<li>Likewise <span class="math inline">\(\mathfrak p\mathfrak q&#39;=(1-\sqrt{-5})\)</span> and <span class="math inline">\(\mathfrak q\mathfrak q&#39;=(3)\)</span>.</li>
+</ul>
+<p>So at the level of ideals the two factorizations merge into one: <span class="math inline">\((6)=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>. None of <span class="math inline">\(\mathfrak p,\mathfrak q,\mathfrak q&#39;\)</span> is principal (a generator would have norm 2 or 3, which does not exist).</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Dedekind</span></div>
+<p>In the ring of integers of any number field (for example <span class="math inline">\(\Z[\omega]\)</span>, <span class="math inline">\(\Z[\sqrt{-5}]\)</span>, <span class="math inline">\(\Z[\zeta_p]\)</span>), every nonzero ideal factors uniquely as a product of prime ideals.</p>
+</div>
+<p>Unique factorization always holds at the level of ideals! The price is that ideals need not be principal, that is, “ideal numbers” need not be actual numbers.</p>
+<h2 id="s4-4">4.4 The class group and the class number</h2>
+<p>How do we measure “how far ideals are from being principal”? Call two ideals “in the same class” if they differ only by a principal factor (<span class="math inline">\(I\sim J\)</span> if and only if there are nonzero <span class="math inline">\(\alpha,\beta\)</span> with <span class="math inline">\(\alpha I=\beta J\)</span>). The equivalence classes of ideals form a group under multiplication, the <strong>ideal class group</strong>, written <span class="math inline">\(\mathrm{Cl}(K)\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The class number is finite</span></div>
+<p>The ideal class group of a number field is finite. Its order <span class="math inline">\(h_K=\#\mathrm{Cl}(K)\)</span> is called the <strong>class number</strong>. <span class="math inline">\(h_K=1\)</span> if and only if every ideal is principal, if and only if the ring of integers has unique factorization.</p>
+</div>
+<ul>
+<li><span class="math inline">\(\Z\)</span>, <span class="math inline">\(\Z[i]\)</span>, <span class="math inline">\(\Z[\omega]\)</span>: <span class="math inline">\(h=1\)</span>.</li>
+<li><span class="math inline">\(\Z[\sqrt{-5}]\)</span>: <span class="math inline">\(h=2\)</span>. The class group is <span class="math inline">\(\{[(1)],[\mathfrak p]\}\)</span>, and <span class="math inline">\(\mathfrak q,\mathfrak q&#39;\)</span> are in the same class as <span class="math inline">\(\mathfrak p\)</span>.</li>
+<li><span class="math inline">\(\Q(\zeta_p)\)</span>: <span class="math inline">\(h=1\)</span> for <span class="math inline">\(p\le19\)</span>; <span class="math inline">\(h=3\)</span> for <span class="math inline">\(p=23\)</span>, the first failure Kummer found; <span class="math inline">\(h=37\)</span> for <span class="math inline">\(p=37\)</span>.</li>
+</ul>
+<p>Why does the class number matter? Because it controls whether “<span class="math inline">\(p\)</span>-th powers” descend from ideals to elements:</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: When p does not divide the class number</span></div>
+<p>If <span class="math inline">\(p\nmid h_K\)</span> and <span class="math inline">\(I\)</span> is an ideal such that <span class="math inline">\(I^p\)</span> is principal, then <span class="math inline">\(I\)</span> itself is principal.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>In the finite group <span class="math inline">\(\mathrm{Cl}(K)\)</span> the class <span class="math inline">\([I]\)</span> satisfies <span class="math inline">\([I]^p=1\)</span>, so the order of <span class="math inline">\([I]\)</span> divides <span class="math inline">\(p\)</span>. By Lagrange’s theorem it also divides <span class="math inline">\(h_K\)</span>. Since <span class="math inline">\(p\)</span> is prime and <span class="math inline">\(p\nmid h_K\)</span>, the order is 1 and <span class="math inline">\([I]\)</span> is trivial.</p>
+</div>
+<p>This is exactly the missing link in Lamé’s argument: in <span class="math inline">\(\Z[\zeta_p]\)</span>, if <span class="math inline">\(p\nmid h\)</span>, then “a product of pairwise coprime ideals is a <span class="math inline">\(p\)</span>-th power ⇒ each ideal is a <span class="math inline">\(p\)</span>-th power ⇒ (by the lemma) each is principal, with a generator equal to a <span class="math inline">\(p\)</span>-th power times a unit”.</p>
+<h2 id="s4-5">4.5 Regular primes and Kummer’s theorem</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Regular prime</span></div>
+<p>An odd prime <span class="math inline">\(p\)</span> is called <strong>regular</strong> if <span class="math inline">\(p\nmid h(\Q(\zeta_p))\)</span>, and <strong>irregular</strong> otherwise.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Kummer, 1847</span></div>
+<p>If <span class="math inline">\(p\)</span> is a regular prime, then <span class="math inline">\(x^p+y^p=z^p\)</span> has no solutions in positive integers.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea of Case I</span></div>
+<p>Suppose <span class="math inline">\(p\nmid xyz\)</span>, <span class="math inline">\(x,y,z\)</span> pairwise coprime, <span class="math inline">\(p\ge5\)</span>.</p>
+<ol type="1">
+<li>In <span class="math inline">\(\Z[\zeta]\)</span> (<span class="math inline">\(\zeta=\zeta_p\)</span>) we have <span class="math inline">\(\prod_{k=0}^{p-1}(x+\zeta^ky)=z^p\)</span>. One can show that in Case I the ideals <span class="math inline">\((x+\zeta^k y)\)</span> are pairwise coprime.</li>
+<li>By unique factorization of ideals, each <span class="math inline">\((x+\zeta^k y)\)</span> is the <span class="math inline">\(p\)</span>-th power of some ideal.</li>
+<li>Since <span class="math inline">\(p\)</span> is regular, the lemma of Section 4.4 says that ideal is principal. So <span class="math inline">\(x+\zeta y=u\,\alpha^p\)</span> with <span class="math inline">\(u\)</span> a unit and <span class="math inline">\(\alpha\in\Z[\zeta]\)</span>.</li>
+<li><strong>Kummer’s lemma on units</strong>: every unit of <span class="math inline">\(\Z[\zeta]\)</span> has the form <span class="math inline">\(\zeta^k\cdot r\)</span> with <span class="math inline">\(r\)</span> a real unit (<span class="math inline">\(\bar r=r\)</span>). And for every <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\alpha^p\)</span> is congruent mod <span class="math inline">\(p\)</span> to an ordinary integer.</li>
+<li>Hence <span class="math inline">\(x+\zeta y\equiv\zeta^k r a\pmod p\)</span>; taking complex conjugates, <span class="math inline">\(x+\zeta^{-1}y\equiv\zeta^{-k}ra\pmod p\)</span>. Eliminating <span class="math inline">\(ra\)</span>: <span class="math display">\[x+\zeta y-\zeta^{2k}x-\zeta^{2k-1}y\equiv0\pmod p.\]</span></li>
+<li>Since <span class="math inline">\(1,\zeta,\dots,\zeta^{p-2}\)</span> is a basis of <span class="math inline">\(\Z[\zeta]\)</span> and <span class="math inline">\(p\ge5\)</span>, checking the possible values of <span class="math inline">\(k\)</span> one by one gives <span class="math inline">\(p\mid x\)</span>, or <span class="math inline">\(p\mid y\)</span>, or <span class="math inline">\(x\equiv y\)</span>; the last can be ruled out too by symmetry, swapping to another pair. Contradiction.</li>
+</ol>
+<p>Case II is harder and needs the full form of Kummer’s lemma: if <span class="math inline">\(p\)</span> is regular and a unit is congruent mod <span class="math inline">\(p\)</span> to an integer, then it is the <span class="math inline">\(p\)</span>-th power of a unit. (Step 5 of Section 3.4 in Chapter 3 is the special case <span class="math inline">\(p=3\)</span>.)</p>
+</div>
+<h3 id="s4-6">How to tell whether a prime is regular</h3>
+<p>Computing <span class="math inline">\(h(\Q(\zeta_p))\)</span> directly is very hard (for <span class="math inline">\(p=37\)</span> the class number is already 37, and for <span class="math inline">\(p\)</span> around 100 it has many digits). Kummer found an astonishing criterion that uses <strong>Bernoulli numbers</strong>: <span class="math display">\[\frac{x}{e^x-1}=\sum_{k\ge0}B_k\frac{x^k}{k!},\qquad B_0=1,\ B_1=-\tfrac12,\ B_2=\tfrac16,\ B_4=-\tfrac1{30},\ B_6=\tfrac1{42},\ \dots,\ B_{12}=-\tfrac{691}{2730}.\]</span> (<span class="math inline">\(B_k=0\)</span> for odd <span class="math inline">\(k\ge3\)</span>.) Bernoulli numbers also appear in <span class="math inline">\(\zeta(2k)=\dfrac{(-1)^{k+1}(2\pi)^{2k}B_{2k}}{2\,(2k)!}\)</span>, for example <span class="math inline">\(\zeta(2)=\pi^2/6\)</span> (Chapters 8 and 10 of the companion tutorial).</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Kummer&#39;s criterion</span></div>
+<p>An odd prime <span class="math inline">\(p\)</span> is regular if and only if <span class="math inline">\(p\)</span> divides none of the numerators of <span class="math inline">\(B_2,B_4,\dots,B_{p-3}\)</span>.</p>
+</div>
+<div class="widget" data-wid="ch04-bernoulli"><div class="wcap">Interactive demo: Compute Bernoulli numbers and find the irregular primes: each cell is a prime; click it to see which B_k numerator it divides<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Irregular prime <span class="math inline">\(p\)</span></th>
+<th>37</th>
+<th>59</th>
+<th>67</th>
+<th>101</th>
+<th>103</th>
+<th>131</th>
+<th>149</th>
+<th>157</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p\)</span> divides the numerator of</td>
+<td><span class="math inline">\(B_{32}\)</span></td>
+<td><span class="math inline">\(B_{44}\)</span></td>
+<td><span class="math inline">\(B_{58}\)</span></td>
+<td><span class="math inline">\(B_{68}\)</span></td>
+<td><span class="math inline">\(B_{24}\)</span></td>
+<td><span class="math inline">\(B_{22}\)</span></td>
+<td><span class="math inline">\(B_{130}\)</span></td>
+<td><span class="math inline">\(B_{62},B_{110}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 4.1. The irregular primes below 200 (checked with exact rational arithmetic). Of the 45 odd primes below 200, 37 are regular.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The first appearance of 691</span></div>
+<p><span class="math inline">\(B_{12}=-691/2730\)</span> and 691 is prime, so 691 is an irregular prime (<span class="math inline">\(691\mid B_{12}\)</span>). This 691 also appears in Chapter 22 of the companion tutorial: Ramanujan’s <span class="math inline">\(\tau\)</span> function satisfies the congruence <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span>, because <span class="math inline">\(B_{12}\)</span> sits in the constant term of the weight-12 Eisenstein series. “Numerators of Bernoulli numbers ↔︎ congruences between modular forms ↔︎ class groups”: the links among these three are a main thread of twentieth-century number theory; see Section 4.7 below.</p>
+</div>
+<h2 id="s4-7">4.6 Why Kummer’s route cannot reach the end</h2>
+<ul>
+<li><strong>There are infinitely many irregular primes</strong> (Jensen, 1915). So Kummer’s theorem can never cover all <span class="math inline">\(p\)</span>.</li>
+<li>Whether there are infinitely many regular primes is <strong>still unknown</strong>. Heuristics suggest that about <span class="math inline">\(e^{-1/2}\approx60.65\%\)</span> of primes are regular.</li>
+<li>From the late nineteenth century through the twentieth, Kummer’s method was steadily strengthened (Mirimanoff, Vandiver and others) and checked by computer: in 1993 Buhler and coauthors verified all primes <span class="math inline">\(p&lt;4\,000\,000\)</span>. But that is still only finitely many.</li>
+<li>Case I has many pretty partial results too, for example Wieferich (1909): if Case I has a solution for <span class="math inline">\(p\)</span>, then <span class="math inline">\(2^{p-1}\equiv1\pmod{p^2}\)</span>. Only two primes satisfying this congruence (Wieferich primes) are known: 1093 and 3511.</li>
+</ul>
+<p>By the mid-twentieth century most mathematicians regarded Fermat’s Last Theorem as an “isolated hard problem”: even a proof would have little effect on the rest of mathematics. That judgment was later overturned completely, because Frey connected it to the central problems of the whole subject (the modularity conjecture and the Langlands program).</p>
+<h2 id="s4-8">4.7 Kummer’s legacy: from class groups to Galois representations</h2>
+<p>Kummer did not finish Fermat’s Last Theorem, but he founded the subject of <strong>algebraic number theory</strong>. A few developments directly relevant to the second half of this book:</p>
+<ol type="1">
+<li><strong>The Herbrand–Ribet theorem.</strong> Herbrand (1932) proved: if a certain “eigencomponent” of the class group of <span class="math inline">\(\Q(\zeta_p)\)</span> is nontrivial, then <span class="math inline">\(p\)</span> divides a certain Bernoulli number <span class="math inline">\(B_k\)</span>. The converse was proved by <strong>Ken Ribet in 1976</strong>. His method: from <span class="math inline">\(p\mid B_k\)</span>, build a congruence between modular forms (an Eisenstein series congruent mod <span class="math inline">\(p\)</span> to a cusp form, just like the 691 phenomenon), then “extract” a class field extension from the <strong>Galois representation</strong> of that cusp form (Chapter 12). This is the “Ribet method” of Chapter 26 of the companion tutorial.</li>
+<li><strong>The same man ten years later.</strong> In 1986 the same Ribet proved the key theorem connecting the Frey curve to Fermat’s Last Theorem (Chapter 13). The core technique of both works is: <strong>congruences between modular forms ↔︎ mod <span class="math inline">\(p\)</span> reductions of Galois representations</strong>.</li>
+<li><strong>Iwasawa theory and Mazur–Wiles.</strong> In 1984 Mazur and Wiles proved the Iwasawa main conjecture (over <span class="math inline">\(\Q\)</span>), a vast strengthening of the Herbrand–Ribet theorem. In that project Wiles built up his mastery of Galois representations and Hecke algebras, which he later used directly in the proof of Fermat’s Last Theorem.</li>
+</ol>
+<p>So Kummer’s class groups, Bernoulli numbers and 691 flowed, through Ribet and Wiles, into the modern proof of Fermat’s Last Theorem.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] Ideals, factorization into prime ideals, class groups and class numbers are treated in detail for quadratic fields in Chapter 19 of the companion tutorial (including Chowla–Selberg and odd class numbers). The field <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> in the GRH proof has odd class number, the same kind of consideration as “<span class="math inline">\(p\nmid h\)</span>” in this chapter.</li>
+<li>[standard] Bernoulli numbers and 691, the constant term of Eisenstein series: Chapter 22 of the companion tutorial; Chapter 8 of this book.</li>
+<li>[standard] Herbrand–Ribet and the Ribet method: Chapter 26 of the companion tutorial; Chapters 12–13 of this book.</li>
+<li>[code] Kummer’s theorem for regular primes has been fully formalized in Lean: Best, Birkbeck, Brasca, Rodriguez Boidi, van de Velde, Yang, “A complete formalization of Fermat’s Last Theorem for regular primes in Lean” (arXiv 2410.01466, 2024). Instead of proving Kummer’s lemma with class field theory, they use Hilbert’s Theorems 90–94, which are easier to formalize. Anthropic’s complete 2026 formalization also borrows parts of this flt-regular project (Chapter 17).</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Lamé’s “general proof” assumed unique factorization in <span class="math inline">\(\Z[\zeta_p]\)</span>; Kummer found that it already fails for <span class="math inline">\(p=23\)</span>.</li>
+<li>In <span class="math inline">\(\Z[\sqrt{-5}]\)</span>, <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span>: irreducible ≠ prime.</li>
+<li>Ideals restore unique factorization: <span class="math inline">\((6)=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>. The class group measures non-principal ideals, and the class number <span class="math inline">\(h\)</span> is its size.</li>
+<li>When <span class="math inline">\(p\nmid h\)</span>, “the <span class="math inline">\(p\)</span>-th power of an ideal is principal ⇒ the ideal is principal”, and with this Kummer proved Fermat’s Last Theorem for regular primes.</li>
+<li>Regularity can be tested with Bernoulli numbers; there are infinitely many irregular primes, so Kummer’s route cannot finish the proof.</li>
+<li>Kummer’s legacy flowed into Wiles’s proof through Herbrand–Ribet and Mazur–Wiles.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Check in <span class="math inline">\(\Z[\sqrt{-5}]\)</span> that <span class="math inline">\((1+\sqrt{-5})(1-\sqrt{-5})=6\)</span>, and prove that <span class="math inline">\(3\)</span> is irreducible.</li>
+<li>Prove that <span class="math inline">\(\mathfrak p\mathfrak q&#39;=(1-\sqrt{-5})\)</span> and <span class="math inline">\(\mathfrak q\mathfrak q&#39;=(3)\)</span>.</li>
+<li>Find another example of “two factorizations” in <span class="math inline">\(\Z[\sqrt{-5}]\)</span>. (Hint: try <span class="math inline">\(9=3\cdot3=(2+\sqrt{-5})(2-\sqrt{-5})\)</span>.)</li>
+<li>Prove that <span class="math inline">\(\mathfrak p=(2,1+\sqrt{-5})\)</span> is not principal.</li>
+<li>Use the recurrence <span class="math inline">\(\sum_{k=0}^{m}\binom{m+1}{k}B_k=0\)</span> (<span class="math inline">\(m\ge1\)</span>) to compute <span class="math inline">\(B_2,B_4,B_6\)</span>.</li>
+<li>For <span class="math inline">\(p=37\)</span>, which <span class="math inline">\(B_k\)</span> does Kummer’s criterion require us to check, according to Table 4.1?</li>
+<li>Check that <span class="math inline">\(1093\)</span> is a Wieferich prime, i.e. <span class="math inline">\(2^{1092}\equiv1\pmod{1093^2}\)</span>. (Use a computer or step-by-step fast exponentiation.)</li>
+<li>★ Prove the fact used in Section 4.5: for <span class="math inline">\(\alpha\in\Z[\zeta_p]\)</span>, <span class="math inline">\(\alpha^p\)</span> is congruent mod <span class="math inline">\(p\)</span> to an ordinary integer. (Hint: write <span class="math inline">\(\alpha=\sum a_i\zeta^i\)</span> and use <span class="math inline">\((u+v)^p\equiv u^p+v^p\pmod p\)</span>.)</li>
+</ol>
+</div>
+<h2 id="s4-9">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\((1+\sqrt{-5})(1-\sqrt{-5})=1+5=6\)</span>. <span class="math inline">\(N(3)=9\)</span>; if 3 were reducible, the factors would have norm 3, but <span class="math inline">\(a^2+5b^2=3\)</span> has no solutions.</li>
+<li>Note <span class="math inline">\(\mathfrak p=\overline{\mathfrak p}\)</span> (because <span class="math inline">\(1-\sqrt{-5}=2-(1+\sqrt{-5})\in\mathfrak p\)</span>), so <span class="math inline">\(\mathfrak p\mathfrak q&#39;=\overline{\mathfrak p\mathfrak q}=(1-\sqrt{-5})\)</span>. <span class="math inline">\(\mathfrak q\mathfrak q&#39;=(9,\,3+3\sqrt{-5},\,3-3\sqrt{-5},\,6)\)</span> contains <span class="math inline">\(9-6=3\)</span>, and every generator is a multiple of 3, so it equals <span class="math inline">\((3)\)</span>.</li>
+<li><span class="math inline">\((2+\sqrt{-5})(2-\sqrt{-5})=4+5=9\)</span>; <span class="math inline">\(N(2\pm\sqrt{-5})=9\)</span>, so a factorization would need factors of norm 3, which do not exist; and <span class="math inline">\(2+\sqrt{-5}\neq\pm3\)</span>.</li>
+<li>If <span class="math inline">\(\mathfrak p=(\alpha)\)</span>, then <span class="math inline">\(\mathfrak p^2=(2)\)</span> gives <span class="math inline">\(N(\alpha)^2=N(2)=4\)</span>, so <span class="math inline">\(N(\alpha)=2\)</span>, but <span class="math inline">\(a^2+5b^2=2\)</span> has no solutions.</li>
+<li><span class="math inline">\(m=1\)</span>: <span class="math inline">\(B_0+2B_1=0\)</span>, <span class="math inline">\(B_1=-1/2\)</span>. <span class="math inline">\(m=2\)</span>: <span class="math inline">\(B_0+3B_1+3B_2=0\)</span>, <span class="math inline">\(B_2=1/6\)</span>. <span class="math inline">\(m=4\)</span>: <span class="math inline">\(1+5B_1+10B_2+10B_3+5B_4=0\)</span> with <span class="math inline">\(B_3=0\)</span> gives <span class="math inline">\(B_4=-1/30\)</span>. <span class="math inline">\(m=6\)</span> gives <span class="math inline">\(B_6=1/42\)</span>.</li>
+<li><span class="math inline">\(B_2,B_4,\dots,B_{34}\)</span>; among them the numerator of <span class="math inline">\(B_{32}\)</span> is divisible by 37.</li>
+<li>In Python, <code>pow(2,1092,1093**2)</code> equals 1.</li>
+<li><span class="math inline">\(\alpha^p=(\sum a_i\zeta^i)^p\equiv\sum a_i^p\zeta^{ip}=\sum a_i^p\pmod p\)</span>, because <span class="math inline">\(\zeta^p=1\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch03.html">← Chapter 3 n = 3, Euler and the Eisenstein integers</a><span></span><a href="ch05.html">Chapter 5 Elliptic curves and the chord-and-tangent group law →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch04.js"></script><script>GRHW.mountAll()</script></body></html>

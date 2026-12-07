@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 The upper half-plane, the modular group and modular forms · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="cur" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 8</div><h1>The upper half-plane, the modular group and modular forms</h1></div><nav class="ltoc"><a href="#s8-1">8.1 The upper half-plane and the modular group</a><a href="#s8-2">8.2 The definition of a modular form</a><a href="#s8-3">8.3 Eisenstein series</a><a href="#s8-4">8.4 The discriminant function Δ and τ(n)</a><a href="#s8-5">8.5 The power of finite dimension</a><a href="#s8-6">8.6 The <span class="math inline">\(j\)</span> function</a><a href="#s8-7">8.7 The weight-2 problem</a><a href="#s8-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Get to know the upper half-plane <span class="math inline">\(\mathbb H\)</span>, the action of the modular group <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>, and its fundamental domain.</li>
+<li>Define precisely a modular form of weight <span class="math inline">\(k\)</span>, its <span class="math inline">\(q\)</span>-expansion, and cusp forms.</li>
+<li>Construct the Eisenstein series <span class="math inline">\(E_4,E_6\)</span> and the discriminant function <span class="math inline">\(\Delta=q\prod(1-q^n)^{24}\)</span>, and compute Ramanujan’s <span class="math inline">\(\tau(n)\)</span>.</li>
+<li>Appreciate the power of “spaces of modular forms are finite-dimensional”: it turns seemingly unrelated number-theoretic identities into linear algebra.</li>
+<li>See that there are no modular forms of weight 2 and level 1, and hence why Fermat’s Last Theorem needs “level <span class="math inline">\(N\)</span>” (Chapter 9).</li>
+</ul>
+<p>Prerequisites: complex numbers (Chapter 4 of the companion tutorial); Bernoulli numbers from Section 4.5; Section 5.5 (lattices and the <span class="math inline">\(j\)</span>-invariant).</p>
+</div>
+<blockquote>
+<p>“There are five fundamental operations in mathematics: addition, subtraction, multiplication, division, and modular forms.” This quip, often attributed to Eichler, is about how modular forms turn up everywhere in number theory.</p>
+</blockquote>
+<p>At the end of Chapter 6 we saw that the coefficients of an infinite product <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> equal the <span class="math inline">\(a_p\)</span> of an elliptic curve. This infinite product is a “modular form”. This chapter and the next explain what modular forms are and why their coefficients carry so much arithmetic information. Chapter 22 of the companion tutorial starts from the same point and goes as far as 691 and Ramanujan’s congruence; this chapter focuses on the parts Fermat’s Last Theorem needs.</p>
+<h2 id="s8-1">8.1 The upper half-plane and the modular group</h2>
+<p>The <strong>upper half-plane</strong> is <span class="math inline">\(\mathbb H=\{\tau\in\C:\Im\tau&gt;0\}\)</span>. The group of integer matrices <span class="math display">\[\mathrm{SL}_2(\Z)=\left\{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}:\ a,b,c,d\in\Z,\ ad-bc=1\right\}\]</span> acts on <span class="math inline">\(\mathbb H\)</span> by <strong>fractional linear transformations</strong>: <span class="math display">\[\gamma\tau=\frac{a\tau+b}{c\tau+d}.\]</span> This really does map <span class="math inline">\(\mathbb H\)</span> to itself, because <span class="math display">\[\Im(\gamma\tau)=\frac{\Im\tau}{|c\tau+d|^2}&gt;0.\]</span> (<span class="math inline">\(-I\)</span> acts trivially, so what really acts is <span class="math inline">\(\mathrm{PSL}_2(\Z)=\mathrm{SL}_2(\Z)/\{\pm I\}\)</span>, the <strong>modular group</strong>.)</p>
+<p>Two special elements generate the whole group: <span class="math display">\[T=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}:\ \tau\mapsto\tau+1,\qquad S=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}:\ \tau\mapsto-\frac1\tau.\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Fundamental domain</span></div>
+<p>The set <span class="math display">\[\mathcal F=\{\tau\in\mathbb H:\ |\Re\tau|\le\tfrac12,\ |\tau|\ge1\}\]</span> is a <strong>fundamental domain</strong> for the modular group: every point of <span class="math inline">\(\mathbb H\)</span> can be moved into <span class="math inline">\(\mathcal F\)</span> by some element of <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>, and no two distinct points in the interior of <span class="math inline">\(\mathcal F\)</span> lie in the same orbit.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: The reduction algorithm</span></div>
+<p>Given <span class="math inline">\(\tau\)</span>, repeat two steps: (1) use <span class="math inline">\(T^n\)</span> to shift <span class="math inline">\(\Re\tau\)</span> into <span class="math inline">\([-\frac12,\frac12]\)</span>; (2) if <span class="math inline">\(|\tau|&lt;1\)</span>, use <span class="math inline">\(S\)</span> to replace <span class="math inline">\(\tau\)</span> by <span class="math inline">\(-1/\tau\)</span>, which gives <span class="math inline">\(\Im(-1/\tau)=\Im\tau/|\tau|^2&gt;\Im\tau\)</span>. <span class="math inline">\(\Im\tau\)</span> strictly increases each time, and since <span class="math inline">\(\{c\tau+d\}\)</span> is a lattice there are only finitely many choices with <span class="math inline">\(|c\tau+d|&lt;1\)</span>, so the process must stop, and it stops in <span class="math inline">\(\mathcal F\)</span>. (Another “no infinite descent” argument!)</p>
+</div>
+<div class="widget" data-wid="ch08-domain"><div class="wcap">Interactive demo: The modular tiling: drag a point and watch the reduction algorithm bring it back to the fundamental domain with T and S, step by step<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Section 5.5 said that complex elliptic curves correspond to lattices <span class="math inline">\(\Z+\Z\tau\)</span>, and that <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\gamma\tau\)</span> give the same curve. So <strong>each point of the fundamental domain <span class="math inline">\(\mathcal F\)</span> corresponds to exactly one complex elliptic curve</strong> (up to isomorphism), and its coordinate is <span class="math inline">\(j(\tau)\)</span>.</p>
+<h2 id="s8-2">8.2 The definition of a modular form</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Modular form of weight k (level 1)</span></div>
+<p>A function <span class="math inline">\(f:\mathbb H\to\C\)</span> is a <strong>modular form of weight <span class="math inline">\(k\)</span></strong> if</p>
+<ol type="1">
+<li><span class="math inline">\(f\)</span> is holomorphic (complex differentiable);</li>
+<li>for all <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z)\)</span>, <span class="math display">\[f\Big(\frac{a\tau+b}{c\tau+d}\Big)=(c\tau+d)^k f(\tau);\]</span></li>
+<li><span class="math inline">\(f\)</span> is “holomorphic at <span class="math inline">\(i\infty\)</span>”: <span class="math inline">\(f(\tau)\)</span> stays bounded as <span class="math inline">\(\Im\tau\to\infty\)</span>.</li>
+</ol>
+<p>If moreover <span class="math inline">\(f(\tau)\to0\)</span> as <span class="math inline">\(\Im\tau\to\infty\)</span>, <span class="math inline">\(f\)</span> is a <strong>cusp form</strong>. The modular forms of weight <span class="math inline">\(k\)</span> form a space <span class="math inline">\(M_k\)</span>, and the cusp forms a space <span class="math inline">\(S_k\)</span>.</p>
+</div>
+<p>Taking <span class="math inline">\(\gamma=T\)</span> gives <span class="math inline">\(f(\tau+1)=f(\tau)\)</span>: <span class="math inline">\(f\)</span> is periodic with period 1. So it has a Fourier expansion in the variable <span class="math display">\[q=e^{2\pi i\tau},\qquad |q|=e^{-2\pi\Im\tau}&lt;1,\]</span> written <span class="math display">\[f(\tau)=\sum_{n\ge0}a_n q^n.\]</span> This is the <strong><span class="math inline">\(q\)</span>-expansion</strong>. Condition 3 says there are no negative powers; a cusp form also has <span class="math inline">\(a_0=0\)</span>. “<span class="math inline">\(i\infty\)</span>” corresponds to <span class="math inline">\(q=0\)</span> and is called the <strong>cusp</strong>.</p>
+<p>Taking <span class="math inline">\(\gamma=-I\)</span>: <span class="math inline">\(f(\tau)=(-1)^kf(\tau)\)</span>, so <span class="math inline">\(f=0\)</span> for odd <span class="math inline">\(k\)</span>. Only even weights matter.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why multiply by (cτ + d)^k</span></div>
+<p>If we demanded <span class="math inline">\(f(\gamma\tau)=f(\tau)\)</span> (weight 0), holomorphy plus boundedness at the cusp would force <span class="math inline">\(f\)</span> to be constant. The factor <span class="math inline">\((c\tau+d)^k\)</span> gives the function room to “twist”. Geometrically, <span class="math inline">\(f(\tau)(d\tau)^{k/2}\)</span> is an invariant “differential of degree <span class="math inline">\(k/2\)</span>”, because <span class="math inline">\(d(\gamma\tau)=(c\tau+d)^{-2}d\tau\)</span>. A modular form of weight 2 is an invariant 1-form <span class="math inline">\(f(\tau)\,d\tau\)</span>, which is crucial for the modular parametrization in Chapter 10.</p>
+</div>
+<h2 id="s8-3">8.3 Eisenstein series</h2>
+<p>The most natural construction is a sum over a lattice. For even <span class="math inline">\(k\ge4\)</span> let <span class="math display">\[G_k(\tau)=\sum_{(m,n)\neq(0,0)}\frac1{(m\tau+n)^k}.\]</span> <span class="math inline">\(k\ge4\)</span> guarantees absolute convergence (a two-dimensional version of the <span class="math inline">\(p\)</span>-series test from Chapter 2 of the companion tutorial). For <span class="math inline">\(\gamma\in\mathrm{SL}_2(\Z)\)</span>, <span class="math inline">\((m,n)\mapsto(m,n)\gamma\)</span> just reorders the sum, so <span class="math inline">\(G_k(\gamma\tau)=(c\tau+d)^kG_k(\tau)\)</span>.</p>
+<p>Computing its <span class="math inline">\(q\)</span>-expansion (with the partial-fraction expansion of <span class="math inline">\(\pi\cot\pi z\)</span>; see Chapter 22 of the companion tutorial) gives <span class="math inline">\(G_k=2\zeta(k)E_k\)</span>, where <span class="math display">\[E_k(\tau)=1-\frac{2k}{B_k}\sum_{n\ge1}\sigma_{k-1}(n)q^n,\qquad \sigma_{k-1}(n)=\sum_{d\mid n}d^{k-1}.\]</span></p>
+<p><span class="math display">\[E_4=1+240\sum\sigma_3(n)q^n=1+240q+2160q^2+6720q^3+\cdots\]</span> <span class="math display">\[E_6=1-504\sum\sigma_5(n)q^n=1-504q-16632q^2-122976q^3-\cdots\]</span></p>
+<p>The coefficients <span class="math inline">\(240=-8/B_4\)</span> and <span class="math inline">\(-504=-12/B_6\)</span> come from Bernoulli numbers (Section 4.5).</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The link with elliptic curves</span></div>
+<p>In the Weierstrass equation <span class="math inline">\((\wp&#39;)^2=4\wp^3-g_2\wp-g_3\)</span> of Section 5.5, <span class="math inline">\(g_2=60G_4(\Lambda)\)</span> and <span class="math inline">\(g_3=140G_6(\Lambda)\)</span>. So <strong>the coefficients of the elliptic curve attached to the lattice <span class="math inline">\(\Z+\Z\tau\)</span> are values of Eisenstein series</strong>. At the complex-analytic level, elliptic curves and modular forms were one thing all along.</p>
+</div>
+<h2 id="s8-4">8.4 The discriminant function Δ and τ(n)</h2>
+<p>Let <span class="math display">\[\Delta=\frac{E_4^3-E_6^2}{1728}.\]</span> <span class="math inline">\(E_4^3\)</span> and <span class="math inline">\(E_6^2\)</span> both have weight 12 and constant term 1, so the difference has no constant term and <span class="math inline">\(\Delta\in S_{12}\)</span> is a cusp form. (1728 comes from <span class="math inline">\(3\cdot240+2\cdot504=1728\)</span> and makes the coefficient of <span class="math inline">\(q\)</span> equal to 1.) Jacobi proved an astonishing product formula: <span class="math display">\[\Delta(\tau)=q\prod_{n\ge1}(1-q^n)^{24}=\sum_{n\ge1}\tau(n)q^n.\]</span></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-24\)</span></td>
+<td>252</td>
+<td><span class="math inline">\(-1472\)</span></td>
+<td>4830</td>
+<td><span class="math inline">\(-6048\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td>84480</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8.1. Ramanujan’s <span class="math inline">\(\tau\)</span> function (both formulas expanded and checked by computer).</p>
+<p>In 1916 Ramanujan observed three properties:</p>
+<ol type="1">
+<li><strong>Multiplicativity</strong>: <span class="math inline">\(\tau(mn)=\tau(m)\tau(n)\)</span> when <span class="math inline">\(\gcd(m,n)=1\)</span>. For example <span class="math inline">\(\tau(6)=-6048=(-24)(252)\)</span>.</li>
+<li><strong>Recurrence on prime powers</strong>: <span class="math inline">\(\tau(p^{r+1})=\tau(p)\tau(p^r)-p^{11}\tau(p^{r-1})\)</span>. For example <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}=576-2048=-1472\)</span>.</li>
+<li><strong>The Ramanujan conjecture</strong>: <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>.</li>
+</ol>
+<ol type="1">
+<li>and (2) were proved by Mordell in 1917 using a precursor of <strong>Hecke operators</strong> (Chapter 9). (3) was proved by Deligne in 1974 using the Weil conjectures (the higher-dimensional version of “the Riemann hypothesis for curves” from Section 6.2). Compare the Hasse bound <span class="math inline">\(|a_p|\le2p^{1/2}\)</span> of Chapter 6: <strong>they are the same phenomenon; in weight <span class="math inline">\(k\)</span> the bound is <span class="math inline">\(2p^{(k-1)/2}\)</span></strong>. Weight-2 modular forms correspond to elliptic curves, and there the bound is exactly the Hasse bound.</li>
+</ol>
+<div class="box rem"><div class="bl">Remark<span class="bt">: 691 again</span></div>
+<p><span class="math inline">\(E_{12}=1+\frac{65520}{691}\sum\sigma_{11}(n)q^n\)</span>; the 691 in the denominator comes from <span class="math inline">\(B_{12}=-691/2730\)</span>. <span class="math inline">\(E_{12}\)</span>, <span class="math inline">\(E_4^3\)</span> and <span class="math inline">\(\Delta\)</span> all lie in <span class="math inline">\(M_{12}\)</span>, which is two-dimensional (next section); comparing coefficients gives <span class="math display">\[\tau(n)\equiv\sigma_{11}(n)\pmod{691}.\]</span> This is <strong>a congruence mod 691 between a cusp form and an Eisenstein series</strong>. Ribet’s 1976 work (Section 4.7) starts from congruences of exactly this kind to construct elements of class groups; Ribet’s 1986 work in Chapter 13 is about “congruences between two cusp forms”. (Chapter 22 of the companion tutorial derives this congruence in detail.)</p>
+</div>
+<h2 id="s8-5">8.5 The power of finite dimension</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Dimension formula</span></div>
+<p>For even <span class="math inline">\(k\ge0\)</span>, <span class="math display">\[\dim M_k=\begin{cases}\lfloor k/12\rfloor, &amp; k\equiv2\pmod{12},\\ \lfloor k/12\rfloor+1, &amp; \text{otherwise}.\end{cases}\qquad \dim S_k=\dim M_k-1\ (k\ge4).\]</span> Moreover <span class="math inline">\(M_k\)</span> is spanned by the <span class="math inline">\(E_4^aE_6^b\)</span> with <span class="math inline">\(4a+6b=k\)</span>.</p>
+</div>
+<p>The heart of the proof is the <strong>valence formula</strong>: a nonzero modular form of weight <span class="math inline">\(k\)</span> has exactly <span class="math inline">\(k/12\)</span> zeros in the fundamental domain (counted with suitable weights). It comes from a contour integral along the boundary of <span class="math inline">\(\mathcal F\)</span> (the argument principle, Chapter 9 of the companion tutorial).</p>
+<p>The first few dimensions:</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th>0</th>
+<th>2</th>
+<th>4</th>
+<th>6</th>
+<th>8</th>
+<th>10</th>
+<th>12</th>
+<th>14</th>
+<th>16</th>
+<th>24</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\dim M_k\)</span></td>
+<td>1</td>
+<td><strong>0</strong></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\dim S_k\)</span></td>
+<td>0</td>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8.2. Dimensions of the spaces of modular forms of level 1.</p>
+<p><strong>Finite dimension means that two modular forms whose first few coefficients agree are identical.</strong> For example <span class="math inline">\(M_8\)</span> is one-dimensional and contains both <span class="math inline">\(E_4^2\)</span> and <span class="math inline">\(E_8\)</span>, each with constant term 1, so <span class="math inline">\(E_4^2=E_8\)</span>. Comparing coefficients of <span class="math inline">\(q^n\)</span>: <span class="math display">\[\sigma_7(n)=\sigma_3(n)+120\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n-m).\]</span> This is an identity purely about divisor sums; an elementary proof is very hard, but with modular forms it takes one line.</p>
+<div class="widget" data-wid="ch08-delta"><div class="wcap">Interactive demo: Heat map: the pattern of y⁶|Δ(τ)| on the upper half-plane, showing the symmetry of the modular group<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="widget" data-wid="ch08-qexp"><div class="wcap">Interactive demo: q-expansion calculator: coefficients of E₄, E₆, Δ; check E₄² = E₈ and τ(n) ≡ σ₁₁(n) (mod 691)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The Sturm bound</span></div>
+<p>If two modular forms of weight <span class="math inline">\(k\)</span> and level <span class="math inline">\(N\)</span> agree in their first <span class="math inline">\(\frac{k}{12}[\mathrm{SL}_2(\Z):\Gamma_0(N)]\)</span> coefficients, they are equal.</p>
+</div>
+<p>This turns “checking that two modular forms are equal” into <strong>a finite computation</strong>. Section 6.5 said that the <span class="math inline">\(a_p\)</span> of the curve <span class="math inline">\(y^2+y=x^3-x^2\)</span> agree with the coefficients of <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span>. We checked only finitely many <span class="math inline">\(p\)</span>; the Sturm bound tells us that once we know the curve’s <span class="math inline">\(a_p\)</span> also come from some modular form of level 11, comparing the first two coefficients is enough to prove they are equal. The real difficulty lies in “once we know”, and that is the modularity theorem.</p>
+<h2 id="s8-6">8.6 The <span class="math inline">\(j\)</span> function</h2>
+<p><span class="math display">\[j(\tau)=\frac{E_4(\tau)^3}{\Delta(\tau)}=\frac1q+744+196884q+21493760q^2+\cdots\]</span> is a (meromorphic) modular function of weight 0: completely invariant under <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>. It gives a bijection between the fundamental domain <span class="math inline">\(\mathcal F\)</span> (with its boundary glued) and <span class="math inline">\(\C\)</span>, and <span class="math inline">\(j(\tau)\)</span> is exactly the <span class="math inline">\(j\)</span>-invariant of the elliptic curve attached to the lattice <span class="math inline">\(\Z+\Z\tau\)</span> (Chapter 5).</p>
+<p>Two famous values: <span class="math inline">\(j(i)=1728\)</span> (corresponding to <span class="math inline">\(y^2=x^3-x\)</span>, Exercise 8 of Chapter 5) and <span class="math inline">\(j\big(e^{2\pi i/3}\big)=0\)</span> (corresponding to curves with <span class="math inline">\(j=0\)</span> such as <span class="math inline">\(y^2=x^3+17\)</span>). And <span class="math inline">\(196884=196883+1\)</span>, where 196883 is the dimension of the smallest nontrivial representation of the “Monster group”; this coincidence led to Conway and Norton’s “Monstrous Moonshine” conjecture (proved by Borcherds in 1992). Conway himself was one of the speakers at the 1993 MSRI public event on Fermat’s Last Theorem.</p>
+<h2 id="s8-7">8.7 The weight-2 problem</h2>
+<p>In Table 8.2, <span class="math inline">\(\dim M_2=0\)</span>: <strong>there are no modular forms of weight 2 and level 1</strong>. Yet the “shadow” of Section 6.5, and what the modularity theorem needs, are exactly weight-2 forms (weight 2 ↔︎ elliptic curves, because the Hasse bound is <span class="math inline">\(2p^{1/2}=2p^{(2-1)/2}\)</span>).</p>
+<p>The way out is to relax the symmetry: instead of invariance under all of <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>, ask only for invariance under a subgroup <span class="math inline">\(\Gamma_0(N)\)</span>. The smaller the subgroup, the weaker the condition and the more modular forms there are. <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> is a weight-2 cusp form invariant under <span class="math inline">\(\Gamma_0(11)\)</span>. That is the subject of the next chapter, and the <strong>level <span class="math inline">\(N\)</span></strong> is this <span class="math inline">\(N\)</span>.</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>Incidentally, <span class="math inline">\(E_2=1-24\sum\sigma_1(n)q^n\)</span> is defined (with a suitable order of summation), but it is <strong>not</strong> a modular form: <span class="math inline">\(E_2(-1/\tau)=\tau^2E_2(\tau)+\frac{12\tau}{2\pi i}\)</span>, with an extra correction term. It is called a “quasimodular form”.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] The definition of modular forms, <span class="math inline">\(q\)</span>-expansions, Eisenstein series, <span class="math inline">\(\Delta\)</span> and 691: Chapter 22 of the companion tutorial, which also explains why the GRH proof needs modular forms.</li>
+<li>[standard] Finite dimension + the Sturm bound: this is the root of “the Hecke algebra is a finitely generated <span class="math inline">\(\Z\)</span>-module” in Wiles’s proof (Chapter 14), and the source of “there are no weight-2 cusp forms of level 2” in Chapter 13.</li>
+<li>[standard] Ramanujan’s congruence <span class="math inline">\(\tau\equiv\sigma_{11}\pmod{691}\)</span> is the prototype of “congruences between modular forms”; both of Ribet’s works and Wiles’s <span class="math inline">\(R=T\)</span> are built on such congruences.</li>
+<li>[standard] <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span> and the Hasse bound are the same “Riemann-hypothesis-type” estimate; Chapter 27 of the companion tutorial (on the GRH proof) places it inside the Ramanujan conjecture of the Langlands program.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> acts on <span class="math inline">\(\mathbb H\)</span> by fractional linear transformations; the fundamental domain <span class="math inline">\(|\Re\tau|\le\frac12,|\tau|\ge1\)</span> parametrizes complex elliptic curves.</li>
+<li>Modular form: <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span>, holomorphic, bounded at the cusp; <span class="math inline">\(q\)</span>-expansion <span class="math inline">\(\sum a_nq^n\)</span>.</li>
+<li><span class="math inline">\(E_k=1-\frac{2k}{B_k}\sum\sigma_{k-1}(n)q^n\)</span>; <span class="math inline">\(\Delta=q\prod(1-q^n)^{24}=\sum\tau(n)q^n\)</span>.</li>
+<li><span class="math inline">\(\tau\)</span> is multiplicative, satisfies a recurrence, and <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span> (Deligne), the same phenomenon as the Hasse bound.</li>
+<li>The spaces are finite-dimensional: comparing finitely many coefficients proves identities (<span class="math inline">\(E_4^2=E_8\)</span>, the 691 congruence, the Sturm bound).</li>
+<li>Level 1 has no weight-2 forms, so <span class="math inline">\(\Gamma_0(N)\)</span> must be introduced.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Check that <span class="math inline">\(\Im(\gamma\tau)=\Im\tau/|c\tau+d|^2\)</span>.</li>
+<li>Use the reduction algorithm to bring <span class="math inline">\(\tau=0.3+0.2i\)</span> back to the fundamental domain, and write down the sequence of <span class="math inline">\(T^n\)</span> and <span class="math inline">\(S\)</span> used.</li>
+<li>From <span class="math inline">\(f(\tau+1)=f(\tau)\)</span> and <span class="math inline">\(f(-1/\tau)=\tau^kf(\tau)\)</span>, deduce that <span class="math inline">\(f\)</span> satisfies the modularity condition for all of <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>. (Hint: <span class="math inline">\(S\)</span> and <span class="math inline">\(T\)</span> generate.)</li>
+<li>Use <span class="math inline">\(E_4=1+240q+2160q^2+\cdots\)</span> and <span class="math inline">\(E_6=1-504q-16632q^2-\cdots\)</span> to compute the first three coefficients of <span class="math inline">\(\Delta\)</span>.</li>
+<li>Check that <span class="math inline">\(\tau(2)\tau(3)=\tau(6)\)</span> and <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}\)</span>.</li>
+<li>Check that <span class="math inline">\(|\tau(2)|\le2\cdot2^{11/2}\)</span> and <span class="math inline">\(|\tau(7)|\le2\cdot7^{11/2}\)</span>.</li>
+<li>Use <span class="math inline">\(E_4E_6=E_{10}\)</span> to derive an identity among <span class="math inline">\(\sigma_3,\sigma_5,\sigma_9\)</span>, and check it for <span class="math inline">\(n=2\)</span>.</li>
+<li>★ Check that <span class="math inline">\(\tau(5)\equiv\sigma_{11}(5)\pmod{691}\)</span>.</li>
+</ol>
+</div>
+<h2 id="s8-8">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(\Im\frac{a\tau+b}{c\tau+d}=\Im\frac{(a\tau+b)(c\bar\tau+d)}{|c\tau+d|^2}=\frac{(ad-bc)\Im\tau}{|c\tau+d|^2}\)</span>.</li>
+<li><span class="math inline">\(|\tau|^2=0.13&lt;1\)</span>, so apply <span class="math inline">\(S\)</span>: <span class="math inline">\(-1/\tau=-\bar\tau/|\tau|^2=(-0.3+0.2i)/0.13\approx-2.308+1.538i\)</span>; apply <span class="math inline">\(T^2\)</span>: <span class="math inline">\(-0.308+1.538i\)</span>, with <span class="math inline">\(|\cdot|&gt;1\)</span>. Done.</li>
+<li>The modularity condition is closed under products: if it holds for <span class="math inline">\(\gamma_1,\gamma_2\)</span>, it holds for <span class="math inline">\(\gamma_1\gamma_2\)</span> (the “automorphy factor” <span class="math inline">\((c\tau+d)^k\)</span> satisfies a chain rule).</li>
+<li><span class="math inline">\(E_4^3=1+720q+179280q^2+\cdots\)</span>, <span class="math inline">\(E_6^2=1-1008q+220752q^2+\cdots\)</span>; the difference divided by 1728 is <span class="math inline">\(q-24q^2+\cdots\)</span>; the third coefficient, 252, needs the expansion up to <span class="math inline">\(q^3\)</span>.</li>
+<li><span class="math inline">\((-24)(252)=-6048\)</span>; <span class="math inline">\(576-2048=-1472\)</span>.</li>
+<li><span class="math inline">\(2\cdot2^{5.5}\approx90.5\ge24\)</span>; <span class="math inline">\(7^{5.5}\approx44\,467\)</span>, and <span class="math inline">\(2\cdot44\,467\approx88\,934\ge16\,744\)</span>.</li>
+<li><span class="math inline">\(M_{10}\)</span> is one-dimensional and <span class="math inline">\(E_{10}=1-264\sum\sigma_9(n)q^n\)</span>. Comparing <span class="math inline">\(q^n\)</span>: <span class="math inline">\(-264\sigma_9(n)=240\sigma_3(n)-504\sigma_5(n)-240\cdot504\sum_{m=1}^{n-1}\sigma_3(m)\sigma_5(n-m)\)</span>. For <span class="math inline">\(n=2\)</span>: <span class="math inline">\(-264\cdot513=-135432\)</span>; the right side is <span class="math inline">\(240\cdot9-504\cdot33-120960=2160-16632-120960=-135432\)</span>. ✓</li>
+<li><span class="math inline">\(\sigma_{11}(5)=1+5^{11}=48828126\)</span>; <span class="math inline">\(48828126-4830=48823296=691\cdot70656\)</span>. ✓</li>
+</ol>
+<div class="pn"><a href="ch07.html">← Chapter 7 The structure of rational points: Mordell, torsion and Mazur</a><span></span><a href="ch09.html">Chapter 9 Congruence subgroups, Hecke operators and newforms →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch08.js"></script><script>GRHW.mountAll()</script></body></html>

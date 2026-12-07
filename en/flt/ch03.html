@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3 n = 3, Euler and the Eisenstein integers · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="cur" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 3</div><h1>n = 3, Euler and the Eisenstein integers</h1></div><nav class="ltoc"><a href="#s3-1">3.1 Case I: mod 9 is enough</a><a href="#s3-2">3.2 Euler’s proof and its gap</a><a href="#s3-3">3.3 The Eisenstein integers</a><a href="#s3-5">3.4 Case II: descent in <span class="math inline">\(\Z[\omega]\)</span></a><a href="#s3-6">3.5 From 3 to 5, 7, 14</a><a href="#s3-7">3.6 The cubic Fermat curve is an elliptic curve</a><a href="#s3-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Prove “Case I” of <span class="math inline">\(n=3\)</span> (<span class="math inline">\(3\nmid xyz\)</span>) with an elementary mod 9 argument.</li>
+<li>Meet the Eisenstein integers <span class="math inline">\(\Z[\omega]\)</span>: norm, units, division with remainder, and the unique factorization that follows.</li>
+<li>Fully understand the descent proof of “Case II” of <span class="math inline">\(n=3\)</span>: factor <span class="math inline">\(x^3+y^3\)</span> in <span class="math inline">\(\Z[\omega]\)</span> and descend on the power of <span class="math inline">\(\lambda=1-\omega\)</span>.</li>
+<li>See the gap in Euler’s 1770 proof, and how Sophie Germain, Dirichlet, Lamé and others pushed on to <span class="math inline">\(n=5,7,\dots\)</span> one at a time.</li>
+<li>Turn <span class="math inline">\(x^3+y^3=z^3\)</span> into the elliptic curve <span class="math inline">\(Y^2=X^3-432\)</span>, setting up Part II.</li>
+</ul>
+<p>Prerequisites: Chapters 1–2; basic complex arithmetic (Chapter 4 of the companion tutorial).</p>
+</div>
+<p>For <span class="math inline">\(n=4\)</span>, unique factorization of ordinary integers was enough. For <span class="math inline">\(n=3\)</span> the key factorization is <span class="math display">\[x^3+y^3=(x+y)(x+\omega y)(x+\omega^2 y),\qquad \omega=\frac{-1+\sqrt{-3}}{2},\]</span> which takes the problem into a larger number system, <span class="math inline">\(\Z[\omega]\)</span>. The core message of this chapter: <strong>as long as the larger number system still has unique factorization, Fermat’s descent carries over.</strong> Chapter 4 shows that for a general prime <span class="math inline">\(p\)</span> this condition fails.</p>
+<h2 id="s3-1">3.1 Case I: mod 9 is enough</h2>
+<p>Traditionally, solutions of <span class="math inline">\(x^p+y^p=z^p\)</span> are split into two kinds: <strong>Case I</strong> is <span class="math inline">\(p\nmid xyz\)</span>, and <strong>Case II</strong> is when <span class="math inline">\(p\)</span> divides one of <span class="math inline">\(x,y,z\)</span>. For <span class="math inline">\(p=3\)</span>, Case I is very easy.</p>
+<div class="box lem"><div class="bl">Lemma</div>
+<p>If <span class="math inline">\(3\nmid x\)</span>, then <span class="math inline">\(x^3\equiv\pm1\pmod 9\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><span class="math inline">\(x\equiv\pm1,\pm2,\pm4\pmod 9\)</span>. Compute each: <span class="math inline">\(1^3=1\)</span>, <span class="math inline">\(2^3=8\equiv-1\)</span>, <span class="math inline">\(4^3=64\equiv1\pmod 9\)</span>; cubes of negatives change sign.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Case I of n = 3</span></div>
+<p>There are no integer solutions of <span class="math inline">\(x^3+y^3=z^3\)</span> with <span class="math inline">\(3\nmid xyz\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Write the equation as <span class="math inline">\(x^3+y^3+(-z)^3=0\)</span>. All three cubes are <span class="math inline">\(\equiv\pm1\pmod9\)</span>, so the sum of the three terms can only be <span class="math inline">\(\pm1\)</span> or <span class="math inline">\(\pm3\pmod 9\)</span>, never <span class="math inline">\(0\)</span>.</p>
+</div>
+<p>In general, for a prime <span class="math inline">\(p\)</span>, if <span class="math inline">\(p\nmid x\)</span> then <span class="math inline">\(x^p\)</span> mod <span class="math inline">\(p^2\)</span> takes only <span class="math inline">\(p-1\)</span> values (because <span class="math inline">\(x^p\bmod p^2\)</span> depends only on <span class="math inline">\(x\bmod p\)</span>; exercise 2). For <span class="math inline">\(p=3\)</span> there are only the two values <span class="math inline">\(\pm1\)</span>, and Case I falls at a single blow. For larger <span class="math inline">\(p\)</span> this “too few values” argument is usually not enough, but it is the starting point of Sophie Germain’s theorem (Section 3.5).</p>
+<h2 id="s3-2">3.2 Euler’s proof and its gap</h2>
+<p>Euler published a proof for <span class="math inline">\(n=3\)</span> in his 1770 <em>Elements of Algebra</em> (<em>Vollständige Anleitung zur Algebra</em>). His key step needs the following claim:</p>
+<blockquote>
+<p>If <span class="math inline">\(a,b\)</span> are coprime and <span class="math inline">\(a^2+3b^2\)</span> is a cube, then there are integers <span class="math inline">\(c,d\)</span> with <span class="math inline">\(a+b\sqrt{-3}=(c+d\sqrt{-3})^3\)</span>.</p>
+</blockquote>
+<p>Euler’s argument was to “factor” numbers of the form <span class="math inline">\(c+d\sqrt{-3}\)</span> just like ordinary integers. The problem is that the number system <span class="math inline">\(\Z[\sqrt{-3}]=\{c+d\sqrt{-3}\}\)</span> does <strong>not</strong> have unique factorization: <span class="math display">\[4=2\cdot 2=(1+\sqrt{-3})(1-\sqrt{-3}),\]</span> and <span class="math inline">\(2\)</span> and <span class="math inline">\(1\pm\sqrt{-3}\)</span> cannot be factored further in <span class="math inline">\(\Z[\sqrt{-3}]\)</span> (their “norms” are all 4, and there is no element of norm 2, since <span class="math inline">\(c^2+3d^2=2\)</span> has no solution). So Euler’s way of reasoning has a gap. Fortunately the claim he needed (under conditions such as <span class="math inline">\(a\)</span> coprime to <span class="math inline">\(3b\)</span>) is true, and can be filled in with results on <span class="math inline">\(a^2+3b^2\)</span> that Euler proved elsewhere. Later mathematicians generally agree that Euler deserves the credit for <span class="math inline">\(n=3\)</span>.</p>
+<p>The modern repair is to move to a <strong>larger</strong> number system: <span class="math inline">\(\Z[\omega]\supset\Z[\sqrt{-3}]\)</span>, where <span class="math inline">\(\sqrt{-3}=2\omega+1\)</span>. In <span class="math inline">\(\Z[\omega]\)</span>, unique factorization holds.</p>
+<h2 id="s3-3">3.3 The Eisenstein integers</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Eisenstein integers</span></div>
+<p>Let <span class="math inline">\(\omega=e^{2\pi i/3}=\dfrac{-1+\sqrt{-3}}{2}\)</span>, which satisfies <span class="math inline">\(\omega^3=1\)</span>, <span class="math inline">\(\omega^2+\omega+1=0\)</span>, <span class="math inline">\(\bar\omega=\omega^2\)</span>. The <strong>Eisenstein integers</strong> are the complex numbers of the form <span class="math inline">\(a+b\omega\)</span> (<span class="math inline">\(a,b\in\Z\)</span>); together they are written <span class="math inline">\(\Z[\omega]\)</span>.</p>
+</div>
+<p><span class="math inline">\(\Z[\omega]\)</span> is closed under addition, subtraction and multiplication: <span class="math inline">\(\omega^2=-1-\omega\)</span>, so products can be brought back to the form <span class="math inline">\(a+b\omega\)</span>. In the complex plane they form an <strong>equilateral triangular lattice</strong> (each point has 6 nearest neighbours).</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Norm</span></div>
+<p><span class="math inline">\(N(\alpha)=\alpha\bar\alpha=|\alpha|^2\)</span>. For <span class="math inline">\(\alpha=a+b\omega\)</span>, <span class="math display">\[N(a+b\omega)=(a+b\omega)(a+b\omega^2)=a^2-ab+b^2.\]</span></p>
+</div>
+<p>The norm is a nonnegative integer and is <strong>multiplicative</strong>: <span class="math inline">\(N(\alpha\beta)=N(\alpha)N(\beta)\)</span> (because <span class="math inline">\(|\alpha\beta|^2=|\alpha|^2|\beta|^2\)</span>).</p>
+<ul>
+<li><strong>Units</strong> (elements with a multiplicative inverse in <span class="math inline">\(\Z[\omega]\)</span>) are exactly the elements of norm 1: the solutions of <span class="math inline">\(a^2-ab+b^2=1\)</span> give 6 units <span class="math display">\[\pm1,\quad\pm\omega,\quad\pm\omega^2.\]</span> They are the 6th roots of unity, the 6 nearest neighbours of the origin in the lattice.</li>
+<li><strong>Primes</strong>: elements that are not 0, not units, and cannot be written as a product of two non-units.</li>
+</ul>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Division with remainder</span></div>
+<p>For any <span class="math inline">\(\alpha,\beta\in\Z[\omega]\)</span> with <span class="math inline">\(\beta\neq0\)</span>, there are <span class="math inline">\(\kappa,\rho\in\Z[\omega]\)</span> with <span class="math display">\[\alpha=\kappa\beta+\rho,\qquad N(\rho)&lt;N(\beta).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Compute <span class="math inline">\(\alpha/\beta=s+t\omega\)</span> in the complex numbers (<span class="math inline">\(s,t\)</span> rational, since <span class="math inline">\(\alpha/\beta=\alpha\bar\beta/N(\beta)\)</span>). Choose integers <span class="math inline">\(m,n\)</span> with <span class="math inline">\(|s-m|\le\frac12\)</span> and <span class="math inline">\(|t-n|\le\frac12\)</span>, and let <span class="math inline">\(\kappa=m+n\omega\)</span>, <span class="math inline">\(\rho=\alpha-\kappa\beta\)</span>. Then <span class="math display">\[N(\rho)=N(\beta)\cdot N\big((s-m)+(t-n)\omega\big),\]</span> and for <span class="math inline">\(|u|,|v|\le\frac12\)</span>, <span class="math inline">\(N(u+v\omega)=u^2-uv+v^2\le\frac14+\frac14+\frac14=\frac34&lt;1\)</span>.</p>
+</div>
+<p>Geometrically: every complex number is within <span class="math inline">\(1/\sqrt3\approx0.577&lt;1\)</span> of the nearest lattice point. “The lattice is dense enough.”</p>
+<div class="widget" data-wid="ch03-division"><div class="wcap">Interactive demo: Division with remainder in the Eisenstein integers: drag α, see which cell α/β falls in and how small the remainder is<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Just as for ordinary integers, division with remainder ⇒ the Euclidean algorithm ⇒ Bézout’s identity ⇒ “a prime dividing a product divides one of the factors” ⇒ unique factorization. (The chain of reasoning is exactly as in <span class="math inline">\(\Z\)</span>; see Section 18.3 “PID ⇒ UFD” of the companion tutorial.)</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Unique factorization</span></div>
+<p>Every nonzero non-unit element of <span class="math inline">\(\Z[\omega]\)</span> can be written as a product of primes, uniquely up to order and unit factors.</p>
+</div>
+<h3 id="s3-4">What the primes look like</h3>
+<p>The most important prime is <span class="math display">\[\lambda=1-\omega,\qquad N(\lambda)=1+1+1=3.\]</span> Its norm is the prime 3, so <span class="math inline">\(\lambda\)</span> must be prime (if <span class="math inline">\(\lambda=\beta\gamma\)</span>, then <span class="math inline">\(N(\beta)N(\gamma)=3\)</span>, so one has norm 1 and is a unit). Moreover <span class="math display">\[\lambda^2=1-2\omega+\omega^2=-3\omega,\qquad\text{i.e.}\qquad 3=-\omega^2\lambda^2.\]</span> So 3 is “a unit times the square of a prime” in <span class="math inline">\(\Z[\omega]\)</span>; we say 3 <strong>ramifies</strong>. The fate of an ordinary prime <span class="math inline">\(q\neq3\)</span> is decided by <span class="math inline">\(q\)</span> mod 3:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ordinary prime</th>
+<th>In <span class="math inline">\(\Z[\omega]\)</span></th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(q=3\)</span></td>
+<td>ramified: <span class="math inline">\(3=-\omega^2\lambda^2\)</span></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(q\equiv1\pmod3\)</span></td>
+<td>splits: <span class="math inline">\(q=\pi\bar\pi\)</span>, <span class="math inline">\(N(\pi)=q\)</span></td>
+<td><span class="math inline">\(7=(3+\omega)(3+\omega^2)\)</span>, <span class="math inline">\(13=(4+\omega)(4+\omega^2)\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q\equiv2\pmod3\)</span></td>
+<td>inert: <span class="math inline">\(q\)</span> itself remains prime</td>
+<td><span class="math inline">\(2,5,11,17\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 3.1. How ordinary primes factor in <span class="math inline">\(\Z[\omega]\)</span> (check: <span class="math inline">\(N(3+\omega)=9-3+1=7\)</span>, <span class="math inline">\(N(4+\omega)=16-4+1=13\)</span>).</p>
+<p>This is exactly like Section 1.7, where “<span class="math inline">\(p\)</span> mod 4” controlled the number of points on the circle: in <span class="math inline">\(\Z[i]\)</span> the fate of a prime is decided mod 4, in <span class="math inline">\(\Z[\omega]\)</span> mod 3. Chapter 19 of the companion tutorial unifies such phenomena as “factorization of primes in quadratic fields”.</p>
+<div class="widget" data-wid="ch03-primes"><div class="wcap">Interactive demo: The pattern of Eisenstein primes: mark on the triangular lattice every point whose norm is a prime (or the square of an inert prime)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: The world mod λ</span></div>
+<ol type="1">
+<li><span class="math inline">\(\Z[\omega]/(\lambda)\)</span> has only 3 residue classes, with representatives <span class="math inline">\(0,1,-1\)</span>.</li>
+<li>If <span class="math inline">\(\lambda\nmid\alpha\)</span>, then <span class="math inline">\(\alpha^3\equiv\pm1\pmod{\lambda^4}\)</span>.</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<ol type="1">
+<li><p><span class="math inline">\(\omega\equiv1\pmod\lambda\)</span>, so <span class="math inline">\(a+b\omega\equiv a+b\pmod\lambda\)</span>; and <span class="math inline">\(3=-\omega^2\lambda^2\)</span> is divisible by <span class="math inline">\(\lambda\)</span>, so only <span class="math inline">\(a+b\bmod3\)</span> matters.</p></li>
+<li><p>By (1), <span class="math inline">\(\alpha\equiv\pm1\pmod\lambda\)</span>. Write <span class="math inline">\(\alpha=\pm1+\beta\lambda\)</span> (replacing <span class="math inline">\(\alpha\)</span> by <span class="math inline">\(-\alpha\)</span> if necessary, it suffices to treat <span class="math inline">\(\alpha=1+\beta\lambda\)</span>). Then <span class="math display">\[\alpha^3-1=(\alpha-1)(\alpha-\omega)(\alpha-\omega^2)=\beta\lambda\,(\beta\lambda+1-\omega)(\beta\lambda+1-\omega^2).\]</span> Note <span class="math inline">\(1-\omega=\lambda\)</span> and <span class="math inline">\(1-\omega^2=(1-\omega)(1+\omega)=-\omega^2\lambda\)</span>. Hence <span class="math display">\[\alpha^3-1=\lambda^3\cdot\beta(\beta+1)(\beta-\omega^2).\]</span> Since <span class="math inline">\(\omega^2\equiv1\pmod\lambda\)</span>, the numbers <span class="math inline">\(\beta,\beta+1,\beta-\omega^2\equiv\beta,\beta+1,\beta-1\pmod\lambda\)</span> run through all three residue classes, so one of them is divisible by <span class="math inline">\(\lambda\)</span>. Therefore <span class="math inline">\(\lambda^4\mid\alpha^3-1\)</span>.</p></li>
+</ol>
+</div>
+<ol start="2" type="1">
+<li>is the <span class="math inline">\(\Z[\omega]\)</span> upgrade of “cubes are <span class="math inline">\(\pm1\)</span> mod 9” from Section 3.1 (<span class="math inline">\(\lambda^4\)</span> and <span class="math inline">\(9\)</span> differ by a unit: <span class="math inline">\(\lambda^4=9\omega^2\)</span>).</li>
+</ol>
+<h2 id="s3-5">3.4 Case II: descent in <span class="math inline">\(\Z[\omega]\)</span></h2>
+<p>In Case II, 3 divides one of <span class="math inline">\(x,y,z\)</span>. As in Chapter 2, we prove a stronger statement that is “closed under descent”.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Strong form of n = 3</span></div>
+<p>There are no <span class="math inline">\(\alpha,\beta,\gamma\in\Z[\omega]\)</span>, unit <span class="math inline">\(u\)</span> and integer <span class="math inline">\(n\ge1\)</span> with <span class="math display">\[\alpha^3+\beta^3=u\,\lambda^{3n}\gamma^3,\qquad \lambda\nmid\alpha\beta\gamma.\]</span></p>
+</div>
+<p>Why this covers Case II: if <span class="math inline">\(x^3+y^3=z^3\)</span> with <span class="math inline">\(3\mid z\)</span> and <span class="math inline">\(\gcd(x,y)=1\)</span>, then <span class="math inline">\(3\nmid xy\)</span>. Write the power of <span class="math inline">\(\lambda\)</span> in <span class="math inline">\(z\)</span> as <span class="math inline">\(z=\lambda^n\gamma\)</span> (<span class="math inline">\(\lambda\nmid\gamma\)</span>); since <span class="math inline">\(3\mid z\)</span>, <span class="math inline">\(n\ge2\ge1\)</span>. (If 3 divides <span class="math inline">\(x\)</span> or <span class="math inline">\(y\)</span> instead, rewrite the equation as <span class="math inline">\(z^3+(-y)^3=x^3\)</span>.)</p>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose there are solutions, and take one with <span class="math inline">\(n\)</span> minimal.</p>
+<p><strong>Step 1: <span class="math inline">\(n\ge2\)</span>.</strong> By the lemma of Section 3.3, <span class="math inline">\(\alpha^3\equiv\pm1\)</span> and <span class="math inline">\(\beta^3\equiv\pm1\pmod{\lambda^4}\)</span>, so <span class="math inline">\(\alpha^3+\beta^3\equiv0\)</span> or <span class="math inline">\(\pm2\pmod{\lambda^4}\)</span>. The left side is divisible by <span class="math inline">\(\lambda^{3n}\)</span> (at least <span class="math inline">\(\lambda^3\)</span>), while <span class="math inline">\(\pm2\)</span> is not divisible by <span class="math inline">\(\lambda\)</span> (<span class="math inline">\(N(2)=4\)</span> is not a multiple of 3), so <span class="math inline">\(\alpha^3+\beta^3\equiv0\pmod{\lambda^4}\)</span>, i.e. <span class="math inline">\(\lambda^4\mid\lambda^{3n}\gamma^3\)</span>. Since <span class="math inline">\(\lambda\nmid\gamma\)</span>, we must have <span class="math inline">\(3n\ge4\)</span>, so <span class="math inline">\(n\ge2\)</span>.</p>
+<p><strong>Step 2: factor.</strong> <span class="math display">\[(\alpha+\beta)(\alpha+\omega\beta)(\alpha+\omega^2\beta)=u\lambda^{3n}\gamma^3.\]</span> The pairwise differences of the three factors are <span class="math inline">\(\beta\)</span> times <span class="math inline">\(1-\omega\)</span>, <span class="math inline">\(1-\omega^2\)</span>, <span class="math inline">\(\omega-\omega^2\)</span>, each of which is <span class="math inline">\(\lambda\)</span> times a unit. The right side is divisible by <span class="math inline">\(\lambda\)</span>, so one factor is divisible by <span class="math inline">\(\lambda\)</span>, and hence (the differences being divisible by <span class="math inline">\(\lambda\)</span>) <strong>all three</strong> factors are. On the other hand, a common factor of any two factors divides their difference (<span class="math inline">\(\lambda\beta\cdot\)</span>unit) and their combinations (for example a multiple of <span class="math inline">\(\alpha\)</span>); since <span class="math inline">\(\lambda\nmid\alpha,\beta\)</span> and <span class="math inline">\(\gcd(\alpha,\beta)=1\)</span> (common factors can be cancelled first), the greatest common factor of each pair is exactly <span class="math inline">\(\lambda\)</span>.</p>
+<p>The total power of <span class="math inline">\(\lambda\)</span> on the right is <span class="math inline">\(3n\ge6\)</span>, each factor contains at least one <span class="math inline">\(\lambda\)</span>, and each pair shares only one <span class="math inline">\(\lambda\)</span>. One checks that exactly one factor contains <span class="math inline">\(\lambda^{3n-2}\)</span> and the other two contain exactly <span class="math inline">\(\lambda^1\)</span>. Replacing <span class="math inline">\(\beta\)</span> by <span class="math inline">\(\omega\beta\)</span> or <span class="math inline">\(\omega^2\beta\)</span> (which doesn’t change <span class="math inline">\(\beta^3\)</span>), we may assume that factor is <span class="math inline">\(\alpha+\beta\)</span>.</p>
+<p><strong>Step 3: use unique factorization.</strong> After removing the powers of <span class="math inline">\(\lambda\)</span>, the three factors are pairwise coprime, and their product is a unit times a cube. By unique factorization (this is the key!), each is a unit times a cube: <span class="math display">\[\alpha+\beta=u_1\lambda^{3n-2}\kappa_1^3,\quad \alpha+\omega\beta=u_2\lambda\kappa_2^3,\quad \alpha+\omega^2\beta=u_3\lambda\kappa_3^3,\]</span> with the <span class="math inline">\(\kappa_i\)</span> pairwise coprime and not divisible by <span class="math inline">\(\lambda\)</span>.</p>
+<p><strong>Step 4: an identity.</strong> Since <span class="math inline">\(1+\omega+\omega^2=0\)</span>, <span class="math display">\[(\alpha+\beta)+\omega(\alpha+\omega\beta)+\omega^2(\alpha+\omega^2\beta)=\alpha(1+\omega+\omega^2)+\beta(1+\omega^2+\omega^4)=0.\]</span> Substituting Step 3 and dividing by <span class="math inline">\(\omega u_2\lambda\)</span>: <span class="math display">\[\kappa_2^3+\varepsilon_1\kappa_3^3=\varepsilon_2\,\lambda^{3(n-1)}\kappa_1^3,\]</span> where <span class="math inline">\(\varepsilon_1,\varepsilon_2\)</span> are units.</p>
+<p><strong>Step 5: <span class="math inline">\(\varepsilon_1=\pm1\)</span>.</strong> Since <span class="math inline">\(n\ge2\)</span>, the right side is divisible by <span class="math inline">\(\lambda^3\)</span>, and in particular <span class="math inline">\(\kappa_2^3+\varepsilon_1\kappa_3^3\equiv0\pmod{\lambda^2}\)</span>. But <span class="math inline">\(\kappa_2^3,\kappa_3^3\equiv\pm1\pmod{\lambda^4}\)</span>, so <span class="math inline">\(\pm1\pm\varepsilon_1\equiv0\pmod{\lambda^2}\)</span>. Check the 6 units one by one: none of <span class="math inline">\(1\pm\omega\)</span>, <span class="math inline">\(1\pm\omega^2\)</span> is divisible by <span class="math inline">\(\lambda^2\)</span> (<span class="math inline">\(1-\omega=\lambda\)</span> contains only one <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(1+\omega=-\omega^2\)</span> is a unit, and so on). So <span class="math inline">\(\varepsilon_1=\pm1\)</span>.</p>
+<p><strong>Step 6: descent.</strong> If <span class="math inline">\(\varepsilon_1=-1\)</span>, replace <span class="math inline">\(\kappa_3\)</span> by <span class="math inline">\(-\kappa_3\)</span>. Then <span class="math display">\[\kappa_2^3+\kappa_3^3=\varepsilon_2\lambda^{3(n-1)}\kappa_1^3,\qquad\lambda\nmid\kappa_1\kappa_2\kappa_3,\]</span> a solution with <span class="math inline">\(n-1\ge1\)</span>, contradicting the minimality of <span class="math inline">\(n\)</span>.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Euler, n = 3</span></div>
+<p><span class="math inline">\(x^3+y^3=z^3\)</span> has no positive integer solutions.</p>
+</div>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Compared with the proof for n = 4</span></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(n=4\)</span> (Chapter 2)</th>
+<th><span class="math inline">\(n=3\)</span> (this chapter)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Where the factoring happens</td>
+<td><span class="math inline">\(\Z\)</span></td>
+<td><span class="math inline">\(\Z[\omega]\)</span></td>
+</tr>
+<tr class="even">
+<td>Unique factorization needed</td>
+<td>fundamental theorem of arithmetic</td>
+<td>unique factorization in <span class="math inline">\(\Z[\omega]\)</span></td>
+</tr>
+<tr class="odd">
+<td>Quantity that descends</td>
+<td>the size of <span class="math inline">\(z\)</span></td>
+<td>the power <span class="math inline">\(n\)</span> of <span class="math inline">\(\lambda\)</span> in <span class="math inline">\(\gamma\)</span></td>
+</tr>
+<tr class="even">
+<td>Extra difficulty</td>
+<td>none</td>
+<td>the units <span class="math inline">\(\pm\omega^k\)</span> need separate treatment (Step 5)</td>
+</tr>
+</tbody>
+</table>
+<p>Step 5, “the unit must be <span class="math inline">\(\pm1\)</span>”, is the simplest special case of <strong>Kummer’s lemma</strong>. Kummer proved a similar statement in a general <span class="math inline">\(\Z[\zeta_p]\)</span>, where there are infinitely many units and handling them is much harder (Chapter 4).</p>
+</div>
+<h2 id="s3-6">3.5 From 3 to 5, 7, 14</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Who</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1770</td>
+<td>Euler</td>
+<td><span class="math inline">\(n=3\)</span> (with a gap that can be filled)</td>
+</tr>
+<tr class="even">
+<td>1823</td>
+<td>Sophie Germain (published by Legendre)</td>
+<td>if <span class="math inline">\(p\)</span> and <span class="math inline">\(2p+1\)</span> are both prime, Case I holds; with a generalized criterion she verified Case I for <span class="math inline">\(p&lt;100\)</span>, and Legendre extended it to <span class="math inline">\(p&lt;197\)</span></td>
+</tr>
+<tr class="odd">
+<td>1825</td>
+<td>Dirichlet, Legendre</td>
+<td><span class="math inline">\(n=5\)</span></td>
+</tr>
+<tr class="even">
+<td>1832</td>
+<td>Dirichlet</td>
+<td><span class="math inline">\(n=14\)</span></td>
+</tr>
+<tr class="odd">
+<td>1839</td>
+<td>Lamé</td>
+<td><span class="math inline">\(n=7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 3.2. Progress one case at a time before Kummer.</p>
+<p>Each of these proofs was longer than the last, and each was designed specifically for its <span class="math inline">\(n\)</span>. <span class="math inline">\(n=5\)</span> requires working in a number system related to <span class="math inline">\(\Q(\sqrt5)\)</span>, and the proof for <span class="math inline">\(n=7\)</span> is notoriously laborious. Clearly the <strong>one at a time</strong> route could not go far.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Sophie Germain&#39;s theorem</span></div>
+<p>Let <span class="math inline">\(p\)</span> be an odd prime such that <span class="math inline">\(q=2p+1\)</span> is also prime. Then <span class="math inline">\(x^p+y^p=z^p\)</span> has no solutions with <span class="math inline">\(p\nmid xyz\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea</span></div>
+<p>The key observation: if <span class="math inline">\(q\nmid x\)</span>, then <span class="math inline">\(x^p=x^{(q-1)/2}\equiv\pm1\pmod q\)</span> (Fermat’s little theorem). So <span class="math inline">\(x^p+y^p+(-z)^p\equiv0\pmod q\)</span> forces <span class="math inline">\(q\)</span> to divide one of <span class="math inline">\(x,y,z\)</span>, say <span class="math inline">\(q\mid x\)</span>. On the other hand, in Case I one can show that factors such as <span class="math inline">\(y+z\)</span> and <span class="math inline">\(\dfrac{y^p+z^p}{y+z}\)</span> are coprime and are each <span class="math inline">\(p\)</span>-th powers, and computing with them mod <span class="math inline">\(q\)</span> leads to a contradiction such as <span class="math inline">\(p\equiv0\pmod q\)</span>. For the full proof see Ribenboim, <em>Fermat’s Last Theorem for Amateurs</em>.</p>
+</div>
+<p>This trick, “mod <span class="math inline">\(q\)</span> there are only two <span class="math inline">\(p\)</span>-th power residues”, is the same idea as the mod 9 argument of Section 3.1.</p>
+<h2 id="s3-7">3.6 The cubic Fermat curve is an elliptic curve</h2>
+<p>Dividing <span class="math inline">\(x^3+y^3=z^3\)</span> by <span class="math inline">\(z^3\)</span> gives <span class="math inline">\(u^3+v^3=1\)</span>. The change of variables <span class="math display">\[X=\frac{12}{u+v},\qquad Y=\frac{36(u-v)}{u+v}\]</span> leads after some computation (exercise 7) to <span class="math display">\[Y^2=X^3-432.\]</span> Conversely, <span class="math inline">\((u,v)\)</span> can be recovered from <span class="math inline">\((X,Y)\)</span>. Hence:</p>
+<div class="box thm"><div class="bl">Theorem</div>
+<p>Fermat’s Last Theorem for <span class="math inline">\(n=3\)</span> <span class="math inline">\(\iff\)</span> the only rational points on the elliptic curve <span class="math inline">\(Y^2=X^3-432\)</span> are <span class="math inline">\((12,\pm36)\)</span> (corresponding to the trivial solutions <span class="math inline">\((1,0)\)</span>, <span class="math inline">\((0,1)\)</span> of <span class="math inline">\(u^3+v^3=1\)</span>) and the point at infinity.</p>
+</div>
+<p>Check: <span class="math inline">\(12^3-432=1728-432=1296=36^2\)</span>. ✓</p>
+<p>In Chapter 2, <span class="math inline">\(n=4\)</span> corresponded to <span class="math inline">\(y^2=x^3-x\)</span>; here <span class="math inline">\(n=3\)</span> corresponds to <span class="math inline">\(Y^2=X^3-432\)</span>. Elliptic curves both times! This is no coincidence: curves of genus 1 are elliptic curves (Section 1.6). But for <span class="math inline">\(p\ge5\)</span> the Fermat curve <span class="math inline">\(x^p+y^p=1\)</span> has genus <span class="math inline">\(\ge6\)</span> and is no longer an elliptic curve. Frey’s stroke of genius was <strong>not</strong> to turn the Fermat curve itself into an elliptic curve, but to use the values <span class="math inline">\(a^p,b^p,c^p\)</span> of a hypothetical solution as coefficients and build a new elliptic curve (Chapter 13).</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] In the Frey–Ribet–Wiles chain the Frey curve needs <span class="math inline">\(p\ge5\)</span> (the computation of level and weight in Serre’s conjecture does not apply when <span class="math inline">\(p=3\)</span>), so <span class="math inline">\(n=3\)</span> has to be handled separately by a classical proof like this chapter’s. <span class="math inline">\(n=4\)</span> is handled by Chapter 2.</li>
+<li>[standard] Unique factorization in <span class="math inline">\(\Z[\omega]\)</span>, the norm, and “3 ramifies, <span class="math inline">\(q\equiv1\)</span> splits, <span class="math inline">\(q\equiv2\)</span> is inert” are the special case <span class="math inline">\(\Q(\sqrt{-3})\)</span> of the theory of “quadratic fields” in Chapter 19 of the companion tutorial. The factorization of primes in the quadratic fields <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> used in the GRH proof follows the same rules.</li>
+<li>[code] The theorem <code>fermatLastTheoremThree</code> in Mathlib’s <code>Mathlib/NumberTheory/FLT/Three.lean</code> formalizes <span class="math inline">\(n=3\)</span>. Its documentation explains: Case I uses congruences mod 9; Case II is reduced to <span class="math inline">\(a^3+b^3=u\,c^3\)</span> in <span class="math inline">\(\Z[\zeta_3]\)</span>, with descent on the multiplicity of <span class="math inline">\(\lambda=\zeta_3-1\)</span> in <span class="math inline">\(c\)</span>, using a special case of Kummer’s lemma. That is exactly the structure of Sections 3.1 and 3.4.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Case I, <span class="math inline">\(3\nmid xyz\)</span>: cubes mod 9 can only be <span class="math inline">\(\pm1\)</span>, so a sum of three of them cannot be 0.</li>
+<li><span class="math inline">\(\Z[\omega]\)</span> is an equilateral triangular lattice; the norm <span class="math inline">\(a^2-ab+b^2\)</span> is multiplicative; there are 6 units; division with remainder ⇒ unique factorization.</li>
+<li><span class="math inline">\(3=-\omega^2\lambda^2\)</span> ramifies; <span class="math inline">\(q\equiv1\pmod3\)</span> splits; <span class="math inline">\(q\equiv2\pmod3\)</span> is inert.</li>
+<li>Case II: factor <span class="math inline">\(\alpha^3+\beta^3\)</span>, use unique factorization to get three cubes, use <span class="math inline">\(1+\omega+\omega^2=0\)</span> to get a new equation, show the unit must be <span class="math inline">\(\pm1\)</span>, and descend on the power of <span class="math inline">\(\lambda\)</span>.</li>
+<li><span class="math inline">\(n=3\)</span> ⇔ the elliptic curve <span class="math inline">\(Y^2=X^3-432\)</span> has only trivial rational points.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>List all values of <span class="math inline">\(x^3\bmod 9\)</span> for <span class="math inline">\(x=0,1,\dots,8\)</span> and check the lemma of Section 3.1.</li>
+<li>Let <span class="math inline">\(p\)</span> be prime. Prove: if <span class="math inline">\(x\equiv y\pmod p\)</span>, then <span class="math inline">\(x^p\equiv y^p\pmod{p^2}\)</span>. (Hint: <span class="math inline">\(x=y+kp\)</span>; expand with the binomial theorem.)</li>
+<li>Compute <span class="math inline">\((2+3\omega)(1-\omega)\)</span> and check that the norm is multiplicative.</li>
+<li>Find an element of <span class="math inline">\(\Z[\omega]\)</span> of norm 19, and factor 19 as a product of two primes.</li>
+<li>Prove that 2 is prime in <span class="math inline">\(\Z[\omega]\)</span>. (Hint: <span class="math inline">\(a^2-ab+b^2=2\)</span> has no integer solutions.)</li>
+<li>In <span class="math inline">\(\Z[\sqrt{-3}]\)</span>, check that <span class="math inline">\(4=2\cdot2=(1+\sqrt{-3})(1-\sqrt{-3})\)</span> are two essentially different factorizations. Why are they no longer “essentially different” in <span class="math inline">\(\Z[\omega]\)</span>?</li>
+<li>★ Check the transformation of Section 3.6: if <span class="math inline">\(u^3+v^3=1\)</span>, then <span class="math inline">\(Y^2=X^3-432\)</span>. (Hint: let <span class="math inline">\(s=u+v\)</span>, <span class="math inline">\(d=u-v\)</span>; then <span class="math inline">\(u^3+v^3=\frac{s(s^2+3d^2)}{4}\)</span>.)</li>
+<li>★ Prove the step “<span class="math inline">\(q\)</span> divides one of <span class="math inline">\(x,y,z\)</span>” in Sophie Germain’s theorem.</li>
+</ol>
+</div>
+<h2 id="s3-8">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(0,1,8,0,1,8,0,1,8\)</span>, i.e. <span class="math inline">\(0,\pm1\)</span>. When <span class="math inline">\(3\nmid x\)</span> the value is <span class="math inline">\(\pm1\)</span>.</li>
+<li><span class="math inline">\(x^p=(y+kp)^p=y^p+p\cdot y^{p-1}kp+\dots\equiv y^p\pmod{p^2}\)</span>.</li>
+<li><span class="math inline">\((2+3\omega)(1-\omega)=2-2\omega+3\omega-3\omega^2=2+\omega-3(-1-\omega)=5+4\omega\)</span>. <span class="math inline">\(N(2+3\omega)=4-6+9=7\)</span>, <span class="math inline">\(N(1-\omega)=3\)</span>, <span class="math inline">\(N(5+4\omega)=25-20+16=21=7\cdot3\)</span>. ✓</li>
+<li><span class="math inline">\(a^2-ab+b^2=19\)</span>: <span class="math inline">\(a=5,b=2\)</span> gives <span class="math inline">\(25-10+4=19\)</span>. <span class="math inline">\(19=(5+2\omega)(5+2\omega^2)\)</span>.</li>
+<li>If <span class="math inline">\(2=\beta\gamma\)</span> with neither a unit, then <span class="math inline">\(N(\beta)=N(\gamma)=2\)</span>; but <span class="math inline">\(a^2-ab+b^2=\frac{(2a-b)^2+3b^2}{4}=2\)</span> means <span class="math inline">\((2a-b)^2+3b^2=8\)</span>, which has no integer solutions.</li>
+<li><span class="math inline">\(\sqrt{-3}=1+2\omega\)</span>, so <span class="math inline">\(1+\sqrt{-3}=2+2\omega=2(1+\omega)=-2\omega^2\)</span>, i.e. <span class="math inline">\(1+\sqrt{-3}\)</span> is 2 times a unit; likewise <span class="math inline">\(1-\sqrt{-3}=-2\omega\)</span>. The two factorizations differ only by units.</li>
+<li><span class="math inline">\(u^3+v^3=1\)</span> gives <span class="math inline">\(s(s^2+3d^2)=4\)</span>. With <span class="math inline">\(X=12/s\)</span> and <span class="math inline">\(Y=36d/s\)</span>: <span class="math inline">\(X^3-432=\frac{1728}{s^3}-432=\frac{432(4-s^3)}{s^3}=\frac{432\cdot3sd^2}{s^3}=\frac{1296d^2}{s^2}=Y^2\)</span>.</li>
+<li>By Fermat’s little theorem, <span class="math inline">\(x^{2p}\equiv1\pmod q\)</span> for <span class="math inline">\(q\nmid x\)</span>, so <span class="math inline">\(x^p\equiv\pm1\)</span>. If <span class="math inline">\(q\nmid xyz\)</span>, then <span class="math inline">\(\pm1\pm1\pm1\equiv0\pmod q\)</span>, so <span class="math inline">\(q\mid1\)</span> or <span class="math inline">\(q\mid3\)</span>; but <span class="math inline">\(q=2p+1\ge7\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch02.html">← Chapter 2 Infinite descent: n = 4 and Fermat's own proof</a><span></span><a href="ch04.html">Chapter 4 Kummer, ideals and regular primes →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch03.js"></script><script>GRHW.mountAll()</script></body></html>

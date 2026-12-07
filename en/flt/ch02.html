@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2 Infinite descent: n = 4 and Fermat's own proof · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="cur" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 2</div><h1>Infinite descent: n = 4 and Fermat's own proof</h1></div><nav class="ltoc"><a href="#s2-1">2.1 Warm-up: <span class="math inline">\(\sqrt2\)</span> is irrational</a><a href="#s2-2">2.2 The main theorem: <span class="math inline">\(x^4+y^4=z^2\)</span> has no solutions</a><a href="#s2-3">2.3 Fermat’s right triangle theorem</a><a href="#s2-4">2.4 Congruent numbers and the first elliptic curve</a><a href="#s2-5">2.5 Descent: from Fermat to Mordell–Weil</a><a href="#s2-6">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Understand “infinite descent”: from a hypothetical solution, build a smaller one, and derive a contradiction.</li>
+<li>Prove completely that <span class="math inline">\(x^4+y^4=z^2\)</span> has no positive integer solutions, and deduce Fermat’s Last Theorem for <span class="math inline">\(n=4\)</span>.</li>
+<li>Meet Fermat’s “right triangle theorem” and the congruent number problem, and see the elliptic curve <span class="math inline">\(y^2=x^3-n^2x\)</span> appear naturally for the first time.</li>
+<li>Understand why descent is the ancestor of the modern Mordell–Weil theorem, and why on its own it cannot settle a general <span class="math inline">\(p\)</span>.</li>
+</ul>
+<p>Prerequisite: Chapter 1 (the formula for Pythagorean triples, “coprime product that is a square”).</p>
+</div>
+<p>The only complete argument Fermat left that bears on the “last theorem” is written beside Problem 26 of Book VI of the <em>Arithmetica</em>: the area of a right triangle cannot be a square. The case <span class="math inline">\(n=4\)</span> follows immediately. Fermat called the method of this argument “infinite descent”, and he was very proud of it. This chapter goes through it completely, because it is the first real proof in the book, and the prototype of every later “descent” idea.</p>
+<h2 id="s2-1">2.1 Warm-up: <span class="math inline">\(\sqrt2\)</span> is irrational</h2>
+<div class="box thm"><div class="bl">Theorem</div>
+<p>There are no positive integers <span class="math inline">\(p,q\)</span> with <span class="math inline">\(p^2=2q^2\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose there are, and take a pair with <span class="math inline">\(q\)</span> minimal. From <span class="math inline">\(1&lt;p/q&lt;2\)</span> (since <span class="math inline">\(1&lt;2&lt;4\)</span>) we get <span class="math inline">\(q&lt;p&lt;2q\)</span>. Let <span class="math display">\[p&#39;=2q-p,\qquad q&#39;=p-q.\]</span> Then <span class="math inline">\(0&lt;q&#39;&lt;q\)</span>, and <span class="math display">\[p&#39;^2-2q&#39;^2=(2q-p)^2-2(p-q)^2=4q^2-4pq+p^2-2p^2+4pq-2q^2=2q^2-p^2=0.\]</span> So <span class="math inline">\((p&#39;,q&#39;)\)</span> is also a solution, with <span class="math inline">\(q&#39;&lt;q\)</span>, contradicting the minimality of <span class="math inline">\(q\)</span>.</p>
+</div>
+<p>The structure of this proof is <strong>infinite descent</strong>:</p>
+<ol type="1">
+<li>from one solution, <strong>construct</strong> a new solution;</li>
+<li>the new solution is <strong>strictly smaller</strong> in some positive-integer measure (here <span class="math inline">\(q\)</span>);</li>
+<li>positive integers cannot decrease forever (the <strong>well-ordering principle</strong>: every nonempty set of positive integers has a least element), so the original assumption is false.</li>
+</ol>
+<p>An equivalent phrasing is “take a minimal solution, build a smaller one, contradiction”. The two are the same thing.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: What descent preserves, and what it discards</span></div>
+<p>The map <span class="math inline">\((p,q)\mapsto(2q-p,\,p-q)\)</span> preserves <span class="math inline">\(p^2-2q^2\)</span> up to sign (the computation above works for any <span class="math inline">\(p,q\)</span>, with a sign flip: <span class="math inline">\(p&#39;^2-2q&#39;^2=-(p^2-2q^2)\)</span>). So if you start from a point with <span class="math inline">\(p^2-2q^2=\pm1\)</span> (say <span class="math inline">\((17,12)\)</span>) and keep descending, you end up at <span class="math inline">\((1,1)\)</span>, where <span class="math inline">\(1-2=-1\neq0\)</span>. If there really were a point with <span class="math inline">\(p^2-2q^2=0\)</span>, the descent would never stop. The demo below lets you watch this “walk down the stairs”.</p>
+</div>
+<div class="widget" data-wid="ch02-sqrt2"><div class="wcap">Interactive demo: Descent (p,q) → (2q−p, p−q): the invariant p²−2q² only changes sign while q strictly decreases<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s2-2">2.2 The main theorem: <span class="math inline">\(x^4+y^4=z^2\)</span> has no solutions</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Fermat</span></div>
+<p>The equation <span class="math inline">\(x^4+y^4=z^2\)</span> has no positive integer solutions.</p>
+</div>
+<p>Note that the right side is <span class="math inline">\(z^2\)</span>, not <span class="math inline">\(z^4\)</span>. This is a <strong>stronger</strong> statement: if <span class="math inline">\(x^4+y^4=w^4\)</span>, then <span class="math inline">\(z=w^2\)</span> gives a solution of <span class="math inline">\(x^4+y^4=z^2\)</span>. Hence</p>
+<div class="box cor"><div class="bl">Corollary<span class="bt">: Fermat&#39;s Last Theorem for n = 4</span></div>
+<p><span class="math inline">\(x^4+y^4=w^4\)</span> has no positive integer solutions; consequently Fermat’s Last Theorem holds for every <span class="math inline">\(n\)</span> divisible by 4.</p>
+</div>
+<p>Why prove the stronger statement? Because the new solution built during the descent is only guaranteed to have the form <span class="math inline">\(u^4+v^4=w^2\)</span>, not <span class="math inline">\(w^4\)</span>. <strong>Strengthening the statement to a shape that is “closed under descent”</strong> is a common trick with induction and descent.</p>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Suppose there is a positive integer solution, and among all solutions take one <span class="math inline">\((x,y,z)\)</span> with <span class="math inline">\(z\)</span> minimal.</p>
+<p><strong>Step 1: we may assume <span class="math inline">\(\gcd(x,y)=1\)</span>.</strong> If a prime <span class="math inline">\(q\)</span> divides <span class="math inline">\(x,y\)</span>, then <span class="math inline">\(q^4\mid z^2\)</span>, so <span class="math inline">\(q^2\mid z\)</span>, and <span class="math inline">\((x/q,y/q,z/q^2)\)</span> is a solution with smaller <span class="math inline">\(z\)</span>, a contradiction.</p>
+<p><strong>Step 2: <span class="math inline">\((x^2,y^2,z)\)</span> is a primitive Pythagorean triple.</strong> Because <span class="math inline">\((x^2)^2+(y^2)^2=z^2\)</span> and <span class="math inline">\(\gcd(x^2,y^2)=1\)</span>. By Chapter 1, we may take <span class="math inline">\(x\)</span> odd and <span class="math inline">\(y\)</span> even, and there are coprime <span class="math inline">\(m&gt;n&gt;0\)</span> of opposite parity with <span class="math display">\[x^2=m^2-n^2,\qquad y^2=2mn,\qquad z=m^2+n^2.\]</span></p>
+<p><strong>Step 3: use the triple formula once more.</strong> From <span class="math inline">\(x^2+n^2=m^2\)</span> and <span class="math inline">\(\gcd(m,n)=1\)</span>, <span class="math inline">\((x,n,m)\)</span> is also a primitive Pythagorean triple. <span class="math inline">\(x\)</span> is odd, so <span class="math inline">\(n\)</span> is even and <span class="math inline">\(m\)</span> is odd. So there are coprime <span class="math inline">\(r&gt;s&gt;0\)</span> of opposite parity with <span class="math display">\[x=r^2-s^2,\qquad n=2rs,\qquad m=r^2+s^2.\]</span></p>
+<p><strong>Step 4: use “coprime product that is a square”.</strong> From <span class="math inline">\(y^2=2mn=4rsm\)</span> we get <span class="math display">\[\Big(\frac y2\Big)^2=r\cdot s\cdot m.\]</span> (<span class="math inline">\(y\)</span> is even, so <span class="math inline">\(y/2\)</span> is an integer.) The three factors are pairwise coprime: <span class="math inline">\(\gcd(r,s)=1\)</span>; if a prime <span class="math inline">\(q\)</span> divides <span class="math inline">\(r\)</span> and <span class="math inline">\(m=r^2+s^2\)</span>, then <span class="math inline">\(q\mid s^2\)</span>, so <span class="math inline">\(q\mid s\)</span>, a contradiction; likewise for <span class="math inline">\(s\)</span> and <span class="math inline">\(m\)</span>. Applying the lemma of Chapter 1 twice (first to <span class="math inline">\(r\)</span> and <span class="math inline">\(sm\)</span>, then to <span class="math inline">\(s\)</span> and <span class="math inline">\(m\)</span>) gives <span class="math display">\[r=u^2,\qquad s=v^2,\qquad m=w^2\]</span> with <span class="math inline">\(u,v,w\)</span> positive integers.</p>
+<p><strong>Step 5: the new solution.</strong> Substitute into <span class="math inline">\(m=r^2+s^2\)</span>: <span class="math display">\[w^2=u^4+v^4.\]</span> So <span class="math inline">\((u,v,w)\)</span> is a positive integer solution of the original equation. Comparing sizes: <span class="math display">\[w\le w^2=m\le m^2&lt;m^2+n^2=z.\]</span> This contradicts the minimality of <span class="math inline">\(z\)</span>.</p>
+</div>
+<figure>
+<svg viewBox="0 0 700 170" font-family="sans-serif" font-size="13">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a3b12"/></marker></defs> <g fill="#fff4e8" stroke="#c2620c"><rect x="10" y="20" width="150" height="50" rx="6"/><rect x="190" y="20" width="150" height="50" rx="6"/><rect x="370" y="20" width="150" height="50" rx="6"/><rect x="550" y="20" width="140" height="50" rx="6"/></g> <g text-anchor="middle" fill="#1f2328"><text x="85" y="42">x⁴ + y⁴ = z²</text><text x="85" y="60" font-size="11">assume z minimal</text> <text x="265" y="42">(x², y², z) triple</text><text x="265" y="60" font-size="11">gives m, n</text> <text x="445" y="42">(x, n, m) triple</text><text x="445" y="60" font-size="11">gives r, s; r·s·m = □</text> <text x="620" y="42">u⁴ + v⁴ = w²</text><text x="620" y="60" font-size="11">w &lt; z</text></g> <g stroke="#8a3b12" fill="none" stroke-width="1.4" marker-end="url(#a2)"><path d="M160,45 L188,45"/><path d="M340,45 L368,45"/><path d="M520,45 L548,45"/><path d="M620,72 C620,140 85,140 85,74"/></g> <text x="350" y="155" text-anchor="middle" fill="#8a3b12" font-size="12">a smaller solution: contradicts minimality</text>
+</svg>
+<figcaption>
+Figure 2.1. Descent for <span class="math inline">\(x^4+y^4=z^2\)</span>: the triple formula used twice, “coprime product that is a square” once.
+</figcaption>
+</figure>
+<div class="box rem"><div class="bl">Remark<span class="bt">: What this proof uses</span></div>
+<p>Looking back, the whole proof uses only three things: (1) mod 4 to decide parity (hidden in the triple formula); (2) the fundamental theorem of arithmetic (hidden in “coprime product that is a square”); (3) the well-ordering principle. In Chapters 3 and 4 we will see that for <span class="math inline">\(n=3\)</span> and larger primes we must use (2) in <strong>larger number systems</strong>, where it may fail.</p>
+</div>
+<h2 id="s2-3">2.3 Fermat’s right triangle theorem</h2>
+<p>What Fermat actually wrote in the margin is the following statement.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Fermat&#39;s right triangle theorem</span></div>
+<p>A right triangle whose sides are all rational cannot have an area that is the square of a rational number. Equivalently: the area of a primitive Pythagorean triangle is not a perfect square.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea</span></div>
+<p>Let <span class="math inline">\((a,b,c)\)</span> be a Pythagorean triple with area <span class="math inline">\(ab/2=k^2\)</span>. Then <span class="math display">\[\text{computing } c^4-(a^2-b^2)^2\colon\quad c^2+2ab=(a+b)^2,\quad c^2-2ab=(a-b)^2,\]</span> and multiplying gives <span class="math inline">\(c^4-16k^4=(a^2-b^2)^2\)</span>, i.e. <span class="math inline">\(c^4-(2k)^4=(a^2-b^2)^2\)</span>. So the equation <span class="math inline">\(X^4-Y^4=Z^2\)</span> has a positive integer solution (if <span class="math inline">\(a\ne b\)</span>; if <span class="math inline">\(a=b\)</span> then <span class="math inline">\(c=a\sqrt2\)</span> is not rational). A descent entirely parallel to Section 2.2 shows that <span class="math inline">\(X^4-Y^4=Z^2\)</span> has no positive integer solutions either (exercise 4).</p>
+</div>
+<p>The right triangle theorem also implies directly that <span class="math inline">\(x^4+y^4=z^4\)</span> has no solutions (exercise 5); this was Fermat’s own route.</p>
+<h2 id="s2-4">2.4 Congruent numbers and the first elliptic curve</h2>
+<p>Fermat’s theorem is a special case of an ancient problem:</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Congruent number</span></div>
+<p>A positive integer <span class="math inline">\(N\)</span> is called a <strong>congruent number</strong> if there is a right triangle with all sides rational whose area is exactly <span class="math inline">\(N\)</span>.</p>
+</div>
+<ul>
+<li><span class="math inline">\(6\)</span> is congruent: <span class="math inline">\((3,4,5)\)</span> has area 6.</li>
+<li><span class="math inline">\(5\)</span> is congruent: <span class="math inline">\(\big(\tfrac32,\tfrac{20}3,\tfrac{41}6\big)\)</span> has area 5. (Fibonacci knew this in 1225.)</li>
+<li><span class="math inline">\(1\)</span> is not congruent: that is exactly Fermat’s right triangle theorem (the area <span class="math inline">\(1=1^2\)</span> is a square). Likewise <span class="math inline">\(4,9,\dots\)</span> are not.</li>
+<li><span class="math inline">\(157\)</span> is congruent, but the hypotenuse of the simplest triangle has a denominator of more than forty digits.</li>
+</ul>
+<p>Multiplying the area by a square doesn’t change “congruent or not” (scaling the sides by <span class="math inline">\(\lambda\)</span> scales the area by <span class="math inline">\(\lambda^2\)</span>), so it suffices to consider squarefree <span class="math inline">\(N\)</span>. By the triple formula, every rational right triangle is similar to <span class="math inline">\((m^2-n^2,2mn,m^2+n^2)\)</span>, with area <span class="math inline">\(mn(m^2-n^2)\)</span>. So:</p>
+<p><span class="math display">\[N\text{ is congruent}\iff N\cdot(\text{some square})=mn(m^2-n^2)\ \text{for some pair}\ m&gt;n&gt;0.\]</span></p>
+<div class="widget" data-wid="ch02-congruent"><div class="wcap">Interactive demo: Searching for congruent numbers: enumerate (m,n), strip the square factors from the area mn(m²−n²), and see which N appear<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Now comes the most important observation of the chapter. Let <span class="math inline">\((a,b,c)\)</span> be a rational right triangle of area <span class="math inline">\(N\)</span>, and set <span class="math inline">\(x=\dfrac{c^2}{4}\)</span>. Then <span class="math display">\[x-N=\Big(\frac{a-b}{2}\Big)^2,\qquad x+N=\Big(\frac{a+b}{2}\Big)^2\]</span> (because <span class="math inline">\(a^2+b^2=c^2\)</span> and <span class="math inline">\(ab=2N\)</span>). So <span class="math inline">\(x(x-N)(x+N)=\Big(\dfrac{c(a^2-b^2)}{8}\Big)^2\)</span> is the square of a rational number. That is, the point <span class="math display">\[\Big(x,\ y\Big)=\Big(\frac{c^2}{4},\ \frac{c(a^2-b^2)}{8}\Big)\]</span> lies on the curve <span class="math display">\[E_N:\ y^2=x^3-N^2x.\]</span> Conversely, a rational point on this curve with <span class="math inline">\(y\ne0\)</span> recovers a right triangle of area <span class="math inline">\(N\)</span>.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Congruent numbers and elliptic curves</span></div>
+<p><span class="math inline">\(N\)</span> is congruent if and only if the curve <span class="math inline">\(y^2=x^3-N^2x\)</span> has a rational point with <span class="math inline">\(y\neq0\)</span>.</p>
+</div>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(N=6\)</span>, triangle <span class="math inline">\((3,4,5)\)</span>: <span class="math inline">\(x=25/4\)</span>, <span class="math inline">\(y=5\cdot(9-16)/8=-35/8\)</span>. Check: <span class="math inline">\((25/4)^3-36\cdot25/4=15625/64-225=(15625-14400)/64=1225/64=(35/8)^2\)</span>. ✓</p>
+<p>Another point: <span class="math inline">\((12,36)\)</span>, <span class="math inline">\(12^3-36\cdot12=1728-432=1296=36^2\)</span>. ✓</p>
+</div>
+<p>Curves of the form <span class="math inline">\(y^2=x^3+ax+b\)</span> are called <strong>elliptic curves</strong> (Chapter 5). So Fermat’s proof for <span class="math inline">\(n=4\)</span>, in today’s language, proves that the elliptic curve <span class="math inline">\(y^2=x^3-x\)</span> has no rational points other than those with <span class="math inline">\(y=0\)</span> (and the point at infinity). <strong>Elliptic curves were present in the history of Fermat’s Last Theorem from the very beginning.</strong></p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Tunnell&#39;s theorem and BSD</span></div>
+<p>In 1983 Tunnell gave a simple criterion: for a squarefree odd <span class="math inline">\(N\)</span>, if <span class="math inline">\(N\)</span> is congruent then <span class="math display">\[\#\{(x,y,z)\in\Z^3: 2x^2+y^2+8z^2=N\}=2\cdot\#\{(x,y,z)\in\Z^3: 2x^2+y^2+32z^2=N\}.\]</span> The converse (the equality holds ⇒ <span class="math inline">\(N\)</span> is congruent) depends on the Birch–Swinnerton-Dyer conjecture, which is still not fully proved. The BSD conjecture links the rational points of <span class="math inline">\(E_N\)</span> to its <strong>L-function</strong>; L-functions appear in Chapter 10, and they are also the protagonists of GRH.</p>
+</div>
+<h2 id="s2-5">2.5 Descent: from Fermat to Mordell–Weil</h2>
+<p>In a letter to Carcavi (1659), Fermat described his method: if a property holding for some positive integer always implies that it holds for a smaller positive integer, then it holds for no positive integer. He said he had proved many “negative” statements this way, and had also tried to use it for “positive” ones (such as every prime of the form <span class="math inline">\(4k+1\)</span> being a sum of two squares).</p>
+<p>In modern mathematics the idea of descent became two tools:</p>
+<ol type="1">
+<li><strong>Height.</strong> For a rational point <span class="math inline">\(P=(x,y)\)</span> with <span class="math inline">\(x=a/b\)</span> in lowest terms, define <span class="math inline">\(h(P)=\ln\max(|a|,|b|)\)</span>. It measures the “arithmetic complexity” of the point. There are only finitely many points of bounded height, so “height cannot decrease forever” replaces “positive integers cannot decrease forever”.</li>
+<li><strong>2-descent.</strong> On an elliptic curve, “dividing by 2” (finding <span class="math inline">\(Q\)</span> with <span class="math inline">\(2Q=P\)</span>) roughly divides the height by four. The two factorizations into squares in Section 2.2 are, in essence, “dividing by 2” on <span class="math inline">\(y^2=x^3-x\)</span>. The Mordell–Weil theorem of Chapter 7 is proved this way: the group of rational points of an elliptic curve is generated by finitely many points.</li>
+</ol>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The limits of descent</span></div>
+<p>Descent relies on an algebraic identity that “goes down”, and that identity needs unique factorization in some number system. For <span class="math inline">\(n=4\)</span> this system is <span class="math inline">\(\Z\)</span> itself. For <span class="math inline">\(n=3\)</span> we must factor in <span class="math inline">\(\Z[\omega]\)</span> (<span class="math inline">\(\omega\)</span> a cube root of unity); for a general <span class="math inline">\(p\)</span>, in <span class="math inline">\(\Z[\zeta_p]\)</span>, where unique factorization often fails (Chapter 4). That is why Fermat’s method did not extend to the general case, and why the twentieth-century proof took a completely different road.</p>
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] The proof for <span class="math inline">\(n=4\)</span> means Wiles’s argument only has to handle odd primes <span class="math inline">\(p\)</span> (in fact the Frey–Ribet–Wiles chain requires <span class="math inline">\(p\ge5\)</span>; <span class="math inline">\(p=3\)</span> is covered by Euler’s result, see Chapters 3 and 13).</li>
+<li>[standard] The congruent-number curve <span class="math inline">\(y^2=x^3-N^2x\)</span> is the first concrete elliptic curve in this book; Chapters 5–7 use it to demonstrate the group law, point counts mod <span class="math inline">\(p\)</span>, and torsion points.</li>
+<li>[standard] The idea “height cannot decrease forever” echoes in the GRH proof too: the product formula and heights (Heights.lean) in Chapter 21 of the companion tutorial say “a nonzero integer has size at least 1”, the same plain but sharp fact as “positive integers cannot decrease forever” in descent.</li>
+<li>[standard] Formalization: Mathlib has long contained the proof for <span class="math inline">\(n=4\)</span> (theorem name <code>fermatLastTheoremFour</code>); Chapter 17 shows it.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Infinite descent: build a smaller solution from a solution, contradicting well-ordering.</li>
+<li><span class="math inline">\(x^4+y^4=z^2\)</span> has no solutions: the triple formula twice + “coprime product that is a square” once + descent. Hence <span class="math inline">\(n=4\)</span> holds.</li>
+<li>Fermat’s right triangle theorem: the area of a rational right triangle is not a square. It is equivalent to <span class="math inline">\(y^2=x^3-x\)</span> having no nontrivial rational points.</li>
+<li><span class="math inline">\(N\)</span> congruent ⇔ the elliptic curve <span class="math inline">\(y^2=x^3-N^2x\)</span> has a rational point with <span class="math inline">\(y\ne0\)</span>.</li>
+<li>The modern version of descent is “height + 2-descent”, which proves the Mordell–Weil theorem; but in number systems without unique factorization, naive descent does not work.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove by descent that <span class="math inline">\(\sqrt3\)</span> is irrational. (Hint: <span class="math inline">\(1&lt;p/q&lt;2\)</span>; try <span class="math inline">\((p,q)\mapsto(3q-p,\,p-q)\)</span>.)</li>
+<li>Starting from <span class="math inline">\((p,q)=(99,70)\)</span>, descend with the map <span class="math inline">\((p,q)\mapsto(2q-p,p-q)\)</span>, write out each step, and check that <span class="math inline">\(p^2-2q^2\)</span> only changes sign.</li>
+<li>Prove: if a solution of <span class="math inline">\(x^4+y^4=z^2\)</span> has <span class="math inline">\(\gcd(x,y)=1\)</span>, then <span class="math inline">\(z\)</span> is odd.</li>
+<li>★ Imitating Section 2.2, prove by descent that <span class="math inline">\(x^4-y^4=z^2\)</span> has no positive integer solutions.</li>
+<li>Deduce from the right triangle theorem that <span class="math inline">\(x^4+y^4=z^4\)</span> has no solutions. (Hint: if there were a solution, consider a Pythagorean triangle built from <span class="math inline">\((x^4 \text{ and } \ldots)\)</span>; more directly, take the triangle <span class="math inline">\((z^4-y^4,\ 2z^2y^2,\ z^4+y^4)\)</span> and look at its area.)</li>
+<li>Check that <span class="math inline">\(\big(\tfrac32,\tfrac{20}3,\tfrac{41}6\big)\)</span> is a right triangle of area 5, and find the corresponding point on <span class="math inline">\(y^2=x^3-25x\)</span>.</li>
+<li>Prove that for <span class="math inline">\(N=1\)</span> the curve <span class="math inline">\(y^2=x^3-x\)</span> has exactly 3 rational points with <span class="math inline">\(y=0\)</span>, and explain why the corresponding “triangles” are degenerate.</li>
+<li>★ Prove: <span class="math inline">\(N\)</span> is congruent if and only if there is a rational number <span class="math inline">\(x\)</span> such that <span class="math inline">\(x-N\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(x+N\)</span> are all squares of rationals. (This is Fibonacci’s formulation: three rational squares in arithmetic progression with common difference <span class="math inline">\(N\)</span>.)</li>
+</ol>
+</div>
+<h2 id="s2-6">Hints and answers</h2>
+<ol type="1">
+<li>If <span class="math inline">\(p^2=3q^2\)</span>, take <span class="math inline">\(q\)</span> minimal. Since <span class="math inline">\(1&lt;3&lt;4\)</span>, <span class="math inline">\(q&lt;p&lt;2q\)</span>. Let <span class="math inline">\(p&#39;=3q-p&gt;0\)</span> and <span class="math inline">\(q&#39;=p-q\)</span>; then <span class="math inline">\(0&lt;q&#39;&lt;q\)</span>, and expanding gives <span class="math inline">\(p&#39;^2-3q&#39;^2=2(3q^2-p^2)=0\)</span>, a smaller solution, contradiction.</li>
+<li><span class="math inline">\((99,70)\to(41,29)\to(17,12)\to(7,5)\to(3,2)\to(1,1)\)</span>, with invariants <span class="math inline">\(1,-1,1,-1,1,-1\)</span> in turn.</li>
+<li><span class="math inline">\((x^2,y^2,z)\)</span> is a primitive Pythagorean triple, and the hypotenuse is odd.</li>
+<li>Take <span class="math inline">\(z\)</span> (or <span class="math inline">\(x\)</span>) minimal. <span class="math inline">\(x^4=y^4+z^2\)</span> says <span class="math inline">\((y^2,z,x^2)\)</span> is a primitive Pythagorean triple. Split into the cases <span class="math inline">\(y\)</span> odd and <span class="math inline">\(y\)</span> even, apply the triple formula in each, and reduce twice as in Section 2.2 to get a solution with smaller <span class="math inline">\(x\)</span>.</li>
+<li>If <span class="math inline">\(x^4+y^4=z^4\)</span>, then the triangle <span class="math inline">\((z^4-y^4,\,2z^2y^2,\,z^4+y^4)\)</span> is Pythagorean (<span class="math inline">\(m=z^2,n=y^2\)</span>), with area <span class="math inline">\(z^2y^2(z^4-y^4)=z^2y^2x^4=(zyx^2)^2\)</span>, a square, contradicting the theorem.</li>
+<li><span class="math inline">\((3/2)(20/3)/2=5\)</span>; <span class="math inline">\(9/4+400/9=1681/36\)</span>. <span class="math inline">\(x=c^2/4=1681/144\)</span>, <span class="math inline">\(y=c(a^2-b^2)/8=\tfrac{41}6\cdot(\tfrac94-\tfrac{400}9)/8=-\tfrac{62279}{1728}\)</span>.</li>
+<li><span class="math inline">\(x^3-x=x(x-1)(x+1)=0\)</span> gives <span class="math inline">\(x=0,\pm1\)</span>. They correspond to degenerate cases such as <span class="math inline">\(c=0\)</span> or <span class="math inline">\(a=b\)</span>.</li>
+<li>Section 2.4 gives “⇒”. For “⇐”: if <span class="math inline">\(x-N=r^2\)</span>, <span class="math inline">\(x=s^2\)</span>, <span class="math inline">\(x+N=t^2\)</span>, let <span class="math inline">\(a=t-r\)</span>, <span class="math inline">\(b=t+r\)</span>, <span class="math inline">\(c=2s\)</span>; then <span class="math inline">\(a^2+b^2=2(r^2+t^2)=4x=c^2\)</span>, and the area is <span class="math inline">\(ab/2=(t^2-r^2)/2=N\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch01.html">← Chapter 1 Pythagorean triples and rational points on the unit circle</a><span></span><a href="ch03.html">Chapter 3 n = 3, Euler and the Eisenstein integers →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch02.js"></script><script>GRHW.mountAll()</script></body></html>

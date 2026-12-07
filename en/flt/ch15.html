@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 15 The gap and the repair: the Taylor–Wiles method · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="cur" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 15</div><h1>The gap and the repair: the Taylor–Wiles method</h1></div><nav class="ltoc"><a href="#s15-1">15.1 Autumn 1993: refereeing</a><a href="#s15-2">15.2 The Taylor–Wiles idea: let both sides grow together</a><a href="#s15-3">15.3 Patching and counting dimensions</a><a href="#s15-4">15.4 From “minimal” to general: Wiles’s induction</a><a href="#s15-5">15.5 Legacy: thirty years of modularity lifting</a><a href="#s15-6">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Know what the 1993 manuscript was missing: an <strong>Euler system</strong> controlling the size of the Selmer group.</li>
+<li>Learn how refereeing was done at the time, and how and when the mathematical community was convinced the proof was right.</li>
+<li>Understand the Taylor–Wiles repair: add auxiliary primes <span class="math inline">\(Q\)</span> so that <span class="math inline">\(R_Q\)</span> and <span class="math inline">\(\mathbb T_Q\)</span> “grow” together, then “patch” them into power series rings and get <span class="math inline">\(R=\mathbb T\)</span> by <strong>counting dimensions</strong>.</li>
+<li>Appreciate the power of the method: almost every modularity lifting theorem of the last thirty years descends from it.</li>
+</ul>
+<p>Prerequisites: Chapter 14 (<span class="math inline">\(R\)</span>, <span class="math inline">\(\mathbb T\)</span>, tangent spaces, the numerical criterion), Chapter 11 (<span class="math inline">\(\Z_\ell\)</span>, Chebotarev). Chapter 0 and the series page “The story of the proof of Fermat’s Last Theorem” tell more about the people and the details; this chapter keeps only what bears directly on the mathematics.</p>
+</div>
+<h2 id="s15-1">15.1 Autumn 1993: refereeing</h2>
+<p>After the Cambridge lectures of June 1993, Wiles submitted a manuscript of about 200 pages to <em>Inventiones Mathematicae</em>. According to Singh’s book, the editor Barry Mazur took the unusual step of appointing <strong>six</strong> referees and dividing the manuscript into six parts. Nick Katz was responsible for Chapter 3 (about 70 pages); he was at the IHÉS near Paris that summer and insisted on reviewing it together with Luc Illusie.</p>
+<p>The refereeing was plain hard work: read line by line, and write to the author about anything unclear. Katz and Wiles exchanged e-mails almost every day, and most questions were answered the same day. But one question Katz raised in late August never received an answer that satisfied him. By September Wiles realized this was not a slip but a fundamental flaw in the Kolyvagin–Flach part.</p>
+<p><strong>What was missing.</strong> Chapter 14 explained that <span class="math inline">\(R=\mathbb T\)</span> comes down to an upper bound for a Selmer group. Wiles’s plan was to extend Flach’s construction: build a Galois cohomology class for each auxiliary prime, with these classes compatible with one another so that they form an <strong>Euler system</strong>; given an Euler system, standard machinery (Kolyvagin’s method) bounds the Selmer group. Flach’s original construction only gave “one layer” of classes; Wiles needed to extend it to a whole compatible system, and in general that extension did not work.</p>
+<p>On 4 December 1993 Wiles acknowledged publicly by e-mail that there was a problem in the proof, saying he believed it could be fixed soon. Over the following months the pressure grew. From January 1994 his former student Richard Taylor, also one of the referees, came to Princeton to work with him.</p>
+<p><strong>19 September 1994.</strong> In Wiles’s own account, that morning he was trying to understand why the Kolyvagin–Flach method failed when he suddenly realized that, although it could not finish the proof on its own, it was exactly what was needed to make the <strong>Iwasawa theory</strong> approach he had abandoned three years earlier work. Two failed routes, taken together, went through. In October two manuscripts were completed and sent out: Wiles’s long paper and the short Taylor–Wiles paper (the latter carrying out the core argument of the repair). In May 1995 both papers appeared together in volume 141 of the <em>Annals of Mathematics</em>.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: How people were convinced</span></div>
+<p>The 1994 repaired version was shorter and “cleaner” than that of 1993: it avoided Euler systems entirely. Several factors led the community to accept it quickly:</p>
+<ul>
+<li>The core of the new argument (Section 15.3) is commutative algebra plus counting in Galois cohomology, without such a long technical chain, so experts could check it independently.</li>
+<li>Simplifications and generalizations appeared quickly: Faltings simplified the Taylor–Wiles argument; Diamond (1997) and Fujiwara recast it in the “patching” form used today; Diamond (1996) and Conrad–Diamond–Taylor (1999) removed some of the semistability conditions. Others being able to <strong>keep building</strong> on a proof is the strongest test.</li>
+<li>In August 1995 a ten-day instructional conference was held at Boston University; its lecture notes were later published as <em>Modular Forms and Fermat’s Last Theorem</em> (1997), explaining the whole proof to graduate students chapter by chapter.</li>
+<li>Thirty years later, the 2026 Lean formalization had a machine check the entire proof line by line (along the route of Darmon–Diamond–Taylor, Chapter 17).</li>
+</ul>
+</div>
+<h2 id="s15-2">15.2 The Taylor–Wiles idea: let both sides grow together</h2>
+<p>Comparing <span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbb T\)</span> directly is hard, because we do not know “what they look like”. The Taylor–Wiles idea:</p>
+<blockquote>
+<p>Choose some sets of auxiliary primes <span class="math inline">\(Q\)</span> and <strong>relax</strong> the conditions at <span class="math inline">\(Q\)</span> (allowing some ramification), getting larger rings <span class="math inline">\(R_Q\)</span> and <span class="math inline">\(\mathbb T_Q\)</span>. After relaxing, both sides become rings “with many degrees of freedom”; in the limit both are power series rings, and a surjection between two power series rings in the same number of variables can only be an isomorphism.</p>
+</blockquote>
+<p>Concretely, choose an integer <span class="math inline">\(n\ge1\)</span> and a set of primes <span class="math inline">\(Q=\{q_1,\dots,q_r\}\)</span> such that:</p>
+<ol type="1">
+<li><span class="math inline">\(q_i\equiv1\pmod{\ell^n}\)</span>;</li>
+<li><span class="math inline">\(\bar\rho(\mathrm{Frob}_{q_i})\)</span> has two <strong>distinct</strong> eigenvalues (enlarging the coefficient field <span class="math inline">\(\F\)</span> if necessary, e.g. <span class="math inline">\(\F_3\subset\F_9\)</span>);</li>
+<li><span class="math inline">\(r\)</span> equals a fixed number (the dimension of a “dual Selmer group”), independent of <span class="math inline">\(n\)</span>.</li>
+</ol>
+<p>The Chebotarev density theorem guarantees infinitely many candidates for conditions 1 and 2 (this needs <span class="math inline">\(\bar\rho\)</span> to stay irreducible when restricted to <span class="math inline">\(\Q(\zeta_\ell)\)</span>: exactly the technical hypothesis of Chapter 14). Condition 3 is a computation in Galois cohomology (Poitou–Tate duality): <span class="math inline">\(Q\)</span> can be chosen to “kill” the dual Selmer group, and the number of primes needed to kill it completely is exactly its dimension <span class="math inline">\(r\)</span>.</p>
+<div class="widget" data-wid="ch15-aux"><div class="wcap">Interactive demo: Finding Taylor–Wiles auxiliary primes: for a curve, ℓ and n, list the primes q ≡ 1 (mod ℓⁿ) with a_q² ≢ 4 (mod ℓ) (Frobenius has two distinct eigenvalues), and compare their proportion with Chebotarev&#39;s prediction<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s15-3">15.3 Patching and counting dimensions</h2>
+<p>For such a <span class="math inline">\(Q\)</span>, let <span class="math inline">\(\Delta_Q\)</span> be the <span class="math inline">\(\ell\)</span>-part of <span class="math inline">\(\prod_i(\Z/q_i)^\times\)</span>; it has a quotient <span class="math inline">\((\Z/\ell^n)^r\)</span>. Now look at both sides:</p>
+<p><strong>Galois side.</strong> <span class="math inline">\(R_Q\)</span> is the deformation ring allowing “a little ramification” at <span class="math inline">\(Q\)</span>. The inertia group at <span class="math inline">\(q_i\)</span> acts through <span class="math inline">\((\Z/q_i)^\times\)</span>, so <span class="math inline">\(R_Q\)</span> is naturally an <span class="math inline">\(\mathcal O[\Delta_Q]\)</span>-algebra. A computation in Galois cohomology gives: <span class="math display">\[R_Q\ \text{can be generated by}\ r\ \text{elements (as a complete }\mathcal O\text{-algebra)}.\]</span></p>
+<p><strong>Modular-form side.</strong> <span class="math inline">\(\mathbb T_Q\)</span> is the localized Hecke algebra of level <span class="math inline">\(N\prod q_i\)</span> (with <span class="math inline">\(\Gamma_1\)</span>-type structure), also an <span class="math inline">\(\mathcal O[\Delta_Q]\)</span>-algebra. The geometry of modular curves (crucially: <span class="math inline">\(\Delta_Q\)</span> acts <strong>freely</strong> on the space of modular forms) gives: <span class="math display">\[M_Q\ \text{(the corresponding space of modular forms) is a free}\ \mathcal O[\Delta_Q]\text{-module of rank independent of }Q;\quad M_Q/\mathfrak a_Q\cong M_\emptyset.\]</span></p>
+<p>So we have a diagram <span class="math display">\[\mathcal O[\Delta_Q]\ \longrightarrow\ R_Q\ \twoheadrightarrow\ \mathbb T_Q\ \curvearrowright\ M_Q.\]</span></p>
+<p><strong>Patching.</strong> Let <span class="math inline">\(n\to\infty\)</span>; each <span class="math inline">\(n\)</span> gives a <span class="math inline">\(Q_n\)</span>. All these data are finite objects (after reducing modulo a high enough power), with only finitely many possible “isomorphism types”; by the <strong>pigeonhole principle</strong> (or compactness) one can pick a subsequence that is compatible at every finite level. Taking the limit gives <span class="math display">\[\Lambda=\mathcal O[[S_1,\dots,S_r]]\ \longrightarrow\ R_\infty\ \twoheadrightarrow\ \mathbb T_\infty\ \curvearrowright\ M_\infty,\]</span> where <span class="math inline">\(\Lambda\)</span> comes from the limit of <span class="math inline">\(\mathcal O[\Delta_{Q_n}]\)</span> (the limit of <span class="math inline">\(\mathcal O[(\Z/\ell^n)^r]\)</span> is the power series ring in <span class="math inline">\(r\)</span> variables), and:</p>
+<ul>
+<li><span class="math inline">\(R_\infty\)</span> is generated by <span class="math inline">\(r\)</span> elements, so it is a quotient of <span class="math inline">\(\mathcal O[[x_1,\dots,x_r]]\)</span>;</li>
+<li><span class="math inline">\(M_\infty\)</span> is a <strong>free</strong> <span class="math inline">\(\Lambda\)</span>-module.</li>
+</ul>
+<p><strong>Counting dimensions.</strong> The free <span class="math inline">\(\Lambda\)</span>-module <span class="math inline">\(M_\infty\)</span> has “dimension” <span class="math inline">\(\dim\Lambda=r+1\)</span>; it is a faithful module over <span class="math inline">\(R_\infty\)</span>, so <span class="math inline">\(\dim R_\infty\ge r+1\)</span>. But <span class="math inline">\(R_\infty\)</span> is a quotient of <span class="math inline">\(\mathcal O[[x_1,\dots,x_r]]\)</span> (of dimension <span class="math inline">\(r+1\)</span>, and an integral domain), and a quotient of dimension <span class="math inline">\(\ge r+1\)</span> can only be the ring itself: <span class="math display">\[\mathcal O[[x_1,\dots,x_r]]\ \xrightarrow{\ \sim\ }\ R_\infty\ \xrightarrow{\ \sim\ }\ \mathbb T_\infty.\]</span> Finally, “set the auxiliary variables to 0” (divide by the augmentation ideal of <span class="math inline">\(\Lambda\)</span>) to return to the original level: <span class="math inline">\(R=\mathbb T\)</span>, and both are complete intersections.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: An analogy</span></div>
+<p>To prove that a surjection <span class="math inline">\(f:A\to B\)</span> is an isomorphism, if <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are finite-dimensional vector spaces it suffices to compare dimensions. <span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbb T\)</span> themselves have “dimension” 1 (they are finite <span class="math inline">\(\mathcal O\)</span>-algebras), so comparing tells us nothing. The Taylor–Wiles trick “thickens” the problem by <span class="math inline">\(r\)</span> dimensions: in the thickened world, <span class="math inline">\(R_\infty\)</span> is <strong>at most</strong> a power series ring in <span class="math inline">\(r\)</span> variables (an upper bound on the number of generators, from the Galois side), and <span class="math inline">\(\mathbb T_\infty\)</span> is <strong>at least</strong> a power series ring in <span class="math inline">\(r\)</span> variables (freeness, from the modular-form side). Upper and lower bounds meet and squeeze out an isomorphism.</p>
+</div>
+<h2 id="s15-4">15.4 From “minimal” to general: Wiles’s induction</h2>
+<p>The Taylor–Wiles argument directly handles the <strong>minimal</strong> case: the local conditions on <span class="math inline">\(R\)</span> are as strict as possible (lifts are unramified wherever <span class="math inline">\(\bar\rho\)</span> is). But <span class="math inline">\(\rho_{E,\ell}\)</span> may be ramified at primes where <span class="math inline">\(\bar\rho\)</span> is unramified (as in Chapter 13, where the Frey-type curve is ramified at <span class="math inline">\(\ell\mid abc\)</span>).</p>
+<p>Wiles completed the induction with the numerical criterion of Chapter 14: each time ramification is allowed at one more prime <span class="math inline">\(q\)</span>,</p>
+<ul>
+<li>the Selmer group (Galois side) grows by at most an explicitly computable factor;</li>
+<li>the congruence module (modular-form side) grows by exactly the same factor. This step uses <strong>Ihara’s lemma</strong> (also used by Ribet in Chapter 13) and “level-raising” congruences.</li>
+</ul>
+<p>Since both sides grow by the same amount, the numerical criterion passes from the minimal case to the general case. So <span class="math inline">\(R=\mathbb T\)</span> also holds for general semistable-type conditions.</p>
+<div class="widget" data-wid="ch15-timeline"><div class="wcap">Interactive demo: 1986–1995: from Ribet to volume 141 of the Annals; click an event to see what it corresponds to in the mathematics (which chapter, which step)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s15-5">15.5 Legacy: thirty years of modularity lifting</h2>
+<p>The Taylor–Wiles method went on to become one of the most powerful tools in number theory:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Result</th>
+<th>Relation to Taylor–Wiles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2001</td>
+<td>Breuil–Conrad–Diamond–Taylor: all elliptic curves over <span class="math inline">\(\Q\)</span> are modular</td>
+<td>delicate local analysis at <span class="math inline">\(\ell=3\)</span></td>
+</tr>
+<tr class="even">
+<td>2008–2011</td>
+<td>the Sato–Tate conjecture (Clozel, Harris, Shepherd-Barron, Taylor and others)</td>
+<td>generalization to <span class="math inline">\(\mathrm{GL}_n\)</span>, needing “potential modularity” of symmetric powers</td>
+</tr>
+<tr class="odd">
+<td>2009</td>
+<td>Khare–Wintenberger: Serre’s modularity conjecture</td>
+<td>induction using modularity lifting</td>
+</tr>
+<tr class="even">
+<td>2010</td>
+<td>Kisin: local conditions at <span class="math inline">\(\ell\)</span>, a general method with “framed deformation rings”</td>
+<td>the standard form of modern patching</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>Freitas–Le Hung–Siksek: elliptic curves over real quadratic fields are modular</td>
+<td>extension to totally real fields</td>
+</tr>
+<tr class="even">
+<td>2018–</td>
+<td>Calegari–Geraghty, and the “ten-author” paper (Allen et al.), breakthroughs for imaginary quadratic fields and more</td>
+<td>new variants of patching when the dimensions of <span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbb T\)</span> no longer match</td>
+</tr>
+</tbody>
+</table>
+<p>Every row of this table can be read as “one more application of <span class="math inline">\(R=\mathbb T\)</span>”. Fermat’s Last Theorem was only the first domino.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] The modern write-up of Taylor–Wiles patching: Diamond, <em>The Taylor–Wiles construction and multiplicity one</em> (Invent. Math. 1997).</li>
+<li>[standard] Anthropic’s Lean formalization had to write out the limit argument of patching (pigeonhole principle + inverse limits) in full; this kind of “finite but enormous” combinatorial argument is exactly what machines are good at checking and humans tend to abbreviate (Chapter 17).</li>
+<li>[vs. GRH] The core of the GRH proof is also a kind of “squeeze”: a sum over primes gives an upper bound, integrality (a nonzero integer is ≥ 1) gives a lower bound, and the two are incompatible. In Taylor–Wiles the upper bound (number of generators) and the lower bound (freeness) are exactly equal, which yields an isomorphism rather than a contradiction. In temperament one is a “collision”, the other a “meeting”.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>The 1993 gap: the Euler system (extending Kolyvagin–Flach) could not be built, so there was no upper bound for the Selmer group. Found by the referee Katz (with Illusie).</li>
+<li>The September 1994 repair: the Taylor–Wiles method. Auxiliary primes <span class="math inline">\(q\equiv1\pmod{\ell^n}\)</span> make <span class="math inline">\(R_Q\)</span> and <span class="math inline">\(\mathbb T_Q\)</span> grow together; patching gives <span class="math inline">\(\Lambda\to R_\infty\to\mathbb T_\infty\)</span>; “at most <span class="math inline">\(r\)</span> generators” and freeness squeeze out an isomorphism.</li>
+<li>Minimal case + induction via the numerical criterion (Ihara’s lemma) ⇒ the general semistable case.</li>
+<li>Descendants of the method: BCDT, Sato–Tate, Serre’s conjecture, modularity over totally real fields, …</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Explain why <span class="math inline">\((\Z/q)^\times\)</span> has a quotient <span class="math inline">\(\Z/\ell^n\)</span> when <span class="math inline">\(q\equiv1\pmod{\ell^n}\)</span>.</li>
+<li>Use Dirichlet’s theorem to show that there are infinitely many primes <span class="math inline">\(q\equiv1\pmod{3^n}\)</span>, with density <span class="math inline">\(1/\varphi(3^n)\)</span>.</li>
+<li>Let <span class="math inline">\(q\equiv1\pmod\ell\)</span>, so that <span class="math inline">\(\det\bar\rho(\mathrm{Frob}_q)=q\equiv1\)</span>. Prove: the eigenvalues are distinct <span class="math inline">\(\iff a_q^2\not\equiv4\pmod\ell\)</span>. What proportion of <span class="math inline">\(\mathrm{SL}_2(\F_\ell)\)</span> consists of such matrices (<span class="math inline">\(\ell=3,5\)</span>)?</li>
+<li>Prove that <span class="math inline">\(\mathcal O[\Z/\ell^n]\cong\mathcal O[S]/((1+S)^{\ell^n}-1)\)</span>, and explain why it “tends to” <span class="math inline">\(\mathcal O[[S]]\)</span> as <span class="math inline">\(n\to\infty\)</span>.</li>
+<li>Let <span class="math inline">\(A=k[[x_1,\dots,x_r]]\)</span> and <span class="math inline">\(I\ne0\)</span> an ideal. Why is <span class="math inline">\(\dim A/I&lt;r\)</span>? (This is the “a proper quotient of a domain has strictly smaller dimension” step of the dimension count.)</li>
+<li>Why is “others can keep building on the proof” a stronger test than “the referees finished reading it”?</li>
+<li>★ In the interactive demo, compare the actual proportion of auxiliary primes for ℓ = 3, 5, 7 with the prediction of Exercise 3.</li>
+<li>★ Why does the Taylor–Wiles method need <span class="math inline">\(\bar\rho\)</span> to stay irreducible when restricted to <span class="math inline">\(\Q(\zeta_\ell)\)</span>? (Hint: otherwise conditions 1 and 2 might contradict each other.)</li>
+</ol>
+</div>
+<h2 id="s15-6">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\((\Z/q)^\times\)</span> is cyclic of order <span class="math inline">\(q-1\)</span>, and <span class="math inline">\(\ell^n\mid q-1\)</span>.</li>
+<li>Dirichlet: the primes in each residue class coprime to the modulus <span class="math inline">\(m\)</span> have density <span class="math inline">\(1/\varphi(m)\)</span>.</li>
+<li>The characteristic polynomial <span class="math inline">\(x^2-a_qx+1\)</span> has two distinct roots exactly when its discriminant <span class="math inline">\(a_q^2-4\)</span> is nonzero. <span class="math inline">\(\mathrm{SL}_2(\F_\ell)\)</span> has <span class="math inline">\(\ell(\ell^2-1)\)</span> elements, of which <span class="math inline">\(\ell^2\)</span> have trace <span class="math inline">\(2\)</span> (the identity plus <span class="math inline">\(\ell^2-1\)</span> nontrivial unipotents) and likewise <span class="math inline">\(\ell^2\)</span> have trace <span class="math inline">\(-2\)</span>. So the proportion is <span class="math inline">\(1-\frac{2\ell}{\ell^2-1}\)</span>: <span class="math inline">\(\frac14\)</span> for <span class="math inline">\(\ell=3\)</span> (only the trace-0 elements, with eigenvalues <span class="math inline">\(\pm i\in\F_9\)</span>, which is why <span class="math inline">\(\F_3\)</span> must be extended to <span class="math inline">\(\F_9\)</span>), and <span class="math inline">\(\frac7{12}\)</span> for <span class="math inline">\(\ell=5\)</span>.</li>
+<li><span class="math inline">\(\Z/\ell^n\)</span> is generated by <span class="math inline">\(g\)</span>; put <span class="math inline">\(S=g-1\)</span>. As <span class="math inline">\(n\to\infty\)</span>, <span class="math inline">\((1+S)^{\ell^n}-1\to0\)</span> (in the <span class="math inline">\((\ell,S)\)</span>-adic topology).</li>
+<li><span class="math inline">\(A\)</span> is an <span class="math inline">\(r\)</span>-dimensional domain; a nonzero ideal contains a non-zero-divisor, and dividing by it lowers the dimension.</li>
+<li>To keep using a proof you must truly understand and depend on every step; errors tend to surface when it is generalized.</li>
+<li>For curves whose image is all of <span class="math inline">\(\mathrm{GL}_2(\F_\ell)\)</span> the proportions are close to <span class="math inline">\(\frac14,\frac7{12},\frac{17}{24}\)</span>; when <span class="math inline">\(\bar\rho\)</span> is reducible (such as 11a with <span class="math inline">\(\ell=5\)</span>) they deviate noticeably.</li>
+<li>If <span class="math inline">\(\bar\rho|_{G_{\Q(\zeta_\ell)}}\)</span> is reducible, the Frobenius elements of all <span class="math inline">\(q\equiv1\pmod\ell\)</span> (primes that split completely in <span class="math inline">\(\Q(\zeta_\ell)\)</span>) might lie in a Borel or other special subgroup, with no element having “two distinct eigenvalues”.</li>
+</ol>
+<div class="pn"><a href="ch14.html">← Chapter 14 Wiles: deformation rings, Hecke algebras and R = T</a><span></span><a href="ch16.html">Chapter 16 Replaying the whole proof →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch15.js"></script><script>GRHW.mountAll()</script></body></html>

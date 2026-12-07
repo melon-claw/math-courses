@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 6 Reduction mod p, point counts a_p and the Hasse bound · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="cur" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 6</div><h1>Reduction mod p, point counts a_p and the Hasse bound</h1></div><nav class="ltoc"><a href="#s6-1">6.1 Elliptic curves over finite fields</a><a href="#s6-2">6.2 The point-count formula and a_p</a><a href="#s6-3">6.3 Bad reduction, the conductor and semistability</a><a href="#s6-4">6.4 Statistics of <span class="math inline">\(a_p\)</span>: Sato–Tate and CM</a><a href="#s6-5">6.5 A striking coincidence</a><a href="#s6-6">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Reduce an elliptic curve “mod <span class="math inline">\(p\)</span>”, count points over the finite field <span class="math inline">\(\F_p\)</span>, and define the key data of the whole proof: <span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span>.</li>
+<li>Write the point count as a sum of Legendre symbols, and understand what the Hasse bound <span class="math inline">\(|a_p|\le2\sqrt p\)</span> means: it is “the Riemann hypothesis for curves”.</li>
+<li>Distinguish good from bad reduction (multiplicative, additive), and define the <strong>conductor</strong> and <strong>semistable</strong>. Both are hypotheses of Wiles’s theorem.</li>
+<li>See the statistics of <span class="math inline">\(a_p\)</span> (the Sato–Tate distribution and the CM exception), and discover a striking coincidence on the curve <span class="math inline">\(y^2+y=x^3-x^2\)</span>, a preview of the modularity theorem in Chapter 10.</li>
+</ul>
+<p>Prerequisites: Chapter 5; Section 1.7 (counting points mod <span class="math inline">\(p\)</span>); congruences and the Legendre symbol (Chapters 5 and 7 of the companion tutorial).</p>
+</div>
+<p>From beginning to end, the modern proof of Fermat’s equation compares two sequences of integers: the <span class="math inline">\(a_p\)</span> of an elliptic curve and the Fourier coefficients <span class="math inline">\(a_p\)</span> of a modular form. This chapter defines the first sequence.</p>
+<h2 id="s6-1">6.1 Elliptic curves over finite fields</h2>
+<p><span class="math inline">\(\F_p=\Z/p\Z\)</span> is the field with <span class="math inline">\(p\)</span> elements: you can add, subtract, multiply, and divide by nonzero elements. All the formulas of Chapter 5 (the discriminant, chords and tangents) only use these four operations, so they make sense over <span class="math inline">\(\F_p\)</span> as well, as long as <span class="math inline">\(p\ne2,3\)</span> (for <span class="math inline">\(p=2,3\)</span> use the general Weierstrass equation) and <span class="math inline">\(\Delta\not\equiv0\pmod p\)</span>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Reduction mod p</span></div>
+<p>Let <span class="math inline">\(E:y^2=x^3+ax+b\)</span> with <span class="math inline">\(a,b\in\Z\)</span>. Reducing the coefficients mod <span class="math inline">\(p\)</span> gives a curve <span class="math inline">\(\tilde E\)</span> over <span class="math inline">\(\F_p\)</span>. If <span class="math inline">\(p\nmid\Delta\)</span>, then <span class="math inline">\(\tilde E\)</span> is still an elliptic curve, and we say <span class="math inline">\(E\)</span> has <strong>good reduction</strong> at <span class="math inline">\(p\)</span>. Then <span class="math inline">\(\tilde E(\F_p)\)</span> (including the point at infinity <span class="math inline">\(O\)</span>) is a finite commutative group.</p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: y² = x³ + 2x + 2 mod 17</span></div>
+<p><span class="math inline">\(\Delta=-16(32+108)=-2240=-2^6\cdot5\cdot7\)</span> and <span class="math inline">\(17\nmid\Delta\)</span>: good reduction. Checking <span class="math inline">\(x=0,\dots,16\)</span> one by one gives 18 affine points; with <span class="math inline">\(O\)</span> that makes 19. Since 19 is prime, the group is cyclic, <span class="math inline">\(\Z/19\)</span>, and any nonzero point is a generator, for example <span class="math inline">\(G=(5,1)\)</span>: <span class="math inline">\(5^3+10+2=137=8\cdot17+1\equiv1=1^2\)</span>. ✓ (This example is used in Book 4 of the post-quantum cryptography course to demonstrate elliptic curve cryptography.)</p>
+</div>
+<div class="widget" data-wid="ch06-grid"><div class="wcap">Interactive demo: Plot the points of y² ≡ x³ + ax + b (mod p) on a p × p grid: drag p, a, b to see the point count and a_p<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s6-2">6.2 The point-count formula and a_p</h2>
+<p>For each <span class="math inline">\(x\in\F_p\)</span>, the number of <span class="math inline">\(y\)</span> with <span class="math inline">\(y^2=f(x)\)</span> (where <span class="math inline">\(f(x)=x^3+ax+b\)</span>) is <span class="math display">\[1+\Big(\frac{f(x)}{p}\Big)=\begin{cases}2,&amp; f(x)\text{ a nonzero square},\\ 1,&amp; f(x)=0,\\ 0,&amp; f(x)\text{ not a square}.\end{cases}\]</span> (<span class="math inline">\(\left(\frac{\cdot}{p}\right)\)</span> is the Legendre symbol, Chapter 7 of the companion tutorial.) Summing over all <span class="math inline">\(x\)</span> and adding <span class="math inline">\(O\)</span>: <span class="math display">\[\#\tilde E(\F_p)=1+\sum_{x\in\F_p}\Big(1+\Big(\frac{f(x)}p\Big)\Big)=p+1+\sum_{x\in\F_p}\Big(\frac{f(x)}p\Big).\]</span></p>
+<div class="box def"><div class="bl">Definition<span class="bt">: a_p</span></div>
+<p>For a prime <span class="math inline">\(p\)</span> of good reduction, <span class="math display">\[a_p(E)=p+1-\#\tilde E(\F_p)=-\sum_{x\in\F_p}\Big(\frac{x^3+ax+b}p\Big).\]</span></p>
+</div>
+<p>“<span class="math inline">\(p+1\)</span>” is the expected value: if <span class="math inline">\(f(x)\)</span> is a square or a non-square with equal chance, each <span class="math inline">\(x\)</span> contributes 1 point on average, plus <span class="math inline">\(O\)</span>. <span class="math inline">\(a_p\)</span> is <strong>the error, the deviation from expectation</strong>. Compare Section 1.7: for the circle the error <span class="math inline">\(p-\#=\chi_{-4}(p)=\pm1\)</span> is very regular; the error <span class="math inline">\(a_p\)</span> for an elliptic curve looks far more chaotic.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hasse, 1933</span></div>
+<p>For a prime <span class="math inline">\(p\)</span> of good reduction, <span class="math display">\[|a_p|\le2\sqrt p.\]</span></p>
+</div>
+<p>If the values <span class="math inline">\(\left(\frac{f(x)}p\right)\)</span> behaved like independent random <span class="math inline">\(\pm1\)</span>, their sum would be of size about <span class="math inline">\(\sqrt p\)</span> (a random walk). Hasse’s theorem says this sum <strong>never</strong> exceeds <span class="math inline">\(2\sqrt p\)</span>.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why it is called “the Riemann hypothesis for curves”</span></div>
+<p>For a curve over <span class="math inline">\(\F_p\)</span> one can define a zeta function that records its point counts over <span class="math inline">\(\F_p,\F_{p^2},\F_{p^3},\dots\)</span>. For an elliptic curve it equals <span class="math display">\[Z(T)=\frac{1-a_pT+pT^2}{(1-T)(1-pT)}.\]</span> The two roots <span class="math inline">\(\alpha^{-1},\bar\alpha^{-1}\)</span> of the numerator <span class="math inline">\(1-a_pT+pT^2\)</span> satisfy <span class="math inline">\(\alpha+\bar\alpha=a_p\)</span> and <span class="math inline">\(\alpha\bar\alpha=p\)</span>. The Hasse bound <span class="math inline">\(|a_p|\le2\sqrt p\)</span> is equivalent to the discriminant <span class="math inline">\(a_p^2-4p\le0\)</span>, that is, <span class="math inline">\(\alpha,\bar\alpha\)</span> are complex conjugates with <span class="math inline">\(|\alpha|=\sqrt p\)</span>. Substituting <span class="math inline">\(T=p^{-s}\)</span>, this says exactly that “all zeros lie on <span class="math inline">\(\Re s=\tfrac12\)</span>”. Weil (1948) generalized this to all curves, and Deligne (1974) to all algebraic varieties.</p>
+<p>This is a member of the Riemann hypothesis family that <strong>has been proved</strong>. The companion tutorial (GRH) deals with the hardest member of the family, the one over number fields.</p>
+</div>
+<p>From <span class="math inline">\(\alpha\)</span> one can also compute the point counts over <span class="math inline">\(\F_{p^k}\)</span>: <span class="math inline">\(\#\tilde E(\F_{p^k})=p^k+1-\alpha^k-\bar\alpha^k\)</span>. So <strong>a single integer <span class="math inline">\(a_p\)</span> determines the point counts over all <span class="math inline">\(\F_{p^k}\)</span></strong>. That is one reason <span class="math inline">\(a_p\)</span> matters so much; Chapter 12 interprets <span class="math inline">\(\alpha,\bar\alpha\)</span> as the two eigenvalues of the Frobenius map.</p>
+<h2 id="s6-3">6.3 Bad reduction, the conductor and semistability</h2>
+<p>When <span class="math inline">\(p\mid\Delta\)</span>, the curve mod <span class="math inline">\(p\)</span> has a singular point. There are two kinds:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Singular point</th>
+<th>Example</th>
+<th>Value assigned to <span class="math inline">\(a_p\)</span></th>
+<th>Conductor exponent <span class="math inline">\(f_p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>good</td>
+<td>none</td>
+<td></td>
+<td><span class="math inline">\(p+1-\#\tilde E(\F_p)\)</span></td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>multiplicative</td>
+<td>node (self-crossing, two tangents)</td>
+<td><span class="math inline">\(y^2=x^3+x^2\)</span></td>
+<td>split <span class="math inline">\(+1\)</span>, non-split <span class="math inline">\(-1\)</span></td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>additive</td>
+<td>cusp (one tangent)</td>
+<td><span class="math inline">\(y^2=x^3\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\ge2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 6.1. Reduction types. “Split” means the slopes of the two tangents at the node lie in <span class="math inline">\(\F_p\)</span>.</p>
+<p>There is a trap: one curve has many equations. Substituting <span class="math inline">\(x\mapsto u^2x\)</span>, <span class="math inline">\(y\mapsto u^3y\)</span> in <span class="math inline">\(y^2=x^3+ax+b\)</span> gives <span class="math inline">\(y^2=x^3+u^{-4}ax+u^{-6}b\)</span>, with discriminant <span class="math inline">\(u^{-12}\Delta\)</span>. One must first choose a <strong>minimal model</strong>, making <span class="math inline">\(\Delta\)</span> as small as possible, before talking about reduction types. For example <span class="math inline">\(y^2=x^3+16\)</span> has <span class="math inline">\(\Delta=-2^{12}\cdot3^3\)</span> and looks very bad at 2, but in the general Weierstrass form <span class="math inline">\(y^2+y=x^3\)</span> it has <span class="math inline">\(\Delta=-27\)</span> and good reduction at 2.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Conductor and semistability</span></div>
+<p>The <strong>conductor</strong> of an elliptic curve <span class="math inline">\(E/\Q\)</span> is <span class="math display">\[N_E=\prod_{p\text{ bad}}p^{f_p},\]</span> where <span class="math inline">\(f_p=1\)</span> for multiplicative reduction and <span class="math inline">\(f_p\ge2\)</span> for additive reduction (<span class="math inline">\(f_p=2\)</span> when <span class="math inline">\(p\ge5\)</span>; for <span class="math inline">\(p=2,3\)</span> it can be larger, at most <span class="math inline">\(2^8\)</span> and <span class="math inline">\(3^5\)</span>). If <span class="math inline">\(E\)</span> has no additive reduction, i.e. <span class="math inline">\(N_E\)</span> is squarefree, <span class="math inline">\(E\)</span> is called <strong>semistable</strong>.</p>
+</div>
+<p>The conductor is more “intrinsic” than the discriminant: it records only which primes are bad and how bad, and does not depend on the model. In Chapter 10 the conductor <span class="math inline">\(N_E\)</span> will equal the <strong>level</strong> of the corresponding modular form.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The Frey curve is semistable</span></div>
+<p>Let <span class="math inline">\(a^p+b^p=c^p\)</span> with <span class="math inline">\(p\ge5\)</span> and <span class="math inline">\(a,b,c\)</span> pairwise coprime, arranged and signed so that <span class="math inline">\(a\equiv-1\pmod4\)</span> and <span class="math inline">\(b\)</span> is even. Then the Frey curve <span class="math inline">\(y^2=x(x-a^p)(x+b^p)\)</span> is semistable, with conductor <span class="math display">\[N=\prod_{\ell\mid abc}\ell=\operatorname{rad}(abc).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea</span></div>
+<p>For an odd prime <span class="math inline">\(\ell\mid abc\)</span>: exactly two of the three roots <span class="math inline">\(0,a^p,-b^p\)</span> agree mod <span class="math inline">\(\ell\)</span> (since <span class="math inline">\(a,b,c\)</span> are pairwise coprime, <span class="math inline">\(\ell\)</span> divides only one of them), so mod <span class="math inline">\(\ell\)</span> the cubic has a double but not a triple root: a node, i.e. multiplicative reduction. For <span class="math inline">\(\ell=2\)</span>: one must pass to a general Weierstrass equation (using <span class="math inline">\(a\equiv-1\pmod4\)</span> and <span class="math inline">\(32\mid b^p\)</span>), and one checks that the reduction at 2 is multiplicative too. For <span class="math inline">\(\ell\nmid abc\)</span>: <span class="math inline">\(\Delta=16(abc)^{2p}\)</span> is not divisible by <span class="math inline">\(\ell\)</span> (<span class="math inline">\(\ell\)</span> odd), so the reduction is good.</p>
+</div>
+<p>The word <strong>semistable</strong> returns in Chapter 14: what Wiles proved in 1994 is exactly “every semistable elliptic curve is modular”. He did not need all elliptic curves to be modular (that came in 2001), because the Frey curve happens to be semistable.</p>
+<h2 id="s6-4">6.4 Statistics of <span class="math inline">\(a_p\)</span>: Sato–Tate and CM</h2>
+<p>Normalize <span class="math inline">\(a_p\)</span> to <span class="math inline">\(a_p/(2\sqrt p)\in[-1,1]\)</span> and write it as <span class="math inline">\(\cos\theta_p\)</span> (<span class="math inline">\(\theta_p\in[0,\pi]\)</span>). How are the <span class="math inline">\(\theta_p\)</span> distributed?</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Sato–Tate (Clozel, Harris, Shepherd-Barron, Taylor and others, 2008–2011)</span></div>
+<p>If <span class="math inline">\(E/\Q\)</span> does not have complex multiplication (non-CM), then as <span class="math inline">\(p\)</span> runs over the primes, <span class="math inline">\(\theta_p\)</span> is equidistributed on <span class="math inline">\([0,\pi]\)</span> with respect to the density <span class="math display">\[\frac2\pi\sin^2\theta\,d\theta.\]</span></p>
+</div>
+<p>This distribution is high in the middle and low at the ends: <span class="math inline">\(a_p\)</span> rarely comes close to <span class="math inline">\(\pm2\sqrt p\)</span>. The proof uses powerful generalizations of Wiles’s modularity lifting method (one of the main authors, Richard Taylor, is the Taylor of Taylor–Wiles in Chapter 15).</p>
+<p>Curves <strong>with complex multiplication</strong> (CM) are the exception. For example:</p>
+<ul>
+<li><span class="math inline">\(y^2=x^3-x\)</span> (<span class="math inline">\(j=1728\)</span>, with the endomorphism <span class="math inline">\((x,y)\mapsto(-x,iy)\)</span>): <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(p\equiv3\pmod4\)</span>; for <span class="math inline">\(p\equiv1\pmod4\)</span>, write <span class="math inline">\(p=s^2+t^2\)</span> (<span class="math inline">\(s\)</span> odd); then <span class="math inline">\(a_p=\pm2s\)</span>. For example <span class="math inline">\(5=1^2+2^2\)</span>, <span class="math inline">\(a_5=-2\)</span>; <span class="math inline">\(13=3^2+2^2\)</span>, <span class="math inline">\(a_{13}=6\)</span>; <span class="math inline">\(29=5^2+2^2\)</span>, <span class="math inline">\(a_{29}=-10\)</span>. This is once again the world of “sums of two squares” and <span class="math inline">\(\Z[i]\)</span> from Chapter 1.</li>
+<li><span class="math inline">\(y^2=x^3+17\)</span> (<span class="math inline">\(j=0\)</span>, with the endomorphism <span class="math inline">\((x,y)\mapsto(\omega x,y)\)</span>): <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(p\equiv2\pmod3\)</span>; this is the world of <span class="math inline">\(\Z[\omega]\)</span> from Chapter 3.</li>
+</ul>
+<p>The <span class="math inline">\(a_p\)</span> of a CM curve are described completely by a Hecke character (the CM theta series of Section 23.8 of the companion tutorial); Deuring proved this in the 1950s, and these were the first elliptic curves known to be “modular”.</p>
+<div class="widget" data-wid="ch06-hasse"><div class="wcap">Interactive demo: Plot a_p against the Hasse envelope ±2√p for several curves and histogram a_p/(2√p): Sato–Tate versus CM<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s6-5">6.5 A striking coincidence</h2>
+<p>Consider the curve <span class="math display">\[E_{11}:\ y^2+y=x^3-x^2.\]</span> Its discriminant is <span class="math inline">\(-11\)</span>, so it is bad only at 11 (multiplicative), with conductor <span class="math inline">\(N=11\)</span>. It is one of the elliptic curves of smallest conductor. Counting points gives:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>2</th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+<th>29</th>
+<th>31</th>
+<th>37</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p(E_{11})\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Now change the subject completely. Expand the infinite product <span class="math display">\[q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2=q-2q^2-q^3+2q^4+q^5+2q^6-2q^7-2q^9-2q^{10}+q^{11}-2q^{12}+4q^{13}+\cdots\]</span> and look at the coefficients of <span class="math inline">\(q^p\)</span>: <span class="math display">\[-2,\ -1,\ 1,\ -2,\ 1,\ 4,\ -2,\ 0,\ -1,\ 0,\ 7,\ 3,\ \dots\]</span> <strong>Exactly the same!</strong> (Both rows have been checked by computer up to <span class="math inline">\(p=37\)</span>; the demo below checks into the thousands.)</p>
+<p>The left side counts points of a curve mod <span class="math inline">\(p\)</span>, pure algebra and number theory; the right side is a power series defined by an Euler-style infinite product that seems to have nothing to do with the curve. This power series is a <strong>modular form of level 11 and weight 2</strong> (Chapters 8–9). The modularity theorem (Chapter 10) asserts that <strong>every</strong> elliptic curve has such a “shadow” modular form, whose coefficients are the curve’s <span class="math inline">\(a_p\)</span> and whose level is the curve’s conductor. Eichler (1954) first discovered this example.</p>
+<div class="widget" data-wid="ch06-eta"><div class="wcap">Interactive demo: Side by side: a_p of y² + y = x³ − x² mod p and the coefficients of q∏(1−qⁿ)²(1−q¹¹ⁿ)²<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] <span class="math inline">\(a_p\)</span> is the “currency” of the whole proof: the modularity theorem says <span class="math inline">\(a_p(E)=a_p(f)\)</span>; Galois representations interpret <span class="math inline">\(a_p\)</span> as the trace of Frobenius (Chapter 12); Ribet’s level lowering and Wiles’s R = T are both theorems about “congruences of <span class="math inline">\(a_p\)</span> mod <span class="math inline">\(p\)</span>”.</li>
+<li>[standard] Semistability and the conductor: Wiles’s theorem covers only semistable curves; the Frey curve’s conductor <span class="math inline">\(\operatorname{rad}(abc)\)</span> is the starting point of level lowering in Chapter 13 (strip off the primes <span class="math inline">\(\ell\mid abc\)</span>, <span class="math inline">\(\ell\ne2\)</span>, one by one until only 2 remains).</li>
+<li>[standard] The Hasse bound is “the Riemann hypothesis over finite fields”. In the GRH proof, the weights of Galois representations in Chapter 26 of the companion tutorial and the Ramanujan conjecture in the Langlands program of Chapter 27 are generalizations of this bound. Chapter 21 of Book 4 of the post-quantum cryptography course also covers the role of the Hasse bound in ECC.</li>
+<li>[standard] The proof of the Sato–Tate theorem uses successors of the Taylor–Wiles method (automorphy lifting theorems); that thread is covered in Chapter 15.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Good reduction: <span class="math inline">\(p\nmid\Delta\)</span> (minimal model); <span class="math inline">\(a_p=p+1-\#\tilde E(\F_p)=-\sum_x\left(\frac{f(x)}p\right)\)</span>.</li>
+<li>Hasse: <span class="math inline">\(|a_p|\le2\sqrt p\)</span>, equivalent to the Riemann hypothesis for the curve’s zeta function; one <span class="math inline">\(a_p\)</span> determines the point counts over all <span class="math inline">\(\F_{p^k}\)</span>.</li>
+<li>Bad reduction is multiplicative (<span class="math inline">\(f_p=1\)</span>, <span class="math inline">\(a_p=\pm1\)</span>) or additive (<span class="math inline">\(f_p\ge2\)</span>, <span class="math inline">\(a_p=0\)</span>); conductor <span class="math inline">\(N_E=\prod p^{f_p}\)</span>; semistable ⇔ <span class="math inline">\(N_E\)</span> squarefree.</li>
+<li>The Frey curve is semistable with conductor <span class="math inline">\(\operatorname{rad}(abc)\)</span>.</li>
+<li>The <span class="math inline">\(a_p\)</span> of a non-CM curve follow the Sato–Tate distribution; for a CM curve half of the <span class="math inline">\(a_p\)</span> are 0.</li>
+<li>The <span class="math inline">\(a_p\)</span> of <span class="math inline">\(y^2+y=x^3-x^2\)</span> agree exactly with the coefficients of <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span>: the first example of the modularity theorem.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>By hand, find all affine points of <span class="math inline">\(y^2=x^3+2x+2\)</span> mod 17 and confirm there are 18.</li>
+<li>For <span class="math inline">\(y^2=x^3-x\)</span>, compute <span class="math inline">\(a_3,a_5,a_7\)</span> and check that <span class="math inline">\(a_5=-2\)</span>.</li>
+<li>Prove: if <span class="math inline">\(p\equiv3\pmod4\)</span>, then <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(y^2=x^3-x\)</span>. (Hint: <span class="math inline">\(f(-x)=-f(x)\)</span> and <span class="math inline">\(\left(\frac{-1}p\right)=-1\)</span>, so the contributions of <span class="math inline">\(x\)</span> and <span class="math inline">\(-x\)</span> cancel.)</li>
+<li>Prove: if <span class="math inline">\(p\equiv2\pmod3\)</span>, then <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(y^2=x^3+17\)</span>. (Hint: <span class="math inline">\(x\mapsto x^3\)</span> is a bijection of <span class="math inline">\(\F_p\)</span>.)</li>
+<li>Use <span class="math inline">\(\alpha+\bar\alpha=a_p\)</span>, <span class="math inline">\(\alpha\bar\alpha=p\)</span> to count the points of <span class="math inline">\(y^2=x^3+2x+2\)</span> over <span class="math inline">\(\F_{17^2}\)</span>.</li>
+<li>At which primes does <span class="math inline">\(y^2=x^3-x\)</span> have bad reduction? What is its conductor (hint: the answer is 32; the computation at 2 needs the general equation, or look it up in the LMFDB)? Is it semistable?</li>
+<li>★ Prove the claim of Section 6.3: for an odd prime <span class="math inline">\(\ell\mid abc\)</span>, the Frey curve mod <span class="math inline">\(\ell\)</span> has a node, not a cusp.</li>
+<li>★ Expand <span class="math inline">\(q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2\)</span> up to <span class="math inline">\(q^{13}\)</span> and check the coefficients in Section 6.5.</li>
+</ol>
+</div>
+<h2 id="s6-6">Hints and answers</h2>
+<ol type="1">
+<li>The squares mod 17 are <span class="math inline">\(\{0,1,2,4,8,9,13,15,16\}\)</span>. Computing <span class="math inline">\(f(x)=x^3+2x+2\bmod17\)</span> for each <span class="math inline">\(x\)</span>, there are 9 values of <span class="math inline">\(x\)</span> for which <span class="math inline">\(f(x)\)</span> is a nonzero square, each giving 2 points, 18 in total (no <span class="math inline">\(x\)</span> has <span class="math inline">\(f(x)=0\)</span>).</li>
+<li><span class="math inline">\(a_3=0\)</span>, <span class="math inline">\(a_5=-2\)</span>, <span class="math inline">\(a_7=0\)</span>. For <span class="math inline">\(p=5\)</span>: <span class="math inline">\(f(x)=x^3-x\)</span> takes the values <span class="math inline">\(0,0,1,4,0\)</span> at <span class="math inline">\(x=0,1,2,3,4\)</span>; the points are <span class="math inline">\((0,0),(1,0),(4,0),(2,\pm1),(3,\pm2)\)</span>, 7 affine points, 8 with <span class="math inline">\(O\)</span>, so <span class="math inline">\(a_5=6-8=-2\)</span>.</li>
+<li><span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>, so the sum is 0.</li>
+<li>As <span class="math inline">\(x\)</span> runs over <span class="math inline">\(\F_p\)</span>, so does <span class="math inline">\(x^3+17\)</span>, hence <span class="math inline">\(\sum_x\left(\frac{x^3+17}p\right)=\sum_u\left(\frac up\right)=0\)</span>.</li>
+<li><span class="math inline">\(a_{17}=17+1-19=-1\)</span>. <span class="math inline">\(\alpha^2+\bar\alpha^2=a_p^2-2p=1-34=-33\)</span>, so the count is <span class="math inline">\(289+1+33=323=17\cdot19\)</span>.</li>
+<li><span class="math inline">\(\Delta=64\)</span>, bad only at 2; conductor <span class="math inline">\(32=2^5\)</span>; not semistable (additive at 2).</li>
+<li>If <span class="math inline">\(\ell\mid a\)</span> (<span class="math inline">\(\ell\nmid bc\)</span>), the three roots <span class="math inline">\(0,a^p,-b^p\)</span> are <span class="math inline">\(0,0,-b^p\)</span> mod <span class="math inline">\(\ell\)</span>, and the last is nonzero (since <span class="math inline">\(\ell\nmid b\)</span>), so there is exactly a double root: a node. The cases <span class="math inline">\(\ell\mid b\)</span> and <span class="math inline">\(\ell\mid c\)</span> are similar (when <span class="math inline">\(\ell\mid c\)</span>, <span class="math inline">\(a^p\equiv-b^p\)</span>).</li>
+<li>See the demo in Section 6.5, or multiply out term by term with a computer.</li>
+</ol>
+<div class="pn"><a href="ch05.html">← Chapter 5 Elliptic curves and the chord-and-tangent group law</a><span></span><a href="ch07.html">Chapter 7 The structure of rational points: Mordell, torsion and Mazur →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch06.js"></script><script>GRHW.mountAll()</script></body></html>

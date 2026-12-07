@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 10 L-functions and the modularity theorem · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="cur" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 10</div><h1>L-functions and the modularity theorem</h1></div><nav class="ltoc"><a href="#s10-1">10.1 The L-function of an elliptic curve</a><a href="#s10-2">10.2 The L-function of a modular form and Hecke’s theorem</a><a href="#s10-3">10.3 Eichler–Shimura: from modular forms to elliptic curves</a><a href="#s10-4">10.4 The modularity theorem</a><a href="#s10-5">10.5 Why this is a “reciprocity law”</a><a href="#s10-6">10.6 Modularity ⇒ Fermat: a preview</a><a href="#s10-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Define the <span class="math inline">\(L\)</span>-function <span class="math inline">\(L(E,s)\)</span> of an elliptic curve and the <span class="math inline">\(L\)</span>-function <span class="math inline">\(L(f,s)\)</span> of a modular form, and see that they have exactly the same shape.</li>
+<li>Understand Hecke’s theorem: the <span class="math inline">\(L\)</span>-function of a modular form has an analytic continuation and a functional equation, by the same method Riemann used for <span class="math inline">\(\zeta\)</span>.</li>
+<li>Understand the Eichler–Shimura construction: building an elliptic curve from a weight-2 newform with rational coefficients.</li>
+<li>State the <strong>modularity theorem</strong> precisely in three equivalent forms, and know its history (Taniyama, Shimura, Weil) and which parts Wiles (1995) and BCDT (2001) proved.</li>
+<li>See that the modularity theorem is a distant descendant of quadratic reciprocity, and why it implies Fermat’s Last Theorem.</li>
+</ul>
+<p>Prerequisites: Chapter 6 (<span class="math inline">\(a_p\)</span>, conductor), Chapter 9 (newforms, Hecke operators); the <span class="math inline">\(\zeta\)</span> function and analytic continuation (Chapters 8–10 of the companion tutorial).</p>
+</div>
+<p>At the end of Chapter 6 the <span class="math inline">\(a_p\)</span> of the curve <span class="math inline">\(y^2+y=x^3-x^2\)</span> matched, one by one, the coefficients of a modular form of level 11. This chapter promotes that coincidence to a theorem: <strong>every</strong> rational elliptic curve has such a modular partner. That is the modularity theorem, and Fermat’s Last Theorem is a corollary.</p>
+<h2 id="s10-1">10.1 The L-function of an elliptic curve</h2>
+<p><span class="math inline">\(\zeta(s)=\prod_p(1-p^{-s})^{-1}\)</span> packages “all primes” into one function (Chapter 8 of the companion tutorial). In the same way we can package an elliptic curve’s data <span class="math inline">\(a_p\)</span> at all primes.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: L(E, s)</span></div>
+<p>Let <span class="math inline">\(E/\Q\)</span> have conductor <span class="math inline">\(N\)</span>. Define <span class="math display">\[L(E,s)=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{1-2s}}\ \prod_{p\mid N}\frac1{1-a_pp^{-s}},\]</span> where <span class="math inline">\(a_p=p+1-\#\tilde E(\F_p)\)</span> at good primes and <span class="math inline">\(a_p\in\{1,-1,0\}\)</span> at bad primes (split multiplicative, non-split multiplicative, additive; Table 6.1).</p>
+</div>
+<p>Expand it as a Dirichlet series <span class="math inline">\(L(E,s)=\sum_{n\ge1}a_nn^{-s}\)</span>. From the Hasse bound <span class="math inline">\(|a_p|\le2\sqrt p\)</span> one can show <span class="math inline">\(|a_n|\le d(n)\sqrt n\)</span> (<span class="math inline">\(d(n)\)</span> the number of divisors), so the series converges absolutely for <span class="math inline">\(\Re s&gt;\frac32\)</span>.</p>
+<p><strong>Why do the factors at good primes look like this?</strong> Section 6.2 said that <span class="math inline">\(1-a_pT+pT^2=(1-\alpha T)(1-\bar\alpha T)\)</span> encodes the point counts of the curve over all <span class="math inline">\(\F_{p^k}\)</span>. Setting <span class="math inline">\(T=p^{-s}\)</span> gives this factor. So <span class="math inline">\(L(E,s)\)</span> contains all the information of “counting points at every prime, over every finite field”.</p>
+<div class="widget" data-wid="ch10-bsd"><div class="wcap">Interactive demo: Redo the Birch–Swinnerton-Dyer experiment: how fast ∏ #E(F_p)/p grows for curves of rank 0, 1, 2, 3<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The L-function form of the BSD conjecture</span></div>
+<p>If <span class="math inline">\(L(E,s)\)</span> could be continued to <span class="math inline">\(s=1\)</span>, substituting formally would give <span class="math inline">\(\prod_p\frac{1}{1-a_p/p+1/p}=\prod_p\frac{p}{\#\tilde E(\F_p)}\)</span>. The BSD conjecture of Chapter 7 says: the order of vanishing of <span class="math inline">\(L(E,s)\)</span> at <span class="math inline">\(s=1\)</span> equals the rank <span class="math inline">\(r\)</span>. But there is a problem: the Euler product only converges for <span class="math inline">\(\Re s&gt;\frac32\)</span>, and <span class="math inline">\(s=1\)</span> lies outside! <strong>Without analytic continuation the BSD conjecture cannot even be stated.</strong> And analytic continuation is precisely a consequence of the modularity theorem (Section 10.2).</p>
+</div>
+<h2 id="s10-2">10.2 The L-function of a modular form and Hecke’s theorem</h2>
+<p>Let <span class="math inline">\(f=\sum a_nq^n\in S_2(\Gamma_0(N))\)</span> be a newform. Define <span class="math display">\[L(f,s)=\sum_{n\ge1}\frac{a_n}{n^s}=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{1-2s}}\prod_{p\mid N}\frac1{1-a_pp^{-s}}.\]</span> (The Euler product comes from Section 9.3: the coefficients of an eigenform are multiplicative and satisfy the prime-power recurrence.)</p>
+<p><strong>Exactly the same shape as <span class="math inline">\(L(E,s)\)</span>.</strong> The modularity theorem says that for every <span class="math inline">\(E\)</span> there is an <span class="math inline">\(f\)</span> making the two equal.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hecke, 1936</span></div>
+<p>Let <span class="math inline">\(f\in S_2(\Gamma_0(N))\)</span> be a newform, and put <span class="math display">\[\Lambda(f,s)=N^{s/2}(2\pi)^{-s}\Gamma(s)L(f,s).\]</span> Then <span class="math inline">\(\Lambda(f,s)\)</span> extends to a holomorphic function on the whole complex plane and satisfies the functional equation <span class="math display">\[\Lambda(f,s)=\varepsilon\,\Lambda(f,2-s),\qquad\varepsilon=\pm1.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea (exactly parallel to Riemann&#39;s ζ)</span></div>
+<p>The key is the <strong>Mellin transform</strong> (Chapter 11 of the companion tutorial): <span class="math display">\[\int_0^\infty f(iy)\,y^{s-1}\,dy=\sum_na_n\int_0^\infty e^{-2\pi ny}y^{s-1}dy=(2\pi)^{-s}\Gamma(s)L(f,s).\]</span> A newform is also an eigenvector of the <strong>Atkin–Lehner involution</strong> <span class="math inline">\(W_N:\tau\mapsto-1/(N\tau)\)</span>: <span class="math inline">\(f(-1/(N\tau))=\varepsilon&#39; N\tau^2f(\tau)\)</span>. Split the integral as <span class="math inline">\(\int_0^{1/\sqrt N}+\int_{1/\sqrt N}^\infty\)</span> and substitute <span class="math inline">\(y\mapsto1/(Ny)\)</span> in the first piece; both pieces become integrals over <span class="math inline">\([1/\sqrt N,\infty)\)</span>. Since <span class="math inline">\(f(iy)\)</span> decays exponentially as <span class="math inline">\(y\to\infty\)</span> (a cusp form), both integrals converge for all <span class="math inline">\(s\)</span>, giving the continuation and the functional equation. This is the same trick Riemann used with the theta function, <span class="math inline">\(\theta(-1/\tau)=\sqrt{\tau/i}\,\theta(\tau)\)</span>, to prove the functional equation of <span class="math inline">\(\zeta\)</span> (Chapter 10 of the companion tutorial).</p>
+</div>
+<p>The center of the functional equation is <span class="math inline">\(s=1\)</span>, exactly the point BSD cares about. When <span class="math inline">\(\varepsilon=-1\)</span>, <span class="math inline">\(\Lambda(f,1)=-\Lambda(f,1)\)</span> forces <span class="math inline">\(L(f,1)=0\)</span>, so the “root number” <span class="math inline">\(\varepsilon\)</span> predicts the parity of the rank.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: L(E₁₁, 1)</span></div>
+<p>For <span class="math inline">\(f_{11}\)</span>, <span class="math inline">\(\varepsilon=+1\)</span>, and the functional equation gives a rapidly convergent series <span class="math display">\[L(f,1)=2\sum_{n\ge1}\frac{a_n}{n}e^{-2\pi n/\sqrt N}.\]</span> With <span class="math inline">\(N=11\)</span>, summing up to <span class="math inline">\(n=400\)</span> gives <span class="math inline">\(L(f_{11},1)\approx0.2538418609\)</span>. It is nonzero, consistent with “the curve <span class="math inline">\(y^2+y=x^3-x^2\)</span> has rank 0” (here the BSD conjecture has been proved).</p>
+</div>
+<h2 id="s10-3">10.3 Eichler–Shimura: from modular forms to elliptic curves</h2>
+<p>One direction is “constructive”:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Eichler 1954, Shimura 1958–1971</span></div>
+<p>Let <span class="math inline">\(f\in S_2(\Gamma_0(N))\)</span> be a newform with all <span class="math inline">\(a_n\in\Z\)</span>. Then there is an elliptic curve <span class="math inline">\(E_f/\Q\)</span> of conductor <span class="math inline">\(N\)</span> with <span class="math inline">\(a_p(E_f)=a_p(f)\)</span> for all primes <span class="math inline">\(p\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof<span class="bt">: Idea of the construction</span></div>
+<p>Consider the integral <span class="math display">\[\phi(\tau)=2\pi i\int_{i\infty}^{\tau}f(z)\,dz=\sum_{n\ge1}\frac{a_n}{n}q^n.\]</span> For <span class="math inline">\(\gamma\in\Gamma_0(N)\)</span>, <span class="math inline">\(\phi(\gamma\tau)-\phi(\tau)=2\pi i\int_{\tau}^{\gamma\tau}f(z)dz\)</span> does not depend on <span class="math inline">\(\tau\)</span> (because <span class="math inline">\(f(z)dz\)</span> is invariant under <span class="math inline">\(\Gamma_0(N)\)</span>, Section 8.2); call it <span class="math inline">\(\Pi(\gamma)\)</span>. These “periods” <span class="math inline">\(\Pi(\gamma)\)</span> form a lattice <span class="math inline">\(\Lambda_f\)</span> in <span class="math inline">\(\C\)</span>. So <span class="math inline">\(\phi\)</span> induces a map <span class="math display">\[X_0(N)\longrightarrow\C/\Lambda_f\cong E_f(\C).\]</span> (Section 5.5: a complex elliptic curve is just <span class="math inline">\(\C/\Lambda\)</span>.) Shimura proved that this curve can be defined over <span class="math inline">\(\Q\)</span>; the Eichler–Shimura congruence relation <span class="math display">\[T_p=\mathrm{Frob}_p+p\,\mathrm{Frob}_p^{-1}\quad(\text{on }X_0(N)\bmod p)\]</span> guarantees <span class="math inline">\(a_p(E_f)=a_p(f)\)</span>.</p>
+</div>
+<p>So the direction <strong>rational newform → elliptic curve</strong> was clear by the 1960s. The modularity theorem is the reverse direction: <strong>every elliptic curve comes from such a newform</strong>.</p>
+<h2 id="s10-4">10.4 The modularity theorem</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The modularity theorem (Taniyama–Shimura–Weil conjecture)</span></div>
+<p>Let <span class="math inline">\(E/\Q\)</span> be an elliptic curve of conductor <span class="math inline">\(N\)</span>. The following are equivalent, and all hold:</p>
+<ol type="1">
+<li><strong>(Coefficients)</strong> There is a newform <span class="math inline">\(f=\sum a_nq^n\)</span> of weight 2 and level <span class="math inline">\(N\)</span> with <span class="math inline">\(a_p(f)=a_p(E)\)</span> for all primes <span class="math inline">\(p\)</span>.</li>
+<li><strong>(<span class="math inline">\(L\)</span>-functions)</strong> There is such an <span class="math inline">\(f\)</span> with <span class="math inline">\(L(E,s)=L(f,s)\)</span>.</li>
+<li><strong>(Geometry)</strong> There is a non-constant map <span class="math inline">\(X_0(N)\to E\)</span> defined over <span class="math inline">\(\Q\)</span> (a <strong>modular parametrization</strong>).</li>
+</ol>
+<p>(A fourth equivalent form, in terms of Galois representations, appears in Chapter 12: <span class="math inline">\(\rho_{E,\ell}\cong\rho_{f,\ell}\)</span>.)</p>
+</div>
+<ul>
+<li><strong>1955</strong>: at the Tokyo–Nikko international symposium on algebraic number theory, Yutaka Taniyama posed a set of problems, one of which asked whether the <span class="math inline">\(L\)</span>-function of an elliptic curve could be obtained from some automorphic form. His formulation was not precise (he considered more general automorphic forms). Taniyama died in 1958, aged only 31.</li>
+<li><strong>1960s</strong>: Goro Shimura sharpened the question to “every rational elliptic curve is a quotient of <span class="math inline">\(X_0(N)\)</span>”, and mentioned it repeatedly in discussions.</li>
+<li><strong>1967</strong>: André Weil proved a “converse theorem”: if <span class="math inline">\(L(E,s)\)</span> and all its “twists” have good functional equations, then <span class="math inline">\(E\)</span> is modular; he also predicted precisely that <span class="math inline">\(N\)</span> is the conductor. This gave the conjecture a testable form, and Western literature long called it the “Weil conjecture” or “Taniyama–Weil conjecture”. We will not go into the dispute over the name (Lang compiled the correspondence on it in the 1990s); today it is usually called the modularity theorem.</li>
+<li><strong>1995</strong>: Wiles (with Taylor–Wiles) proved the <strong>semistable</strong> case: the theorem holds when the conductor is squarefree. This is enough for Fermat’s Last Theorem (the Frey curve is semistable, Section 6.3).</li>
+<li><strong>1999–2001</strong>: Breuil, Conrad, Diamond and Taylor (BCDT) completed the general case; the hardest part was curves with bad reduction at 3.</li>
+</ul>
+<div class="widget" data-wid="ch10-table"><div class="wcap">Interactive demo: Instances of the modularity theorem: eight curves of small conductor and their modular partners, comparing a_p prime by prime<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Conductor</th>
+<th>Curve</th>
+<th>Modular form (eta product, <span class="math inline">\(\eta(\tau)=q^{1/24}\prod(1-q^n)\)</span>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11</td>
+<td><span class="math inline">\(y^2+y=x^3-x^2\)</span></td>
+<td><span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span></td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><span class="math inline">\(y^2+xy+y=x^3+4x-6\)</span></td>
+<td><span class="math inline">\(\eta(\tau)\eta(2\tau)\eta(7\tau)\eta(14\tau)\)</span></td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td><span class="math inline">\(y^2+xy+y=x^3+x^2-10x-10\)</span></td>
+<td><span class="math inline">\(\eta(\tau)\eta(3\tau)\eta(5\tau)\eta(15\tau)\)</span></td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td><span class="math inline">\(y^2=x^3+x^2+4x+4\)</span></td>
+<td><span class="math inline">\(\eta(2\tau)^2\eta(10\tau)^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td><span class="math inline">\(y^2=x^3-x^2-4x+4\)</span></td>
+<td><span class="math inline">\(\eta(2\tau)\eta(4\tau)\eta(6\tau)\eta(12\tau)\)</span></td>
+</tr>
+<tr class="even">
+<td>27</td>
+<td><span class="math inline">\(y^2+y=x^3-7\)</span></td>
+<td><span class="math inline">\(\eta(3\tau)^2\eta(9\tau)^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>32</td>
+<td><span class="math inline">\(y^2=x^3-x\)</span></td>
+<td><span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span></td>
+</tr>
+<tr class="even">
+<td>36</td>
+<td><span class="math inline">\(y^2=x^3+1\)</span></td>
+<td><span class="math inline">\(\eta(6\tau)^4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.1. Eight instances of modularity. Every row has been checked by computer: <span class="math inline">\(a_p\)</span> agree for all good primes <span class="math inline">\(p&lt;80\)</span>. Note the conductor-32 row: <strong>it is the curve <span class="math inline">\(y^2=x^3-x\)</span> of Fermat’s <span class="math inline">\(n=4\)</span></strong> (Chapter 2).</p>
+<h2 id="s10-5">10.5 Why this is a “reciprocity law”</h2>
+<p>Go back to Section 1.7: the number of points of the circle <span class="math inline">\(x^2+y^2=1\)</span> mod <span class="math inline">\(p\)</span> is <span class="math inline">\(p-\chi_{-4}(p)\)</span>, where <span class="math display">\[\chi_{-4}(p)=\begin{cases}1,&amp;p\equiv1\pmod4\\-1,&amp;p\equiv3\pmod4\end{cases}\]</span> depends only on <span class="math inline">\(p\)</span> mod 4. Statements of the form “the number of solutions of a polynomial equation mod <span class="math inline">\(p\)</span> is determined by <span class="math inline">\(p\)</span> modulo some number” are called <strong>reciprocity laws</strong>. Quadratic reciprocity says that whether <span class="math inline">\(x^2\equiv a\pmod p\)</span> is solvable depends only on <span class="math inline">\(p\)</span> mod <span class="math inline">\(4a\)</span>.</p>
+<p>For elliptic curves, <span class="math inline">\(a_p\)</span> is <strong>not</strong> determined by <span class="math inline">\(p\)</span> modulo any number (the Sato–Tate distribution of Chapter 6 shows they are far more “random”). So what determines <span class="math inline">\(a_p\)</span>? The modularity theorem answers: <strong>a modular form</strong>. <span class="math inline">\(\chi_{-4}\)</span> is an “automorphic form” on <span class="math inline">\(\mathrm{GL}_1\)</span> (a Dirichlet character); modular forms are automorphic forms on <span class="math inline">\(\mathrm{GL}_2\)</span>. This is a special case of the <strong>Langlands program</strong>: the <span class="math inline">\(L\)</span>-functions of all “arithmetic objects” (Galois representations) should come from “analytic objects” (automorphic representations). Chapter 27 of the companion tutorial gives a fuller overview.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\mathrm{GL}_1\)</span></th>
+<th><span class="math inline">\(\mathrm{GL}_2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Arithmetic object</td>
+<td><span class="math inline">\(x^2+y^2=1\)</span>, <span class="math inline">\(\Q(i)\)</span></td>
+<td>elliptic curve <span class="math inline">\(E\)</span></td>
+</tr>
+<tr class="even">
+<td>Point-count error</td>
+<td><span class="math inline">\(\chi_{-4}(p)=\pm1\)</span></td>
+<td><span class="math inline">\(a_p(E)\)</span>, <span class="math inline">\(\lvert a_p\rvert\le2\sqrt p\)</span></td>
+</tr>
+<tr class="odd">
+<td>Analytic object</td>
+<td>Dirichlet character <span class="math inline">\(\chi_{-4}\)</span></td>
+<td>weight-2 newform <span class="math inline">\(f\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(L\)</span>-function</td>
+<td><span class="math inline">\(L(s,\chi_{-4})\)</span></td>
+<td><span class="math inline">\(L(f,s)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Theorem</td>
+<td>quadratic reciprocity (Gauss 1796)</td>
+<td>modularity theorem (Wiles 1995, BCDT 2001)</td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.2. The modularity theorem is the reciprocity law for <span class="math inline">\(\mathrm{GL}_2\)</span>.</p>
+<h2 id="s10-6">10.6 Modularity ⇒ Fermat: a preview</h2>
+<p>We can now see the outline of the proof of Fermat’s Last Theorem (details in Chapters 13–15):</p>
+<ol type="1">
+<li>Suppose <span class="math inline">\(a^p+b^p=c^p\)</span> with <span class="math inline">\(p\ge5\)</span>.</li>
+<li>The Frey curve <span class="math inline">\(E:y^2=x(x-a^p)(x+b^p)\)</span> is semistable with conductor <span class="math inline">\(N=\operatorname{rad}(abc)\)</span> (Chapter 6).</li>
+<li><strong>Wiles</strong>: semistable curves are modular. So there is a weight-2 newform <span class="math inline">\(f\)</span> of level <span class="math inline">\(N\)</span> with <span class="math inline">\(a_\ell(f)=a_\ell(E)\)</span>.</li>
+<li><strong>Ribet</strong>: because the Frey curve’s discriminant <span class="math inline">\(16(abc)^{2p}\)</span> is almost a perfect <span class="math inline">\(p\)</span>-th power, its “mod <span class="math inline">\(p\)</span> shadow” “cannot see the bad reduction” at any odd prime <span class="math inline">\(\ell\mid abc\)</span>. Hence there is a weight-2 newform <span class="math inline">\(g\)</span> of level 2 congruent to <span class="math inline">\(f\)</span> mod <span class="math inline">\(p\)</span>.</li>
+<li><strong>Chapter 9</strong>: <span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span>, so no such <span class="math inline">\(g\)</span> exists. Contradiction.</li>
+</ol>
+<p>Steps 3 and 4 both need to talk about “congruences mod <span class="math inline">\(p\)</span>” and “shadows”, and the precise language for that is <strong>Galois representations</strong>. The next part covers them.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] The modularity theorem (semistable case) is the main theorem of Wiles’s proof; the remaining parts (Frey, Serre, Ribet) were complete by 1986, and once Ribet’s theorem was proved, Fermat’s Last Theorem was equivalent to the single statement “semistable curves are modular”.</li>
+<li>[standard] Hecke’s analytic continuation is the same as Riemann’s theta method: Chapter 10 (theta functions and functional equations) and Chapter 11 (Mellin transforms) of the companion tutorial. The values of theta functions at CM points in the GRH proof and the Mellin transform of <span class="math inline">\(f(iy)\)</span> here use the same set of tools.</li>
+<li>[standard] <span class="math inline">\(L(f,s)\)</span> is a member of the family of <span class="math inline">\(L\)</span>-functions that GRH is about; its “generalized Riemann hypothesis” (zeros on <span class="math inline">\(\Re s=1\)</span>) is likewise unproved.</li>
+<li>[standard] The Langlands program: Chapter 27 of the companion tutorial.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><span class="math inline">\(L(E,s)=\prod(1-a_pp^{-s}+p^{1-2s})^{-1}\)</span> (good primes), convergent for <span class="math inline">\(\Re s&gt;\frac32\)</span>.</li>
+<li>The <span class="math inline">\(L(f,s)\)</span> of a newform <span class="math inline">\(f\)</span> has the same shape; Hecke used the Mellin transform to show it continues and satisfies <span class="math inline">\(\Lambda(s)=\varepsilon\Lambda(2-s)\)</span>.</li>
+<li>Eichler–Shimura: rational newform → elliptic curve with the same conductor and the same <span class="math inline">\(a_p\)</span> (the integral <span class="math inline">\(\int f\,dz\)</span> gives <span class="math inline">\(X_0(N)\to\C/\Lambda\)</span>).</li>
+<li>The modularity theorem: every <span class="math inline">\(E/\Q\)</span> has a newform partner; three equivalent forms (coefficients, <span class="math inline">\(L\)</span>-functions, modular parametrization). Wiles 1995 proved the semistable case, BCDT 2001 the general case.</li>
+<li>Modularity is the reciprocity law for <span class="math inline">\(\mathrm{GL}_2\)</span>; it gives the analytic continuation of <span class="math inline">\(L(E,s)\)</span>, which makes BSD meaningful.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Write down the factors at <span class="math inline">\(p=2,3,11\)</span> of the Euler product of <span class="math inline">\(L(E_{11},s)\)</span>.</li>
+<li>Check that if <span class="math inline">\(1-a_pT+pT^2=(1-\alpha T)(1-\bar\alpha T)\)</span>, the coefficients of <span class="math inline">\(\sum_ka_{p^k}T^k=\frac1{1-a_pT+pT^2}\)</span> satisfy the prime-power recurrence of Chapter 9 (<span class="math inline">\(k=2\)</span>).</li>
+<li>Prove that <span class="math inline">\(\int_0^\infty e^{-2\pi ny}y^{s-1}dy=(2\pi n)^{-s}\Gamma(s)\)</span>.</li>
+<li>If <span class="math inline">\(\varepsilon=-1\)</span>, why is <span class="math inline">\(L(f,1)=0\)</span>?</li>
+<li>For the conductor-32 curve <span class="math inline">\(y^2=x^3-x\)</span> of Table 10.1, check that the coefficients of <span class="math inline">\(q^5\)</span> and <span class="math inline">\(q^{13}\)</span> in <span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2=q\prod(1-q^{4n})^2(1-q^{8n})^2\)</span> equal the values <span class="math inline">\(a_5=-2\)</span> and <span class="math inline">\(a_{13}=6\)</span> computed in Chapter 6.</li>
+<li>Why do the eta products for conductors 32 and 36 in Table 10.1 only have terms <span class="math inline">\(q^{n}\)</span> with <span class="math inline">\(n\equiv1\pmod4\)</span> (resp. <span class="math inline">\(n\equiv1\pmod6\)</span>)? What does this have to do with CM?</li>
+<li>★ Prove Weil’s observation: if a modular parametrization <span class="math inline">\(X_0(N)\to E\)</span> exists, then the conductor of <span class="math inline">\(E\)</span> divides <span class="math inline">\(N\)</span>. (Hint: <span class="math inline">\(X_0(N)\)</span> has good reduction at primes not dividing <span class="math inline">\(N\)</span>.)</li>
+<li>★ Look up the pages of the curves 11.a3, 37.a1 and 389.a1 in the LMFDB (lmfdb.org), record their ranks and the values of <span class="math inline">\(L(E,1)\)</span>, and compare with the BSD conjecture.</li>
+</ol>
+</div>
+<h2 id="s10-7">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(p=2\)</span>: <span class="math inline">\((1+2\cdot2^{-s}+2^{1-2s})^{-1}\)</span>; <span class="math inline">\(p=3\)</span>: <span class="math inline">\((1+3^{-s}+3^{1-2s})^{-1}\)</span>; <span class="math inline">\(p=11\)</span> (split multiplicative, <span class="math inline">\(a_{11}=1\)</span>): <span class="math inline">\((1-11^{-s})^{-1}\)</span>.</li>
+<li>The coefficients satisfy <span class="math inline">\(c_k=a_pc_{k-1}-pc_{k-2}\)</span>, exactly the weight-2 recurrence <span class="math inline">\(a_{p^{k}}=a_pa_{p^{k-1}}-pa_{p^{k-2}}\)</span>.</li>
+<li>Substitute <span class="math inline">\(t=2\pi ny\)</span> to reduce to <span class="math inline">\(\Gamma(s)=\int_0^\infty e^{-t}t^{s-1}dt\)</span>.</li>
+<li>At <span class="math inline">\(s=1\)</span> the functional equation gives <span class="math inline">\(\Lambda(1)=-\Lambda(1)\)</span>, so <span class="math inline">\(\Lambda(1)=0\)</span>, while <span class="math inline">\(N^{1/2}(2\pi)^{-1}\Gamma(1)\neq0\)</span>.</li>
+<li>Read it off directly from the conductor-32 row of the demo in Section 10.4.</li>
+<li>A CM curve has <span class="math inline">\(a_p=0\)</span> for half of the primes: <span class="math inline">\(y^2=x^3-x\)</span> has <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(p\equiv3\pmod4\)</span>, and <span class="math inline">\(y^2=x^3+1\)</span> has <span class="math inline">\(a_p=0\)</span> for <span class="math inline">\(p\equiv2\pmod3\)</span>. These eta products are CM theta series (Section 23.8 of the companion tutorial).</li>
+<li>Good reduction can be pushed along the map: if <span class="math inline">\(p\nmid N\)</span>, then <span class="math inline">\(E\)</span> is a quotient of the Jacobian of <span class="math inline">\(X_0(N)\)</span>, which has good reduction at <span class="math inline">\(p\)</span>, so <span class="math inline">\(E\)</span> has good reduction at <span class="math inline">\(p\)</span>.</li>
+<li>11.a3: rank 0, <span class="math inline">\(L\approx0.2538\)</span>; 37.a1: rank 1, <span class="math inline">\(L(E,1)=0\)</span>; 389.a1: rank 2, <span class="math inline">\(L(E,1)=0\)</span> and <span class="math inline">\(L&#39;(E,1)=0\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch09.html">← Chapter 9 Congruence subgroups, Hecke operators and newforms</a><span></span><a href="ch11.html">Chapter 11 Galois groups, p-adic numbers and Frobenius →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch10.js"></script><script>GRHW.mountAll()</script></body></html>

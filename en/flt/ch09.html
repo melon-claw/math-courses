@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9 Congruence subgroups, Hecke operators and newforms · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="cur" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 9</div><h1>Congruence subgroups, Hecke operators and newforms</h1></div><nav class="ltoc"><a href="#s9-1">9.1 The congruence subgroup <span class="math inline">\(\Gamma_0(N)\)</span></a><a href="#s9-2">9.2 Dimension: the genus formula</a><a href="#s9-3">9.3 Hecke operators</a><a href="#s9-5">9.4 Oldforms and newforms</a><a href="#s9-6">9.5 The Hecke algebra</a><a href="#s9-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Define the congruence subgroup <span class="math inline">\(\Gamma_0(N)\)</span> and the space <span class="math inline">\(S_2(\Gamma_0(N))\)</span> of cusp forms of level <span class="math inline">\(N\)</span> and weight 2.</li>
+<li>Compute <span class="math inline">\(\dim S_2(\Gamma_0(N))\)</span> with the genus formula and confirm for yourself that <strong><span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span></strong>: the last step of the proof of Fermat’s Last Theorem.</li>
+<li>Understand the Hecke operators <span class="math inline">\(T_p\)</span>: why they explain the multiplicativity of <span class="math inline">\(\tau(n)\)</span> and of <span class="math inline">\(a_n\)</span>, and what a Hecke eigenform is.</li>
+<li>Understand oldforms and newforms (Atkin–Lehner), and “a newform is determined by its <span class="math inline">\(a_p\)</span>”.</li>
+<li>Meet the Hecke algebra <span class="math inline">\(\mathbb T\)</span>: the <span class="math inline">\(T\)</span> in “<span class="math inline">\(R=T\)</span>” of Wiles’s proof.</li>
+</ul>
+<p>Prerequisites: Chapter 8.</p>
+</div>
+<p>The last sentence of the proof of Fermat’s Last Theorem is: “There are no cusp forms of weight 2 and level 2, a contradiction.” This chapter’s job is to explain every word of that sentence, and to introduce the most important tool of the theory of modular forms, the Hecke operators.</p>
+<h2 id="s9-1">9.1 The congruence subgroup <span class="math inline">\(\Gamma_0(N)\)</span></h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Γ₀(N)</span></div>
+<p><span class="math display">\[\Gamma_0(N)=\left\{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z):\ c\equiv0\pmod N\right\}.\]</span></p>
+</div>
+<p>It is a subgroup of <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> (the property “lower-left entry is 0 mod <span class="math inline">\(N\)</span>” is preserved under multiplication), of index <span class="math display">\[\mu_N=[\mathrm{SL}_2(\Z):\Gamma_0(N)]=N\prod_{p\mid N}\Big(1+\frac1p\Big).\]</span> For example <span class="math inline">\(\mu_2=3\)</span>, <span class="math inline">\(\mu_{11}=12\)</span>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Modular forms of level N</span></div>
+<p>A function satisfying the definition of Chapter 8, except that <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span> is required only for <span class="math inline">\(\gamma\in\Gamma_0(N)\)</span>, and that is holomorphic at <strong>every cusp</strong> (for a cusp form: vanishes at every cusp), is called a modular form of <strong>level <span class="math inline">\(N\)</span> and weight <span class="math inline">\(k\)</span></strong>. The spaces are written <span class="math inline">\(M_k(\Gamma_0(N))\)</span> and <span class="math inline">\(S_k(\Gamma_0(N))\)</span>.</p>
+</div>
+<p>What does “every cusp” mean? For <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> all rational numbers <span class="math inline">\(a/c\)</span> and <span class="math inline">\(i\infty\)</span> lie in one orbit, so there is only one cusp. For the smaller group <span class="math inline">\(\Gamma_0(N)\)</span> they split into several orbits: for example <span class="math inline">\(\Gamma_0(p)\)</span> has two cusps, <span class="math inline">\(\infty\)</span> and <span class="math inline">\(0\)</span>. A modular form must have a “<span class="math inline">\(q\)</span>-expansion” with no negative powers near each cusp.</p>
+<p>A fundamental domain for <span class="math inline">\(\Gamma_0(N)\)</span> is made of <span class="math inline">\(\mu_N\)</span> copies of the fundamental domain of <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>. Gluing its boundary according to the group action and adding the cusps gives a compact surface, the <strong>modular curve</strong> <span class="math inline">\(X_0(N)\)</span>.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: What X₀(N) parametrizes</span></div>
+<p>The points of <span class="math inline">\(X_0(N)\)</span> (other than the cusps) correspond one-to-one to “an elliptic curve <span class="math inline">\(E\)</span> together with a cyclic subgroup <span class="math inline">\(C\subset E\)</span> of order <span class="math inline">\(N\)</span>”, or equivalently an “<span class="math inline">\(N\)</span>-isogeny” <span class="math inline">\(E\to E/C\)</span>. The Mazur–Kenku isogeny theorem of Chapter 7 is exactly a study of the rational points of <span class="math inline">\(X_0(N)\)</span>.</p>
+</div>
+<h2 id="s9-2">9.2 Dimension: the genus formula</h2>
+<p>A weight-2 cusp form <span class="math inline">\(f\)</span> gives a holomorphic differential <span class="math inline">\(f(\tau)\,d\tau\)</span> on <span class="math inline">\(X_0(N)\)</span> (the intuition of Section 8.2). The theory of Riemann surfaces says that the space of holomorphic differentials has dimension equal to the <strong>genus</strong> <span class="math inline">\(g\)</span> of the surface (its number of holes). So <span class="math display">\[\dim S_2(\Gamma_0(N))=g(X_0(N)).\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: The genus of X₀(N)</span></div>
+<p><span class="math display">\[g(X_0(N))=1+\frac{\mu_N}{12}-\frac{\nu_2}{4}-\frac{\nu_3}{3}-\frac{\nu_\infty}{2},\]</span> where - <span class="math inline">\(\nu_2\)</span> = the number of elliptic points of order 2: 0 if <span class="math inline">\(4\mid N\)</span>, otherwise <span class="math inline">\(\prod_{p\mid N}\big(1+\big(\frac{-4}{p}\big)\big)\)</span>; - <span class="math inline">\(\nu_3\)</span> = the number of elliptic points of order 3: 0 if <span class="math inline">\(9\mid N\)</span>, otherwise <span class="math inline">\(\prod_{p\mid N}\big(1+\big(\frac{-3}{p}\big)\big)\)</span>; - <span class="math inline">\(\nu_\infty=\sum_{d\mid N}\varphi(\gcd(d,N/d))\)</span> is the number of cusps.</p>
+</div>
+<p>This comes from the Riemann–Hurwitz formula (an Euler characteristic computation for the covering map <span class="math inline">\(X_0(N)\to X_0(1)\)</span>). The elliptic points correspond to <span class="math inline">\(i\)</span> and <span class="math inline">\(e^{2\pi i/3}\)</span> in the fundamental domain, where there is extra symmetry (Section 8.6: <span class="math inline">\(j=1728\)</span> and <span class="math inline">\(j=0\)</span>).</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: N = 2: the end point of Fermat&#39;s Last Theorem</span></div>
+<p><span class="math inline">\(\mu_2=2\cdot\frac32=3\)</span>. <span class="math inline">\(\left(\frac{-4}{2}\right)=0\)</span>, so <span class="math inline">\(\nu_2=1\)</span>. <span class="math inline">\(\left(\frac{-3}{2}\right)=-1\)</span>, so <span class="math inline">\(\nu_3=0\)</span>. Cusps: <span class="math inline">\(d=1,2\)</span>, <span class="math inline">\(\varphi(1)+\varphi(1)=2\)</span>. <span class="math display">\[g(X_0(2))=1+\frac3{12}-\frac14-0-\frac22=0.\]</span> <strong>So <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>: the only cusp form of level 2 and weight 2 is the zero function.</strong></p>
+</div>
+<div class="box ex"><div class="bl">Example<span class="bt">: N = 11</span></div>
+<p><span class="math inline">\(\mu_{11}=12\)</span>. <span class="math inline">\(\left(\frac{-4}{11}\right)=-1\)</span> (<span class="math inline">\(11\equiv3\pmod4\)</span>), so <span class="math inline">\(\nu_2=0\)</span>. <span class="math inline">\(\left(\frac{-3}{11}\right)=-1\)</span> (<span class="math inline">\(11\equiv2\pmod3\)</span>), so <span class="math inline">\(\nu_3=0\)</span>. <span class="math inline">\(\nu_\infty=2\)</span>. <span class="math display">\[g=1+1-0-0-1=1.\]</span> So <span class="math inline">\(S_2(\Gamma_0(11))\)</span> is one-dimensional, spanned by the infinite product of Chapter 6, <span class="math inline">\(f_{11}=q\prod(1-q^n)^2(1-q^{11n})^2\)</span>.</p>
+</div>
+<p>Computing up to <span class="math inline">\(N=60\)</span>, the <span class="math inline">\(N\)</span> of genus 0 are exactly <span class="math display">\[N\in\{1,2,3,4,5,6,7,8,9,10,12,13,16,18,25\}.\]</span> These levels have no weight-2 cusp forms. By the modularity theorem, <strong>there is no elliptic curve of conductor less than 11</strong> (a fact that can also be obtained without modularity, by directly analysing discriminants and reduction types).</p>
+<div class="widget" data-wid="ch09-genus"><div class="wcap">Interactive demo: Genus calculator: for each N compute μ, ν₂, ν₃, ν∞ and dim S₂(Γ₀(N)), together with its “new” part<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s9-3">9.3 Hecke operators</h2>
+<p>Chapter 8 said that <span class="math inline">\(\tau(n)\)</span> is multiplicative, and so are the <span class="math inline">\(a_n\)</span> of Chapter 6 (<span class="math inline">\(a_{mn}=a_ma_n\)</span> for coprime <span class="math inline">\(m,n\)</span>). The reason behind this is the <strong>Hecke operators</strong>.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Hecke operator (weight k, level N, prime p ∤ N)</span></div>
+<p>For <span class="math inline">\(f=\sum a_nq^n\in M_k(\Gamma_0(N))\)</span> define <span class="math display">\[T_pf=\sum_{n\ge0}\Big(a_{pn}+p^{k-1}a_{n/p}\Big)q^n,\]</span> with the convention <span class="math inline">\(a_{n/p}=0\)</span> when <span class="math inline">\(p\nmid n\)</span>. For <span class="math inline">\(p\mid N\)</span> define <span class="math inline">\(U_pf=\sum a_{pn}q^n\)</span>.</p>
+</div>
+<p>The formula seems to come out of nowhere. Its origin: <span class="math inline">\(T_p\)</span> averages over “all sublattices of index <span class="math inline">\(p\)</span>” of a lattice <span class="math inline">\(\Lambda\)</span>. Translated into <span class="math inline">\(\tau\)</span>, this is <span class="math display">\[(T_pf)(\tau)=p^{k-1}f(p\tau)+\frac1p\sum_{j=0}^{p-1}f\Big(\frac{\tau+j}{p}\Big).\]</span> Expanding in <span class="math inline">\(q\)</span>, <span class="math inline">\(\sum_j e^{2\pi i n(\tau+j)/p}\)</span> is nonzero only when <span class="math inline">\(p\mid n\)</span>, which gives the formula above.</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Hecke</span></div>
+<ol type="1">
+<li><span class="math inline">\(T_p\)</span> maps <span class="math inline">\(M_k(\Gamma_0(N))\)</span> to itself, and cusp forms to cusp forms.</li>
+<li>The various <span class="math inline">\(T_p\)</span> and <span class="math inline">\(U_p\)</span> commute with each other.</li>
+<li>With respect to the Petersson inner product, <span class="math inline">\(T_p\)</span> (<span class="math inline">\(p\nmid N\)</span>) is self-adjoint, so <span class="math inline">\(S_k(\Gamma_0(N))\)</span> has a basis of <strong>simultaneous eigenvectors</strong> of all the <span class="math inline">\(T_p\)</span>.</li>
+</ol>
+</div>
+<div class="box def"><div class="bl">Definition<span class="bt">: Hecke eigenform</span></div>
+<p>If <span class="math inline">\(f=\sum a_nq^n\)</span> satisfies <span class="math inline">\(T_pf=\lambda_pf\)</span> for all <span class="math inline">\(p\)</span> and <span class="math inline">\(a_1=1\)</span> (normalized), <span class="math inline">\(f\)</span> is called a <strong>normalized Hecke eigenform</strong>.</p>
+</div>
+<p>Compare the coefficients of <span class="math inline">\(q^1\)</span> on both sides of <span class="math inline">\(T_pf=\lambda_pf\)</span>: the left side gives <span class="math inline">\(a_p\)</span>, the right side <span class="math inline">\(\lambda_pa_1=\lambda_p\)</span>. So <strong>the eigenvalues are the coefficients</strong>: <span class="math inline">\(\lambda_p=a_p\)</span>. Comparing coefficients of <span class="math inline">\(q^n\)</span>: <span class="math display">\[a_{pn}+p^{k-1}a_{n/p}=a_pa_n.\]</span> From this:</p>
+<ul>
+<li>if <span class="math inline">\(p\nmid n\)</span>: <span class="math inline">\(a_{pn}=a_pa_n\)</span> (multiplicativity);</li>
+<li><span class="math inline">\(a_{p^{r+1}}=a_pa_{p^r}-p^{k-1}a_{p^{r-1}}\)</span> (recurrence on prime powers).</li>
+</ul>
+<p>These are exactly the two properties Ramanujan observed for <span class="math inline">\(\tau(n)\)</span>! <span class="math inline">\(S_{12}\)</span> is one-dimensional, so <span class="math inline">\(\Delta\)</span> must be an eigenvector of every <span class="math inline">\(T_p\)</span>.</p>
+<div class="widget" data-wid="ch09-hecke"><div class="wcap">Interactive demo: Apply T_p to q-expansions: Δ and f₁₁ are eigenvectors (T_p f = a_p f), while a combination such as E₄³ is not<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s9-4">In the language of L-functions</h3>
+<p>Multiplicativity plus the prime-power recurrence is equivalent to the Dirichlet series having an <strong>Euler product</strong>: <span class="math display">\[\sum_{n\ge1}\frac{a_n}{n^s}=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{k-1-2s}}\prod_{p\mid N}\frac1{1-a_pp^{-s}}.\]</span> (Just like <span class="math inline">\(\zeta(s)=\prod(1-p^{-s})^{-1}\)</span>, Chapter 8 of the companion tutorial.) Chapter 10 shows that the <span class="math inline">\(L\)</span>-function of an elliptic curve has an Euler product of exactly the same shape, with <span class="math inline">\(a_p\)</span> the point-count error and <span class="math inline">\(k=2\)</span>. Comparing the two is one formulation of the modularity theorem.</p>
+<h2 id="s9-5">9.4 Oldforms and newforms</h2>
+<p>If <span class="math inline">\(M\mid N\)</span>, a form of level <span class="math inline">\(M\)</span> is automatically a form of level <span class="math inline">\(N\)</span> (since <span class="math inline">\(\Gamma_0(N)\subset\Gamma_0(M)\)</span>). Also, if <span class="math inline">\(f(\tau)\)</span> has level <span class="math inline">\(M\)</span>, then <span class="math inline">\(f(d\tau)\)</span> (<span class="math inline">\(dM\mid N\)</span>) has level <span class="math inline">\(N\)</span>. Forms “lifted” from lower levels in this way are called <strong>oldforms</strong>; the orthogonal complement of the subspace they span is the space of <strong>newforms</strong>.</p>
+<div class="box ex"><div class="bl">Example</div>
+<p><span class="math inline">\(g(X_0(22))=2\)</span>, but <span class="math inline">\(S_2(\Gamma_0(22))\)</span> is spanned by <span class="math inline">\(f_{11}(\tau)\)</span> and <span class="math inline">\(f_{11}(2\tau)\)</span>, both oldforms; the new subspace is 0. <span class="math inline">\(g(X_0(33))=3\)</span>; the oldforms <span class="math inline">\(f_{11}(\tau),f_{11}(3\tau)\)</span> account for two dimensions, and the remaining one is a newform, corresponding to an elliptic curve of conductor 33.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Atkin–Lehner, 1970 (multiplicity one)</span></div>
+<p>The new subspace <span class="math inline">\(S_k^{\rm new}(\Gamma_0(N))\)</span> has a basis of normalized Hecke eigenforms (called <strong>newforms</strong>). Two newforms (possibly of different levels) with the same <span class="math inline">\(a_p\)</span> for almost all primes <span class="math inline">\(p\)</span> are equal (and have the same level).</p>
+</div>
+<p>The property “a newform is determined by its <span class="math inline">\(a_p\)</span>” (<strong>strong multiplicity one</strong>) is crucial in Chapter 13: Ribet’s theorem says that the <span class="math inline">\(a_p\)</span> of a newform are congruent modulo some prime to those of a newform of lower level.</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: A formula for the number of newforms</span></div>
+<p><span class="math inline">\(\dim S_2^{\rm new}(\Gamma_0(N))=\sum_{M\mid N}\beta(N/M)\,g(X_0(M))\)</span>, where <span class="math inline">\(\beta\)</span> is the multiplicative function with <span class="math inline">\(\beta(p)=-2\)</span>, <span class="math inline">\(\beta(p^2)=1\)</span>, <span class="math inline">\(\beta(p^r)=0\)</span> (<span class="math inline">\(r\ge3\)</span>). For example <span class="math inline">\(N=22\)</span>: <span class="math inline">\(g(22)-2g(11)-2g(2)+4g(1)=2-2=0\)</span>. The demo above uses this formula to compute the dimension of the new part.</p>
+</div>
+<h2 id="s9-6">9.5 The Hecke algebra</h2>
+<div class="box def"><div class="bl">Definition<span class="bt">: Hecke algebra</span></div>
+<p>The commutative ring generated inside <span class="math inline">\(\mathrm{End}(S_2(\Gamma_0(N)))\)</span> by all <span class="math inline">\(T_p\)</span> (<span class="math inline">\(p\nmid N\)</span>) and <span class="math inline">\(U_p\)</span> (<span class="math inline">\(p\mid N\)</span>) is written <span class="math inline">\(\mathbb T=\mathbb T(N)\)</span>.</p>
+</div>
+<p>Some basic facts:</p>
+<ul>
+<li><span class="math inline">\(\mathbb T\)</span> is <strong>finitely generated</strong> as a <span class="math inline">\(\Z\)</span>-module (of rank <span class="math inline">\(\dim S_2\)</span>), because <span class="math inline">\(S_2(\Gamma_0(N))\)</span> has a basis with integer coefficients and <span class="math inline">\(T_p\)</span> preserves integer coefficients.</li>
+<li>Each “character” of <span class="math inline">\(\mathbb T\otimes\C\)</span> (a ring homomorphism <span class="math inline">\(\mathbb T\to\C\)</span>) corresponds to an eigenform <span class="math inline">\(f\)</span>: <span class="math inline">\(T_p\mapsto a_p(f)\)</span>. Hence the <span class="math inline">\(a_p(f)\)</span> are all <strong>algebraic integers</strong> (roots of monic integer polynomials, namely the characteristic polynomials of the <span class="math inline">\(T_p\)</span>).</li>
+<li>If all the <span class="math inline">\(a_p\)</span> of a newform are <strong>rational integers</strong>, the corresponding ring homomorphism is <span class="math inline">\(\mathbb T\to\Z\)</span>. Chapter 10: such newforms correspond exactly to elliptic curves (Eichler–Shimura).</li>
+</ul>
+<p>The <span class="math inline">\(\mathbb T\)</span> in the core theorem “<span class="math inline">\(R=\mathbb T\)</span>” of Wiles’s proof is a <strong>localization</strong> of the Hecke algebra (looking only near the maximal ideal for some prime <span class="math inline">\(p\)</span>); it records “all modular forms congruent mod <span class="math inline">\(p\)</span> to a given form”. Chapter 14 develops this.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] <span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span> is the last step of the proof of Fermat’s Last Theorem (Chapter 13): Ribet’s level lowering produces a weight-2 newform of level 2, but that space is zero, a contradiction.</li>
+<li>[standard] Hecke operators and eigenforms: Chapter 23 of the companion tutorial (theta series and Hecke operators) and Chapter 24 (algebraic modular forms on definite unitary groups, with Hecke matrices defined via <span class="math inline">\(p\)</span>-neighbours) are versions of the same idea on other groups. In the GRH proof the Hecke operators act on theta functions; in the FLT proof they act on weight-2 forms for <span class="math inline">\(\Gamma_0(N)\)</span>.</li>
+<li>[standard] The Hecke algebra <span class="math inline">\(\mathbb T\)</span> is one half of Wiles’s <span class="math inline">\(R=\mathbb T\)</span>; the other half, <span class="math inline">\(R\)</span>, is the deformation ring of Galois representations (Chapter 14).</li>
+<li>[standard] Strong multiplicity one (a newform is determined by its <span class="math inline">\(a_p\)</span>) is used again and again in the statements of Ribet’s theorem and Serre’s conjecture.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><span class="math inline">\(\Gamma_0(N)\)</span>: lower-left entry <span class="math inline">\(\equiv0\pmod N\)</span>; index <span class="math inline">\(\mu_N=N\prod(1+1/p)\)</span>; the modular curve <span class="math inline">\(X_0(N)\)</span> parametrizes <span class="math inline">\(N\)</span>-isogenies.</li>
+<li><span class="math inline">\(\dim S_2(\Gamma_0(N))=g(X_0(N))=1+\frac{\mu_N}{12}-\frac{\nu_2}4-\frac{\nu_3}3-\frac{\nu_\infty}2\)</span>.</li>
+<li><span class="math inline">\(g(X_0(2))=0\)</span>: no weight-2 cusp forms of level 2. <span class="math inline">\(g(X_0(11))=1\)</span>: spanned by <span class="math inline">\(f_{11}\)</span>.</li>
+<li>Hecke operators <span class="math inline">\(T_p\)</span>: <span class="math inline">\(a_{pn}+p^{k-1}a_{n/p}\)</span>; the eigenvalues of an eigenform are its coefficients, which are multiplicative and satisfy the prime-power recurrence, so the <span class="math inline">\(L\)</span>-function has an Euler product.</li>
+<li>A newform is determined by its <span class="math inline">\(a_p\)</span> (Atkin–Lehner); the Hecke algebra <span class="math inline">\(\mathbb T\)</span> is a finitely generated <span class="math inline">\(\Z\)</span>-module.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Check that <span class="math inline">\(\Gamma_0(N)\)</span> is closed under multiplication.</li>
+<li>Compute <span class="math inline">\(\mu_N\)</span> for <span class="math inline">\(N=2,3,4,6,11,12\)</span>.</li>
+<li>Use the genus formula to compute <span class="math inline">\(g(X_0(13))\)</span>, <span class="math inline">\(g(X_0(14))\)</span>, <span class="math inline">\(g(X_0(37))\)</span>.</li>
+<li>Use the Hecke operator formula and the coefficients of <span class="math inline">\(\Delta\)</span> to check the first 4 coefficients of <span class="math inline">\(T_2\Delta=-24\Delta\)</span>.</li>
+<li>For <span class="math inline">\(f_{11}\)</span>, check <span class="math inline">\(a_4=a_2^2-2\)</span>, <span class="math inline">\(a_6=a_2a_3\)</span>, <span class="math inline">\(a_9=a_3^2-3\)</span>.</li>
+<li>Why are <span class="math inline">\(f_{11}(\tau)\)</span> and <span class="math inline">\(f_{11}(2\tau)\)</span> in <span class="math inline">\(S_2(\Gamma_0(22))\)</span> linearly independent? Are they eigenvectors of <span class="math inline">\(T_3\)</span>?</li>
+<li>★ Prove: if <span class="math inline">\(f=\sum a_nq^n\)</span> is a normalized eigenform, then <span class="math inline">\(\sum a_nn^{-s}\)</span> has the Euler product of Section 9.3. (Hint: first sum over powers of <span class="math inline">\(p\)</span> to get <span class="math inline">\(\sum_r a_{p^r}X^r=(1-a_pX+p^{k-1}X^2)^{-1}\)</span>.)</li>
+<li>★ Use the newform-count formula to compute <span class="math inline">\(\dim S_2^{\rm new}(\Gamma_0(N))\)</span> for <span class="math inline">\(N=11,22,33,37\)</span>.</li>
+</ol>
+</div>
+<h2 id="s9-7">Hints and answers</h2>
+<ol type="1">
+<li>The lower-left entry of a product is <span class="math inline">\(c_1a_2+d_1c_2\)</span>, and both terms are multiples of <span class="math inline">\(N\)</span>.</li>
+<li><span class="math inline">\(3,4,6,12,12,24\)</span>.</li>
+<li><span class="math inline">\(g(13)\)</span>: <span class="math inline">\(\mu=14\)</span>, <span class="math inline">\(\nu_2=2\)</span> (<span class="math inline">\(13\equiv1\bmod4\)</span>), <span class="math inline">\(\nu_3=2\)</span> (<span class="math inline">\(13\equiv1\bmod3\)</span>), <span class="math inline">\(\nu_\infty=2\)</span>, <span class="math inline">\(g=1+\frac{14}{12}-\frac12-\frac23-1=0\)</span>. <span class="math inline">\(g(14)=1\)</span>, <span class="math inline">\(g(37)=2\)</span>.</li>
+<li>The coefficient of <span class="math inline">\(q^n\)</span> in <span class="math inline">\(T_2\Delta\)</span> is <span class="math inline">\(\tau(2n)+2^{11}\tau(n/2)\)</span>: <span class="math inline">\(n=1\)</span>: <span class="math inline">\(-24\)</span>; <span class="math inline">\(n=2\)</span>: <span class="math inline">\(\tau(4)+2048=576=(-24)(-24)\)</span>; <span class="math inline">\(n=3\)</span>: <span class="math inline">\(\tau(6)=-6048=(-24)(252)\)</span>; <span class="math inline">\(n=4\)</span>: <span class="math inline">\(\tau(8)+2048\tau(2)=84480-49152=35328=(-24)(-1472)\)</span>. ✓</li>
+<li><span class="math inline">\(a_2=-2,a_3=-1\)</span>: <span class="math inline">\(a_4=4-2=2\)</span> ✓, <span class="math inline">\(a_6=2\)</span> ✓, <span class="math inline">\(a_9=1-3=-2\)</span> ✓ (consistent with the expansion in Section 6.5).</li>
+<li>Their <span class="math inline">\(q\)</span>-expansions start with <span class="math inline">\(q\)</span> and <span class="math inline">\(q^2\)</span> respectively, so they are linearly independent. <span class="math inline">\(T_3\)</span> commutes with <span class="math inline">\(\tau\mapsto2\tau\)</span> (<span class="math inline">\(3\nmid2\)</span>), so both are eigenvectors of <span class="math inline">\(T_3\)</span>, with eigenvalue <span class="math inline">\(a_3(f_{11})=-1\)</span>.</li>
+<li>By the prime-power recurrence, <span class="math inline">\((1-a_pX+p^{k-1}X^2)\sum_ra_{p^r}X^r=1\)</span>; then multiply the factors for all primes using multiplicativity.</li>
+<li><span class="math inline">\(N=11\)</span>: <span class="math inline">\(1\)</span>. <span class="math inline">\(N=22\)</span>: <span class="math inline">\(0\)</span>. <span class="math inline">\(N=33\)</span>: <span class="math inline">\(g(33)-2g(11)-2g(3)+4g(1)=3-2=1\)</span>. <span class="math inline">\(N=37\)</span>: <span class="math inline">\(2\)</span>.</li>
+</ol>
+<div class="pn"><a href="ch08.html">← Chapter 8 The upper half-plane, the modular group and modular forms</a><span></span><a href="ch10.html">Chapter 10 L-functions and the modularity theorem →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch09.js"></script><script>GRHW.mountAll()</script></body></html>

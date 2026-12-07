@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction A conjecture in a margin, and 358 years · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="cur" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Introduction</div><h1>A conjecture in a margin, and 358 years</h1></div><nav class="ltoc"><a href="#s0-1">0.1 A one-sentence theorem</a><a href="#s0-2">0.2 “This margin is too narrow”</a><a href="#s0-3">0.3 So close</a><a href="#s0-4">0.4 A road map of the proof</a><a href="#s0-5">0.5 A minimal timeline</a><a href="#s0-6">0.6 How to read this book</a><a href="#s0-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>State precisely what Fermat’s Last Theorem says, and where its difficulty lies.</li>
+<li>See the route of the whole book: from Pythagorean triples to Wiles’s proof, and on to the 2026 Lean formalization.</li>
+<li>Remember the key milestones of the proof’s history on one timeline (the full story is told elsewhere; here we give only the skeleton).</li>
+<li>Know which chapters of this book use the same tools as the companion tutorial <em>From High-School Math to GRH</em>.</li>
+</ul>
+<p>Prerequisite: high-school mathematics.</p>
+</div>
+<h2 id="s0-1">0.1 A one-sentence theorem</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Fermat&#39;s Last Theorem</span></div>
+<p>For integers <span class="math inline">\(n\ge 3\)</span>, the equation <span class="math display">\[x^n+y^n=z^n\]</span> has no integer solutions with <span class="math inline">\(xyz\neq 0\)</span>. Equivalently: there are no positive integers <span class="math inline">\(x,y,z\)</span> with <span class="math inline">\(x^n+y^n=z^n\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(n=2\)</span> the situation is the exact opposite: <span class="math inline">\(3^2+4^2=5^2\)</span>, <span class="math inline">\(5^2+12^2=13^2\)</span>, <span class="math inline">\(8^2+15^2=17^2\)</span>, … There are infinitely many such “Pythagorean triples”, and Chapter 1 finds them all. Yet change the exponent from 2 to 3 and every solution vanishes at once.</p>
+<p>Why is it enough to consider <span class="math inline">\(n=4\)</span> and odd primes <span class="math inline">\(n=p\)</span>? Because if <span class="math inline">\(n\)</span> has a factor <span class="math inline">\(m\)</span>, <span class="math inline">\(n=mk\)</span>, then a solution of <span class="math inline">\(x^n+y^n=z^n\)</span> gives <span class="math inline">\((x^k)^m+(y^k)^m=(z^k)^m\)</span>, a solution with exponent <span class="math inline">\(m\)</span>. Every <span class="math inline">\(n\ge3\)</span> is either divisible by 4 or has an odd prime factor, so:</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: Reduction</span></div>
+<p>Once the cases <span class="math inline">\(n=4\)</span> and all odd primes <span class="math inline">\(n=p\)</span> are proved, Fermat’s Last Theorem holds for all <span class="math inline">\(n\ge 3\)</span>.</p>
+</div>
+<p><span class="math inline">\(n=4\)</span> was settled by Fermat himself with “infinite descent” (Chapter 2), and <span class="math inline">\(n=3\)</span> by Euler (Chapter 3). The real difficulty is <strong>proving it for infinitely many primes <span class="math inline">\(p\)</span> at once</strong>.</p>
+<h2 id="s0-2">0.2 “This margin is too narrow”</h2>
+<p>Around 1637, the French lawyer and amateur mathematician Pierre de Fermat, reading the <em>Arithmetica</em> of the ancient Greek Diophantus, wrote next to the page about “splitting a square into a sum of two squares”:</p>
+<blockquote>
+<p>It is impossible to separate a cube into two cubes, or a fourth power into two fourth powers, or in general any power higher than the second into two like powers. I have discovered a truly marvellous proof of this, which this margin is too narrow to contain.</p>
+</blockquote>
+<p>After his death, his son Samuel printed the note in a new edition of the <em>Arithmetica</em> (1670), and so came the name “Fermat’s last theorem”: of the many claims he left behind, later mathematicians proved or disproved them one by one, and this was the last one remaining.</p>
+<p>Today almost all mathematicians believe Fermat had no real general proof. The only proof he wrote down elsewhere is for <span class="math inline">\(n=4\)</span>, and the kind of mistake many first-rate nineteenth-century mathematicians made (taking “unique factorization” for granted in number systems that lack it, Chapter 4) may well have been Fermat’s mistake too.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why a simple-looking problem is so hard</span></div>
+<p>The equation <span class="math inline">\(x^n+y^n=z^n\)</span> uses only addition and multiplication, but it asks “do integer solutions exist?” Deciding whether an equation has integer solutions is undecidable in general (the negative answer to Hilbert’s tenth problem, 1970). So there is no uniform “mechanical method”. Each kind of equation needs the hidden structure behind it to be found. The structure behind Fermat’s equation turned out to be a bridge between elliptic curves and modular forms, mathematics Fermat could not have known.</p>
+</div>
+<h2 id="s0-3">0.3 So close</h2>
+<p>Before starting, get a feel for how delicate “no solutions” is. Ramanujan noticed <span class="math display">\[9^3+10^3=1729=12^3+1,\qquad 6^3+8^3=728=9^3-1.\]</span> Off by just 1! But “off by 1” is never “off by 0”. The demo below searches a range for combinations where <span class="math inline">\(x^n+y^n\)</span> comes closest to an <span class="math inline">\(n\)</span>-th power; the relative error can be tiny, but it is never 0.</p>
+<div class="widget" data-wid="ch00-near"><div class="wcap">Interactive demo: Near misses of x^n + y^n against z^n: drag the exponent and the search range<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>Example</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(9^3+10^3=1729\)</span>, <span class="math inline">\(12^3=1728\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(6^3+8^3=728\)</span>, <span class="math inline">\(9^3=729\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(64^3+94^3=1092728\)</span>, <span class="math inline">\(103^3=1092727\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(71^3+138^3=2985983\)</span>, <span class="math inline">\(144^3=2985984\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(135^3+138^3=5088447\)</span>, <span class="math inline">\(172^3=5088448\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 0.1. Some cubic “near misses”. (In the range <span class="math inline">\(2\le x\le y&lt;200\)</span> there are only 6 with difference <span class="math inline">\(\pm1\)</span>; 5 are listed. It is known that <span class="math inline">\(x^3+y^3=z^3\pm1\)</span> has infinitely many solutions.)</p>
+<div class="box warn"><div class="bl">Caution</div>
+<p>The cartoon <em>The Simpsons</em> once showed <span class="math inline">\(3987^{12}+4365^{12}=4472^{12}\)</span>, and on an ordinary calculator the first ten digits really do agree. But it is false. Look at parity first: the left side is “odd + odd = even”, and <span class="math inline">\(4472^{12}\)</span> on the right is even … that check passes. Now look mod 3: <span class="math inline">\(3987\)</span> and <span class="math inline">\(4365\)</span> are both divisible by 3, so the left side is divisible by 3, while <span class="math inline">\(4472\equiv 2 \pmod 3\)</span>, so the right side is <span class="math inline">\(\equiv 2^{12}\equiv 1\pmod 3\)</span>, not divisible by 3. Contradiction. “Look at it modulo a number” is a weapon this book uses again and again (Chapter 6 calls it “reduction mod <span class="math inline">\(p\)</span>”).</p>
+</div>
+<h2 id="s0-4">0.4 A road map of the proof</h2>
+<p>The modern proof does not attack <span class="math inline">\(x^p+y^p=z^p\)</span> directly; it takes a long detour. Let <span class="math inline">\(p\ge5\)</span> be prime and suppose there is a solution <span class="math inline">\(a^p+b^p=c^p\)</span> (<span class="math inline">\(abc\neq0\)</span>).</p>
+<ol type="1">
+<li><strong>The Frey curve</strong> (1984). Use the solution to build an elliptic curve <span class="math display">\[E_{a,b,c}:\ y^2=x(x-a^p)(x+b^p).\]</span> Its various invariants “are all <span class="math inline">\(p\)</span>-th powers”, which is outrageously strange (Chapter 13).</li>
+<li><strong>Wiles’s theorem</strong> (1994). Semistable elliptic curves are <strong>modular</strong>: their point-count data <span class="math inline">\(a_\ell\)</span> are exactly the Fourier coefficients of some weight-2 modular form (Chapters 10, 14, 15). The Frey curve is semistable, so it is modular, and the corresponding modular form has level a number of the size of <span class="math inline">\(N=\operatorname{rad}(abc)\)</span>.</li>
+<li><strong>Ribet’s theorem</strong> (1986). If the “mod <span class="math inline">\(p\)</span> shadow” of a modular form has “no reason to be bad” at some prime, that prime can be removed from the level (level lowering). For the Frey curve one can lower all the way down to level 2 (Chapter 13).</li>
+<li><strong>Contradiction</strong>. The space of cusp forms of level 2 and weight 2 is zero-dimensional: there are none at all (computed in Chapter 9).</li>
+</ol>
+<p>So the supposed solution does not exist. The figure shows the structure of the whole book:</p>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif" font-size="13">
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a3b12"/></marker></defs> <g fill="#fff4e8" stroke="#c2620c"> <rect x="10" y="20" width="150" height="46" rx="6"/><rect x="10" y="120" width="150" height="46" rx="6"/><rect x="10" y="220" width="150" height="46" rx="6"/> <rect x="200" y="20" width="150" height="46" rx="6"/><rect x="200" y="120" width="150" height="46" rx="6"/><rect x="200" y="220" width="150" height="46" rx="6"/> <rect x="390" y="70" width="150" height="46" rx="6"/><rect x="390" y="170" width="150" height="46" rx="6"/> <rect x="570" y="20" width="140" height="46" rx="6"/><rect x="570" y="120" width="140" height="46" rx="6"/><rect x="570" y="220" width="140" height="46" rx="6"/> </g> <g fill="#1f2328" text-anchor="middle"> <text x="85" y="40">I Elementary methods</text><text x="85" y="58" font-size="11">triples, descent, Kummer</text> <text x="85" y="140">II Elliptic curves</text><text x="85" y="158" font-size="11">group law, a_p, Mazur</text> <text x="85" y="240">III Modular forms</text><text x="85" y="258" font-size="11">Hecke, L-functions</text> <text x="275" y="40">IV Galois reps</text><text x="275" y="58" font-size="11">Frobenius, ρ_E,p</text> <text x="275" y="140">Frey curve</text><text x="275" y="158" font-size="11">Chapter 13</text> <text x="275" y="240">Ribet lowering</text><text x="275" y="258" font-size="11">Chapter 13</text> <text x="465" y="90">Wiles: R = T</text><text x="465" y="108" font-size="11">Chapter 14</text> <text x="465" y="190">Taylor–Wiles patch</text><text x="465" y="208" font-size="11">Chapter 15</text> <text x="640" y="40">Full replay</text><text x="640" y="58" font-size="11">Chapter 16</text> <text x="640" y="140">Lean formalization</text><text x="640" y="158" font-size="11">Chapter 17</text> <text x="640" y="240">Compare with GRH</text><text x="640" y="258" font-size="11">Chapter 18</text> </g> <g stroke="#8a3b12" fill="none" stroke-width="1.4" marker-end="url(#a0)"> <path d="M160,43 L198,43"/><path d="M160,143 L198,143"/><path d="M160,243 L198,243"/><path d="M275,66 L275,118"/><path d="M275,166 L275,218"/> <path d="M350,43 L388,85"/><path d="M350,243 L388,200"/><path d="M465,116 L465,168"/><path d="M540,193 L568,50"/><path d="M640,66 L640,118"/><path d="M640,166 L640,218"/> </g>
+</svg>
+<figcaption>
+Figure 0.1. Road map of the book.
+</figcaption>
+</figure>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Why such a long detour?</span></div>
+<p>Studying <span class="math inline">\(x^p+y^p=z^p\)</span> directly, each <span class="math inline">\(p\)</span> is a new equation, and you must fight infinitely many equations at once. Frey’s idea translates “the equation has a solution” into “there is a bizarre elliptic curve”, so the problem becomes a uniform structure theorem about <strong>all</strong> elliptic curves (modularity). The uniform theorem is actually easier to prove than the individual equations: it has more structure to exploit. This is a typical strategy of modern mathematics, and the same move appears in the GRH proof: an analytic statement about primes is translated into an algebraic statement about lattices and theta functions.</p>
+</div>
+<h2 id="s0-5">0.5 A minimal timeline</h2>
+<p>The detailed human story (the BBC documentary, Simon Singh’s book, the details of refereeing and the gap) is told in a separate piece. Here we list only the skeleton, to help you find your bearings in later chapters.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th>Event</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>c. 250</td>
+<td>Diophantus, <em>Arithmetica</em></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>c. 1637</td>
+<td>Fermat writes his margin note</td>
+<td>this chapter</td>
+</tr>
+<tr class="odd">
+<td>c. 1640</td>
+<td>Fermat proves <span class="math inline">\(n=4\)</span> by infinite descent</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>1770</td>
+<td>Euler publishes a proof for <span class="math inline">\(n=3\)</span> (with a gap, filled later)</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>1825</td>
+<td>Dirichlet and Legendre prove <span class="math inline">\(n=5\)</span></td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>1839</td>
+<td>Lamé proves <span class="math inline">\(n=7\)</span></td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>1847</td>
+<td>Lamé announces a general proof; Kummer points out that unique factorization fails, and proves the theorem for “regular primes”</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>1955</td>
+<td>Yutaka Taniyama poses a problem at the Tokyo–Nikko conference, developed by Goro Shimura and Weil into the “modularity conjecture”</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>1977</td>
+<td>Mazur determines the torsion of rational elliptic curves</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>1983</td>
+<td>Faltings proves the Mordell conjecture: for each <span class="math inline">\(n\ge4\)</span> there are only finitely many primitive solutions</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>1984–86</td>
+<td>Frey proposes the Frey curve; Serre makes it precise; Ribet proves the ε-conjecture</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<td>June 1993</td>
+<td>Wiles announces a proof at the Isaac Newton Institute in Cambridge</td>
+<td>14</td>
+</tr>
+<tr class="odd">
+<td>autumn 1993</td>
+<td>refereeing finds a gap in a key step (the construction of an Euler system)</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>Sept. 1994</td>
+<td>Wiles and Taylor find a way to repair it</td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>May 1995</td>
+<td>the two papers appear in <em>Annals of Mathematics</em>, vol. 141</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>2001</td>
+<td>Breuil–Conrad–Diamond–Taylor prove the full modularity theorem</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td>Kevin Buzzard starts a Lean formalization project (EPSRC-funded, planned for five years)</td>
+<td>17</td>
+</tr>
+<tr class="even">
+<td>Sept. 2026</td>
+<td>Anthropic releases a complete Lean proof written by Claude agents in 11 days</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<p>Table 0.2. Timeline of Fermat’s Last Theorem. About 358 years from the margin note to the published proof.</p>
+<div class="widget" data-wid="ch00-timeline"><div class="wcap">Interactive demo: Click an event on the timeline to see how far each step pushed the &#39;known n&#39;<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s0-6">0.6 How to read this book</h2>
+<ul>
+<li><strong>Part I (Chapters 1–4)</strong> needs only high-school mathematics. You will prove <span class="math inline">\(n=4\)</span> and <span class="math inline">\(n=3\)</span> yourself, and understand why the “one <span class="math inline">\(n\)</span> at a time” route could go no further after Kummer.</li>
+<li><strong>Part II (Chapters 5–7)</strong> covers elliptic curves: points on the curve can be “added”, and counting points mod <span class="math inline">\(p\)</span> gives a sequence of integers <span class="math inline">\(a_p\)</span>.</li>
+<li><strong>Part III (Chapters 8–10)</strong> covers modular forms: highly symmetric functions on the upper half-plane whose Fourier coefficients are also a sequence of integers. The modularity theorem says that the <span class="math inline">\(a_p\)</span> of an elliptic curve are exactly the coefficients of some modular form.</li>
+<li><strong>Part IV (Chapters 11–12)</strong> covers Galois representations: the language in which elliptic curves and modular forms are put on the same stage and compared.</li>
+<li><strong>Part V (Chapters 13–16)</strong> is the proof itself: Frey, Ribet, Wiles, Taylor–Wiles. These chapters use many “black boxes”: we state precisely the big theorems used, explain why they are plausible and what role they play in the proof, but do not give all the details. All the details run to hundreds of pages, which is why the Lean formalization of Chapter 17 has thirteen million lines.</li>
+<li><strong>Part VI (Chapters 17–18)</strong> covers machine verification: what Lean is, how Claude completed the formalization in 11 days in 2026, and how it compares with the GRH proof.</li>
+</ul>
+<p>Every chapter has a “Link to the proof” box saying where its material is used in Wiles’s proof.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Overlap with From High-School Math to GRH</span></div>
+<p>The proof of Fermat’s Last Theorem and the Alpöge–Claude proof of GRH (see the companion tutorial) share quite a few tools [standard]:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>This book</th>
+<th>GRH tutorial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Congruences, quadratic residues</td>
+<td>Ch. 1–3</td>
+<td>Ch. 5–7</td>
+</tr>
+<tr class="even">
+<td>Algebraic integers, ideals, class groups</td>
+<td>Ch. 3–4</td>
+<td>Ch. 18–19</td>
+</tr>
+<tr class="odd">
+<td>Modular forms, Eisenstein series</td>
+<td>Ch. 8</td>
+<td>Ch. 22</td>
+</tr>
+<tr class="even">
+<td>Hecke operators</td>
+<td>Ch. 9</td>
+<td>Ch. 23–24</td>
+</tr>
+<tr class="odd">
+<td>L-functions, functional equations</td>
+<td>Ch. 10</td>
+<td>Ch. 10, 13</td>
+</tr>
+<tr class="even">
+<td>Galois groups, Frobenius, p-adic numbers</td>
+<td>Ch. 11</td>
+<td>Ch. 20–21</td>
+</tr>
+<tr class="odd">
+<td>Galois representations, Ribet’s method</td>
+<td>Ch. 12–13</td>
+<td>Ch. 26</td>
+</tr>
+<tr class="even">
+<td>The Langlands program</td>
+<td>Ch. 10, 16</td>
+<td>Ch. 27</td>
+</tr>
+</tbody>
+</table>
+<p>The difference: the GRH proof ultimately rests on <strong>analysis and the geometry of lattices</strong> (squeezing between the size and the divisibility of theta functions), while the proof of Fermat’s Last Theorem rests on <strong>arithmetic geometry and representation theory</strong> (deformations of Galois representations). Chapter 18 compares them in detail.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Fermat’s Last Theorem: for <span class="math inline">\(n\ge3\)</span>, <span class="math inline">\(x^n+y^n=z^n\)</span> has no positive integer solutions; it suffices to prove it for <span class="math inline">\(n=4\)</span> and odd primes <span class="math inline">\(p\)</span>.</li>
+<li>Fermat himself left only a proof for <span class="math inline">\(n=4\)</span>.</li>
+<li>The modern proof: solution ⇒ Frey curve ⇒ (Wiles) modular ⇒ (Ribet) a weight-2 cusp form of level 2 ⇒ no such form exists.</li>
+<li>The proof was completed in 1994 and published in 1995; in September 2026 Claude completed a full Lean machine verification.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove: if <span class="math inline">\(x^6+y^6=z^6\)</span> has a positive integer solution, then so does <span class="math inline">\(x^3+y^3=z^3\)</span>.</li>
+<li>Why can’t the class “<span class="math inline">\(n\)</span> divisible by 4” be reduced further to <span class="math inline">\(n=2\)</span>?</li>
+<li>Check that <span class="math inline">\(9^3+10^3=12^3+1\)</span> and <span class="math inline">\(6^3+8^3=9^3-1\)</span>.</li>
+<li>Use the mod 3 method to test whether <span class="math inline">\(1782^{12}+1841^{12}=1922^{12}\)</span> (another “counterexample” from <em>The Simpsons</em>) could hold. (Hint: look at parity first.)</li>
+<li>★ Prove: if <span class="math inline">\((x,y,z)\)</span> is a positive integer solution of <span class="math inline">\(x^n+y^n=z^n\)</span> and <span class="math inline">\(d=\gcd(x,y,z)\)</span>, then <span class="math inline">\((x/d,y/d,z/d)\)</span> is also a solution, and its entries are pairwise coprime.</li>
+<li>Look up the story of the 1908 Wolfskehl Prize: what deadline did it set? When, and to whom, was it finally awarded?</li>
+</ol>
+</div>
+<h2 id="s0-7">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\((x^2)^3+(y^2)^3=(z^2)^3\)</span>.</li>
+<li>For <span class="math inline">\(n=4k\)</span> one can reduce to <span class="math inline">\(m=4\)</span> (for any positive integer <span class="math inline">\(k\)</span>), but <span class="math inline">\(m=2\)</span> has solutions, so reducing to it gives no contradiction. Hence 4 itself must be proved separately.</li>
+<li><span class="math inline">\(729+1000=1729=1728+1\)</span>; <span class="math inline">\(216+512=728=729-1\)</span>.</li>
+<li><span class="math inline">\(1782\)</span> is even and <span class="math inline">\(1841\)</span> odd, so the left side is odd; <span class="math inline">\(1922\)</span> is even, so the right side is even. Contradiction; it is impossible even without mod 3.</li>
+<li><span class="math inline">\(d^n\)</span> divides all three terms; dividing through gives a solution. If a prime <span class="math inline">\(q\)</span> divides both <span class="math inline">\(x/d\)</span> and <span class="math inline">\(y/d\)</span>, then <span class="math inline">\(q^n\mid (z/d)^n\)</span>, so <span class="math inline">\(q\mid z/d\)</span>, contradicting that <span class="math inline">\(d\)</span> is the greatest common divisor; the other two pairs are similar.</li>
+<li>The deadline was 100 years (until 13 September 2007). It was awarded to Andrew Wiles on 27 June 1997.</li>
+</ol>
+<div class="pn"><a href="index.html">← Home</a><span></span><a href="ch01.html">Chapter 1 Pythagorean triples and rational points on the unit circle →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch00.js"></script><script>GRHW.mountAll()</script></body></html>

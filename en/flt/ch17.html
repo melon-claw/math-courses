@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 17 Lean formalization: from n = 4 to thirteen million lines · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="cur" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 17</div><h1>Lean formalization: from n = 4 to thirteen million lines</h1></div><nav class="ltoc"><a href="#s17-1">17.1 The statement itself</a><a href="#s17-2">17.2 Milestones before 2026</a><a href="#s17-3">17.3 September 2026: eleven days</a><a href="#s17-4">17.4 How “machine-checked” is verified</a><a href="#s17-5">17.5 How the machine’s proof differs from the human proof</a><a href="#s17-6">17.6 Scale</a><a href="#s17-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Read how the statement “Fermat’s Last Theorem” is written in Lean in Mathlib, and know that before 2026 it was only a <strong>definition</strong>, not a theorem.</li>
+<li>Learn the milestones of formalization: <span class="math inline">\(n=4\)</span>, <span class="math inline">\(n=3\)</span>, regular primes (flt-regular), Buzzard’s Imperial project.</li>
+<li>Learn about Anthropic’s formalization of September 2026: its scale, method and verification, and how it differs in detail from the human proof.</li>
+<li>Understand what “machine-checked” does and does not guarantee.</li>
+</ul>
+<p>Prerequisites: the dependency graph of Chapter 16. If Lean syntax is completely new to you, read the first five chapters of the companion book in this series, <em>Lean 4 from Zero: Reading grh-lean</em>, first.</p>
+</div>
+<h2 id="s17-1">17.1 The statement itself</h2>
+<p>The Mathlib file <code>Mathlib/NumberTheory/FLT/Basic.lean</code> contains these three definitions (quoted verbatim):</p>
+<pre class="lean"><code>/-- Statement of Fermat&#39;s Last Theorem over a given semiring with a specific exponent. -/
+def FermatLastTheoremWith (R : Type*) [Semiring R] (n : ℕ) : Prop :=
+  ∀ a b c : R, a ≠ 0 → b ≠ 0 → c ≠ 0 → a ^ n + b ^ n ≠ c ^ n
+
+/-- Statement of Fermat&#39;s Last Theorem over the naturals for a given exponent. -/
+def FermatLastTheoremFor (n : ℕ) : Prop := FermatLastTheoremWith ℕ n
+
+def FermatLastTheorem : Prop := ∀ n ≥ 3, FermatLastTheoremFor n</code></pre>
+<p>Read it word by word: for any <span class="math inline">\(a,b,c\)</span> (in some semiring <span class="math inline">\(R\)</span>), if none of the three is 0, then <span class="math inline">\(a^n+b^n\ne c^n\)</span>. <code>FermatLastTheorem</code> is “this holds for all <span class="math inline">\(n\ge3\)</span>”. Note that <code>def ... : Prop</code> only <strong>writes down</strong> a statement; it does not prove it. The documentation comment at the same place in the file says: “This is now a theorem of Wiles and Taylor–Wiles; see https://github.com/ImperialCollegeLondon/FLT for an ongoing Lean formalisation of a proof.”</p>
+<p>The same file proves some basic facts: <code>not_fermatLastTheoremFor_two</code> (<span class="math inline">\(n=2\)</span> has solutions: Pythagorean triples), <code>FermatLastTheoremFor.mono</code> (if <span class="math inline">\(m\mid n\)</span> and the statement holds for <span class="math inline">\(m\)</span>, it holds for <span class="math inline">\(n\)</span>; Section 16.1), and “the statements over <span class="math inline">\(\N\)</span>, <span class="math inline">\(\Z\)</span> and <span class="math inline">\(\Q\)</span> are equivalent”.</p>
+<h2 id="s17-2">17.2 Milestones before 2026</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Content</th>
+<th>Lean name / project</th>
+<th>Mathematical source</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(n=4\)</span></td>
+<td><code>fermatLastTheoremFour</code> (via <code>not_fermat_42</code>: <span class="math inline">\(a^4+b^4\ne c^2\)</span>)</td>
+<td>Fermat’s infinite descent</td>
+<td>Chapter 2</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n=3\)</span></td>
+<td><code>fermatLastTheoremThree</code> (<code>Mathlib/NumberTheory/FLT/Three.lean</code>, descent in <code>CyclotomicField 3 ℚ</code>)</td>
+<td>following the proof in Hindry’s book</td>
+<td>Chapter 3</td>
+</tr>
+<tr class="odd">
+<td>regular primes</td>
+<td>the flt-regular project (Best, Birkbeck, Brasca, Rodriguez Boidi, van de Velde, Yang, arXiv 2410.01466)</td>
+<td>Kummer 1847–1850</td>
+<td>Chapter 4</td>
+</tr>
+<tr class="even">
+<td>full proof</td>
+<td>Imperial College’s FLT project (led by Kevin Buzzard, since 2024, EPSRC funding of about one million pounds over five years)</td>
+<td>goal: reduce the proof to results “known in the 1980s”</td>
+<td>Chapters 13–16</td>
+</tr>
+</tbody>
+</table>
+<p>Buzzard’s project organizes the work with a “blueprint”: the proof is broken into thousands of lemmas, each marked with its dependencies and completion status, and claimed by community volunteers. The route it chose is also modernized: for example, newer modularity lifting theorems replace some steps of Wiles’s original argument, to reduce the foundations that need formalizing.</p>
+<h2 id="s17-3">17.3 September 2026: eleven days</h2>
+<p>On 4 September 2026 Anthropic announced that it had used Claude to complete a full Lean formalization of Fermat’s Last Theorem. The public figures (from Anthropic’s article and press reports, and the README of the repository <code>github.com/anthropics/fermats-last-theorem</code>):</p>
+<ul>
+<li>Dozens of Claude agents working in parallel for about <strong>11 days</strong>; an internal model (roughly the Fable 5.1 generation); about 6 billion output tokens.</li>
+<li>About <strong>13 million lines</strong> of Lean (Buzzard’s figure is 13.4 million); the README lists <strong>29,511</strong> theorem pages and 60,475 modules.</li>
+<li>The work ran on the Prove2Me platform (Tianyi Peng, Columbia University). The humans’ role was to give direction, with hints such as “Push Mazur to be done soon” and “Jacobian as a scheme sounds high priority”.</li>
+<li>The route broadly follows the survey of Darmon–Diamond–Taylor (Chapter 16). Part of the code comes from the Imperial FLT project (Frey curves, Galois representations, deformation theory, patching and more), flt-regular and Mathlib, all credited under the Apache 2.0 license.</li>
+<li>Compilation is heavy: the from-scratch build recorded in the README took 5 hours 32 minutes with 96 parallel jobs and a peak of 153 GB of memory.</li>
+</ul>
+<p>The final theorem (<code>Theorems/Thm_fermat_last_theorem.lean</code>, verbatim):</p>
+<pre class="lean"><code>theorem fermat_last_theorem (n : ℕ) (hn : 3 ≤ n) (a b c : ℕ)
+    (ha : 0 &lt; a) (hb : 0 &lt; b) (hc : 0 &lt; c) : a ^ n + b ^ n ≠ c ^ n</code></pre>
+<p>and the check in the default build target <code>FinalCheck.lean</code>:</p>
+<pre class="lean"><code>/-- info: &#39;fermat_last_theorem&#39; depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms fermat_last_theorem</code></pre>
+<p><code>#print axioms</code> lists the axioms the proof ultimately depends on. Here there are only Lean’s three standard axioms (propositional extensionality, the axiom of choice, soundness of quotient types): no <code>sorry</code>, no extra <code>axiom</code>. If an assumption had been slipped in anywhere in the proof, this line would make the build fail. <code>FinalCheck.lean</code> also derives Mathlib’s own <code>FermatLastTheorem</code> from it.</p>
+<h2 id="s17-4">17.4 How “machine-checked” is verified</h2>
+<p>The README describes three layers of verification:</p>
+<ol type="1">
+<li><strong>The Lean kernel.</strong> A from-scratch <code>lake build</code>, in which every declaration is checked by the Lean kernel.</li>
+<li><strong>comparator.</strong> The Lean community tool comparator compares the proof with a “challenge file” written using only Mathlib: the statement proved, and every constant it mentions, are <strong>exactly the same</strong> as in the challenge file; no other axioms are used; and the whole proof (Mathlib included) is replayed in the kernel (about 15 hours, almost all on a single core). Verdict: “Your solution is okay!”</li>
+<li><strong>A second kernel.</strong> nanoda, an independently written Lean kernel in Rust, checked the whole exported environment: “Checked 1052234 declarations with no errors”.</li>
+</ol>
+<div class="box warn"><div class="bl">Caution<span class="bt">: What the machine cannot guarantee</span></div>
+<p>The README itself is clear about this: these checks establish that “this <strong>statement</strong> follows from the three axioms”. The statement uses only natural numbers, addition, powers and “not equal”, so its meaning is transparent. But <strong>whether each intermediate theorem “is what its name says”</strong> (whether a theorem called <code>Mazur_Frey</code> really is Mazur’s theorem) is something no tool can check. The names were machine-generated, and the code was “written to be checked, not to be read”. The repository’s <code>PROOF-PATH.md</code> explains, item by item, how strong a version of each “famous theorem” is proved there.</p>
+</div>
+<h2 id="s17-5">17.5 How the machine’s proof differs from the human proof</h2>
+<p>Reading <code>PROOF-PATH.md</code> reveals some interesting differences:</p>
+<ul>
+<li><strong>Small primes bypass Mazur.</strong> For <span class="math inline">\(p=5\)</span> it uses a self-contained descent in <span class="math inline">\(\Z[(1+\sqrt5)/2]\)</span>; for <span class="math inline">\(p=7,11,13\)</span> it uses Kummer’s theorem for regular primes (ported from flt-regular), plus proofs that the rings of integers of the 7th, 11th and 13th cyclotomic fields are principal ideal domains. So Mazur’s irreducibility only needs proving for <span class="math inline">\(p\ge17\)</span> (using Eisenstein quotients, the Jacobian of <span class="math inline">\(X_0(N)\)</span> and Néron models), and this is the <strong>largest</strong> single piece of the whole proof.</li>
+<li><strong>Only the needed strength is proved.</strong> Mazur: only irreducibility of <span class="math inline">\(E[p]\)</span> for the Frey curve, not the general rational isogeny theorem. Langlands–Tunnell: only the octahedral case, with explicit lifts. Modularity lifting: only two versions with level conditions, for <span class="math inline">\(p=3\)</span> and for <span class="math inline">\(p\in\{3,5\}\)</span>. Ribet: level lowering only for the Frey representation, stated as a “congruence of traces”.</li>
+<li><strong>“Modular” in the sense of matching <span class="math inline">\(a_\ell\)</span>.</strong> That is: there is a normalized weight-2 eigenform on <span class="math inline">\(\Gamma_0(N)\)</span> with the same <span class="math inline">\(a_\ell\)</span> at good primes. Modular parametrizations and <span class="math inline">\(L\)</span>-functions do not appear.</li>
+<li><strong>A hypothesis that is formally unused.</strong> The level-lowering step in Lean <strong>re-derives</strong> the modularity of the Frey representation, so the hypothesis “<span class="math inline">\(E\)</span> is modular” is formally never used. Such “redundancy” is rare in human-written proofs and routine in machine-written ones.</li>
+<li><strong>The auxiliary curve of the 3–5 trick</strong> is taken from an explicit family of Rubin–Silverberg (the <code>RubinSilverberg</code> namespace), rather than from the existence argument via Hilbert irreducibility.</li>
+</ul>
+<div class="widget" data-wid="ch17-path"><div class="wcap">Interactive demo: The six-step route of the formal proof: click each step to see its Lean theorem name, the chapter of this book, and how it differs from the human proof<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s17-6">17.6 Scale</h2>
+<p>Why did a 129-page proof turn into thirteen million lines?</p>
+<ul>
+<li><strong>Infrastructure.</strong> Everything in Chapter 16’s list of black boxes that Mathlib lacked at the time (Néron models, Jacobians, Tate curves, Shimura curves, finite flat group schemes, …) had to be written from scratch.</li>
+<li><strong>The “inflation factor” of formalization.</strong> An “obviously” or “by a standard argument” in a human proof can become hundreds of lines in Lean.</li>
+<li><strong>The machine’s style.</strong> AI-written code does not aim for brevity: reportedly about 7% of the lines come from a failed first attempt and stayed in the final code; compilation takes about 20 times as long as Mathlib.</li>
+<li><strong>Why it cannot go straight into Mathlib.</strong> Mathlib requires readable, maintainable code in a uniform style; Buzzard’s view is that not one line of this code can currently be merged into Mathlib directly, but it shows that “the road is passable” and gives human formalizers a reference. The title of Buzzard’s blog post was “Anthropic has beaten me to it”.</li>
+</ul>
+<div class="widget" data-wid="ch17-scale"><div class="wcap">Interactive demo: Sizes compared on a logarithmic scale: the Wiles + Taylor–Wiles papers, the Darmon–Diamond–Taylor survey, Mathlib, the Fermat formalization, the two Lean versions of GRH (papers estimated at about 50 lines per page)<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] The Anthropic repository’s <code>README.md</code>, <code>PROOF-PATH.md</code>, <code>ATTRIBUTION.md</code>; the blueprint of the Imperial FLT project.</li>
+<li>[vs. GRH] The Lean proof of GRH went in the opposite order: <strong>first</strong> a machine proof (about 17.4 million lines when Alpöge announced it), <strong>then</strong> human-readable versions (grh-lean’s compact version of about 76,000 lines and readable version of about 300,000 lines). For Fermat, the human proof came first and the machine proof thirty years later. Chapter 18 compares them.</li>
+<li>[standard] Chapter 12 of <em>Lean 4 from Zero: Reading grh-lean</em> discusses more questions about Lean, AI and the boundaries of mathematics (pitfalls of formal translation, axioms, the size of Mathlib).</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Mathlib has long had the definition <code>FermatLastTheorem</code>; around 2024 it had proofs for <span class="math inline">\(n=3,4\)</span> and regular primes, and the Imperial project was working toward the full proof.</li>
+<li>September 2026: Claude agents, 11 days, about 13 million lines, depending only on the three standard axioms; independently verified by comparator and by the second kernel nanoda.</li>
+<li>Differences between the machine and human versions: small primes via Kummer, Mazur only for the Frey case with <span class="math inline">\(p\ge17\)</span>, each theorem proved only to the strength needed.</li>
+<li>The machine can guarantee that the statement is proved; it cannot guarantee that intermediate lemmas “are what their names say”, nor that the code is readable.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Why does <code>FermatLastTheoremWith</code> require <span class="math inline">\(a,b,c\ne0\)</span>? If this condition were dropped, would the statement still hold for <span class="math inline">\(n=3\)</span>?</li>
+<li><code>fermat_last_theorem</code> uses <code>0 &lt; a</code>, while Mathlib uses <code>a ≠ 0</code>. Why are these equivalent over <span class="math inline">\(\N\)</span>?</li>
+<li>Explain why <code>FermatLastTheoremFor.mono</code> means we only need to prove <span class="math inline">\(n=4\)</span> and odd primes.</li>
+<li>If <code>sorryAx</code> appeared in the output of <code>#print axioms</code>, what would it mean?</li>
+<li>comparator checks that “every constant mentioned in the statement is the same as in Mathlib”. Why is this step necessary? (Hint: what if someone redefined <code>^</code>…)</li>
+<li>Why is it less work, in a formalization, to handle <span class="math inline">\(p=7,11,13\)</span> with Kummer than with Mazur?</li>
+<li>★ Chapter 16 said Ribet’s theorem “does not depend on Wiles”. In the Lean version, the hypothesis “E is modular” is formally unused. What does this show?</li>
+<li>★ Which do you think deserves more trust: a proof “checked by machine but read by nobody”, or a proof “reviewed by experts but never machine-checked”? What are the risks of each?</li>
+</ol>
+</div>
+<h2 id="s17-7">Hints and answers</h2>
+<ol type="1">
+<li>Otherwise <span class="math inline">\(0^3+c^3=c^3\)</span> would be a “solution”. Solutions with one of <span class="math inline">\(a,b,c\)</span> equal to 0 always exist, so they must be excluded.</li>
+<li>For a natural number, <span class="math inline">\(a\ne0\iff a&gt;0\)</span>.</li>
+<li>Every <span class="math inline">\(n\ge3\)</span> is divisible by 4 or by some odd prime (Section 16.1), and <code>mono</code> carries the result from a divisor to its multiples.</li>
+<li>Somewhere the proof uses <code>sorry</code> (an unfinished placeholder), so the whole proof does not count.</li>
+<li>If the prover redefined <code>^</code> or <code>≠</code> in their own files, they could “prove” a statement that looks the same but is different. comparator ensures the original Mathlib definitions are used.</li>
+<li>Kummer’s proof only involves class groups of cyclotomic fields (the 7th, 11th and 13th cyclotomic fields have class number 1) and is entirely elementary; Mazur’s theorem needs modular curves, Jacobians, Néron models and a great deal of algebraic geometry.</li>
+<li>The level-lowering step itself contains enough information to derive the residual modularity of the Frey representation; the division of labour between the two steps in the human proof got rearranged in the formalization. This suggests that the structure of a machine proof need not correspond one-to-one with the human narrative.</li>
+<li>An open question. The risks of machine checking lie in translating the statement and in names that “are not what they say”; the risk of human refereeing lies in missed details (the 1993 gap is an example). The two complement each other.</li>
+</ol>
+<div class="pn"><a href="ch16.html">← Chapter 16 Replaying the whole proof</a><span></span><a href="ch18.html">Chapter 18 Fermat and GRH: two proofs compared →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch17.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,173 @@
+[
+{
+"n": 0,
+"part": "Introduction",
+"title": "A conjecture in a margin, and 358 years",
+"short": "Roadmap",
+"deps": []
+},
+{
+"n": 1,
+"part": "Part I: Elementary methods",
+"title": "Pythagorean triples and rational points on the unit circle",
+"short": "Pythagorean triples",
+"deps": [
+0
+]
+},
+{
+"n": 2,
+"part": "Part I: Elementary methods",
+"title": "Infinite descent: n = 4 and Fermat's own proof",
+"short": "Infinite descent",
+"deps": [
+1
+]
+},
+{
+"n": 3,
+"part": "Part I: Elementary methods",
+"title": "n = 3, Euler and the Eisenstein integers",
+"short": "n = 3",
+"deps": [
+2
+]
+},
+{
+"n": 4,
+"part": "Part I: Elementary methods",
+"title": "Kummer, ideals and regular primes",
+"short": "Kummer",
+"deps": [
+3
+]
+},
+{
+"n": 5,
+"part": "Part II: Elliptic curves",
+"title": "Elliptic curves and the chord-and-tangent group law",
+"short": "Group law",
+"deps": [
+1
+]
+},
+{
+"n": 6,
+"part": "Part II: Elliptic curves",
+"title": "Reduction mod p, point counts a_p and the Hasse bound",
+"short": "Points mod p",
+"deps": [
+5
+]
+},
+{
+"n": 7,
+"part": "Part II: Elliptic curves",
+"title": "The structure of rational points: Mordell, torsion and Mazur",
+"short": "Mazur",
+"deps": [
+6
+]
+},
+{
+"n": 8,
+"part": "Part III: Modular forms",
+"title": "The upper half-plane, the modular group and modular forms",
+"short": "Modular forms",
+"deps": [
+6
+]
+},
+{
+"n": 9,
+"part": "Part III: Modular forms",
+"title": "Congruence subgroups, Hecke operators and newforms",
+"short": "Hecke",
+"deps": [
+8
+]
+},
+{
+"n": 10,
+"part": "Part III: Modular forms",
+"title": "L-functions and the modularity theorem",
+"short": "Modularity",
+"deps": [
+7,
+9
+]
+},
+{
+"n": 11,
+"part": "Part IV: Galois representations",
+"title": "Galois groups, p-adic numbers and Frobenius",
+"short": "Frobenius",
+"deps": [
+4
+]
+},
+{
+"n": 12,
+"part": "Part IV: Galois representations",
+"title": "Galois representations of elliptic curves and modular forms",
+"short": "Galois reps",
+"deps": [
+10,
+11
+]
+},
+{
+"n": 13,
+"part": "Part V: The proof",
+"title": "The Frey curve, Serre's conjecture and Ribet's theorem",
+"short": "Ribet",
+"deps": [
+12
+]
+},
+{
+"n": 14,
+"part": "Part V: The proof",
+"title": "Wiles: deformation rings, Hecke algebras and R = T",
+"short": "R = T",
+"deps": [
+13
+]
+},
+{
+"n": 15,
+"part": "Part V: The proof",
+"title": "The gap and the repair: the Taylor–Wiles method",
+"short": "Gap and repair",
+"deps": [
+14
+]
+},
+{
+"n": 16,
+"part": "Part V: The proof",
+"title": "Replaying the whole proof",
+"short": "Replay",
+"deps": [
+15
+]
+},
+{
+"n": 17,
+"part": "Part VI: Machines and proof",
+"title": "Lean formalization: from n = 4 to thirteen million lines",
+"short": "Lean",
+"deps": [
+16
+]
+},
+{
+"n": 18,
+"part": "Part VI: Machines and proof",
+"title": "Fermat and GRH: two proofs compared",
+"short": "vs. GRH",
+"deps": [
+17
+]
+}
+]

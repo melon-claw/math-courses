@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 16 Replaying the whole proof · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="cur" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 16</div><h1>Replaying the whole proof</h1></div><nav class="ltoc"><a href="#s16-1">16.1 Step one: only n = 4 and odd primes are needed</a><a href="#s16-2">16.2 Step two: build a curve from the hypothetical solution</a><a href="#s16-3">16.3 Step three: E is modular</a><a href="#s16-4">16.4 Step four: lower the level to 2</a><a href="#s16-5">16.5 Step five: contradiction</a><a href="#s16-6">16.6 The list of black boxes</a><a href="#s16-7">16.7 What this proof “proves”</a><a href="#s16-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Walk through the entire proof again from top to bottom: what theorem each step is, who proved it, and which chapter of this book covers it.</li>
+<li>See the dependency structure clearly: which parts were “foundations” already in place before the 1980s, and which were built new for Fermat’s Last Theorem.</li>
+<li>List the big theorems used as “black boxes” in the proof, and see why the 129 pages in the Annals rest on thousands of pages of foundations.</li>
+<li>Prepare for the formalization of Chapter 17: what a machine has to check is exactly every node of this dependency graph.</li>
+</ul>
+</div>
+<p>The previous fifteen chapters built the proof from the bottom up. This chapter goes the other way: start from the conclusion and take it apart layer by layer.</p>
+<h2 id="s16-1">16.1 Step one: only n = 4 and odd primes are needed</h2>
+<p>Fermat’s Last Theorem: for <span class="math inline">\(n\ge3\)</span>, <span class="math inline">\(x^n+y^n=z^n\)</span> has no solutions in positive integers.</p>
+<p>If there is a solution for <span class="math inline">\(n\)</span>, there is one for every divisor <span class="math inline">\(d\ge3\)</span> of <span class="math inline">\(n\)</span>: <span class="math inline">\((x^{n/d})^d+(y^{n/d})^d=(z^{n/d})^d\)</span>. Every <span class="math inline">\(n\ge3\)</span> is divisible either by 4 or by some odd prime <span class="math inline">\(p\)</span>. So it suffices to prove:</p>
+<ul>
+<li><span class="math inline">\(n=4\)</span>: Fermat’s own infinite descent (Chapter 2), which actually proves the stronger statement that <span class="math inline">\(x^4+y^4=z^2\)</span> has no solutions.</li>
+<li><span class="math inline">\(n=3\)</span>: Euler (1770; the proof had a flaw that was later filled), by descent in <span class="math inline">\(\Z[\omega]\)</span> (Chapter 3).</li>
+<li><span class="math inline">\(n=p\ge5\)</span>: everything in Chapters 5–15 of this book.</li>
+</ul>
+<p>(<span class="math inline">\(p=5,7\)</span> and all regular primes also have classical proofs (Chapter 4), but the modern proof treats all <span class="math inline">\(p\ge5\)</span> uniformly.)</p>
+<div class="widget" data-wid="ch16-route"><div class="wcap">Interactive demo: Enter an n ≥ 3: see which case it reduces to (n = 4, n = 3, or a prime p ≥ 5), which proof route it takes, and which chapters of this book it uses<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s16-2">16.2 Step two: build a curve from the hypothetical solution</h2>
+<p>Suppose <span class="math inline">\(a^p+b^p=c^p\)</span> with <span class="math inline">\(p\ge5\)</span>, <span class="math inline">\(abc\ne0\)</span>, <span class="math inline">\(\gcd(a,b,c)=1\)</span>. Reorder and change signs so that <span class="math inline">\(a^p\equiv-1\pmod4\)</span> and <span class="math inline">\(b\)</span> is even. Let <span class="math display">\[E:\ y^2=x(x-a^p)(x+b^p).\]</span></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Content</th>
+<th>Source</th>
+<th>This book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(F1)</td>
+<td><span class="math inline">\(E\)</span> is semistable with conductor <span class="math inline">\(N_E=\operatorname{rad}(abc)\)</span></td>
+<td>Frey, Hellegouarch, Serre; Tate’s algorithm</td>
+<td>Chapters 5, 13</td>
+</tr>
+<tr class="even">
+<td>(F2)</td>
+<td><span class="math inline">\(\Delta_{\min}=2^{-8}(abc)^{2p}\)</span></td>
+<td>direct computation</td>
+<td>Chapter 13</td>
+</tr>
+<tr class="odd">
+<td>(F3)</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> is irreducible</td>
+<td>Mazur (1977–78), with Kenku’s addition</td>
+<td>Chapter 7</td>
+</tr>
+<tr class="even">
+<td>(F4)</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> is unramified at odd primes <span class="math inline">\(\ell\mid abc\)</span> and finite flat at <span class="math inline">\(p\)</span></td>
+<td>Tate curve; Serre</td>
+<td>Chapter 13</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s16-3">16.3 Step three: E is modular</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: (W) Wiles, Taylor–Wiles (1995)</span></div>
+<p>Semistable elliptic curves are modular.</p>
+</div>
+<p>Taking it apart:</p>
+<ol type="1">
+<li><strong>(W1) Starting point.</strong> If <span class="math inline">\(\bar\rho_{E,3}\)</span> is irreducible, it is modular. Depends on: <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span> is solvable; Langlands (1980) base change + Tunnell (1981); multiplying a weight-1 form by an Eisenstein series congruent to 1 mod 3 (Chapter 14).</li>
+<li><strong>(W2) <span class="math inline">\(R=\mathbb T\)</span> in the minimal case.</strong> Taylor–Wiles auxiliary primes and patching (Chapter 15). Depends on: Mazur’s deformation theory; Galois representations over Hecke algebras (Eichler–Shimura, Deligne, Carayol); Galois cohomology (Poitou–Tate duality); Chebotarev; finite flat group schemes (Raynaud, Fontaine).</li>
+<li><strong>(W3) From minimal to general.</strong> The numerical criterion (Chapter 14) + both sides growing equally each time a prime is added (Ihara’s lemma, Section 15.4).</li>
+<li><strong>(W4) The 3–5 trick.</strong> If <span class="math inline">\(\bar\rho_{E,3}\)</span> is reducible, then <span class="math inline">\(\bar\rho_{E,5}\)</span> is irreducible (the rational points of <span class="math inline">\(X_0(15)\)</span> only give curves of conductor 50); use a genus-0 twist of <span class="math inline">\(X(5)\)</span> and Hilbert irreducibility to find an auxiliary curve <span class="math inline">\(E&#39;\)</span> (Chapter 14).</li>
+</ol>
+<p>So there is a newform <span class="math inline">\(f\)</span> of weight 2 and level <span class="math inline">\(\operatorname{rad}(abc)\)</span> with <span class="math inline">\(\rho_{f,p}\cong\rho_{E,p}\)</span>; in particular <span class="math inline">\(\bar\rho_{E,p}\)</span> is modular.</p>
+<h2 id="s16-4">16.4 Step four: lower the level to 2</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: (R) Ribet (1990)</span></div>
+<p>If an irreducible modular <span class="math inline">\(\bar\rho\)</span> is unramified at <span class="math inline">\(q\,\|\,N\)</span> (for <span class="math inline">\(q=p\)</span>: finite flat), then <span class="math inline">\(q\)</span> can be removed from the level.</p>
+</div>
+<p>By (F3) and (F4), apply (R) repeatedly to remove all odd primes of <span class="math inline">\(\operatorname{rad}(abc)\)</span>. Depends on: the Mazur principle (Néron model of <span class="math inline">\(J_0(N)\)</span>, component groups), Shimura curves and their bad reduction (Čerednik–Drinfeld), Ihara’s lemma (Chapter 13). Result: <span class="math inline">\(\bar\rho_{E,p}\)</span> comes from a newform in <span class="math inline">\(S_2(\Gamma_0(2))\)</span>.</p>
+<h2 id="s16-5">16.5 Step five: contradiction</h2>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: (D) Chapter 9</span></div>
+<p><span class="math inline">\(X_0(2)\)</span> has genus 0, so <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>.</p>
+</div>
+<p>There is no newform to house <span class="math inline">\(\bar\rho_{E,p}\)</span>. Contradiction. So <span class="math inline">\(a^p+b^p=c^p\)</span> has no nontrivial solutions. <span class="math inline">\(\blacksquare\)</span></p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: The one-sentence version</span></div>
+<p>A hypothetical solution ⇒ an elliptic curve that “looks good almost everywhere mod <span class="math inline">\(p\)</span>” ⇒ (Wiles) its shadow comes from a modular form ⇒ (Ribet) from a modular form of level 2 ⇒ there is nothing at level 2.</p>
+</div>
+<div class="widget" data-wid="ch16-graph"><div class="wcap">Interactive demo: Dependency graph: click a node to see its statement, who proved it, the year and the chapter of this book; colours distinguish “built new for Fermat” from “existing foundations”<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s16-6">16.6 The list of black boxes</h2>
+<p>A book that “starts from high school” cannot prove everything. Below are the big theorems this book <strong>states but does not prove</strong>, with a rough idea of their size. The list also explains where the workload of the formalization in Chapter 17 comes from.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Black box</th>
+<th>Content</th>
+<th>Used in</th>
+<th>Typical reference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Eichler–Shimura, Deligne</td>
+<td>newforms ↔︎ Galois representations, <span class="math inline">\(\operatorname{tr}=a_q\)</span></td>
+<td>(W2), (R)</td>
+<td>Diamond–Shurman, Chapter 9</td>
+</tr>
+<tr class="even">
+<td>Carayol</td>
+<td>Hecke-algebra-valued representations, local–global compatibility</td>
+<td>(W2)</td>
+<td>Carayol 1986</td>
+</tr>
+<tr class="odd">
+<td>Néron models, Tate’s algorithm</td>
+<td>types of bad reduction, conductors</td>
+<td>(F1), (R)</td>
+<td>Silverman’s second book</td>
+</tr>
+<tr class="even">
+<td>Tate curve</td>
+<td><span class="math inline">\(\ell\)</span>-adic uniformization at multiplicative reduction</td>
+<td>(F4)</td>
+<td>Silverman’s second book, Chapter 5</td>
+</tr>
+<tr class="odd">
+<td>Mazur’s rational isogeny theorem</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> irreducible</td>
+<td>(F3)</td>
+<td>Mazur 1978</td>
+</tr>
+<tr class="even">
+<td>Langlands–Tunnell</td>
+<td>existence of weight-1 forms</td>
+<td>(W1)</td>
+<td>Gelbart’s survey</td>
+</tr>
+<tr class="odd">
+<td>Finite flat group schemes</td>
+<td>local conditions at <span class="math inline">\(p\)</span></td>
+<td>(F4), (W2)</td>
+<td>Raynaud 1974</td>
+</tr>
+<tr class="even">
+<td>Galois cohomology, Poitou–Tate duality</td>
+<td>counting Selmer groups</td>
+<td>(W2), (W3)</td>
+<td>Neukirch–Schmidt–Wingberg</td>
+</tr>
+<tr class="odd">
+<td>Shimura curves, Čerednik–Drinfeld</td>
+<td>the hard case of level lowering</td>
+<td>(R)</td>
+<td>Ribet 1990</td>
+</tr>
+<tr class="even">
+<td>Ihara’s lemma</td>
+<td>kernel of the degeneracy map</td>
+<td>(R), (W3)</td>
+<td>Ihara 1975</td>
+</tr>
+</tbody>
+</table>
+<p>Wiles’s paper is 109 pages and Taylor–Wiles 20. But unfolding everything above into a complete, self-contained textbook would take an estimated several thousand pages. The 1995 survey by Darmon–Diamond–Taylor (a little over a hundred pages) is the most widely used “one-stop” reference, and it is also the route chosen by Anthropic’s 2026 formalization.</p>
+<h2 id="s16-7">16.7 What this proof “proves”</h2>
+<p>Looking back, the proof of Fermat’s Last Theorem has some intriguing features:</p>
+<ul>
+<li><strong>It never studies the Fermat curve itself.</strong> Kummer studied factorization in <span class="math inline">\(\Z[\zeta_p]\)</span>, Faltings studied the points of the Fermat curve. The modern proof instead builds <strong>another</strong> curve from the hypothetical solution and proves that this curve cannot exist.</li>
+<li><strong>It proves far more than Fermat’s Last Theorem.</strong> The real theorem is “semistable elliptic curves are modular”, a large piece of the Langlands program for <span class="math inline">\(\mathrm{GL}_2/\Q\)</span> (Chapters 10 and 12). Fermat’s Last Theorem is one corollary, obtained through the “long-distance connection” of Frey–Serre–Ribet.</li>
+<li><strong>It works by “collision”.</strong> On one side are Galois representations (number theory, algebraic geometry); on the other, modular forms (analysis, representation theory). The whole proof draws its power from the collision of the two sides: the size of <span class="math inline">\(R\)</span> is controlled from the Galois side, the size of <span class="math inline">\(\mathbb T\)</span> from the modular-form side, and they meet in <span class="math inline">\(R=\mathbb T\)</span>.</li>
+</ul>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] Darmon, Diamond, Taylor, <em>Fermat’s Last Theorem</em> (Current Developments in Mathematics, 1995).</li>
+<li>[vs. GRH] Chapter 29 of the companion tutorial does the same “top-down replay”. The two replays can be read side by side: the GRH proof has a shorter chain with fewer black boxes (mainly analytic number theory and the geometry of lattices), while Fermat’s chain is long, with many black boxes, each a “standard” big theorem. Chapter 18 compares them systematically.</li>
+<li>[standard] Formalization: Chapter 17. Anthropic’s Lean proof had to formalize from scratch most of the black boxes in this chapter’s list (except what was already in Mathlib).</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Reduction: <span class="math inline">\(n=4\)</span> (Fermat), <span class="math inline">\(n=3\)</span> (Euler), <span class="math inline">\(p\ge5\)</span> (the modern proof).</li>
+<li>The chain: Frey curve (F1–F4) ⇒ (W) modularity ⇒ (R) down to level 2 ⇒ (D) <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>, contradiction.</li>
+<li><ol start="23" type="A">
+<li>= starting point (Langlands–Tunnell) + <span class="math inline">\(R=\mathbb T\)</span> (Taylor–Wiles patching) + induction (numerical criterion, Ihara) + the 3–5 trick.</li>
+</ol></li>
+<li>The list of black boxes explains why a complete proof needs thousands of pages, and why the formalization needs over ten million lines.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove: if <span class="math inline">\(x^n+y^n=z^n\)</span> has a solution in positive integers and <span class="math inline">\(d\mid n\)</span> with <span class="math inline">\(d\ge3\)</span>, then <span class="math inline">\(x^d+y^d=z^d\)</span> has one too.</li>
+<li>For each <span class="math inline">\(n\)</span> from 3 to 30, list the case it reduces to (the interactive demo can check this).</li>
+<li>Why does <span class="math inline">\(n=6\)</span> need only the result for <span class="math inline">\(n=3\)</span>? Why does <span class="math inline">\(n=8\)</span> need only <span class="math inline">\(n=4\)</span>?</li>
+<li>Among (F1)–(F4), (W), (R) and (D), which steps use <span class="math inline">\(p\ge5\)</span>? (Find at least two.)</li>
+<li>In the dependency graph, find a path from “Langlands base change” to “Fermat’s Last Theorem”.</li>
+<li>If someone had proved only “all semistable curves of conductor <span class="math inline">\(\le10^6\)</span> are modular”, which cases of Fermat’s Last Theorem would follow? (Hint: how big is the Frey curve’s conductor <span class="math inline">\(\operatorname{rad}(abc)\)</span>?)</li>
+<li>★ Why did Ribet’s theorem have to come before Wiles’s for Wiles’s work to imply Fermat’s Last Theorem, even though Wiles’s theorem itself does not depend on Ribet?</li>
+<li>★ Explain in a paragraph to a high-school classmate why “proving a curve does not exist” and “proving an equation has no solutions” amount to the same thing.</li>
+</ol>
+</div>
+<h2 id="s16-8">Hints and answers</h2>
+<ol type="1">
+<li><span class="math inline">\(n=dk\)</span>, so <span class="math inline">\((x^k)^d+(y^k)^d=(z^k)^d\)</span>.</li>
+<li>Multiples of 4 go to <span class="math inline">\(n=4\)</span> (e.g. 4, 8, 12, 16, 20, 24, 28); otherwise take an odd prime factor: if 3 divides <span class="math inline">\(n\)</span> you can use <span class="math inline">\(n=3\)</span>, otherwise some <span class="math inline">\(p\ge5\)</span>. For example 10 → 5, 14 → 7, 15 → 3 or 5, 25 → 5.</li>
+<li><span class="math inline">\(3\mid6\)</span>; <span class="math inline">\(4\mid8\)</span>.</li>
+<li>(F3): Mazur’s irreducibility needs <span class="math inline">\(p\ge5\)</span> (for <span class="math inline">\(p=3\)</span> it may be reducible); (F4)/(R): the exponent <span class="math inline">\(2p\,v_2(b)-8\)</span> at 2 not being divisible by <span class="math inline">\(p\)</span> needs <span class="math inline">\(p\nmid8\)</span>; <span class="math inline">\(32\mid b^p\)</span> needs <span class="math inline">\(p\ge5\)</span>.</li>
+<li>Langlands base change → Langlands–Tunnell → (W1) starting point → (W) → modularity → (R) → (D) → FLT.</li>
+<li>It would only rule out hypothetical solutions with <span class="math inline">\(\operatorname{rad}(abc)\le10^6\)</span>. But since <span class="math inline">\(a,b,c\)</span> are pairwise coprime and all at least 2, there are only finitely many such triples, which direct computation could rule out anyway; a solution that might really exist (if any) would have an astronomically large conductor that a finite range of modularity cannot reach. That is why “<strong>all</strong> semistable curves” is needed.</li>
+<li>Ribet supplied the connection “modularity ⇒ FLT”; Wiles’s theorem is a general statement about semistable curves that has nothing to do with Fermat. Without Ribet, Wiles’s theorem would still hold, but it would not imply FLT.</li>
+<li>From a solution one can “write down” a specific curve; if one can prove that no such curve exists, then no solution exists either. This is proof by contradiction.</li>
+</ol>
+<div class="pn"><a href="ch15.html">← Chapter 15 The gap and the repair: the Taylor–Wiles method</a><span></span><a href="ch17.html">Chapter 17 Lean formalization: from n = 4 to thirteen million lines →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch16.js"></script><script>GRHW.mountAll()</script></body></html>

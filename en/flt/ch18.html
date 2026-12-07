@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 18 Fermat and GRH: two proofs compared · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="cur" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 18</div><h1>Fermat and GRH: two proofs compared</h1></div><nav class="ltoc"><a href="#s18-1">18.1 Two theorems, two eras</a><a href="#s18-2">18.2 The shared toolbox</a><a href="#s18-3">18.3 Different shapes</a><a href="#s18-4">18.4 Verification and trust</a><a href="#s18-5">18.5 What a proof is worth</a><a href="#s18-6">18.6 What to read next</a><a href="#s18-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Compare the proof of Fermat’s Last Theorem with the 2026 Alpöge–Claude proof of GRH: the problems, the methods, the length, how they were verified, and how the work was divided between humans and machines.</li>
+<li>Identify the tools the two proofs share (modular forms, Galois representations, integrality), and mark where they appear in this book and in the companion tutorial <em>From High-School Math to GRH</em>.</li>
+<li>Think about an open question: beyond “the theorem is true”, what is a proof worth?</li>
+</ul>
+<p>Prerequisites: Chapters 16 and 17; Chapters 0, 13, 28 and 29 of the companion tutorial (most of this chapter makes sense without them). Wherever this chapter’s summary of the structure of the GRH proof is marked [inference], it is our own understanding; the <code>grh-lean</code> repository and the original sources take precedence.</p>
+</div>
+<h2 id="s18-1">18.1 Two theorems, two eras</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fermat’s Last Theorem</th>
+<th>Generalized Riemann Hypothesis (Dirichlet <span class="math inline">\(L\)</span>-functions)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Problem</td>
+<td><span class="math inline">\(x^n+y^n=z^n\)</span> (<span class="math inline">\(n\ge3\)</span>) has no solutions in positive integers</td>
+<td>no Dirichlet <span class="math inline">\(L(s,\chi)\)</span> has a zero with <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span></td>
+</tr>
+<tr class="even">
+<td>Posed</td>
+<td>Fermat, around 1637 (in the margin of Diophantus’s <em>Arithmetica</em>)</td>
+<td>Riemann in 1859 for <span class="math inline">\(\zeta\)</span>; the generalization to Dirichlet <span class="math inline">\(L\)</span>-functions followed</td>
+</tr>
+<tr class="odd">
+<td>Proof</td>
+<td>Wiles, Taylor–Wiles (completed 1994, published 1995)</td>
+<td>Alpöge and Claude (announced November 2026)</td>
+</tr>
+<tr class="even">
+<td>Length of the human proof</td>
+<td>129 pages (Annals), plus thousands of pages of foundations</td>
+<td>at announcement, mainly a note by Alpöge (remark.pdf) and the Lean code; later guided readings by Rubinstein and others</td>
+</tr>
+<tr class="odd">
+<td>Machine verification</td>
+<td>September 2026, Claude agents, 11 days, about 13 million lines</td>
+<td>together with the proof: about 17.4 million lines at announcement; the community produced a compact version of about 76,000 lines and a readable version of about 300,000 lines (grh-lean)</td>
+</tr>
+<tr class="even">
+<td>First check</td>
+<td>six referees reading line by line; a gap found; repaired a year later</td>
+<td>the Lean kernel; <code>#print axioms</code>; then humans gradually understanding it</td>
+</tr>
+<tr class="odd">
+<td>Core theorem</td>
+<td>semistable elliptic curves are modular (<span class="math inline">\(R=\mathbb T\)</span>)</td>
+<td>the main inequality: the squeeze of Theorems A, B and C (Chapter 28 of the companion tutorial)</td>
+</tr>
+</tbody>
+</table>
+<div class="widget" data-wid="ch18-timelines"><div class="wcap">Interactive demo: Two timelines side by side: from the problem being posed to the human proof to machine verification; click a dot to see the event<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>The most striking contrast is the <strong>order</strong>:</p>
+<ul>
+<li>Fermat: problem (1637) → human proof (1994) → machine verification (2026). Humans took 357 years to find a proof, and machines took another 31 years to check it.</li>
+<li>GRH: problem (around 1859) → machine-verified proof (2026) → human understanding (in progress). The proof was machine-checked from the moment it appeared; it is the humans who have to go back and understand it.</li>
+</ul>
+<h2 id="s18-2">18.2 The shared toolbox</h2>
+<p>In many places the two proofs use the same mathematics. The table lists the main overlaps, with chapters of this book on the left and chapters of the GRH companion tutorial on the right.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Role in the Fermat proof</th>
+<th>This book</th>
+<th>Role in the GRH proof</th>
+<th>Companion tutorial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>modular forms, <span class="math inline">\(\Delta\)</span>, 691</td>
+<td>one side of modularity; <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span></td>
+<td>Chapters 8–10</td>
+<td>objects of Parts V and VII; the Ramanujan congruence as an example</td>
+<td>Chapter 22</td>
+</tr>
+<tr class="even">
+<td>Hecke operators</td>
+<td>the Hecke algebra <span class="math inline">\(\mathbb T\)</span></td>
+<td>Chapters 9, 14</td>
+<td>theta series and <span class="math inline">\(p\)</span>-neighbour Hecke matrices</td>
+<td>Chapters 23–24</td>
+</tr>
+<tr class="odd">
+<td>Galois representations, Frobenius</td>
+<td>the language of the whole proof</td>
+<td>Chapters 11–12</td>
+<td>the part on congruences and Selmer groups</td>
+<td>Chapters 20, 26</td>
+</tr>
+<tr class="even">
+<td>Ribet’s method</td>
+<td>level lowering (Chapter 13); Herbrand–Ribet (Chapter 4)</td>
+<td>Chapters 4, 13</td>
+<td>building Galois extensions from congruences between modular forms</td>
+<td>Chapter 26</td>
+</tr>
+<tr class="odd">
+<td>the Langlands program</td>
+<td>modularity theorem = the case of <span class="math inline">\(\mathrm{GL}_2/\Q\)</span></td>
+<td>Chapters 10, 14</td>
+<td>the framework for the list of background theorems</td>
+<td>Chapter 27</td>
+</tr>
+<tr class="even">
+<td>integrality / product formula</td>
+<td>integrality obstructions such as “<span class="math inline">\(p\nmid v_\ell(\Delta)\)</span> means ramified”</td>
+<td>Chapter 13</td>
+<td>Theorem C: “a nonzero integer is ≥ 1”</td>
+<td>Chapters 21, 28</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p\)</span>-adic numbers</td>
+<td><span class="math inline">\(\Z_\ell\)</span>, Tate modules, Tate curves</td>
+<td>Chapters 11–13</td>
+<td>heights, the product formula</td>
+<td>Chapter 21</td>
+</tr>
+</tbody>
+</table>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: “A nonzero integer is at least 1”</span></div>
+<p>This row is the deepest thing the two proofs have in common [inference]. On the Fermat side: the exponent <span class="math inline">\(2p\,v_2(b)-8\)</span> of the Frey curve at 2 is not a multiple of <span class="math inline">\(p\)</span>, and this <strong>integer fact</strong> keeps 2 in the level forever. On the GRH side: a quantity proved to be a nonzero integer has absolute value at least 1, and this lower bound clashes with the upper bound from analytic methods (Chapter 28 of the companion tutorial). In Book 3 of the post-quantum cryptography course, Lemma 15.9 of Anthropic’s lattice paper rests on the same principle. Many of the deepest proofs in number theory end up resting on a fact any schoolchild understands: there is no integer between 0 and 1.</p>
+</div>
+<h2 id="s18-3">18.3 Different shapes</h2>
+<p><strong>The Fermat proof is “structural”.</strong> It does not attack the equation directly; it translates the problem into a general theorem about all semistable elliptic curves, and then proves that general theorem. The bulk of the proof (<span class="math inline">\(R=\mathbb T\)</span>) has nothing to do with Fermat’s equation; the Frey–Serre–Ribet connection is a “long-distance bridge”.</p>
+<p><strong>The GRH proof is a “quantitative squeeze” [inference].</strong> Following the account in Chapters 28–29 of the companion tutorial: GRH is reduced to a one-sided inequality (a one-sided criterion), which comes from a main inequality, which in turn combines Theorems A and B (upper bound: forms are short and plentiful) with Theorem C (lower bound: integral forms must be long). The proof contains many explicit constants and parameters (for example a lift modulo 18480).</p>
+<p>In the words of Chapter 15: the heart of Fermat is upper and lower bounds <strong>meeting</strong> (<span class="math inline">\(R\)</span> and <span class="math inline">\(\mathbb T\)</span> have the same size, hence are isomorphic); the heart of GRH is upper and lower bounds <strong>colliding</strong> (some quantity must be both small and large, so the assumption fails).</p>
+<h2 id="s18-4">18.4 Verification and trust</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fermat (1993–1995)</th>
+<th>GRH (2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Who checks first</td>
+<td>the referees (six of them; Katz and Illusie on Chapter 3)</td>
+<td>the Lean kernel</td>
+</tr>
+<tr class="even">
+<td>How problems surface</td>
+<td>a referee asks a question the author cannot answer</td>
+<td>cannot happen: if it does not compile, it is not a proof</td>
+</tr>
+<tr class="odd">
+<td>Main risk</td>
+<td>missed details (the 1993 gap)</td>
+<td>a mistranslated statement; incomprehensibility (“right, but nobody knows why”)</td>
+</tr>
+<tr class="even">
+<td>How trust is built</td>
+<td>repair, simplification, generalization, instructional conferences, building on it</td>
+<td><code>#print axioms</code>; <code>Statements.lean</code> depends only on Mathlib; the community writes a readable version; humans write surveys</td>
+</tr>
+</tbody>
+</table>
+<p>Each approach has blind spots. The 1993 refereeing found a real gap, showing that human review works; but it took more than a year and relied on a handful of experts. Machine verification all but eliminates the risk that “the proof is wrong”, but it shifts the risk to “is the statement written correctly” and “can humans learn anything from it”.</p>
+<h2 id="s18-5">18.5 What a proof is worth</h2>
+<p>Wiles’s proof matters not only because it settled Fermat’s Last Theorem. The table in Chapter 15 lists its descendants: over thirty years the Taylor–Wiles method was used to prove the Sato–Tate conjecture, Serre’s conjecture, modularity over totally real fields, … <strong>The methods born in the proof</strong> had more influence than the theorem itself.</p>
+<p>This raises a question for mathematics in the age of AI: when proofs are produced by machines and verified by machines, what methods do humans learn from them? For the GRH proof, what the community is doing now (writing the readable version of grh-lean, writing tutorials, making explanatory videos) is exactly an attempt to answer this. For the Fermat formalization the answer is the reverse: the methods were long understood by humans, and the machine’s job was “to write thirty years of consensus in checkable form”.</p>
+<p>These two things do not contradict each other. They may represent two new divisions of labour in mathematics:</p>
+<ul>
+<li>Humans pose problems, invent concepts and understand methods; machines write out and check every detail of the proofs.</li>
+<li>Or the other way round: machines find a path first, and humans then work out why the path goes through.</li>
+</ul>
+<p>Which will become the norm is not yet clear. What is certain is that “understanding a proof” is still human work, and that is the reason these two books exist.</p>
+<div class="widget" data-wid="ch18-compare"><div class="wcap">Interactive demo: Point-by-point comparison: choose a dimension (timeline, length, method, verification, division of labour between humans and machines, shared tools) and see the two proofs side by side<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s18-6">18.6 What to read next</h2>
+<ul>
+<li><strong>To go deeper into Fermat</strong>: Diamond–Shurman, <em>A First Course in Modular Forms</em> → Cornell–Silverman–Stevens (eds.), <em>Modular Forms and Fermat’s Last Theorem</em> → the Darmon–Diamond–Taylor survey.</li>
+<li><strong>To read the formalization code</strong>: <em>Lean 4 from Zero: Reading grh-lean</em> → <code>PROOF-PATH.md</code> and the web documentation of the Anthropic repository → the blueprint of the Imperial FLT project.</li>
+<li><strong>To compare the two proofs</strong>: read Chapters 13–16 of this book alongside Chapters 26–29 of the companion tutorial.</li>
+<li><strong>For the story</strong>: the series page “The story of the proof of Fermat’s Last Theorem” (the 1993 gap, the refereeing, the MSRI public event).</li>
+</ul>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[GRH] Chapter 28 (the main inequality, Theorems A, B, C) and Chapter 29 (replay of the whole proof, dependency graph) of the companion tutorial.</li>
+<li>[GRH] Book 3 of the post-quantum cryptography course: Anthropic’s lattice paper and Theorem C of GRH share the principle “a nonzero integer is ≥ 1”.</li>
+<li>[standard] Chapter 17: the figures and verification methods of the Fermat formalization.</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Fermat: human proof first, machine verification later (31 years apart); GRH: machine-verified proof first, human understanding later.</li>
+<li>Shared tools: modular forms, Hecke operators, Galois representations, Ribet’s method, <span class="math inline">\(p\)</span>-adic numbers, and the integrality principle “a nonzero integer is ≥ 1”.</li>
+<li>Shapes: Fermat is a structural “meeting” (<span class="math inline">\(R=\mathbb T\)</span>); GRH is a quantitative “collision” (the main inequality) [inference].</li>
+<li>A proof’s value lies not only in its conclusion but also in the methods it produces; mathematics in the age of AI may develop new divisions of labour between humans and machines.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>List three concepts used in this book that the GRH companion tutorial also uses, and write one sentence each on their roles in the two proofs.</li>
+<li>Which is “easier to state”, Fermat’s Last Theorem or GRH? Which is “easier to search for counterexamples by computer”?</li>
+<li>Why can both “<span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>” and “a nonzero integer is ≥ 1” be described as “small facts holding up big theorems”?</li>
+<li>Chapter 17 said the machine cannot check whether intermediate lemmas “are what their names say”. For the GRH proof, <code>Statements.lean</code> imports only Mathlib. Why does that matter?</li>
+<li>Of the risks in the table of Section 18.4, which do you think is harder to eliminate?</li>
+<li>What are the descendants of the Taylor–Wiles method? Try to imagine where the methods of the GRH proof might be used (an open question with no standard answer).</li>
+<li>★ On one page, explain to a high-school classmate the “one-sentence version” of each proof.</li>
+<li>★ If one day an AI produced a proof that nobody could understand but that Lean verified without error, would you consider the theorem “proved”? Give your reasons.</li>
+</ol>
+</div>
+<h2 id="s18-7">Hints and answers</h2>
+<ol type="1">
+<li>For example: modular forms (Fermat: one side of modularity; GRH: theta series and algebraic modular forms); Galois representations (Fermat: the language of the proof; GRH: congruences and Selmer groups); <span class="math inline">\(p\)</span>-adic numbers (Fermat: Tate modules; GRH: the product formula and heights).</li>
+<li>Fermat is easier to state (only integers and powers); a counterexample to GRH is a zero in the complex plane, which computers can check up to very large heights, but no finite check amounts to a proof. Both are “easy to check numerically, hard to prove”.</li>
+<li>The first leaves the Frey curve nowhere to live; the second makes the lower bound of Theorem C hold. The last step of each whole proof rests on an almost obvious fact.</li>
+<li>A reader only needs to trust Mathlib’s definitions to confirm that the statement proved is really GRH, without reading hundreds of thousands of lines of intermediate code.</li>
+<li>An open question. It is generally thought that the risk of “translating the statement” can be controlled by keeping the statement as short as possible and depending only on accepted libraries; the risk of “not understanding” needs long-term human work.</li>
+<li>BCDT, Sato–Tate, Serre’s conjecture, modularity over totally real fields and more (Chapter 15). Applications of the GRH methods are not yet known.</li>
+<li>Fermat: a hypothetical solution gives a curve that is good almost everywhere mod <span class="math inline">\(p\)</span>; it would have to come from a modular form of level 2, but there is nothing at level 2. GRH: the existence of a zero is translated into some integer quantity having to be both very small and nonzero, a contradiction [inference].</li>
+<li>An open question. One can discuss the two functions of a mathematical proof: “establishing truth” and “conveying understanding”.</li>
+</ol>
+<div class="pn"><a href="ch17.html">← Chapter 17 Lean formalization: from n = 4 to thirteen million lines</a><span></span></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch18.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1 Pythagorean triples and rational points on the unit circle · From High-School Math to Fermat's Last Theorem</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">From High-School Math to Fermat's Last Theorem</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Roadmap</a>
+<div class="sp">Part I: Elementary methods</div>
+<a class="cur" href="ch01.html"><b>1</b> Pythagorean triples</a>
+<a class="" href="ch02.html"><b>2</b> Infinite descent</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">Part II: Elliptic curves</div>
+<a class="" href="ch05.html"><b>5</b> Group law</a>
+<a class="" href="ch06.html"><b>6</b> Points mod p</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">Part III: Modular forms</div>
+<a class="" href="ch08.html"><b>8</b> Modular forms</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> Modularity</a>
+<div class="sp">Part IV: Galois representations</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois reps</a>
+<div class="sp">Part V: The proof</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> Gap and repair</a>
+<a class="" href="ch16.html"><b>16</b> Replay</a>
+<div class="sp">Part VI: Machines and proof</div>
+<a class="" href="ch17.html"><b>17</b> Lean</a>
+<a class="" href="ch18.html"><b>18</b> vs. GRH</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 1</div><h1>Pythagorean triples and rational points on the unit circle</h1></div><nav class="ltoc"><a href="#s1-1">1.1 From clay tablets to Diophantus</a><a href="#s1-2">1.2 Looking at squares mod 4</a><a href="#s1-3">1.3 The complete formula for Pythagorean triples</a><a href="#s1-4">1.4 A change of view: rational points on the unit circle</a><a href="#s1-5">1.5 What Pythagorean triples look like</a><a href="#s1-6">1.6 Why the method fails for cubes</a><a href="#s1-7">1.7 Counting points mod <span class="math inline">\(p\)</span> for the first time</a><a href="#s1-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Find all positive integer solutions of <span class="math inline">\(x^2+y^2=z^2\)</span> (Pythagorean triples), with complete proof.</li>
+<li>Learn two tools used throughout the book: “if a product of two coprime numbers is a square, each is a square”, and “look at squares mod 4”.</li>
+<li>Translate integer-solution problems into problems about <strong>rational points on curves</strong>, and find every rational point on the circle by “drawing a line through a point”.</li>
+<li>See why the same method fails for cubic curves, and how that failure gives birth to the group law on elliptic curves (Chapter 5).</li>
+<li>Count points mod <span class="math inline">\(p\)</span> for the first time: the circle <span class="math inline">\(x^2+y^2=1\)</span> has exactly <span class="math inline">\(p\mp1\)</span> points mod <span class="math inline">\(p\)</span>.</li>
+</ul>
+<p>Prerequisite: high-school mathematics (divisibility, greatest common divisors, lines and circles in analytic geometry).</p>
+</div>
+<p>Why start a book on Fermat’s Last Theorem with <span class="math inline">\(n=2\)</span>? For three reasons. First, Fermat’s margin note was written beside the page where Diophantus discusses <span class="math inline">\(x^2+y^2=z^2\)</span>. Second, the proof for <span class="math inline">\(n=4\)</span> (Chapter 2) calls directly on this chapter’s formula for Pythagorean triples. Third, and most important: this chapter’s viewpoint, “see the equation as a curve and look for rational points on it”, is the entrance to the Frey curve and Wiles’s proof.</p>
+<h2 id="s1-1">1.1 From clay tablets to Diophantus</h2>
+<p>A triple <span class="math inline">\((a,b,c)\)</span> of positive integers with <span class="math inline">\(a^2+b^2=c^2\)</span> is called a <strong>Pythagorean triple</strong>. Ancient China had “base three, height four, hypotenuse five”; earlier still, the Babylonian clay tablet Plimpton 322 from around 1800 BC lists such numbers, including <span class="math inline">\(119^2+120^2=169^2\)</span> and combinations as large as <span class="math inline">\(4601^2+4800^2=6649^2\)</span>. Clearly the Babylonians had some rule for generating them.</p>
+<p>In the third century AD, Diophantus of Alexandria asked in Book II, Problem 8 of the <em>Arithmetica</em>: how can a given square be split into a sum of two squares? His method is, in today’s terms, the “line through a point” of Section 1.4. Around 1637 Fermat wrote his famous margin note beside this problem.</p>
+<div class="box def"><div class="bl">Definition<span class="bt">: Primitive Pythagorean triple</span></div>
+<p>A Pythagorean triple <span class="math inline">\((a,b,c)\)</span> with <span class="math inline">\(\gcd(a,b,c)=1\)</span> is called <strong>primitive</strong>.</p>
+</div>
+<p>Every Pythagorean triple is an integer multiple of a primitive one: with <span class="math inline">\(d=\gcd(a,b,c)\)</span>, <span class="math inline">\((a/d,b/d,c/d)\)</span> is still a Pythagorean triple and is primitive. So it suffices to find all primitive triples.</p>
+<div class="box lem"><div class="bl">Lemma</div>
+<p>In a primitive Pythagorean triple <span class="math inline">\((a,b,c)\)</span>, the numbers <span class="math inline">\(a,b,c\)</span> are pairwise coprime.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If a prime <span class="math inline">\(q\)</span> divides both <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, then <span class="math inline">\(q^2\mid a^2+b^2=c^2\)</span>, so <span class="math inline">\(q\mid c^2\)</span>, and by the property of primes <span class="math inline">\(q\mid c\)</span>, contradicting <span class="math inline">\(\gcd(a,b,c)=1\)</span>. If <span class="math inline">\(q\mid a\)</span> and <span class="math inline">\(q\mid c\)</span>, then <span class="math inline">\(q\mid c^2-a^2=b^2\)</span>, so <span class="math inline">\(q\mid b\)</span>, again a contradiction. The same goes for <span class="math inline">\(b,c\)</span>.</p>
+</div>
+<h2 id="s1-2">1.2 Looking at squares mod 4</h2>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Squares mod 4</span></div>
+<p>The square of any integer is 0 or 1 mod 4: the square of an even number is <span class="math inline">\(\equiv0\)</span>, of an odd number <span class="math inline">\(\equiv1\pmod 4\)</span>.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><span class="math inline">\((2k)^2=4k^2\)</span>; <span class="math inline">\((2k+1)^2=4k^2+4k+1\)</span>.</p>
+</div>
+<p>Now let <span class="math inline">\((a,b,c)\)</span> be primitive. Since <span class="math inline">\(a,b\)</span> are coprime, they are not both even. If both were odd, <span class="math inline">\(a^2+b^2\equiv1+1=2\pmod4\)</span>, but <span class="math inline">\(c^2\)</span> can only be 0 or 1 mod 4, a contradiction. So:</p>
+<div class="box cor"><div class="bl">Corollary</div>
+<p>In a primitive Pythagorean triple, exactly one of <span class="math inline">\(a,b\)</span> is odd and the other even, and <span class="math inline">\(c\)</span> is odd.</p>
+</div>
+<p>From now on we take <span class="math inline">\(a\)</span> odd and <span class="math inline">\(b\)</span> even. This step looks trivial, but it shows a basic technique: <strong>an integer equation still holds mod <span class="math inline">\(m\)</span>, so a finite computation can rule out possibilities.</strong> Chapter 0 used it to debunk <em>The Simpsons</em>’ “counterexample”; the “reduction mod <span class="math inline">\(p\)</span>” of Chapter 6 is its advanced version.</p>
+<h2 id="s1-3">1.3 The complete formula for Pythagorean triples</h2>
+<p>The key lemma comes from the fundamental theorem of arithmetic (every positive integer factors uniquely into primes):</p>
+<div class="box lem"><div class="bl">Lemma<span class="bt">: Coprime product that is a square</span></div>
+<p>Let <span class="math inline">\(u,v\)</span> be coprime positive integers such that <span class="math inline">\(uv\)</span> is a perfect square. Then <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span> are both perfect squares.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>Write <span class="math inline">\(uv=w^2\)</span> in prime factorization. Every prime exponent in <span class="math inline">\(w^2\)</span> is even. Since <span class="math inline">\(u,v\)</span> are coprime, each prime <span class="math inline">\(q\)</span> occurs only in <span class="math inline">\(u\)</span> or only in <span class="math inline">\(v\)</span>; so the exponent of <span class="math inline">\(q\)</span> in <span class="math inline">\(u\)</span> (or <span class="math inline">\(v\)</span>) equals its exponent in <span class="math inline">\(w^2\)</span>, which is even. A number whose exponents are all even is a square.</p>
+</div>
+<div class="box warn"><div class="bl">Caution</div>
+<p>This lemma <strong>depends on unique factorization</strong>. In Chapter 4 we will see that in certain larger number systems unique factorization fails, and this lemma fails with it. Lamé’s 1847 “general proof” came to grief right here.</p>
+</div>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Formula for Pythagorean triples</span></div>
+<p>All primitive Pythagorean triples (with <span class="math inline">\(a\)</span> odd, <span class="math inline">\(b\)</span> even) are given by <span class="math display">\[a=m^2-n^2,\qquad b=2mn,\qquad c=m^2+n^2,\]</span> where <span class="math inline">\(m&gt;n&gt;0\)</span> are coprime integers, one odd and one even. Different <span class="math inline">\((m,n)\)</span> give different triples.</p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p><strong>These are indeed primitive Pythagorean triples.</strong> Expand: <span class="math inline">\((m^2-n^2)^2+(2mn)^2=m^4-2m^2n^2+n^4+4m^2n^2=(m^2+n^2)^2\)</span>. If a prime <span class="math inline">\(q\)</span> divides <span class="math inline">\(a\)</span> and <span class="math inline">\(c\)</span>, then <span class="math inline">\(q\mid c+a=2m^2\)</span> and <span class="math inline">\(q\mid c-a=2n^2\)</span>. Since <span class="math inline">\(m,n\)</span> have opposite parity, <span class="math inline">\(c\)</span> is odd, so <span class="math inline">\(q\neq2\)</span>; hence <span class="math inline">\(q\mid m^2\)</span> and <span class="math inline">\(q\mid n^2\)</span>, i.e. <span class="math inline">\(q\mid m,n\)</span>, contradicting coprimality.</p>
+<p><strong>Every primitive triple has this form.</strong> Rewrite the equation as <span class="math display">\[b^2=c^2-a^2=(c-a)(c+a).\]</span> <span class="math inline">\(a,c\)</span> are both odd, so <span class="math inline">\(c\pm a\)</span> are both even. Let <span class="math display">\[u=\frac{c+a}{2},\qquad v=\frac{c-a}{2},\qquad\text{so that}\qquad \Big(\frac b2\Big)^2=uv.\]</span> <span class="math inline">\(u,v\)</span> are coprime: if <span class="math inline">\(q\mid u\)</span> and <span class="math inline">\(q\mid v\)</span>, then <span class="math inline">\(q\mid u+v=c\)</span> and <span class="math inline">\(q\mid u-v=a\)</span>, contradicting <span class="math inline">\(\gcd(a,c)=1\)</span>. By the lemma above, <span class="math inline">\(u=m^2\)</span> and <span class="math inline">\(v=n^2\)</span> with <span class="math inline">\(m,n\)</span> positive and coprime. So <span class="math inline">\(c=u+v=m^2+n^2\)</span>, <span class="math inline">\(a=u-v=m^2-n^2\)</span>, <span class="math inline">\(b=2mn\)</span>. <span class="math inline">\(a&gt;0\)</span> gives <span class="math inline">\(m&gt;n\)</span>; <span class="math inline">\(c\)</span> odd gives <span class="math inline">\(m,n\)</span> of opposite parity.</p>
+<p><strong>Uniqueness.</strong> From <span class="math inline">\((a,c)\)</span> we recover <span class="math inline">\(m^2=(c+a)/2\)</span> and <span class="math inline">\(n^2=(c-a)/2\)</span>, so different <span class="math inline">\((m,n)\)</span> give different <span class="math inline">\((a,c)\)</span>.</p>
+</div>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\((m,n)\)</span></th>
+<th><span class="math inline">\((2,1)\)</span></th>
+<th><span class="math inline">\((3,2)\)</span></th>
+<th><span class="math inline">\((4,1)\)</span></th>
+<th><span class="math inline">\((4,3)\)</span></th>
+<th><span class="math inline">\((5,2)\)</span></th>
+<th><span class="math inline">\((5,4)\)</span></th>
+<th><span class="math inline">\((6,1)\)</span></th>
+<th><span class="math inline">\((6,5)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td>3</td>
+<td>5</td>
+<td>15</td>
+<td>7</td>
+<td>21</td>
+<td>9</td>
+<td>35</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td>4</td>
+<td>12</td>
+<td>8</td>
+<td>24</td>
+<td>20</td>
+<td>40</td>
+<td>12</td>
+<td>60</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c\)</span></td>
+<td>5</td>
+<td>13</td>
+<td>17</td>
+<td>25</td>
+<td>29</td>
+<td>41</td>
+<td>37</td>
+<td>61</td>
+</tr>
+</tbody>
+</table>
+<p>Table 1.1. Primitive Pythagorean triples generated by <span class="math inline">\((m,n)\)</span>. There are 16 primitive triples with <span class="math inline">\(c&lt;100\)</span>.</p>
+<div class="box ex"><div class="bl">Example<span class="bt">: Plimpton 322</span></div>
+<p><span class="math inline">\(119^2+120^2=169^2\)</span>: <span class="math inline">\(b=120=2mn\)</span>, <span class="math inline">\(c=169=m^2+n^2\)</span>, <span class="math inline">\(a=119=m^2-n^2\)</span>. From <span class="math inline">\(m^2=(169+119)/2=144\)</span> and <span class="math inline">\(n^2=(169-119)/2=25\)</span> we get <span class="math inline">\((m,n)=(12,5)\)</span>.</p>
+</div>
+<h2 id="s1-4">1.4 A change of view: rational points on the unit circle</h2>
+<p>Divide <span class="math inline">\(a^2+b^2=c^2\)</span> by <span class="math inline">\(c^2\)</span> and set <span class="math inline">\(x=a/c\)</span>, <span class="math inline">\(y=b/c\)</span>: <span class="math display">\[x^2+y^2=1.\]</span> Primitive Pythagorean triples (ignoring signs and order) correspond one to one with <strong>points on the unit circle whose coordinates are both rational</strong> (rational points). So a number-theory problem becomes a geometry problem: <strong>which rational points lie on the unit circle?</strong></p>
+<p>We already know one rational point: <span class="math inline">\(P_0=(-1,0)\)</span>. Draw through <span class="math inline">\(P_0\)</span> a line of slope <span class="math inline">\(t\)</span>, <span class="math inline">\(y=t(x+1)\)</span>. It meets the circle at <span class="math inline">\(P_0\)</span> and at one more point <span class="math inline">\(P_t\)</span>. Substituting: <span class="math display">\[x^2+t^2(x+1)^2=1\iff (1+t^2)x^2+2t^2x+(t^2-1)=0.\]</span> One root of this quadratic is <span class="math inline">\(x=-1\)</span>. By Vieta’s formulas the product of the roots is <span class="math inline">\((t^2-1)/(1+t^2)\)</span>, so the other root is <span class="math display">\[x=\frac{1-t^2}{1+t^2},\qquad y=t(x+1)=\frac{2t}{1+t^2}.\]</span></p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Rational parametrization of the circle</span></div>
+<p>The rational points on the unit circle other than <span class="math inline">\((-1,0)\)</span> are exactly <span class="math display">\[\left(\frac{1-t^2}{1+t^2},\ \frac{2t}{1+t^2}\right),\qquad t\in\Q.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">Proof</div>
+<p>If <span class="math inline">\(t\)</span> is rational, these are clearly rational. Conversely, if <span class="math inline">\(P=(x,y)\neq(-1,0)\)</span> is a rational point, then <span class="math inline">\(x\neq-1\)</span> (otherwise <span class="math inline">\(y=0\)</span>), the slope <span class="math inline">\(t=y/(x+1)\)</span> of the line <span class="math inline">\(P_0P\)</span> is rational, and <span class="math inline">\(P\)</span> is the second intersection of this line with the circle.</p>
+</div>
+<p><strong>The key point is that “the second intersection is automatically rational”</strong>: the line and the circle have rational coefficients, the resulting quadratic has one rational root <span class="math inline">\(-1\)</span>, and the other root equals “the sum of the roots minus <span class="math inline">\(-1\)</span>”, which is rational too.</p>
+<p>Setting <span class="math inline">\(t=n/m\)</span> (in lowest terms) gives <span class="math display">\[x=\frac{m^2-n^2}{m^2+n^2},\qquad y=\frac{2mn}{m^2+n^2},\]</span> exactly the formula of Section 1.3! Geometry and algebra give the same answer.</p>
+<figure>
+<svg viewBox="0 0 400 300" font-family="sans-serif" font-size="12">
+<line x1="20" y1="150" x2="380" y2="150" stroke="#bbb"/><line x1="200" y1="20" x2="200" y2="290" stroke="#bbb"/> <circle cx="200" cy="150" r="110" fill="none" stroke="#1f2328" stroke-width="1.5"/> <line x1="60" y1="190" x2="370" y2="20" stroke="#c2620c" stroke-width="1.5"/> <circle cx="90" cy="150" r="4" fill="#1d4ed8"/><text x="58" y="168">P₀(−1,0)</text> <circle cx="266" cy="62" r="4" fill="#8a3b12"/><text x="274" y="58">P = (3/5, 4/5)</text> <text x="300" y="100" fill="#c2620c">slope t = 1/2</text>
+</svg>
+<figcaption>
+Figure 1.1. The line through <span class="math inline">\((-1,0)\)</span> with slope <span class="math inline">\(t=1/2\)</span> meets the unit circle at <span class="math inline">\((3/5,4/5)\)</span>, corresponding to the triple <span class="math inline">\((3,4,5)\)</span>.
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch01-circle"><div class="wcap">Interactive demo: Drag the slope t = n/m and watch the second intersection with the unit circle and its Pythagorean triple<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: Relation to the tangent half-angle formulas</span></div>
+<p>Let <span class="math inline">\(t=\tan(\theta/2)\)</span>; then <span class="math inline">\(\cos\theta=\dfrac{1-t^2}{1+t^2}\)</span> and <span class="math inline">\(\sin\theta=\dfrac{2t}{1+t^2}\)</span>. These are the “universal substitution” formulas of high-school trigonometry. Geometrically, the inscribed angle subtending central angle <span class="math inline">\(\theta\)</span> is <span class="math inline">\(\theta/2\)</span>, so seen from <span class="math inline">\((-1,0)\)</span> the direction of the point <span class="math inline">\(P\)</span> makes exactly the angle <span class="math inline">\(\theta/2\)</span>.</p>
+</div>
+<h2 id="s1-5">1.5 What Pythagorean triples look like</h2>
+<p>Plot all primitive triples <span class="math inline">\((a,b)\)</span> with <span class="math inline">\(c\le N\)</span> in the plane and you see them lined up on families of parabolas: fix <span class="math inline">\(n\)</span> and vary <span class="math inline">\(m\)</span>; the point <span class="math inline">\((m^2-n^2,2mn)\)</span> satisfies <span class="math inline">\(a=\dfrac{b^2}{4n^2}-n^2\)</span>, a parabola.</p>
+<div class="widget" data-wid="ch01-scatter"><div class="wcap">Interactive demo: Distribution of primitive triples: adjust the bound N and highlight the parabola for a fixed n<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>There are about <span class="math inline">\(N/(2\pi)\)</span> primitive triples with <span class="math inline">\(c\le N\)</span> (Lehmer, 1900). So Pythagorean triples are not only infinite in number but fairly “dense”. Compare the next chapter: <span class="math inline">\(x^4+y^4=z^4\)</span> has none at all.</p>
+<h2 id="s1-6">1.6 Why the method fails for cubes</h2>
+<p>Try the same thing on <span class="math inline">\(x^3+y^3=1\)</span>: it has the rational points <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span>. Draw through <span class="math inline">\((1,0)\)</span> the line <span class="math inline">\(y=t(x-1)\)</span> of slope <span class="math inline">\(t\)</span>; substituting gives a <strong>cubic</strong> equation in <span class="math inline">\(x\)</span>. It has the known root <span class="math inline">\(x=1\)</span>, so the other two roots satisfy a quadratic, and in general they are conjugate irrational numbers. <strong>The magic of “the second intersection is automatically rational” is gone.</strong></p>
+<p>But cubic curves have a magic of their own: if a line passes through <strong>two</strong> rational points on the curve, the third intersection is automatically rational (the sum of the three roots is rational; subtract two rational roots and what remains is rational). Getting a third point from two is the “chord-and-tangent method”. Newton already noticed it, and Poincaré organized it into a group operation; Chapter 5 covers it in detail. For <span class="math inline">\(x^3+y^3=1\)</span>, the chord-and-tangent method starting from <span class="math inline">\((1,0)\)</span> and <span class="math inline">\((0,1)\)</span> produces nothing new: these two (plus a “point at infinity”) are the only rational points on the curve, which is precisely Fermat’s Last Theorem for <span class="math inline">\(n=3\)</span> (Chapter 3).</p>
+<div class="box rem"><div class="bl">Remark<span class="bt">: The genus of a curve</span></div>
+<p>Mathematicians classify algebraic curves by an integer called the <strong>genus</strong>. For a smooth plane curve of degree <span class="math inline">\(d\)</span>, the genus is <span class="math inline">\(g=(d-1)(d-2)/2\)</span>:</p>
+<ul>
+<li><span class="math inline">\(g=0\)</span> (lines, conics): as soon as there is one rational point there are infinitely many, and they can all be written down as in Section 1.4.</li>
+<li><span class="math inline">\(g=1\)</span> (smooth cubics, i.e. elliptic curves): the rational points form a finitely generated group (Mordell’s theorem, Chapter 7), which may be finite or infinite.</li>
+<li><span class="math inline">\(g\ge2\)</span>: there are only finitely many rational points (Faltings’s theorem, 1983).</li>
+</ul>
+<p>The Fermat curve <span class="math inline">\(x^n+y^n=1\)</span> has degree <span class="math inline">\(n\)</span> and genus <span class="math inline">\((n-1)(n-2)/2\)</span>: <span class="math inline">\(g=0\)</span> for <span class="math inline">\(n=2\)</span>, <span class="math inline">\(g=1\)</span> for <span class="math inline">\(n=3\)</span>, and <span class="math inline">\(g\ge3\)</span> for <span class="math inline">\(n\ge4\)</span>. So Faltings’s theorem tells us that for each <span class="math inline">\(n\ge4\)</span> the Fermat equation has only <strong>finitely many</strong> primitive solutions. But “finitely many” is still a long way from “none”, and that is exactly what makes Fermat’s Last Theorem hard.</p>
+</div>
+<h2 id="s1-7">1.7 Counting points mod <span class="math inline">\(p\)</span> for the first time</h2>
+<p>Finally, change worlds: look for points on the circle not among the rationals but among the <strong>residues mod <span class="math inline">\(p\)</span></strong>. Let <span class="math inline">\(p\)</span> be an odd prime. How many solutions <span class="math inline">\((x,y)\)</span>, <span class="math inline">\(0\le x,y&lt;p\)</span>, does <span class="math display">\[x^2+y^2\equiv1\pmod p\]</span> have?</p>
+<p>The method of Section 1.4 works unchanged! Through <span class="math inline">\(P_0=(-1,0)\)</span> draw a line of “slope” <span class="math inline">\(t\)</span> (<span class="math inline">\(t\in\{0,1,\dots,p-1\}\)</span>); the second intersection is <span class="math inline">\(\big((1-t^2)/(1+t^2),\,2t/(1+t^2)\big)\)</span>, provided the denominator <span class="math inline">\(1+t^2\not\equiv0\)</span>. Each point other than <span class="math inline">\(P_0\)</span> corresponds to exactly one <span class="math inline">\(t\)</span>. So <span class="math display">\[\#\{(x,y)\} = 1 + \#\{t:\ 1+t^2\not\equiv0\pmod p\}.\]</span> The equation <span class="math inline">\(t^2\equiv-1\pmod p\)</span> has 2 solutions when <span class="math inline">\(p\equiv1\pmod4\)</span> and none when <span class="math inline">\(p\equiv3\pmod4\)</span> (a basic fact about quadratic residues; see Chapter 7 of <em>From High-School Math to GRH</em>). Hence:</p>
+<div class="box thm"><div class="bl">Theorem<span class="bt">: Number of points on the circle mod p</span></div>
+<p>For an odd prime <span class="math inline">\(p\)</span>, the number of solutions of <span class="math inline">\(x^2+y^2\equiv1\pmod p\)</span> is <span class="math display">\[\begin{cases}p-1, &amp; p\equiv1\pmod4,\\ p+1, &amp; p\equiv3\pmod4.\end{cases}\]</span></p>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>points</td>
+<td>4</td>
+<td>4</td>
+<td>8</td>
+<td>12</td>
+<td>12</td>
+<td>16</td>
+<td>20</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p-\)</span>points</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Table 1.2. Number of points on the circle mod <span class="math inline">\(p\)</span> (each checked by computer).</p>
+<div class="widget" data-wid="ch01-modp"><div class="wcap">Interactive demo: The circle mod p: mark the points with x²+y²≡1 in a p×p grid and count them<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<p>Look at the last row: “<span class="math inline">\(p\)</span> minus the number of points” only takes the values <span class="math inline">\(\pm1\)</span>, and its pattern is decided by <span class="math inline">\(p\)</span> mod 4. This simple-looking phenomenon becomes the protagonist of the book in Chapter 6: for an elliptic curve <span class="math inline">\(E\)</span>, let <span class="math display">\[a_p=p+1-\#E(\F_p)\quad(\text{counting the point at infinity as well}).\]</span> The pattern of the integers <span class="math inline">\(a_2,a_3,a_5,a_7,\dots\)</span> is not so simple. What the modularity theorem (Chapter 10) says is that the pattern of the <span class="math inline">\(a_p\)</span> is controlled exactly by a modular form. For the circle, “<span class="math inline">\(p-\)</span>points” is controlled by a character mod 4, <span class="math inline">\(\chi_{-4}(p)\)</span>; for elliptic curves it is controlled by modular forms. Seen this way, <strong>the modularity theorem is a distant descendant of quadratic reciprocity</strong>.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Link to the proof</span></div>
+<ul>
+<li>[standard] “Coprime product that is a square ⇒ each factor is a square” is the core tool for <span class="math inline">\(n=4\)</span> in Chapter 2, and it is the problem one runs into when generalizing to larger number systems in Chapters 3 and 4.</li>
+<li>[standard] The idea “draw a line through a known rational point” develops into the group law on elliptic curves in Chapter 5. The Frey curve (Chapter 13) is an elliptic curve, and the whole modern proof is a study of it.</li>
+<li>[standard] “Counting points mod <span class="math inline">\(p\)</span>” defines <span class="math inline">\(a_p\)</span> in Chapter 6, is compared with the coefficients of modular forms in Chapter 10, and is interpreted as the trace of Frobenius in Chapter 12.</li>
+<li>[standard] Overlap with the GRH tutorial: the character <span class="math inline">\(\chi_{-4}\)</span> mod 4 is the Kronecker symbol <span class="math inline">\((-4/p)\)</span> of Chapter 7 of the companion tutorial, and the simplest Dirichlet character (Chapters 12–13).</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Primitive Pythagorean triples <span class="math inline">\(=(m^2-n^2,\,2mn,\,m^2+n^2)\)</span> with <span class="math inline">\(m&gt;n\)</span> coprime and of opposite parity. The proof uses “mod 4” and “coprime product that is a square”.</li>
+<li>Pythagorean triples ↔︎ rational points on the unit circle; lines of rational slope through <span class="math inline">\((-1,0)\)</span> sweep out all rational points.</li>
+<li>For cubic curves you need two known rational points on a line to get a third, which leads to the chord-and-tangent method and elliptic curves.</li>
+<li>Curves of genus 0, 1 and ≥2 behave completely differently with respect to rational points; Faltings’s theorem gives only “finitely many”.</li>
+<li>The number of points on the circle mod <span class="math inline">\(p\)</span> is <span class="math inline">\(p-\chi_{-4}(p)\)</span>; for elliptic curves the corresponding deviation <span class="math inline">\(a_p\)</span> is the protagonist of the book.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Use the formula to list all 16 primitive Pythagorean triples with <span class="math inline">\(c&lt;100\)</span> and check them against Table 1.1.</li>
+<li>Prove: in any Pythagorean triple, at least one of <span class="math inline">\(a,b\)</span> is divisible by 3, at least one is divisible by 4, and at least one of <span class="math inline">\(a,b,c\)</span> is divisible by 5. (Hint: squares mod 3, mod 8, mod 5.)</li>
+<li>Prove that the area <span class="math inline">\(ab/2\)</span> of a Pythagorean triangle is always a multiple of 6.</li>
+<li>Use the method of Section 1.4 to find all rational points on the hyperbola <span class="math inline">\(x^2-2y^2=1\)</span>.</li>
+<li>Prove that the circle <span class="math inline">\(x^2+y^2=3\)</span> has no rational points. (Hint: turn it into the integer equation <span class="math inline">\(a^2+b^2=3c^2\)</span> and look mod 3 or mod 4.)</li>
+<li>Count the points of <span class="math inline">\(x^2+y^2\equiv1\pmod{29}\)</span> and check against the theorem.</li>
+<li>★ Prove a weak form of Lehmer’s result: the number of primitive triples with <span class="math inline">\(c\le N\)</span> is at most <span class="math inline">\(N\)</span>.</li>
+<li>★ Find all solutions of <span class="math inline">\(x^3+y^3\equiv1\pmod 7\)</span> and count them. Compare with <span class="math inline">\(p+1=8\)</span>.</li>
+</ol>
+</div>
+<h2 id="s1-8">Hints and answers</h2>
+<ol type="1">
+<li>See the demo in Section 1.5, or simply enumerate <span class="math inline">\(m\le9\)</span>.</li>
+<li>Squares mod 3 are 0 or 1; if neither <span class="math inline">\(a\)</span> nor <span class="math inline">\(b\)</span> is divisible by 3, then <span class="math inline">\(a^2+b^2\equiv2\)</span>, which is not a square. Mod 8, odd squares are <span class="math inline">\(\equiv1\)</span>; using the primitive formula <span class="math inline">\(b=2mn\)</span> with <span class="math inline">\(m,n\)</span> of opposite parity, <span class="math inline">\(4\mid b\)</span>. Squares mod 5 are 0, 1, 4; if neither <span class="math inline">\(a\)</span> nor <span class="math inline">\(b\)</span> is divisible by 5, then <span class="math inline">\(a^2+b^2\in\{2,0,3\}\pmod 5\)</span>; if it is 0 then <span class="math inline">\(5\mid c\)</span>, and otherwise it is not a square.</li>
+<li>By exercise 2, <span class="math inline">\(ab\)</span> is divisible by 3 and by 4, so <span class="math inline">\(ab/2\)</span> is divisible by 6.</li>
+<li>Through <span class="math inline">\((1,0)\)</span> take <span class="math inline">\(y=t(x-1)\)</span>: <span class="math inline">\(x=\dfrac{2t^2+1}{2t^2-1}\)</span>, <span class="math inline">\(y=\dfrac{2t}{2t^2-1}\)</span> (<span class="math inline">\(t\in\Q\)</span>), plus <span class="math inline">\((1,0)\)</span> itself.</li>
+<li>If <span class="math inline">\(a^2+b^2=3c^2\)</span> has a nonzero integer solution, take one with <span class="math inline">\(\gcd=1\)</span>. Mod 3: squares are 0 or 1, and <span class="math inline">\(a^2+b^2\equiv0\)</span> forces <span class="math inline">\(3\mid a,b\)</span>; then <span class="math inline">\(9\mid3c^2\)</span>, so <span class="math inline">\(3\mid c\)</span>, a contradiction.</li>
+<li><span class="math inline">\(29\equiv1\pmod4\)</span>, so there are 28 points.</li>
+<li>Each primitive triple is determined by a pair <span class="math inline">\(m&gt;n\ge1\)</span> with <span class="math inline">\(m^2+n^2\le N\)</span>, and there are at most <span class="math inline">\(\pi N/8&lt;N\)</span> such pairs.</li>
+<li>The nonzero cubes mod 7 are only <span class="math inline">\(1\)</span> and <span class="math inline">\(6\equiv-1\)</span> (<span class="math inline">\(1^3,2^3,4^3\equiv1\)</span>; <span class="math inline">\(3^3,5^3,6^3\equiv6\)</span>). When both are nonzero, <span class="math inline">\(x^3+y^3\in\{2,0,5\}\)</span>, never 1, so one of them must be 0: <span class="math inline">\(x=0\)</span>, <span class="math inline">\(y\in\{1,2,4\}\)</span>, or <span class="math inline">\(y=0\)</span>, <span class="math inline">\(x\in\{1,2,4\}\)</span>, 6 solutions in all. The projective closure has 3 more points at infinity (directions <span class="math inline">\(y\equiv3x,5x,6x\)</span>, i.e. <span class="math inline">\(y^3\equiv-x^3\)</span>), for a total of 9, so “<span class="math inline">\(p+1-\)</span>points” <span class="math inline">\(=8-9=-1\)</span>. This curve (of genus 1) will be transformed into an elliptic curve in Chapter 5.</li>
+</ol>
+<div class="pn"><a href="ch00.html">← Introduction A conjecture in a margin, and 358 years</a><span></span><a href="ch02.html">Chapter 2 Infinite descent: n = 4 and Fermat's own proof →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>
