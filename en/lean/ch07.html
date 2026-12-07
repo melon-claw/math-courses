@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7 Induction and finite sums · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="cur" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 7</div><h1>Induction and finite sums</h1></div><nav class="ltoc"><a href="#s7-1">7.1 Mathematical induction</a><a href="#s7-2">7.2 Finite sums</a><a href="#s7-3">7.3 Induction with a condition: Bernoulli’s inequality</a><a href="#s7-4">7.4 Finset: finite sets</a><a href="#s7-5">7.5 Common lemmas for finite sums and products</a><a href="#s7-6">7.6 refine and ?_: leaving holes to fill</a><a href="#s7-7">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Do mathematical induction with <code>induction</code>, and read the states of the <code>zero</code> and <code>succ</code> branches.</li>
+<li>Write finite sums <code>∑ i ∈ Finset.range n, f i</code> and finite products <code>∏</code>, and split off the last term with <code>Finset.sum_range_succ</code>.</li>
+<li>Know the common <code>Finset</code> operations, and sums over a whole finite type, <code>∑ χ : DirichletCharacter ℂ q, …</code>.</li>
+<li>Leave holes to fill later with <code>refine … ?_</code>, and read lines like <code>Finset.prod_ne_zero_iff.2 fun p hp h ↦ ?_</code> in <code>grh-lean</code>.</li>
+<li>Prerequisite: Chapter 6.</li>
+</ul>
+</div>
+<p>Among the objects <code>grh-lean</code> handles are many finite sums and products: sums over all Dirichlet characters mod <span class="math inline">\(q\)</span>, sums over prime powers <span class="math inline">\(n\le x\)</span>, products over the prime factors of <span class="math inline">\(M\)</span>. For example, the first lemma in <code>Lib/Analytic/ZeroSymmetry</code> says that when <span class="math inline">\(\operatorname{Re}s\ne0\)</span>, the finite product <span class="math inline">\(\prod_{p\mid M}(1-\chi(p)p^{-s})\)</span> is nonzero. Its statement in Lean is:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>Lib/Analytic/ZeroSymmetry.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">lemma</span> New.prod_euler_factor_ne_zero {M : ℕ} {s : ℂ} (h_re : s.re ≠ <span class="n">0</span>) :</span><span class="ln" data-l="2">    ∏ p ∈ M.primeFactors, (<span class="n">1</span> - χ p * (p : ℂ) ^ (-s)) ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="3">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span></code></pre></div>
+<p>This chapter covers finite sums and products, and their constant companion, mathematical induction.</p>
+<h2 id="s7-1">7.1 Mathematical induction</h2>
+<p>Chapter 2 said that every natural number is either 0 or the successor <span class="math inline">\(n+1\)</span> of some <span class="math inline">\(n\)</span>. Induction is built on exactly this structure: to prove <span class="math inline">\(P(n)\)</span> for all <span class="math inline">\(n\)</span>, it suffices to prove <span class="math inline">\(P(0)\)</span> and “if <span class="math inline">\(P(n)\)</span> then <span class="math inline">\(P(n+1)\)</span>”.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two_pow_ge%20%28n%20%3A%20%E2%84%95%29%20%3A%20n%20%3C%202%20%5E%20n%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20norm_num%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5Bpow_succ%5D%0A%20%20%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> two_pow_ge (n : ℕ) : n &lt; <span class="n">2</span> ^ n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">norm_num</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [pow_succ]</span><span class="ln hs" data-l="6">    <span class="t">omega</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;n : ℕ\n⊢ n &lt; 2 ^ n&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nk : ℕ\nih : k &lt; 2 ^ k\n⊢ k + 1 &lt; 2 ^ k * 2&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem two_pow_ge (n : ℕ) : n &lt; 2 ^ n := by</code></td><td><pre>n : ℕ
+⊢ n &lt; 2 ^ n</pre></td></tr><tr><td><code>| zero =&gt; norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr><tr><td><code>rw [pow_succ]</code></td><td><pre>case succ
+k : ℕ
+ih : k &lt; 2 ^ k
+⊢ k + 1 &lt; 2 ^ k * 2</pre></td></tr><tr><td><code>omega</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<ul>
+<li>After <code>induction n with</code> come two branches, each starting with <code>| name … =&gt;</code>.</li>
+<li>The <code>zero</code> branch: the goal is <code>0 &lt; 2 ^ 0</code>, and <code>norm_num</code> computes it.</li>
+<li>The <code>succ k ih</code> branch: you have an arbitrary <code>k</code> and the <strong>induction hypothesis</strong> <code>ih : k &lt; 2 ^ k</code>, and the goal is <code>k + 1 &lt; 2 ^ (k + 1)</code>. <code>pow_succ</code> rewrites <span class="math inline">\(2^{k+1}\)</span> as <span class="math inline">\(2^k\cdot2\)</span>, and <code>omega</code> derives <span class="math inline">\(k+1&lt;2^k\cdot2\)</span> from <span class="math inline">\(k&lt;2^k\)</span> (treating <span class="math inline">\(2^k\)</span> as an opaque unit).</li>
+</ul>
+<p>This is the real proof of the “IOU” <code>my_hard_theorem</code> from Chapter 3. Open the web version and look at the state after each step, especially the moment <code>ih</code> appears in the <code>succ</code> branch.</p>
+<h2 id="s7-2">7.2 Finite sums</h2>
+<p>Mathlib writes a finite sum as <code>∑ i ∈ s, f i</code>, where <code>s</code> is a <strong>finite set</strong> (of type <code>Finset</code>) and <code>f i</code> is the term being added. The most common finite set is <code>Finset.range n</code>, that is <span class="math inline">\(\{0,1,\dots,n-1\}\)</span>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.range%2010%2C%20i%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.range%205%2C%20i%20%5E%202%0A%23eval%20%E2%88%8F%20i%20%E2%88%88%20Finset.range%205%2C%20%28i%20%2B%201%29%0A%23eval%20Finset.range%205" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> ∑ i ∈ Finset.range <span class="n">10</span>, i</span><span class="ln" data-l="2"><span class="h">#eval</span> ∑ i ∈ Finset.range <span class="n">5</span>, i ^ <span class="n">2</span></span><span class="ln" data-l="3"><span class="h">#eval</span> ∏ i ∈ Finset.range <span class="n">5</span>, (i + <span class="n">1</span>)</span><span class="ln" data-l="4"><span class="h">#eval</span> Finset.range <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 45
+line 2 ▸ 30
+line 3 ▸ 120
+line 4 ▸ {0, 1, 2, 3, 4}</pre></div></div>
+<p><code>∑ i ∈ Finset.range n, f i</code> is <span class="math inline">\(\sum_{i=0}^{n-1}f(i)\)</span>. Products use <code>∏</code> with the same syntax.</p>
+<p>The most important lemma for working with finite sums is <code>Finset.sum_range_succ</code>: <span class="math display">\[\sum_{i=0}^{n}f(i)=\sum_{i=0}^{n-1}f(i)+f(n),\]</span> that is, “split off the last term”. Together with induction it proves almost every summation formula from school:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20gauss_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%202%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20%28n%20%2B%201%29%2C%20i%20%3D%20n%20%2A%20%28n%20%2B%201%29%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> gauss_sum (n : ℕ) : <span class="n">2</span> * ∑ i ∈ Finset.range (n + <span class="n">1</span>), i = n * (n + <span class="n">1</span>) := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln hs" data-l="6">    <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;n : ℕ\n⊢ 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nk : ℕ\nih : 2 * ∑ i ∈ Finset.range (k + 1), i = k * (k + 1)\n⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem gauss_sum (n : ℕ) : 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1) := by</code></td><td><pre>n : ℕ
+⊢ 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr><tr><td><code>rw [Finset.sum_range_succ, mul_add, ih]</code></td><td><pre>case succ
+k : ℕ
+ih : 2 * ∑ i ∈ Finset.range (k + 1), i = k * (k + 1)
+⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)</pre></td></tr><tr><td><code>ring</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>In the <code>succ</code> branch the goal is <code>2 * ∑ i ∈ range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)</code>. <code>Finset.sum_range_succ</code> splits the sum into <code>∑ i ∈ range (k + 1), i + (k + 1)</code>; <code>mul_add</code> expands <code>2 * (A + B)</code> into <code>2 * A + 2 * B</code>; <code>ih</code> replaces <code>2 * ∑ …</code> with <code>k * (k + 1)</code>; and finally <code>ring</code> checks <span class="math inline">\(k(k+1)+2(k+1)=(k+1)(k+2)\)</span>.</p>
+<p>We wrote <span class="math inline">\(2\sum i=n(n+1)\)</span> instead of <span class="math inline">\(\sum i=\frac{n(n+1)}{2}\)</span>, and you can guess why: natural-number division rounds down (Chapter 1), and carrying a division through the proof adds quite a bit of trouble. Like Chapter 1’s “use addition instead of subtraction when you can”, here it is “use multiplication instead of division when you can”.</p>
+<p>Another example, over the reals: the geometric sum.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20geom_sum%27%20%28x%20%3A%20%E2%84%9D%29%20%28n%20%3A%20%E2%84%95%29%20%3A%20%28x%20-%201%29%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20x%20%5E%20i%20%3D%20x%20%5E%20n%20-%201%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> geom_sum&#x27; (x : ℝ) (n : ℕ) : (x - <span class="n">1</span>) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln hs" data-l="6">    <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nn : ℕ\n⊢ (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nx : ℝ\nk : ℕ\nih : (x - 1) * ∑ i ∈ Finset.range k, x ^ i = x ^ k - 1\n⊢ x ^ k - 1 + (x - 1) * x ^ k = x ^ (k + 1) - 1&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem geom_sum&#x27; (x : ℝ) (n : ℕ) : (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1 := by</code></td><td><pre>x : ℝ
+n : ℕ
+⊢ (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr><tr><td><code>rw [Finset.sum_range_succ, mul_add, ih]</code></td><td><pre>case succ
+x : ℝ
+k : ℕ
+ih : (x - 1) * ∑ i ∈ Finset.range k, x ^ i = x ^ k - 1
+⊢ x ^ k - 1 + (x - 1) * x ^ k = x ^ (k + 1) - 1</pre></td></tr><tr><td><code>ring</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The proof is word for word the same as the previous one. That is one of the pleasures of formalization: the same proof pattern still works on a different object.</p>
+<h2 id="s7-3">7.3 Induction with a condition: Bernoulli’s inequality</h2>
+<p>Induction is also often used to prove inequalities. Bernoulli’s inequality: for <span class="math inline">\(x\ge-1\)</span>, <span class="math inline">\((1+x)^n\ge1+nx\)</span>.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bernoulli%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%20-1%20%E2%89%A4%20x%29%20%28n%20%3A%20%E2%84%95%29%20%3A%201%20%2B%20n%20%2A%20x%20%E2%89%A4%20%281%20%2B%20x%29%20%5E%20n%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5Bpow_succ%5D%0A%20%20%20%20push_cast%0A%20%20%20%20have%20h1%20%3A%200%20%E2%89%A4%201%20%2B%20x%20%3A%3D%20by%20linarith%0A%20%20%20%20have%20h2%20%3A%200%20%E2%89%A4%20%28k%20%3A%20%E2%84%9D%29%20%2A%20x%20%5E%202%20%3A%3D%20by%20positivity%0A%20%20%20%20nlinarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> bernoulli (x : ℝ) (hx : -<span class="n">1</span> ≤ x) (n : ℕ) : <span class="n">1</span> + n * x ≤ (<span class="n">1</span> + x) ^ n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [pow_succ]</span><span class="ln hs" data-l="6">    <span class="t">push_cast</span></span><span class="ln hs" data-l="7">    <span class="k">have</span> h1 : <span class="n">0</span> ≤ <span class="n">1</span> + x := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln hs" data-l="8">    <span class="k">have</span> h2 : <span class="n">0</span> ≤ (k : ℝ) * x ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln hs" data-l="9">    <span class="t">nlinarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nhx : -1 ≤ x\nn : ℕ\n⊢ 1 + ↑n * x ≤ (1 + x) ^ n&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + ↑(k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;6&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;7&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;8&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\nh2 : 0 ≤ ↑k * x ^ 2\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;9&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem bernoulli (x : ℝ) (hx : -1 ≤ x) (n : ℕ) : 1 + n * x ≤ (1 + x) ^ n := by</code></td><td><pre>x : ℝ
+hx : -1 ≤ x
+n : ℕ
+⊢ 1 + ↑n * x ≤ (1 + x) ^ n</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr><tr><td><code>rw [pow_succ]</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+⊢ 1 + ↑(k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>push_cast</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>have h1 : 0 ≤ 1 + x := by linarith</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+h1 : 0 ≤ 1 + x
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>have h2 : 0 ≤ (k : ℝ) * x ^ 2 := by positivity</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+h1 : 0 ≤ 1 + x
+h2 : 0 ≤ ↑k * x ^ 2
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>nlinarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>Two new things here:</p>
+<ul>
+<li>In <code>n * x</code>, <code>n</code> is a natural number and <code>x</code> is real; Lean converts <code>n</code> to a real automatically (type coercion, covered in Chapter 8). In the <code>succ</code> branch the goal contains <code>((k + 1 : ℕ) : ℝ)</code>, and <code>push_cast</code> tidies it into <code>(k : ℝ) + 1</code>.</li>
+<li>The math of the last step is: <span class="math inline">\((1+x)^{k+1}=(1+x)^k(1+x)\ge(1+kx)(1+x)=1+(k+1)x+kx^2\ge1+(k+1)x\)</span>. The first “<span class="math inline">\(\ge\)</span>” needs <span class="math inline">\(1+x\ge0\)</span> (hence <code>h1</code> prepared in advance), the second needs <span class="math inline">\(kx^2\ge0\)</span> (<code>h2</code>). <code>nlinarith</code> multiplies <code>ih</code> by <code>h1</code> and finds this argument.</li>
+</ul>
+<h2 id="s7-4">7.4 Finset: finite sets</h2>
+<p><code>Finset α</code> is the type of finite subsets of the type <code>α</code>. These forms are common in <code>grh-lean</code>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Finset.range n</code></td>
+<td><span class="math inline">\(\{0,1,\dots,n-1\}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.Icc a b</code></td>
+<td>the integers in the closed interval <span class="math inline">\([a,b]\)</span> (likewise <code>Ioc</code>, <code>Ico</code>, <code>Ioo</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>{1, 2, 3}</code></td>
+<td>an explicitly listed finite set</td>
+</tr>
+<tr class="even">
+<td><code>s.filter p</code> or <code>{x ∈ s \| p x}</code></td>
+<td>the elements of <span class="math inline">\(s\)</span> satisfying <span class="math inline">\(p\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>s.card</code> or <code>#s</code></td>
+<td>the number of elements of <span class="math inline">\(s\)</span> (<code>#s</code> requires <code>open Finset</code>, which every <code>grh-lean</code> file has at the top)</td>
+</tr>
+<tr class="even">
+<td><code>n.divisors</code>, <code>n.primeFactors</code></td>
+<td>all positive divisors / all prime factors of <span class="math inline">\(n\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Finset.univ</code></td>
+<td>all elements of a finite type</td>
+</tr>
+<tr class="even">
+<td><code>∑ x : α, f x</code></td>
+<td>sum over all elements of the finite type <code>α</code>, i.e. <code>∑ x ∈ Finset.univ, f x</code></td>
+</tr>
+</tbody>
+</table>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28Finset.range%2020%29.filter%20Nat.Prime%0A%23eval%20%2860%20%3A%20%E2%84%95%29.divisors%0A%23eval%20%2860%20%3A%20%E2%84%95%29.primeFactors%0A%23eval%20%28%28Finset.range%20100%29.filter%20Nat.Prime%29.card" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (Finset.range <span class="n">20</span>).filter Nat.Prime</span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">60</span> : ℕ).divisors</span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">60</span> : ℕ).primeFactors</span><span class="ln" data-l="4"><span class="h">#eval</span> ((Finset.range <span class="n">100</span>).filter Nat.Prime).card</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ {2, 3, 5, 7, 11, 13, 17, 19}
+line 2 ▸ {1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60}
+line 3 ▸ {2, 3, 5}
+line 4 ▸ 25</pre></div></div>
+<p>The last line computes the number of primes below 100, <span class="math inline">\(\pi(100)=25\)</span>.</p>
+<p>When the type <code>α</code> itself is finite, you can sum over all its elements without writing down a finite set. The one-sided criterion in <code>grh-lean</code> does this:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">let</span> n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ q₀, analyticOrderNatAt (entireL χ) s</span></code></pre></div>
+<p>There are only finitely many Dirichlet characters mod <span class="math inline">\(q_0\)</span> (<span class="math inline">\(\varphi(q_0)\)</span> of them), so <code>DirichletCharacter ℂ q₀</code> is a finite type and can be summed over. <span class="math inline">\(n(s)\)</span> is the sum of the orders of the zeros of all the <code>entireL χ</code> at <span class="math inline">\(s\)</span>.</p>
+<h2 id="s7-5">7.5 Common lemmas for finite sums and products</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lemma</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Finset.sum_range_succ</code></td>
+<td><span class="math inline">\(\sum_{i&lt;n+1}f(i)=\sum_{i&lt;n}f(i)+f(n)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_range_zero</code></td>
+<td>the empty sum is 0</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_add_distrib</code></td>
+<td><span class="math inline">\(\sum(f+g)=\sum f+\sum g\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.mul_sum</code></td>
+<td><span class="math inline">\(c\sum f=\sum cf\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_le_sum</code></td>
+<td>termwise <span class="math inline">\(f\le g\)</span> implies <span class="math inline">\(\sum f\le\sum g\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_nonneg</code></td>
+<td>termwise nonnegative implies the sum is nonnegative</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_eq_zero</code></td>
+<td>termwise zero implies the sum is zero</td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_eq_zero_iff</code></td>
+<td>a sum of naturals (or other nonnegative quantities) is zero iff every term is zero</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.prod_ne_zero_iff</code></td>
+<td>a product is nonzero iff every factor is nonzero</td>
+</tr>
+<tr class="even">
+<td><code>Finset.card_le_card</code></td>
+<td>a subset has no more elements than the set</td>
+</tr>
+</tbody>
+</table>
+<p>Replacing <code>sum</code> with <code>prod</code> in the name usually gives the product version (<code>Finset.prod_range_succ</code> and so on). Chapter 9 explains this naming pattern.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28f%20g%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28h%20%3A%20%E2%88%80%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%E2%89%A4%20g%20i%29%20%3A%0A%20%20%20%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%E2%89%A4%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20g%20i%20%3A%3D%0A%20%20Finset.sum_le_sum%20h%0A%0A%23check%20%40Finset.sum_eq_zero%0A%23check%20%40Finset.prod_ne_zero_iff" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (n : ℕ) (f g : ℕ → ℝ) (h : ∀ i ∈ Finset.range n, f i ≤ g i) :</span><span class="ln" data-l="2">    ∑ i ∈ Finset.range n, f i ≤ ∑ i ∈ Finset.range n, g i :=</span><span class="ln" data-l="3">  Finset.sum_le_sum h</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#check</span> @Finset.sum_eq_zero</span><span class="ln" data-l="6"><span class="h">#check</span> @Finset.prod_ne_zero_iff</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 5 ▸ @Finset.sum_eq_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M] {f : ι → M},
+  (∀ x ∈ s, f x = 0) → ∑ x ∈ s, f x = 0
+line 6 ▸ @Finset.prod_ne_zero_iff : ∀ {ι : Type u_1} {M₀ : Type u_2} [inst : CommMonoidWithZero M₀] {f : ι → M₀} {s : Finset ι}
+  [Nontrivial M₀] [NoZeroDivisors M₀], ∏ x ∈ s, f x ≠ 0 ↔ ∀ a ∈ s, f a ≠ 0</pre></div></div>
+<h2 id="s7-6">7.6 refine and ?_: leaving holes to fill</h2>
+<p><code>exact e</code> requires <code>e</code> to be complete in one go. Sometimes we want to write the “shell” of a proof first and prove some inner parts later. <code>refine</code> allows <code>?_</code> inside the term, and each <code>?_</code> becomes a new goal:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28hab%20%3A%20a%20%3C%20b%29%20%3A%20%E2%88%83%20c%2C%20a%20%3C%20c%20%E2%88%A7%20c%20%3C%20b%20%3A%3D%20by%0A%20%20refine%20%E2%9F%A8%28a%20%2B%20b%29%20%2F%202%2C%20%3F_%2C%20%3F_%E2%9F%A9%0A%20%20%C2%B7%20linarith%0A%20%20%C2%B7%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (hab : a &lt; b) : ∃ c, a &lt; c ∧ c &lt; b := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">refine</span> ⟨(a + b) / <span class="n">2</span>, ?_, ?_⟩</span><span class="ln hs" data-l="3">  · <span class="t">linarith</span></span><span class="ln hs" data-l="4">  · <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nhab : a &lt; b\n⊢ ∃ c, a &lt; c ∧ c &lt; b&quot;, &quot;2&quot;: &quot;case refine_1\na b : ℝ\nhab : a &lt; b\n⊢ a &lt; (a + b) / 2\n\ncase refine_2\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;3&quot;: &quot;case refine_2\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b : ℝ) (hab : a &lt; b) : ∃ c, a &lt; c ∧ c &lt; b := by</code></td><td><pre>a b : ℝ
+hab : a &lt; b
+⊢ ∃ c, a &lt; c ∧ c &lt; b</pre></td></tr><tr><td><code>refine ⟨(a + b) / 2, ?_, ?_⟩</code></td><td><pre>case refine_1
+a b : ℝ
+hab : a &lt; b
+⊢ a &lt; (a + b) / 2
+
+case refine_2
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>case refine_2
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>refine ⟨(a + b) / 2, ?_, ?_⟩</code> supplies the witness and leaves the two inequalities as goals. The effect is the same as <code>use (a + b) / 2</code> followed by <code>constructor</code>.</p>
+<p>Now read the line from the start of this chapter:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>Lib/Analytic/ZeroSymmetry.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span></code></pre></div>
+<ul>
+<li><code>Finset.prod_ne_zero_iff : ∏ i ∈ s, f i ≠ 0 ↔︎ ∀ a ∈ s, f a ≠ 0</code>. Using <code>.2</code> (right to left): to prove the product is nonzero, it suffices to prove each factor is nonzero.</li>
+<li>The required argument is <code>∀ a ∈ s, f a ≠ 0</code>: for each <code>p</code> and each proof of <code>p ∈ M.primeFactors</code>, a proof of <code>f p ≠ 0</code>. And <code>f p ≠ 0</code> is <code>f p = 0 → False</code>. So the argument is a function of three parameters, <code>fun p hp_mem h_factor ↦ …</code>, where <code>hp_mem : p ∈ M.primeFactors</code> and <code>h_factor : 1 - χ p * p ^ (-s) = 0</code>, returning <code>False</code>.</li>
+<li>The function body is <code>?_</code>, left as a new goal. So the new proof state is: you have <code>p</code>, <code>hp_mem</code>, <code>h_factor</code>, and the goal is <code>False</code>.</li>
+</ul>
+<p>In words: “To show the product is nonzero, it suffices to show each factor is nonzero. Suppose some prime factor <span class="math inline">\(p\)</span> makes the factor <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span>; we derive a contradiction.” One line of code, three sentences. A simplified version lets us watch the state:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28s%20%3A%20Finset%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28hf%20%3A%20%E2%88%80%20p%20%E2%88%88%20s%2C%200%20%3C%20f%20p%29%20%3A%20%E2%88%8F%20p%20%E2%88%88%20s%2C%20f%20p%20%E2%89%A0%200%20%3A%3D%20by%0A%20%20refine%20Finset.prod_ne_zero_iff.2%20fun%20p%20hp_mem%20h_factor%20%E2%86%A6%20%3F_%0A%20%20have%20%3A%3D%20hf%20p%20hp_mem%0A%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (s : Finset ℕ) (f : ℕ → ℝ) (hf : ∀ p ∈ s, <span class="n">0</span> &lt; f p) : ∏ p ∈ s, f p ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span><span class="ln hs" data-l="3">  <span class="k">have</span> := hf p hp_mem</span><span class="ln hs" data-l="4">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\n⊢ ∏ p ∈ s, f p ≠ 0&quot;, &quot;2&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\n⊢ False&quot;, &quot;3&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\nthis : 0 &lt; f p\n⊢ False&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (s : Finset ℕ) (f : ℕ → ℝ) (hf : ∀ p ∈ s, 0 &lt; f p) : ∏ p ∈ s, f p ≠ 0 := by</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+⊢ ∏ p ∈ s, f p ≠ 0</pre></td></tr><tr><td><code>refine Finset.prod_ne_zero_iff.2 fun p hp_mem h_factor ↦ ?_</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+p : ℕ
+hp_mem : p ∈ s
+h_factor : f p = 0
+⊢ False</pre></td></tr><tr><td><code>have := hf p hp_mem</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+p : ℕ
+hp_mem : p ∈ s
+h_factor : f p = 0
+this : 0 &lt; f p
+⊢ False</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The rest of that lemma’s proof (why a zero factor would force <span class="math inline">\(\operatorname{Re}s=-\operatorname{Re}s\)</span>) uses the modulus of complex numbers, and we read it in Chapter 9.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>What does <code>Finset.sum_range_succ</code> rewrite <code>∑ i ∈ Finset.range (n + 1), f i</code> into?</p>
+<ol type="1">
+<li><code>f 0 + ∑ i ∈ Finset.range n, f (i + 1)</code></li>
+<li><code>∑ i ∈ Finset.range n, f i + f n</code></li>
+<li><code>∑ i ∈ Finset.range n, f i + f (n + 1)</code></li>
+<li><code>(n + 1) * f n</code></li>
+</ol>
+<p>Answer: 2. <code>range (n + 1)</code> is <span class="math inline">\(\{0,\dots,n\}\)</span>, and the term split off is the last one, <span class="math inline">\(f(n)\)</span>. Option 1 is a different lemma, <code>Finset.sum_range_succ'</code> (splitting off the first term); note the prime at the end of the name.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><code>induction n with | zero =&gt; … | succ k ih =&gt; …</code>: two branches, and <code>ih</code> is the induction hypothesis.</li>
+<li>Finite sums <code>∑ i ∈ s, f i</code> and products <code>∏ i ∈ s, f i</code>; <code>Finset.range n</code> is <span class="math inline">\(\{0,\dots,n-1\}\)</span>; for a finite type write <code>∑ x : α, f x</code>.</li>
+<li><code>Finset.sum_range_succ</code> + induction + <code>ring</code> prove most summation formulas; avoid natural-number division by using multiplication.</li>
+<li><code>?_</code> inside <code>refine</code> leaves a goal to prove; <code>iff.2 fun … ↦ ?_</code> is the standard way to say “it suffices to show …; suppose …”.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove by induction that <span class="math inline">\(\sum_{i=0}^{n-1}(2i+1)=n^2\)</span>.</li>
+<li>Prove by induction that <span class="math inline">\(6\sum_{i=0}^{n}i^2=n(n+1)(2n+1)\)</span>.</li>
+<li>Compute <span class="math inline">\(\sum_{i=1}^{100}i^3\)</span> with <code>#eval</code> and check that it equals <span class="math inline">\(\left(\frac{100\cdot101}{2}\right)^2\)</span>.</li>
+<li>Use <code>Finset.sum_nonneg</code> to prove: if <span class="math inline">\(0\le f(i)\)</span> for all <span class="math inline">\(i\)</span>, then <span class="math inline">\(0\le\sum_{i&lt;n}f(i)\)</span> (with <span class="math inline">\(f:\mathbb N\to\mathbb R\)</span>).</li>
+<li>Use <code>#eval</code> to count the primes below 1000.</li>
+<li>★ Prove by induction that for <span class="math inline">\(n\ge1\)</span>, <span class="math inline">\(\prod_{i=1}^{n}\left(1+\frac1i\right)=n+1\)</span> (in ℚ; hint: write it as <code>∏ i ∈ Finset.range n, (1 + 1 / ((i : ℚ) + 1)) = n + 1</code>, which holds for all <span class="math inline">\(n\)</span>, including <span class="math inline">\(n=0\)</span>).</li>
+</ol>
+</div>
+<h2 id="s7-7">Hints and answers</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20odd_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20%282%20%2A%20i%20%2B%201%29%20%3D%20n%20%5E%202%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20ih%5D%0A%20%20%20%20ring%0A%0Atheorem%20sq_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%206%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20%28n%20%2B%201%29%2C%20i%20%5E%202%20%3D%20n%20%2A%20%28n%20%2B%201%29%20%2A%20%282%20%2A%20n%20%2B%201%29%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring%0A%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.Icc%201%20100%2C%20i%20%5E%203%0A%23eval%20%28100%20%2A%20101%20%2F%202%29%20%5E%202%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28h%20%3A%20%E2%88%80%20i%2C%200%20%E2%89%A4%20f%20i%29%20%3A%200%20%E2%89%A4%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%3A%3D%0A%20%20Finset.sum_nonneg%20fun%20i%20_%20%E2%86%A6%20h%20i%0A%0A%23eval%20%28%28Finset.range%201000%29.filter%20Nat.Prime%29.card%0A%0Atheorem%20prod_telescope%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%88%8F%20i%20%E2%88%88%20Finset.range%20n%2C%20%281%20%2B%201%20%2F%20%28%28i%20%3A%20%E2%84%9A%29%20%2B%201%29%29%20%3D%20n%20%2B%201%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.prod_range_succ%2C%20ih%5D%0A%20%20%20%20push_cast%0A%20%20%20%20field_simp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> odd_sum (n : ℕ) : ∑ i ∈ Finset.range n, (<span class="n">2</span> * i + <span class="n">1</span>) = n ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, ih]</span><span class="ln" data-l="6">    <span class="t">ring</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">theorem</span> sq_sum (n : ℕ) : <span class="n">6</span> * ∑ i ∈ Finset.range (n + <span class="n">1</span>), i ^ <span class="n">2</span> = n * (n + <span class="n">1</span>) * (<span class="n">2</span> * n + <span class="n">1</span>) := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="10">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="11">  | succ k ih =&gt;</span><span class="ln" data-l="12">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln" data-l="13">    <span class="t">ring</span></span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="h">#eval</span> ∑ i ∈ Finset.Icc <span class="n">1</span> <span class="n">100</span>, i ^ <span class="n">3</span></span><span class="ln" data-l="16"><span class="h">#eval</span> (<span class="n">100</span> * <span class="n">101</span> / <span class="n">2</span>) ^ <span class="n">2</span></span><span class="ln" data-l="17"> </span><span class="ln" data-l="18"><span class="k">example</span> (n : ℕ) (f : ℕ → ℝ) (h : ∀ i, <span class="n">0</span> ≤ f i) : <span class="n">0</span> ≤ ∑ i ∈ Finset.range n, f i :=</span><span class="ln" data-l="19">  Finset.sum_nonneg <span class="k">fun</span> i _ ↦ h i</span><span class="ln" data-l="20"> </span><span class="ln" data-l="21"><span class="h">#eval</span> ((Finset.range <span class="n">1000</span>).filter Nat.Prime).card</span><span class="ln" data-l="22"> </span><span class="ln" data-l="23"><span class="k">theorem</span> prod_telescope (n : ℕ) : ∏ i ∈ Finset.range n, (<span class="n">1</span> + <span class="n">1</span> / ((i : ℚ) + <span class="n">1</span>)) = n + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="24">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="25">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="26">  | succ k ih =&gt;</span><span class="ln" data-l="27">    <span class="t">rw</span> [Finset.prod_range_succ, ih]</span><span class="ln" data-l="28">    <span class="t">push_cast</span></span><span class="ln" data-l="29">    <span class="t">field_simp</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 15 ▸ 25502500
+line 16 ▸ 25502500
+line 21 ▸ 168</pre></div></div>
+<p>In exercise 4, the argument <code>Finset.sum_nonneg</code> needs is <code>∀ i ∈ s, 0 ≤ f i</code>, so we write <code>fun i _ ↦ h i</code>; the second parameter (the proof of <code>i ∈ s</code>) is not needed. Exercise 6 is a “telescoping product”: in <span class="math inline">\(\prod\frac{i+2}{i+1}\)</span> consecutive terms cancel.</p>
+<div class="pn"><a href="ch06.html">← Chapter 6 Computation and inequalities: let the machine do the chores</a><span></span><a href="ch08.html">Chapter 8 Type classes, coercions and structures →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

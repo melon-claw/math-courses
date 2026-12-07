@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introduction Why learn Lean, and how to read this little book · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="cur" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Introduction</div><h1>Why learn Lean, and how to read this little book</h1></div><nav class="ltoc"><a href="#s0-1">0.1 What Lean is</a><a href="#s0-2">0.2 The route through this little book</a><a href="#s0-3">0.3 Conventions for the code in this book</a><a href="#s0-4">0.4 Setting up an environment</a><a href="#s0-7">0.5 How to read this book</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Know what Lean is: a programming language that is also a “proof-checking machine”.</li>
+<li>Know where this little book ends: being able to read, line by line, the statement and proof of the <code>grh</code> theorem in <code>grh-lean</code>.</li>
+<li>Get an environment for running code ready: the web version or a local install, either one.</li>
+<li>Prerequisites: high-school math. Having read the first few chapters of <em>From High-School Math to GRH</em> helps, but is not required.</li>
+</ul>
+</div>
+<p>In November 2026, Levent Alpöge and Claude announced a proof of the Generalized Riemann Hypothesis (GRH), together with its Lean formalization. A readable condensed version lives in the <code>lsernau/grh-lean</code> repository on GitHub. Unlike a traditional paper, this proof has a special property: as long as you trust that Lean’s checker has no bugs, and you understand the dozen or so lines at the start saying “what exactly is being proved”, you do not need to check the reasoning in between line by line (by the count in the repository’s <code>CONTENTS.md</code>, 801 files and about 300,000 lines of code); the machine has already checked it for you.</p>
+<p>Two prerequisites hide in that sentence. First, you need to be able to read those dozen lines of statement, and know that <code>riemannZeta s = 0 → … → s.re = 1 / 2</code> says the Riemann Hypothesis and not something else. Second, you will be curious what the reasoning in between looks like, and want to know which mathematical step a line like <code>obtain ⟨β, hβ, hβρ⟩ := exists_between hρ</code> is. This little book prepares you for both.</p>
+<h2 id="s0-1">0.1 What Lean is</h2>
+<p>Lean is a programming language. You can write functions, do arithmetic and process strings with it, just like Python. But Lean’s type system is very strong, strong enough that mathematical statements like “<span class="math inline">\(2+2=4\)</span>”, “there are infinitely many primes” and “for every Dirichlet character <span class="math inline">\(\chi\)</span>, <span class="math inline">\(L(s,\chi)\)</span> has no zeros with <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>” can be written as types, and proofs written as programs of those types. If the program passes the type checker, the proof is correct. This sounds mysterious; Chapter 3 will make it clear with very concrete examples.</p>
+<p>This book uses Lean 4 (precisely v4.35.0, the version <code>grh-lean</code> uses) and the mathematics library Mathlib. Mathlib is a huge mathematics library written together by volunteers all over the world, containing the real numbers, complex numbers, integrals, primes, Dirichlet characters, the Riemann <span class="math inline">\(\zeta\)</span> function and much more. <code>grh-lean</code> stands on Mathlib’s shoulders: the statement of the Riemann Hypothesis, <code>RiemannHypothesis</code>, is itself a definition in Mathlib.</p>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: A proof-checking machine</span></div>
+<p>Think of Lean as an extremely pedantic but never-tiring examiner. If you write “obviously”, it asks “obvious where?”; if you write “by induction”, it asks “induction on what statement? where is the base case?”. The good news is that this examiner also carries a whole toolbox: <code>ring</code> automatically verifies polynomial identities, <code>linarith</code> automatically does linear inequality reasoning, and <code>omega</code> settles addition, subtraction and comparisons over the integers. Most of the craft of a modern Lean proof is finding the balance between “telling the examiner the mathematical idea” and “handing the chores to the tools”.</p>
+</div>
+<h2 id="s0-2">0.2 The route through this little book</h2>
+<p>The book has four parts and eleven chapters; each chapter takes about one or two evenings.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Chapters</th>
+<th>What you can do afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Part 1 What Lean is</td>
+<td>1 Expressions and types; 2 Functions and definitions; 3 Propositions as types</td>
+<td>Read notations like <code>x : ℝ</code>, <code>fun x ↦ x ^ 2</code>, <code>h : a &lt; b</code>, and know what “a proof is a term” means</td>
+</tr>
+<tr class="even">
+<td>Part 2 Tactic proofs</td>
+<td>4 Proof states; 5 Logic tactics; 6 Automation tactics; 7 Induction and sums</td>
+<td>Write proofs at the level of school math yourself; know what <code>intro</code>, <code>obtain</code>, <code>rw</code>, <code>linarith</code>, <code>calc</code> are doing when you see them</td>
+</tr>
+<tr class="odd">
+<td>Part 3 Mathlib</td>
+<td>8 Type classes and coercions; 9 How Mathlib talks</td>
+<td>Read <code>[NeZero N]</code>, <code>(n : ℝ)</code>, <code>∀ᶠ x in atTop</code>; guess and look up the names of Mathlib lemmas</td>
+</tr>
+<tr class="even">
+<td>Part 4 Reading grh-lean</td>
+<td>10 Reading the statements; 11 Reading the proof</td>
+<td>Read <code>Statements.lean</code> and <code>Main.lean</code> symbol by symbol, and the proof of <code>grh</code> line by line</td>
+</tr>
+</tbody>
+</table>
+<p>The goal of this little book is to <strong>read</strong>, not to become a Lean expert. So we skip many things that matter when writing large formalizations but are useless for reading code (macros, metaprogramming, compilation, performance tuning), and slow down where readers most often get stuck: why natural-number subtraction “truncates”, why arrows like <code>(d : ℕ)</code> are everywhere, what <code>∀ᶠ</code> really means, and why a single <code>simp</code> line can do so much.</p>
+<div class="box link"><div class="bl">Link to the proof<span class="bt">: Relation to *From High-School Math to GRH*</span></div>
+<p>Section 29.11 of Chapter 29 of that book has a “Lean 4 crash course” that teaches only the minimum notation needed to read declarations, with a table explaining the proof of <code>grh</code> line by line. This book is the enlarged version: we start from zero, explain every word in that table thoroughly, and have you write proofs in the same style yourself. Chapter 11 reads <code>grh</code> again; this time you will see not an explanation table but Lean’s internal “proof state” before and after every line.</p>
+</div>
+<h2 id="s0-3">0.3 Conventions for the code in this book</h2>
+<p><strong>Every piece of code has really been compiled.</strong> All Lean code in the text without special marking has been compiled piece by piece with Lean v4.35.0 and the same Mathlib version that <code>grh-lean</code> uses. The gray “Lean output” boxes under the code are what the compiler really printed, not copied by hand. Some code is deliberately wrong to demonstrate error messages; it is marked “this code fails on purpose”, and the red box below it is the error Lean really reported.</p>
+<p><strong>Every piece of code assumes a line <code>import Mathlib</code> at the top of the file.</strong> That line means “load the whole mathematics library”. To save time, the book loaded only the needed parts when compiling, with the same effect.</p>
+<p><strong>Code excerpted from <code>grh-lean</code> says where it comes from.</strong> That code depends on the whole <code>grh-lean</code> project, and this book does not compile it separately (it compiles in the original repository). Excerpts follow the repository as of early December 2026 and may differ slightly from the latest version you see.</p>
+<p><strong>The web version has three things paper does not.</strong> First, every code block has a “Run online” button in its top right corner that opens the code in Lean’s official web editor, where you can change it freely. Second, proofs labeled “line-by-line proof state” let you click any line to see Lean’s state after that line runs, just like moving the cursor to that line in an editor. Third, each chapter has a few click-to-answer quizzes. In the paper version, the line-by-line states are laid out as tables, and quiz answers are printed under the questions.</p>
+<h2 id="s0-4">0.4 Setting up an environment</h2>
+<p>There are two ways. Start with the first, and install the second once you are sure you want to keep playing.</p>
+<h3 id="s0-5">Option 1: the web version (no install)</h3>
+<p>Open <a href="https://live.lean-lang.org">live.lean-lang.org</a>. This is a web editor maintained by the Lean project, with Mathlib already installed. Write code on the left; the “Infoview” panel on the right shows the proof state and output at the cursor in real time. The “Run online” buttons in the web version of this book send code there. The first time you open it, loading Mathlib takes from ten-odd seconds to a minute.</p>
+<p>The web version uses the latest Lean and Mathlib, a bit newer than this book’s versions. For almost all code there is no difference; if you occasionally find a lemma renamed, Chapter 9 teaches you how to look up the new name.</p>
+<h3 id="s0-6">Option 2: local install</h3>
+<ol type="1">
+<li>Install <a href="https://code.visualstudio.com">VS Code</a>.</li>
+<li>In the VS Code extension marketplace, search for and install the “Lean 4” extension. It will guide you to install Lean’s version manager <code>elan</code>.</li>
+<li>Use the extension’s command “Lean 4: New Project → Create Project Using Mathlib” to create a project (open the command palette with <code>Ctrl+Shift+P</code> or <code>Cmd+Shift+P</code>). It downloads Mathlib’s precompiled files, several GB, which takes a while.</li>
+<li>Create a <code>.lean</code> file in the project, write <code>import Mathlib</code> on the first line, and you can type along with the book.</li>
+</ol>
+<p>If you want to open <code>grh-lean</code> directly, <code>git clone</code> the repository, go into its <code>grh</code> folder, run <code>lake exe cache get</code> in a terminal to download Mathlib’s precompiled files, and open the folder in VS Code. The files of <code>grh-lean</code> itself have to be compiled on your computer, which takes a while the first time.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Don&#39;t let the first wait scare you off</span></div>
+<p>Both on the web and locally, the first load of Mathlib is slow; the editor shows a progress bar at the bottom, and a yellow squiggle under the code means “still checking”. This is normal. Once it finishes, every later edit gets feedback in seconds.</p>
+</div>
+<h2 id="s0-7">0.5 How to read this book</h2>
+<p><strong>Be sure to try things yourself.</strong> Reading Lean is a lot like reading a math book: if you only read and never write, everything seems clear until you try to write. The examples in each chapter are kept as short as possible; typing one in takes only a few minutes. Better still, read the statement first, try to prove it yourself, and look at the book’s proof when you get stuck.</p>
+<p><strong>Look at the state, not the code.</strong> In a tactic proof, the code itself is often just a string of verbs: <code>intro</code>, <code>rw</code>, <code>exact</code>. The real information is in the proof state after each step: which hypotheses you have and what is left to prove. The biggest beginner mistake is trying to understand a proof by looking at the code alone. The web version’s line-by-line states and the editor’s Infoview panel exist for exactly this.</p>
+<p><strong>When you meet a name you don’t know, guess first, then look it up.</strong> Mathlib’s lemma names are almost all assembled by rules: <code>mul_le_mul_of_nonneg_left</code> is “multiplying on the left by a nonnegative number preserves ≤”. Chapter 9 is devoted to these rules. Once you learn them, you will find that most of the thousands of names in <code>grh-lean</code> can be understood at a glance.</p>
+<p><strong>Each chapter ends with exercises.</strong> Those marked ★ are harder. All exercises come with reference answers, and the Lean code in the answers has been compiled too.</p>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Lean 4 is a programming language and a proof-checking machine; Mathlib is its mathematics library, and <code>grh-lean</code> is built on Mathlib.</li>
+<li>The goal of this book is to read the statements of <code>grh-lean</code> and the proof of the <code>grh</code> theorem; the route is: expressions and types, propositions as types, tactic proofs, Mathlib’s habits, and finally a close reading of <code>grh-lean</code>.</li>
+<li>The code in the book has really been compiled, and the output boxes are Lean’s real output.</li>
+<li>Environments: the web version live.lean-lang.org, or VS Code + the Lean 4 extension + a Mathlib project.</li>
+</ul>
+</div>
+<div class="pn"><a href="index.html">← Home</a><span></span><a href="ch01.html">Chapter 1 First meeting: expressions, types and #eval →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

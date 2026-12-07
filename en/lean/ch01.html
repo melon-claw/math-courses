@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1 First meeting: expressions, types and #eval · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="cur" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 1</div><h1>First meeting: expressions, types and #eval</h1></div><nav class="ltoc"><a href="#s1-1">1.1 Lean as a calculator: #eval</a><a href="#s1-2">1.2 Everything has a type: #check</a><a href="#s1-3">1.3 Five kinds of numbers</a><a href="#s1-4">1.4 Truncated subtraction and division by zero</a><a href="#s1-5">1.5 #eval on reals: you can see it, but not compute it</a><a href="#s1-6">1.6 Typing mathematical symbols</a><a href="#s1-7">1.7 Comments</a><a href="#s1-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Use <code>#eval</code> to make Lean compute things and <code>#check</code> to see the type of something.</li>
+<li>Understand that “every expression has a type”, and meet the number types ℕ, ℤ, ℚ, ℝ, ℂ.</li>
+<li>Know Lean’s rules for natural-number subtraction, integer division and division by zero, and why they are that way.</li>
+<li>Type symbols like <code>ℝ</code>, <code>→</code>, <code>∀</code>, <code>≤</code>.</li>
+<li>Prerequisites: the Introduction.</li>
+</ul>
+</div>
+<p>The proof of <code>grh</code>, the main theorem of <code>grh-lean</code>, contains this line:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">obtain</span> ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + <span class="n">1</span> = <span class="n">9240</span> * q := ⟨<span class="n">9240</span> * q - <span class="n">1</span>, <span class="k">by</span> <span class="t">omega</span>⟩</span></code></pre></div>
+<p>Mathematically, the author just wants to say “let <span class="math inline">\(d_0=9240q-1\)</span>”. Why take a detour and write “there exists <span class="math inline">\(d_0\)</span> with <span class="math inline">\(d_0+1=9240q\)</span>”? The answer is in this chapter: in Lean, subtraction of natural numbers is not what you learned in primary school. After this chapter, the purpose of this line will be clear.</p>
+<h2 id="s1-1">1.1 Lean as a calculator: #eval</h2>
+<p>Commands starting with <code>#</code> are “queries” for humans, not definitions. The most common is <code>#eval</code>: compute the value of an expression and print the result.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%202%20%2B%203%0A%23eval%202%20%5E%20100%0A%23eval%2017%20%2A%2023%20%25%205%0A%23eval%20%22Hello%2C%20%22%20%2B%2B%20%22Lean%22" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> <span class="n">2</span> + <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> <span class="n">2</span> ^ <span class="n">100</span></span><span class="ln" data-l="3"><span class="h">#eval</span> <span class="n">17</span> * <span class="n">23</span> % <span class="n">5</span></span><span class="ln" data-l="4"><span class="h">#eval</span> <span class="s">&quot;Hello, &quot;</span> ++ <span class="s">&quot;Lean&quot;</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 5
+line 2 ▸ 1267650600228229401496703205376
+line 3 ▸ 1
+line 4 ▸ &quot;Hello, Lean&quot;</pre></div></div>
+<p>In an editor, put the cursor on a line and the Infoview panel on the right shows that line’s output. This book puts the output in a “Lean output” box under the code, with each output line labeled by the line it comes from.</p>
+<p>Note that <code>2 ^ 100</code> is computed exactly, all 31 digits. Lean’s natural numbers have no upper limit and do not overflow as in some programming languages. <code>%</code> is the remainder: <code>17 * 23 = 391</code>, which leaves remainder 1 when divided by 5.</p>
+<h2 id="s1-2">1.2 Everything has a type: #check</h2>
+<p>The second common command is <code>#check</code>. It computes nothing; it only tells you the <strong>type</strong> of an expression.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%202%20%2B%203%0A%23check%20%22Hello%22%0A%23check%20%282%20%3A%20%E2%84%9D%29%0A%23check%20Nat.Prime%0A%23check%20%E2%84%9D" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">2</span> + <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="s">&quot;Hello&quot;</span></span><span class="ln" data-l="3"><span class="h">#check</span> (<span class="n">2</span> : ℝ)</span><span class="ln" data-l="4"><span class="h">#check</span> Nat.Prime</span><span class="ln" data-l="5"><span class="h">#check</span> ℝ</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 2 + 3 : ℕ
+line 2 ▸ &quot;Hello&quot; : String
+line 3 ▸ 2 : ℝ
+line 4 ▸ Nat.Prime (p : ℕ) : Prop
+line 5 ▸ ℝ : Type</pre></div></div>
+<p>To read these outputs you need one symbol: the colon <code>:</code> reads “has type”. <code>2 + 3 : ℕ</code> means “<span class="math inline">\(2+3\)</span> has type natural number”.</p>
+<ul>
+<li>Without further information, the numeric literal <code>2</code> is a natural number by default, of type <code>ℕ</code> (also written <code>Nat</code> in Lean).</li>
+<li><code>(2 : ℝ)</code> is a <strong>type ascription</strong>: we tell Lean explicitly that this 2 is the real number 2. The parentheses are required.</li>
+<li><code>Nat.Prime : ℕ → Prop</code> says that <code>Nat.Prime</code> is a function that takes a natural number and returns a <code>Prop</code>. <code>Prop</code> is the type of “propositions”. So <code>Nat.Prime 7</code> is a proposition, “7 is prime”. Chapter 3 discusses <code>Prop</code> in detail.</li>
+<li><code>ℝ : Type</code> says that ℝ itself has a type, called <code>Type</code>, the “type of types”. In Lean, types are ordinary expressions too; they can be checked and passed to functions.</li>
+</ul>
+<div class="box intuition"><div class="bl">Intuition<span class="bt">: A type is &quot;what kind of thing this is&quot;</span></div>
+<p>Mathematicians routinely say “let <span class="math inline">\(x\)</span> be a real number”, “let <span class="math inline">\(f\)</span> be a function from ℝ to ℝ”, “let <span class="math inline">\(p\)</span> be a prime”; “what kind of thing” here is the type. Math books often leave this out and rely on context; Lean requires everything to have an explicit type, with the benefit that meaningless expressions like “a set plus a number” cannot occur. In <code>grh-lean</code> you will see <code>(x : ℝ)</code>, <code>(q : ℕ)</code>, <code>(χ : DirichletCharacter ℂ N)</code> again and again; they are “let <span class="math inline">\(x\)</span> be real”, “let <span class="math inline">\(q\)</span> be a natural number”, “let <span class="math inline">\(\chi\)</span> be a complex Dirichlet character mod <span class="math inline">\(N\)</span>”.</p>
+</div>
+<h2 id="s1-3">1.3 Five kinds of numbers</h2>
+<p>The number systems <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span> of mathematics are five <strong>different types</strong> in Lean:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Notation</th>
+<th>Full name</th>
+<th>Meaning</th>
+<th>Can you <code>#eval</code> it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ℕ</code></td>
+<td><code>Nat</code></td>
+<td>natural numbers <span class="math inline">\(0,1,2,\dots\)</span> (Lean and Mathlib both count 0 as a natural number)</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td><code>ℤ</code></td>
+<td><code>Int</code></td>
+<td>integers</td>
+<td>yes</td>
+</tr>
+<tr class="odd">
+<td><code>ℚ</code></td>
+<td><code>Rat</code></td>
+<td>rationals</td>
+<td>yes</td>
+</tr>
+<tr class="even">
+<td><code>ℝ</code></td>
+<td><code>Real</code></td>
+<td>reals</td>
+<td>basically no (see §1.5)</td>
+</tr>
+<tr class="odd">
+<td><code>ℂ</code></td>
+<td><code>Complex</code></td>
+<td>complex numbers</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>What does “different types” mean? In mathematics we think of the natural number 2 and the real number 2 as the same thing, but in Lean they are two elements of two types. Going from ℕ to ℝ needs a <strong>coercion</strong>, which Lean can often insert automatically. Chapter 8 covers this in detail; here, just see how different the same calculation is in different types:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%287%20%3A%20%E2%84%95%29%20%2F%202%0A%23eval%20%287%20%3A%20%E2%84%A4%29%20%2F%202%0A%23eval%20%28-7%20%3A%20%E2%84%A4%29%20%2F%202%0A%23eval%20%287%20%3A%20%E2%84%9A%29%20%2F%202" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">7</span> : ℕ) / <span class="n">2</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : ℤ) / <span class="n">2</span></span><span class="ln" data-l="3"><span class="h">#eval</span> (-<span class="n">7</span> : ℤ) / <span class="n">2</span></span><span class="ln" data-l="4"><span class="h">#eval</span> (<span class="n">7</span> : ℚ) / <span class="n">2</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 3
+line 2 ▸ 3
+line 3 ▸ -4
+line 4 ▸ 7 / 2</pre></div></div>
+<p>In ℕ and ℤ, <code>/</code> is <strong>the quotient of division with remainder</strong>, and the result is still an integer; in ℚ, <code>/</code> is true division. For negative numbers, Lean’s integer division takes the quotient that makes the remainder nonnegative: <span class="math inline">\(-7=2\times(-4)+1\)</span>, so <span class="math inline">\(-7/2=-4\)</span> with remainder <span class="math inline">\(1\)</span>.</p>
+<p>If you write only one type ascription, Lean propagates it through the whole expression: the <code>2</code> in <code>(7 : ℚ) / 2</code> is also treated as a rational. This is called <strong>type inference</strong>: Lean guesses from context what type each number should have.</p>
+<h2 id="s1-4">1.4 Truncated subtraction and division by zero</h2>
+<p>Now for the two most confusing rules.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%287%20%3A%20%E2%84%95%29%20-%2010%0A%23eval%20%287%20%3A%20%E2%84%A4%29%20-%2010%0A%23eval%20%281%20%3A%20%E2%84%95%29%20%2F%200%0A%23eval%20%281%20%3A%20%E2%84%9A%29%20%2F%200" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">7</span> : ℕ) - <span class="n">10</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : ℤ) - <span class="n">10</span></span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">1</span> : ℕ) / <span class="n">0</span></span><span class="ln" data-l="4"><span class="h">#eval</span> (<span class="n">1</span> : ℚ) / <span class="n">0</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 0
+line 2 ▸ -3
+line 3 ▸ 0
+line 4 ▸ 0</pre></div></div>
+<p><strong>Natural-number subtraction truncates.</strong> <span class="math inline">\(7-10\)</span> makes no sense in the natural numbers; Lean’s rule is that when the result would be below 0, it is 0. This is called truncated subtraction, also known in the literature as monus. So in ℕ, <span class="math inline">\(a-b+b=a\)</span> does not always hold: <span class="math inline">\((7-10)+10=0+10=10\ne7\)</span>.</p>
+<p><strong>Division by zero gives zero.</strong> In Lean and Mathlib, <span class="math inline">\(x/0=0\)</span>, whether for natural numbers, integers, rationals, reals or complex numbers.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: This does not mean Lean thinks 1/0=0 is mathematically true</span></div>
+<p>These two rules often make beginners feel Lean “got it wrong”. In fact they are just <strong>conventions</strong>: functions in Lean must be defined for all inputs, so subtraction <code>ℕ → ℕ → ℕ</code> must give a natural number for <span class="math inline">\(7-10\)</span> too, and division must give a value even when the divisor is 0. 0 was chosen for convenience.</p>
+<p>The key point: every theorem that uses “real subtraction” or “real division” carries the corresponding hypothesis. For example, Mathlib’s lemma “<span class="math inline">\(a/b\cdot b=a\)</span>” (<code>div_mul_cancel₀</code>) requires the hypothesis <span class="math inline">\(b\ne0\)</span>; the lemma “<span class="math inline">\(a-b+b=a\)</span>” (<code>Nat.sub_add_cancel</code>) requires <span class="math inline">\(b\le a\)</span>. The conventions only affect the “meaningless” cases, which no mathematical theorem would use anyway. So these conventions never let you prove a false mathematical conclusion.</p>
+</div>
+<p>Now back to the line at the start of the chapter. The author wants <span class="math inline">\(d_0=9240q-1\)</span>. In the natural numbers, <code>9240 * q - 1</code> truncates to 0 when <span class="math inline">\(q=0\)</span>; here <span class="math inline">\(q\ge1\)</span>, so it would not really truncate, but every use of <span class="math inline">\(d_0\)</span> would need a fresh argument that “the subtraction did not truncate”, which is very tedious. So the author rephrases: take a <span class="math inline">\(d_0\)</span> with <span class="math inline">\(d_0+1=9240q\)</span>. Addition has no truncation problem, and all later reasoning uses this equation, which is much cleaner. <code>⟨9240 * q - 1, by omega⟩</code> says “such a <span class="math inline">\(d_0\)</span> exists: take <span class="math inline">\(9240q-1\)</span>, and <code>omega</code> checks the equation automatically” (this needs <span class="math inline">\(q&gt;0\)</span>, proved on the line just before as <code>hq_pos : 0 &lt; q</code>). This is a very common little trick in Lean code: <strong>if you can express it with addition, avoid natural-number subtraction.</strong></p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>What does <code>#eval (3 : ℕ) - 5 + 5</code> print?</p>
+<ol type="1">
+<li><code>3</code></li>
+<li><code>5</code></li>
+<li><code>-2</code></li>
+<li>an error</li>
+</ol>
+<p>Answer: 2. First <code>3 - 5</code> truncates to 0 in ℕ, then adding 5 gives 5. Subtraction and addition associate from left to right.</p>
+</div>
+<h2 id="s1-5">1.5 #eval on reals: you can see it, but not compute it</h2>
+<p>You might want to try <code>#eval (2 : ℝ) + 3</code>. The result is a little surprising:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%282%20%3A%20%E2%84%9D%29%20%2B%203" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">2</span> : ℝ) + <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>Real.ofCauchy (sorry /- 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, ... -/)</pre></div></div>
+<p>Lean does not print <code>5</code>; it prints a “sequence of rationals” <span class="math inline">\(5,5,5,\dots\)</span>, wrapped in <code>Real.ofCauchy (sorry …)</code>. This reveals what real numbers really are in Mathlib: a real number is <strong>defined</strong> as an equivalence class of Cauchy sequences of rationals. The Cauchy sequence for <span class="math inline">\(2+3\)</span> happens to be the constant sequence <span class="math inline">\(5,5,5,\dots\)</span>, and Lean can print its first few terms; but the “equivalence class” itself is an infinite object that Lean cannot reduce to a finite answer, so it marks “can’t compute any further here” with <code>sorry</code>.</p>
+<p>For a slightly more complicated real number, even this step fails:</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20Real.sqrt%202" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> Real.sqrt <span class="n">2</span></span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 1 ▸ failed to compile definition, consider marking it as &#x27;noncomputable&#x27; because it depends on &#x27;Real.sqrt&#x27;, which is &#x27;noncomputable&#x27;</pre></div></div>
+<p>The error says, roughly, that the expression depends on a <strong>noncomputable</strong> definition. In Mathlib, <span class="math inline">\(\sqrt2\)</span> is defined by non-constructive means such as a supremum, and no algorithm for computing it is given at all. So Mathlib marks many operations on reals as <code>noncomputable</code>: they are for reasoning, not for computing.</p>
+<p>This does not affect proofs. In Lean we care about <strong>theorems</strong> about real numbers, not about computing them. To verify a concrete real-number equation such as <span class="math inline">\((2:\R)+3=5\)</span>, you use the proof tool <code>norm_num</code>, covered in Chapter 6.</p>
+<h2 id="s1-6">1.6 Typing mathematical symbols</h2>
+<p>Lean code is full of Unicode symbols. In VS Code and the web editor, type a backslash plus an abbreviation, then press space or Tab, and it turns into the symbol. For example, typing <code>\R</code> and then space gives <code>ℝ</code>. The table below lists the symbols most common in <code>grh-lean</code>. If you see an unfamiliar symbol in the editor, hover the mouse over it to see how to type it.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Input</th>
+<th>Meaning</th>
+<th>Symbol</th>
+<th>Input</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ℕ</code></td>
+<td><code>\N</code></td>
+<td>natural numbers</td>
+<td><code>→</code></td>
+<td><code>\to</code> or <code>\r</code></td>
+<td>function, implication</td>
+</tr>
+<tr class="even">
+<td><code>ℤ</code></td>
+<td><code>\Z</code></td>
+<td>integers</td>
+<td><code>↔︎</code></td>
+<td><code>\iff</code></td>
+<td>if and only if</td>
+</tr>
+<tr class="odd">
+<td><code>ℚ</code></td>
+<td><code>\Q</code></td>
+<td>rationals</td>
+<td><code>∀</code></td>
+<td><code>\forall</code></td>
+<td>for all</td>
+</tr>
+<tr class="even">
+<td><code>ℝ</code></td>
+<td><code>\R</code></td>
+<td>reals</td>
+<td><code>∃</code></td>
+<td><code>\exists</code></td>
+<td>there exists</td>
+</tr>
+<tr class="odd">
+<td><code>ℂ</code></td>
+<td><code>\C</code></td>
+<td>complex numbers</td>
+<td><code>¬</code></td>
+<td><code>\not</code></td>
+<td>not</td>
+</tr>
+<tr class="even">
+<td><code>≤</code></td>
+<td><code>\le</code></td>
+<td>less than or equal</td>
+<td><code>∧</code></td>
+<td><code>\and</code></td>
+<td>and</td>
+</tr>
+<tr class="odd">
+<td><code>≥</code></td>
+<td><code>\ge</code></td>
+<td>greater than or equal</td>
+<td><code>∨</code></td>
+<td><code>\or</code></td>
+<td>or</td>
+</tr>
+<tr class="even">
+<td><code>≠</code></td>
+<td><code>\ne</code></td>
+<td>not equal</td>
+<td><code>↦</code></td>
+<td><code>\mapsto</code></td>
+<td>function <span class="math inline">\(x\mapsto\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>∣</code></td>
+<td><code>\mid</code></td>
+<td>divides</td>
+<td><code>⟨ ⟩</code></td>
+<td><code>\&lt;</code> <code>\&gt;</code></td>
+<td>anonymous constructor</td>
+</tr>
+<tr class="even">
+<td><code>∑</code></td>
+<td><code>\sum</code></td>
+<td>sum</td>
+<td><code>∏</code></td>
+<td><code>\prod</code></td>
+<td>product</td>
+</tr>
+<tr class="odd">
+<td><code>χ</code></td>
+<td><code>\chi</code></td>
+<td>Greek letter</td>
+<td><code>ρ</code>, <code>β</code>, <code>ε</code></td>
+<td><code>\rho</code>, <code>\beta</code>, <code>\epsilon</code></td>
+<td>Greek letters</td>
+</tr>
+<tr class="even">
+<td><code>⁻¹</code></td>
+<td><code>\inv</code></td>
+<td>inverse</td>
+<td><code>·</code></td>
+<td><code>\.</code></td>
+<td>the dot for cases</td>
+</tr>
+<tr class="odd">
+<td><code>∘</code></td>
+<td><code>\comp</code></td>
+<td>function composition</td>
+<td><code>₀</code>, <code>₁</code></td>
+<td><code>\0</code>, <code>\1</code></td>
+<td>subscripts (part of a name)</td>
+</tr>
+<tr class="even">
+<td><code>∈</code></td>
+<td><code>\in</code></td>
+<td>element of</td>
+<td><code>ᶠ</code></td>
+<td><code>\^f</code></td>
+<td>the superscript f in <code>∀ᶠ</code></td>
+</tr>
+</tbody>
+</table>
+<div class="widget" data-wid="ch01-unicode"><div class="wcap">Interactive demo: Symbol lookup: enter a symbol or abbreviation to see how to type it and what it means<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The divides sign is not a vertical bar</span></div>
+<p>Divides <code>∣</code> (<code>\mid</code>) looks almost identical to the keyboard’s vertical bar <code>|</code>, but they are two different characters. <code>a ∣ b</code> means <span class="math inline">\(a\)</span> divides <span class="math inline">\(b\)</span>; <code>|x|</code> is absolute value. This is where copying code from the web most often goes wrong.</p>
+</div>
+<p>Subscript digits are just part of a name in Lean: <code>q₀</code>, <code>d₀</code>, <code>hd₀</code> are ordinary variable names, no different from <code>q0</code>, just prettier. <code>grh-lean</code> likes such names to stay close to the notation of the paper.</p>
+<h2 id="s1-7">1.7 Comments</h2>
+<p>Finally, two kinds of comments, which are everywhere in <code>grh-lean</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A--%20Starting%20with%20two%20hyphens%2C%20to%20the%20end%20of%20the%20line%3A%20an%20ordinary%20comment%0A%2F-%20Slash%20plus%20hyphen%20can%20span%20many%20lines%2C%0A%20%20%20and%20is%20also%20an%20ordinary%20comment%20-%2F%0A%2F--%20This%20is%20a%20doc%20comment%2C%20written%20right%20above%20a%20definition%20or%20theorem%3B%0Ait%20becomes%20its%20description%2C%20shown%20when%20you%20hover%20over%20the%20name.%20-%2F%0Adef%20myFavoriteNumber%20%3A%20%E2%84%95%20%3A%3D%2017%0A%0A%23eval%20myFavoriteNumber" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">-- Starting with two hyphens, to the end of the line: an ordinary comment</span></span><span class="ln" data-l="2"><span class="c">/- Slash plus hyphen can span many lines,</span></span><span class="ln" data-l="3"><span class="c">   and is also an ordinary comment -/</span></span><span class="ln" data-l="4"><span class="c">/-- This is a doc comment, written right above a definition or theorem;</span></span><span class="ln" data-l="5"><span class="c">it becomes its description, shown when you hover over the name. -/</span></span><span class="ln" data-l="6"><span class="k">def</span> myFavoriteNumber : ℕ := <span class="n">17</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#eval</span> myFavoriteNumber</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 8 ▸ 17</pre></div></div>
+<p><code>/-- ... -/</code> (note: two hyphens) is a <strong>doc comment</strong> (docstring), attached to the declaration that follows it. Every major theorem in <code>grh-lean</code> has an English description like this in front of it, and it is the best guide when reading the code. <code>/-! ... -/</code> (with an exclamation mark) at the start of a file is <strong>module documentation</strong>, introducing the whole file. <code>def</code> is a definition, covered in the next chapter.</p>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><code>#eval e</code> computes and prints the value of <code>e</code>; <code>#check e</code> shows the type of <code>e</code>. <code>e : T</code> reads “<code>e</code> has type <code>T</code>”.</li>
+<li>ℕ, ℤ, ℚ, ℝ, ℂ are five different types; <code>(2 : ℝ)</code> is a type ascription. Without one, numbers default to ℕ.</li>
+<li>Natural-number subtraction truncates: <span class="math inline">\(7-10=0\)</span>. Integer division takes the quotient (rounding down). Division by zero gives zero. These are conventions, and the relevant theorems carry hypotheses.</li>
+<li>Real and complex numbers are basically not computable (<code>#eval</code> gives nothing meaningful), but you can prove theorems about them.</li>
+<li>Type symbols with <code>\</code> plus an abbreviation; the divides sign <code>∣</code> is not the vertical bar <code>|</code>.</li>
+<li><code>--</code> and <code>/- -/</code> are comments, <code>/-- -/</code> is a doc comment, <code>/-! -/</code> is module documentation.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Predict the output of each line, then check with Lean: <code>#eval 10 - 3 - 4</code>, <code>#eval 10 - (3 - 4)</code>, <code>#eval (10 : ℤ) - (3 - 4)</code>.</li>
+<li>Predict the output of <code>#eval (-1 : ℤ) / 3</code> and <code>#eval (-1 : ℤ) % 3</code>. Do they satisfy <span class="math inline">\(a = b\cdot(a/b) + a\%b\)</span>?</li>
+<li>What do <code>#check 1 / 2</code> and <code>#check (1 / 2 : ℝ)</code> print? <code>1 / 2 &lt; s.re</code> appears often in <code>grh-lean</code>; what type is the <code>1 / 2</code> there? Why isn’t it computed as 0?</li>
+<li>Use <code>#check</code> to see the types of <code>Nat.Prime 7</code> and <code>2 + 2 = 5</code>. The latter is a false proposition; does Lean reject it?</li>
+<li>Write down how to type these symbols: <code>∀ ε &gt; 0, ∃ δ &gt; 0, …</code>, <code>a ∣ b</code>, <code>x ∈ s</code>, <code>f ∘ g</code>.</li>
+<li>★ In ℕ, when does <code>(a - b) + b = a</code> hold? Try to give an “if and only if” condition.</li>
+<li>★ Why does the author write <code>∃ d₀ : ℕ, d₀ + 1 = 9240 * q</code> rather than <code>∃ d₀ : ℤ, d₀ = 9240 * q - 1</code>? (Hint: later <span class="math inline">\(d_0\)</span> is used as a residue class for primes, and we need to say <span class="math inline">\(d_0\)</span> is coprime to <span class="math inline">\(q_0\)</span>; what type of arguments does <code>Nat.Coprime</code> need?)</li>
+</ol>
+</div>
+<h2 id="s1-8">Hints and answers</h2>
+<p><strong>1.</strong> First the output:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%2010%20-%203%20-%204%0A%23eval%2010%20-%20%283%20-%204%29%0A%23eval%20%2810%20%3A%20%E2%84%A4%29%20-%20%283%20-%204%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> <span class="n">10</span> - <span class="n">3</span> - <span class="n">4</span></span><span class="ln" data-l="2"><span class="h">#eval</span> <span class="n">10</span> - (<span class="n">3</span> - <span class="n">4</span>)</span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">10</span> : ℤ) - (<span class="n">3</span> - <span class="n">4</span>)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 3
+line 2 ▸ 10
+line 3 ▸ 11</pre></div></div>
+<p>The first line associates from left to right, <span class="math inline">\((10-3)-4=3\)</span>. In the second line <span class="math inline">\(3-4\)</span> truncates to 0, giving 10. The third line is in the integers, <span class="math inline">\(3-4=-1\)</span>, giving 11.</p>
+<p><strong>2.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28-1%20%3A%20%E2%84%A4%29%20%2F%203%0A%23eval%20%28-1%20%3A%20%E2%84%A4%29%20%25%203" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (-<span class="n">1</span> : ℤ) / <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (-<span class="n">1</span> : ℤ) % <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ -1
+line 2 ▸ 2</pre></div></div>
+<p><span class="math inline">\(-1=3\times(-1)+2\)</span>, so the quotient is <span class="math inline">\(-1\)</span> and the remainder <span class="math inline">\(2\)</span>; this satisfies the division-with-remainder equation, with the remainder in <span class="math inline">\([0,3)\)</span>.</p>
+<p><strong>3.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%201%20%2F%202%0A%23check%20%281%20%2F%202%20%3A%20%E2%84%9D%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">1</span> / <span class="n">2</span></span><span class="ln" data-l="2"><span class="h">#check</span> (<span class="n">1</span> / <span class="n">2</span> : ℝ)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 1 / 2 : ℕ
+line 2 ▸ 1 / 2 : ℝ</pre></div></div>
+<p>The first is a natural number with value 0 (<code>#eval 1 / 2</code> prints 0). The second is the real number <span class="math inline">\(\frac12\)</span>. In <code>1 / 2 &lt; s.re</code>, <code>s.re</code> is a real number (the real part of the complex number <code>s</code>), so by type inference Lean knows the left side must be real too, and <code>1 / 2</code> is treated as the real <span class="math inline">\(\frac12\)</span>, not computed as 0. This is an example of Lean’s type inference letting the “right side” influence the “left side”.</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20Nat.Prime%207%0A%23check%202%20%2B%202%20%3D%205" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> Nat.Prime <span class="n">7</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ Nat.Prime 7 : Prop
+line 2 ▸ 2 + 2 = 5 : Prop</pre></div></div>
+<p>Both are <code>Prop</code>. Lean does not reject a false proposition: <strong>writing down a proposition</strong> and <strong>proving a proposition</strong> are two different things. <code>2 + 2 = 5</code> is a legitimate proposition; it just has no proof (its negation does).</p>
+<p><strong>5.</strong> <code>\forall ε &gt; 0, \exists δ &gt; 0</code> (ε with <code>\epsilon</code>, δ with <code>\delta</code>); <code>a \mid b</code>; <code>x \in s</code>; <code>f \comp g</code> (or <code>\o</code>).</p>
+<p><strong>6.</strong> If and only if <span class="math inline">\(b\le a\)</span>. If <span class="math inline">\(b\le a\)</span>, the subtraction does not truncate and the equation holds (Mathlib’s <code>Nat.sub_add_cancel</code>). If <span class="math inline">\(b&gt;a\)</span>, the left side is <span class="math inline">\(0+b=b\ne a\)</span>.</p>
+<p><strong>7.</strong> Both arguments of <code>Nat.Coprime</code> are natural numbers, the congruence <code>≡ [MOD q₀]</code> also uses the natural-number version <code>Nat.ModEq</code>, and later <span class="math inline">\(d_0\)</span> is compared with the prime <span class="math inline">\(d\)</span> (a natural number). If <span class="math inline">\(d_0\)</span> were in ℤ, every use would need conversions back and forth between ℤ and ℕ. With the description “<span class="math inline">\(d_0+1=9240q\)</span>”, <span class="math inline">\(d_0\)</span> stays in ℕ and truncated subtraction is avoided.</p>
+<div class="pn"><a href="ch00.html">← Introduction Why learn Lean, and how to read this little book</a><span></span><a href="ch02.html">Chapter 2 Functions and definitions: fun, def and implicit arguments →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>

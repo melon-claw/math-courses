@@ -1,0 +1,126 @@
+[
+ {
+  "n": 0,
+  "part": "Introduction",
+  "title": "Why learn Lean, and how to read this little book",
+  "short": "Introduction",
+  "deps": []
+ },
+ {
+  "n": 1,
+  "part": "Part I: What Lean is",
+  "title": "First meeting: expressions, types and #eval",
+  "short": "Expressions and types",
+  "deps": [
+   0
+  ]
+ },
+ {
+  "n": 2,
+  "part": "Part I: What Lean is",
+  "title": "Functions and definitions: fun, def and implicit arguments",
+  "short": "Functions and definitions",
+  "deps": [
+   1
+  ]
+ },
+ {
+  "n": 3,
+  "part": "Part I: What Lean is",
+  "title": "Propositions as types: a proof is a program",
+  "short": "Propositions as types",
+  "deps": [
+   2
+  ]
+ },
+ {
+  "n": 4,
+  "part": "Part II: Tactic proofs",
+  "title": "Tactic mode: reading the proof state",
+  "short": "The proof state",
+  "deps": [
+   3
+  ]
+ },
+ {
+  "n": 5,
+  "part": "Part II: Tactic proofs",
+  "title": "Tactics for the connectives: and, or, not, exists",
+  "short": "Logic tactics",
+  "deps": [
+   4
+  ]
+ },
+ {
+  "n": 6,
+  "part": "Part II: Tactic proofs",
+  "title": "Computation and inequalities: let the machine do the chores",
+  "short": "Automation tactics",
+  "deps": [
+   5
+  ]
+ },
+ {
+  "n": 7,
+  "part": "Part II: Tactic proofs",
+  "title": "Induction and finite sums",
+  "short": "Induction and sums",
+  "deps": [
+   6
+  ]
+ },
+ {
+  "n": 8,
+  "part": "Part III: Mathlib",
+  "title": "Type classes, coercions and structures",
+  "short": "Type classes and coercions",
+  "deps": [
+   7
+  ]
+ },
+ {
+  "n": 9,
+  "part": "Part III: Mathlib",
+  "title": "How Mathlib talks: naming, searching and 'eventually'",
+  "short": "Mathlib dialect",
+  "deps": [
+   8
+  ]
+ },
+ {
+  "n": 10,
+  "part": "Part IV: Reading grh-lean",
+  "title": "Reading the statements: Statements.lean, Main.lean and the axioms",
+  "short": "Reading the statements",
+  "deps": [
+   9
+  ]
+ },
+ {
+  "n": 11,
+  "part": "Part IV: Reading grh-lean",
+  "title": "Reading the proof: the grh theorem line by line",
+  "short": "Reading the proof",
+  "deps": [
+   10
+  ]
+ },
+ {
+  "n": 12,
+  "part": "Part V: The wider view",
+  "title": "Lean, AI and the limits of mathematics",
+  "short": "Lean and AI mathematics",
+  "deps": [
+   11
+  ]
+ },
+ {
+  "n": 13,
+  "part": "Part V: The wider view",
+  "title": "Inside Lean: how a programming language is built",
+  "short": "Inside Lean",
+  "deps": [
+   12
+  ]
+ }
+]

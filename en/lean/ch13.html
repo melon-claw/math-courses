@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 13 Inside Lean: how a programming language is built · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="cur" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 13</div><h1>Inside Lean: how a programming language is built</h1></div><nav class="ltoc"><a href="#s13-1">13.1 Open source and organization</a><a href="#s13-2">13.2 Version history: why each generation was rewritten</a><a href="#s13-3">13.3 Overall architecture: the journey of a line of code</a><a href="#s13-4">13.4 A small kernel: trust eight thousand lines, not millions</a><a href="#s13-5">13.5 Functional, but in place</a><a href="#s13-6">13.6 Bootstrapping: writing Lean in Lean</a><a href="#s13-7">13.7 Extensible syntax and metaprogramming</a><a href="#s13-8">13.8 do notation: imperative code in a functional language</a><a href="#s13-9">13.9 Dependent types: propositions inside types</a><a href="#s13-10">13.10 Comparison with mainstream languages</a><a href="#s13-11">13.11 Lessons for software engineers</a><a href="#s13-12">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Learn how Lean is open-sourced and organized, how it evolved from Lean 1 to Lean 4, and the reason for each big change.</li>
+<li>Understand Lean’s overall architecture: parser, macros, elaborator, kernel, compiler, language server, Lake.</li>
+<li>Understand some designs worth learning from as a software engineer: a small kernel, bootstrapping, “functional but in place”, extensible syntax, dependent types.</li>
+<li>Compare Lean with Python, Java, TypeScript, Go, Rust and C++.</li>
+<li>Prerequisite: Chapters 1–4. The Lean examples in this chapter use only core Lean and were all compiled with Lean v4.35.0.</li>
+</ul>
+</div>
+<p>The previous twelve chapters used Lean as a “proof checker”. This chapter takes a different angle, that of computer science and software engineering: what kind of software is Lean itself? How was it built? Which ideas are worth borrowing?</p>
+<h2 id="s13-1">13.1 Open source and organization</h2>
+<ul>
+<li><strong>Code</strong>: <code>leanprover/lean4</code> on GitHub, under the Apache 2.0 license, free to use, modify and use commercially. Mathlib is also Apache 2.0.</li>
+<li><strong>Origins</strong>: in 2013 Leonardo de Moura started developing Lean at Microsoft Research. Before that he was the main author of the SMT solver Z3. He later moved to AWS.</li>
+<li><strong>Maintainers</strong>: since 2023, mainly the nonprofit <strong>Lean FRO</strong> (Focused Research Organization), founded by de Moura and Sebastian Ullrich and funded by several foundations and individual donors. Mathlib is maintained by the community.</li>
+<li><strong>Cadence</strong>: one release a month, first a release candidate (rc), then the final release. According to de Moura’s talk at Lean Together 2026, there were 12 releases and about 4,000 merged PRs in 2025, and 25 releases since Lean’s official release in July 2023. The plan is for 2026 to be the last year with “big changes to the language and standard library”, with backward compatibility maintained as far as possible afterwards.</li>
+<li><strong>Recognition</strong>: the 2025 ACM SIGPLAN Software Award.</li>
+</ul>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p>The Lean v4.35.0 used in this book is one release on this monthly line. <code>grh-lean</code> and Mathlib are both pinned to a specific version, because monthly updates often bring small incompatibilities. It is the same reason Python projects pin their dependency versions.</p>
+</div>
+<h2 id="s13-2">13.2 Version history: why each generation was rewritten</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Years</th>
+<th>Main features</th>
+<th>Why there was a next generation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lean 1</td>
+<td>2013–2014</td>
+<td>research prototype, written in C++</td>
+<td>the design was still being explored</td>
+</tr>
+<tr class="even">
+<td>Lean 2</td>
+<td>2015</td>
+<td>supported both a standard mode and a homotopy type theory (HoTT) mode</td>
+<td>maintaining two modes was a heavy burden; the HoTT mode was later dropped</td>
+</tr>
+<tr class="odd">
+<td>Lean 3</td>
+<td>2017</td>
+<td>tactics could be written in Lean itself (interpreted on a virtual machine); Mathlib grew up in this generation</td>
+<td>the VM was slow, metaprogramming was limited, most of the core was still C++ and hard to extend</td>
+</tr>
+<tr class="even">
+<td>Lean 4</td>
+<td>development began around 2018, official release 2023</td>
+<td>rewritten almost entirely in Lean itself; compiles to C; extensible syntax; a general-purpose programming language</td>
+<td>(current version)</td>
+</tr>
+</tbody>
+</table>
+<p>Some key moments:</p>
+<ul>
+<li>In the Lean 3 era, after Microsoft stopped official maintenance, the community took over a fork (<code>leanprover-community/lean</code>), and Mathlib continued to develop on it.</li>
+<li>Lean 4 is <strong>not compatible</strong> with Lean 3. Mathlib began a large-scale port around 2022, using the automatic translation tool Mathport plus a great deal of manual work, and finished in July 2023. Migrating hundreds of thousands of theorems is itself a remarkable software-engineering case study.</li>
+<li>In 2025, the last compiler component of Lean 4 written in C++ was also replaced by a new compiler written in Lean (enabled on the main branch in June 2025). Now only the <strong>kernel</strong> (about 8,000 lines of C++) and the <strong>runtime</strong> (memory management and so on) remain in C/C++.</li>
+</ul>
+<p>The fundamental lesson from Lean 3 to Lean 4: <strong>if users (mathematicians) are going to write lots of automation, the tool language should be the same as the main language, and it should be fast.</strong> Lean 3’s tactic language was a “second-class citizen”; Lean 4 made it first-class.</p>
+<h2 id="s13-3">13.3 Overall architecture: the journey of a line of code</h2>
+<p>When you type <code>theorem foo : 2 + 2 = 4 := by decide</code> in the editor, this is what happens behind the scenes:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Does what</th>
+<th>Trusted?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Parser</td>
+<td>turns text into a syntax tree; the grammar can be extended by users</td>
+<td>need not be trusted</td>
+</tr>
+<tr class="even">
+<td>Macro expansion</td>
+<td>rewrites custom syntax into more basic syntax</td>
+<td>need not be trusted</td>
+</tr>
+<tr class="odd">
+<td>Elaborator</td>
+<td>infers types, fills in implicit arguments, searches for type-class instances, runs tactics, and finally produces a complete <strong>proof term</strong></td>
+<td>need not be trusted</td>
+</tr>
+<tr class="even">
+<td>Kernel</td>
+<td>checks independently that the proof term is valid</td>
+<td><strong>the only part that must be trusted</strong></td>
+</tr>
+<tr class="odd">
+<td>Environment and <code>.olean</code></td>
+<td>definitions that pass the check are stored in the “environment”; compiled results are saved as <code>.olean</code> files for other files to <code>import</code></td>
+<td>guaranteed by the kernel</td>
+</tr>
+<tr class="even">
+<td>Compiler</td>
+<td>compiles computable definitions to an intermediate representation, then generates C code, which a C compiler turns into an executable</td>
+<td>affects only running, not proofs</td>
+</tr>
+</tbody>
+</table>
+<p>Around these are two important tools:</p>
+<ul>
+<li><strong>The language server</strong> (LSP): the proof states, hover tips and autocompletion you see in the editor all come from it. It works <strong>incrementally</strong>: change one line and only the affected parts are rechecked. The “move the cursor and the proof state at that step appears on the right” of Chapter 4 is the language server’s doing.</li>
+<li><strong>Lake</strong>: the build tool and package manager, itself written in Lean; its configuration file can be Lean code (<code>lakefile.lean</code>) or TOML. It plays the role of Rust’s Cargo or JavaScript’s npm.</li>
+</ul>
+<p><code>.olean</code> files have a clever trick: they store the in-memory layout of objects directly on disk. On import the file is mapped into memory with <code>mmap</code> and is ready to use, with no parsing object by object. So <code>import Mathlib</code>, though it loads thousands of files, takes only a few seconds.</p>
+<h2 id="s13-4">13.4 A small kernel: trust eight thousand lines, not millions</h2>
+<p>The most important column of the table above is “Trusted?”. The elaborator, tactics, <code>simp</code>, <code>omega</code>, <code>grind</code> add up to hundreds of thousands of lines of code, and any line could have a bug. That doesn’t matter: whatever they do, in the end they must hand over a proof term, which the kernel checks again. The worst a buggy tactic can do is make “the proof fail”, not get “a false theorem accepted”.</p>
+<p>In theorem proving this principle is called the <strong>de Bruijn criterion</strong>: the system’s correctness depends only on a core small enough to be reviewed carefully by people. Software engineering has the same idea: microkernel operating systems, the “minimal trusted computing base” (TCB) in security.</p>
+<p>The Lean community pushes the principle further:</p>
+<ul>
+<li><strong>Independent reimplementations of the kernel</strong>: people have reimplemented the kernel checker in other languages, including lean4lean in Lean, nanoda in Rust and trepplein in Scala. They read the same exported proofs and check them independently. lean4lean can check all of Mathlib, 20%–50% slower than the C++ kernel.</li>
+<li><strong>Finding a real bug</strong>: lean4lean’s author, Mario Carneiro, found and fixed a soundness bug in the official kernel along the way.</li>
+<li><strong>A public arena</strong>: the Lean FRO runs a “Lean Kernel Arena” where different kernel implementations are checked against each other. de Moura’s slogan: “Don’t trust us, verify it yourself.”</li>
+</ul>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p>This is the engineering basis of Chapter 10’s “just read the statements and check the axioms, and you can trust the whole proof”. The GRH proof of over ten million lines ultimately asks you to trust eight thousand lines of kernel, plus three axioms.</p>
+</div>
+<h2 id="s13-5">13.5 Functional, but in place</h2>
+<p>Lean is a <strong>purely functional</strong> language: data cannot be modified once created, and functions have no side effects. The upside is code that is easy to reason about and to prove things about; the usual downside is slowness, since every “modification” has to make a fresh copy.</p>
+<p>Lean 4 solves this with a clever trick from Ullrich and de Moura’s 2019 paper <em>Counting Immutable Beans</em>:</p>
+<ol type="1">
+<li>Memory is managed by <strong>reference counting</strong>: each object records “how many places refer to me”.</li>
+<li>When an object is to be “modified”, the runtime first checks its reference count. If it is 1, only we are using it and nobody else can see the change, so it is <strong>modified in place</strong>, without copying.</li>
+<li>Only when the object is shared is a copy made.</li>
+</ol>
+<p>So the code is logically purely functional, yet runs as efficiently as in an imperative language. We can ask Lean to print a function’s intermediate representation (IR):</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aset_option%20trace.compiler.ir.result%20true%20in%0Adef%20incAll%20%28xs%20%3A%20List%20Nat%29%20%3A%20List%20Nat%20%3A%3D%0A%20%20match%20xs%20with%0A%20%20%7C%20%5B%5D%20%3D%3E%20%5B%5D%0A%20%20%7C%20x%20%3A%3A%20rest%20%3D%3E%20%28x%20%2B%201%29%20%3A%3A%20incAll%20rest" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">set_option</span> trace.compiler.ir.result true <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">def</span> incAll (xs : List Nat) : List Nat :=</span><span class="ln" data-l="3">  <span class="k">match</span> xs <span class="k">with</span></span><span class="ln" data-l="4">  | [] =&gt; []</span><span class="ln" data-l="5">  | x :: rest =&gt; (x + <span class="n">1</span>) :: incAll rest</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ [Compiler.IR] [result]
+    def incAll (x_1 : tobj) : tobj :=
+      case x_1 : tobj of
+      List.nil →
+        ret x_1
+      List.cons →
+        let x_2 : tobj := proj[0] x_1;
+        let x_3 : tobj := proj[1] x_1;
+        block_4 (x_5 : tobj) (x_6 : u8) :=
+          let x_7 : tagged := 1;
+          let x_8 : tobj := Nat.add x_2 x_7;
+          dec x_2;
+          let x_9 : tobj := incAll x_3;
+          block_10 (x_11 : obj) :=
+            ret x_11;
+          case x_6 : u8 of
+          Bool.false →
+            set x_5[1] := x_9;
+            set x_5[0] := x_8;
+            jmp block_10 x_5
+          Bool.true →
+            let x_12 : obj := ctor_1[List.cons] x_8 x_9;
+            jmp block_10 x_12;
+        let x_13 : u8 := isShared x_1;
+        case x_13 : u8 of
+        Bool.false →
+          jmp block_4 x_1 x_13
+        Bool.true →
+          inc x_3;
+          inc x_2;
+          dec x_1;
+          jmp block_4 ◾ x_13</pre></div></div>
+<p>Look for these lines in the output:</p>
+<ul>
+<li><code>isShared x_1</code>: check whether the input list node is shared.</li>
+<li>If not shared (<code>Bool.false</code>), run <code>set x_5[0] := x_8</code> and <code>set x_5[1] := x_9</code>: write the new values directly into <strong>the original node</strong>, allocating no new memory.</li>
+<li>Only if shared (<code>Bool.true</code>) is a new node built with <code>ctor_1[List.cons]</code>.</li>
+<li><code>inc</code> and <code>dec</code> increment and decrement reference counts.</li>
+</ul>
+<p>The same idea appears elsewhere: Swift’s copy-on-write, the Koka language’s Perceus algorithm. The comparison with Rust is interesting: Rust proves at <strong>compile time</strong>, with its borrow checker, that “nobody shares this here”, so in-place modification is safe; Lean checks a counter at <strong>run time</strong>. Rust is faster and more predictable; Lean is less work to write.</p>
+<h2 id="s13-6">13.6 Bootstrapping: writing Lean in Lean</h2>
+<p>The Lean 4 compiler is written in Lean. So where did the first Lean compiler come from?</p>
+<p>The answer is a <code>stage0</code> directory in the repository, holding <strong>C code generated by the previous version of the compiler</strong>. During a build:</p>
+<ol type="1">
+<li>compile the C code in <code>stage0</code> with a C compiler, giving a working Lean (stage 0);</li>
+<li>use it to compile the current Lean sources, giving the new Lean (stage 1);</li>
+<li>when needed, regenerate <code>stage0</code> with the new version.</li>
+</ol>
+<p>This is called <strong>bootstrapping</strong>. The C compiler GCC is written in C, and the Rust compiler is written in Rust; they follow the same pattern.</p>
+<p>Bootstrapping has a famous hazard: in his 1984 Turing Award lecture “Reflections on Trusting Trust”, Ken Thompson showed that a tampered compiler can pass a backdoor down from generation to generation when “compiling itself”, with no trace in the source code. Lean’s answer is again that of Section 13.4: however complex the compiler, proofs must ultimately pass the kernel; and the kernel itself can be cross-checked by checkers written independently in other languages.</p>
+<h2 id="s13-7">13.7 Extensible syntax and metaprogramming</h2>
+<p>In most languages the syntax is fixed: Python won’t let you invent a new way of writing a <code>for</code> loop. Lean 4 lets users extend the syntax directly in Lean, and the extensions have exactly the same status as built-in syntax.</p>
+<p><strong>Level 1: notation.</strong> Define a custom operator:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Anotation%3A65%20a%20%22%20%E2%8A%95%E2%8A%95%20%22%20b%20%3D%3E%20a%20%2B%20b%20%2B%201%0A%0A%23eval%202%20%E2%8A%95%E2%8A%95%203" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">notation:<span class="n">65</span> a <span class="s">&quot; ⊕⊕ &quot;</span> b =&gt; a + b + <span class="n">1</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> <span class="n">2</span> ⊕⊕ <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ 6</pre></div></div>
+<p>Notations in Mathlib such as <code>∑ i ∈ s, f i</code>, <code>‖x‖</code> and <code>∀ᶠ x in l, p x</code> are all defined this way.</p>
+<p><strong>Level 2: macros.</strong> Rewrite a piece of new syntax into existing syntax. Here is a new tactic <code>easy</code> that tries four tactics in turn:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Amacro%20%22easy%22%20%3A%20tactic%20%3D%3E%20%60%28tactic%7C%20first%20%7C%20rfl%20%7C%20decide%20%7C%20omega%20%7C%20simp%29%0A%0Aexample%20%3A%202%20%5E%2010%20%3D%201024%20%3A%3D%20by%20easy%0Aexample%20%28a%20b%20%3A%20Nat%29%20%28h%20%3A%20a%20%3C%20b%29%20%3A%20a%20%2B%201%20%E2%89%A4%20b%20%3A%3D%20by%20easy" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">macro <span class="s">&quot;easy&quot;</span> : tactic =&gt; `(tactic| <span class="t">first</span> | <span class="t">rfl</span> | <span class="t">decide</span> | <span class="t">omega</span> | <span class="t">simp</span>)</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">2</span> ^ <span class="n">10</span> = <span class="n">1024</span> := <span class="k">by</span> easy</span><span class="ln" data-l="4"><span class="k">example</span> (a b : Nat) (h : a &lt; b) : a + <span class="n">1</span> ≤ b := <span class="k">by</span> easy</span></code></pre></div>
+<p>Lean’s macros are <strong>hygienic</strong>: variable names introduced inside a macro cannot accidentally clash with names at the place of use. The idea is inherited from Lisp/Scheme and Racket, and Ullrich and de Moura extended it to theorem-proving languages in a 2020 paper.</p>
+<p><strong>Level 3: elaborator extensions.</strong> Write a Lean program that runs at compile time and reads and modifies the compiler’s state. Here is a new command <code>#hello</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aimport%20Lean%0A%0Aopen%20Lean%20Elab%20Command%20in%0Aelab%20%22%23hello%20%22%20n%3Aident%20%3A%20command%20%3D%3E%20do%0A%20%20logInfo%20m%21%22Hello%2C%20%7Bn.getId%7D%21%22%0A%0A%23hello%20Lean" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">import</span> Lean</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">open</span> Lean Elab Command <span class="k">in</span></span><span class="ln" data-l="4">elab <span class="s">&quot;#hello &quot;</span> n:ident : command =&gt; <span class="k">do</span></span><span class="ln" data-l="5">  logInfo m!<span class="s">&quot;Hello, {n.getId}!&quot;</span></span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#hello</span> Lean</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 7 ▸ Hello, Lean!</pre></div></div>
+<p>In Lean 4, commands like <code>#eval</code>, <code>#check</code>, <code>#print axioms</code> and tactics like <code>simp</code>, <code>omega</code>, <code>grind</code> are all ordinary programs written in Lean this way. That is what Section 13.2 meant by “the tool language is the same as the main language”.</p>
+<h2 id="s13-8">13.8 do notation: imperative code in a functional language</h2>
+<p>Purely functional languages usually have no mutable variables or <code>for</code> loops. Lean 4’s <code>do</code> notation lets you write:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sumSquares%20%28n%20%3A%20Nat%29%20%3A%20Nat%20%3A%3D%20Id.run%20do%0A%20%20let%20mut%20s%20%3A%3D%200%0A%20%20for%20i%20in%20%5B1%3An%2B1%5D%20do%0A%20%20%20%20s%20%3A%3D%20s%20%2B%20i%20%2A%20i%0A%20%20return%20s%0A%0A%23eval%20sumSquares%2010" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sumSquares (n : Nat) : Nat := Id.run <span class="k">do</span></span><span class="ln" data-l="2">  <span class="k">let</span> mut s := <span class="n">0</span></span><span class="ln" data-l="3">  <span class="k">for</span> i <span class="k">in</span> [<span class="n">1</span>:n+<span class="n">1</span>] <span class="k">do</span></span><span class="ln" data-l="4">    s := s + i * i</span><span class="ln" data-l="5">  <span class="k">return</span> s</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#eval</span> sumSquares <span class="n">10</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 7 ▸ 385</pre></div></div>
+<p>It looks much like Python: <code>let mut</code> declares a mutable variable, there is a <code>for</code> loop, and <code>return</code> returns early. But it is only syntactic sugar. The compiler translates it into purely functional code, turning <code>s</code> into a parameter of the loop that receives a new value each round. Combined with the in-place modification of Section 13.5, it is efficient too. The design comes from Ullrich and de Moura’s 2022 paper <em>do Unchained</em>.</p>
+<h2 id="s13-9">13.9 Dependent types: propositions inside types</h2>
+<p>This is the most fundamental difference between Lean and the other languages this chapter compares it with, and the reason it can serve as a proof assistant (Chapter 3’s “propositions as types”).</p>
+<p><strong>Example 1: ruling out out-of-bounds access at compile time.</strong> The function below takes the third element of an array (indices start at 0, so it is <code>a[2]</code>), but requires the caller to attach a proof that the array has more than 2 elements.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20third%20%28a%20%3A%20Array%20Nat%29%20%28h%20%3A%202%20%3C%20a.size%29%20%3A%20Nat%20%3A%3D%20a%5B2%5D%0A%0A%23eval%20third%20%23%5B10%2C%2020%2C%2030%2C%2040%5D%20%28by%20decide%29%0A%23eval%20%23%5B10%2C%2020%5D%5B5%5D%3F" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> third (a : Array Nat) (h : <span class="n">2</span> &lt; a.size) : Nat := a[<span class="n">2</span>]</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> third #[<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>] (<span class="k">by</span> <span class="t">decide</span>)</span><span class="ln" data-l="4"><span class="h">#eval</span> #[<span class="n">10</span>, <span class="n">20</span>][<span class="n">5</span>]?</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ 30
+line 4 ▸ none</pre></div></div>
+<p>Without that proof the code doesn’t even compile. If you’d rather not write a proof, use <code>a[i]?</code>: it returns a “possibly empty” value (here <code>none</code>), forcing you to handle the out-of-bounds case.</p>
+<p><strong>Example 2: proving properties of programs.</strong> After writing a program, you can prove properties of it in the same file:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20rev_rev%20%28l%20%3A%20List%20Nat%29%20%3A%20l.reverse.reverse%20%3D%20l%20%3A%3D%20by%20simp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> rev_rev (l : List Nat) : l.reverse.reverse = l := <span class="k">by</span> <span class="t">simp</span></span></code></pre></div>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fib%20%3A%20Nat%20%E2%86%92%20Nat%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%201%20%3D%3E%201%0A%20%20%7C%20n%20%2B%202%20%3D%3E%20fib%20n%20%2B%20fib%20%28n%20%2B%201%29%0A%0Atheorem%20fib_pos%20%28n%20%3A%20Nat%29%20%28h%20%3A%200%20%3C%20n%29%20%3A%200%20%3C%20fib%20n%20%3A%3D%20by%0A%20%20induction%20n%20using%20fib.induct%20with%0A%20%20%7C%20case1%20%3D%3E%20contradiction%0A%20%20%7C%20case2%20%3D%3E%20decide%0A%20%20%7C%20case3%20n%20ih1%20ih2%20%3D%3E%0A%20%20%20%20simp%20only%20%5Bfib%5D%0A%20%20%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fib : Nat → Nat</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">0</span></span><span class="ln" data-l="3">  | <span class="n">1</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="4">  | n + <span class="n">2</span> =&gt; fib n + fib (n + <span class="n">1</span>)</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">theorem</span> fib_pos (n : Nat) (h : <span class="n">0</span> &lt; n) : <span class="n">0</span> &lt; fib n := <span class="k">by</span></span><span class="ln" data-l="7">  <span class="t">induction</span> n using fib.induct <span class="k">with</span></span><span class="ln" data-l="8">  | case1 =&gt; <span class="t">contradiction</span></span><span class="ln" data-l="9">  | case2 =&gt; <span class="t">decide</span></span><span class="ln" data-l="10">  | case3 n ih1 ih2 =&gt;</span><span class="ln" data-l="11">    <span class="t">simp</span> only [fib]</span><span class="ln" data-l="12">    <span class="t">omega</span></span></code></pre></div>
+<p>Unit tests in other languages can only check finitely many inputs; a proof here covers <strong>all</strong> inputs. This is why companies like AWS use Lean to verify critical code (for example the authorization policy engine Cedar).</p>
+<h2 id="s13-10">13.10 Comparison with mainstream languages</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Python</th>
+<th>Java</th>
+<th>TypeScript</th>
+<th>Go</th>
+<th>Rust</th>
+<th>C++</th>
+<th><strong>Lean 4</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type checking</td>
+<td>at run time (dynamic)</td>
+<td>compile time</td>
+<td>compile time, but can be bypassed</td>
+<td>compile time</td>
+<td>compile time</td>
+<td>compile time</td>
+<td>compile time, <strong>types can contain propositions</strong></td>
+</tr>
+<tr class="even">
+<td>Memory management</td>
+<td>reference counting + GC</td>
+<td>GC</td>
+<td>GC</td>
+<td>GC</td>
+<td>ownership, decided at compile time</td>
+<td>manual / RAII</td>
+<td>reference counting + in-place reuse</td>
+</tr>
+<tr class="odd">
+<td>Paradigm</td>
+<td>multi-paradigm</td>
+<td>object-oriented</td>
+<td>multi-paradigm</td>
+<td>procedural + interfaces</td>
+<td>multi-paradigm</td>
+<td>multi-paradigm</td>
+<td>purely functional (<code>do</code> allows imperative style)</td>
+</tr>
+<tr class="even">
+<td>Polymorphism</td>
+<td>duck typing</td>
+<td>classes and interfaces</td>
+<td>structural typing</td>
+<td>interfaces</td>
+<td>traits</td>
+<td>templates</td>
+<td>type classes</td>
+</tr>
+<tr class="odd">
+<td>Execution</td>
+<td>interpreted</td>
+<td>bytecode + JIT</td>
+<td>compiled to JS</td>
+<td>native code</td>
+<td>native code</td>
+<td>native code</td>
+<td>compiled to C, then native code; also <code>#eval</code></td>
+</tr>
+<tr class="even">
+<td>Design goal</td>
+<td>easy to write and read</td>
+<td>large projects, cross-platform</td>
+<td>add types to JS</td>
+<td>simplicity, concurrency</td>
+<td>safety + performance</td>
+<td>performance, zero-cost abstraction</td>
+<td><strong>correctness that can be proved</strong></td>
+</tr>
+<tr class="odd">
+<td>Ecosystem</td>
+<td>huge</td>
+<td>huge</td>
+<td>huge</td>
+<td>large</td>
+<td>large</td>
+<td>huge</td>
+<td>small (strongest at math libraries)</td>
+</tr>
+</tbody>
+</table>
+<p>Some interesting comparisons:</p>
+<ul>
+<li><strong>With Python</strong>: <code>do</code> notation lets Lean look a lot like Python, but Lean checks all types before running. Python uses reference counting to reclaim memory; Lean additionally uses it to decide “can this be modified in place”.</li>
+<li><strong>With Java</strong>: Lean has no classes or inheritance and uses <strong>type classes</strong> for polymorphism, similar to Java interfaces, but implementations can be added to existing types “after the fact”. For example, implementing addition for our own structure, as in Chapter 8:</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20Int%0A%20%20y%20%3A%20Int%0Aderiving%20Repr%0A%0Ainstance%20%3A%20Add%20Point%20where%0A%20%20add%20p%20q%20%3A%3D%20%E2%9F%A8p.x%20%2B%20q.x%2C%20p.y%20%2B%20q.y%E2%9F%A9%0A%0A%23eval%20%28%E2%9F%A81%2C%202%E2%9F%A9%20%3A%20Point%29%20%2B%20%E2%9F%A810%2C%2020%E2%9F%A9" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Point <span class="k">where</span></span><span class="ln" data-l="2">  x : Int</span><span class="ln" data-l="3">  y : Int</span><span class="ln" data-l="4"><span class="k">deriving</span> Repr</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">instance</span> : Add Point <span class="k">where</span></span><span class="ln" data-l="7">  add p q := ⟨p.x + q.x, p.y + q.y⟩</span><span class="ln" data-l="8"> </span><span class="ln" data-l="9"><span class="h">#eval</span> (⟨<span class="n">1</span>, <span class="n">2</span>⟩ : Point) + ⟨<span class="n">10</span>, <span class="n">20</span>⟩</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 9 ▸ { x := 11, y := 22 }</pre></div></div>
+<ul>
+<li><strong>With TypeScript</strong>: TS also has a powerful type system, Turing-complete even, but it <strong>deliberately does not aim for full soundness</strong>, allowing <code>any</code> and type assertions to bypass the checks. Once Lean’s type check passes, the kernel guarantees it.</li>
+<li><strong>With Go</strong>: opposite philosophies. Go deliberately keeps the language simple, with few features; Lean aims for maximal expressiveness, at the cost of a steep learning curve.</li>
+<li><strong>With Rust</strong>: both want to be “safe and not slow”. Rust relies on compile-time ownership and borrow checking; Lean relies on run-time reference counting. Rust proves only memory safety; Lean can prove arbitrary properties.</li>
+<li><strong>With C++</strong>: Lean’s kernel and runtime are written in C++ and C. C++ templates are also a form of compile-time computation, but have no notion of “proof”.</li>
+</ul>
+<h2 id="s13-11">13.11 Lessons for software engineers</h2>
+<ol type="1">
+<li><strong>Shrink what must be trusted to a minimum</strong>, and let the rest be as complex as it likes (Section 13.4). This applies to security, distributed systems and compiler design.</li>
+<li><strong>A rewrite needs a clear reason, and migration tools ready.</strong> Lean 3 to 4 was an incompatible rewrite, and the migration took Mathport plus more than a year of community effort (Section 13.2).</li>
+<li><strong>Give user extensions the same status as built-in features.</strong> Lean 4’s tactics, commands and syntax can all be extended by users, which is how Mathlib grew into what it is today (Section 13.7).</li>
+<li><strong>Immutable semantics, mutable implementation.</strong> Promise “immutable” to the outside, and quietly modify in place inside when it is safe (Section 13.5). React, Git and functional data structures share similar ideas.</li>
+<li><strong>Eat your own dog food.</strong> Writing Lean in Lean, and the build tool in Lean, means the developers feel every pain point first (Section 13.6).</li>
+<li><strong>Incrementality and interactivity are first-class.</strong> The language server’s incremental checking lets you write proofs like code, with feedback as you go (Section 13.3).</li>
+</ol>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>The implementation of the <code>simp</code> tactic has a bug that makes it “prove” a false proposition in some situation. What happens?</p>
+<ol type="1">
+<li>The false proposition is accepted, and Mathlib gets a wrong theorem</li>
+<li>When the kernel checks the proof term produced by <code>simp</code>, it finds it invalid and reports an error</li>
+<li>The language server crashes</li>
+<li>The compiler generates wrong C code</li>
+</ol>
+<p>Answer: 2. <code>simp</code> is part of the elaborator, outside the trusted part. The proof term it produces is handed to the kernel for rechecking, and a wrong proof term won’t get past the kernel. That is the point of the “small kernel” design.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Lean 4 is open source (Apache 2.0), maintained by the Lean FRO, released monthly; officially released in 2023, the same year Mathlib finished migrating.</li>
+<li>Architecture: parser → macros → elaborator (type inference, type classes, tactics) → kernel → <code>.olean</code>; plus the compiler (to C), the language server, and Lake.</li>
+<li>Only the roughly 8,000-line C++ kernel needs to be trusted; several checkers implemented independently in different languages can cross-check it.</li>
+<li>Reference counting + “modify in place when the count is 1” gives purely functional code imperative efficiency.</li>
+<li>Bootstrapping: Lean is written in Lean, and <code>stage0</code> holds C code generated by the previous generation.</li>
+<li>Syntax, macros, tactics and commands can all be extended by users in Lean; <code>do</code> notation provides an imperative style.</li>
+<li>Dependent types allow propositions inside types: out-of-bounds access ruled out at compile time, programs proved correct for all inputs.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Change <code>sumSquares</code> from Section 13.8 to compute <span class="math inline">\(1^3+2^3+\cdots+n^3\)</span>, and check with <code>#eval</code> that for <span class="math inline">\(n=10\)</span> the result is <span class="math inline">\(55^2=3025\)</span>.</li>
+<li>Using the method of Section 13.7, define a new tactic <code>arith</code> that tries <code>omega</code> and then <code>decide</code>, and use it to prove <code>100 &lt; 2 ^ 7</code>.</li>
+<li>What happens if you call <code>third #[1, 2]</code> with the proof <code>(by decide)</code>? Why?</li>
+<li>Following Section 13.5, print the IR of this function and look for <code>isShared</code>: <code>def double (xs : List Nat) : List Nat := xs.map (· * 2)</code>.</li>
+<li>★ Section 13.4 says the worst a buggy tactic can do is “make the proof fail”. There is one exception: what if someone writes an <code>axiom</code> in the code, or uses <code>native_decide</code> (letting compiled machine code decide a proposition)? Can <code>#print axioms</code> detect it?</li>
+</ol>
+</div>
+<h2 id="s13-12">Hints and answers</h2>
+<p><strong>1.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sumCubes%20%28n%20%3A%20Nat%29%20%3A%20Nat%20%3A%3D%20Id.run%20do%0A%20%20let%20mut%20s%20%3A%3D%200%0A%20%20for%20i%20in%20%5B1%3An%2B1%5D%20do%0A%20%20%20%20s%20%3A%3D%20s%20%2B%20i%20%5E%203%0A%20%20return%20s%0A%0A%23eval%20sumCubes%2010" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sumCubes (n : Nat) : Nat := Id.run <span class="k">do</span></span><span class="ln" data-l="2">  <span class="k">let</span> mut s := <span class="n">0</span></span><span class="ln" data-l="3">  <span class="k">for</span> i <span class="k">in</span> [<span class="n">1</span>:n+<span class="n">1</span>] <span class="k">do</span></span><span class="ln" data-l="4">    s := s + i ^ <span class="n">3</span></span><span class="ln" data-l="5">  <span class="k">return</span> s</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#eval</span> sumCubes <span class="n">10</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 7 ▸ 3025</pre></div></div>
+<p>The result is 3025, exactly <span class="math inline">\(55^2\)</span>. This is no coincidence: <span class="math inline">\(1^3+\cdots+n^3=\left(\frac{n(n+1)}{2}\right)^2\)</span>.</p>
+<p><strong>2.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Amacro%20%22arith%22%20%3A%20tactic%20%3D%3E%20%60%28tactic%7C%20first%20%7C%20omega%20%7C%20decide%29%0A%0Aexample%20%3A%20100%20%3C%202%20%5E%207%20%3A%3D%20by%20arith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">macro <span class="s">&quot;arith&quot;</span> : tactic =&gt; `(tactic| <span class="t">first</span> | <span class="t">omega</span> | <span class="t">decide</span>)</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">100</span> &lt; <span class="n">2</span> ^ <span class="n">7</span> := <span class="k">by</span> arith</span></code></pre></div>
+<p><strong>3.</strong> It doesn’t compile. <code>by decide</code> has to prove <code>2 &lt; #[1, 2].size</code>, i.e. <span class="math inline">\(2&lt;2\)</span>, which is false, so <code>decide</code> reports an error. The out-of-bounds access is caught at compile time.</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aset_option%20trace.compiler.ir.result%20true%20in%0Adef%20double%20%28xs%20%3A%20List%20Nat%29%20%3A%20List%20Nat%20%3A%3D%20xs.map%20%28%C2%B7%20%2A%202%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">set_option</span> trace.compiler.ir.result true <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">def</span> double (xs : List Nat) : List Nat := xs.map (· * <span class="n">2</span>)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ [Compiler.IR] [result]
+    def List.mapTR.loop._at_.double.spec_0 (x_1 : tobj) (x_2 : tobj) : tobj :=
+      case x_1 : tobj of
+      List.nil →
+        let x_3 : tobj := List.reverse._redArg x_2;
+        ret x_3
+      List.cons →
+        let x_4 : tobj := proj[0] x_1;
+        let x_5 : tobj := proj[1] x_1;
+        block_6 (x_7 : tobj) (x_8 : u8) :=
+          let x_9 : tagged := 2;
+          let x_10 : tobj := Nat.mul x_4 x_9;
+          dec x_4;
+          block_11 (x_12 : obj) :=
+            let x_13 : tobj := List.mapTR.loop._at_.double.spec_0 x_5 x_12;
+            ret x_13;
+          case x_8 : u8 of
+          Bool.false →
+            set x_7[1] := x_2;
+            set x_7[0] := x_10;
+            jmp block_11 x_7
+          Bool.true →
+            let x_14 : obj := ctor_1[List.cons] x_10 x_2;
+            jmp block_11 x_14;
+        let x_15 : u8 := isShared x_1;
+        case x_15 : u8 of
+        Bool.false →
+          jmp block_6 x_1 x_15
+        Bool.true →
+          inc x_5;
+          inc x_4;
+          dec x_1;
+          jmp block_6 ◾ x_15
+[Compiler.IR] [result]
+    def double (x_1 : tobj) : tobj :=
+      let x_2 : tagged := ctor_0[List.nil];
+      let x_3 : tobj := List.mapTR.loop._at_.double.spec_0 x_1 x_2;
+      ret x_3</pre></div></div>
+<p>Yes. The output contains two functions: <code>double</code> itself is short and just calls a helper, <code>List.mapTR.loop._at_.double.spec_0</code>. This helper is a copy of <code>List.map</code>’s implementation that the compiler <strong>specialized for <code>double</code></strong> (<code>spec</code> stands for specialize), with “multiply by 2” inlined into it. Inside it you can see the familiar <code>isShared</code> and in-place <code>set</code>. Note also that the TR in <code>mapTR</code> means tail recursive: it first builds a new list in reverse and flips it back with <code>List.reverse</code> at the end, so long lists don’t overflow the stack.</p>
+<p><strong>5.</strong> An <code>axiom</code> is listed by <code>#print axioms</code> (Chapters 10 and 12). <code>native_decide</code> makes Lean generate an auxiliary axiom automatically, meaning “trust the result computed by the compiler and runtime”, and <code>#print axioms</code> lists it too:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20t%20%3A%202%20%5E%2010%20%3D%201024%20%3A%3D%20by%20native_decide%0A%0A%23print%20axioms%20t" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> t : <span class="n">2</span> ^ <span class="n">10</span> = <span class="n">1024</span> := <span class="k">by</span> native_decide</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms t</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ &#x27;t&#x27; depends on axioms: [t._native.native_decide.ax_1_1]</pre></div></div>
+<p>So the rule is: for an important result, the output of <code>#print axioms</code> should contain only the three axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. Mathlib forbids <code>native_decide</code> precisely to keep the compiler out of the trusted base.</p>
+<div class="pn"><a href="ch12.html">← Chapter 12 Lean, AI and the limits of mathematics</a><span></span></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

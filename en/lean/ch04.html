@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4 Tactic mode: reading the proof state · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="cur" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 4</div><h1>Tactic mode: reading the proof state</h1></div><nav class="ltoc"><a href="#s4-1">4.1 by and the proof state</a><a href="#s4-2">4.2 intro and apply: reasoning backwards from the goal</a><a href="#s4-3">4.3 rfl and rw: rewriting with equations</a><a href="#s4-4">4.4 have and show: intermediate results</a><a href="#s4-5">4.5 Reading errors</a><a href="#s4-6">4.6 Let Lean find the lemma: exact?</a><a href="#s4-7">4.7 Tactic cheat sheet (first batch)</a><a href="#s4-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Know that <code>by</code> opens tactic mode, and be able to read the “proof state”: hypotheses on top, the goal after <code>⊢</code>.</li>
+<li>Master the most basic tactics: <code>intro</code>, <code>exact</code>, <code>apply</code>, <code>rfl</code>, <code>rw</code>, <code>have</code>, <code>show</code>.</li>
+<li>Handle several goals with the little dot <code>·</code>. Read Lean’s error messages.</li>
+<li>Use <code>exact?</code> to let Lean find a lemma for you.</li>
+<li>Prerequisite: Chapter 3.</li>
+</ul>
+</div>
+<p>In the last chapter we wrote proof terms directly: <code>mul_pos ha hb</code>, <code>fun hp ↦ hqr (hpq hp)</code>. That style is elegant for short proofs, but once a proof gets long it is hard to write and hard to read. Almost every proof in <code>grh-lean</code> starts with <code>:= by</code>, followed by line after line of <strong>tactics</strong>. A tactic is an instruction to Lean saying “what to do next”; following the instructions, Lean assembles the proof term behind the scenes.</p>
+<p>The most important thing to learn in this chapter is not any particular tactic but <strong>how to read the proof state</strong>.</p>
+<h2 id="s4-1">4.1 by and the proof state</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hp%0A%20%20exact%20hq" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">constructor</span></span><span class="ln hs" data-l="3">  <span class="t">exact</span> hp</span><span class="ln hs" data-l="4">  <span class="t">exact</span> hq</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;P Q : Prop\nhp : P\nhq : Q\n⊢ P ∧ Q&quot;, &quot;2&quot;: &quot;case left\nP Q : Prop\nhp : P\nhq : Q\n⊢ P\n\ncase right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q&quot;, &quot;3&quot;: &quot;case right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by</code></td><td><pre>P Q : Prop
+hp : P
+hq : Q
+⊢ P ∧ Q</pre></td></tr><tr><td><code>constructor</code></td><td><pre>case left
+P Q : Prop
+hp : P
+hq : Q
+⊢ P
+
+case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></td></tr><tr><td><code>exact hp</code></td><td><pre>case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></td></tr><tr><td><code>exact hq</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>In the web version, click any line of the code and the <strong>proof state</strong> after that line runs is shown below; clicking the <code>:= by</code> line shows the starting state. The print version lays out the state after each line in a table. In an editor, the Infoview panel shows the state wherever your cursor is.</p>
+<p>The starting state is:</p>
+<div class="lb"><div class="lbh"><span class="lbt">Illustration, not a complete Lean file</span></div><pre class="lc"><code><span class="ln" data-l="1">P Q : <span class="k">Prop</span></span><span class="ln" data-l="2">hp : P</span><span class="ln" data-l="3">hq : Q</span><span class="ln" data-l="4">⊢ P ∧ Q</span></code></pre></div>
+<p>How to read it: above <code>⊢</code> (read “turnstile”, typed <code>\|-</code>) is <strong>what you have</strong>: variables and hypotheses, one per line, in the form “name : type”. After <code>⊢</code> is the <strong>goal</strong>, the proposition still to be proved.</p>
+<ul>
+<li><code>constructor</code> splits the goal <code>P ∧ Q</code> into two goals, <code>P</code> and <code>Q</code>. The state now shows two goals, each with its own copy of the hypotheses. Lean labels them <code>case left</code> and <code>case right</code>. A tactic always acts on the <strong>first</strong> goal.</li>
+<li><code>exact hp</code> says “the first goal is exactly <code>hp</code>”. The first goal is closed and one remains.</li>
+<li><code>exact hq</code> closes the last goal. The state becomes “no goals” and the proof is done.</li>
+</ul>
+<p>A tactic proof shrinks and simplifies the goals step by step until none are left.</p>
+<h2 id="s4-2">4.2 intro and apply: reasoning backwards from the goal</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%3A%20%28P%20%E2%86%92%20Q%29%20%E2%86%92%20%28Q%20%E2%86%92%20R%29%20%E2%86%92%20P%20%E2%86%92%20R%20%3A%3D%20by%0A%20%20intro%20hpq%20hqr%20hp%0A%20%20apply%20hqr%0A%20%20apply%20hpq%0A%20%20exact%20hp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) : (P → Q) → (Q → R) → P → R := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> hpq hqr hp</span><span class="ln hs" data-l="3">  <span class="t">apply</span> hqr</span><span class="ln hs" data-l="4">  <span class="t">apply</span> hpq</span><span class="ln hs" data-l="5">  <span class="t">exact</span> hp</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;P Q R : Prop\n⊢ (P → Q) → (Q → R) → P → R&quot;, &quot;2&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ R&quot;, &quot;3&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ Q&quot;, &quot;4&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ P&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by</code></td><td><pre>P Q R : Prop
+⊢ (P → Q) → (Q → R) → P → R</pre></td></tr><tr><td><code>intro hpq hqr hp</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ R</pre></td></tr><tr><td><code>apply hqr</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ Q</pre></td></tr><tr><td><code>apply hpq</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ P</pre></td></tr><tr><td><code>exact hp</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><strong><code>intro</code></strong>: when the goal is <code>A → B</code>, <code>intro h</code> puts <code>A</code> into your hands as hypothesis <code>h</code>, and the goal becomes <code>B</code>. When the goal is <code>∀ x, …</code>, <code>intro x</code> introduces an arbitrary <code>x</code>. The mathematician’s “assume …” and “let x be arbitrary” are both <code>intro</code>. You can introduce several at once.</p>
+<p><strong><code>apply</code></strong>: the goal is <code>R</code> and you have <code>hqr : Q → R</code>. <code>apply hqr</code> means “if I can prove <code>Q</code>, then <code>hqr</code> gives <code>R</code>”, so the goal changes from <code>R</code> to <code>Q</code>. This is <strong>backward reasoning</strong>: start from what you want, find “something that implies it”, and replace the goal by that thing’s premise. “To prove <span class="math inline">\(R\)</span> it suffices to prove <span class="math inline">\(Q\)</span>” is <code>apply</code>.</p>
+<p><strong><code>exact</code></strong>: when the goal is exactly the type of something you already have, <code>exact</code> settles it. Anything that is a proof term can follow <code>exact</code>, such as <code>exact hpq hp</code> or <code>exact mul_pos ha hb</code>, so the last three lines above could also be the single line <code>exact hqr (hpq hp)</code>.</p>
+<p><code>apply</code> works with Mathlib lemmas too:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2B%20a%20%3A%3D%20by%0A%20%20apply%20add_pos%0A%20%20%C2%B7%20apply%20mul_pos%0A%20%20%20%20%C2%B7%20exact%20ha%0A%20%20%20%20%C2%B7%20exact%20hb%0A%20%20%C2%B7%20exact%20ha" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b + a := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">apply</span> add_pos</span><span class="ln hs" data-l="3">  · <span class="t">apply</span> mul_pos</span><span class="ln hs" data-l="4">    · <span class="t">exact</span> ha</span><span class="ln hs" data-l="5">    · <span class="t">exact</span> hb</span><span class="ln hs" data-l="6">  · <span class="t">exact</span> ha</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a * b + a&quot;, &quot;2&quot;: &quot;case hbc\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a * b\n\ncase ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a&quot;, &quot;3&quot;: &quot;case hbc.ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a\n\ncase hb\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; b&quot;, &quot;4&quot;: &quot;case hb\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; b&quot;, &quot;5&quot;: &quot;case ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b : ℝ) (ha : 0 &lt; a) (hb : 0 &lt; b) : 0 &lt; a * b + a := by</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a * b + a</pre></td></tr><tr><td><code>apply add_pos</code></td><td><pre>case hbc
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a * b
+
+case ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a</pre></td></tr><tr><td><code>· apply mul_pos</code></td><td><pre>case hbc.ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a
+
+case hb
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; b</pre></td></tr><tr><td><code>· exact ha</code></td><td><pre>case hb
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; b</pre></td></tr><tr><td><code>· exact hb</code></td><td><pre>case ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a</pre></td></tr><tr><td><code>· exact ha</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>add_pos : 0 &lt; a → 0 &lt; b → 0 &lt; a + b</code>. After <code>apply add_pos</code> there are two goals: <code>0 &lt; a * b</code> and <code>0 &lt; a</code>. <strong>The little dot <code>·</code></strong> (typed <code>\.</code>) splits the proof into branches; the indented part after each <code>·</code> deals with one goal only and must close it. This makes the structure of a proof obvious at a glance, and <code>grh-lean</code> uses it everywhere.</p>
+<h2 id="s4-3">4.3 rfl and rw: rewriting with equations</h2>
+<p><code>rfl</code> as a tactic, like the <code>rfl</code> term from the last chapter, proves equations whose two sides are “equal by definition”.</p>
+<p><code>rw</code> (rewrite) is one of the most used tactics. Given an equation <code>h : a = b</code>, <code>rw [h]</code> replaces every <code>a</code> in the goal with <code>b</code>:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h1%20%3A%20a%20%3D%20b%20%2B%20c%29%20%28h2%20%3A%20b%20%3D%202%20%2A%20c%29%20%3A%20a%20%3D%203%20%2A%20c%20%3A%3D%20by%0A%20%20rw%20%5Bh1%5D%0A%20%20rw%20%5Bh2%5D%0A%20%20ring" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b c : ℕ) (h1 : a = b + c) (h2 : b = <span class="n">2</span> * c) : a = <span class="n">3</span> * c := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h1]</span><span class="ln hs" data-l="3">  <span class="t">rw</span> [h2]</span><span class="ln hs" data-l="4">  <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ a = 3 * c&quot;, &quot;2&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ b + c = 3 * c&quot;, &quot;3&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ 2 * c + c = 3 * c&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b c : ℕ) (h1 : a = b + c) (h2 : b = 2 * c) : a = 3 * c := by</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ a = 3 * c</pre></td></tr><tr><td><code>rw [h1]</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ b + c = 3 * c</pre></td></tr><tr><td><code>rw [h2]</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ 2 * c + c = 3 * c</pre></td></tr><tr><td><code>ring</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<ul>
+<li><code>rw [h1]</code>: the <code>a</code> in the goal <code>a = 3 * c</code> becomes <code>b + c</code>.</li>
+<li><code>rw [h2]</code>: <code>b</code> becomes <code>2 * c</code>. The goal is now <code>2 * c + c = 3 * c</code>.</li>
+<li><code>ring</code>: proves identities in commutative rings automatically (more in Chapter 6).</li>
+</ul>
+<p><code>rw</code> has several variants, all of which you will meet in <code>grh-lean</code>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rw [h]</code></td>
+<td>uses <code>h : a = b</code> to replace <code>a</code> with <code>b</code> in the goal</td>
+</tr>
+<tr class="even">
+<td><code>rw [← h]</code></td>
+<td>the other direction: replace <code>b</code> with <code>a</code> (<code>←</code> is typed <code>\l</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>rw [h1, h2, h3]</code></td>
+<td>rewrite in order</td>
+</tr>
+<tr class="even">
+<td><code>rw [h] at h'</code></td>
+<td>rewrite hypothesis <code>h'</code> instead of the goal</td>
+</tr>
+<tr class="odd">
+<td><code>rw [mul_comm]</code></td>
+<td>rewrite with a Mathlib lemma: <code>mul_comm a b : a * b = b * a</code></td>
+</tr>
+<tr class="even">
+<td><code>rw [mul_comm x y]</code></td>
+<td>give the lemma’s arguments, so only <code>x * y</code> is rewritten</td>
+</tr>
+<tr class="odd">
+<td><code>rwa [h] at h'</code></td>
+<td>rewrite, then finish with <code>exact h'</code> (rw + assumption)</td>
+</tr>
+</tbody>
+</table>
+<p>After rewriting, <code>rw</code> automatically tries <code>rfl</code>, so the goal is often closed right away. <code>rw</code> can also rewrite with an “if and only if” <code>P ↔︎ Q</code>, replacing the proposition <code>P</code> with <code>Q</code>.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28h%20%3A%20x%20%3D%202%20%2A%20y%29%20%28hy%20%3A%20y%20%3D%203%29%20%3A%20x%20%2A%20y%20%3D%2018%20%3A%3D%20by%0A%20%20rw%20%5Bh%2C%20hy%5D%0A%20%20norm_num" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x y : ℝ) (h : x = <span class="n">2</span> * y) (hy : y = <span class="n">3</span>) : x * y = <span class="n">18</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h, hy]</span><span class="ln hs" data-l="3">  <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ x * y = 18&quot;, &quot;2&quot;: &quot;x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ 2 * 3 * 3 = 18&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x y : ℝ) (h : x = 2 * y) (hy : y = 3) : x * y = 18 := by</code></td><td><pre>x y : ℝ
+h : x = 2 * y
+hy : y = 3
+⊢ x * y = 18</pre></td></tr><tr><td><code>rw [h, hy]</code></td><td><pre>x y : ℝ
+h : x = 2 * y
+hy : y = 3
+⊢ 2 * 3 * 3 = 18</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%2B%20b%20%3D%205%29%20%28h%27%20%3A%20b%20%3D%202%29%20%3A%20a%20%3D%203%20%3A%3D%20by%0A%20%20rw%20%5Bh%27%5D%20at%20h%0A%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a + b = <span class="n">5</span>) (h&#x27; : b = <span class="n">2</span>) : a = <span class="n">3</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h&#x27;] <span class="k">at</span> h</span><span class="ln hs" data-l="3">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nh : a + b = 5\nh&#x27; : b = 2\n⊢ a = 3&quot;, &quot;2&quot;: &quot;a b : ℝ\nh : a + 2 = 5\nh&#x27; : b = 2\n⊢ a = 3&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b : ℝ) (h : a + b = 5) (h&#x27; : b = 2) : a = 3 := by</code></td><td><pre>a b : ℝ
+h : a + b = 5
+h&#x27; : b = 2
+⊢ a = 3</pre></td></tr><tr><td><code>rw [h&#x27;] at h</code></td><td><pre>a b : ℝ
+h : a + 2 = 5
+h&#x27; : b = 2
+⊢ a = 3</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The second example rewrites a hypothesis: <code>h : a + b = 5</code> becomes <code>h : a + 2 = 5</code>, and then <code>linarith</code> solves for <span class="math inline">\(a=3\)</span>.</p>
+<h2 id="s4-4">4.4 have and show: intermediate results</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%5E%202%20%2B%20a%20%2A%20b%20%3A%3D%20by%0A%20%20have%20h1%20%3A%200%20%3C%20a%20%5E%202%20%3A%3D%20by%20positivity%0A%20%20have%20h2%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0A%20%20show%200%20%3C%20a%20%5E%202%20%2B%20a%20%2A%20b%0A%20%20exact%20add_pos%20h1%20h2" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a ^ <span class="n">2</span> + a * b := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="k">have</span> h1 : <span class="n">0</span> &lt; a ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln hs" data-l="3">  <span class="k">have</span> h2 : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln hs" data-l="4">  <span class="k">show</span> <span class="n">0</span> &lt; a ^ <span class="n">2</span> + a * b</span><span class="ln hs" data-l="5">  <span class="t">exact</span> add_pos h1 h2</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;2&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;3&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\nh2 : 0 &lt; a * b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;4&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\nh2 : 0 &lt; a * b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b : ℝ) (ha : 0 &lt; a) (hb : 0 &lt; b) : 0 &lt; a ^ 2 + a * b := by</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>have h1 : 0 &lt; a ^ 2 := by positivity</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>have h2 : 0 &lt; a * b := mul_pos ha hb</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+h2 : 0 &lt; a * b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>show 0 &lt; a ^ 2 + a * b</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+h2 : 0 &lt; a * b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>exact add_pos h1 h2</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><strong><code>have name : proposition := proof</code></strong>: prove an intermediate result first and add it to your hypotheses. The proof can be a term (like <code>mul_pos ha hb</code>) or a short tactic block starting with <code>by</code>. “First we prove a claim” and “from … we get” are both <code>have</code>. More than half the lines of the proofs in <code>grh-lean</code> are <code>have</code>s, and their names (<code>h_bound</code>, <code>hd₀_cop</code>, <code>h_induced</code>) form the outline of the proof.</p>
+<p><strong><code>show proposition</code></strong>: declares “the goal is now this”. It changes nothing (Lean checks that what you wrote matches the real goal); it only lets the reader see the goal clearly. It can also replace the goal by a definitionally equal form.</p>
+<p>A <code>have</code> can take arguments, which amounts to proving a small local lemma. <code>grh</code> has one:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">have</span> h_bound (d : Nat.Primes) (hd : (d : ℕ) ≡ d₀ [MOD <span class="n">18480</span> * q]) :</span><span class="ln" data-l="2">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d (<span class="n">18480</span> * q) x ≤ x ^ (β - <span class="n">1</span>) := <span class="k">by</span></span></code></pre></div>
+<p>Inside a proof, this sets up a statement “for every prime <span class="math inline">\(d\)</span>, if <span class="math inline">\(d\equiv d_0\)</span>, then …”, which is afterwards used just like a theorem.</p>
+<h2 id="s4-5">4.5 Reading errors</h2>
+<p>When something is wrong, Lean draws a red squiggle where the error is and shows the message in the Infoview. Reading errors matters as much as reading states. Here are the three most common ones.</p>
+<p><strong>Wrong type.</strong> <code>exact</code> was given something of the wrong type:</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hq%0A%20%20exact%20hp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  <span class="t">exact</span> hq</span><span class="ln" data-l="4">  <span class="t">exact</span> hp</span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 3 ▸ Type mismatch
+  hq
+has type
+  Q
+but is expected to have type
+  P</pre></div></div>
+<p>The error says that <code>hq</code> has type <code>Q</code> but type <code>P</code> was expected (<code>type mismatch</code> … <code>but is expected to have type</code>).</p>
+<p><strong>Goals left unproved.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  <span class="t">exact</span> hp</span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 1 ▸ unsolved goals
+case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></div></div>
+<p>The error <code>unsolved goals</code> lists the goals that remain.</p>
+<p><strong>The rewrite can’t find what to rewrite.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20c%20%2B%201%20%3D%20c%20%2B%201%20%2B%200%20%3A%3D%20by%0A%20%20rw%20%5Bh%5D" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℕ) (h : a = b) : c + <span class="n">1</span> = c + <span class="n">1</span> + <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [h]</span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 2 ▸ Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a
+in the target expression
+  c + 1 = c + 1 + 0
+
+a b c : ℕ
+h : a = b
+⊢ c + 1 = c + 1 + 0</pre></div></div>
+<p><code>rw [h]</code> looks for <code>a</code> in the goal, but there is no <code>a</code> there. The error says <code>did not find instance of the pattern</code> and shows that it was looking for <code>a</code>.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Only read the first error</span></div>
+<p>One mistake often triggers a cascade of later errors. When fixing code, look at the topmost error first, fix it, then look at the next.</p>
+</div>
+<h2 id="s4-6">4.6 Let Lean find the lemma: exact?</h2>
+<p>Mathlib has hundreds of thousands of lemmas; nobody can remember them all. When a goal looks like it “ought to be some existing lemma”, write <code>exact?</code> and Lean searches the library for a lemma that closes the goal in one step:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28hab%20%3A%20a%20%E2%89%A4%20b%29%20%28c%20%3A%20%E2%84%9D%29%20%3A%20a%20%2B%20c%20%E2%89%A4%20b%20%2B%20c%20%3A%3D%20by%0A%20%20exact%3F" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (hab : a ≤ b) (c : ℝ) : a + c ≤ b + c := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ Try this:
+  [apply] exact add_le_add_left hab c</pre></div></div>
+<p>The output <code>Try this: exact …</code> names the lemma it found. In an editor, click the suggestion and it replaces <code>exact?</code>. Similar tools are <code>apply?</code> (find a lemma to <code>apply</code>) and <code>rw?</code> (find a lemma to rewrite with). <code>exact?</code> may take a few seconds, and says so when it finds nothing. Once your proof is done, replace <code>exact?</code> with the result it gave, because searching again every time is slow.</p>
+<h2 id="s4-7">4.7 Tactic cheat sheet (first batch)</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tactic</th>
+<th>What the goal or hypothesis looks like</th>
+<th>Effect</th>
+<th>In math-speak</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intro h</code></td>
+<td>goal <code>A → B</code> or <code>∀ x, …</code></td>
+<td>introduce a hypothesis or variable</td>
+<td>assume <span class="math inline">\(A\)</span>; let <span class="math inline">\(x\)</span> be arbitrary</td>
+</tr>
+<tr class="even">
+<td><code>exact e</code></td>
+<td>goal is exactly the type of <code>e</code></td>
+<td>close the goal</td>
+<td>this is exactly …</td>
+</tr>
+<tr class="odd">
+<td><code>apply f</code></td>
+<td>goal is the conclusion of <code>f</code></td>
+<td>goal becomes <code>f</code>’s premises</td>
+<td>to prove … it suffices to prove …</td>
+</tr>
+<tr class="even">
+<td><code>constructor</code></td>
+<td>goal <code>A ∧ B</code>, <code>A ↔︎ B</code></td>
+<td>split into two goals</td>
+<td>prove each separately</td>
+</tr>
+<tr class="odd">
+<td><code>rfl</code></td>
+<td>goal <code>a = a</code> (definitionally)</td>
+<td>close the goal</td>
+<td>obviously equal</td>
+</tr>
+<tr class="even">
+<td><code>rw [h]</code></td>
+<td><code>h : a = b</code> or <code>h : P ↔︎ Q</code></td>
+<td>replace <code>a</code> with <code>b</code></td>
+<td>substitute</td>
+</tr>
+<tr class="odd">
+<td><code>have h : P := …</code></td>
+<td>any time</td>
+<td>add an intermediate result</td>
+<td>first we prove …; from … we get</td>
+</tr>
+<tr class="even">
+<td><code>show P</code></td>
+<td>goal matches <code>P</code></td>
+<td>state the goal</td>
+<td>we now need to show …</td>
+</tr>
+<tr class="odd">
+<td><code>exact?</code></td>
+<td>any goal</td>
+<td>search Mathlib</td>
+<td>by a known theorem</td>
+</tr>
+<tr class="even">
+<td><code>·</code></td>
+<td>several goals</td>
+<td>focus on one goal</td>
+<td>case 1, case 2</td>
+</tr>
+</tbody>
+</table>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>The state is <code>h : x = 3 ⊢ x + x = 6</code>. What happens after <code>rw [h]</code>?</p>
+<ol type="1">
+<li>The goal becomes <code>3 + 3 = 6</code> and another tactic is needed</li>
+<li>The goal becomes <code>3 + 3 = 6</code> and <code>rw</code> closes it automatically with <code>rfl</code></li>
+<li>An error, because <code>h</code> points the wrong way</li>
+<li>Only the first <code>x</code> is replaced</li>
+</ol>
+<p>Answer: 2. <code>rw</code> replaces every occurrence of <code>x</code> and then tries <code>rfl</code>; if <code>x</code> is a natural number, <code>3 + 3 = 6</code> holds by computation and the goal closes. (If <code>x</code> were real, real addition cannot simply be computed, <code>rfl</code> may fail, and you would need <code>norm_num</code>.)</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><code>by</code> enters tactic mode. Proof state: above <code>⊢</code> are the hypotheses you have, after <code>⊢</code> is the goal; there may be several goals, and tactics act on the first.</li>
+<li><code>intro</code> introduces hypotheses, <code>apply</code> works backwards, <code>exact</code> finishes, <code>constructor</code> splits an “and”.</li>
+<li><code>rw [h]</code> rewrites with an equation or equivalence; <code>←</code> reverses it; <code>at h'</code> rewrites a hypothesis.</li>
+<li><code>have</code> builds intermediate results, <code>show</code> states the goal, <code>·</code> handles several goals branch by branch.</li>
+<li>Reading errors: <code>type mismatch</code>, <code>unsolved goals</code>, <code>did not find instance</code>; look at the first one first.</li>
+<li><code>exact?</code> searches Mathlib for a lemma.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove <code>example (P Q : Prop) (h : P ∧ Q) : Q ∧ P</code> with tactics. (Hint: <code>constructor</code>, then <code>exact h.2</code> and <code>exact h.1</code>.)</li>
+<li>Prove <code>example (P Q : Prop) : P → Q → P</code> with <code>intro</code> and <code>exact</code>.</li>
+<li>Prove <code>example (a b c : ℕ) (h1 : a = b) (h2 : b = c) : a = c</code> with <code>rw</code>.</li>
+<li>Prove <code>example (P Q R S : Prop) (h1 : P → Q) (h2 : Q → R) (h3 : R → S) (hp : P) : S</code> with <code>apply</code>, and work out what the goal is after each step.</li>
+<li>Prove in two steps with <code>have</code>: if a real <span class="math inline">\(x\)</span> satisfies <span class="math inline">\(2x+1=7\)</span>, then <span class="math inline">\(x^2=9\)</span>. (Hint: first <code>have hx : x = 3 := by linarith</code>, then <code>rw [hx]</code> and <code>norm_num</code>.)</li>
+<li>Does the following proof go through? Predict first, then run it. <code>example (a b : ℝ) (h : a = b) : b + 1 = a + 1 := by rw [h]</code></li>
+<li>★ Use <code>exact?</code> to find the name of the lemma “if <span class="math inline">\(0\le a\)</span> and <span class="math inline">\(b\le c\)</span> then <span class="math inline">\(a\cdot b\le a\cdot c\)</span>” (for reals).</li>
+</ol>
+</div>
+<h2 id="s4-8">Hints and answers</h2>
+<p><strong>1–4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%29%20%3A%20Q%20%E2%88%A7%20P%20%3A%3D%20by%0A%20%20constructor%0A%20%20%C2%B7%20exact%20h.2%0A%20%20%C2%B7%20exact%20h.1%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20P%20%3A%3D%20by%0A%20%20intro%20hp%20hq%0A%20%20exact%20hp%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h1%20%3A%20a%20%3D%20b%29%20%28h2%20%3A%20b%20%3D%20c%29%20%3A%20a%20%3D%20c%20%3A%3D%20by%0A%20%20rw%20%5Bh1%2C%20h2%5D%0A%0Aexample%20%28P%20Q%20R%20S%20%3A%20Prop%29%20%28h1%20%3A%20P%20%E2%86%92%20Q%29%20%28h2%20%3A%20Q%20%E2%86%92%20R%29%20%28h3%20%3A%20R%20%E2%86%92%20S%29%20%28hp%20%3A%20P%29%20%3A%20S%20%3A%3D%20by%0A%20%20apply%20h3%0A%20%20apply%20h2%0A%20%20apply%20h1%0A%20%20exact%20hp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (h : P ∧ Q) : Q ∧ P := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  · <span class="t">exact</span> h.<span class="n">2</span></span><span class="ln" data-l="4">  · <span class="t">exact</span> h.<span class="n">1</span></span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">example</span> (P Q : <span class="k">Prop</span>) : P → Q → P := <span class="k">by</span></span><span class="ln" data-l="7">  <span class="t">intro</span> hp hq</span><span class="ln" data-l="8">  <span class="t">exact</span> hp</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="k">example</span> (a b c : ℕ) (h1 : a = b) (h2 : b = c) : a = c := <span class="k">by</span></span><span class="ln" data-l="11">  <span class="t">rw</span> [h1, h2]</span><span class="ln" data-l="12"> </span><span class="ln" data-l="13"><span class="k">example</span> (P Q R S : <span class="k">Prop</span>) (h1 : P → Q) (h2 : Q → R) (h3 : R → S) (hp : P) : S := <span class="k">by</span></span><span class="ln" data-l="14">  <span class="t">apply</span> h3</span><span class="ln" data-l="15">  <span class="t">apply</span> h2</span><span class="ln" data-l="16">  <span class="t">apply</span> h1</span><span class="ln" data-l="17">  <span class="t">exact</span> hp</span></code></pre></div>
+<p>In exercise 3, after <code>rw [h1, h2]</code> the goal becomes <code>c = c</code>, which <code>rw</code> closes automatically with <code>rfl</code>. In exercise 4 the goals are, in turn, <code>S</code>, <code>R</code>, <code>Q</code>, <code>P</code>.</p>
+<p><strong>5.</strong></p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28h%20%3A%202%20%2A%20x%20%2B%201%20%3D%207%29%20%3A%20x%20%5E%202%20%3D%209%20%3A%3D%20by%0A%20%20have%20hx%20%3A%20x%20%3D%203%20%3A%3D%20by%20linarith%0A%20%20rw%20%5Bhx%5D%0A%20%20norm_num" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) (h : <span class="n">2</span> * x + <span class="n">1</span> = <span class="n">7</span>) : x ^ <span class="n">2</span> = <span class="n">9</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="k">have</span> hx : x = <span class="n">3</span> := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln hs" data-l="3">  <span class="t">rw</span> [hx]</span><span class="ln hs" data-l="4">  <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\n⊢ x ^ 2 = 9&quot;, &quot;2&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ x ^ 2 = 9&quot;, &quot;3&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ 3 ^ 2 = 9&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x : ℝ) (h : 2 * x + 1 = 7) : x ^ 2 = 9 := by</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+⊢ x ^ 2 = 9</pre></td></tr><tr><td><code>have hx : x = 3 := by linarith</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+hx : x = 3
+⊢ x ^ 2 = 9</pre></td></tr><tr><td><code>rw [hx]</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+hx : x = 3
+⊢ 3 ^ 2 = 9</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><strong>6.</strong> Yes, it goes through. Many people think <code>rw [h]</code> only rewrites the left side, or that the direction is wrong, but in fact:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20b%20%2B%201%20%3D%20a%20%2B%201%20%3A%3D%20by%0A%20%20rw%20%5Bh%5D" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a = b) : b + <span class="n">1</span> = a + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [h]</span></code></pre></div>
+<p><code>rw [h]</code> replaces every <code>a</code> in the goal with <code>b</code>, the goal becomes <code>b + 1 = b + 1</code>, and <code>rw</code> closes it with <code>rfl</code>. It is a small trap: run first, then conclude. This version really is wrong:</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20b%20%2B%201%20%3D%20a%20%2B%201%20%3A%3D%20by%0A%20%20rw%20%5B%E2%86%90%20h%5D%0A%20%20rw%20%5Bh%5D" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a = b) : b + <span class="n">1</span> = a + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [← h]</span><span class="ln" data-l="3">  <span class="t">rw</span> [h]</span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 3 ▸ No goals to be solved</pre></div></div>
+<p><code>rw [← h]</code> replaces <code>b</code> with <code>a</code>, the goal becomes <code>a + 1 = a + 1</code> and is closed; by the second line <code>rw [h]</code> there are no goals left, and Lean reports <code>no goals</code>.</p>
+<p><strong>7.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%E2%89%A4%20a%29%20%28hbc%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%2A%20b%20%E2%89%A4%20a%20%2A%20c%20%3A%3D%20by%0A%20%20exact%3F" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (ha : <span class="n">0</span> ≤ a) (hbc : b ≤ c) : a * b ≤ a * c := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ Try this:
+  [apply] exact PosMulMono.mul_le_mul_of_nonneg_left ha hbc</pre></div></div>
+<p>What it finds is the lemma “multiplying on the left by a nonnegative number preserves ≤”. Chapter 9 explains how to read the meaning back from the name.</p>
+<div class="pn"><a href="ch03.html">← Chapter 3 Propositions as types: a proof is a program</a><span></span><a href="ch05.html">Chapter 5 Tactics for the connectives: and, or, not, exists →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

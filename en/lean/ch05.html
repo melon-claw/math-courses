@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5 Tactics for the connectives: and, or, not, exists · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="cur" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 5</div><h1>Tactics for the connectives: and, or, not, exists</h1></div><nav class="ltoc"><a href="#s5-1">5.1 And: constructor and obtain</a><a href="#s5-2">5.2 Or: left, right and case analysis</a><a href="#s5-3">5.3 The rfl pattern: substitute directly</a><a href="#s5-4">5.4 Exists: use and obtain</a><a href="#s5-5">5.5 Not: ¬P is P → False</a><a href="#s5-6">5.6 If and only if</a><a href="#s5-7">5.7 For all: intro and specialization</a><a href="#s5-8">5.8 Case splits: by_cases</a><a href="#s5-9">5.9 obtain pattern cheat sheet</a><a href="#s5-10">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>For “and, or, not, iff, exists, for all”, know two things each: how to prove it when it is in the goal, and how to use it when it is a hypothesis.</li>
+<li>Use <code>obtain</code> (taking a hypothesis apart) and <code>use</code> (supplying a witness) fluently.</li>
+<li>Use proof by contradiction <code>by_contra</code>, case splits <code>by_cases</code>, and negation pushing <code>push Not</code>.</li>
+<li>Understand <code>obtain rfl | hρ_ne := eq_or_ne ρ 1</code> at the start of <code>grh</code>.</li>
+<li>Prerequisite: Chapter 4.</li>
+</ul>
+</div>
+<p>The first lines of the proof of the <code>grh</code> theorem look like this:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">intro</span> q _ χ ρ hρ h_pole</span><span class="ln" data-l="2">  <span class="t">obtain</span> <span class="t">rfl</span> | hρ_ne := eq_or_ne ρ <span class="n">1</span></span><span class="ln" data-l="3">  · <span class="t">exact</span> χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</span><span class="ln" data-l="4">  <span class="t">obtain</span> ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, <span class="n">1</span> / <span class="n">2</span> &lt; β ∧ β &lt; ρ.re := <span class="t">exists_between</span> hρ</span></code></pre></div>
+<p>One <code>intro</code>, two <code>obtain</code>s. <code>obtain</code> is one of the most frequent tactics in <code>grh-lean</code>; its job is to “take apart” a hypothesis. This chapter goes through the connectives one by one, and by the end you will understand these four lines completely.</p>
+<p>Every connective has two faces: <strong>as a goal</strong> (you need to prove it) and <strong>as a hypothesis</strong> (you have it and want to use it). Learn this table and you know half of tactic proving:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Connective</th>
+<th>In the goal: how to prove</th>
+<th>In hypothesis <code>h</code>: how to use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>P ∧ Q</code> and</td>
+<td><code>constructor</code></td>
+<td><code>obtain ⟨hp, hq⟩ := h</code></td>
+</tr>
+<tr class="even">
+<td><code>P ∨ Q</code> or</td>
+<td><code>left</code> or <code>right</code></td>
+<td><code>obtain hp \| hq := h</code></td>
+</tr>
+<tr class="odd">
+<td><code>¬P</code> not</td>
+<td><code>intro hp</code> (then prove <code>False</code>)</td>
+<td><code>exact absurd hp h</code>; <code>contradiction</code></td>
+</tr>
+<tr class="even">
+<td><code>P ↔︎ Q</code> iff</td>
+<td><code>constructor</code></td>
+<td><code>h.1</code>, <code>h.2</code>; <code>rw [h]</code></td>
+</tr>
+<tr class="odd">
+<td><code>∃ x, P x</code> exists</td>
+<td><code>use a</code></td>
+<td><code>obtain ⟨x, hx⟩ := h</code></td>
+</tr>
+<tr class="even">
+<td><code>∀ x, P x</code> for all</td>
+<td><code>intro x</code></td>
+<td><code>h a</code>; <code>specialize h a</code></td>
+</tr>
+<tr class="odd">
+<td><code>P → Q</code> implies</td>
+<td><code>intro hp</code></td>
+<td><code>h hp</code>; <code>apply h</code></td>
+</tr>
+<tr class="even">
+<td><code>False</code></td>
+<td>(usually change the goal)</td>
+<td><code>exact h.elim</code>; <code>contradiction</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="s5-1">5.1 And: constructor and obtain</h2>
+<p>We already proved an “and” with <code>constructor</code> in the last chapter. When an “and” is a hypothesis, <code>obtain</code> splits it into two hypotheses:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28h%20%3A%200%20%3C%20x%20%E2%88%A7%20x%20%3C%20y%29%20%3A%200%20%3C%20y%20%3A%3D%20by%0A%20%20obtain%20%E2%9F%A8hx%2C%20hxy%E2%9F%A9%20%3A%3D%20h%0A%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x y : ℝ) (h : <span class="n">0</span> &lt; x ∧ x &lt; y) : <span class="n">0</span> &lt; y := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">obtain</span> ⟨hx, hxy⟩ := h</span><span class="ln hs" data-l="3">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x y : ℝ\nh : 0 &lt; x ∧ x &lt; y\n⊢ 0 &lt; y&quot;, &quot;2&quot;: &quot;x y : ℝ\nhx : 0 &lt; x\nhxy : x &lt; y\n⊢ 0 &lt; y&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x y : ℝ) (h : 0 &lt; x ∧ x &lt; y) : 0 &lt; y := by</code></td><td><pre>x y : ℝ
+h : 0 &lt; x ∧ x &lt; y
+⊢ 0 &lt; y</pre></td></tr><tr><td><code>obtain ⟨hx, hxy⟩ := h</code></td><td><pre>x y : ℝ
+hx : 0 &lt; x
+hxy : x &lt; y
+⊢ 0 &lt; y</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>obtain ⟨hx, hxy⟩ := h</code> means: <code>h</code> is a pair of proofs; call the first <code>hx</code> and the second <code>hxy</code>. The thing in angle brackets is a <strong>pattern</strong>, describing how to take it apart. Afterwards <code>h</code> disappears from the hypotheses and is replaced by the two new ones.</p>
+<h2 id="s5-2">5.2 Or: left, right and case analysis</h2>
+<p>To prove <code>P ∨ Q</code> it suffices to prove one side: <code>left</code> turns the goal into <code>P</code>, <code>right</code> into <code>Q</code>.</p>
+<p>When you have <code>h : P ∨ Q</code>, you <strong>split into cases</strong>: case one, <code>P</code> holds; case two, <code>Q</code> holds. The goal must be proved in both cases. <code>obtain</code> separates the patterns for the two cases with a vertical bar <code>|</code>:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28h%20%3A%20x%20%3D%201%20%E2%88%A8%20x%20%3D%20-1%29%20%3A%20x%20%5E%202%20%3D%201%20%3A%3D%20by%0A%20%20obtain%20h1%20%7C%20h2%20%3A%3D%20h%0A%20%20%C2%B7%20rw%20%5Bh1%5D%0A%20%20%20%20norm_num%0A%20%20%C2%B7%20rw%20%5Bh2%5D%0A%20%20%20%20norm_num" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) (h : x = <span class="n">1</span> ∨ x = -<span class="n">1</span>) : x ^ <span class="n">2</span> = <span class="n">1</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">obtain</span> h1 | h2 := h</span><span class="ln hs" data-l="3">  · <span class="t">rw</span> [h1]</span><span class="ln hs" data-l="4">    <span class="t">norm_num</span></span><span class="ln hs" data-l="5">  · <span class="t">rw</span> [h2]</span><span class="ln hs" data-l="6">    <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nh : x = 1 ∨ x = -1\n⊢ x ^ 2 = 1&quot;, &quot;2&quot;: &quot;case inl\nx : ℝ\nh1 : x = 1\n⊢ x ^ 2 = 1\n\ncase inr\nx : ℝ\nh2 : x = -1\n⊢ x ^ 2 = 1&quot;, &quot;3&quot;: &quot;case inl\nx : ℝ\nh1 : x = 1\n⊢ 1 ^ 2 = 1&quot;, &quot;4&quot;: &quot;case inr\nx : ℝ\nh2 : x = -1\n⊢ x ^ 2 = 1&quot;, &quot;5&quot;: &quot;case inr\nx : ℝ\nh2 : x = -1\n⊢ (-1) ^ 2 = 1&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x : ℝ) (h : x = 1 ∨ x = -1) : x ^ 2 = 1 := by</code></td><td><pre>x : ℝ
+h : x = 1 ∨ x = -1
+⊢ x ^ 2 = 1</pre></td></tr><tr><td><code>obtain h1 | h2 := h</code></td><td><pre>case inl
+x : ℝ
+h1 : x = 1
+⊢ x ^ 2 = 1
+
+case inr
+x : ℝ
+h2 : x = -1
+⊢ x ^ 2 = 1</pre></td></tr><tr><td><code>· rw [h1]</code></td><td><pre>case inl
+x : ℝ
+h1 : x = 1
+⊢ 1 ^ 2 = 1</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>case inr
+x : ℝ
+h2 : x = -1
+⊢ x ^ 2 = 1</pre></td></tr><tr><td><code>· rw [h2]</code></td><td><pre>case inr
+x : ℝ
+h2 : x = -1
+⊢ (-1) ^ 2 = 1</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>After <code>obtain h1 | h2 := h</code> there are two goals: in the first you have <code>h1 : x = 1</code>, in the second <code>h2 : x = -1</code>. Two dots handle them separately.</p>
+<p>Patterns can be nested. <code>h : P ∨ Q ∨ R</code> splits into three cases with <code>obtain hp | hq | hr := h</code>; <code>h : (P ∧ Q) ∨ R</code> with <code>obtain ⟨hp, hq⟩ | hr := h</code>.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: The bar in a pattern is not &#39;divides&#39;</span></div>
+<p>The <code>|</code> in <code>obtain h1 | h2 := h</code> is the keyboard’s vertical bar, meaning “or”. It is a different character from the divisibility sign <code>∣</code>.</p>
+</div>
+<h2 id="s5-3">5.3 The rfl pattern: substitute directly</h2>
+<p>A pattern can also be <code>rfl</code>. If what comes out is an equation <code>x = a</code> (with <code>x</code> a variable), writing <code>rfl</code> means “replace <code>x</code> by <code>a</code> everywhere and forget the variable”:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28f%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28hf%20%3A%20%E2%88%80%20y%2C%20y%20%E2%89%A0%200%20%E2%86%92%20f%20y%20%3D%201%29%20%28h0%20%3A%20f%200%20%3D%201%29%20%28x%20%3A%20%E2%84%9D%29%20%3A%20f%20x%20%3D%201%20%3A%3D%20by%0A%20%20obtain%20rfl%20%7C%20hx%20%3A%3D%20eq_or_ne%20x%200%0A%20%20%C2%B7%20exact%20h0%0A%20%20%C2%B7%20exact%20hf%20x%20hx" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (f : ℝ → ℝ) (hf : ∀ y, y ≠ <span class="n">0</span> → f y = <span class="n">1</span>) (h0 : f <span class="n">0</span> = <span class="n">1</span>) (x : ℝ) : f x = <span class="n">1</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">obtain</span> <span class="t">rfl</span> | hx := eq_or_ne x <span class="n">0</span></span><span class="ln hs" data-l="3">  · <span class="t">exact</span> h0</span><span class="ln hs" data-l="4">  · <span class="t">exact</span> hf x hx</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;f : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\n⊢ f x = 1&quot;, &quot;2&quot;: &quot;case inl\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\n⊢ f 0 = 1\n\ncase inr\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\nhx : x ≠ 0\n⊢ f x = 1&quot;, &quot;3&quot;: &quot;case inr\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\nhx : x ≠ 0\n⊢ f x = 1&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (f : ℝ → ℝ) (hf : ∀ y, y ≠ 0 → f y = 1) (h0 : f 0 = 1) (x : ℝ) : f x = 1 := by</code></td><td><pre>f : ℝ → ℝ
+hf : ∀ (y : ℝ), y ≠ 0 → f y = 1
+h0 : f 0 = 1
+x : ℝ
+⊢ f x = 1</pre></td></tr><tr><td><code>obtain rfl | hx := eq_or_ne x 0</code></td><td><pre>case inl
+f : ℝ → ℝ
+hf : ∀ (y : ℝ), y ≠ 0 → f y = 1
+h0 : f 0 = 1
+⊢ f 0 = 1
+
+case inr
+f : ℝ → ℝ
+hf : ∀ (y : ℝ), y ≠ 0 → f y = 1
+h0 : f 0 = 1
+x : ℝ
+hx : x ≠ 0
+⊢ f x = 1</pre></td></tr><tr><td><code>· exact h0</code></td><td><pre>case inr
+f : ℝ → ℝ
+hf : ∀ (y : ℝ), y ≠ 0 → f y = 1
+h0 : f 0 = 1
+x : ℝ
+hx : x ≠ 0
+⊢ f x = 1</pre></td></tr><tr><td><code>· exact hf x hx</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>eq_or_ne x 0</code> is a Mathlib lemma of type <code>x = 0 ∨ x ≠ 0</code> (a special case of the law of excluded middle). <code>obtain rfl | hx := eq_or_ne x 0</code> splits into two cases:</p>
+<ul>
+<li>In the first case, <code>x = 0</code>, the pattern <code>rfl</code> replaces every <code>x</code> in the goal with <code>0</code>; the goal becomes <code>f 0 = 1</code>, which is exactly <code>h0</code>. Look at the state: <code>x</code> has vanished from the hypotheses.</li>
+<li>In the second case you gain <code>hx : x ≠ 0</code>, and <code>hf x hx</code> finishes.</li>
+</ul>
+<p>This is exactly the second line of <code>grh</code>: <code>obtain rfl | hρ_ne := eq_or_ne ρ 1</code>. In the case <span class="math inline">\(\rho=1\)</span>, every <code>ρ</code> becomes <code>1</code>, the goal becomes <code>χ.LFunction 1 ≠ 0</code>, and it is settled by the Mathlib theorem that <span class="math inline">\(L(s,\chi)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s\ge1\)</span> (the heart of Dirichlet’s theorem). In the case <span class="math inline">\(\rho\ne1\)</span>, the proof continues with the hypothesis <code>hρ_ne : ρ ≠ 1</code>.</p>
+<h2 id="s5-4">5.4 Exists: use and obtain</h2>
+<p>To prove <code>∃ x, P x</code>, give a witness <code>a</code> with <code>use a</code>; the goal becomes <code>P a</code>. <code>use</code> also tries simple things like <code>rfl</code> to close what remains; if that fails, continue with other tactics.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%20n%20%2A%20n%20%3D%20144%20%E2%88%A7%2010%20%3C%20n%20%3A%3D%20by%0A%20%20use%2012%0A%20%20norm_num" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> : ∃ n : ℕ, n * n = <span class="n">144</span> ∧ <span class="n">10</span> &lt; n := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">use</span> <span class="n">12</span></span><span class="ln hs" data-l="3">  <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ∃ n, n * n = 144 ∧ 10 &lt; n&quot;, &quot;2&quot;: &quot;case h\n⊢ 12 * 12 = 144 ∧ 10 &lt; 12&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example : ∃ n : ℕ, n * n = 144 ∧ 10 &lt; n := by</code></td><td><pre>⊢ ∃ n, n * n = 144 ∧ 10 &lt; n</pre></td></tr><tr><td><code>use 12</code></td><td><pre>case h
+⊢ 12 * 12 = 144 ∧ 10 &lt; 12</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28hab%20%3A%20a%20%3C%20b%29%20%3A%20%E2%88%83%20c%20%3A%20%E2%84%9D%2C%20a%20%3C%20c%20%E2%88%A7%20c%20%3C%20b%20%3A%3D%20by%0A%20%20use%20%28a%20%2B%20b%29%20%2F%202%0A%20%20constructor%0A%20%20%C2%B7%20linarith%0A%20%20%C2%B7%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (hab : a &lt; b) : ∃ c : ℝ, a &lt; c ∧ c &lt; b := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">use</span> (a + b) / <span class="n">2</span></span><span class="ln hs" data-l="3">  <span class="t">constructor</span></span><span class="ln hs" data-l="4">  · <span class="t">linarith</span></span><span class="ln hs" data-l="5">  · <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nhab : a &lt; b\n⊢ ∃ c, a &lt; c ∧ c &lt; b&quot;, &quot;2&quot;: &quot;case h\na b : ℝ\nhab : a &lt; b\n⊢ a &lt; (a + b) / 2 ∧ (a + b) / 2 &lt; b&quot;, &quot;3&quot;: &quot;case h.left\na b : ℝ\nhab : a &lt; b\n⊢ a &lt; (a + b) / 2\n\ncase h.right\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;4&quot;: &quot;case h.right\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (a b : ℝ) (hab : a &lt; b) : ∃ c : ℝ, a &lt; c ∧ c &lt; b := by</code></td><td><pre>a b : ℝ
+hab : a &lt; b
+⊢ ∃ c, a &lt; c ∧ c &lt; b</pre></td></tr><tr><td><code>use (a + b) / 2</code></td><td><pre>case h
+a b : ℝ
+hab : a &lt; b
+⊢ a &lt; (a + b) / 2 ∧ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>constructor</code></td><td><pre>case h.left
+a b : ℝ
+hab : a &lt; b
+⊢ a &lt; (a + b) / 2
+
+case h.right
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>case h.right
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>When you have <code>h : ∃ x, P x</code>, <code>obtain ⟨x, hx⟩ := h</code> extracts a witness <code>x</code> and its property <code>hx : P x</code>. In mathematics: “take such an <span class="math inline">\(x\)</span>”.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28h%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%205%20%3C%20n%20%E2%88%A7%20n%20%3C%207%29%20%3A%20%E2%88%83%20m%20%3A%20%E2%84%95%2C%204%20%3C%20m%20%3A%3D%20by%0A%20%20obtain%20%E2%9F%A8n%2C%20hn1%2C%20hn2%E2%9F%A9%20%3A%3D%20h%0A%20%20use%20n%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (h : ∃ n : ℕ, <span class="n">5</span> &lt; n ∧ n &lt; <span class="n">7</span>) : ∃ m : ℕ, <span class="n">4</span> &lt; m := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">obtain</span> ⟨n, hn1, hn2⟩ := h</span><span class="ln hs" data-l="3">  <span class="t">use</span> n</span><span class="ln hs" data-l="4">  <span class="t">omega</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;h : ∃ n, 5 &lt; n ∧ n &lt; 7\n⊢ ∃ m, 4 &lt; m&quot;, &quot;2&quot;: &quot;n : ℕ\nhn1 : 5 &lt; n\nhn2 : n &lt; 7\n⊢ ∃ m, 4 &lt; m&quot;, &quot;3&quot;: &quot;case h\nn : ℕ\nhn1 : 5 &lt; n\nhn2 : n &lt; 7\n⊢ 4 &lt; n&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (h : ∃ n : ℕ, 5 &lt; n ∧ n &lt; 7) : ∃ m : ℕ, 4 &lt; m := by</code></td><td><pre>h : ∃ n, 5 &lt; n ∧ n &lt; 7
+⊢ ∃ m, 4 &lt; m</pre></td></tr><tr><td><code>obtain ⟨n, hn1, hn2⟩ := h</code></td><td><pre>n : ℕ
+hn1 : 5 &lt; n
+hn2 : n &lt; 7
+⊢ ∃ m, 4 &lt; m</pre></td></tr><tr><td><code>use n</code></td><td><pre>case h
+n : ℕ
+hn1 : 5 &lt; n
+hn2 : n &lt; 7
+⊢ 4 &lt; n</pre></td></tr><tr><td><code>omega</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>Note that the pattern <code>⟨n, hn1, hn2⟩</code> takes apart two layers at once: first the “exists”, giving <code>n</code> and <code>5 &lt; n ∧ n &lt; 7</code>, then the “and”.</p>
+<p>Now read the fourth line of <code>grh</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">obtain</span> ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, <span class="n">1</span> / <span class="n">2</span> &lt; β ∧ β &lt; ρ.re := <span class="t">exists_between</span> hρ</span></code></pre></div>
+<p>Here <code>obtain</code> carries a type annotation: <code>obtain pattern : proposition := proof</code>. It first proves “there is <span class="math inline">\(\beta\)</span> with <span class="math inline">\(\frac12&lt;\beta&lt;\operatorname{Re}\rho\)</span>” using <code>exists_between hρ</code> (<code>exists_between</code> is a Mathlib lemma: if <span class="math inline">\(a&lt;b\)</span> there is <span class="math inline">\(c\)</span> with <span class="math inline">\(a&lt;c&lt;b\)</span>; and <code>hρ : 1 / 2 &lt; ρ.re</code>), then immediately takes it apart into <code>β</code>, <code>hβ : 1 / 2 &lt; β</code> and <code>hβρ : β &lt; ρ.re</code>. Writing out the proposition lets the reader see at a glance what was obtained. A simplified version lets us watch it in Lean:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28r%20%3A%20%E2%84%9D%29%20%28hr%20%3A%201%20%2F%202%20%3C%20r%29%20%3A%20%E2%88%83%20%CE%B2%20%3A%20%E2%84%9D%2C%201%20%2F%202%20%3C%20%CE%B2%20%E2%88%A7%20%CE%B2%20%3C%20r%20%E2%88%A7%20%CE%B2%20%E2%89%A0%20r%20%3A%3D%20by%0A%20%20obtain%20%E2%9F%A8%CE%B2%2C%20h%CE%B2%2C%20h%CE%B2r%E2%9F%A9%20%3A%20%E2%88%83%20%CE%B2%20%3A%20%E2%84%9D%2C%201%20%2F%202%20%3C%20%CE%B2%20%E2%88%A7%20%CE%B2%20%3C%20r%20%3A%3D%20exists_between%20hr%0A%20%20exact%20%E2%9F%A8%CE%B2%2C%20h%CE%B2%2C%20h%CE%B2r%2C%20h%CE%B2r.ne%E2%9F%A9" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (r : ℝ) (hr : <span class="n">1</span> / <span class="n">2</span> &lt; r) : ∃ β : ℝ, <span class="n">1</span> / <span class="n">2</span> &lt; β ∧ β &lt; r ∧ β ≠ r := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">obtain</span> ⟨β, hβ, hβr⟩ : ∃ β : ℝ, <span class="n">1</span> / <span class="n">2</span> &lt; β ∧ β &lt; r := <span class="t">exists_between</span> hr</span><span class="ln hs" data-l="3">  <span class="t">exact</span> ⟨β, hβ, hβr, hβr.ne⟩</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;r : ℝ\nhr : 1 / 2 &lt; r\n⊢ ∃ β, 1 / 2 &lt; β ∧ β &lt; r ∧ β ≠ r&quot;, &quot;2&quot;: &quot;r : ℝ\nhr : 1 / 2 &lt; r\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβr : β &lt; r\n⊢ ∃ β, 1 / 2 &lt; β ∧ β &lt; r ∧ β ≠ r&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (r : ℝ) (hr : 1 / 2 &lt; r) : ∃ β : ℝ, 1 / 2 &lt; β ∧ β &lt; r ∧ β ≠ r := by</code></td><td><pre>r : ℝ
+hr : 1 / 2 &lt; r
+⊢ ∃ β, 1 / 2 &lt; β ∧ β &lt; r ∧ β ≠ r</pre></td></tr><tr><td><code>obtain ⟨β, hβ, hβr⟩ : ∃ β : ℝ, 1 / 2 &lt; β ∧ β &lt; r := exists_between hr</code></td><td><pre>r : ℝ
+hr : 1 / 2 &lt; r
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβr : β &lt; r
+⊢ ∃ β, 1 / 2 &lt; β ∧ β &lt; r ∧ β ≠ r</pre></td></tr><tr><td><code>exact ⟨β, hβ, hβr, hβr.ne⟩</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The <code>hβr.ne</code> in the last line uses dot notation: <code>hβr : β &lt; r</code>, <code>hβr.ne : β ≠ r</code>, that is, <code>LT.lt.ne hβr</code>, “less than implies not equal”. Chapter 8 covers dot notation.</p>
+<h2 id="s5-5">5.5 Not: ¬P is P → False</h2>
+<p>In Lean, <code>¬P</code> is <strong>defined</strong> as <code>P → False</code>. So:</p>
+<ul>
+<li>To prove <code>¬P</code>: <code>intro hp</code>, then prove <code>False</code>, i.e. derive a contradiction.</li>
+<li>With <code>h : ¬P</code> and <code>hp : P</code> in hand, <code>h hp</code> is a proof of <code>False</code>. <code>exact absurd hp h</code> proves any goal from this contradictory pair. The <code>contradiction</code> tactic searches the hypotheses for such a contradiction automatically.</li>
+</ul>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%3C%20x%29%20%3A%20%C2%AC%20%28x%20%E2%89%A4%200%29%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) (hx : <span class="n">0</span> &lt; x) : ¬ (x ≤ <span class="n">0</span>) := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> h</span><span class="ln hs" data-l="3">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nhx : 0 &lt; x\n⊢ ¬x ≤ 0&quot;, &quot;2&quot;: &quot;x : ℝ\nhx : 0 &lt; x\nh : x ≤ 0\n⊢ False&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x : ℝ) (hx : 0 &lt; x) : ¬ (x ≤ 0) := by</code></td><td><pre>x : ℝ
+hx : 0 &lt; x
+⊢ ¬x ≤ 0</pre></td></tr><tr><td><code>intro h</code></td><td><pre>x : ℝ
+hx : 0 &lt; x
+h : x ≤ 0
+⊢ False</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>≠</code> is also a “not”: <code>a ≠ b</code> is defined as <code>¬ (a = b)</code>, i.e. <code>a = b → False</code>. So to prove <code>a ≠ b</code> you also <code>intro h</code> first and then derive a contradiction.</p>
+<p><strong>Proof by contradiction</strong> uses <code>by_contra h</code>: the negation of the goal is added as hypothesis <code>h</code>, and the goal becomes <code>False</code>.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28h%20%3A%20n%20%2A%20n%20%3D%2049%29%20%3A%20n%20%E2%89%A0%208%20%3A%3D%20by%0A%20%20by_contra%20hn%0A%20%20rw%20%5Bhn%5D%20at%20h%0A%20%20norm_num%20at%20h" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (n : ℕ) (h : n * n = <span class="n">49</span>) : n ≠ <span class="n">8</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">by_contra</span> hn</span><span class="ln hs" data-l="3">  <span class="t">rw</span> [hn] <span class="k">at</span> h</span><span class="ln hs" data-l="4">  <span class="t">norm_num</span> <span class="k">at</span> h</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;n : ℕ\nh : n * n = 49\n⊢ n ≠ 8&quot;, &quot;2&quot;: &quot;n : ℕ\nh : n * n = 49\nhn : n = 8\n⊢ False&quot;, &quot;3&quot;: &quot;n : ℕ\nh : 8 * 8 = 49\nhn : n = 8\n⊢ False&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (n : ℕ) (h : n * n = 49) : n ≠ 8 := by</code></td><td><pre>n : ℕ
+h : n * n = 49
+⊢ n ≠ 8</pre></td></tr><tr><td><code>by_contra hn</code></td><td><pre>n : ℕ
+h : n * n = 49
+hn : n = 8
+⊢ False</pre></td></tr><tr><td><code>rw [hn] at h</code></td><td><pre>n : ℕ
+h : 8 * 8 = 49
+hn : n = 8
+⊢ False</pre></td></tr><tr><td><code>norm_num at h</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The last line <code>norm_num at h</code> evaluates <code>h : 8 * 8 = 49</code> to <code>False</code>; with <code>False</code> in hand, the goal closes automatically.</p>
+<p><strong><code>push Not</code></strong> pushes negations inwards following De Morgan’s laws: <code>¬ ∀ x, P x</code> becomes <code>∃ x, ¬ P x</code>, <code>¬ (a &lt; b)</code> becomes <code>b ≤ a</code>, and so on. This tactic used to be called <code>push_neg</code>, and many tutorials (and two places in <code>grh-lean</code>) use the old name; in the Mathlib version used by this book and by <code>grh-lean</code>, <code>push_neg</code> still works but gives a warning “deprecated, use <code>push Not</code> instead”.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%C2%AC%20%E2%88%83%20x%20%3A%20%E2%84%9D%2C%20x%20%5E%202%20%3C%200%20%3A%3D%20by%0A%20%20push%20Not%0A%20%20intro%20x%0A%20%20positivity" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> : ¬ ∃ x : ℝ, x ^ <span class="n">2</span> &lt; <span class="n">0</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">push</span> Not</span><span class="ln hs" data-l="3">  <span class="t">intro</span> x</span><span class="ln hs" data-l="4">  <span class="t">positivity</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ¬∃ x, x ^ 2 &lt; 0&quot;, &quot;2&quot;: &quot;⊢ ∀ (x : ℝ), 0 ≤ x ^ 2&quot;, &quot;3&quot;: &quot;x : ℝ\n⊢ 0 ≤ x ^ 2&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example : ¬ ∃ x : ℝ, x ^ 2 &lt; 0 := by</code></td><td><pre>⊢ ¬∃ x, x ^ 2 &lt; 0</pre></td></tr><tr><td><code>push Not</code></td><td><pre>⊢ ∀ (x : ℝ), 0 ≤ x ^ 2</pre></td></tr><tr><td><code>intro x</code></td><td><pre>x : ℝ
+⊢ 0 ≤ x ^ 2</pre></td></tr><tr><td><code>positivity</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<h2 id="s5-6">5.6 If and only if</h2>
+<p><code>P ↔︎ Q</code> is implication in both directions. To prove it, <code>constructor</code> splits it into the two goals <code>P → Q</code> and <code>Q → P</code>. When you have <code>h : P ↔︎ Q</code>, then <code>h.1 : P → Q</code> (also written <code>h.mp</code>) and <code>h.2 : Q → P</code> (<code>h.mpr</code>); you can also use <code>rw [h]</code> to replace <code>P</code> with <code>Q</code> in the goal.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%202%20%2A%20x%20%3D%206%20%E2%86%94%20x%20%3D%203%20%3A%3D%20by%0A%20%20constructor%0A%20%20%C2%B7%20intro%20h%0A%20%20%20%20linarith%0A%20%20%C2%B7%20intro%20h%0A%20%20%20%20rw%20%5Bh%5D%0A%20%20%20%20norm_num" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) : <span class="n">2</span> * x = <span class="n">6</span> ↔ x = <span class="n">3</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">constructor</span></span><span class="ln hs" data-l="3">  · <span class="t">intro</span> h</span><span class="ln hs" data-l="4">    <span class="t">linarith</span></span><span class="ln hs" data-l="5">  · <span class="t">intro</span> h</span><span class="ln hs" data-l="6">    <span class="t">rw</span> [h]</span><span class="ln hs" data-l="7">    <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\n⊢ 2 * x = 6 ↔ x = 3&quot;, &quot;2&quot;: &quot;case mp\nx : ℝ\n⊢ 2 * x = 6 → x = 3\n\ncase mpr\nx : ℝ\n⊢ x = 3 → 2 * x = 6&quot;, &quot;3&quot;: &quot;case mp\nx : ℝ\nh : 2 * x = 6\n⊢ x = 3&quot;, &quot;4&quot;: &quot;case mpr\nx : ℝ\n⊢ x = 3 → 2 * x = 6&quot;, &quot;5&quot;: &quot;case mpr\nx : ℝ\nh : x = 3\n⊢ 2 * x = 6&quot;, &quot;6&quot;: &quot;case mpr\nx : ℝ\nh : x = 3\n⊢ 2 * 3 = 6&quot;, &quot;7&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x : ℝ) : 2 * x = 6 ↔ x = 3 := by</code></td><td><pre>x : ℝ
+⊢ 2 * x = 6 ↔ x = 3</pre></td></tr><tr><td><code>constructor</code></td><td><pre>case mp
+x : ℝ
+⊢ 2 * x = 6 → x = 3
+
+case mpr
+x : ℝ
+⊢ x = 3 → 2 * x = 6</pre></td></tr><tr><td><code>· intro h</code></td><td><pre>case mp
+x : ℝ
+h : 2 * x = 6
+⊢ x = 3</pre></td></tr><tr><td><code>linarith</code></td><td><pre>case mpr
+x : ℝ
+⊢ x = 3 → 2 * x = 6</pre></td></tr><tr><td><code>· intro h</code></td><td><pre>case mpr
+x : ℝ
+h : x = 3
+⊢ 2 * x = 6</pre></td></tr><tr><td><code>rw [h]</code></td><td><pre>case mpr
+x : ℝ
+h : x = 3
+⊢ 2 * 3 = 6</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>grh-lean</code> uses <code>.1</code> and <code>.2</code> a lot. For example <code>sub_pos.2 hβ</code> in the proof of <code>grh</code>: Mathlib’s <code>sub_pos : 0 &lt; a - b ↔︎ b &lt; a</code>, and <code>sub_pos.2</code> goes from right to left, turning <code>hβ : 1 / 2 &lt; β</code> into <code>0 &lt; β - 1 / 2</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28%CE%B2%20%3A%20%E2%84%9D%29%20%28h%CE%B2%20%3A%201%20%2F%202%20%3C%20%CE%B2%29%20%3A%200%20%3C%20%CE%B2%20-%201%20%2F%202%20%3A%3D%20sub_pos.2%20h%CE%B2%0A%23check%20%40sub_pos" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (β : ℝ) (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β) : <span class="n">0</span> &lt; β - <span class="n">1</span> / <span class="n">2</span> := sub_pos.<span class="n">2</span> hβ</span><span class="ln" data-l="2"><span class="h">#check</span> @sub_pos</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ @sub_pos : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LT α] [AddRightStrictMono α] {a b : α}, 0 &lt; a - b ↔ b &lt; a</pre></div></div>
+<h2 id="s5-7">5.7 For all: intro and specialization</h2>
+<p>If the goal is <code>∀ x, P x</code>, use <code>intro x</code>. If you have <code>h : ∀ x, P x</code>, apply it to a concrete <code>a</code>: <code>h a : P a</code>. <code>specialize h a</code> replaces the hypothesis <code>h</code> itself with <code>h a</code>.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%28h%20%3A%20%E2%88%80%20n%2C%20f%20n%20%3D%202%20%2A%20n%29%20%3A%20f%203%20%2B%20f%204%20%3D%2014%20%3A%3D%20by%0A%20%20rw%20%5Bh%203%2C%20h%204%5D" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (f : ℕ → ℕ) (h : ∀ n, f n = <span class="n">2</span> * n) : f <span class="n">3</span> + f <span class="n">4</span> = <span class="n">14</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h <span class="n">3</span>, h <span class="n">4</span>]</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;f : ℕ → ℕ\nh : ∀ (n : ℕ), f n = 2 * n\n⊢ f 3 + f 4 = 14&quot;, &quot;2&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (f : ℕ → ℕ) (h : ∀ n, f n = 2 * n) : f 3 + f 4 = 14 := by</code></td><td><pre>f : ℕ → ℕ
+h : ∀ (n : ℕ), f n = 2 * n
+⊢ f 3 + f 4 = 14</pre></td></tr><tr><td><code>rw [h 3, h 4]</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>Most theorems in <code>grh-lean</code> have the shape “for all … if … then …”, so using one always means feeding it concrete objects and proofs as arguments, as we saw in Chapter 3.</p>
+<h2 id="s5-8">5.8 Case splits: by_cases</h2>
+<p><code>by_cases h : P</code> splits into two cases: <code>h : P</code> and <code>h : ¬P</code>. It relies on excluded middle, which is always available in Mathlib.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%E2%89%A4%20%7Cx%7C%20%3A%3D%20by%0A%20%20by_cases%20h%20%3A%200%20%E2%89%A4%20x%0A%20%20%C2%B7%20rw%20%5Babs_of_nonneg%20h%5D%0A%20%20%C2%B7%20push%20Not%20at%20h%0A%20%20%20%20rw%20%5Babs_of_neg%20h%5D%0A%20%20%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) : x ≤ |x| := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">by_cases</span> h : <span class="n">0</span> ≤ x</span><span class="ln hs" data-l="3">  · <span class="t">rw</span> [abs_of_nonneg h]</span><span class="ln hs" data-l="4">  · <span class="t">push</span> Not <span class="k">at</span> h</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [abs_of_neg h]</span><span class="ln hs" data-l="6">    <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\n⊢ x ≤ |x|&quot;, &quot;2&quot;: &quot;case pos\nx : ℝ\nh : 0 ≤ x\n⊢ x ≤ |x|\n\ncase neg\nx : ℝ\nh : ¬0 ≤ x\n⊢ x ≤ |x|&quot;, &quot;3&quot;: &quot;case neg\nx : ℝ\nh : ¬0 ≤ x\n⊢ x ≤ |x|&quot;, &quot;4&quot;: &quot;case neg\nx : ℝ\nh : x &lt; 0\n⊢ x ≤ |x|&quot;, &quot;5&quot;: &quot;case neg\nx : ℝ\nh : x &lt; 0\n⊢ x ≤ -x&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example (x : ℝ) : x ≤ |x| := by</code></td><td><pre>x : ℝ
+⊢ x ≤ |x|</pre></td></tr><tr><td><code>by_cases h : 0 ≤ x</code></td><td><pre>case pos
+x : ℝ
+h : 0 ≤ x
+⊢ x ≤ |x|
+
+case neg
+x : ℝ
+h : ¬0 ≤ x
+⊢ x ≤ |x|</pre></td></tr><tr><td><code>· rw [abs_of_nonneg h]</code></td><td><pre>case neg
+x : ℝ
+h : ¬0 ≤ x
+⊢ x ≤ |x|</pre></td></tr><tr><td><code>· push Not at h</code></td><td><pre>case neg
+x : ℝ
+h : x &lt; 0
+⊢ x ≤ |x|</pre></td></tr><tr><td><code>rw [abs_of_neg h]</code></td><td><pre>case neg
+x : ℝ
+h : x &lt; 0
+⊢ x ≤ -x</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>abs_of_nonneg : 0 ≤ a → |a| = a</code>, <code>abs_of_neg : a &lt; 0 → |a| = -a</code>. Incidentally, Mathlib already has this result under the name <code>le_abs_self</code>.</p>
+<h2 id="s5-9">5.9 obtain pattern cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Takes apart</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>⟨a, b⟩</code></td>
+<td>and, exists, structures</td>
+<td><code>obtain ⟨x, hx⟩ := h</code></td>
+</tr>
+<tr class="even">
+<td><code>⟨a, b, c⟩</code></td>
+<td>nested and/exists</td>
+<td><code>obtain ⟨β, hβ, hβρ⟩ := …</code></td>
+</tr>
+<tr class="odd">
+<td><code>a \| b</code></td>
+<td>or</td>
+<td><code>obtain h1 \| h2 := h</code></td>
+</tr>
+<tr class="even">
+<td><code>rfl</code></td>
+<td>equation with a variable; substitute</td>
+<td><code>obtain rfl \| hρ_ne := eq_or_ne ρ 1</code></td>
+</tr>
+<tr class="odd">
+<td><code>_</code></td>
+<td>leave unnamed</td>
+<td><code>obtain ⟨x, _⟩ := h</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>discard this component</td>
+<td><code>obtain ⟨x, -⟩ := h</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>rcases h with pattern</code> and <code>obtain pattern := h</code> are two spellings of the same thing; <code>rcases</code> is the older name.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>The state contains <code>h : ∃ x : ℝ, 0 &lt; x ∧ x ^ 2 = 2</code>. To get <code>x</code>, <code>hx : 0 &lt; x</code> and <code>hx2 : x ^ 2 = 2</code>, which line should you write?</p>
+<ol type="1">
+<li><code>obtain ⟨x, hx, hx2⟩ := h</code></li>
+<li><code>obtain x | hx | hx2 := h</code></li>
+<li><code>use x</code></li>
+<li><code>intro x hx hx2</code></li>
+</ol>
+<p>Answer: 1. “Exists” and “and” are both taken apart with angle brackets, in a single pattern. <code>|</code> is for “or”; <code>use</code> proves an “exists”; <code>intro</code> works on the goal, not on hypotheses.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Every connective has two faces: how to prove it as a goal and how to use it as a hypothesis (the table at the start of this chapter).</li>
+<li><code>obtain pattern := h</code> takes a hypothesis apart: <code>⟨ , ⟩</code> for and/exists, <code>|</code> for or, <code>rfl</code> to substitute. A type annotation can be added: <code>obtain pattern : proposition := proof</code>.</li>
+<li><code>use a</code> supplies a witness for an exists; <code>left</code> and <code>right</code> pick a side of an or.</li>
+<li><code>¬P</code> is <code>P → False</code>; <code>by_contra</code> argues by contradiction, <code>push Not</code> (formerly <code>push_neg</code>) tidies negations, <code>by_cases</code> splits cases.</li>
+<li><code>h.1</code> and <code>h.2</code> extract the two directions of an iff.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Prove <code>example (P Q : Prop) (h : P ∨ Q) : Q ∨ P</code>.</li>
+<li>Prove <code>example (x : ℝ) (h : x ^ 2 = 4) (hx : 0 &lt; x) : x = 2</code>. (Hint: <code>have : (x - 2) * (x + 2) = 0 := by ring_nf; linarith</code>, then split into two cases with Mathlib’s <code>mul_eq_zero</code>.)</li>
+<li>Prove <code>example : ∃ x : ℤ, x ^ 2 = 9 ∧ x &lt; 0</code>.</li>
+<li>Prove <code>example (f : ℕ → ℕ) (h : ∃ n, f n = 0) (hf : ∀ n, f n ≠ 0 → f (n + 1) = 0) : ∃ n, f n = 0 ∨ f (n + 1) = 0</code>.</li>
+<li>Prove <code>example (x : ℝ) : ¬ (x &lt; x)</code>.</li>
+<li>Prove <code>example (n : ℕ) : n % 2 = 0 ∨ n % 2 = 1</code> with <code>by_cases</code>, or in one step with <code>omega</code>.</li>
+<li>★ Simplify <code>¬ ∀ ε &gt; 0, ∃ δ &gt; 0, ∀ x, |x| &lt; δ → |f x| &lt; ε</code> with <code>push Not</code>, and write down the simplified proposition (write it yourself first, then let Lean check).</li>
+</ol>
+</div>
+<h2 id="s5-10">Hints and answers</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A8%20Q%29%20%3A%20Q%20%E2%88%A8%20P%20%3A%3D%20by%0A%20%20obtain%20hp%20%7C%20hq%20%3A%3D%20h%0A%20%20%C2%B7%20right%0A%20%20%20%20exact%20hp%0A%20%20%C2%B7%20left%0A%20%20%20%20exact%20hq%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28h%20%3A%20x%20%5E%202%20%3D%204%29%20%28hx%20%3A%200%20%3C%20x%29%20%3A%20x%20%3D%202%20%3A%3D%20by%0A%20%20have%20h%27%20%3A%20%28x%20-%202%29%20%2A%20%28x%20%2B%202%29%20%3D%200%20%3A%3D%20by%20ring_nf%3B%20linarith%0A%20%20obtain%20h1%20%7C%20h2%20%3A%3D%20mul_eq_zero.1%20h%27%0A%20%20%C2%B7%20linarith%0A%20%20%C2%B7%20linarith%0A%0Aexample%20%3A%20%E2%88%83%20x%20%3A%20%E2%84%A4%2C%20x%20%5E%202%20%3D%209%20%E2%88%A7%20x%20%3C%200%20%3A%3D%20by%0A%20%20use%20-3%0A%20%20norm_num%0A%0Aexample%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%28h%20%3A%20%E2%88%83%20n%2C%20f%20n%20%3D%200%29%20%28hf%20%3A%20%E2%88%80%20n%2C%20f%20n%20%E2%89%A0%200%20%E2%86%92%20f%20%28n%20%2B%201%29%20%3D%200%29%20%3A%0A%20%20%20%20%E2%88%83%20n%2C%20f%20n%20%3D%200%20%E2%88%A8%20f%20%28n%20%2B%201%29%20%3D%200%20%3A%3D%20by%0A%20%20obtain%20%E2%9F%A8n%2C%20hn%E2%9F%A9%20%3A%3D%20h%0A%20%20exact%20%E2%9F%A8n%2C%20Or.inl%20hn%E2%9F%A9%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%C2%AC%20%28x%20%3C%20x%29%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20linarith%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20n%20%25%202%20%3D%200%20%E2%88%A8%20n%20%25%202%20%3D%201%20%3A%3D%20by%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (h : P ∨ Q) : Q ∨ P := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">obtain</span> hp | hq := h</span><span class="ln" data-l="3">  · <span class="t">right</span></span><span class="ln" data-l="4">    <span class="t">exact</span> hp</span><span class="ln" data-l="5">  · <span class="t">left</span></span><span class="ln" data-l="6">    <span class="t">exact</span> hq</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">example</span> (x : ℝ) (h : x ^ <span class="n">2</span> = <span class="n">4</span>) (hx : <span class="n">0</span> &lt; x) : x = <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="k">have</span> h&#x27; : (x - <span class="n">2</span>) * (x + <span class="n">2</span>) = <span class="n">0</span> := <span class="k">by</span> <span class="t">ring_nf</span>; <span class="t">linarith</span></span><span class="ln" data-l="10">  <span class="t">obtain</span> h1 | h2 := mul_eq_zero.<span class="n">1</span> h&#x27;</span><span class="ln" data-l="11">  · <span class="t">linarith</span></span><span class="ln" data-l="12">  · <span class="t">linarith</span></span><span class="ln" data-l="13"> </span><span class="ln" data-l="14"><span class="k">example</span> : ∃ x : ℤ, x ^ <span class="n">2</span> = <span class="n">9</span> ∧ x &lt; <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="15">  <span class="t">use</span> -<span class="n">3</span></span><span class="ln" data-l="16">  <span class="t">norm_num</span></span><span class="ln" data-l="17"> </span><span class="ln" data-l="18"><span class="k">example</span> (f : ℕ → ℕ) (h : ∃ n, f n = <span class="n">0</span>) (hf : ∀ n, f n ≠ <span class="n">0</span> → f (n + <span class="n">1</span>) = <span class="n">0</span>) :</span><span class="ln" data-l="19">    ∃ n, f n = <span class="n">0</span> ∨ f (n + <span class="n">1</span>) = <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="20">  <span class="t">obtain</span> ⟨n, hn⟩ := h</span><span class="ln" data-l="21">  <span class="t">exact</span> ⟨n, Or.inl hn⟩</span><span class="ln" data-l="22"> </span><span class="ln" data-l="23"><span class="k">example</span> (x : ℝ) : ¬ (x &lt; x) := <span class="k">by</span></span><span class="ln" data-l="24">  <span class="t">intro</span> h</span><span class="ln" data-l="25">  <span class="t">linarith</span></span><span class="ln" data-l="26"> </span><span class="ln" data-l="27"><span class="k">example</span> (n : ℕ) : n % <span class="n">2</span> = <span class="n">0</span> ∨ n % <span class="n">2</span> = <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="28">  <span class="t">omega</span></span></code></pre></div>
+<p>In exercise 2, the second case <code>h2 : x + 2 = 0</code> contradicts <code>hx : 0 &lt; x</code>; once <code>linarith</code> finds the contradiction it can prove any goal. In exercise 4, <code>hf</code> is not actually needed; <code>Or.inl hn</code> is the term form of the left side of an “or”, equivalent to the tactics <code>left; exact hn</code>.</p>
+<p><strong>7.</strong> The simplified form is “there is <span class="math inline">\(\varepsilon&gt;0\)</span> such that for every <span class="math inline">\(\delta&gt;0\)</span> there is <span class="math inline">\(x\)</span> with <span class="math inline">\(|x|&lt;\delta\)</span> and <span class="math inline">\(\varepsilon\le|f(x)|\)</span>”.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28f%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28h%20%3A%20%C2%AC%20%E2%88%80%20%CE%B5%20%3E%200%2C%20%E2%88%83%20%CE%B4%20%3E%200%2C%20%E2%88%80%20x%2C%20%7Cx%7C%20%3C%20%CE%B4%20%E2%86%92%20%7Cf%20x%7C%20%3C%20%CE%B5%29%20%3A%0A%20%20%20%20%E2%88%83%20%CE%B5%20%3E%200%2C%20%E2%88%80%20%CE%B4%20%3E%200%2C%20%E2%88%83%20x%2C%20%7Cx%7C%20%3C%20%CE%B4%20%E2%88%A7%20%CE%B5%20%E2%89%A4%20%7Cf%20x%7C%20%3A%3D%20by%0A%20%20push%20Not%20at%20h%0A%20%20exact%20h" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (f : ℝ → ℝ) (h : ¬ ∀ ε &gt; <span class="n">0</span>, ∃ δ &gt; <span class="n">0</span>, ∀ x, |x| &lt; δ → |f x| &lt; ε) :</span><span class="ln hs" data-l="2">    ∃ ε &gt; <span class="n">0</span>, ∀ δ &gt; <span class="n">0</span>, ∃ x, |x| &lt; δ ∧ ε ≤ |f x| := <span class="k">by</span></span><span class="ln hs" data-l="3">  <span class="t">push</span> Not <span class="k">at</span> h</span><span class="ln hs" data-l="4">  <span class="t">exact</span> h</span></code></pre><div class="stp" data-steps="{&quot;2&quot;: &quot;f : ℝ → ℝ\nh : ¬∀ ε &gt; 0, ∃ δ &gt; 0, ∀ (x : ℝ), |x| &lt; δ → |f x| &lt; ε\n⊢ ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|&quot;, &quot;3&quot;: &quot;f : ℝ → ℝ\nh : ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|\n⊢ ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x| := by</code></td><td><pre>f : ℝ → ℝ
+h : ¬∀ ε &gt; 0, ∃ δ &gt; 0, ∀ (x : ℝ), |x| &lt; δ → |f x| &lt; ε
+⊢ ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|</pre></td></tr><tr><td><code>push Not at h</code></td><td><pre>f : ℝ → ℝ
+h : ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|
+⊢ ∃ ε &gt; 0, ∀ δ &gt; 0, ∃ x, |x| &lt; δ ∧ ε ≤ |f x|</pre></td></tr><tr><td><code>exact h</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<div class="pn"><a href="ch04.html">← Chapter 4 Tactic mode: reading the proof state</a><span></span><a href="ch06.html">Chapter 6 Computation and inequalities: let the machine do the chores →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

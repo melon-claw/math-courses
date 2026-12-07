@@ -1,0 +1,2798 @@
+{
+"3af6568745b123fe": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "5"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "1267650600228229401496703205376"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "1"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "\"Hello, Lean\""
+}
+],
+"ok": true
+},
+"c250dcfd8f544786": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "2 + 3 : ℕ"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "\"Hello\" : String"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "2 : ℝ"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "Nat.Prime (p : ℕ) : Prop"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "ℝ : Type"
+}
+],
+"ok": true
+},
+"11a8e649ea7beabf": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "3"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "3"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "-4"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "7 / 2"
+}
+],
+"ok": true
+},
+"9f6695aec2a2ac50": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "0"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "-3"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "0"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "0"
+}
+],
+"ok": true
+},
+"491b326928ff4492": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "Real.ofCauchy (sorry /- 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, ... -/)"
+}
+],
+"ok": true
+},
+"c2b6e624631d5129": {
+"file": "ch01.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "error",
+"text": "failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.sqrt', which is 'noncomputable'"
+}
+],
+"ok": true
+},
+"1de64e36ea6889b8": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 8,
+"col": 0,
+"sev": "information",
+"text": "17"
+}
+],
+"ok": true
+},
+"c5c60cfe62ddd31d": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "3"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "10"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "11"
+}
+],
+"ok": true
+},
+"23d166bcd8a30ca2": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "-1"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "2"
+}
+],
+"ok": true
+},
+"4ee203b2d5797574": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "1 / 2 : ℕ"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "1 / 2 : ℝ"
+}
+],
+"ok": true
+},
+"329a0b139dd98e3e": {
+"file": "ch01.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "Nat.Prime 7 : Prop"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "2 + 2 = 5 : Prop"
+}
+],
+"ok": true
+},
+"0067d5a95a80ca25": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "26"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "fun x => x ^ 2 + 1 : ℕ → ℕ"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "fun x => x ^ 2 + 1 : ℝ → ℝ"
+}
+],
+"ok": true
+},
+"7a71f42686fd96af": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "49"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "17"
+}
+],
+"ok": true
+},
+"712db041866c3d06": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "144"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "144"
+},
+{
+"line": 7,
+"col": 0,
+"sev": "information",
+"text": "square (x : ℕ) : ℕ"
+}
+],
+"ok": true
+},
+"6dd6d79fd6800fb6": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "add (x y : ℕ) : ℕ"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "add 3 : ℕ → ℕ"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "7"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "7"
+}
+],
+"ok": true
+},
+"3021cda40bcfcd25": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "5"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "\"abc\""
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "myId {α : Type} (a : α) : α"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "@myId : {α : Type} → α → α"
+},
+{
+"line": 7,
+"col": 0,
+"sev": "information",
+"text": "myId : ℕ → ℕ"
+}
+],
+"ok": true
+},
+"58041e8d3836b2b9": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "120"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "265252859812191058636308480000000"
+}
+],
+"ok": true
+},
+"10e76e1a2e552214": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 8,
+"col": 0,
+"sev": "information",
+"text": "22"
+},
+{
+"line": 9,
+"col": 0,
+"sev": "information",
+"text": "11"
+},
+{
+"line": 10,
+"col": 0,
+"sev": "information",
+"text": "49"
+}
+],
+"ok": true
+},
+"2d55b19d95161f30": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "-27"
+}
+],
+"ok": true
+},
+"6a2770de628609d0": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "fun x f => f (f x) : ℕ → (ℕ → ℕ) → ℕ"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "12"
+}
+],
+"ok": true
+},
+"72ee0ce68abf3aab": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "832040"
+}
+],
+"ok": true
+},
+"e82514f9759ad434": {
+"file": "ch02.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "11"
+}
+],
+"ok": true
+},
+"23e2a4320154fb57": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "2 + 2 = 4 : Prop"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "2 + 2 = 5 : Prop"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "∀ (n : ℕ), n + 0 = n : Prop"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "True : Prop"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "False : Prop"
+}
+],
+"ok": true
+},
+"b77c7bb08cbeff87": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "two_add_two : 2 + 2 = 4"
+}
+],
+"ok": true
+},
+"3172f08e257f1e22": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"dbff1b595214a1d5": {
+"file": "ch03.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 23,
+"sev": "error",
+"text": "Type mismatch\n  rfl\nhas type\n  ?m.16 = ?m.16\nbut is expected to have type\n  2 + 2 = 5"
+}
+],
+"ok": true
+},
+"621983af0ef41ac1": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"1001580a8c984539": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "add_zero' (n : ℕ) : n + 0 = n"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "add_zero'' (n : ℕ) : n + 0 = n"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "add_zero' 5 : 5 + 0 = 5"
+}
+],
+"ok": true
+},
+"1d6eb07a94cea89b": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "add_comm.{u_1} {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "mul_pos.{u_1} {α : Type u_1} [MulZeroClass α] {a b : α} [Preorder α] [PosMulStrictMono α] (ha : 0 < a) (hb : 0 < b) :\n  0 < a * b"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "add_comm 2 3 : 2 + 3 = 3 + 2"
+}
+],
+"ok": true
+},
+"72731e9cd8478890": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"a4e75046f5287cff": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"f178f58c8bf75028": {
+"file": "ch03.md",
+"classes": [
+"lean",
+"sorry"
+],
+"msgs": [
+{
+"line": 1,
+"col": 8,
+"sev": "warning",
+"text": "declaration uses `sorry`"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "'my_hard_theorem' depends on axioms: [propext, sorryAx]"
+}
+],
+"ok": true
+},
+"24edd8ddc46f7814": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "'real_mul_pos' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
+],
+"ok": true
+},
+"bee951a6626499ab": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"a37e22d0f74cb505": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"57f06a9378111489": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "le_refl.{u_1} {α : Type u_1} [Preorder α] (a : α) : a ≤ a"
+}
+],
+"ok": true
+},
+"79c986c6caa3a22f": {
+"file": "ch03.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"bbb066160885b66e": {
+"file": "ch03.md",
+"classes": [
+"lean",
+"sorry"
+],
+"msgs": [
+{
+"line": 1,
+"col": 8,
+"sev": "warning",
+"text": "declaration uses `sorry`"
+}
+],
+"ok": true
+},
+"489ca995807c4152": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "P Q : Prop\nhp : P\nhq : Q\n⊢ P ∧ Q",
+"2": "case left\nP Q : Prop\nhp : P\nhq : Q\n⊢ P\n\ncase right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q",
+"3": "case right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"c1f261d3845d58b1": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "P Q R : Prop\n⊢ (P → Q) → (Q → R) → P → R",
+"2": "P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ R",
+"3": "P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ Q",
+"4": "P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ P",
+"5": ""
+},
+"msgs": [],
+"ok": true
+},
+"6d4b598a160c452e": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a * b + a",
+"2": "case hbc\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a * b\n\ncase ha\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a",
+"3": "case hbc.ha\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a\n\ncase hb\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < b",
+"4": "case hb\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < b",
+"5": "case ha\na b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"cb41c4a255322c7d": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ a = 3 * c",
+"2": "a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ b + c = 3 * c",
+"3": "a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ 2 * c + c = 3 * c",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"590d4d0385b19373": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ x * y = 18",
+"2": "x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ 2 * 3 * 3 = 18",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"d4bddb52cf249386": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nh : a + b = 5\nh' : b = 2\n⊢ a = 3",
+"2": "a b : ℝ\nh : a + 2 = 5\nh' : b = 2\n⊢ a = 3",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"97ce5053b761036d": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nha : 0 < a\nhb : 0 < b\n⊢ 0 < a ^ 2 + a * b",
+"2": "a b : ℝ\nha : 0 < a\nhb : 0 < b\nh1 : 0 < a ^ 2\n⊢ 0 < a ^ 2 + a * b",
+"3": "a b : ℝ\nha : 0 < a\nhb : 0 < b\nh1 : 0 < a ^ 2\nh2 : 0 < a * b\n⊢ 0 < a ^ 2 + a * b",
+"4": "a b : ℝ\nha : 0 < a\nhb : 0 < b\nh1 : 0 < a ^ 2\nh2 : 0 < a * b\n⊢ 0 < a ^ 2 + a * b",
+"5": ""
+},
+"msgs": [],
+"ok": true
+},
+"2f5b882ddf7dcbd4": {
+"file": "ch04.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 2,
+"sev": "error",
+"text": "Type mismatch\n  hq\nhas type\n  Q\nbut is expected to have type\n  P"
+}
+],
+"ok": true
+},
+"48b6edc8cc57b57f": {
+"file": "ch04.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 50,
+"sev": "error",
+"text": "unsolved goals\ncase right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q"
+}
+],
+"ok": true
+},
+"121bf89ed891bf6a": {
+"file": "ch04.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 6,
+"sev": "error",
+"text": "Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  a\nin the target expression\n  c + 1 = c + 1 + 0\n\na b c : ℕ\nh : a = b\n⊢ c + 1 = c + 1 + 0"
+}
+],
+"ok": true
+},
+"5592c58182d0d885": {
+"file": "ch04.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 2,
+"sev": "information",
+"text": "Try this:\n  [apply] exact add_le_add_left hab c"
+}
+],
+"ok": true
+},
+"a1c490c7dd8448e6": {
+"file": "ch04.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"b1472b7786153c34": {
+"file": "ch04.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nh : 2 * x + 1 = 7\n⊢ x ^ 2 = 9",
+"2": "x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ x ^ 2 = 9",
+"3": "x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ 3 ^ 2 = 9",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"cd5976bf0b5b9956": {
+"file": "ch04.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"adaaa40ec73b021e": {
+"file": "ch04.md",
+"classes": [
+"fail",
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 6,
+"sev": "error",
+"text": "No goals to be solved"
+}
+],
+"ok": true
+},
+"f3ce01db2ccc07f2": {
+"file": "ch04.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 2,
+"sev": "information",
+"text": "Try this:\n  [apply] exact PosMulMono.mul_le_mul_of_nonneg_left ha hbc"
+}
+],
+"ok": true
+},
+"b57a5848bf611eab": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x y : ℝ\nh : 0 < x ∧ x < y\n⊢ 0 < y",
+"2": "x y : ℝ\nhx : 0 < x\nhxy : x < y\n⊢ 0 < y",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"b765c0ec52e29416": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nh : x = 1 ∨ x = -1\n⊢ x ^ 2 = 1",
+"2": "case inl\nx : ℝ\nh1 : x = 1\n⊢ x ^ 2 = 1\n\ncase inr\nx : ℝ\nh2 : x = -1\n⊢ x ^ 2 = 1",
+"3": "case inl\nx : ℝ\nh1 : x = 1\n⊢ 1 ^ 2 = 1",
+"4": "case inr\nx : ℝ\nh2 : x = -1\n⊢ x ^ 2 = 1",
+"5": "case inr\nx : ℝ\nh2 : x = -1\n⊢ (-1) ^ 2 = 1",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"1676868292144159": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "f : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\n⊢ f x = 1",
+"2": "case inl\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\n⊢ f 0 = 1\n\ncase inr\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\nhx : x ≠ 0\n⊢ f x = 1",
+"3": "case inr\nf : ℝ → ℝ\nhf : ∀ (y : ℝ), y ≠ 0 → f y = 1\nh0 : f 0 = 1\nx : ℝ\nhx : x ≠ 0\n⊢ f x = 1",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"1302cab2137d127d": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ∃ n, n * n = 144 ∧ 10 < n",
+"2": "case h\n⊢ 12 * 12 = 144 ∧ 10 < 12",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"4b045f2a13fd8536": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nhab : a < b\n⊢ ∃ c, a < c ∧ c < b",
+"2": "case h\na b : ℝ\nhab : a < b\n⊢ a < (a + b) / 2 ∧ (a + b) / 2 < b",
+"3": "case h.left\na b : ℝ\nhab : a < b\n⊢ a < (a + b) / 2\n\ncase h.right\na b : ℝ\nhab : a < b\n⊢ (a + b) / 2 < b",
+"4": "case h.right\na b : ℝ\nhab : a < b\n⊢ (a + b) / 2 < b",
+"5": ""
+},
+"msgs": [],
+"ok": true
+},
+"1e14c847f8ad7761": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "h : ∃ n, 5 < n ∧ n < 7\n⊢ ∃ m, 4 < m",
+"2": "n : ℕ\nhn1 : 5 < n\nhn2 : n < 7\n⊢ ∃ m, 4 < m",
+"3": "case h\nn : ℕ\nhn1 : 5 < n\nhn2 : n < 7\n⊢ 4 < n",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"10f58b76e0cb7a5d": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "r : ℝ\nhr : 1 / 2 < r\n⊢ ∃ β, 1 / 2 < β ∧ β < r ∧ β ≠ r",
+"2": "r : ℝ\nhr : 1 / 2 < r\nβ : ℝ\nhβ : 1 / 2 < β\nhβr : β < r\n⊢ ∃ β, 1 / 2 < β ∧ β < r ∧ β ≠ r",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"1d0ca76766693a48": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nhx : 0 < x\n⊢ ¬x ≤ 0",
+"2": "x : ℝ\nhx : 0 < x\nh : x ≤ 0\n⊢ False",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"c5f21c77b6024d44": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "n : ℕ\nh : n * n = 49\n⊢ n ≠ 8",
+"2": "n : ℕ\nh : n * n = 49\nhn : n = 8\n⊢ False",
+"3": "n : ℕ\nh : 8 * 8 = 49\nhn : n = 8\n⊢ False",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"8e890d210b72edb7": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ¬∃ x, x ^ 2 < 0",
+"2": "⊢ ∀ (x : ℝ), 0 ≤ x ^ 2",
+"3": "x : ℝ\n⊢ 0 ≤ x ^ 2",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"a693534fee9e37ec": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\n⊢ 2 * x = 6 ↔ x = 3",
+"2": "case mp\nx : ℝ\n⊢ 2 * x = 6 → x = 3\n\ncase mpr\nx : ℝ\n⊢ x = 3 → 2 * x = 6",
+"3": "case mp\nx : ℝ\nh : 2 * x = 6\n⊢ x = 3",
+"4": "case mpr\nx : ℝ\n⊢ x = 3 → 2 * x = 6",
+"5": "case mpr\nx : ℝ\nh : x = 3\n⊢ 2 * x = 6",
+"6": "case mpr\nx : ℝ\nh : x = 3\n⊢ 2 * 3 = 6",
+"7": ""
+},
+"msgs": [],
+"ok": true
+},
+"7b03195d89f14ed2": {
+"file": "ch05.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@sub_pos : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LT α] [AddRightStrictMono α] {a b : α}, 0 < a - b ↔ b < a"
+}
+],
+"ok": true
+},
+"ce2539536418a273": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "f : ℕ → ℕ\nh : ∀ (n : ℕ), f n = 2 * n\n⊢ f 3 + f 4 = 14",
+"2": ""
+},
+"msgs": [],
+"ok": true
+},
+"fc119bf88b5a3322": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\n⊢ x ≤ |x|",
+"2": "case pos\nx : ℝ\nh : 0 ≤ x\n⊢ x ≤ |x|\n\ncase neg\nx : ℝ\nh : ¬0 ≤ x\n⊢ x ≤ |x|",
+"3": "case neg\nx : ℝ\nh : ¬0 ≤ x\n⊢ x ≤ |x|",
+"4": "case neg\nx : ℝ\nh : x < 0\n⊢ x ≤ |x|",
+"5": "case neg\nx : ℝ\nh : x < 0\n⊢ x ≤ -x",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"b99dd70abb83ebe7": {
+"file": "ch05.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"dca87971c0c30c30": {
+"file": "ch05.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"2": "f : ℝ → ℝ\nh : ¬∀ ε > 0, ∃ δ > 0, ∀ (x : ℝ), |x| < δ → |f x| < ε\n⊢ ∃ ε > 0, ∀ δ > 0, ∃ x, |x| < δ ∧ ε ≤ |f x|",
+"3": "f : ℝ → ℝ\nh : ∃ ε > 0, ∀ δ > 0, ∃ x, |x| < δ ∧ ε ≤ |f x|\n⊢ ∃ ε > 0, ∀ δ > 0, ∃ x, |x| < δ ∧ ε ≤ |f x|",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"339e859e9056c1b8": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"4e579f9ef7455c2b": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"082c463f6a0090eb": {
+"file": "ch06.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nhx : x ≠ 0\n⊢ 1 / x + 1 = (1 + x) / x",
+"2": ""
+},
+"msgs": [],
+"ok": true
+},
+"b2c6667c7b387bcb": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"7ba81b69359b35ad": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"4fd1ce699156443d": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"2da72b4f21314f9e": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"da0d493ede6feefa": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"d08a7924f92ee380": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"7e6fc386465be1e7": {
+"file": "ch06.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b c d : ℝ\nh : a ≤ b\nhc : 0 ≤ c\n⊢ a * c + d ≤ b * c + d",
+"2": ""
+},
+"msgs": [],
+"ok": true
+},
+"dc44936a8ddd5fc6": {
+"file": "ch06.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x y : ℝ\nhx : 0 ≤ x\nh : x ≤ y\n⊢ x ^ 3 + 5 ≤ y ^ 3 + 5",
+"2": ""
+},
+"msgs": [],
+"ok": true
+},
+"b472e3a1987ee2be": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"3f4866a6aa968794": {
+"file": "ch06.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nha : 0 ≤ a\nhb : 0 ≤ b\nhab : a ≤ b\n⊢ a * a ≤ b * b + 1",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"f5e1e6cd4a274751": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"50bf207bd3dd251d": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 52,
+"sev": "information",
+"text": "Try this:\n  [apply] simp only [h, add_zero, mul_one]"
+}
+],
+"ok": true
+},
+"f39c6fb5bf19aacb": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"d50ac9dba763d9a1": {
+"file": "ch06.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "Real.rpow_neg_one : ∀ (x : ℝ), x ^ (-1) = x⁻¹"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@div_eq_mul_inv : ∀ {G : Type u_1} [inst : DivInvMonoid G] (a b : G), a / b = a * b⁻¹"
+}
+],
+"ok": true
+},
+"522124daf057fc21": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "n : ℕ\n⊢ n < 2 ^ n",
+"3": "",
+"5": "case succ\nk : ℕ\nih : k < 2 ^ k\n⊢ k + 1 < 2 ^ k * 2",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"4a85a9def85eecaa": {
+"file": "ch07.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "45"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "30"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "120"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "{0, 1, 2, 3, 4}"
+}
+],
+"ok": true
+},
+"c0a682defb027580": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "n : ℕ\n⊢ 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)",
+"3": "",
+"5": "case succ\nk : ℕ\nih : 2 * ∑ i ∈ Finset.range (k + 1), i = k * (k + 1)\n⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"0cdf24429849ad02": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nn : ℕ\n⊢ (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1",
+"3": "",
+"5": "case succ\nx : ℝ\nk : ℕ\nih : (x - 1) * ∑ i ∈ Finset.range k, x ^ i = x ^ k - 1\n⊢ x ^ k - 1 + (x - 1) * x ^ k = x ^ (k + 1) - 1",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"aa3d64b37dcda28b": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "x : ℝ\nhx : -1 ≤ x\nn : ℕ\n⊢ 1 + ↑n * x ≤ (1 + x) ^ n",
+"3": "",
+"5": "case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + ↑(k + 1) * x ≤ (1 + x) ^ k * (1 + x)",
+"6": "case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)",
+"7": "case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)",
+"8": "case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\nh2 : 0 ≤ ↑k * x ^ 2\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)",
+"9": ""
+},
+"msgs": [],
+"ok": true
+},
+"6b04912175cdc735": {
+"file": "ch07.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "{2, 3, 5, 7, 11, 13, 17, 19}"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "{1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60}"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "{2, 3, 5}"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "25"
+}
+],
+"ok": true
+},
+"f75993973bea78a1": {
+"file": "ch07.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "@Finset.sum_eq_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M] {f : ι → M},\n  (∀ x ∈ s, f x = 0) → ∑ x ∈ s, f x = 0"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "@Finset.prod_ne_zero_iff : ∀ {ι : Type u_1} {M₀ : Type u_2} [inst : CommMonoidWithZero M₀] {f : ι → M₀} {s : Finset ι}\n  [Nontrivial M₀] [NoZeroDivisors M₀], ∏ x ∈ s, f x ≠ 0 ↔ ∀ a ∈ s, f a ≠ 0"
+}
+],
+"ok": true
+},
+"b334c949c73045d1": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "a b : ℝ\nhab : a < b\n⊢ ∃ c, a < c ∧ c < b",
+"2": "case refine_1\na b : ℝ\nhab : a < b\n⊢ a < (a + b) / 2\n\ncase refine_2\na b : ℝ\nhab : a < b\n⊢ (a + b) / 2 < b",
+"3": "case refine_2\na b : ℝ\nhab : a < b\n⊢ (a + b) / 2 < b",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"e13423d6e0f8fb91": {
+"file": "ch07.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 < f p\n⊢ ∏ p ∈ s, f p ≠ 0",
+"2": "s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 < f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\n⊢ False",
+"3": "s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 < f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\nthis : 0 < f p\n⊢ False",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"5ca4d845b42c5236": {
+"file": "ch07.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 15,
+"col": 0,
+"sev": "information",
+"text": "25502500"
+},
+{
+"line": 16,
+"col": 0,
+"sev": "information",
+"text": "25502500"
+},
+{
+"line": 21,
+"col": 0,
+"sev": "information",
+"text": "168"
+}
+],
+"ok": true
+},
+"ed156cdafcc7336a": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 8,
+"col": 0,
+"sev": "information",
+"text": "p.x : ℝ"
+},
+{
+"line": 9,
+"col": 0,
+"sev": "information",
+"text": "Point.x (self : Point) : ℝ"
+}
+],
+"ok": true
+},
+"87e3545fcbbf7c5f": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 15,
+"col": 0,
+"sev": "information",
+"text": "23"
+},
+{
+"line": 16,
+"col": 0,
+"sev": "information",
+"text": "myP.d_prime : Nat.Prime myP.d"
+}
+],
+"ok": true
+},
+"8a758c931b0b795e": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"58951e25464223b0": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@Nat.odd_iff : ∀ {n : ℕ}, Odd n ↔ n % 2 = 1"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@Odd.coprime_two_right : ∀ {n : ℕ}, Odd n → n.Coprime 2"
+}
+],
+"ok": true
+},
+"b64616e521cde1ce": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 9,
+"col": 0,
+"sev": "information",
+"text": "Point.add (p q : Point) : Point"
+},
+{
+"line": 10,
+"col": 0,
+"sev": "information",
+"text": "Point.add_x (p q : Point) : (p.add q).x = p.x + q.x"
+}
+],
+"ok": true
+},
+"23e64dd32be489a1": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@mul_pos : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulStrictMono α],\n  0 < a → 0 < b → 0 < a * b"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@add_comm : ∀ {G : Type u_1} [inst : AddCommMagma G] (a b : G), a + b = b + a"
+}
+],
+"ok": true
+},
+"10c3746415d168ec": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 10,
+"col": 0,
+"sev": "information",
+"text": "42"
+},
+{
+"line": 11,
+"col": 0,
+"sev": "information",
+"text": "\"abab\""
+}
+],
+"ok": true
+},
+"d53ddb725ef2eb96": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "Real.instField"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "Complex.instField"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "Int.instCommRing"
+}
+],
+"ok": true
+},
+"0442af9add036222": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"b313c4120e81b917": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "fun n x => ↑n * x : ℕ → ℝ → ℝ"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "fun n => ↑n : ℕ → ℝ"
+}
+],
+"ok": true
+},
+"77fdccd879d7ae13": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"b48b46b495d6f108": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"3ad7c61c35195251": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "7"
+}
+],
+"ok": true
+},
+"2c26095b8587600c": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "2"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "true"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "ZMod.natCast_eq_natCast_iff : ∀ (a b c : ℕ), ↑a = ↑b ↔ a ≡ b [MOD c]"
+}
+],
+"ok": true
+},
+"195f73e72f22d75a": {
+"file": "ch08.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 10,
+"col": 0,
+"sev": "information",
+"text": "Real.linearOrder"
+},
+{
+"line": 11,
+"col": 0,
+"sev": "information",
+"text": "Rat.instField"
+},
+{
+"line": 17,
+"col": 0,
+"sev": "information",
+"text": "1"
+},
+{
+"line": 18,
+"col": 0,
+"sev": "information",
+"text": "5"
+}
+],
+"ok": true
+},
+"529d95b7e032a44f": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@eq_or_ne : ∀ {α : Sort u_1} (x y : α), x = y ∨ x ≠ y"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@exists_between : ∀ {α : Type u_1} [inst : LT α] [DenselyOrdered α] {a₁ a₂ : α}, a₁ < a₂ → ∃ a, a₁ < a ∧ a < a₂"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "@left_ne_zero_of_mul : ∀ {M₀ : Type u_1} [inst : MulZeroClass M₀] {a b : M₀}, a * b ≠ 0 → a ≠ 0"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "@Real.rpow_le_rpow_of_exponent_le : ∀ {x y z : ℝ}, 1 ≤ x → y ≤ z → x ^ y ≤ x ^ z"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "@tendsto_rpow_atTop : ∀ {y : ℝ}, 0 < y → Filter.Tendsto (fun x => x ^ y) Filter.atTop Filter.atTop"
+}
+],
+"ok": true
+},
+"45e3778bcfa426e9": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 48,
+"sev": "information",
+"text": "Try this:\n  [apply] exact left_ne_zero_of_mul h"
+}
+],
+"ok": true
+},
+"199b6a3b662ff0ed": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"cb5561f7f208a506": {
+"file": "ch09.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"2": "f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\n⊢ ∀ᶠ (x : ℝ) in Filter.atTop, f x + g x ≤ 3",
+"3": "f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\nx : ℝ\nhfx : f x ≤ 1\nhgx : g x ≤ 2\n⊢ f x + g x ≤ 3",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"686f77f2a7f0f046": {
+"file": "ch09.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ∀ᶠ (x : ℝ) in Filter.atTop, 100 * x < x ^ 2",
+"2": "x : ℝ\nhx : 101 ≤ x\n⊢ 100 * x < x ^ 2",
+"3": ""
+},
+"msgs": [],
+"ok": true
+},
+"18b703bf98999e13": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"71c79cc53f846c33": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@Complex.norm_natCast_cpow_of_pos : ∀ {n : ℕ}, 0 < n → ∀ (s : ℂ), ‖↑n ^ s‖ = ↑n ^ s.re"
+}
+],
+"ok": true
+},
+"0cf26da02c2bd753": {
+"file": "ch09.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"4": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\n⊢ ∏ p ∈ M.primeFactors, (1 - χ ↑p * ↑p ^ (-s)) ≠ 0",
+"5": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\n⊢ False",
+"6": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\n⊢ False",
+"8": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\n⊢ False",
+"9": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\n⊢ False",
+"10": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\n⊢ False",
+"12": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\n⊢ False",
+"14": "N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\nh_neg : s.re = -s.re\n⊢ False",
+"15": ""
+},
+"msgs": [],
+"ok": true
+},
+"4d792c2814729442": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@mul_le_mul_of_nonneg_left : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}\n  [PosMulMono α], b ≤ c → 0 ≤ a → a * b ≤ a * c"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@sub_nonneg : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LE α] [AddRightMono α] {a b : α}, 0 ≤ a - b ↔ b ≤ a"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "@abs_sub_comm : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] (a b : α), |a - b| = |b - a|"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "@Nat.le_of_lt_succ : ∀ {m n : ℕ}, m < n.succ → m ≤ n"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "@Finset.card_le_card : ∀ {α : Type u_1} {s t : Finset α}, s ⊆ t → s.card ≤ t.card"
+}
+],
+"ok": true
+},
+"8a97dc6e5c7e0a9e": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 67,
+"sev": "information",
+"text": "Try this:\n  [apply] exact (div_le_div_iff_of_pos_right hc).mpr h"
+}
+],
+"ok": true
+},
+"72f724e0aa3f6415": {
+"file": "ch09.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@Real.rpow_neg : ∀ {x : ℝ}, 0 ≤ x → ∀ (y : ℝ), x ^ (-y) = (x ^ y)⁻¹"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "@Nat.cast_nonneg : ∀ {α : Type u_1} [inst : Semiring α] [inst_1 : PartialOrder α] [IsOrderedRing α] (n : ℕ), 0 ≤ ↑n"
+}
+],
+"ok": true
+},
+"bee32cff815f5079": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 16,
+"col": 0,
+"sev": "information",
+"text": "RiemannZetaZerosOnLine : Prop"
+},
+{
+"line": 17,
+"col": 0,
+"sev": "information",
+"text": "@DirichletCharacter.LFunction : {N : ℕ} → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ"
+},
+{
+"line": 18,
+"col": 0,
+"sev": "information",
+"text": "riemannZeta : ℂ → ℂ"
+}
+],
+"ok": true
+},
+"5abd96a441458945": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "def RiemannHypothesis : Prop :=\n∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2"
+}
+],
+"ok": true
+},
+"46be66c2a864b9ae": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"88fbdef1661d4a6b": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "riemannZeta_one : riemannZeta 1 = (↑Real.eulerMascheroniConstant - Complex.log (4 * ↑Real.pi)) / 2"
+}
+],
+"ok": true
+},
+"415e474ea35d745b": {
+"file": "ch10.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ¬∀ (s : ℂ), riemannZeta s = 0 → s ≠ 1 → s.re = 1 / 2",
+"2": "h : ∀ (s : ℂ), riemannZeta s = 0 → s ≠ 1 → s.re = 1 / 2\n⊢ False",
+"4": "h : ∀ (s : ℂ), riemannZeta s = 0 → s ≠ 1 → s.re = 1 / 2\nh2 : riemannZeta (-2) = 0\n⊢ False",
+"5": "h : ∀ (s : ℂ), riemannZeta s = 0 → s ≠ 1 → s.re = 1 / 2\nh2 : riemannZeta (-2) = 0\nthis : (-2).re = 1 / 2\n⊢ False",
+"6": ""
+},
+"msgs": [],
+"ok": true
+},
+"7871c8abd66d61e3": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 12,
+"col": 0,
+"sev": "information",
+"text": "'LFunction_eq_zero_re_of_isPrimitive'' depends on axioms: [grh_blackbox,\n propext,\n zeros_on_line_blackbox,\n Classical.choice,\n Quot.sound]"
+}
+],
+"ok": true
+},
+"aabf05093ec227c4": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@DirichletCharacter.IsPrimitive : {R : Type u_1} →\n  [inst : CommMonoidWithZero R] → {n : ℕ} → DirichletCharacter R n → Prop"
+}
+],
+"ok": true
+},
+"91fe1c06e066084b": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"cbec3a07e5f3517a": {
+"file": "ch10.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "'riemannHypothesis'' depends on axioms: [grh_blackbox,\n propext,\n zeta_zeros_on_line_blackbox,\n Classical.choice,\n Quot.sound]"
+}
+],
+"ok": true
+},
+"104fb6fd08c84c2c": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"f2356ec3e23937a8": {
+"file": "ch11.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"3": "⊢ DirichletLNonvanishingRightOfHalf",
+"6": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"8": "case inl\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nhρ : 1 / 2 < Complex.re 1\nh_pole : χ ≠ 1 ∨ 1 ≠ 1\n⊢ DirichletCharacter.LFunction χ 1 ≠ 0\n\ncase inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"9": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"10": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"11": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"12": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"15": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\n⊢ d₀.Coprime (18480 * q)",
+"16": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\nh_eq : 18480 * q = 2 * (d₀ + 1)\n⊢ d₀.Coprime (18480 * q)",
+"17": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\nh_eq : 18480 * q = 2 * (d₀ + 1)\n⊢ d₀.Coprime (2 * (d₀ + 1))",
+"18": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"22": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ d₀ [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)",
+"23": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ d₀ [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)",
+"24": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)",
+"25": "q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (-1 / 2 + (β - 1 / 2))",
+"26": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"28": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\nh_induced : DirichletCharacter.LFunction ((changeLevel ⋯) χ) ρ ≠ 0\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"30": "case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 < ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 < β\nhβρ : β < ρ.re\nhq_pos : 0 < q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\nh_induced : DirichletCharacter.LFunction χ ρ * ∏ p ∈ (18480 * q).primeFactors, (1 - χ ↑p * ↑p ^ (-ρ)) ≠ 0\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0",
+"31": ""
+},
+"msgs": [],
+"ok": true
+},
+"b19d845352806341": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@DirichletCharacter.LFunction_ne_zero_of_one_le_re : ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) [inst : NeZero N] ⦃s : ℂ⦄,\n  χ ≠ 1 ∨ s ≠ 1 → 1 ≤ s.re → DirichletCharacter.LFunction χ s ≠ 0"
+}
+],
+"ok": true
+},
+"28f48daf4a321d63": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@Nat.Coprime.mul_right : ∀ {k m n : ℕ}, k.Coprime m → k.Coprime n → k.Coprime (m * n)"
+}
+],
+"ok": true
+},
+"cd0adc71a021b6ad": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@DirichletCharacter.LFunction_changeLevel : ∀ {M N : ℕ} [inst : NeZero M] [inst_1 : NeZero N] (hMN : M ∣ N)\n  (χ : DirichletCharacter ℂ M) {s : ℂ},\n  χ ≠ 1 ∨ s ≠ 1 →\n    DirichletCharacter.LFunction ((DirichletCharacter.changeLevel hMN) χ) s =\n      DirichletCharacter.LFunction χ s * ∏ p ∈ N.primeFactors, (1 - χ ↑p * ↑p ^ (-s))"
+}
+],
+"ok": true
+},
+"fe7d19715d1c9e2a": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "'New.grh' depends on axioms: [propext,\n Classical.choice,\n LFunction_ne_zero_of_primeRemainder_le,\n eventually_primeRemainder_le_rpow,\n Quot.sound]"
+}
+],
+"ok": true
+},
+"c6514f712894bcc4": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"2a98bcfc3d907d60": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"1c11fd49f02f6256": {
+"file": "ch11.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "@Nat.Coprime.mul_right : ∀ {k m n : ℕ}, k.Coprime m → k.Coprime n → k.Coprime (m * n)"
+}
+],
+"ok": true
+},
+"42774e464b371d2d": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "0"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "0"
+}
+],
+"ok": true
+},
+"0ff37b720d3f1aba": {
+"file": "ch12.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ¬∀ (n : Nat), n - 1 + 1 = n",
+"2": "h : ∀ (n : Nat), n - 1 + 1 = n\n⊢ False",
+"3": "h : ∀ (n : Nat), n - 1 + 1 = n\nh0 : 0 - 1 + 1 = 0\n⊢ False",
+"4": ""
+},
+"msgs": [],
+"ok": true
+},
+"a4a729cbdacfdfaf": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"904bcf6bd42dc0a5": {
+"file": "ch12.md",
+"classes": [
+"lean",
+"steps"
+],
+"steps": {
+"1": "⊢ ¬∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m",
+"2": "h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\n⊢ False",
+"3": "h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\n⊢ False",
+"4": "h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\nthis : m + 1 ≤ m\n⊢ False",
+"5": ""
+},
+"msgs": [],
+"ok": true
+},
+"f0b614179e683044": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "'silly' depends on axioms: [bigTheorem]"
+}
+],
+"ok": true
+},
+"24f7eeedd91c1495": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "Prop : Type"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "Type : Type 1"
+},
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "Type 1 : Type 2"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "Nat : Type"
+}
+],
+"ok": true
+},
+"235e5d464bf09ff2": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "'twoPlusTwo' depends on axioms: [propext]"
+}
+],
+"ok": true
+},
+"d5d0ea4fb86c0f85": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 10,
+"col": 0,
+"sev": "information",
+"text": "'thirteen_eq_one' depends on axioms: [Quot.sound]"
+}
+],
+"ok": true
+},
+"0e36c9a081de7dd4": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "'sameFun' depends on axioms: [Quot.sound]"
+}
+],
+"ok": true
+},
+"76d6a1ca30873b94": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "'pick' depends on axioms: [Classical.choice]"
+}
+],
+"ok": true
+},
+"410acb316a4bf57c": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "'two' does not depend on any axioms"
+},
+{
+"line": 5,
+"col": 0,
+"sev": "information",
+"text": "'em'' depends on axioms: [propext, Classical.choice, Quot.sound]"
+},
+{
+"line": 6,
+"col": 0,
+"sev": "information",
+"text": "'funext' depends on axioms: [Quot.sound]"
+}
+],
+"ok": true
+},
+"56b11d7c6d6f8e56": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "0"
+},
+{
+"line": 2,
+"col": 0,
+"sev": "information",
+"text": "0"
+}
+],
+"ok": true
+},
+"223d3f14c0ef7e41": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"50046880d01dbe95": {
+"file": "ch12.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 1,
+"col": 0,
+"sev": "information",
+"text": "'Nat.add_comm' does not depend on any axioms"
+}
+],
+"ok": true
+},
+"2764c36eb16c85dd": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 4,
+"sev": "information",
+"text": "[Compiler.IR] [result]\n    def incAll (x_1 : tobj) : tobj :=\n      case x_1 : tobj of\n      List.nil →\n        ret x_1\n      List.cons →\n        let x_2 : tobj := proj[0] x_1;\n        let x_3 : tobj := proj[1] x_1;\n        block_4 (x_5 : tobj) (x_6 : u8) :=\n          let x_7 : tagged := 1;\n          let x_8 : tobj := Nat.add x_2 x_7;\n          dec x_2;\n          let x_9 : tobj := incAll x_3;\n          block_10 (x_11 : obj) :=\n            ret x_11;\n          case x_6 : u8 of\n          Bool.false →\n            set x_5[1] := x_9;\n            set x_5[0] := x_8;\n            jmp block_10 x_5\n          Bool.true →\n            let x_12 : obj := ctor_1[List.cons] x_8 x_9;\n            jmp block_10 x_12;\n        let x_13 : u8 := isShared x_1;\n        case x_13 : u8 of\n        Bool.false →\n          jmp block_4 x_1 x_13\n        Bool.true →\n          inc x_3;\n          inc x_2;\n          dec x_1;\n          jmp block_4 ◾ x_13"
+}
+],
+"ok": true
+},
+"1b14b6a2ad423de0": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "6"
+}
+],
+"ok": true
+},
+"dd074f29d03bb463": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"be4b331745086b4d": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 7,
+"col": 0,
+"sev": "information",
+"text": "Hello, Lean!"
+}
+],
+"ok": true
+},
+"199865d1088ae962": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 7,
+"col": 0,
+"sev": "information",
+"text": "385"
+}
+],
+"ok": true
+},
+"10e833b676dd5175": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "30"
+},
+{
+"line": 4,
+"col": 0,
+"sev": "information",
+"text": "none"
+}
+],
+"ok": true
+},
+"b9a972e412459a31": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"7dd17502d29144a0": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"ae3424e7e2278faf": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 9,
+"col": 0,
+"sev": "information",
+"text": "{ x := 11, y := 22 }"
+}
+],
+"ok": true
+},
+"1dce4f17db2c161f": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 7,
+"col": 0,
+"sev": "information",
+"text": "3025"
+}
+],
+"ok": true
+},
+"1d32900168ea201b": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [],
+"ok": true
+},
+"e6d6c23551ed5e84": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 2,
+"col": 4,
+"sev": "information",
+"text": "[Compiler.IR] [result]\n    def List.mapTR.loop._at_.double.spec_0 (x_1 : tobj) (x_2 : tobj) : tobj :=\n      case x_1 : tobj of\n      List.nil →\n        let x_3 : tobj := List.reverse._redArg x_2;\n        ret x_3\n      List.cons →\n        let x_4 : tobj := proj[0] x_1;\n        let x_5 : tobj := proj[1] x_1;\n        block_6 (x_7 : tobj) (x_8 : u8) :=\n          let x_9 : tagged := 2;\n          let x_10 : tobj := Nat.mul x_4 x_9;\n          dec x_4;\n          block_11 (x_12 : obj) :=\n            let x_13 : tobj := List.mapTR.loop._at_.double.spec_0 x_5 x_12;\n            ret x_13;\n          case x_8 : u8 of\n          Bool.false →\n            set x_7[1] := x_2;\n            set x_7[0] := x_10;\n            jmp block_11 x_7\n          Bool.true →\n            let x_14 : obj := ctor_1[List.cons] x_10 x_2;\n            jmp block_11 x_14;\n        let x_15 : u8 := isShared x_1;\n        case x_15 : u8 of\n        Bool.false →\n          jmp block_6 x_1 x_15\n        Bool.true →\n          inc x_5;\n          inc x_4;\n          dec x_1;\n          jmp block_6 ◾ x_15\n[Compiler.IR] [result]\n    def double (x_1 : tobj) : tobj :=\n      let x_2 : tagged := ctor_0[List.nil];\n      let x_3 : tobj := List.mapTR.loop._at_.double.spec_0 x_1 x_2;\n      ret x_3"
+}
+],
+"ok": true
+},
+"d664b2dc15bee9de": {
+"file": "ch13.md",
+"classes": [
+"lean"
+],
+"msgs": [
+{
+"line": 3,
+"col": 0,
+"sev": "information",
+"text": "'t' depends on axioms: [t._native.native_decide.ax_1_1]"
+}
+],
+"ok": true
+}
+}

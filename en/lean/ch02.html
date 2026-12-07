@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2 Functions and definitions: fun, def and implicit arguments · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="cur" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 2</div><h1>Functions and definitions: fun, def and implicit arguments</h1></div><nav class="ltoc"><a href="#s2-1">2.1 Anonymous functions</a><a href="#s2-2">2.2 Naming functions with def</a><a href="#s2-3">2.3 Several arguments: functions that return functions</a><a href="#s2-4">2.4 Implicit arguments</a><a href="#s2-5">2.5 Recursion and pattern matching</a><a href="#s2-6">2.6 Local definitions and conditionals</a><a href="#s2-7">2.7 Recognizing functions in grh-lean</a><a href="#s2-8">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Write anonymous functions <code>fun x ↦ …</code> and apply functions to arguments.</li>
+<li>Define functions with <code>def</code>, read types like <code>ℕ → ℕ → ℕ</code>, and understand that “a function of several arguments is a function returning a function”.</li>
+<li>Meet three kinds of brackets: explicit arguments <code>( )</code>, implicit arguments <code>{ }</code>, instance arguments <code>[ ]</code>.</li>
+<li>Define recursive functions by pattern matching.</li>
+<li>Prerequisites: Chapter 1.</li>
+</ul>
+</div>
+<p>The last line of <code>grh-lean</code>’s <code>Main.lean</code> looks like this:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=</span><span class="ln" data-l="2">  <span class="k">fun</span> N _ χ _ ↦ LFunction_eq_zero_re N χ</span></code></pre></div>
+<p>This is a theorem, but its proof is a <code>fun</code>, that is, a function. This chapter first makes functions themselves clear; in the next chapter you will see why the proof of a theorem can be a function.</p>
+<h2 id="s2-1">2.1 Anonymous functions</h2>
+<p>Where mathematics writes <span class="math inline">\(x\mapsto x^2+1\)</span>, Lean writes <code>fun x ↦ x ^ 2 + 1</code>. <code>fun</code> is a keyword, and <code>↦</code> (typed <code>\mapsto</code>) can also be written <code>=&gt;</code>; the two are identical. <code>grh-lean</code> uses <code>↦</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28fun%20x%20%E2%86%A6%20x%20%5E%202%20%2B%201%29%205%0A%23check%20fun%20x%20%E2%86%A6%20x%20%5E%202%20%2B%201%0A%23check%20fun%20%28x%20%3A%20%E2%84%9D%29%20%E2%86%A6%20x%20%5E%202%20%2B%201" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="k">fun</span> x ↦ x ^ <span class="n">2</span> + <span class="n">1</span>) <span class="n">5</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">fun</span> x ↦ x ^ <span class="n">2</span> + <span class="n">1</span></span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">fun</span> (x : ℝ) ↦ x ^ <span class="n">2</span> + <span class="n">1</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 26
+line 2 ▸ fun x =&gt; x ^ 2 + 1 : ℕ → ℕ
+line 3 ▸ fun x =&gt; x ^ 2 + 1 : ℝ → ℝ</pre></div></div>
+<p>Two things are worth noting.</p>
+<p><strong>Function application needs no parentheses.</strong> To apply a function <code>f</code> to <code>5</code>, Lean writes <code>f 5</code>, not <code>f(5)</code>. Parentheses are only for grouping: <code>f (x + 1)</code> applies <code>f</code> to <code>x + 1</code>, while <code>f x + 1</code> is <code>(f x) + 1</code>. Function application binds more tightly than any operator.</p>
+<p><strong>The arrow <code>→</code> is the type of functions.</strong> <code>ℕ → ℕ</code> is the type of “functions from natural numbers to natural numbers”. The second line does not say what type <code>x</code> has, so Lean defaults to natural numbers; the third line annotates <code>(x : ℝ)</code> and gets <code>ℝ → ℝ</code>.</p>
+<p>There is an even shorter notation: <code>(· ^ 2)</code> means <code>fun x ↦ x ^ 2</code>, where the dot <code>·</code> (typed <code>\.</code>) stands for “the argument goes here”. You will meet it occasionally when reading Mathlib code.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28%C2%B7%20%5E%202%29%207%0A%23eval%20%28%C2%B7%20%2B%2010%29%207" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (· ^ <span class="n">2</span>) <span class="n">7</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (· + <span class="n">10</span>) <span class="n">7</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 49
+line 2 ▸ 17</pre></div></div>
+<h2 id="s2-2">2.2 Naming functions with def</h2>
+<p><code>def</code> defines something with a name. The following three definitions define the same function:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20square%20%28x%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%20x%20%5E%202%0Adef%20square%27%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%20%3A%3D%20fun%20x%20%E2%86%A6%20x%20%5E%202%0Adef%20square%27%27%20%3A%3D%20fun%20%28x%20%3A%20%E2%84%95%29%20%E2%86%A6%20x%20%5E%202%0A%0A%23eval%20square%2012%0A%23eval%20square%27%2012%0A%23check%20square" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> square (x : ℕ) : ℕ := x ^ <span class="n">2</span></span><span class="ln" data-l="2"><span class="k">def</span> square&#x27; : ℕ → ℕ := <span class="k">fun</span> x ↦ x ^ <span class="n">2</span></span><span class="ln" data-l="3"><span class="k">def</span> square&#x27;&#x27; := <span class="k">fun</span> (x : ℕ) ↦ x ^ <span class="n">2</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#eval</span> square <span class="n">12</span></span><span class="ln" data-l="6"><span class="h">#eval</span> square&#x27; <span class="n">12</span></span><span class="ln" data-l="7"><span class="h">#check</span> square</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 5 ▸ 144
+line 6 ▸ 144
+line 7 ▸ square (x : ℕ) : ℕ</pre></div></div>
+<p>Reading the first line: <code>def</code>, the name <code>square</code>, the argument <code>(x : ℕ)</code>, after the colon <strong>the type of the return value</strong> <code>ℕ</code>, and after <code>:=</code> the definition. This format, “name, arguments, colon, type, <code>:=</code>, body”, is the format of every declaration in Lean. In the next chapter you will see that theorems have exactly the same format, except that the “type” becomes a proposition and the “body” becomes a proof.</p>
+<p>Names may contain an apostrophe <code>'</code>: <code>square'</code> reads “square prime” and is a different name from <code>square</code>. Mathlib often uses the apostrophe for “a variant of the same result”.</p>
+<h2 id="s2-3">2.3 Several arguments: functions that return functions</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20add%20%28x%20y%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%20x%20%2B%20y%0A%0A%23check%20add%0A%23check%20add%203%0A%23eval%20add%203%204%0A%23eval%20%28add%203%29%204" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> add (x y : ℕ) : ℕ := x + y</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#check</span> add</span><span class="ln" data-l="4"><span class="h">#check</span> add <span class="n">3</span></span><span class="ln" data-l="5"><span class="h">#eval</span> add <span class="n">3</span> <span class="n">4</span></span><span class="ln" data-l="6"><span class="h">#eval</span> (add <span class="n">3</span>) <span class="n">4</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ add (x y : ℕ) : ℕ
+line 4 ▸ add 3 : ℕ → ℕ
+line 5 ▸ 7
+line 6 ▸ 7</pre></div></div>
+<p><code>add</code> has type <code>ℕ → ℕ → ℕ</code>. The arrow is <strong>right associative</strong>, so this type means <code>ℕ → (ℕ → ℕ)</code>: it takes a natural number and returns “a function from natural numbers to natural numbers”. So <code>add 3</code> makes sense on its own: it is the function <span class="math inline">\(y\mapsto3+y\)</span>. <code>add 3 4</code> is really <code>(add 3) 4</code>.</p>
+<p>This view is called <strong>currying</strong>, after the logician Haskell Curry. It looks like a mere formal trick, but it matters a lot for reading theorems: a theorem with ten arguments can be fed just its first three, and the result is still meaningful (a theorem with the remaining seven arguments). <code>grh-lean</code> uses this a great deal.</p>
+<p><code>(x y : ℕ)</code> is shorthand for <code>(x : ℕ) (y : ℕ)</code>. In <code>grh-lean</code> you often see long argument lists like <code>{N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ)</code>; each pair of brackets is one argument.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>For <code>def f (a : ℕ) (b : ℤ) (c : ℝ) : ℝ := c</code>, what is the type of <code>f 1</code>?</p>
+<ol type="1">
+<li><code>ℝ</code></li>
+<li><code>ℤ → ℝ → ℝ</code></li>
+<li><code>ℕ → ℤ → ℝ → ℝ</code></li>
+<li><code>ℤ → ℝ</code></li>
+</ol>
+<p>Answer: 2. <code>f</code> has type <code>ℕ → ℤ → ℝ → ℝ</code>; after feeding the first argument, <code>ℤ → ℝ → ℝ</code> is left.</p>
+</div>
+<h2 id="s2-4">2.4 Implicit arguments</h2>
+<p>Consider an “identity function”: it returns whatever it is given. It should work for any type:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20myId%20%7B%CE%B1%20%3A%20Type%7D%20%28a%20%3A%20%CE%B1%29%20%3A%20%CE%B1%20%3A%3D%20a%0A%0A%23eval%20myId%205%0A%23eval%20myId%20%22abc%22%0A%23check%20myId%0A%23check%20%40myId%0A%23check%20%40myId%20%E2%84%95" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> myId {α : <span class="k">Type</span>} (a : α) : α := a</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> myId <span class="n">5</span></span><span class="ln" data-l="4"><span class="h">#eval</span> myId <span class="s">&quot;abc&quot;</span></span><span class="ln" data-l="5"><span class="h">#check</span> myId</span><span class="ln" data-l="6"><span class="h">#check</span> @myId</span><span class="ln" data-l="7"><span class="h">#check</span> @myId ℕ</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ 5
+line 4 ▸ &quot;abc&quot;
+line 5 ▸ myId {α : Type} (a : α) : α
+line 6 ▸ @myId : {α : Type} → α → α
+line 7 ▸ myId : ℕ → ℕ</pre></div></div>
+<p><code>{α : Type}</code> uses curly braces, meaning an <strong>implicit argument</strong>: you do not write it when calling the function; Lean infers it from the other arguments. In <code>myId 5</code>, <code>5 : ℕ</code>, so Lean infers <code>α = ℕ</code>. If you really want to give implicit arguments by hand, put <code>@</code> in front of the function name and all arguments become explicit: <code>@myId ℕ 5</code>.</p>
+<p>In the type shown by <code>#check myId</code>, <code>{α : Type}</code> is followed directly by <code>α → α</code>. An arrow like this, where “a later type depends on the value of an earlier argument”, is called a <strong>dependent function type</strong>: the type of the return value <code>α</code> depends on what the first argument is. In mathematics we often say “for each <span class="math inline">\(n\)</span>, take an <span class="math inline">\(n\times n\)</span> matrix”: the “kind” of the return value depends on <span class="math inline">\(n\)</span>, and that is what this means.</p>
+<p>Implicit arguments are everywhere in <code>grh-lean</code>. For example, the one-sided criterion:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">8</span> ∣ q₀) {d₀ : ℕ}</span><span class="ln" data-l="2">    (hd₀_mod : d₀ % <span class="n">8</span> = <span class="n">7</span>) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β)</span></code></pre></div>
+<p><span class="math inline">\(q_0\)</span>, <span class="math inline">\(d_0\)</span> and <span class="math inline">\(\beta\)</span> are all implicit, because the later hypotheses <code>hq₀ : 8 ∣ q₀</code>, <code>hd₀_mod : d₀ % 8 = 7</code>, <code>hβ : 1 / 2 &lt; β</code> already mention them, and Lean can infer who they are from the hypotheses. When you use this theorem you only give the hypotheses, without repeating <span class="math inline">\(q_0\)</span>, <span class="math inline">\(d_0\)</span>, <span class="math inline">\(\beta\)</span>.</p>
+<p>There is a third kind of bracket <code>[ ]</code>, called an <strong>instance argument</strong>, for example <code>[NeZero q₀]</code>. It is also filled in automatically, but not by “inference”: by “lookup” in a database. Chapter 8 covers it in detail. For now, remember how the three kinds of brackets divide the work:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bracket</th>
+<th>Name</th>
+<th>Written when calling?</th>
+<th>How it is filled</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(x : T)</code></td>
+<td>explicit argument</td>
+<td>yes</td>
+<td>you write it</td>
+</tr>
+<tr class="even">
+<td><code>{x : T}</code></td>
+<td>implicit argument</td>
+<td>no</td>
+<td>Lean infers it from the types of other arguments</td>
+</tr>
+<tr class="odd">
+<td><code>[C x]</code></td>
+<td>instance argument</td>
+<td>no</td>
+<td>Lean looks it up in the instance library</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s2-5">2.5 Recursion and pattern matching</h2>
+<p>The definition of factorial, <span class="math inline">\(0!=1\)</span>, <span class="math inline">\((n+1)!=(n+1)\cdot n!\)</span>, is written in Lean almost verbatim:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fact%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%0A%20%20%7C%200%20%3D%3E%201%0A%20%20%7C%20n%20%2B%201%20%3D%3E%20%28n%20%2B%201%29%20%2A%20fact%20n%0A%0A%23eval%20fact%205%0A%23eval%20fact%2030" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fact : ℕ → ℕ</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="3">  | n + <span class="n">1</span> =&gt; (n + <span class="n">1</span>) * fact n</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#eval</span> fact <span class="n">5</span></span><span class="ln" data-l="6"><span class="h">#eval</span> fact <span class="n">30</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 5 ▸ 120
+line 6 ▸ 265252859812191058636308480000000</pre></div></div>
+<p>Each line <code>| pattern =&gt; value</code> is a branch. Lean matches the input against each pattern: if the input is 0, it takes the first branch; if the input is some <code>n + 1</code>, it takes the second, binding <code>n</code> to “the input minus one”. Every natural number is either 0 or some number plus one, so the two branches cover all cases. Lean checks that the cases are complete, and also that the recursion terminates (here the argument of <code>fact n</code> is smaller than <code>n + 1</code>, so it terminates).</p>
+<p>The proof method corresponding to this way of defining is mathematical induction; Chapter 7 shows how the two fit together. In Mathlib, factorial is called <code>Nat.factorial</code>, with notation <code>n !</code>.</p>
+<h2 id="s2-6">2.6 Local definitions and conditionals</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20collatz%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%0A%20%20if%20n%20%25%202%20%3D%200%20then%20n%20%2F%202%20else%203%20%2A%20n%20%2B%201%0A%0Adef%20hyp%20%28a%20b%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%0A%20%20let%20s%20%3A%3D%20a%20%5E%202%20%2B%20b%20%5E%202%0A%20%20s%20%2B%202%20%2A%20a%20%2A%20b%0A%0A%23eval%20collatz%207%0A%23eval%20collatz%2022%0A%23eval%20hyp%203%204" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> collatz (n : ℕ) : ℕ :=</span><span class="ln" data-l="2">  <span class="k">if</span> n % <span class="n">2</span> = <span class="n">0</span> <span class="k">then</span> n / <span class="n">2</span> <span class="k">else</span> <span class="n">3</span> * n + <span class="n">1</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="k">def</span> hyp (a b : ℕ) : ℕ :=</span><span class="ln" data-l="5">  <span class="k">let</span> s := a ^ <span class="n">2</span> + b ^ <span class="n">2</span></span><span class="ln" data-l="6">  s + <span class="n">2</span> * a * b</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#eval</span> collatz <span class="n">7</span></span><span class="ln" data-l="9"><span class="h">#eval</span> collatz <span class="n">22</span></span><span class="ln" data-l="10"><span class="h">#eval</span> hyp <span class="n">3</span> <span class="n">4</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 8 ▸ 22
+line 9 ▸ 11
+line 10 ▸ 49</pre></div></div>
+<p><code>if … then … else …</code> is a conditional expression; it is a “value”, not a statement. <code>let s := …</code> introduces a local name, valid only in the expression below. In proofs, <code>let</code> corresponds to <code>set</code> and <code>have</code>, discussed in Chapter 4.</p>
+<h2 id="s2-7">2.7 Recognizing functions in grh-lean</h2>
+<p>Back to <code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code> from the start of the chapter. You can now read its “syntax”: an anonymous function of four arguments, named <code>N</code>, <code>_</code>, <code>χ</code>, <code>_</code>, returning <code>LFunction_eq_zero_re N χ</code>. The underscore <code>_</code> means “I don’t need this argument, so I won’t name it”.</p>
+<p>A few more functions from <code>grh-lean</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">let</span> n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ q₀, analyticOrderNatAt (entireL χ) s</span><span class="ln" data-l="2">  ...</span><span class="ln" data-l="3">  IsPolar (<span class="k">fun</span> v : ℝ ↦ primeRemainder d q₀ v.exp) r</span></code></pre></div>
+<ul>
+<li>The first line uses <code>let</code> to define a function <span class="math inline">\(n(s)\)</span> inside a proof: sum, over all characters <span class="math inline">\(\chi\)</span> mod <span class="math inline">\(q_0\)</span>, the order of the zero of <code>entireL χ</code> at <span class="math inline">\(s\)</span>. It reads exactly like a <code>def</code>: name <code>n</code>, argument <code>(s : ℂ)</code>, return type <code>ℕ</code>, and the definition after <code>:=</code>.</li>
+<li>The <code>fun v : ℝ ↦ primeRemainder d q₀ v.exp</code> on the second line is the function <span class="math inline">\(v\mapsto R_{q_0}(e^v)\)</span>: the remainder <span class="math inline">\(R\)</span> in logarithmic coordinates. <code>v.exp</code> is <code>Real.exp v</code>, i.e. <span class="math inline">\(e^v\)</span>; this “dot notation” is covered in Chapter 8. Why change coordinates? Because Landau’s lemma is about integrals like <span class="math inline">\(\int_0^\infty E(v)e^{(1-s)v}\,dv\)</span>, and the substitution <span class="math inline">\(x=e^v\)</span> turns a Mellin transform into a Laplace transform.</li>
+</ul>
+<p>By now you will notice that the “syntax” barrier to reading <code>grh-lean</code> is actually low. What is hard is the mathematics behind each name, which is why you should read Lean and a math book side by side.</p>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><code>fun x ↦ e</code> is an anonymous function; <code>f x</code> is function application, with no parentheses; application binds more tightly than operators.</li>
+<li><code>def name (arguments) : type := body</code> is the uniform format of declarations.</li>
+<li><code>A → B → C</code> is <code>A → (B → C)</code>: a function of several arguments is a function returning a function (currying), and can be fed only some of its arguments.</li>
+<li>Three kinds of brackets: <code>( )</code> explicit, <code>{ }</code> implicit (inferred), <code>[ ]</code> instance (looked up). <code>@f</code> makes all arguments explicit.</li>
+<li>Use <code>| 0 =&gt; … | n + 1 =&gt; …</code> for pattern matching and recursive definitions.</li>
+<li><code>_</code> is an unnamed argument; <code>let</code> is a local definition.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Define <code>cube (x : ℤ) : ℤ</code> and compute <code>cube (-3)</code> with <code>#eval</code>.</li>
+<li>Write down the type of <code>fun (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)</code>, and use <code>#eval</code> to apply it to <code>3</code> and <code>(· * 2)</code>.</li>
+<li>Define the Fibonacci sequence <code>fib : ℕ → ℕ</code> by pattern matching (<code>fib 0 = 0</code>, <code>fib 1 = 1</code>, <code>fib (n + 2) = fib n + fib (n + 1)</code>) and compute <code>fib 30</code>.</li>
+<li>Which of these expressions type-check? <code>add 1</code>, <code>add 1 2 3</code>, <code>add (add 1 2) 3</code>, <code>add "1" 2</code>. (<code>add</code> is the function of §2.3.)</li>
+<li>In <code>def compose {α β γ : Type} (g : β → γ) (f : α → β) : α → γ := fun x ↦ g (f x)</code>, which arguments are implicit? What is <code>compose (· + 1) (· * 2)</code> applied to 5?</li>
+<li>★ In <code>grh-lean</code>’s <code>Main.lean</code>, the second and fourth arguments of <code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code> are unnamed. From the definition of <code>PrimitiveDirichletLZerosOnLine</code> (read closely in Chapter 10), <code>∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → …</code>, guess what these two arguments are. Why aren’t they needed?</li>
+</ol>
+</div>
+<h2 id="s2-8">Hints and answers</h2>
+<p><strong>1.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20cube%20%28x%20%3A%20%E2%84%A4%29%20%3A%20%E2%84%A4%20%3A%3D%20x%20%5E%203%0A%23eval%20cube%20%28-3%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> cube (x : ℤ) : ℤ := x ^ <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> cube (-<span class="n">3</span>)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ -27</pre></div></div>
+<p><strong>2.</strong> The type is <code>ℕ → (ℕ → ℕ) → ℕ</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20fun%20%28x%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%E2%86%A6%20f%20%28f%20x%29%0A%23eval%20%28fun%20%28x%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%E2%86%A6%20f%20%28f%20x%29%29%203%20%28%C2%B7%20%2A%202%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="k">fun</span> (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)</span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="k">fun</span> (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)) <span class="n">3</span> (· * <span class="n">2</span>)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ fun x f =&gt; f (f x) : ℕ → (ℕ → ℕ) → ℕ
+line 2 ▸ 12</pre></div></div>
+<p><strong>3.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fib%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%201%20%3D%3E%201%0A%20%20%7C%20n%20%2B%202%20%3D%3E%20fib%20n%20%2B%20fib%20%28n%20%2B%201%29%0A%0A%23eval%20fib%2030" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fib : ℕ → ℕ</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">0</span></span><span class="ln" data-l="3">  | <span class="n">1</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="4">  | n + <span class="n">2</span> =&gt; fib n + fib (n + <span class="n">1</span>)</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="h">#eval</span> fib <span class="n">30</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 6 ▸ 832040</pre></div></div>
+<p>This definition recomputes many subproblems, and <code>fib 30</code> already feels a little slow. It is “the correct definition”, not “an efficient algorithm”; in Lean’s mathematics we usually care only about the former.</p>
+<p><strong>4.</strong> <code>add 1</code> (type <code>ℕ → ℕ</code>) and <code>add (add 1 2) 3</code> (value 6) work. <code>add 1 2 3</code> does not: <code>add 1 2</code> is a natural number and cannot be applied to 3. <code>add "1" 2</code> does not: a string is not a natural number.</p>
+<p><strong>5.</strong> <code>α β γ</code> are implicit, inferred from the types of <code>g</code> and <code>f</code>. <span class="math inline">\(5\cdot2+1=11\)</span>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20compose%20%7B%CE%B1%20%CE%B2%20%CE%B3%20%3A%20Type%7D%20%28g%20%3A%20%CE%B2%20%E2%86%92%20%CE%B3%29%20%28f%20%3A%20%CE%B1%20%E2%86%92%20%CE%B2%29%20%3A%20%CE%B1%20%E2%86%92%20%CE%B3%20%3A%3D%20fun%20x%20%E2%86%A6%20g%20%28f%20x%29%0A%23eval%20compose%20%28%C2%B7%20%2B%201%29%20%28%C2%B7%20%2A%202%29%205" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> compose {α β γ : <span class="k">Type</span>} (g : β → γ) (f : α → β) : α → γ := <span class="k">fun</span> x ↦ g (f x)</span><span class="ln" data-l="2"><span class="h">#eval</span> compose (· + <span class="n">1</span>) (· * <span class="n">2</span>) <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ 11</pre></div></div>
+<p><strong>6.</strong> The second argument is the <code>[NeZero N]</code> instance, and the fourth is the proof of the hypothesis <code>χ.IsPrimitive</code>. They are not needed because GRH holds for all characters (<code>LFunction_eq_zero_re</code>), and primitive characters are just a special case, so the hypothesis “χ is primitive” is not needed at all; the <code>NeZero N</code> instance is looked up automatically by Lean and passed to <code>LFunction_eq_zero_re</code>, with no need to write it by hand.</p>
+<div class="pn"><a href="ch01.html">← Chapter 1 First meeting: expressions, types and #eval</a><span></span><a href="ch03.html">Chapter 3 Propositions as types: a proof is a program →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

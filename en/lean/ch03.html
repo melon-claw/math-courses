@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3 Propositions as types: a proof is a program · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="cur" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 3</div><h1>Propositions as types: a proof is a program</h1></div><nav class="ltoc"><a href="#s3-1">3.1 Propositions are types too</a><a href="#s3-2">3.2 A first theorem</a><a href="#s3-3">3.3 Implication is a function</a><a href="#s3-4">3.4 “For all” is a dependent function</a><a href="#s3-5">3.5 Using Mathlib’s lemmas as functions</a><a href="#s3-6">3.6 “And” and “exists”: the anonymous constructor</a><a href="#s3-7">3.7 sorry: an IOU</a><a href="#s3-8">3.8 Summary: the Curry–Howard table</a><a href="#s3-9">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Understand Lean’s core idea: propositions are types, and proofs are elements of those types.</li>
+<li>Declare theorems with <code>theorem</code> and <code>example</code>, and prove “equal by definition” with <code>rfl</code>.</li>
+<li>Understand that “implication is a function” and “for all is a dependent function”, and use Mathlib’s lemmas as functions.</li>
+<li>Build proofs of “and” and “exists” with <code>⟨ , ⟩</code>; meet <code>sorry</code> and <code>#print axioms</code>.</li>
+<li>Prerequisites: Chapter 2.</li>
+</ul>
+</div>
+<p><code>grh-lean</code>’s <code>Main.lean</code> is only a few lines long, and its first theorem is:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">/-- **The Riemann Hypothesis**, as stated in Mathlib. -/</span></span><span class="ln" data-l="2"><span class="k">theorem</span> riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh</span></code></pre></div>
+<p>After the colon is the proposition <code>RiemannHypothesis</code> (the Riemann Hypothesis), and after <code>:=</code> is its proof: <code>New.zeta_zeros_on_line New.grh</code>. This looks like <strong>function application</strong>: the function <code>New.zeta_zeros_on_line</code> applied to the argument <code>New.grh</code>. How can the proof of a theorem be a function application? This chapter explains. It is Lean’s most central idea; once you understand it, everything afterwards follows naturally.</p>
+<h2 id="s3-1">3.1 Propositions are types too</h2>
+<p>In the last chapter we saw that <code>Nat.Prime 7</code> and <code>2 + 2 = 5</code> both have type <code>Prop</code>. <code>Prop</code> is the type of all propositions.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%202%20%2B%202%20%3D%204%0A%23check%202%20%2B%202%20%3D%205%0A%23check%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%2B%200%20%3D%20n%0A%23check%20True%0A%23check%20False" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span></span><span class="ln" data-l="3"><span class="h">#check</span> ∀ n : ℕ, n + <span class="n">0</span> = n</span><span class="ln" data-l="4"><span class="h">#check</span> True</span><span class="ln" data-l="5"><span class="h">#check</span> False</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 2 + 2 = 4 : Prop
+line 2 ▸ 2 + 2 = 5 : Prop
+line 3 ▸ ∀ (n : ℕ), n + 0 = n : Prop
+line 4 ▸ True : Prop
+line 5 ▸ False : Prop</pre></div></div>
+<p>Lean’s core idea is: <strong>each proposition is itself a type, and the elements of that type are the proofs of the proposition.</strong></p>
+<ul>
+<li>The proposition <code>2 + 2 = 4</code> is a type with elements (we will build one shortly), so it is a true proposition.</li>
+<li>The proposition <code>2 + 2 = 5</code> is also a type, but it has no elements: nobody can construct a proof of it.</li>
+<li>Writing <code>h : P</code> means “<code>h</code> is a proof of the proposition <code>P</code>”. In <code>grh-lean</code> you will see hundreds of arguments like <code>(hβ : 1 / 2 &lt; β)</code>; they mean “assume <span class="math inline">\(\frac12&lt;\beta\)</span>, and call the proof of this assumption <code>hβ</code>”.</li>
+</ul>
+<p>This correspondence is called the <strong>Curry–Howard correspondence</strong>, often summarized as “propositions as types, proofs as programs”.</p>
+<h2 id="s3-2">3.2 A first theorem</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two_add_two%20%3A%202%20%2B%202%20%3D%204%20%3A%3D%20rfl%0A%0A%23check%20two_add_two" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> two_add_two : <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#check</span> two_add_two</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ two_add_two : 2 + 2 = 4</pre></div></div>
+<p>Compare with the <code>def</code> of the last chapter: <code>theorem</code>, the name <code>two_add_two</code>, a colon, a type (here a proposition <code>2 + 2 = 4</code>), <code>:=</code>, and the body (here a proof <code>rfl</code>). Exactly the same format. Lean checks that <code>rfl</code> really is an element of the type <code>2 + 2 = 4</code>; the check passes, and the theorem is accepted.</p>
+<p><code>rfl</code> is short for reflexivity; it is the proof of “<span class="math inline">\(a=a\)</span>”. Why can it prove <code>2 + 2 = 4</code>? Because Lean <strong>unfolds and computes both sides by definition</strong>: <code>2 + 2</code> computed by the definition of natural-number addition is exactly <code>4</code>, both sides become the same thing, and <code>rfl</code> applies. This kind of “equal after computing” is called <strong>definitional equality</strong>.</p>
+<p>If you don’t want to name the theorem, use <code>example</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%2B%202%20%3D%204%20%3A%3D%20rfl%0Aexample%20%3A%203%20%2A%205%20%3D%2015%20%3A%3D%20rfl" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">example</span> : <span class="n">3</span> * <span class="n">5</span> = <span class="n">15</span> := <span class="t">rfl</span></span></code></pre></div>
+<p>Here is a deliberately wrong example, to see how Lean rejects a false proposition:</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">This code fails on purpose</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%2B%202%20%3D%205%20%3A%3D%20rfl" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span> := <span class="t">rfl</span></span></code></pre><div class="lo err"><div class="loh">Lean error</div><pre>line 1 ▸ Type mismatch
+  rfl
+has type
+  ?m.16 = ?m.16
+but is expected to have type
+  2 + 2 = 5</pre></div></div>
+<p><code>theorem</code> and <code>lemma</code> are synonyms in Mathlib; by habit, important results are called <code>theorem</code>. <code>grh-lean</code> uses both.</p>
+<h2 id="s3-3">3.3 Implication is a function</h2>
+<p>“If <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span>” is written <code>P → Q</code> in Lean. Note that this uses <strong>the same arrow</strong> as function types. This is no coincidence:</p>
+<blockquote>
+<p>A proof of “if <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span>” is a function that turns “a proof of <span class="math inline">\(P\)</span>” into “a proof of <span class="math inline">\(Q\)</span>”.</p>
+</blockquote>
+<p>Think about it: this really is what “if <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span>” means: give me a proof of <span class="math inline">\(P\)</span>, and I will give you a proof of <span class="math inline">\(Q\)</span>. So deducing “<span class="math inline">\(Q\)</span>” from “if <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span>” and “<span class="math inline">\(P\)</span>” (called <strong>modus ponens</strong> in logic) is function application:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hpq%20%3A%20P%20%E2%86%92%20Q%29%20%3A%20Q%20%3A%3D%20hpq%20hp%0A%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28hpq%20%3A%20P%20%E2%86%92%20Q%29%20%28hqr%20%3A%20Q%20%E2%86%92%20R%29%20%3A%20P%20%E2%86%92%20R%20%3A%3D%0A%20%20fun%20hp%20%E2%86%A6%20hqr%20%28hpq%20hp%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hpq : P → Q) : Q := hpq hp</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (hpq : P → Q) (hqr : Q → R) : P → R :=</span><span class="ln" data-l="4">  <span class="k">fun</span> hp ↦ hqr (hpq hp)</span></code></pre></div>
+<p>First example: <code>hpq</code> is a function, <code>hp</code> is the argument, and <code>hpq hp</code> is a proof of <span class="math inline">\(Q\)</span>. The second example proves the transitivity of implication: to prove <code>P → R</code>, build a function that, given <code>hp : P</code>, returns a proof of <code>R</code>. First use <code>hpq</code> to turn <code>hp</code> into a proof of <code>Q</code>, then use <code>hqr</code> to turn that into a proof of <code>R</code>. This is exactly the structure of a mathematical proof: “assume <span class="math inline">\(P\)</span>; then by … we get <span class="math inline">\(Q\)</span>, and by … we get <span class="math inline">\(R\)</span>”.</p>
+<h2 id="s3-4">3.4 “For all” is a dependent function</h2>
+<p>“For all natural numbers <span class="math inline">\(n\)</span>, <span class="math inline">\(n+0=n\)</span>”: proving it means giving a function that, for each <span class="math inline">\(n\)</span>, returns a proof of <span class="math inline">\(n+0=n\)</span>. The type of the return value, <code>n + 0 = n</code>, depends on the input <code>n</code>; this is the dependent function type from the last chapter.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20add_zero%27%20%3A%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%2B%200%20%3D%20n%20%3A%3D%20fun%20n%20%E2%86%A6%20rfl%0Atheorem%20add_zero%27%27%20%28n%20%3A%20%E2%84%95%29%20%3A%20n%20%2B%200%20%3D%20n%20%3A%3D%20rfl%0A%0A%23check%20add_zero%27%0A%23check%20add_zero%27%27%0A%23check%20add_zero%27%205" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> add_zero&#x27; : ∀ n : ℕ, n + <span class="n">0</span> = n := <span class="k">fun</span> n ↦ <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">theorem</span> add_zero&#x27;&#x27; (n : ℕ) : n + <span class="n">0</span> = n := <span class="t">rfl</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#check</span> add_zero&#x27;</span><span class="ln" data-l="5"><span class="h">#check</span> add_zero&#x27;&#x27;</span><span class="ln" data-l="6"><span class="h">#check</span> add_zero&#x27; <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 4 ▸ add_zero&#x27; (n : ℕ) : n + 0 = n
+line 5 ▸ add_zero&#x27;&#x27; (n : ℕ) : n + 0 = n
+line 6 ▸ add_zero&#x27; 5 : 5 + 0 = 5</pre></div></div>
+<p>The two forms give the same theorem; Lean treats the argument <code>(n : ℕ)</code> to the left of the colon as <code>∀ n : ℕ,</code> to the right of it. This is crucial for reading <code>grh-lean</code>:</p>
+<blockquote>
+<p><strong>The arguments to the left of the colon are the “for all” and the “if …” of the statement.</strong></p>
+</blockquote>
+<p><code>add_zero' 5</code> has type <code>5 + 0 = 5</code>: applying a “for all <span class="math inline">\(n\)</span>” theorem to the concrete 5 gives a conclusion about 5. This is called <strong>specialization</strong>, and proofs use it all the time.</p>
+<p>Now the “shape” of the one-sided criterion can be read completely:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">8</span> ∣ q₀) {d₀ : ℕ}</span><span class="ln" data-l="2">    (hd₀_mod : d₀ % <span class="n">8</span> = <span class="n">7</span>) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β)</span><span class="ln" data-l="3">    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</span><span class="ln" data-l="4">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ x ≤ x ^ (β - <span class="n">1</span>))</span><span class="ln" data-l="5">    (ψ : DirichletCharacter ℂ q₀) {ρ : ℂ} (hρ_ne : ρ ≠ <span class="n">1</span>) (hρ_re : β &lt; ρ.re) :</span><span class="ln" data-l="6">    ψ.LFunction ρ ≠ <span class="n">0</span> := <span class="k">by</span></span></code></pre></div>
+<p>It is a very long function type: give me <span class="math inline">\(q_0\)</span>, evidence that <span class="math inline">\(q_0\ne0\)</span>, a proof of <span class="math inline">\(8\mid q_0\)</span>, <span class="math inline">\(d_0\)</span>, a proof of <span class="math inline">\(d_0\bmod8=7\)</span>, …, a character <span class="math inline">\(\psi\)</span>, a complex number <span class="math inline">\(\rho\)</span>, a proof of <span class="math inline">\(\rho\ne1\)</span> and a proof of <span class="math inline">\(\beta&lt;\operatorname{Re}\rho\)</span>, and I will return a proof of <span class="math inline">\(L(\rho,\psi)\ne0\)</span>. Mathematically it is “for all <span class="math inline">\(q_0,d_0,\beta,\psi,\rho\)</span>, if (a list of conditions), then <span class="math inline">\(L(\rho,\psi)\ne0\)</span>”.</p>
+<h2 id="s3-5">3.5 Using Mathlib’s lemmas as functions</h2>
+<p>Mathlib has hundreds of thousands of theorems, and each one is a function you can call.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20add_comm%0A%23check%20mul_pos%0A%23check%20add_comm%20%282%20%3A%20%E2%84%9D%29%203%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2A%20a%20%3A%3D%20mul_pos%20%28mul_pos%20ha%20hb%29%20ha" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> add_comm</span><span class="ln" data-l="2"><span class="h">#check</span> mul_pos</span><span class="ln" data-l="3"><span class="h">#check</span> add_comm (<span class="n">2</span> : ℝ) <span class="n">3</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln" data-l="6"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b * a := mul_pos (mul_pos ha hb) ha</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ add_comm.{u_1} {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a
+line 2 ▸ mul_pos.{u_1} {α : Type u_1} [MulZeroClass α] {a b : α} [Preorder α] [PosMulStrictMono α] (ha : 0 &lt; a) (hb : 0 &lt; b) :
+  0 &lt; a * b
+line 3 ▸ add_comm 2 3 : 2 + 3 = 3 + 2</pre></div></div>
+<p>Reading the type of <code>mul_pos</code>: for any (implicit) type <code>α</code> and <code>a b</code> in it, provided a pile of instance arguments <code>[…]</code> guarantees that <code>α</code> has multiplication, an order and so on, if <code>0 &lt; a</code> and <code>0 &lt; b</code> then <code>0 &lt; a * b</code>. Ignore the long run of instance arguments <code>[…]</code> for now; Chapter 8 explains them. When using it, <code>a</code> and <code>b</code> are implicit and Lean infers them from <code>ha : 0 &lt; a</code>, so you just write <code>mul_pos ha hb</code>. The second example feeds the result of <code>mul_pos</code> back into <code>mul_pos</code>, just like nested function calls.</p>
+<p>Now back to the start of the chapter:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh</span></code></pre></div>
+<p><code>New.grh</code> is the proof of GRH (for every Dirichlet character, the <span class="math inline">\(L\)</span>-function has no zeros with <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>). <code>New.zeta_zeros_on_line</code> is a lemma whose type has the form “if the half-plane form of GRH holds, then the nontrivial zeros of <span class="math inline">\(\zeta\)</span> all lie on the critical line”. Applying it to <code>New.grh</code> gives the proof of RH. All the effort in <code>grh-lean</code> ultimately flows into this one function application.</p>
+<h2 id="s3-6">3.6 “And” and “exists”: the anonymous constructor</h2>
+<p>“<span class="math inline">\(P\)</span> and <span class="math inline">\(Q\)</span>” is written <code>P ∧ Q</code>. Its proof is a pair: a proof of <span class="math inline">\(P\)</span> and a proof of <span class="math inline">\(Q\)</span>. Pair them with angle brackets <code>⟨ , ⟩</code> (typed <code>\&lt;</code> and <code>\&gt;</code>):</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%3C%203%20%E2%88%A7%203%20%3C%204%20%3A%3D%20%E2%9F%A8by%20decide%2C%20by%20decide%E2%9F%A9%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%29%20%3A%20Q%20%E2%88%A7%20P%20%3A%3D%20%E2%9F%A8h.2%2C%20h.1%E2%9F%A9" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> &lt; <span class="n">3</span> ∧ <span class="n">3</span> &lt; <span class="n">4</span> := ⟨<span class="k">by</span> <span class="t">decide</span>, <span class="k">by</span> <span class="t">decide</span>⟩</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (h : P ∧ Q) : Q ∧ P := ⟨h.<span class="n">2</span>, h.<span class="n">1</span>⟩</span></code></pre></div>
+<p><code>by decide</code> is a small <strong>tactic proof</strong> meaning “please let Lean decide this proposition directly”; tactics are covered systematically from the next chapter on. <code>h.1</code> and <code>h.2</code> take the first and second proofs out of a pair; you can also write <code>h.left</code> and <code>h.right</code>.</p>
+<p>“There exists <span class="math inline">\(x\)</span> with <span class="math inline">\(P(x)\)</span>” is written <code>∃ x, P x</code>. Its proof is also a pair: a concrete <span class="math inline">\(x\)</span> (called the <strong>witness</strong>) together with a proof of <span class="math inline">\(P(x)\)</span>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%20n%20%2A%20n%20%3D%2049%20%3A%3D%20%E2%9F%A87%2C%20rfl%E2%9F%A9%0Aexample%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%2010%20%3C%20n%20%E2%88%A7%20n.Prime%20%3A%3D%20%E2%9F%A811%2C%20by%20norm_num%2C%20by%20norm_num%E2%9F%A9" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : ∃ n : ℕ, n * n = <span class="n">49</span> := ⟨<span class="n">7</span>, <span class="t">rfl</span>⟩</span><span class="ln" data-l="2"><span class="k">example</span> : ∃ n : ℕ, <span class="n">10</span> &lt; n ∧ n.Prime := ⟨<span class="n">11</span>, <span class="k">by</span> <span class="t">norm_num</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span></code></pre></div>
+<p>In the second example, <code>⟨11, by norm_num, by norm_num⟩</code> is shorthand for <code>⟨11, ⟨…, …⟩⟩</code>: angle brackets nest automatically. <code>norm_num</code> is a tactic for proving numerical facts; it can tell that 11 is prime.</p>
+<p>This is the second half of the line of code in Chapter 1: <code>⟨9240 * q - 1, by omega⟩</code> is a proof of “there exists <span class="math inline">\(d_0\)</span> with <span class="math inline">\(d_0+1=9240q\)</span>”, with witness <code>9240 * q - 1</code> followed by a proof of the equation.</p>
+<h2 id="s3-7">3.7 sorry: an IOU</h2>
+<p>When writing a proof, you often want to build the skeleton first and fill in details later. Lean provides <code>sorry</code>: it can “prove” any proposition.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20my_hard_theorem%20%3A%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%3C%202%20%5E%20n%20%3A%3D%20sorry%0A%0Aexample%20%3A%205%20%3C%202%20%5E%205%20%3A%3D%20my_hard_theorem%205%0A%0A%23print%20axioms%20my_hard_theorem" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> my_hard_theorem : ∀ n : ℕ, n &lt; <span class="n">2</span> ^ n := <span class="t">sorry</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">5</span> &lt; <span class="n">2</span> ^ <span class="n">5</span> := my_hard_theorem <span class="n">5</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#print</span> axioms my_hard_theorem</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 5 ▸ &#x27;my_hard_theorem&#x27; depends on axioms: [propext, sorryAx]</pre></div><div class="lo warn"><div class="loh">Lean warning</div><pre>line 1 ▸ declaration uses `sorry`</pre></div></div>
+<p>Lean accepts this code but warns “declaration uses ‘sorry’”. More importantly, <code>#print axioms</code> lists all the <strong>axioms</strong> a theorem ultimately depends on. <code>my_hard_theorem</code> depends on <code>sorryAx</code>, “the sorry axiom”, and this IOU spreads to every theorem that uses it.</p>
+<p>For comparison, see what a genuine theorem depends on:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20real_mul_pos%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0A%0A%23print%20axioms%20real_mul_pos" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> real_mul_pos (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms real_mul_pos</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ &#x27;real_mul_pos&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]</pre></div></div>
+<p>These three are the standard axioms of Lean 4 and Mathlib: <code>propext</code> (two propositions that imply each other are equal), <code>Classical.choice</code> (the axiom of choice, from which the law of excluded middle follows) and <code>Quot.sound</code> (the basic property of quotient types, from which function extensionality follows). Almost every Mathlib theorem depends on them, and they are exactly the principles mathematicians use in everyday reasoning.</p>
+<p><code>grh-lean</code>’s GUIDE says it right up front: to trust the result, read the five statements in <code>Statements.lean</code> and <code>Main.lean</code>, and the list of axioms given by <code>#print axioms</code>. If the list contains only these three standard axioms, with no <code>sorryAx</code> and no <code>axiom</code> added by the authors, the proof is complete. Chapter 10 returns to this point.</p>
+<h2 id="s3-8">3.8 Summary: the Curry–Howard table</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Logic</th>
+<th>Proposition in Lean</th>
+<th>What a proof is</th>
+<th>How to build one</th>
+<th>How to use one</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(P\)</span> holds</td>
+<td><code>P : Prop</code></td>
+<td><code>h : P</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>if <span class="math inline">\(P\)</span> then <span class="math inline">\(Q\)</span></td>
+<td><code>P → Q</code></td>
+<td>a function</td>
+<td><code>fun hp ↦ …</code></td>
+<td><code>h hp</code></td>
+</tr>
+<tr class="odd">
+<td>for all <span class="math inline">\(x\)</span>, <span class="math inline">\(P(x)\)</span></td>
+<td><code>∀ x, P x</code></td>
+<td>a dependent function</td>
+<td><code>fun x ↦ …</code></td>
+<td><code>h a</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(P\)</span> and <span class="math inline">\(Q\)</span></td>
+<td><code>P ∧ Q</code></td>
+<td>a pair of proofs</td>
+<td><code>⟨hp, hq⟩</code></td>
+<td><code>h.1</code>, <code>h.2</code></td>
+</tr>
+<tr class="odd">
+<td>there exists <span class="math inline">\(x\)</span> with <span class="math inline">\(P(x)\)</span></td>
+<td><code>∃ x, P x</code></td>
+<td>witness + proof</td>
+<td><code>⟨a, ha⟩</code></td>
+<td>Chapter 5 <code>obtain</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a=a\)</span></td>
+<td><code>a = a</code></td>
+<td>reflexivity</td>
+<td><code>rfl</code></td>
+<td>Chapter 4 <code>rw</code></td>
+</tr>
+<tr class="odd">
+<td>true</td>
+<td><code>True</code></td>
+<td>trivial proof</td>
+<td><code>trivial</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>false</td>
+<td><code>False</code></td>
+<td>no proof</td>
+<td>—</td>
+<td>Chapter 5</td>
+</tr>
+</tbody>
+</table>
+<p><code>∨</code> (or), <code>¬</code> (not) and <code>↔︎</code> (if and only if) are left to Chapter 5, where tactics make them more natural.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p><code>theorem foo (x : ℝ) (hx : 0 &lt; x) : 0 &lt; x ^ 2 := …</code> has been proved. Which of these is a proof of <code>0 &lt; (3 : ℝ) ^ 2</code>? (Assume <code>h3 : (0 : ℝ) &lt; 3</code> is available.)</p>
+<ol type="1">
+<li><code>foo h3</code></li>
+<li><code>foo 3 h3</code></li>
+<li><code>foo 3</code></li>
+<li><code>foo (h3 3)</code></li>
+</ol>
+<p>Answer: 2. The first argument of <code>foo</code> is the explicit <code>x</code>, and the second is the proof of the hypothesis. <code>foo 3</code> has type <code>0 &lt; 3 → 0 &lt; 3 ^ 2</code> and is still missing an argument.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Propositions are types and proofs are their elements; <code>h : P</code> reads “<code>h</code> is a proof of <span class="math inline">\(P\)</span>”.</li>
+<li><code>theorem name (arguments) : proposition := proof</code> has the same format as <code>def</code>; <code>example</code> is an unnamed theorem.</li>
+<li><code>rfl</code> proves equations whose two sides become the same after computing by definition.</li>
+<li>A proof of <code>P → Q</code> is a function; modus ponens is function application. A proof of <code>∀ x, P x</code> is a dependent function; arguments to the left of the colon mean “for all”.</li>
+<li>Mathlib’s lemmas are functions, and <code>mul_pos ha hb</code> is a call.</li>
+<li><code>⟨ , ⟩</code> builds proofs of “and” and “exists”; <code>sorry</code> is an IOU, and <code>#print axioms</code> finds all IOUs and axioms.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Use <code>rfl</code> to prove <code>10 * 10 = 100</code> and <code>(5 : ℤ) - 8 = -3</code>. Can <code>(5 : ℕ) - 8 = 0</code> be proved with <code>rfl</code>?</li>
+<li>Write a proof of <code>example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q</code>.</li>
+<li>Write a proof of <code>example (P Q R : Prop) (h : P → Q → R) (hp : P) (hq : Q) : R</code>.</li>
+<li>Write a proof of <code>example (P Q R : Prop) (h : P ∧ Q → R) : P → Q → R</code> (this is called currying, the same thing as the currying of Chapter 2).</li>
+<li>Use <code>⟨ , ⟩</code> to prove <code>∃ x : ℕ, x + 3 = 10</code>.</li>
+<li>What is the type of <code>#check le_refl</code>? Use it to prove <code>(7 : ℝ) ≤ 7</code>.</li>
+<li>★ Use <code>mul_pos</code> and <code>add_pos</code> to prove: if <span class="math inline">\(0&lt;a\)</span> and <span class="math inline">\(0&lt;b\)</span>, then <span class="math inline">\(0&lt;a\cdot b+a\)</span> (<span class="math inline">\(a,b\)</span> real).</li>
+<li>★ After <code>theorem bad : False := sorry</code>, does <code>example : 2 + 2 = 5 := (bad).elim</code> go through? What does this say about why <code>#print axioms</code> is the last line of defense when checking a proof?</li>
+</ol>
+</div>
+<h2 id="s3-9">Hints and answers</h2>
+<p><strong>1.</strong> All three can use <code>rfl</code>, because they can be computed directly:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%2010%20%2A%2010%20%3D%20100%20%3A%3D%20rfl%0Aexample%20%3A%20%285%20%3A%20%E2%84%A4%29%20-%208%20%3D%20-3%20%3A%3D%20rfl%0Aexample%20%3A%20%285%20%3A%20%E2%84%95%29%20-%208%20%3D%200%20%3A%3D%20rfl" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">10</span> * <span class="n">10</span> = <span class="n">100</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">example</span> : (<span class="n">5</span> : ℤ) - <span class="n">8</span> = -<span class="n">3</span> := <span class="t">rfl</span></span><span class="ln" data-l="3"><span class="k">example</span> : (<span class="n">5</span> : ℕ) - <span class="n">8</span> = <span class="n">0</span> := <span class="t">rfl</span></span></code></pre></div>
+<p>The third holds because natural-number subtraction truncates (Chapter 1).</p>
+<p><strong>2–5.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20%E2%9F%A8hp%2C%20hq%E2%9F%A9%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20R%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20R%20%3A%3D%20h%20hp%20hq%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%20%E2%86%92%20R%29%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20R%20%3A%3D%20fun%20hp%20hq%20%E2%86%A6%20h%20%E2%9F%A8hp%2C%20hq%E2%9F%A9%0Aexample%20%3A%20%E2%88%83%20x%20%3A%20%E2%84%95%2C%20x%20%2B%203%20%3D%2010%20%3A%3D%20%E2%9F%A87%2C%20rfl%E2%9F%A9" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := ⟨hp, hq⟩</span><span class="ln" data-l="2"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (h : P → Q → R) (hp : P) (hq : Q) : R := h hp hq</span><span class="ln" data-l="3"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (h : P ∧ Q → R) : P → Q → R := <span class="k">fun</span> hp hq ↦ h ⟨hp, hq⟩</span><span class="ln" data-l="4"><span class="k">example</span> : ∃ x : ℕ, x + <span class="n">3</span> = <span class="n">10</span> := ⟨<span class="n">7</span>, <span class="t">rfl</span>⟩</span></code></pre></div>
+<p>In Exercise 3, <code>h hp hq</code> is <code>(h hp) hq</code>: <code>h hp : Q → R</code>, then applied to <code>hq</code>.</p>
+<p><strong>6.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20le_refl%0Aexample%20%3A%20%287%20%3A%20%E2%84%9D%29%20%E2%89%A4%207%20%3A%3D%20le_refl%207" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> le_refl</span><span class="ln" data-l="2"><span class="k">example</span> : (<span class="n">7</span> : ℝ) ≤ <span class="n">7</span> := le_refl <span class="n">7</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ le_refl.{u_1} {α : Type u_1} [Preorder α] (a : α) : a ≤ a</pre></div></div>
+<p><code>le_refl a : a ≤ a</code>.</p>
+<p><strong>7.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2B%20a%20%3A%3D%20add_pos%20%28mul_pos%20ha%20hb%29%20ha" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b + a := add_pos (mul_pos ha hb) ha</span></code></pre></div>
+<p><strong>8.</strong> It goes through. <code>False.elim</code> derives any proposition from a proof of <code>False</code> (“from falsehood, anything follows”). So a single <code>sorry</code> IOU can “prove” anything, including false propositions, and Lean only gives a warning. <code>#print axioms</code> shows <code>sorryAx</code> in its list, which is why the axiom list must be checked when checking a formal proof.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad%20%3A%20False%20%3A%3D%20sorry%0Aexample%20%3A%202%20%2B%202%20%3D%205%20%3A%3D%20bad.elim" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> bad : False := <span class="t">sorry</span></span><span class="ln" data-l="2"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span> := bad.elim</span></code></pre><div class="lo warn"><div class="loh">Lean warning</div><pre>line 1 ▸ declaration uses `sorry`</pre></div></div>
+<div class="pn"><a href="ch02.html">← Chapter 2 Functions and definitions: fun, def and implicit arguments</a><span></span><a href="ch04.html">Chapter 4 Tactic mode: reading the proof state →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

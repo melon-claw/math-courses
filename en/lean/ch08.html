@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8 Type classes, coercions and structures · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="cur" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 8</div><h1>Type classes, coercions and structures</h1></div><nav class="ltoc"><a href="#s8-1">8.1 Structures: packaging several things together</a><a href="#s8-2">8.2 Dot notation</a><a href="#s8-3">8.3 Namespaces</a><a href="#s8-4">8.4 Type classes: how does Lean know ℝ can be added?</a><a href="#s8-5">8.5 Propositional type classes: NeZero and Fact</a><a href="#s8-6">8.6 Coercions</a><a href="#s8-9">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Define and use structures (<code>structure</code>), and read constructions like <code>{ q₀ := q₀, d := d, … }</code>.</li>
+<li>Master dot notation: know which function application each of <code>ρ.re</code>, <code>d₀.Coprime q₀</code>, <code>hβ.le</code>, <code>χ.LFunction ρ</code> stands for.</li>
+<li>Understand type classes and instance arguments <code>[ ]</code>: what <code>[Field K]</code>, <code>[NeZero N]</code>, <code>[Fact p.Prime]</code> mean.</li>
+<li>Understand coercions <code>(n : ℝ)</code>, <code>↑d</code>, and handle them with <code>push_cast</code> and <code>exact_mod_cast</code>.</li>
+<li>Prerequisite: Chapter 7.</li>
+</ul>
+</div>
+<p>By now you can write quite a few proofs. But open any file of <code>grh-lean</code> and you will still see plenty of notation not covered in Chapters 2–7:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> eventually_primeRemainder_le_rpow {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">18480</span> ∣ q₀) {d : ℕ}</span><span class="ln" data-l="2">    [hd_prime : Fact d.Prime] (hd : d ≡ q₀ / <span class="n">2</span> - <span class="n">1</span> [MOD q₀]) {ε : ℝ} (hε : <span class="n">0</span> &lt; ε) :</span><span class="ln" data-l="3">    ∀ᶠ y : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ y ≤ y ^ (-<span class="n">1</span> / <span class="n">2</span> + ε) := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="k">let</span> P : Parameters :=</span><span class="ln" data-l="5">    { q₀ := q₀</span><span class="ln" data-l="6">      d := d</span><span class="ln" data-l="7">      dvd_q₀ := hq₀</span><span class="ln" data-l="8">      d_prime := hd_prime.out</span><span class="ln" data-l="9">      q₀_dvd_and_not_dvd := dvd_two_mul_succ_and_not_dvd_succ (NeZero.pos q₀) (<span class="k">by</span> <span class="t">omega</span>) hd }</span></code></pre></div>
+<p><code>[NeZero q₀]</code>, <code>[hd_prime : Fact d.Prime]</code>, <code>hd_prime.out</code>, <code>{ q₀ := q₀ … }</code>. This chapter explains all of these. Behind them are the three tools Lean uses to organize mathematical structure: structures, type classes and coercions.</p>
+<h2 id="s8-1">8.1 Structures: packaging several things together</h2>
+<p>A <strong>structure</strong> packages several named components into a new type. The simplest example is a point in the plane:</p>
+<div class="lb"><div class="lbh"><span class="lbt">Continues the code above</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20%E2%84%9D%0A%20%20y%20%3A%20%E2%84%9D%0A%0Adef%20origin%20%3A%20Point%20%3A%3D%20%7B%20x%20%3A%3D%200%2C%20y%20%3A%3D%200%20%7D%0Adef%20p%20%3A%20Point%20%3A%3D%20%E2%9F%A83%2C%204%E2%9F%A9%0A%0A%23check%20p.x%0A%23check%20Point.x%0Aexample%20%3A%20p.x%20%3D%203%20%3A%3D%20rfl" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Point <span class="k">where</span></span><span class="ln" data-l="2">  x : ℝ</span><span class="ln" data-l="3">  y : ℝ</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">def</span> origin : Point := { x := <span class="n">0</span>, y := <span class="n">0</span> }</span><span class="ln" data-l="6"><span class="k">def</span> p : Point := ⟨<span class="n">3</span>, <span class="n">4</span>⟩</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#check</span> p.x</span><span class="ln" data-l="9"><span class="h">#check</span> Point.x</span><span class="ln" data-l="10"><span class="k">example</span> : p.x = <span class="n">3</span> := <span class="t">rfl</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 8 ▸ p.x : ℝ
+line 9 ▸ Point.x (self : Point) : ℝ</pre></div></div>
+<ul>
+<li>After <code>structure Point where</code> come the <strong>fields</strong>: <code>x : ℝ</code> and <code>y : ℝ</code>.</li>
+<li>There are two ways to construct a point: with braces <code>{ x := 0, y := 0 }</code>, giving each field’s value by name; or with angle brackets <code>⟨3, 4⟩</code>, giving them in order. The angle brackets we used in Chapter 3 to build “and” and “exists” are exactly this “anonymous constructor”.</li>
+<li><code>p.x</code> extracts the field <code>x</code> of <code>p</code>. <code>Point.x</code> itself is a function <code>Point → ℝ</code>, called a <strong>projection</strong>.</li>
+</ul>
+<p>A structure’s fields can be <strong>propositions</strong>, so one structure can hold both data and proofs about the data. This is the standard way in Lean to describe “an object satisfying certain conditions”:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20MyParameters%20where%0A%20%20q%E2%82%80%20%3A%20%E2%84%95%0A%20%20d%20%3A%20%E2%84%95%0A%20%20dvd_q%E2%82%80%20%3A%208%20%E2%88%A3%20q%E2%82%80%0A%20%20d_prime%20%3A%20d.Prime%0A%20%20d_mod%20%3A%20d%20%25%208%20%3D%207%0A%0Adef%20myP%20%3A%20MyParameters%20%3A%3D%0A%20%20%7B%20q%E2%82%80%20%3A%3D%2016%0A%20%20%20%20d%20%3A%3D%207%0A%20%20%20%20dvd_q%E2%82%80%20%3A%3D%20by%20norm_num%0A%20%20%20%20d_prime%20%3A%3D%20by%20norm_num%0A%20%20%20%20d_mod%20%3A%3D%20by%20norm_num%20%7D%0A%0A%23eval%20myP.q%E2%82%80%20%2B%20myP.d%0A%23check%20myP.d_prime" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> MyParameters <span class="k">where</span></span><span class="ln" data-l="2">  q₀ : ℕ</span><span class="ln" data-l="3">  d : ℕ</span><span class="ln" data-l="4">  dvd_q₀ : <span class="n">8</span> ∣ q₀</span><span class="ln" data-l="5">  d_prime : d.Prime</span><span class="ln" data-l="6">  d_mod : d % <span class="n">8</span> = <span class="n">7</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">def</span> myP : MyParameters :=</span><span class="ln" data-l="9">  { q₀ := <span class="n">16</span></span><span class="ln" data-l="10">    d := <span class="n">7</span></span><span class="ln" data-l="11">    dvd_q₀ := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="12">    d_prime := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="13">    d_mod := <span class="k">by</span> <span class="t">norm_num</span> }</span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="h">#eval</span> myP.q₀ + myP.d</span><span class="ln" data-l="16"><span class="h">#check</span> myP.d_prime</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 15 ▸ 23
+line 16 ▸ myP.d_prime : Nat.Prime myP.d</pre></div></div>
+<p>To build a <code>MyParameters</code>, you must not only give <span class="math inline">\(q_0\)</span> and <span class="math inline">\(d\)</span> but also prove that they satisfy the three conditions. So as soon as you hold a <code>P : MyParameters</code>, you automatically know that <code>P.d</code> is prime (<code>P.d_prime</code>), without carrying a pile of hypotheses around. Fields inside braces can be written one per line, in which case the commas can be omitted.</p>
+<p><code>Parameters</code> in <code>grh-lean</code> is such a structure: it holds <span class="math inline">\(q_0\)</span>, <span class="math inline">\(d\)</span> and conditions like “<span class="math inline">\(18480\mid q_0\)</span>” and “<span class="math inline">\(d\)</span> is prime”. The code at the start of this chapter builds a <code>Parameters</code> on the spot from the current <span class="math inline">\(q_0\)</span>, <span class="math inline">\(d\)</span> and the hypotheses at hand. Mathematically it says: “Let <span class="math inline">\(P\)</span> be the parameters <span class="math inline">\((q_0,d)\)</span>; the conditions have been checked: <span class="math inline">\(18480\mid q_0\)</span> by <code>hq₀</code>, <span class="math inline">\(d\)</span> prime by <code>hd_prime.out</code>, …”.</p>
+<h2 id="s8-2">8.2 Dot notation</h2>
+<p><code>p.x</code> is shorthand for <code>Point.x p</code>. The rule is general:</p>
+<blockquote>
+<p>If <code>e</code> has type <code>T …</code>, then <code>e.f</code> means <code>T.f e</code>: look in the namespace <code>T</code> for a function named <code>f</code>, and put <code>e</code> in the position of its first explicit argument of type <code>T</code>.</p>
+</blockquote>
+<p>This rule makes Mathlib and <code>grh-lean</code> code very compact. Some examples:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Type of <code>e</code></th>
+<th>Expansion</th>
+<th>Math</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ρ.re</code></td>
+<td><code>ℂ</code> (i.e. <code>Complex</code>)</td>
+<td><code>Complex.re ρ</code></td>
+<td><span class="math inline">\(\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="even">
+<td><code>v.exp</code></td>
+<td><code>ℝ</code> (i.e. <code>Real</code>)</td>
+<td><code>Real.exp v</code></td>
+<td><span class="math inline">\(e^v\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>d₀.Coprime q₀</code></td>
+<td><code>ℕ</code> (i.e. <code>Nat</code>)</td>
+<td><code>Nat.Coprime d₀ q₀</code></td>
+<td><span class="math inline">\(\gcd(d_0,q_0)=1\)</span></td>
+</tr>
+<tr class="even">
+<td><code>(7 : ℕ).Prime</code></td>
+<td><code>ℕ</code></td>
+<td><code>Nat.Prime 7</code></td>
+<td>7 is prime</td>
+</tr>
+<tr class="odd">
+<td><code>χ.LFunction ρ</code></td>
+<td><code>DirichletCharacter ℂ q</code></td>
+<td><code>DirichletCharacter.LFunction χ ρ</code></td>
+<td><span class="math inline">\(L(\rho,\chi)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>hβ.le</code></td>
+<td><code>a &lt; b</code> (i.e. <code>LT.lt a b</code>)</td>
+<td><code>LT.lt.le hβ</code></td>
+<td>from <span class="math inline">\(a&lt;b\)</span> get <span class="math inline">\(a\le b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h.ne'</code></td>
+<td><code>a &lt; b</code></td>
+<td><code>LT.lt.ne' h</code></td>
+<td>from <span class="math inline">\(a&lt;b\)</span> get <span class="math inline">\(b\ne a\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h.symm</code></td>
+<td><code>a = b</code> (i.e. <code>Eq a b</code>)</td>
+<td><code>Eq.symm h</code></td>
+<td>from <span class="math inline">\(a=b\)</span> get <span class="math inline">\(b=a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>hd_prime.out</code></td>
+<td><code>Fact d.Prime</code></td>
+<td><code>Fact.out hd_prime</code></td>
+<td>extract the fact that <span class="math inline">\(d\)</span> is prime</td>
+</tr>
+</tbody>
+</table>
+<p>The last few rows deserve attention: dot notation also works on <strong>proofs</strong>. <code>hβ : 1 / 2 &lt; β</code> has type <code>LT.lt (1 / 2) β</code>, so <code>hβ.le</code> looks for <code>LT.lt.le</code>, Mathlib’s lemma “less than implies less than or equal”. Proofs in <code>grh-lean</code> are full of <code>h.le</code>, <code>h.ne'</code>, <code>h.trans h'</code> (transitivity), <code>h.1</code>, <code>h.2</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h1%20%3A%20a%20%3C%20b%29%20%28h2%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%E2%89%A4%20c%20%3A%3D%20h1.le.trans%20h2%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3C%20b%29%20%3A%20b%20%E2%89%A0%20a%20%3A%3D%20h.ne%27%0Aexample%20%28%CF%81%20%3A%20%E2%84%82%29%20%3A%20%CF%81.re%20%3D%20Complex.re%20%CF%81%20%3A%3D%20rfl%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20n.succ%20%3D%20n%20%2B%201%20%3A%3D%20rfl" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (h1 : a &lt; b) (h2 : b ≤ c) : a ≤ c := h1.le.<span class="t">trans</span> h2</span><span class="ln" data-l="2"><span class="k">example</span> (a b : ℝ) (h : a &lt; b) : b ≠ a := h.ne&#x27;</span><span class="ln" data-l="3"><span class="k">example</span> (ρ : ℂ) : ρ.re = Complex.re ρ := <span class="t">rfl</span></span><span class="ln" data-l="4"><span class="k">example</span> (n : ℕ) : n.succ = n + <span class="n">1</span> := <span class="t">rfl</span></span></code></pre></div>
+<p>The proof of <code>grh</code> has a chain of dot notation: <code>(Nat.odd_iff.2 (by omega)).coprime_two_right</code>. Read it from the inside out: <code>Nat.odd_iff : Odd n ↔︎ n % 2 = 1</code>, and <code>.2</code> turns <code>n % 2 = 1</code> (proved by <code>omega</code>) into <code>Odd d₀</code>; that has type <code>Odd d₀</code>, so <code>.coprime_two_right</code> looks for <code>Odd.coprime_two_right</code> and yields <code>d₀.Coprime 2</code>, “an odd number is coprime to 2”.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Nat.odd_iff%0A%23check%20%40Odd.coprime_two_right%0Aexample%20%28d%E2%82%80%20%3A%20%E2%84%95%29%20%28h%20%3A%20d%E2%82%80%20%25%202%20%3D%201%29%20%3A%20d%E2%82%80.Coprime%202%20%3A%3D%20%28Nat.odd_iff.2%20h%29.coprime_two_right" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Nat.odd_iff</span><span class="ln" data-l="2"><span class="h">#check</span> @Odd.coprime_two_right</span><span class="ln" data-l="3"><span class="k">example</span> (d₀ : ℕ) (h : d₀ % <span class="n">2</span> = <span class="n">1</span>) : d₀.Coprime <span class="n">2</span> := (Nat.odd_iff.<span class="n">2</span> h).coprime_two_right</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @Nat.odd_iff : ∀ {n : ℕ}, Odd n ↔ n % 2 = 1
+line 2 ▸ @Odd.coprime_two_right : ∀ {n : ℕ}, Odd n → n.Coprime 2</pre></div></div>
+<h2 id="s8-3">8.3 Namespaces</h2>
+<p>Anything defined between <code>namespace X … end X</code> automatically gets the prefix <code>X.</code>. Inside the namespace the prefix can be omitted; after <code>open X</code> it can be omitted outside too.</p>
+<div class="lb"><div class="lbh"><span class="lbt">Continues the code above</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20%E2%84%9D%0A%20%20y%20%3A%20%E2%84%9D%0A%0Adef%20origin%20%3A%20Point%20%3A%3D%20%7B%20x%20%3A%3D%200%2C%20y%20%3A%3D%200%20%7D%0Adef%20p%20%3A%20Point%20%3A%3D%20%E2%9F%A83%2C%204%E2%9F%A9%0A%0A%23check%20p.x%0A%23check%20Point.x%0Aexample%20%3A%20p.x%20%3D%203%20%3A%3D%20rfl%0Anamespace%20Point%0A%0Adef%20add%20%28p%20q%20%3A%20Point%29%20%3A%20Point%20%3A%3D%20%E2%9F%A8p.x%20%2B%20q.x%2C%20p.y%20%2B%20q.y%E2%9F%A9%0A%0Atheorem%20add_x%20%28p%20q%20%3A%20Point%29%20%3A%20%28add%20p%20q%29.x%20%3D%20p.x%20%2B%20q.x%20%3A%3D%20rfl%0A%0Aend%20Point%0A%0A%23check%20Point.add%0A%23check%20Point.add_x%0Aexample%20%28p%20q%20%3A%20Point%29%20%3A%20%28p.add%20q%29.x%20%3D%20p.x%20%2B%20q.x%20%3A%3D%20Point.add_x%20p%20q" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">namespace</span> Point</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">def</span> add (p q : Point) : Point := ⟨p.x + q.x, p.y + q.y⟩</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">theorem</span> add_x (p q : Point) : (add p q).x = p.x + q.x := <span class="t">rfl</span></span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">end</span> Point</span><span class="ln" data-l="8"> </span><span class="ln" data-l="9"><span class="h">#check</span> Point.add</span><span class="ln" data-l="10"><span class="h">#check</span> Point.add_x</span><span class="ln" data-l="11"><span class="k">example</span> (p q : Point) : (p.add q).x = p.x + q.x := Point.add_x p q</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 9 ▸ Point.add (p q : Point) : Point
+line 10 ▸ Point.add_x (p q : Point) : (p.add q).x = p.x + q.x</pre></div></div>
+<p>All theorems in <code>grh-lean</code> live in the namespace <code>New</code> (so the full names are <code>New.grh</code>, <code>New.LFunction_ne_zero_of_primeRemainder_le</code>), and its GUIDE drops this prefix in discussion. The line <code>open DirichletCharacter Filter Finset Real ZMod</code> at the top of a file lets you write <code>LFunction</code> for <code>DirichletCharacter.LFunction</code>, <code>atTop</code> for <code>Filter.atTop</code>, <code>exp</code> for <code>Real.exp</code>, and so on. When you meet a name you can’t find while reading, first check which namespaces are <code>open</code>ed at the top of the file.</p>
+<h2 id="s8-4">8.4 Type classes: how does Lean know ℝ can be added?</h2>
+<p><code>mul_pos</code> works for reals, rationals and integers. What is its type?</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40mul_pos%0A%23check%20%40add_comm" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @mul_pos</span><span class="ln" data-l="2"><span class="h">#check</span> @add_comm</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @mul_pos : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulStrictMono α],
+  0 &lt; a → 0 &lt; b → 0 &lt; a * b
+line 2 ▸ @add_comm : ∀ {G : Type u_1} [inst : AddCommMagma G] (a b : G), a + b = b + a</pre></div></div>
+<p>The type of <code>add_comm</code> begins with <code>{G : Type u_1} [inst : AddCommMagma G]</code>. <code>AddCommMagma G</code> is a <strong>type class</strong>: it describes the <strong>structure</strong> “<code>G</code> has an addition that is commutative”. <code>[inst : AddCommMagma G]</code> is an instance argument, requiring that “such a structure has been registered on <code>G</code>”. When you call <code>add_comm (2 : ℝ) 3</code>, Lean infers <code>G = ℝ</code> and then looks in the <strong>instance database</strong> for “a commutative addition on ℝ”, which Mathlib registered long ago.</p>
+<p>A type class is a special kind of structure, defined with <code>class</code>, whose instances are registered with <code>instance</code>. Let’s make a toy one:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aclass%20HasDouble%20%28%CE%B1%20%3A%20Type%29%20where%0A%20%20double%20%3A%20%CE%B1%20%E2%86%92%20%CE%B1%0A%0Ainstance%20%3A%20HasDouble%20%E2%84%95%20where%0A%20%20double%20n%20%3A%3D%202%20%2A%20n%0A%0Ainstance%20%3A%20HasDouble%20String%20where%0A%20%20double%20s%20%3A%3D%20s%20%2B%2B%20s%0A%0A%23eval%20HasDouble.double%2021%0A%23eval%20HasDouble.double%20%22ab%22" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">class</span> HasDouble (α : <span class="k">Type</span>) <span class="k">where</span></span><span class="ln" data-l="2">  double : α → α</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="k">instance</span> : HasDouble ℕ <span class="k">where</span></span><span class="ln" data-l="5">  double n := <span class="n">2</span> * n</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">instance</span> : HasDouble String <span class="k">where</span></span><span class="ln" data-l="8">  double s := s ++ s</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#eval</span> HasDouble.double <span class="n">21</span></span><span class="ln" data-l="11"><span class="h">#eval</span> HasDouble.double <span class="s">&quot;ab&quot;</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 10 ▸ 42
+line 11 ▸ &quot;abab&quot;</pre></div></div>
+<p>The same name <code>HasDouble.double</code> finds the first instance when applied to a natural number and the second when applied to a string. Groups, rings, fields, ordered fields and metric spaces are all type classes in Mathlib, and ℝ, ℂ, <code>ZMod p</code> are instances of them. A theorem about “any field” automatically applies to ℝ, ℂ, ℚ and <code>ZMod p</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23synth%20Field%20%E2%84%9D%0A%23synth%20Field%20%E2%84%82%0A%23synth%20CommRing%20%E2%84%A4%0Aexample%20%7BK%20%3A%20Type%7D%20%5BField%20K%5D%20%28a%20b%20%3A%20K%29%20%28hb%20%3A%20b%20%E2%89%A0%200%29%20%3A%20a%20%2F%20b%20%2A%20b%20%3D%20a%20%3A%3D%20by%20field_simp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#synth</span> Field ℝ</span><span class="ln" data-l="2"><span class="h">#synth</span> Field ℂ</span><span class="ln" data-l="3"><span class="h">#synth</span> CommRing ℤ</span><span class="ln" data-l="4"><span class="k">example</span> {K : <span class="k">Type</span>} [Field K] (a b : K) (hb : b ≠ <span class="n">0</span>) : a / b * b = a := <span class="k">by</span> <span class="t">field_simp</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ Real.instField
+line 2 ▸ Complex.instField
+line 3 ▸ Int.instCommRing</pre></div></div>
+<p><code>#synth</code> queries the instance database: “is ℝ a field?” It replies with the name of the instance it found. The last example proves <span class="math inline">\(\frac ab\cdot b=a\)</span> for <strong>any</strong> field <code>K</code>.</p>
+<p>When reading <code>grh-lean</code>, instance arguments <code>[…]</code> can usually be skimmed: they say “this type carries such-and-such structure”, which is mostly obvious. What needs attention is the <strong>propositional type classes</strong> below.</p>
+<h2 id="s8-5">8.5 Propositional type classes: NeZero and Fact</h2>
+<p>Some type classes hold a <strong>proposition</strong> rather than operations. The two most common:</p>
+<ul>
+<li><code>NeZero n</code>: <code>n ≠ 0</code>. <code>[NeZero N]</code> is the assumption <span class="math inline">\(N\ne0\)</span>.</li>
+<li><code>Fact P</code>: the proposition <code>P</code> holds. <code>[Fact p.Prime]</code> is the assumption that <span class="math inline">\(p\)</span> is prime. <code>Fact.out</code> extracts the proof of the proposition.</li>
+</ul>
+<p>Why not just write an ordinary hypothesis <code>(hN : N ≠ 0)</code>? Because some <strong>definitions</strong> only make sense under that condition, and Lean must be able to find it automatically. For example:</p>
+<ul>
+<li><code>DirichletCharacter.LFunction</code> requires the modulus <span class="math inline">\(N\ne0\)</span>, so <code>grh-lean</code>’s statements are full of <code>{N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)</code>;</li>
+<li><code>ZMod p</code> is a field only when <span class="math inline">\(p\)</span> is prime, and Mathlib’s instance says “if there is a <code>Fact p.Prime</code>, then <code>ZMod p</code> is a field”; <code>grh-lean</code>’s <code>primeRemainder d q x</code> uses the Legendre symbol <span class="math inline">\((\frac{n}{d})\)</span>, so it requires <code>[Fact d.Prime]</code>.</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%3A%200%20%3C%20q%20%3A%3D%20NeZero.pos%20q%0Aexample%20%28p%20%3A%20%E2%84%95%29%20%5BFact%20p.Prime%5D%20%3A%20Field%20%28ZMod%20p%29%20%3A%3D%20inferInstance%0Aexample%20%28p%20%3A%20%E2%84%95%29%20%5Bhp%20%3A%20Fact%20p.Prime%5D%20%3A%202%20%E2%89%A4%20p%20%3A%3D%20hp.out.two_le" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (q : ℕ) [NeZero q] : <span class="n">0</span> &lt; q := NeZero.pos q</span><span class="ln" data-l="2"><span class="k">example</span> (p : ℕ) [Fact p.Prime] : Field (ZMod p) := inferInstance</span><span class="ln" data-l="3"><span class="k">example</span> (p : ℕ) [hp : Fact p.Prime] : <span class="n">2</span> ≤ p := hp.out.two_le</span></code></pre></div>
+<p>The first line is exactly <code>have hq_pos : 0 &lt; q := NeZero.pos q</code> from the proof of <code>grh</code>. <code>inferInstance</code> in the second line means “go find it in the instance database”. The third line extracts <code>p.Prime</code> with <code>hp.out</code> and then gets <span class="math inline">\(2\le p\)</span> with the dot notation <code>.two_le</code> (<code>Nat.Prime.two_le</code>).</p>
+<h2 id="s8-6">8.6 Coercions</h2>
+<p>Chapter 1 said that ℕ and ℝ are different types. Yet in mathematics we use natural numbers as reals all the time: <code>n * x</code>, <span class="math inline">\(\sum_{n\le x}\frac{\Lambda(n)}{n}\)</span>, <span class="math inline">\(x^{\beta-1}\)</span> alongside <span class="math inline">\(q\)</span>. Lean’s approach is to insert a <strong>coercion</strong> automatically, displayed as an up arrow <code>↑</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%E2%84%9D%20%3A%3D%20n%20%2A%20x%0A%23check%20fun%20%28n%20%3A%20%E2%84%95%29%20%28x%20%3A%20%E2%84%9D%29%20%E2%86%A6%20n%20%2A%20x%0A%23check%20fun%20%28n%20%3A%20%E2%84%95%29%20%E2%86%A6%20%28n%20%3A%20%E2%84%9D%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (n : ℕ) (x : ℝ) : ℝ := n * x</span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">fun</span> (n : ℕ) (x : ℝ) ↦ n * x</span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">fun</span> (n : ℕ) ↦ (n : ℝ)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ fun n x =&gt; ↑n * x : ℕ → ℝ → ℝ
+line 3 ▸ fun n =&gt; ↑n : ℕ → ℝ</pre></div></div>
+<p><code>(n : ℝ)</code> means “view <code>n</code> as a real number”. In <code>#check</code> output the coercion is shown as <code>↑n</code>. In <code>grh-lean</code> you will often see <code>(d : ℕ)</code> (viewing a prime <code>d : Nat.Primes</code> as a natural number), <code>(p : ℂ)</code>, <code>(x : ℝ)</code>, and layered coercions like <code>((n : ℤ) : ZMod d)</code>.</p>
+<p>Coercions bring a nuisance: <code>((a + b : ℕ) : ℝ)</code> and <code>(a : ℝ) + (b : ℝ)</code> are equal mathematically but written differently, and the equality needs proof (the lemma <code>Nat.cast_add</code>). Mathlib provides dedicated tactics:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tactic</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>push_cast</code></td>
+<td>push coercions inwards: <code>↑(a + b)</code> becomes <code>↑a + ↑b</code>, <code>↑(a * b)</code> becomes <code>↑a * ↑b</code></td>
+</tr>
+<tr class="even">
+<td><code>norm_cast</code></td>
+<td>the other way: pull coercions outwards and eliminate them where possible</td>
+</tr>
+<tr class="odd">
+<td><code>exact_mod_cast h</code></td>
+<td>“up to coercions” this is <code>h</code></td>
+</tr>
+<tr class="even">
+<td><code>zify</code>, <code>qify</code></td>
+<td>move a goal about ℕ to ℤ or ℚ</td>
+</tr>
+</tbody>
+</table>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%3A%20%28a%20%3A%20%E2%84%9D%29%20%E2%89%A4%20b%20%3A%3D%20by%20exact_mod_cast%20h%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20%28%28n%20%2B%201%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20n%20%2B%201%20%3A%3D%20by%20push_cast%3B%20ring%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20%28a%20%3A%20%E2%84%9D%29%20%3D%20b%29%20%3A%20a%20%3D%20b%20%3A%3D%20by%20exact_mod_cast%20h" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℕ) (h : a ≤ b) : (a : ℝ) ≤ b := <span class="k">by</span> <span class="t">exact_mod_cast</span> h</span><span class="ln" data-l="2"><span class="k">example</span> (n : ℕ) : ((n + <span class="n">1</span> : ℕ) : ℝ) = n + <span class="n">1</span> := <span class="k">by</span> <span class="t">push_cast</span>; <span class="t">ring</span></span><span class="ln" data-l="3"><span class="k">example</span> (a b : ℕ) (h : (a : ℝ) = b) : a = b := <span class="k">by</span> <span class="t">exact_mod_cast</span> h</span></code></pre></div>
+<div class="box warn"><div class="bl">Caution<span class="bt">: Subtraction can&#39;t be pushed freely</span></div>
+<p><code>push_cast</code> will not turn <code>↑(a - b)</code> into <code>↑a - ↑b</code>, because natural-number subtraction truncates and the two are generally different: with <span class="math inline">\(a=3\)</span>, <span class="math inline">\(b=5\)</span> the left side is <span class="math inline">\(\uparrow(3-5)=\uparrow0=0\)</span> and the right side is <span class="math inline">\(3-5=-2\)</span>. They are equal only when <span class="math inline">\(b\le a\)</span> (the lemma <code>Nat.cast_sub</code>, which needs that hypothesis). One more reason to “use addition instead of subtraction when you can”.</p>
+</div>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%28%283%20-%205%20%3A%20%E2%84%95%29%20%3A%20%E2%84%A4%29%20%3D%200%20%3A%3D%20by%20norm_num%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20b%20%E2%89%A4%20a%29%20%3A%20%28%28a%20-%20b%20%3A%20%E2%84%95%29%20%3A%20%E2%84%A4%29%20%3D%20a%20-%20b%20%3A%3D%20by%20push_cast%20%5Bh%5D%3B%20ring" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : ((<span class="n">3</span> - <span class="n">5</span> : ℕ) : ℤ) = <span class="n">0</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="2"><span class="k">example</span> (a b : ℕ) (h : b ≤ a) : ((a - b : ℕ) : ℤ) = a - b := <span class="k">by</span> <span class="t">push_cast</span> [h]; <span class="t">ring</span></span></code></pre></div>
+<h3 id="s8-7">Subtypes: Nat.Primes</h3>
+<p>The proof of <code>grh</code> contains <code>(d : Nat.Primes)</code> and <code>(d : ℕ)</code>. <code>Nat.Primes</code> is “the type of primes”. It is a <strong>subtype</strong>: each element is a pair “natural number <span class="math inline">\(p\)</span> + a proof that <span class="math inline">\(p\)</span> is prime”. The coercion from <code>Nat.Primes</code> to ℕ takes the first component.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20seven%20%3A%20Nat.Primes%20%3A%3D%20%E2%9F%A87%2C%20by%20norm_num%E2%9F%A9%0A%23eval%20%28seven%20%3A%20%E2%84%95%29%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%3A%20%28d%20%3A%20%E2%84%95%29.Prime%20%3A%3D%20d.2%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%3A%202%20%E2%89%A4%20%28d%20%3A%20%E2%84%95%29%20%3A%3D%20d.2.two_le" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> seven : Nat.Primes := ⟨<span class="n">7</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span><span class="ln" data-l="2"><span class="h">#eval</span> (seven : ℕ)</span><span class="ln" data-l="3"><span class="k">example</span> (d : Nat.Primes) : (d : ℕ).Prime := d.<span class="n">2</span></span><span class="ln" data-l="4"><span class="k">example</span> (d : Nat.Primes) : <span class="n">2</span> ≤ (d : ℕ) := d.<span class="n">2</span>.two_le</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 2 ▸ 7</pre></div></div>
+<p><code>d.2</code> (also written <code>d.prop</code>) is the proof that <span class="math inline">\(d\)</span> is prime. Taking <code>Nat.Primes</code> as a parameter amounts to packaging the hypothesis “<span class="math inline">\(d\)</span> is prime” into <span class="math inline">\(d\)</span> itself.</p>
+<h3 id="s8-8">Congruences and ZMod</h3>
+<p><code>ZMod q</code> is the residue ring <span class="math inline">\(\mathbb Z/q\mathbb Z\)</span>. Coercing a natural number into <code>ZMod q</code> takes its residue class:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%2817%20%3A%20ZMod%205%29%0A%23eval%20%28%2817%20%3A%20%E2%84%95%29%20%3A%20ZMod%205%29%20%3D%20%28%282%20%3A%20%E2%84%95%29%20%3A%20ZMod%205%29%0Aexample%20%3A%20%2817%20%3A%20%E2%84%95%29%20%E2%89%A1%202%20%5BMOD%205%5D%20%3A%3D%20by%20decide%0A%23check%20%40ZMod.natCast_eq_natCast_iff" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">17</span> : ZMod <span class="n">5</span>)</span><span class="ln" data-l="2"><span class="h">#eval</span> ((<span class="n">17</span> : ℕ) : ZMod <span class="n">5</span>) = ((<span class="n">2</span> : ℕ) : ZMod <span class="n">5</span>)</span><span class="ln" data-l="3"><span class="k">example</span> : (<span class="n">17</span> : ℕ) ≡ <span class="n">2</span> [MOD <span class="n">5</span>] := <span class="k">by</span> <span class="t">decide</span></span><span class="ln" data-l="4"><span class="h">#check</span> @ZMod.natCast_eq_natCast_iff</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 2
+line 2 ▸ true
+line 4 ▸ ZMod.natCast_eq_natCast_iff : ∀ (a b c : ℕ), ↑a = ↑b ↔ a ≡ b [MOD c]</pre></div></div>
+<p>So <code>((d : ℕ) : ZMod q₀) = d₀</code> and <code>(d : ℕ) ≡ d₀ [MOD q₀]</code> say the same thing, and the lemma <code>ZMod.natCast_eq_natCast_iff</code> switches between them. The proof of the one-sided criterion does this switch right at the start:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">have</span> h_mod (d : Primes) (hd : ((d : ℕ) : ZMod q₀) = d₀) : (d : ℕ) ≡ d₀ [MOD q₀] :=</span><span class="ln" data-l="2">    (ZMod.natCast_eq_natCast_iff d d₀ q₀).<span class="n">1</span> hd</span></code></pre></div>
+<p>You can now read it symbol by symbol: for every prime <span class="math inline">\(d\)</span>, if the image of <span class="math inline">\(d\)</span> in <span class="math inline">\(\mathbb Z/q_0\mathbb Z\)</span> equals the image of <span class="math inline">\(d_0\)</span>, then <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>; the proof is the left-to-right direction of that lemma.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p><code>hβρ : β &lt; ρ.re</code>. What is the type of <code>hβρ.le</code>?</p>
+<ol type="1">
+<li><code>β ≤ ρ.re</code></li>
+<li><code>ρ.re ≤ β</code></li>
+<li><code>β ≠ ρ.re</code></li>
+<li>An error; <code>.le</code> only works on numbers</li>
+</ol>
+<p>Answer: 1. <code>hβρ</code> has type <code>LT.lt β ρ.re</code>, so <code>hβρ.le</code> is <code>LT.lt.le hβρ</code>, “less than implies less than or equal”.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li><code>structure</code> packages named fields, which may be propositions; construct with <code>{ field := value … }</code> or <code>⟨…⟩</code>, extract with <code>.field</code>.</li>
+<li>Dot notation: <code>e.f</code> means <code>T.f e</code> (where <code>T</code> is the name of <code>e</code>’s type); it works on proofs too: <code>h.le</code>, <code>h.symm</code>, <code>h.trans</code>.</li>
+<li><code>namespace</code>/<code>open</code> manage name prefixes; <code>grh-lean</code>’s theorems all live in <code>New</code>.</li>
+<li>Type classes describe structure (addition, fields, orders); Lean looks up instance arguments <code>[ ]</code> in the instance database; query with <code>#synth</code>, fetch with <code>inferInstance</code>.</li>
+<li><code>[NeZero N]</code> means <span class="math inline">\(N\ne0\)</span>, <code>[Fact p.Prime]</code> means <span class="math inline">\(p\)</span> is prime; <code>.out</code> extracts the proof.</li>
+<li>A coercion <code>(n : ℝ)</code> is displayed as <code>↑n</code>; handle coercions with <code>push_cast</code>, <code>norm_cast</code>, <code>exact_mod_cast</code>; coercing natural-number subtraction needs an extra hypothesis.</li>
+<li><code>Nat.Primes</code> is the subtype of primes, and <code>d.2</code> is the primality proof; <code>ZMod q</code> is the residue ring.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Define a structure <code>Interval</code> with fields <code>lo hi : ℝ</code> and <code>le : lo ≤ hi</code>, and construct the interval <span class="math inline">\([1,2]\)</span>.</li>
+<li>Using dot notation, write a proof that <code>h : a ≤ b</code> and <code>h' : b ≤ c</code> give <code>a ≤ c</code> (hint: <code>h.trans h'</code>).</li>
+<li>Query the instances <code>LinearOrder ℝ</code> and <code>Field ℚ</code> with <code>#synth</code>.</li>
+<li>Prove <code>example (n m : ℕ) : ((n * m : ℕ) : ℝ) = n * m</code>.</li>
+<li>Prove <code>example (q : ℕ) [NeZero q] : 1 ≤ q</code>.</li>
+<li>Compute <code>(2 : ZMod 7) ^ 3</code> and <code>(3 : ZMod 7)⁻¹</code> with <code>#eval</code>. Why is the latter 5?</li>
+<li>★ Prove <code>example (d : Nat.Primes) (h : (d : ℕ) % 8 = 7) : (d : ℕ) ≠ 2</code>.</li>
+</ol>
+</div>
+<h2 id="s8-9">Hints and answers</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Interval%20where%0A%20%20lo%20%3A%20%E2%84%9D%0A%20%20hi%20%3A%20%E2%84%9D%0A%20%20le%20%3A%20lo%20%E2%89%A4%20hi%0A%0Adef%20I12%20%3A%20Interval%20%3A%3D%20%E2%9F%A81%2C%202%2C%20by%20norm_num%E2%9F%A9%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28h%27%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%E2%89%A4%20c%20%3A%3D%20h.trans%20h%27%0A%0A%23synth%20LinearOrder%20%E2%84%9D%0A%23synth%20Field%20%E2%84%9A%0A%0Aexample%20%28n%20m%20%3A%20%E2%84%95%29%20%3A%20%28%28n%20%2A%20m%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20n%20%2A%20m%20%3A%3D%20by%20push_cast%3B%20ring%0A%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%3A%201%20%E2%89%A4%20q%20%3A%3D%20NeZero.one_le%0A%0A%23eval%20%282%20%3A%20ZMod%207%29%20%5E%203%0A%23eval%20%283%20%3A%20ZMod%207%29%E2%81%BB%C2%B9%0A%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%28h%20%3A%20%28d%20%3A%20%E2%84%95%29%20%25%208%20%3D%207%29%20%3A%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A0%202%20%3A%3D%20by%0A%20%20intro%20h2%0A%20%20rw%20%5Bh2%5D%20at%20h%0A%20%20norm_num%20at%20h" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Interval <span class="k">where</span></span><span class="ln" data-l="2">  lo : ℝ</span><span class="ln" data-l="3">  hi : ℝ</span><span class="ln" data-l="4">  le : lo ≤ hi</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">def</span> I12 : Interval := ⟨<span class="n">1</span>, <span class="n">2</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">example</span> (a b c : ℝ) (h : a ≤ b) (h&#x27; : b ≤ c) : a ≤ c := h.<span class="t">trans</span> h&#x27;</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#synth</span> LinearOrder ℝ</span><span class="ln" data-l="11"><span class="h">#synth</span> Field ℚ</span><span class="ln" data-l="12"> </span><span class="ln" data-l="13"><span class="k">example</span> (n m : ℕ) : ((n * m : ℕ) : ℝ) = n * m := <span class="k">by</span> <span class="t">push_cast</span>; <span class="t">ring</span></span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="k">example</span> (q : ℕ) [NeZero q] : <span class="n">1</span> ≤ q := NeZero.one_le</span><span class="ln" data-l="16"> </span><span class="ln" data-l="17"><span class="h">#eval</span> (<span class="n">2</span> : ZMod <span class="n">7</span>) ^ <span class="n">3</span></span><span class="ln" data-l="18"><span class="h">#eval</span> (<span class="n">3</span> : ZMod <span class="n">7</span>)⁻¹</span><span class="ln" data-l="19"> </span><span class="ln" data-l="20"><span class="k">example</span> (d : Nat.Primes) (h : (d : ℕ) % <span class="n">8</span> = <span class="n">7</span>) : (d : ℕ) ≠ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="21">  <span class="t">intro</span> h2</span><span class="ln" data-l="22">  <span class="t">rw</span> [h2] <span class="k">at</span> h</span><span class="ln" data-l="23">  <span class="t">norm_num</span> <span class="k">at</span> h</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 10 ▸ Real.linearOrder
+line 11 ▸ Rat.instField
+line 17 ▸ 1
+line 18 ▸ 5</pre></div></div>
+<p>Exercise 5 can also be done with <code>NeZero.pos q</code> (giving <code>0 &lt; q</code>, which in ℕ is <code>1 ≤ q</code>). Exercise 6: <span class="math inline">\(3\cdot5=15\equiv1\pmod7\)</span>, so <span class="math inline">\(3^{-1}=5\)</span>; and <span class="math inline">\(2^3=8\equiv1\)</span>.</p>
+<div class="pn"><a href="ch07.html">← Chapter 7 Induction and finite sums</a><span></span><a href="ch09.html">Chapter 9 How Mathlib talks: naming, searching and 'eventually' →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

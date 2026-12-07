@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 11 Reading the proof: the grh theorem line by line · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="cur" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 11</div><h1>Reading the proof: the grh theorem line by line</h1></div><nav class="ltoc"><a href="#s11-1">11.1 The experimental setup</a><a href="#s11-2">11.2 Reading grh line by line</a><a href="#s11-8">11.3 The one-sided criterion: a few new tactics</a><a href="#s11-9">11.4 Reading the “surroundings” of a file</a><a href="#s11-10">11.5 How to continue reading grh-lean</a><a href="#s11-12">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Track the proof state of <code>grh-lean</code>’s main theorem <code>grh</code> line by line, in real Lean.</li>
+<li>Understand the structure of the proof of the one-sided criterion <code>LFunction_ne_zero_of_primeRemainder_le</code>, and meet tactics like <code>split_ifs</code>, <code>subst</code> and <code>simpa</code>.</li>
+<li>Learn to read the “surroundings” of a <code>grh-lean</code> file: the file header, <code>variable</code>, <code>omit … in</code>, <code>open</code>, <code>set_option</code>.</li>
+<li>Know how to continue reading <code>grh-lean</code> after this little book.</li>
+<li>Prerequisite: Chapter 10.</li>
+</ul>
+</div>
+<p>The last chapter read the propositions to be proved. This chapter opens the first layer of the black box <code>New.grh</code>: its proof is only about 30 lines, yet it lays out the structure of the whole argument clearly. The big theorems it calls (the one-sided bound and the one-sided criterion) stay black boxes, but we will read their statements thoroughly.</p>
+<h2 id="s11-1">11.1 The experimental setup</h2>
+<p>The proof of <code>grh</code> depends on three things in <code>grh-lean</code>: the function <code>primeRemainder</code> (the remainder <span class="math inline">\(R_q(x)\)</span>), the one-sided bound <code>eventually_primeRemainder_le_rpow</code>, and the one-sided criterion <code>LFunction_ne_zero_of_primeRemainder_le</code>. Everything else it uses is Mathlib.</p>
+<p>We use the method of the last chapter: declare <code>primeRemainder</code> with <code>opaque</code> (an “opaque definition”: only the type is declared, not the content), and declare the two theorems with <code>axiom</code>, with <strong>statements identical, word for word, to the <code>grh-lean</code> originals</strong>. Then we paste the proof of <code>grh</code> in <strong>verbatim</strong> and compile it. So what you see when clicking each line in the web version is the state Lean reaches at that line in the real <code>grh-lean</code> (except for the concrete definition of <code>primeRemainder</code>, which the proof never unfolds anyway).</p>
+<div class="lb"><div class="lbh"><span class="lbt">Continues the code above</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aopen%20DirichletCharacter%20Filter%20Finset%20Real%20ZMod%0A%0Anamespace%20New%0A%0Adef%20DirichletLNonvanishingRightOfHalf%20%3A%20Prop%20%3A%3D%0A%20%20%E2%88%80%20%28N%20%3A%20%E2%84%95%29%20%5BNeZero%20N%5D%20%28%CF%87%20%3A%20DirichletCharacter%20%E2%84%82%20N%29%20%28s%20%3A%20%E2%84%82%29%2C%0A%20%20%20%201%20%2F%202%20%3C%20s.re%20%E2%86%92%20%28%CF%87%20%E2%89%A0%201%20%E2%88%A8%20s%20%E2%89%A0%201%29%20%E2%86%92%20DirichletCharacter.LFunction%20%CF%87%20s%20%E2%89%A0%200%0A%0A%2F--%20The%20remainder%20R_q%28x%29.%20The%20original%20is%20a%20concrete%20definition%3B%20here%20only%20its%20type%20is%20declared.%20-%2F%0Aopaque%20primeRemainder%20%28d%20%3A%20%E2%84%95%29%20%5BFact%20d.Prime%5D%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%E2%84%9D%0A%0A%2F--%20Register%20the%20primality%20of%20d%20%3A%20Nat.Primes%20as%20an%20instance%2C%20so%20primeRemainder%20d%20%E2%80%A6%20finds%20%5BFact%20d.Prime%5D.%20-%2F%0Ainstance%20%28p%20%3A%20Nat.Primes%29%20%3A%20Fact%20%28p%20%3A%20%E2%84%95%29.Prime%20%3A%3D%20%E2%9F%A8p.2%E2%9F%A9%0A%0A%2F--%20One-sided%20bound%20%28originally%20in%20New%2FReduction%2FOneSidedBound%2C%20the%20deepest%20part%20of%20the%20proof%29.%20-%2F%0Aaxiom%20eventually_primeRemainder_le_rpow%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%2018480%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%20%3A%20%E2%84%95%7D%0A%20%20%20%20%5Bhd_prime%20%3A%20Fact%20d.Prime%5D%20%28hd%20%3A%20d%20%E2%89%A1%20q%E2%82%80%20%2F%202%20-%201%20%5BMOD%20q%E2%82%80%5D%29%20%7B%CE%B5%20%3A%20%E2%84%9D%7D%20%28h%CE%B5%20%3A%200%20%3C%20%CE%B5%29%20%3A%0A%20%20%20%20%E2%88%80%E1%B6%A0%20y%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20y%20%E2%89%A4%20y%20%5E%20%28-1%20%2F%202%20%2B%20%CE%B5%29%0A%0A%2F--%20One-sided%20criterion%20%28originally%20in%20New%2FReduction%2FZeros%2FCriterion%29.%20-%2F%0Aaxiom%20LFunction_ne_zero_of_primeRemainder_le%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%208%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%E2%82%80%20%3A%20%E2%84%95%7D%0A%20%20%20%20%28hd%E2%82%80_mod%20%3A%20d%E2%82%80%20%25%208%20%3D%207%29%20%28hd%E2%82%80_cop%20%3A%20d%E2%82%80.Coprime%20q%E2%82%80%29%20%7B%CE%B2%20%3A%20%E2%84%9D%7D%20%28h%CE%B2%20%3A%201%20%2F%202%20%3C%20%CE%B2%29%0A%20%20%20%20%28h_bound%20%3A%20%E2%88%80%20d%20%3A%20Nat.Primes%2C%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A1%20d%E2%82%80%20%5BMOD%20q%E2%82%80%5D%20%E2%86%92%0A%20%20%20%20%20%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20x%20%E2%89%A4%20x%20%5E%20%28%CE%B2%20-%201%29%29%0A%20%20%20%20%28%CF%88%20%3A%20DirichletCharacter%20%E2%84%82%20q%E2%82%80%29%20%7B%CF%81%20%3A%20%E2%84%82%7D%20%28h%CF%81_ne%20%3A%20%CF%81%20%E2%89%A0%201%29%20%28h%CF%81_re%20%3A%20%CE%B2%20%3C%20%CF%81.re%29%20%3A%0A%20%20%20%20%CF%88.LFunction%20%CF%81%20%E2%89%A0%200" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">open</span> DirichletCharacter Filter Finset Real ZMod</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">namespace</span> New</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">def</span> DirichletLNonvanishingRightOfHalf : <span class="k">Prop</span> :=</span><span class="ln" data-l="6">  ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ),</span><span class="ln" data-l="7">    <span class="n">1</span> / <span class="n">2</span> &lt; s.re → (χ ≠ <span class="n">1</span> ∨ s ≠ <span class="n">1</span>) → DirichletCharacter.LFunction χ s ≠ <span class="n">0</span></span><span class="ln" data-l="8"> </span><span class="ln" data-l="9"><span class="c">/-- The remainder R_q(x). The original is a concrete definition; here only its type is declared. -/</span></span><span class="ln" data-l="10">opaque primeRemainder (d : ℕ) [Fact d.Prime] (q : ℕ) [NeZero q] (x : ℝ) : ℝ</span><span class="ln" data-l="11"> </span><span class="ln" data-l="12"><span class="c">/-- Register the primality of d : Nat.Primes as an instance, so primeRemainder d … finds [Fact d.Prime]. -/</span></span><span class="ln" data-l="13"><span class="k">instance</span> (p : Nat.Primes) : Fact (p : ℕ).Prime := ⟨p.<span class="n">2</span>⟩</span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="c">/-- One-sided bound (originally in New/Reduction/OneSidedBound, the deepest part of the proof). -/</span></span><span class="ln" data-l="16">axiom eventually_primeRemainder_le_rpow {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">18480</span> ∣ q₀) {d : ℕ}</span><span class="ln" data-l="17">    [hd_prime : Fact d.Prime] (hd : d ≡ q₀ / <span class="n">2</span> - <span class="n">1</span> [MOD q₀]) {ε : ℝ} (hε : <span class="n">0</span> &lt; ε) :</span><span class="ln" data-l="18">    ∀ᶠ y : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ y ≤ y ^ (-<span class="n">1</span> / <span class="n">2</span> + ε)</span><span class="ln" data-l="19"> </span><span class="ln" data-l="20"><span class="c">/-- One-sided criterion (originally in New/Reduction/Zeros/Criterion). -/</span></span><span class="ln" data-l="21">axiom LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">8</span> ∣ q₀) {d₀ : ℕ}</span><span class="ln" data-l="22">    (hd₀_mod : d₀ % <span class="n">8</span> = <span class="n">7</span>) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β)</span><span class="ln" data-l="23">    (h_bound : ∀ d : Nat.Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</span><span class="ln" data-l="24">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ x ≤ x ^ (β - <span class="n">1</span>))</span><span class="ln" data-l="25">    (ψ : DirichletCharacter ℂ q₀) {ρ : ℂ} (hρ_ne : ρ ≠ <span class="n">1</span>) (hρ_re : β &lt; ρ.re) :</span><span class="ln" data-l="26">    ψ.LFunction ρ ≠ <span class="n">0</span></span></code></pre></div>
+<p>Two differences from the original need explaining. First, the original criterion writes <code>∀ d : Primes</code>, because that file has <code>open</code>ed <code>Nat</code>; here we write the full name <code>Nat.Primes</code>, which is the same type. Second, the instance <code>instance (p : Nat.Primes) : Fact (p : ℕ).Prime</code> was added by this book: the original <code>grh</code> contains <code>primeRemainder d (18480 * q) x</code> with <code>d : Nat.Primes</code>, so some foundational file of <code>grh-lean</code> must contain an instance doing the same job, or it would not compile; we did not find it in the files we consulted, so we wrote one ourselves.</p>
+<h2 id="s11-2">11.2 Reading grh line by line</h2>
+<p>Below is the original text of the <code>grh</code> theorem at the end of <code>New/Reduction/OneSidedBound.lean</code> (including the author’s comments), which compiles in the setup above. In the web version, click any line to see the state; in the print version the state table is below the code.</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt">Continues the code above</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aopen%20DirichletCharacter%20Filter%20Finset%20Real%20ZMod%0A%0Anamespace%20New%0A%0Adef%20DirichletLNonvanishingRightOfHalf%20%3A%20Prop%20%3A%3D%0A%20%20%E2%88%80%20%28N%20%3A%20%E2%84%95%29%20%5BNeZero%20N%5D%20%28%CF%87%20%3A%20DirichletCharacter%20%E2%84%82%20N%29%20%28s%20%3A%20%E2%84%82%29%2C%0A%20%20%20%201%20%2F%202%20%3C%20s.re%20%E2%86%92%20%28%CF%87%20%E2%89%A0%201%20%E2%88%A8%20s%20%E2%89%A0%201%29%20%E2%86%92%20DirichletCharacter.LFunction%20%CF%87%20s%20%E2%89%A0%200%0A%0A%2F--%20The%20remainder%20R_q%28x%29.%20The%20original%20is%20a%20concrete%20definition%3B%20here%20only%20its%20type%20is%20declared.%20-%2F%0Aopaque%20primeRemainder%20%28d%20%3A%20%E2%84%95%29%20%5BFact%20d.Prime%5D%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%E2%84%9D%0A%0A%2F--%20Register%20the%20primality%20of%20d%20%3A%20Nat.Primes%20as%20an%20instance%2C%20so%20primeRemainder%20d%20%E2%80%A6%20finds%20%5BFact%20d.Prime%5D.%20-%2F%0Ainstance%20%28p%20%3A%20Nat.Primes%29%20%3A%20Fact%20%28p%20%3A%20%E2%84%95%29.Prime%20%3A%3D%20%E2%9F%A8p.2%E2%9F%A9%0A%0A%2F--%20One-sided%20bound%20%28originally%20in%20New%2FReduction%2FOneSidedBound%2C%20the%20deepest%20part%20of%20the%20proof%29.%20-%2F%0Aaxiom%20eventually_primeRemainder_le_rpow%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%2018480%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%20%3A%20%E2%84%95%7D%0A%20%20%20%20%5Bhd_prime%20%3A%20Fact%20d.Prime%5D%20%28hd%20%3A%20d%20%E2%89%A1%20q%E2%82%80%20%2F%202%20-%201%20%5BMOD%20q%E2%82%80%5D%29%20%7B%CE%B5%20%3A%20%E2%84%9D%7D%20%28h%CE%B5%20%3A%200%20%3C%20%CE%B5%29%20%3A%0A%20%20%20%20%E2%88%80%E1%B6%A0%20y%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20y%20%E2%89%A4%20y%20%5E%20%28-1%20%2F%202%20%2B%20%CE%B5%29%0A%0A%2F--%20One-sided%20criterion%20%28originally%20in%20New%2FReduction%2FZeros%2FCriterion%29.%20-%2F%0Aaxiom%20LFunction_ne_zero_of_primeRemainder_le%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%208%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%E2%82%80%20%3A%20%E2%84%95%7D%0A%20%20%20%20%28hd%E2%82%80_mod%20%3A%20d%E2%82%80%20%25%208%20%3D%207%29%20%28hd%E2%82%80_cop%20%3A%20d%E2%82%80.Coprime%20q%E2%82%80%29%20%7B%CE%B2%20%3A%20%E2%84%9D%7D%20%28h%CE%B2%20%3A%201%20%2F%202%20%3C%20%CE%B2%29%0A%20%20%20%20%28h_bound%20%3A%20%E2%88%80%20d%20%3A%20Nat.Primes%2C%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A1%20d%E2%82%80%20%5BMOD%20q%E2%82%80%5D%20%E2%86%92%0A%20%20%20%20%20%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20x%20%E2%89%A4%20x%20%5E%20%28%CE%B2%20-%201%29%29%0A%20%20%20%20%28%CF%88%20%3A%20DirichletCharacter%20%E2%84%82%20q%E2%82%80%29%20%7B%CF%81%20%3A%20%E2%84%82%7D%20%28h%CF%81_ne%20%3A%20%CF%81%20%E2%89%A0%201%29%20%28h%CF%81_re%20%3A%20%CE%B2%20%3C%20%CF%81.re%29%20%3A%0A%20%20%20%20%CF%88.LFunction%20%CF%81%20%E2%89%A0%200%0A%2F--%20%2A%2AMain%20theorem%2A%2A%2C%20in%20half-plane%20form%3A%20no%20Dirichlet%20%60L%60-function%20vanishes%20in%20%60re%20s%20%3E%201%2F2%60%0A%28with%20%60s%20%E2%89%A0%201%60%20for%20a%20principal%20character%29.%20-%2F%0Atheorem%20grh%20%3A%20DirichletLNonvanishingRightOfHalf%20%3A%3D%20by%0A%20%20--%20Apply%20the%20one-sided%20criterion%20to%20the%20character%20modulo%20%60q%E2%82%80%20%3D%2018480%20q%60%20induced%20by%20%60%CF%87%60%2C%20with%0A%20%20--%20%60d%E2%82%80%20%3D%20q%E2%82%80%20%2F%202%20-%201%20%3D%209240%20q%20-%201%60%20and%20an%20exponent%20%60%CE%B2%60%20between%20%601%20%2F%202%60%20and%20%60re%20%CF%81%60.%0A%20%20intro%20q%20_%20%CF%87%20%CF%81%20h%CF%81%20h_pole%0A%20%20--%20The%20case%20%60%CF%81%20%3D%201%60%20is%20Dirichlet%27s%20theorem.%0A%20%20obtain%20rfl%20%7C%20h%CF%81_ne%20%3A%3D%20eq_or_ne%20%CF%81%201%0A%20%20%C2%B7%20exact%20%CF%87.LFunction_ne_zero_of_one_le_re%20h_pole%20le_rfl%0A%20%20obtain%20%E2%9F%A8%CE%B2%2C%20h%CE%B2%2C%20h%CE%B2%CF%81%E2%9F%A9%20%3A%20%E2%88%83%20%CE%B2%20%3A%20%E2%84%9D%2C%201%20%2F%202%20%3C%20%CE%B2%20%E2%88%A7%20%CE%B2%20%3C%20%CF%81.re%20%3A%3D%20exists_between%20h%CF%81%0A%20%20have%20hq_pos%20%3A%200%20%3C%20q%20%3A%3D%20NeZero.pos%20q%0A%20%20obtain%20%E2%9F%A8d%E2%82%80%2C%20hd%E2%82%80%E2%9F%A9%20%3A%20%E2%88%83%20d%E2%82%80%20%3A%20%E2%84%95%2C%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%20%3A%3D%20%E2%9F%A89240%20%2A%20q%20-%201%2C%20by%20omega%E2%9F%A9%0A%20%20--%20%60d%E2%82%80%60%20is%20odd%20and%20%60q%E2%82%80%20%3D%202%20%28d%E2%82%80%20%2B%201%29%60.%0A%20%20have%20hd%E2%82%80_cop%20%3A%20d%E2%82%80.Coprime%20%2818480%20%2A%20q%29%20%3A%3D%20by%0A%20%20%20%20have%20h_two%20%3A%20d%E2%82%80.Coprime%202%20%3A%3D%20%28Nat.odd_iff.2%20%28by%20omega%29%29.coprime_two_right%0A%20%20%20%20have%20h_eq%20%3A%2018480%20%2A%20q%20%3D%202%20%2A%20%28d%E2%82%80%20%2B%201%29%20%3A%3D%20by%20omega%0A%20%20%20%20rw%20%5Bh_eq%5D%0A%20%20%20%20exact%20h_two.mul_right%20%28by%20simp%29%0A%20%20--%20The%20one-sided%20bound%20is%20the%20hypothesis%20of%20the%20criterion.%0A%20%20have%20h_bound%20%28d%20%3A%20Nat.Primes%29%20%28hd%20%3A%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A1%20d%E2%82%80%20%5BMOD%2018480%20%2A%20q%5D%29%20%3A%0A%20%20%20%20%20%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20%2818480%20%2A%20q%29%20x%20%E2%89%A4%20x%20%5E%20%28%CE%B2%20-%201%29%20%3A%3D%20by%0A%20%20%20%20have%20hd%E2%82%80_eq%20%3A%20d%E2%82%80%20%3D%2018480%20%2A%20q%20%2F%202%20-%201%20%3A%3D%20by%20omega%0A%20%20%20%20have%20h_exp%20%3A%20%CE%B2%20-%201%20%3D%20-1%20%2F%202%20%2B%20%28%CE%B2%20-%201%20%2F%202%29%20%3A%3D%20by%20ring%0A%20%20%20%20rw%20%5Bhd%E2%82%80_eq%5D%20at%20hd%0A%20%20%20%20rw%20%5Bh_exp%5D%0A%20%20%20%20exact%20eventually_primeRemainder_le_rpow%20%28dvd_mul_right%2018480%20q%29%20hd%20%28sub_pos.2%20h%CE%B2%29%0A%20%20have%20h_induced%20%3A%20%28%CF%87.changeLevel%20%28dvd_mul_left%20q%2018480%29%29.LFunction%20%CF%81%20%E2%89%A0%200%20%3A%3D%0A%20%20%20%20LFunction_ne_zero_of_primeRemainder_le%20%28by%20omega%29%20%28by%20omega%29%20hd%E2%82%80_cop%20h%CE%B2%20h_bound%20_%20h%CF%81_ne%20h%CE%B2%CF%81%0A%20%20--%20Inducing%20multiplies%20%60L%28s%2C%20%CF%87%29%60%20by%20finitely%20many%20factors%20%601%20-%20%CF%87%28p%29%20p%20%5E%20%28-s%29%60.%0A%20%20rw%20%5BLFunction_changeLevel%20_%20%CF%87%20h_pole%5D%20at%20h_induced%0A%20%20exact%20left_ne_zero_of_mul%20h_induced" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">/-- **Main theorem**, in half-plane form: no Dirichlet `L`-function vanishes in `re s &gt; 1/2`</span></span><span class="ln" data-l="2"><span class="c">(with `s ≠ 1` for a principal character). -/</span></span><span class="ln hs" data-l="3"><span class="k">theorem</span> grh : DirichletLNonvanishingRightOfHalf := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="c">-- Apply the one-sided criterion to the character modulo `q₀ = 18480 q` induced by `χ`, with</span></span><span class="ln" data-l="5">  <span class="c">-- `d₀ = q₀ / 2 - 1 = 9240 q - 1` and an exponent `β` between `1 / 2` and `re ρ`.</span></span><span class="ln hs" data-l="6">  <span class="t">intro</span> q _ χ ρ hρ h_pole</span><span class="ln" data-l="7">  <span class="c">-- The case `ρ = 1` is Dirichlet&#x27;s theorem.</span></span><span class="ln hs" data-l="8">  <span class="t">obtain</span> <span class="t">rfl</span> | hρ_ne := eq_or_ne ρ <span class="n">1</span></span><span class="ln hs" data-l="9">  · <span class="t">exact</span> χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</span><span class="ln hs" data-l="10">  <span class="t">obtain</span> ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, <span class="n">1</span> / <span class="n">2</span> &lt; β ∧ β &lt; ρ.re := <span class="t">exists_between</span> hρ</span><span class="ln hs" data-l="11">  <span class="k">have</span> hq_pos : <span class="n">0</span> &lt; q := NeZero.pos q</span><span class="ln hs" data-l="12">  <span class="t">obtain</span> ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + <span class="n">1</span> = <span class="n">9240</span> * q := ⟨<span class="n">9240</span> * q - <span class="n">1</span>, <span class="k">by</span> <span class="t">omega</span>⟩</span><span class="ln" data-l="13">  <span class="c">-- `d₀` is odd and `q₀ = 2 (d₀ + 1)`.</span></span><span class="ln" data-l="14">  <span class="k">have</span> hd₀_cop : d₀.Coprime (<span class="n">18480</span> * q) := <span class="k">by</span></span><span class="ln hs" data-l="15">    <span class="k">have</span> h_two : d₀.Coprime <span class="n">2</span> := (Nat.odd_iff.<span class="n">2</span> (<span class="k">by</span> <span class="t">omega</span>)).coprime_two_right</span><span class="ln hs" data-l="16">    <span class="k">have</span> h_eq : <span class="n">18480</span> * q = <span class="n">2</span> * (d₀ + <span class="n">1</span>) := <span class="k">by</span> <span class="t">omega</span></span><span class="ln hs" data-l="17">    <span class="t">rw</span> [h_eq]</span><span class="ln hs" data-l="18">    <span class="t">exact</span> h_two.mul_right (<span class="k">by</span> <span class="t">simp</span>)</span><span class="ln" data-l="19">  <span class="c">-- The one-sided bound is the hypothesis of the criterion.</span></span><span class="ln" data-l="20">  <span class="k">have</span> h_bound (d : Nat.Primes) (hd : (d : ℕ) ≡ d₀ [MOD <span class="n">18480</span> * q]) :</span><span class="ln" data-l="21">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d (<span class="n">18480</span> * q) x ≤ x ^ (β - <span class="n">1</span>) := <span class="k">by</span></span><span class="ln hs" data-l="22">    <span class="k">have</span> hd₀_eq : d₀ = <span class="n">18480</span> * q / <span class="n">2</span> - <span class="n">1</span> := <span class="k">by</span> <span class="t">omega</span></span><span class="ln hs" data-l="23">    <span class="k">have</span> h_exp : β - <span class="n">1</span> = -<span class="n">1</span> / <span class="n">2</span> + (β - <span class="n">1</span> / <span class="n">2</span>) := <span class="k">by</span> <span class="t">ring</span></span><span class="ln hs" data-l="24">    <span class="t">rw</span> [hd₀_eq] <span class="k">at</span> hd</span><span class="ln hs" data-l="25">    <span class="t">rw</span> [h_exp]</span><span class="ln hs" data-l="26">    <span class="t">exact</span> eventually_primeRemainder_le_rpow (dvd_mul_right <span class="n">18480</span> q) hd (sub_pos.<span class="n">2</span> hβ)</span><span class="ln" data-l="27">  <span class="k">have</span> h_induced : (χ.changeLevel (dvd_mul_left q <span class="n">18480</span>)).LFunction ρ ≠ <span class="n">0</span> :=</span><span class="ln hs" data-l="28">    LFunction_ne_zero_of_primeRemainder_le (<span class="k">by</span> <span class="t">omega</span>) (<span class="k">by</span> <span class="t">omega</span>) hd₀_cop hβ h_bound _ hρ_ne hβρ</span><span class="ln" data-l="29">  <span class="c">-- Inducing multiplies `L(s, χ)` by finitely many factors `1 - χ(p) p ^ (-s)`.</span></span><span class="ln hs" data-l="30">  <span class="t">rw</span> [LFunction_changeLevel _ χ h_pole] <span class="k">at</span> h_induced</span><span class="ln hs" data-l="31">  <span class="t">exact</span> left_ne_zero_of_mul h_induced</span></code></pre><div class="stp" data-steps="{&quot;3&quot;: &quot;⊢ DirichletLNonvanishingRightOfHalf&quot;, &quot;6&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;8&quot;: &quot;case inl\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nhρ : 1 / 2 &lt; Complex.re 1\nh_pole : χ ≠ 1 ∨ 1 ≠ 1\n⊢ DirichletCharacter.LFunction χ 1 ≠ 0\n\ncase inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;9&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;10&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;11&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;12&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;15&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\n⊢ d₀.Coprime (18480 * q)&quot;, &quot;16&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\nh_eq : 18480 * q = 2 * (d₀ + 1)\n⊢ d₀.Coprime (18480 * q)&quot;, &quot;17&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nh_two : d₀.Coprime 2\nh_eq : 18480 * q = 2 * (d₀ + 1)\n⊢ d₀.Coprime (2 * (d₀ + 1))&quot;, &quot;18&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;22&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ d₀ [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)&quot;, &quot;23&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ d₀ [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)&quot;, &quot;24&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)&quot;, &quot;25&quot;: &quot;q : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nd : Nat.Primes\nhd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]\nhd₀_eq : d₀ = 18480 * q / 2 - 1\nh_exp : β - 1 = -1 / 2 + (β - 1 / 2)\n⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (-1 / 2 + (β - 1 / 2))&quot;, &quot;26&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;28&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\nh_induced : DirichletCharacter.LFunction ((changeLevel ⋯) χ) ρ ≠ 0\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;30&quot;: &quot;case inr\nq : ℕ\ninst✝ : NeZero q\nχ : DirichletCharacter ℂ q\nρ : ℂ\nhρ : 1 / 2 &lt; ρ.re\nh_pole : χ ≠ 1 ∨ ρ ≠ 1\nhρ_ne : ρ ≠ 1\nβ : ℝ\nhβ : 1 / 2 &lt; β\nhβρ : β &lt; ρ.re\nhq_pos : 0 &lt; q\nd₀ : ℕ\nhd₀ : d₀ + 1 = 9240 * q\nhd₀_cop : d₀.Coprime (18480 * q)\nh_bound :\n  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)\nh_induced : DirichletCharacter.LFunction χ ρ * ∏ p ∈ (18480 * q).primeFactors, (1 - χ ↑p * ↑p ^ (-ρ)) ≠ 0\n⊢ DirichletCharacter.LFunction χ ρ ≠ 0&quot;, &quot;31&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem grh : DirichletLNonvanishingRightOfHalf := by</code></td><td><pre>⊢ DirichletLNonvanishingRightOfHalf</pre></td></tr><tr><td><code>intro q _ χ ρ hρ h_pole</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>obtain rfl | hρ_ne := eq_or_ne ρ 1</code></td><td><pre>case inl
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+hρ : 1 / 2 &lt; Complex.re 1
+h_pole : χ ≠ 1 ∨ 1 ≠ 1
+⊢ DirichletCharacter.LFunction χ 1 ≠ 0
+
+case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>· exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>obtain ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, 1 / 2 &lt; β ∧ β &lt; ρ.re := exists_between hρ</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>have hq_pos : 0 &lt; q := NeZero.pos q</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>obtain ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + 1 = 9240 * q := ⟨9240 * q - 1, by omega⟩</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>have h_two : d₀.Coprime 2 := (Nat.odd_iff.2 (by omega)).coprime_two_right</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+h_two : d₀.Coprime 2
+⊢ d₀.Coprime (18480 * q)</pre></td></tr><tr><td><code>have h_eq : 18480 * q = 2 * (d₀ + 1) := by omega</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+h_two : d₀.Coprime 2
+h_eq : 18480 * q = 2 * (d₀ + 1)
+⊢ d₀.Coprime (18480 * q)</pre></td></tr><tr><td><code>rw [h_eq]</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+h_two : d₀.Coprime 2
+h_eq : 18480 * q = 2 * (d₀ + 1)
+⊢ d₀.Coprime (2 * (d₀ + 1))</pre></td></tr><tr><td><code>exact h_two.mul_right (by simp)</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>have hd₀_eq : d₀ = 18480 * q / 2 - 1 := by omega</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+d : Nat.Primes
+hd : ↑d ≡ d₀ [MOD 18480 * q]
+hd₀_eq : d₀ = 18480 * q / 2 - 1
+⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)</pre></td></tr><tr><td><code>have h_exp : β - 1 = -1 / 2 + (β - 1 / 2) := by ring</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+d : Nat.Primes
+hd : ↑d ≡ d₀ [MOD 18480 * q]
+hd₀_eq : d₀ = 18480 * q / 2 - 1
+h_exp : β - 1 = -1 / 2 + (β - 1 / 2)
+⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)</pre></td></tr><tr><td><code>rw [hd₀_eq] at hd</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+d : Nat.Primes
+hd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]
+hd₀_eq : d₀ = 18480 * q / 2 - 1
+h_exp : β - 1 = -1 / 2 + (β - 1 / 2)
+⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)</pre></td></tr><tr><td><code>rw [h_exp]</code></td><td><pre>q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+d : Nat.Primes
+hd : ↑d ≡ 18480 * q / 2 - 1 [MOD 18480 * q]
+hd₀_eq : d₀ = 18480 * q / 2 - 1
+h_exp : β - 1 = -1 / 2 + (β - 1 / 2)
+⊢ ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (-1 / 2 + (β - 1 / 2))</pre></td></tr><tr><td><code>exact eventually_primeRemainder_le_rpow (dvd_mul_right 18480 q) hd (sub_pos.2 hβ)</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+h_bound :
+  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>LFunction_ne_zero_of_primeRemainder_le (by omega) (by omega) hd₀_cop hβ h_bound _ hρ_ne hβρ</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+h_bound :
+  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)
+h_induced : DirichletCharacter.LFunction ((changeLevel ⋯) χ) ρ ≠ 0
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>rw [LFunction_changeLevel _ χ h_pole] at h_induced</code></td><td><pre>case inr
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+ρ : ℂ
+hρ : 1 / 2 &lt; ρ.re
+h_pole : χ ≠ 1 ∨ ρ ≠ 1
+hρ_ne : ρ ≠ 1
+β : ℝ
+hβ : 1 / 2 &lt; β
+hβρ : β &lt; ρ.re
+hq_pos : 0 &lt; q
+d₀ : ℕ
+hd₀ : d₀ + 1 = 9240 * q
+hd₀_cop : d₀.Coprime (18480 * q)
+h_bound :
+  ∀ (d : Nat.Primes), ↑d ≡ d₀ [MOD 18480 * q] → ∀ᶠ (x : ℝ) in atTop, primeRemainder (↑d) (18480 * q) x ≤ x ^ (β - 1)
+h_induced : DirichletCharacter.LFunction χ ρ * ∏ p ∈ (18480 * q).primeFactors, (1 - χ ↑p * ↑p ^ (-ρ)) ≠ 0
+⊢ DirichletCharacter.LFunction χ ρ ≠ 0</pre></td></tr><tr><td><code>exact left_ne_zero_of_mul h_induced</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>We read it in five parts.</p>
+<h3 id="s11-3">Part 1: introductions (line 6)</h3>
+<p>At <code>theorem grh : DirichletLNonvanishingRightOfHalf := by</code>, the goal is the proposition itself: <code>DirichletLNonvanishingRightOfHalf</code>. It is a name defined with <code>def</code>; <code>intro</code> unfolds it automatically into <code>∀ (N : ℕ) [NeZero N] …</code> and introduces, in order:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name introduced</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>q</code></td>
+<td>the modulus <span class="math inline">\(N\)</span> (the author calls it <span class="math inline">\(q\)</span>)</td>
+</tr>
+<tr class="even">
+<td><code>_</code></td>
+<td>the instance <code>NeZero q</code> (unnamed; Lean shows it in the state as <code>inst✝</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>χ</code></td>
+<td>a Dirichlet character mod <span class="math inline">\(q\)</span></td>
+</tr>
+<tr class="even">
+<td><code>ρ</code></td>
+<td>a complex number <span class="math inline">\(\rho\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>hρ</code></td>
+<td><span class="math inline">\(\frac12&lt;\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_pole</code></td>
+<td><span class="math inline">\(\chi\ne1\lor\rho\ne1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>After the introductions the goal becomes <code>χ.LFunction ρ ≠ 0</code>. Open line 6 and look at the state; it matches the table entry by entry.</p>
+<h3 id="s11-4">Part 2: ruling out ρ = 1 (lines 8–9)</h3>
+<p><code>obtain rfl | hρ_ne := eq_or_ne ρ 1</code> is the <code>rfl</code> pattern from Section 5.3. In the first branch <code>ρ</code> is replaced by <code>1</code>, the goal is <code>χ.LFunction 1 ≠ 0</code>, and <code>hρ</code> becomes <code>1 / 2 &lt; Complex.re 1</code> (i.e. <span class="math inline">\(\frac12&lt;\operatorname{Re}1\)</span>). Here Mathlib’s theorem <code>LFunction_ne_zero_of_one_le_re</code> applies (<span class="math inline">\(L(s,\chi)\ne0\)</span> for <span class="math inline">\(\operatorname{Re}s\ge1\)</span>, except at the pole of the trivial character at <span class="math inline">\(s=1\)</span>):</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40DirichletCharacter.LFunction_ne_zero_of_one_le_re" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @DirichletCharacter.LFunction_ne_zero_of_one_le_re</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>@DirichletCharacter.LFunction_ne_zero_of_one_le_re : ∀ {N : ℕ} (χ : DirichletCharacter ℂ N) [inst : NeZero N] ⦃s : ℂ⦄,
+  χ ≠ 1 ∨ s ≠ 1 → 1 ≤ s.re → DirichletCharacter.LFunction χ s ≠ 0</pre></div></div>
+<p>It takes two arguments: <code>χ ≠ 1 ∨ s ≠ 1</code> (exactly <code>h_pole</code>) and <code>1 ≤ s.re</code> (<code>le_rfl</code>: <span class="math inline">\(1\le\operatorname{Re}1=1\)</span> holds by definition). The dot notation <code>χ.LFunction_ne_zero_of_one_le_re</code> puts <code>χ</code> into the first explicit argument. This branch is done.</p>
+<h3 id="s11-5">Part 3: choosing β and d₀ (lines 10–18)</h3>
+<ul>
+<li>Line 10: choose <span class="math inline">\(\beta\)</span> between <span class="math inline">\(\frac12\)</span> and <span class="math inline">\(\operatorname{Re}\rho\)</span> (Section 5.4).</li>
+<li>Line 11: <span class="math inline">\(q&gt;0\)</span> (Section 8.5).</li>
+<li>Line 12: choose <span class="math inline">\(d_0\)</span> with <span class="math inline">\(d_0+1=9240q\)</span> (Sections 1.4 and 6.5).</li>
+<li>Lines 14–18: prove <span class="math inline">\(\gcd(d_0,18480q)=1\)</span>. The idea: <span class="math inline">\(d_0\)</span> is odd, so it is coprime to 2 (<code>h_two</code>); and <span class="math inline">\(18480q=2(d_0+1)\)</span> (<code>h_eq</code>), while <span class="math inline">\(d_0\)</span> and <span class="math inline">\(d_0+1\)</span> are coprime, so <span class="math inline">\(d_0\)</span> is coprime to <span class="math inline">\(2(d_0+1)\)</span>. The <code>h_two.mul_right (by simp)</code> on line 18 uses <code>Nat.Coprime.mul_right</code>: if <span class="math inline">\(\gcd(a,b)=1\)</span> and <span class="math inline">\(\gcd(a,c)=1\)</span> then <span class="math inline">\(\gcd(a,bc)=1\)</span>; <code>by simp</code> proves <span class="math inline">\(\gcd(d_0,d_0+1)=1\)</span>. Open lines 16 and 17 and watch how the goal changes before and after <code>rw [h_eq]</code>.</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Nat.Coprime.mul_right%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20n.Coprime%20%28n%20%2B%201%29%20%3A%3D%20by%20simp" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Nat.Coprime.mul_right</span><span class="ln" data-l="2"><span class="k">example</span> (n : ℕ) : n.Coprime (n + <span class="n">1</span>) := <span class="k">by</span> <span class="t">simp</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @Nat.Coprime.mul_right : ∀ {k m n : ℕ}, k.Coprime m → k.Coprime n → k.Coprime (m * n)</pre></div></div>
+<h3 id="s11-6">Part 4: reshaping the one-sided bound into the criterion’s hypothesis (lines 20–26)</h3>
+<p>The hypothesis <code>h_bound</code> that the criterion wants is: for every prime <span class="math inline">\(d\)</span> in the class, eventually <span class="math inline">\(R(x)\le x^{\beta-1}\)</span>. The one-sided bound gives: for <span class="math inline">\(d\equiv q_0/2-1\)</span>, eventually <span class="math inline">\(R(y)\le y^{-1/2+\varepsilon}\)</span>. Two things must be lined up:</p>
+<ul>
+<li>The congruence class: the criterion says <span class="math inline">\(d\equiv d_0\)</span>, the bound says <span class="math inline">\(d\equiv q_0/2-1\)</span>. Line 22 proves <span class="math inline">\(d_0=18480q/2-1\)</span> with <code>omega</code> (natural-number division and truncated subtraction are both within <code>omega</code>’s abilities), and line 24 rewrites <code>hd</code> into the form the bound wants.</li>
+<li>The exponent: the criterion wants <span class="math inline">\(\beta-1\)</span>, the bound gives <span class="math inline">\(-\frac12+\varepsilon\)</span>. Line 23 proves <span class="math inline">\(\beta-1=-\frac12+(\beta-\frac12)\)</span> with <code>ring</code>, and line 25 rewrites the goal, taking <span class="math inline">\(\varepsilon=\beta-\frac12\)</span>.</li>
+</ul>
+<p>Line 26 calls the one-sided bound: <code>dvd_mul_right 18480 q : 18480 ∣ 18480 * q</code>, <code>hd</code> is the congruence condition, and <code>sub_pos.2 hβ : 0 &lt; β - 1 / 2</code>. The instance arguments <code>[NeZero (18480 * q)]</code> and <code>[Fact (d : ℕ).Prime]</code> are found by Lean automatically.</p>
+<h3 id="s11-7">Part 5: calling the criterion and removing the lift (lines 27–31)</h3>
+<p>The one-sided criterion requires the modulus <span class="math inline">\(q_0\)</span> to be a multiple of 8, while the original <span class="math inline">\(q\)</span> is arbitrary. The fix is to <strong>lift</strong> (changeLevel) <span class="math inline">\(\chi\)</span> to modulus <span class="math inline">\(18480q\)</span>: <code>χ.changeLevel (dvd_mul_left q 18480)</code> is the character mod <span class="math inline">\(18480q\)</span> induced by <span class="math inline">\(\chi\)</span> (<code>dvd_mul_left q 18480 : q ∣ 18480 * q</code>).</p>
+<ul>
+<li>Lines 27–28: call the criterion on the lifted character, getting <code>h_induced</code>: its <span class="math inline">\(L\)</span>-function is nonzero at <span class="math inline">\(\rho\)</span>. The arguments are, in order: <code>(by omega)</code> proving <span class="math inline">\(8\mid18480q\)</span>, <code>(by omega)</code> proving <span class="math inline">\(d_0\bmod8=7\)</span> (both checked in Chapter 6), <code>hd₀_cop</code>, <code>hβ</code>, <code>h_bound</code>, the character (<code>_</code>, inferred from the goal), <code>hρ_ne</code>, <code>hβρ</code>.</li>
+<li>Line 30: Mathlib’s <code>LFunction_changeLevel</code> says the lifted <span class="math inline">\(L\)</span>-function equals the original one times finitely many Euler factors <span class="math inline">\(\prod_{p\mid18480q}(1-\chi(p)p^{-s})\)</span>. Rewrite <code>h_induced</code> into this product form.</li>
+<li>Line 31: the product is nonzero, so the left factor is nonzero (start of Chapter 9). Done.</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40DirichletCharacter.LFunction_changeLevel" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @DirichletCharacter.LFunction_changeLevel</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>@DirichletCharacter.LFunction_changeLevel : ∀ {M N : ℕ} [inst : NeZero M] [inst_1 : NeZero N] (hMN : M ∣ N)
+  (χ : DirichletCharacter ℂ M) {s : ℂ},
+  χ ≠ 1 ∨ s ≠ 1 →
+    DirichletCharacter.LFunction ((DirichletCharacter.changeLevel hMN) χ) s =
+      DirichletCharacter.LFunction χ s * ∏ p ∈ N.primeFactors, (1 - χ ↑p * ↑p ^ (-s))</pre></div></div>
+<p>Finally, the axiom list:</p>
+<div class="lb"><div class="lbh"><span class="lbt">Continues the code above</span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aopen%20DirichletCharacter%20Filter%20Finset%20Real%20ZMod%0A%0Anamespace%20New%0A%0Adef%20DirichletLNonvanishingRightOfHalf%20%3A%20Prop%20%3A%3D%0A%20%20%E2%88%80%20%28N%20%3A%20%E2%84%95%29%20%5BNeZero%20N%5D%20%28%CF%87%20%3A%20DirichletCharacter%20%E2%84%82%20N%29%20%28s%20%3A%20%E2%84%82%29%2C%0A%20%20%20%201%20%2F%202%20%3C%20s.re%20%E2%86%92%20%28%CF%87%20%E2%89%A0%201%20%E2%88%A8%20s%20%E2%89%A0%201%29%20%E2%86%92%20DirichletCharacter.LFunction%20%CF%87%20s%20%E2%89%A0%200%0A%0A%2F--%20The%20remainder%20R_q%28x%29.%20The%20original%20is%20a%20concrete%20definition%3B%20here%20only%20its%20type%20is%20declared.%20-%2F%0Aopaque%20primeRemainder%20%28d%20%3A%20%E2%84%95%29%20%5BFact%20d.Prime%5D%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%E2%84%9D%0A%0A%2F--%20Register%20the%20primality%20of%20d%20%3A%20Nat.Primes%20as%20an%20instance%2C%20so%20primeRemainder%20d%20%E2%80%A6%20finds%20%5BFact%20d.Prime%5D.%20-%2F%0Ainstance%20%28p%20%3A%20Nat.Primes%29%20%3A%20Fact%20%28p%20%3A%20%E2%84%95%29.Prime%20%3A%3D%20%E2%9F%A8p.2%E2%9F%A9%0A%0A%2F--%20One-sided%20bound%20%28originally%20in%20New%2FReduction%2FOneSidedBound%2C%20the%20deepest%20part%20of%20the%20proof%29.%20-%2F%0Aaxiom%20eventually_primeRemainder_le_rpow%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%2018480%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%20%3A%20%E2%84%95%7D%0A%20%20%20%20%5Bhd_prime%20%3A%20Fact%20d.Prime%5D%20%28hd%20%3A%20d%20%E2%89%A1%20q%E2%82%80%20%2F%202%20-%201%20%5BMOD%20q%E2%82%80%5D%29%20%7B%CE%B5%20%3A%20%E2%84%9D%7D%20%28h%CE%B5%20%3A%200%20%3C%20%CE%B5%29%20%3A%0A%20%20%20%20%E2%88%80%E1%B6%A0%20y%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20y%20%E2%89%A4%20y%20%5E%20%28-1%20%2F%202%20%2B%20%CE%B5%29%0A%0A%2F--%20One-sided%20criterion%20%28originally%20in%20New%2FReduction%2FZeros%2FCriterion%29.%20-%2F%0Aaxiom%20LFunction_ne_zero_of_primeRemainder_le%20%7Bq%E2%82%80%20%3A%20%E2%84%95%7D%20%5BNeZero%20q%E2%82%80%5D%20%28hq%E2%82%80%20%3A%208%20%E2%88%A3%20q%E2%82%80%29%20%7Bd%E2%82%80%20%3A%20%E2%84%95%7D%0A%20%20%20%20%28hd%E2%82%80_mod%20%3A%20d%E2%82%80%20%25%208%20%3D%207%29%20%28hd%E2%82%80_cop%20%3A%20d%E2%82%80.Coprime%20q%E2%82%80%29%20%7B%CE%B2%20%3A%20%E2%84%9D%7D%20%28h%CE%B2%20%3A%201%20%2F%202%20%3C%20%CE%B2%29%0A%20%20%20%20%28h_bound%20%3A%20%E2%88%80%20d%20%3A%20Nat.Primes%2C%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A1%20d%E2%82%80%20%5BMOD%20q%E2%82%80%5D%20%E2%86%92%0A%20%20%20%20%20%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20q%E2%82%80%20x%20%E2%89%A4%20x%20%5E%20%28%CE%B2%20-%201%29%29%0A%20%20%20%20%28%CF%88%20%3A%20DirichletCharacter%20%E2%84%82%20q%E2%82%80%29%20%7B%CF%81%20%3A%20%E2%84%82%7D%20%28h%CF%81_ne%20%3A%20%CF%81%20%E2%89%A0%201%29%20%28h%CF%81_re%20%3A%20%CE%B2%20%3C%20%CF%81.re%29%20%3A%0A%20%20%20%20%CF%88.LFunction%20%CF%81%20%E2%89%A0%200%0A%2F--%20%2A%2AMain%20theorem%2A%2A%2C%20in%20half-plane%20form%3A%20no%20Dirichlet%20%60L%60-function%20vanishes%20in%20%60re%20s%20%3E%201%2F2%60%0A%28with%20%60s%20%E2%89%A0%201%60%20for%20a%20principal%20character%29.%20-%2F%0Atheorem%20grh%20%3A%20DirichletLNonvanishingRightOfHalf%20%3A%3D%20by%0A%20%20--%20Apply%20the%20one-sided%20criterion%20to%20the%20character%20modulo%20%60q%E2%82%80%20%3D%2018480%20q%60%20induced%20by%20%60%CF%87%60%2C%20with%0A%20%20--%20%60d%E2%82%80%20%3D%20q%E2%82%80%20%2F%202%20-%201%20%3D%209240%20q%20-%201%60%20and%20an%20exponent%20%60%CE%B2%60%20between%20%601%20%2F%202%60%20and%20%60re%20%CF%81%60.%0A%20%20intro%20q%20_%20%CF%87%20%CF%81%20h%CF%81%20h_pole%0A%20%20--%20The%20case%20%60%CF%81%20%3D%201%60%20is%20Dirichlet%27s%20theorem.%0A%20%20obtain%20rfl%20%7C%20h%CF%81_ne%20%3A%3D%20eq_or_ne%20%CF%81%201%0A%20%20%C2%B7%20exact%20%CF%87.LFunction_ne_zero_of_one_le_re%20h_pole%20le_rfl%0A%20%20obtain%20%E2%9F%A8%CE%B2%2C%20h%CE%B2%2C%20h%CE%B2%CF%81%E2%9F%A9%20%3A%20%E2%88%83%20%CE%B2%20%3A%20%E2%84%9D%2C%201%20%2F%202%20%3C%20%CE%B2%20%E2%88%A7%20%CE%B2%20%3C%20%CF%81.re%20%3A%3D%20exists_between%20h%CF%81%0A%20%20have%20hq_pos%20%3A%200%20%3C%20q%20%3A%3D%20NeZero.pos%20q%0A%20%20obtain%20%E2%9F%A8d%E2%82%80%2C%20hd%E2%82%80%E2%9F%A9%20%3A%20%E2%88%83%20d%E2%82%80%20%3A%20%E2%84%95%2C%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%20%3A%3D%20%E2%9F%A89240%20%2A%20q%20-%201%2C%20by%20omega%E2%9F%A9%0A%20%20--%20%60d%E2%82%80%60%20is%20odd%20and%20%60q%E2%82%80%20%3D%202%20%28d%E2%82%80%20%2B%201%29%60.%0A%20%20have%20hd%E2%82%80_cop%20%3A%20d%E2%82%80.Coprime%20%2818480%20%2A%20q%29%20%3A%3D%20by%0A%20%20%20%20have%20h_two%20%3A%20d%E2%82%80.Coprime%202%20%3A%3D%20%28Nat.odd_iff.2%20%28by%20omega%29%29.coprime_two_right%0A%20%20%20%20have%20h_eq%20%3A%2018480%20%2A%20q%20%3D%202%20%2A%20%28d%E2%82%80%20%2B%201%29%20%3A%3D%20by%20omega%0A%20%20%20%20rw%20%5Bh_eq%5D%0A%20%20%20%20exact%20h_two.mul_right%20%28by%20simp%29%0A%20%20--%20The%20one-sided%20bound%20is%20the%20hypothesis%20of%20the%20criterion.%0A%20%20have%20h_bound%20%28d%20%3A%20Nat.Primes%29%20%28hd%20%3A%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A1%20d%E2%82%80%20%5BMOD%2018480%20%2A%20q%5D%29%20%3A%0A%20%20%20%20%20%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20atTop%2C%20primeRemainder%20d%20%2818480%20%2A%20q%29%20x%20%E2%89%A4%20x%20%5E%20%28%CE%B2%20-%201%29%20%3A%3D%20by%0A%20%20%20%20have%20hd%E2%82%80_eq%20%3A%20d%E2%82%80%20%3D%2018480%20%2A%20q%20%2F%202%20-%201%20%3A%3D%20by%20omega%0A%20%20%20%20have%20h_exp%20%3A%20%CE%B2%20-%201%20%3D%20-1%20%2F%202%20%2B%20%28%CE%B2%20-%201%20%2F%202%29%20%3A%3D%20by%20ring%0A%20%20%20%20rw%20%5Bhd%E2%82%80_eq%5D%20at%20hd%0A%20%20%20%20rw%20%5Bh_exp%5D%0A%20%20%20%20exact%20eventually_primeRemainder_le_rpow%20%28dvd_mul_right%2018480%20q%29%20hd%20%28sub_pos.2%20h%CE%B2%29%0A%20%20have%20h_induced%20%3A%20%28%CF%87.changeLevel%20%28dvd_mul_left%20q%2018480%29%29.LFunction%20%CF%81%20%E2%89%A0%200%20%3A%3D%0A%20%20%20%20LFunction_ne_zero_of_primeRemainder_le%20%28by%20omega%29%20%28by%20omega%29%20hd%E2%82%80_cop%20h%CE%B2%20h_bound%20_%20h%CF%81_ne%20h%CE%B2%CF%81%0A%20%20--%20Inducing%20multiplies%20%60L%28s%2C%20%CF%87%29%60%20by%20finitely%20many%20factors%20%601%20-%20%CF%87%28p%29%20p%20%5E%20%28-s%29%60.%0A%20%20rw%20%5BLFunction_changeLevel%20_%20%CF%87%20h_pole%5D%20at%20h_induced%0A%20%20exact%20left_ne_zero_of_mul%20h_induced%0A%23print%20axioms%20grh" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#print</span> axioms grh</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>&#x27;New.grh&#x27; depends on axioms: [propext,
+ Classical.choice,
+ LFunction_ne_zero_of_primeRemainder_le,
+ eventually_primeRemainder_le_rpow,
+ Quot.sound]</pre></div></div>
+<p>Besides the three standard axioms, the list contains exactly the two <code>axiom</code>s we declared (<code>opaque</code> is not an axiom and does not appear). In the real <code>grh-lean</code> these two are theorems proved by hundreds of files; they disappear from the list, leaving only the three standard axioms.</p>
+<h2 id="s11-8">11.3 The one-sided criterion: a few new tactics</h2>
+<p>The proof of the one-sided criterion <code>LFunction_ne_zero_of_primeRemainder_le</code> is over 50 lines (the full text is in Chapter 29 of <em>From High-School Math to GRH</em>, or in <code>New/Reduction/Zeros/Criterion.lean</code>). Rather than read it line by line, we pick out a few constructs this book hasn’t covered. Its mathematics: Landau’s lemma turns “a one-sided bound on the remainder” into “the residue at a pole of some function is nonnegative”, and “nonnegative” then implies that the <span class="math inline">\(L\)</span>-function has no zero at <span class="math inline">\(\rho\)</span>.</p>
+<p><strong><code>let</code> defines a local function; <code>simp [n, …]</code> unfolds it.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">let</span> n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ q₀, analyticOrderNatAt (entireL χ) s</span></code></pre></div>
+<p>We read this in Chapter 7. Things defined with <code>let</code> can be unfolded by definition inside the proof; <code>simp [n]</code> means “substitute the definition of <code>n</code>, then simplify”.</p>
+<p><strong><code>obtain … : ∃ …, … ∧ ∀ …, … := by refine ⟨_, …, fun s h_re h_im ↦ ?_⟩</code>.</strong> Extracts a function <code>r</code> together with two properties of it in one go. This combines the <code>obtain</code> of Chapter 5 with the <code>refine … ?_</code> of Chapter 7.</p>
+<p><strong><code>obtain hx_le | hx_ge : x ≤ 1 ∨ 1 ≤ x := le_total x 1</code>.</strong> A split into two cases; <code>le_total</code> says “any two elements of a total order are comparable”.</p>
+<p><strong><code>filter_upwards [tendsto_exp_atTop.eventually (h_bound d (h_mod d hd))] with v hv</code>.</strong> The <code>filter_upwards</code> of Chapter 9, but the ingredient is a composite: <code>h_bound … : ∀ᶠ x in atTop, R(x) ≤ …</code>, <code>tendsto_exp_atTop : Tendsto exp atTop atTop</code>, and <code>.eventually</code> pulls “holds for sufficiently large <span class="math inline">\(x\)</span>” back to “holds at <span class="math inline">\(e^v\)</span> for sufficiently large <span class="math inline">\(v\)</span>”. This is the substitution <span class="math inline">\(x=e^v\)</span>.</p>
+<p><strong><code>split_ifs at h_entire with hψ</code>.</strong> The definition of <code>entireL ψ</code> contains an <code>if</code>: if <span class="math inline">\(\psi\)</span> is the trivial character, <code>entireL ψ</code> is <span class="math inline">\((s-1)L(s,\psi)\)</span>, otherwise it is <span class="math inline">\(L(s,\psi)\)</span>. <code>split_ifs at h</code> splits on the <code>if</code> in hypothesis <code>h</code>, producing two goals.</p>
+<p><strong><code>subst hψ</code>.</strong> In the first case you have <code>hψ : ψ = 1</code>, and <code>subst</code> replaces <code>ψ</code> by <code>1</code> everywhere, with the same effect as <code>obtain rfl</code>.</p>
+<p><strong><code>simpa [hρ_ne_zero, sub_ne_zero.2 hρ_ne.symm, NeZero.ne] using h_landau</code>.</strong> The <code>simpa</code> of Chapter 6: simplify both <code>h_landau</code> and the goal with these facts, then close the goal with the former. Here it cancels the nonzero denominator from “<span class="math inline">\(\frac{n(\rho)}{\varphi(q_0)\rho(1-\rho)}=0\)</span>” to get <span class="math inline">\(n(\rho)=0\)</span>.</p>
+<p>The way to read a proof like this is the same as in Section 11.2: open the file in an editor, move the cursor down line by line, and watch the Infoview.</p>
+<h2 id="s11-9">11.4 Reading the “surroundings” of a file</h2>
+<p>Open any file of <code>grh-lean</code> and besides the theorems there are some things this book hasn’t covered in detail. Most can be skimmed, but knowing what they are is reassuring:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>import New.Reduction.Data.Existence</code></td>
+<td>import another file (path separated by dots)</td>
+</tr>
+<tr class="even">
+<td><code>/-! … -/</code></td>
+<td>module documentation: what this file does. <code>grh-lean</code> file headers have a section “Notions from other files” explaining each outside concept used in one sentence; strongly recommended reading first</td>
+</tr>
+<tr class="odd">
+<td><code>open A B C</code></td>
+<td>open namespaces, so prefixes can be omitted afterwards (Chapter 8)</td>
+</tr>
+<tr class="even">
+<td><code>open scoped Classical in</code></td>
+<td>open only for the next declaration</td>
+</tr>
+<tr class="odd">
+<td><code>namespace New … end New</code></td>
+<td>the theorems in this file all carry the <code>New.</code> prefix</td>
+</tr>
+<tr class="even">
+<td><code>variable (d : ℕ) [Fact d.Prime] (q : ℕ)</code></td>
+<td>declare parameters shared by all theorems in this section; later theorems automatically get the variables they use as parameters</td>
+</tr>
+<tr class="odd">
+<td><code>variable {d q} in</code></td>
+<td>for the next declaration only, make <code>d</code> and <code>q</code> implicit</td>
+</tr>
+<tr class="even">
+<td><code>omit [NeZero N] in</code></td>
+<td>the next declaration should not automatically get the parameter <code>[NeZero N]</code></td>
+</tr>
+<tr class="odd">
+<td><code>section … end</code></td>
+<td>limit the scope of <code>variable</code> and <code>open</code></td>
+</tr>
+<tr class="even">
+<td><code>set_option … in</code></td>
+<td>adjust some setting for the next declaration (e.g. search depth, time limit); doesn’t affect the mathematics</td>
+</tr>
+<tr class="odd">
+<td><code>attribute [local simp] foo</code></td>
+<td>in this file, let <code>simp</code> use <code>foo</code> automatically</td>
+</tr>
+<tr class="even">
+<td><code>@[simp] lemma …</code></td>
+<td>add this lemma to <code>simp</code>’s rule library</td>
+</tr>
+<tr class="odd">
+<td><code>private</code></td>
+<td>visible only in this file</td>
+</tr>
+<tr class="even">
+<td><code>noncomputable</code></td>
+<td>a definition that cannot be computed (Section 1.5)</td>
+</tr>
+</tbody>
+</table>
+<p><code>variable</code> is the most confusing thing when reading <code>grh-lean</code>. For example, <code>Lib/Analytic/ZeroSymmetry</code> starts with <code>variable {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)</code>, so the lemmas in the file all take <code>χ</code> as a parameter even though it isn’t written (in Section 9.5 we wrote it back into the parameter list). Hovering over a theorem name in an editor shows the full type with the <code>variable</code>s added.</p>
+<h2 id="s11-10">11.5 How to continue reading grh-lean</h2>
+<p>You now have all the language tools needed to read <code>grh-lean</code>. What remains is mathematics. A suggested route:</p>
+<ol type="1">
+<li><strong>Read the three guides first.</strong> In the <code>grh</code> folder of the repository: <code>GUIDE.md</code> (reading guide, glossary, sizes of the various quantities), <code>INDEX.md</code> (table of main theorems), <code>CONTENTS.md</code> (one sentence per file, in the order of the argument).</li>
+<li><strong>Read the statements in the GUIDE’s order, not the proofs.</strong> Section 1 of the GUIDE gives the order: <code>FieldsAndPlaces</code>, <code>AdmissibleData</code>, <code>LevelAndTwists</code>, <code>Sizes</code>, <code>Heights</code>, <code>TwistedLattice</code>, <code>PrimeSums</code>, <code>IntegralTargetForms</code>, <code>ShortAndEnough</code> (Theorems A, B), <code>LongForms</code> (Theorem C), <code>MainInequality</code>, and finally <code>OneSidedBound</code>. For each file read the header first, then the statements of the main theorems.</li>
+<li><strong>For the mathematical background, consult <em>From High-School Math to GRH</em>.</strong> Section 29.12 of that book has a “Lean files vs. chapters” table.</li>
+<li><strong>Read a proof when you want the details of a step.</strong> The method is the one this little book teaches: watch the state line by line in an editor, split an unfamiliar name before <code>#check</code>ing it, and translate each line into a sentence of mathematics.</li>
+<li><strong>Change things.</strong> The best way to understand is to try simplifying a proof, or to replace a <code>simp</code> with <code>simp only [...]</code> and see whether Lean agrees. Breaking things is fine; <code>git checkout</code> restores them.</li>
+</ol>
+<h3 id="s11-11">Resources for learning more Lean</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Natural Number Game (web)</td>
+<td>practising <code>rw</code> and <code>induction</code> as a game, from zero, very friendly</td>
+</tr>
+<tr class="even">
+<td><em>Mathematics in Lean</em> (MIL)</td>
+<td>Mathlib’s official tutorial, learning university mathematics in Lean; a bit harder than this book</td>
+</tr>
+<tr class="odd">
+<td><em>Theorem Proving in Lean 4</em> (TPIL)</td>
+<td>Lean’s type-theoretic foundations, for when you want to understand “why”</td>
+</tr>
+<tr class="even">
+<td><em>Functional Programming in Lean</em></td>
+<td>learning Lean as a programming language</td>
+</tr>
+<tr class="odd">
+<td>Lean Zulip chat (leanprover.zulipchat.com)</td>
+<td>asking questions when stuck; the community is very welcoming, and the <code>#new members</code> channel is dedicated to beginner questions</td>
+</tr>
+</tbody>
+</table>
+<p>All of these can be found on the “Learn” page of the Lean website, lean-lang.org.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>In the proof of <code>grh</code> in Section 11.2, why is <span class="math inline">\(\chi\)</span> lifted to modulus <span class="math inline">\(18480q\)</span>?</p>
+<ol type="1">
+<li>Because the one-sided criterion only applies to characters whose modulus is a multiple of 8 (in fact of 18480), while the original modulus <span class="math inline">\(q\)</span> is arbitrary</li>
+<li>Because the lifted <span class="math inline">\(L\)</span>-function has no zeros</li>
+<li>Because <span class="math inline">\(\chi\)</span> might not be primitive</li>
+<li>Because <code>omega</code> can only handle multiples of 18480</li>
+</ol>
+<p>Answer: 1. The criterion needs <span class="math inline">\(8\mid q_0\)</span> and the one-sided bound needs <span class="math inline">\(18480\mid q_0\)</span>. Lifting only adds finitely many Euler factors to the <span class="math inline">\(L\)</span>-function, which are nonzero for <span class="math inline">\(\operatorname{Re}s&gt;0\)</span>, so the zeros are the same before and after lifting (in this half-plane). The last two lines “remove” exactly these factors.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Building an “experimental setup” with <code>opaque</code> and <code>axiom</code> lets us compile <code>grh</code> verbatim with only Mathlib and see the real state at each line; <code>#print axioms</code> faithfully lists the black boxes.</li>
+<li>The five parts of <code>grh</code>: introductions; ruling out <span class="math inline">\(\rho=1\)</span> (Mathlib’s Dirichlet theorem); choosing <span class="math inline">\(\beta\)</span> and <span class="math inline">\(d_0\)</span>; reshaping the one-sided bound into the criterion’s hypothesis; calling the criterion on the lifted character and removing the Euler factors.</li>
+<li>A file’s surroundings: the header’s “Notions from other files”, <code>variable</code>, <code>omit … in</code>, <code>open</code>, <code>set_option</code>.</li>
+<li>Going on: GUIDE, INDEX, CONTENTS; read the statements in order; read proofs when needed; consult the math book.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>In the proof of Section 11.2, open the state before line 9 (<code>· exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</code>). What has <code>hρ</code> become? Why doesn’t this branch need it?</li>
+<li>Which hypotheses does line 22, <code>have hd₀_eq : d₀ = 18480 * q / 2 - 1 := by omega</code>, use? Check this arithmetic fact on its own with <code>omega</code>.</li>
+<li>If line 23 were changed to <code>have h_exp : β - 1 = -1 / 2 + (β - 1 / 2) := by linarith</code>, would it still go through?</li>
+<li>Look at the type of <code>Nat.Coprime.mul_right</code> with <code>#check</code> and explain line 18.</li>
+<li>★ Modify the setup of Section 11.1: change the exponent of the one-sided bound from <code>-1 / 2 + ε</code> to <code>-1 / 3 + ε</code> (pretending we had only proved a weaker bound), and see where the proof of <code>grh</code> breaks. What does this show? (Hint: <span class="math inline">\(\beta-1=-\frac13+\varepsilon\)</span> requires <span class="math inline">\(\varepsilon=\beta-\frac23\)</span>, and <span class="math inline">\(\beta\)</span> may be less than <span class="math inline">\(\frac23\)</span>. At best you could prove that <span class="math inline">\(L\)</span> has no zeros for <span class="math inline">\(\operatorname{Re}s&gt;\frac23\)</span>.)</li>
+</ol>
+</div>
+<h2 id="s11-12">Hints and answers</h2>
+<p><strong>1.</strong> <code>hρ : 1 / 2 &lt; Complex.re 1</code> (<code>ρ</code> has been replaced by <code>1</code>; <code>Complex.re 1</code> is <code>(1 : ℂ).re</code>). This branch uses nonvanishing for <span class="math inline">\(\operatorname{Re}s\ge1\)</span> directly and doesn’t need <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>.</p>
+<p><strong>2.</strong> It uses <code>hd₀ : d₀ + 1 = 9240 * q</code> (and <code>hq_pos : 0 &lt; q</code>).</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28q%20d%E2%82%80%20%3A%20%E2%84%95%29%20%28hq_pos%20%3A%200%20%3C%20q%29%20%28hd%E2%82%80%20%3A%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%29%20%3A%20d%E2%82%80%20%3D%2018480%20%2A%20q%20%2F%202%20-%201%20%3A%3D%20by%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (q d₀ : ℕ) (hq_pos : <span class="n">0</span> &lt; q) (hd₀ : d₀ + <span class="n">1</span> = <span class="n">9240</span> * q) : d₀ = <span class="n">18480</span> * q / <span class="n">2</span> - <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">omega</span></span></code></pre></div>
+<p><strong>3.</strong> Yes. It is a linear equation, which <code>linarith</code> can also prove (it proves an equation by proving <span class="math inline">\(\le\)</span> in both directions).</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28%CE%B2%20%3A%20%E2%84%9D%29%20%3A%20%CE%B2%20-%201%20%3D%20-1%20%2F%202%20%2B%20%28%CE%B2%20-%201%20%2F%202%29%20%3A%3D%20by%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (β : ℝ) : β - <span class="n">1</span> = -<span class="n">1</span> / <span class="n">2</span> + (β - <span class="n">1</span> / <span class="n">2</span>) := <span class="k">by</span> <span class="t">linarith</span></span></code></pre></div>
+<p><strong>4.</strong> <code>Nat.Coprime.mul_right : k.Coprime m → k.Coprime n → k.Coprime (m * n)</code>. <code>h_two : d₀.Coprime 2</code>, and <code>by simp</code> proves <code>d₀.Coprime (d₀ + 1)</code>, giving <code>d₀.Coprime (2 * (d₀ + 1))</code>, which is exactly the goal after <code>rw [h_eq]</code>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Nat.Coprime.mul_right" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Nat.Coprime.mul_right</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>@Nat.Coprime.mul_right : ∀ {k m n : ℕ}, k.Coprime m → k.Coprime n → k.Coprime (m * n)</pre></div></div>
+<p><strong>5.</strong> The <code>h_bound</code> part breaks: <code>ring</code> cannot prove <span class="math inline">\(\beta-1=-\frac13+(\beta-\frac12)\)</span>, because it is false. Even with <span class="math inline">\(\varepsilon=\beta-\frac23\)</span>, <code>sub_pos.2 hβ</code> only gives <span class="math inline">\(\beta-\frac12&gt;0\)</span>, not <span class="math inline">\(\beta-\frac23&gt;0\)</span>. This shows that the <span class="math inline">\(\frac12\)</span> in GRH comes precisely from the exponent <span class="math inline">\(-\frac12\)</span> in the one-sided bound, and that <span class="math inline">\(-\frac12\)</span> in turn comes from “dividing by the degree of the lift <span class="math inline">\(m\approx\sqrt x\)</span>” (Chapter 28 of <em>From High-School Math to GRH</em>). The Lean proof lays this dependency bare: change one exponent, and you can see at a glance which later step fails.</p>
+<div class="pn"><a href="ch10.html">← Chapter 10 Reading the statements: Statements.lean, Main.lean and the axioms</a><span></span><a href="ch12.html">Chapter 12 Lean, AI and the limits of mathematics →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

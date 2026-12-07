@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 12 Lean, AI and the limits of mathematics · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="cur" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 12</div><h1>Lean, AI and the limits of mathematics</h1></div><nav class="ltoc"><a href="#s12-1">12.1 Division of labour: who writes the proof, who checks it, who makes sure “the problem was copied correctly”</a><a href="#s12-2">12.2 Why copying the problem is hard: four traps</a><a href="#s12-7">12.3 Making sense of the “1,109 refutation records”</a><a href="#s12-11">12.4 Mathlib: a math library built by a community</a><a href="#s12-14">12.5 Foundations: one type theory plus three axioms</a><a href="#s12-19">12.6 Can all of mathematics be put into Lean?</a><a href="#s12-20">12.7 Case study: IMO 2025 Problem 6</a><a href="#s12-21">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Get clear on Lean’s role in the current wave of AI breakthroughs in mathematics: AI writes the proofs, Lean checks them, people check the statements.</li>
+<li>Understand what makes “translating mathematics into Lean” hard: conventions, implicit conditions, missing definitions, big theorems taken as axioms.</li>
+<li>Read the “refutation records” of DeepMind’s formal-papers calmly: what the 1,109 papers do and do not show.</li>
+<li>Learn the history and size of Mathlib, and Lean’s foundations: one type theory plus three axioms, and how strong that is compared with ZFC.</li>
+<li>Judge whether “all of mathematics can be put into Lean”, and read a complete example: IMO 2025 Problem 6.</li>
+<li>Prerequisite: Chapters 10 and 11. The Lean examples in this chapter use only core Lean, no Mathlib, and were all compiled with Lean v4.35.0.</li>
+</ul>
+</div>
+<p>For eleven chapters we have stayed inside <code>grh-lean</code>. This chapter steps outside to see what role Lean plays in the bigger picture. At the time of writing (December 2026), two events make a good pair to compare: the proof of the Generalized Riemann Hypothesis by Alpöge and Claude, and Google DeepMind’s public formal-papers project, which used Gemini 4 to translate about 28,000 papers into Lean.</p>
+<p>This chapter separates two kinds of content: <strong>facts</strong> come with sources; <strong>inferences</strong> are explicitly marked “this is an inference”.</p>
+<h2 id="s12-1">12.1 Division of labour: who writes the proof, who checks it, who makes sure “the problem was copied correctly”</h2>
+<p>A Lean formalization project has three roles:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Does what</th>
+<th>Where its reliability comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The author of the proof (person or AI)</td>
+<td>writes hundreds of thousands to tens of millions of lines of proof</td>
+<td>needs no reliability; if it is wrong, Lean rejects it</td>
+</tr>
+<tr class="even">
+<td>The Lean kernel</td>
+<td>checks that each inference step is legal</td>
+<td>the kernel is small, its rules fixed, and it has been reviewed by many people</td>
+</tr>
+<tr class="odd">
+<td>The person reading the statements</td>
+<td>checks that the <strong>proposition</strong> in Lean is the one we meant to prove</td>
+<td>only careful human reading (or another independent checker)</td>
+</tr>
+</tbody>
+</table>
+<p>Chapter 10 already showed this division of labour. The proof in <code>grh-lean</code> is hundreds of thousands of lines, and the original version was over ten million lines, yet to trust it you only need to read <code>Statements.lean</code> (16 lines of code) and the five statements of <code>Main.lean</code>, and run <code>#print axioms</code>. What AI changes is the cost of the first row, which has collapsed. Formalizing a paper used to take an expert months; now AI can do tens of thousands in one go. So the bottleneck has moved, as a whole, to the third row.</p>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p>Lean can guarantee that “the solution to this problem has no errors”, but not that “this problem is the original problem”. It is like a schoolchild who copies the problem down wrong and then solves the miscopied problem perfectly: every step of the calculation is right, but it is a different problem.</p>
+</div>
+<h2 id="s12-2">12.2 Why copying the problem is hard: four traps</h2>
+<h3 id="s12-3">Trap 1: different conventions</h3>
+<p>When a mathematician writes <span class="math inline">\(n-1\)</span>, they silently assume <span class="math inline">\(n\ge1\)</span>, or that the subtraction happens in the integers. In Lean, subtraction of natural numbers is “truncated subtraction”: any result below 0 counts as 0. Division by 0 is also defined to be 0:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%283%20%3A%20Nat%29%20-%205%0A%23eval%20%287%20%3A%20Nat%29%20%2F%200" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">3</span> : Nat) - <span class="n">5</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : Nat) / <span class="n">0</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 0
+line 2 ▸ 0</pre></div></div>
+<p>So the sentence “for every natural number <span class="math inline">\(n\)</span>, <span class="math inline">\(n-1+1=n\)</span>”, translated literally into Lean, is <strong>false</strong>, and Lean can prove its negation (the counterexample is <span class="math inline">\(n=0\)</span>):</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad%20%3A%20%C2%AC%20%E2%88%80%20n%20%3A%20Nat%2C%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20have%20h0%20%3A%3D%20h%200%0A%20%20contradiction" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> bad : ¬ ∀ n : Nat, n - <span class="n">1</span> + <span class="n">1</span> = n := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> h</span><span class="ln hs" data-l="3">  <span class="k">have</span> h0 := h <span class="n">0</span></span><span class="ln hs" data-l="4">  <span class="t">contradiction</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ¬∀ (n : Nat), n - 1 + 1 = n&quot;, &quot;2&quot;: &quot;h : ∀ (n : Nat), n - 1 + 1 = n\n⊢ False&quot;, &quot;3&quot;: &quot;h : ∀ (n : Nat), n - 1 + 1 = n\nh0 : 0 - 1 + 1 = 0\n⊢ False&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem bad : ¬ ∀ n : Nat, n - 1 + 1 = n := by</code></td><td><pre>⊢ ¬∀ (n : Nat), n - 1 + 1 = n</pre></td></tr><tr><td><code>intro h</code></td><td><pre>h : ∀ (n : Nat), n - 1 + 1 = n
+⊢ False</pre></td></tr><tr><td><code>have h0 := h 0</code></td><td><pre>h : ∀ (n : Nat), n - 1 + 1 = n
+h0 : 0 - 1 + 1 = 0
+⊢ False</pre></td></tr><tr><td><code>contradiction</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>Add the condition <span class="math inline">\(0&lt;n\)</span> that the author had in mind, and it holds:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20good%20%3A%20%E2%88%80%20n%20%3A%20Nat%2C%200%20%3C%20n%20%E2%86%92%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%0A%20%20intro%20n%20hn%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> good : ∀ n : Nat, <span class="n">0</span> &lt; n → n - <span class="n">1</span> + <span class="n">1</span> = n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">intro</span> n hn</span><span class="ln" data-l="3">  <span class="t">omega</span></span></code></pre></div>
+<p>If an AI drops that condition while translating a paper, it will “refute” a result that is actually fine. Such a “refutation” only shows the translation was unfaithful, not that the paper is wrong.</p>
+<h3 id="s12-4">Trap 2: implicit conditions</h3>
+<p>A real example from the news: the derivation in a paper on Bayesian learning silently assumed that “the loss function attains its minimum”. The AI gave a counterexample: a function that gets closer and closer to 0 but never equals 0. Errors like this are caught just as easily in Lean. Here is a “natural-number version”: take for granted that “a nonempty set has a largest element”, and Lean immediately produces a counterexample (the set of all natural numbers):</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20noMax%20%3A%20%C2%AC%20%E2%88%80%20S%20%3A%20Nat%20%E2%86%92%20Prop%2C%20%28%E2%88%83%20n%2C%20S%20n%29%20%E2%86%92%20%E2%88%83%20m%2C%20S%20m%20%E2%88%A7%20%E2%88%80%20n%2C%20S%20n%20%E2%86%92%20n%20%E2%89%A4%20m%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20obtain%20%E2%9F%A8m%2C%20-%2C%20hm%E2%9F%A9%20%3A%3D%20h%20%28fun%20_%20%3D%3E%20True%29%20%E2%9F%A80%2C%20trivial%E2%9F%A9%0A%20%20have%20%3A%3D%20hm%20%28m%20%2B%201%29%20trivial%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> noMax : ¬ ∀ S : Nat → <span class="k">Prop</span>, (∃ n, S n) → ∃ m, S m ∧ ∀ n, S n → n ≤ m := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> h</span><span class="ln hs" data-l="3">  <span class="t">obtain</span> ⟨m, -, hm⟩ := h (<span class="k">fun</span> _ =&gt; True) ⟨<span class="n">0</span>, <span class="t">trivial</span>⟩</span><span class="ln hs" data-l="4">  <span class="k">have</span> := hm (m + <span class="n">1</span>) <span class="t">trivial</span></span><span class="ln hs" data-l="5">  <span class="t">omega</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ¬∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m&quot;, &quot;2&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\n⊢ False&quot;, &quot;3&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\n⊢ False&quot;, &quot;4&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\nthis : m + 1 ≤ m\n⊢ False&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>theorem noMax : ¬ ∀ S : Nat → Prop, (∃ n, S n) → ∃ m, S m ∧ ∀ n, S n → n ≤ m := by</code></td><td><pre>⊢ ¬∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m</pre></td></tr><tr><td><code>intro h</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+⊢ False</pre></td></tr><tr><td><code>obtain ⟨m, -, hm⟩ := h (fun _ =&gt; True) ⟨0, trivial⟩</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+m : Nat
+hm : ∀ (n : Nat), True → n ≤ m
+⊢ False</pre></td></tr><tr><td><code>have := hm (m + 1) trivial</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+m : Nat
+hm : ∀ (n : Nat), True → n ≤ m
+this : m + 1 ≤ m
+⊢ False</pre></td></tr><tr><td><code>omega</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>Here <code>S : Nat → Prop</code> represents a set of natural numbers (<code>S n</code> reads “<span class="math inline">\(n\)</span> belongs to <span class="math inline">\(S\)</span>”). The proof takes <span class="math inline">\(S\)</span> to be all natural numbers, gets the supposed largest element <span class="math inline">\(m\)</span>, and uses <span class="math inline">\(m+1\)</span> to derive a contradiction.</p>
+<p>This case differs from Trap 1: the original text really did <strong>literally</strong> leave out a condition, though usually adding it back is easy and the conclusion is unaffected.</p>
+<h3 id="s12-5">Trap 3: missing definitions</h3>
+<p>A sentence in a paper like “let <span class="math inline">\(X\)</span> be a Hodge structure” stands for a whole theory. If Mathlib doesn’t have the concept yet, the AI has to supply a definition on the spot. If the definition is wrong, however rigorous the proof that follows, it is proving something else. For this reason formal-papers built a shared library, PaperLib (on top of Mathlib), to collect the supplied definitions in one place; but these definitions have not been reviewed by people either.</p>
+<h3 id="s12-6">Trap 4: big theorems taken as axioms</h3>
+<p>Papers often cite a big theorem, such as “by Faltings’ theorem …”. If that theorem hasn’t been formalized yet, it has to be put in as an axiom for now. formal-papers calls these <strong>megatheorems</strong>: a declaration carrying a marker, backed by a Lean axiom.</p>
+<p>The danger: if the axiom is stated wrongly, Lean does not complain; instead it will “help” you derive wrong conclusions. Here is a deliberately wrong “big theorem”:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aaxiom%20bigTheorem%20%3A%20%E2%88%80%20n%20%3A%20Nat%2C%20n%20%2A%200%20%3D%201%0A%0Atheorem%20silly%20%3A%20%285%20%3A%20Nat%29%20%2A%200%20%3D%201%20%3A%3D%20bigTheorem%205%0A%0A%23print%20axioms%20silly" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">axiom bigTheorem : ∀ n : Nat, n * <span class="n">0</span> = <span class="n">1</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">theorem</span> silly : (<span class="n">5</span> : Nat) * <span class="n">0</span> = <span class="n">1</span> := bigTheorem <span class="n">5</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#print</span> axioms silly</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 5 ▸ &#x27;silly&#x27; depends on axioms: [bigTheorem]</pre></div></div>
+<p><code>silly</code> passes the check, and <code>#print axioms</code> honestly lists <code>bigTheorem</code>. This is why Chapter 10 insists on checking the axioms. The formal-papers documentation says about 27 papers depend on such extra axioms, 3 of which use a “Riemann Hypothesis” megatheorem, citing Alpöge’s Lean proof.</p>
+<div class="box warn"><div class="bl">Caution<span class="bt">: A fifth kind: versions</span></div>
+<p>Many arXiv papers have several versions. The AI may have translated an old version that the authors have since corrected. The next section shows this factor is not small.</p>
+</div>
+<h2 id="s12-7">12.3 Making sense of the “1,109 refutation records”</h2>
+<h3 id="s12-8">Facts</h3>
+<p>The following numbers come from the formal-papers repositories and a third-party tally (i10x, snapshot of 5 December 2026):</p>
+<ul>
+<li>27,939 papers in all, about 240,000 Lean files, spread over 42 repositories divided by year. The vast majority come from arXiv.</li>
+<li>The proofs contain no <code>sorry</code>. That is, <strong>every “refutation” has been checked by Lean</strong>: the formalized proposition really is false.</li>
+<li>1,109 papers have a “Refuted Key Results” section in their notes, 4.0% of the total: about 2.1% in mathematics and about 5.9% in computer science.</li>
+<li>Every entry has status <code>agent-reviewed</code> (reviewed by an AI agent) and <code>not-contacted</code> (the original authors were not contacted); <strong>there is no record of any human review</strong>.</li>
+<li>Of the 1,109, 920 could be matched to arXiv versions, and for 219 of those (about 24%) the authors later posted a new version.</li>
+</ul>
+<p>The README has an “Expect Mistakes” section listing four sources of error:</p>
+<ol type="1">
+<li>definitions and theorem statements may be misstated, oversimplified, specialized, or deviate from the original meaning;</li>
+<li>megatheorem statements are not proved, so errors in them go undetected;</li>
+<li>omitted conventions, implicit assumptions and AI translation errors all create discrepancies, which the README says explicitly “should not be read as errors in the original paper”;</li>
+<li>some papers have several versions, and the one formalized may not be the latest.</li>
+</ol>
+<h3 id="s12-9">Reading a real refutation record</h3>
+<p>Take arXiv:2605.23805 from 2026 (a paper on circuit complexity and bounded arithmetic) as an example; its notes list three refuted results. Reading on, you find:</p>
+<ul>
+<li>What was refuted was “an inference rule written down <strong>literally</strong> as in the original”. Read literally, the system collapses into a weaker one, and so the “completeness” theorem fails.</li>
+<li>The same notes also record several typos: an axiom that literally fails on one specific input, an off-by-one error, and a notation inconsistent with the standard definition. The formalization used the version the authors evidently meant.</li>
+</ul>
+<p>In other words, one “refuted” label covers three different situations:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Meaning</th>
+<th>Is the paper wrong?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Miscopied problem</td>
+<td>the AI translation was unfaithful (missing condition, wrong convention)</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>Literal error</td>
+<td>the original is literally wrong, but the authors’ intent is obvious and easy to fix</td>
+<td>a slip that doesn’t affect the result</td>
+</tr>
+<tr class="odd">
+<td>Real error</td>
+<td>the result the authors wanted to prove does not hold</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s12-10">So how many real errors are there?</h3>
+<p><strong>There is no reliable number.</strong> Answering this would take domain experts sampling a hundred or two papers at random and deciding for each which row of the table it belongs to. As of this writing, nobody has published such a review.</p>
+<p><strong>Inference (not data):</strong> judging from the README’s wording, from the roughly one quarter of papers that already have new versions, and from what the notes above look like, the first two kinds should make up the bulk, with the third kind (the result itself is false) a minority. Another piece of circumstantial evidence: something similar has reportedly happened before, when some of a batch of problems DeepMind announced as solved had the meaning of the word “density” formalized wrongly, which was corrected afterwards. But whether the share is 5% or 30% is guesswork until someone samples and checks.</p>
+<div class="box intuition"><div class="bl">Intuition</div>
+<p>The most valuable thing here is not that “AI overturned 1,109 papers” but that it pinpoints “where a problem might be” down to individual Lean propositions. A person only needs to check those few lines of statement instead of rereading the whole paper.</p>
+</div>
+<h2 id="s12-11">12.4 Mathlib: a math library built by a community</h2>
+<h3 id="s12-12">History</h3>
+<ul>
+<li><strong>2013</strong>: Leonardo de Moura starts developing Lean at Microsoft Research.</li>
+<li><strong>2017</strong>: in the Lean 3 era, the community splits the mathematics out of the core library as mathlib. Early mainstays include Mario Carneiro and Johannes Hölzl.</li>
+<li><strong>2019</strong>: Buzzard, Commelin and Massot formalize the definition of perfectoid spaces, showing for the first time that objects of “frontier mathematics” can be written in Lean.</li>
+<li><strong>2020–2022</strong>: Scholze launches the “Liquid Tensor Experiment”, asking the community to formalize the theorem he was least sure of. The key part is done in mid-2021, all of it in 2022.</li>
+<li><strong>2023</strong>: the whole library is ported from Lean 3 to Lean 4 (Mathlib 4, the version used throughout this book). The same year, Gowers, Green, Manners and Tao prove the PFR conjecture, and the community formalizes it in about three weeks.</li>
+<li><strong>From 2024</strong>: Buzzard leads a project to formalize Fermat’s Last Theorem, aiming to reduce the proof to results known in the 1980s.</li>
+</ul>
+<h3 id="s12-13">Size</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Definitions</td>
+<td>142,880</td>
+<td>Mathlib official statistics page</td>
+</tr>
+<tr class="even">
+<td>Theorems</td>
+<td>298,155</td>
+<td>same</td>
+</tr>
+<tr class="odd">
+<td>Contributors</td>
+<td>772</td>
+<td>same</td>
+</tr>
+<tr class="even">
+<td>Total lines</td>
+<td>passed 2 million in October 2025 (including comments and blank lines; about 1.25 million lines of pure code)</td>
+<td>Lean Zulip discussion</td>
+</tr>
+<tr class="odd">
+<td>Files</td>
+<td>about 7,500 (February 2026)</td>
+<td>arXiv:2604.24797</td>
+</tr>
+</tbody>
+</table>
+<p>Line counts alone understate the difficulty. The hard part is <strong>unification</strong>: the whole library has a single set of real numbers, a single notion of “group”, a single measure theory, and every branch is built on the same foundation and compatible with the others. Every new contribution goes through review and is often asked to be generalized, renamed or split. The naming conventions of Chapter 9 and the <code>Filter</code>/<code>Tendsto</code> “way of speaking” are products of this unification.</p>
+<p>This also explains why <code>grh-lean</code>’s statements fit in 16 lines: <code>riemannZeta</code> and <code>DirichletCharacter.LFunction</code> are standard objects that Mathlib defined long ago and that many people have used.</p>
+<h2 id="s12-14">12.5 Foundations: one type theory plus three axioms</h2>
+<h3 id="s12-15">Type theory</h3>
+<p>Lean’s logic is called the <strong>Calculus of Inductive Constructions</strong> (CIC), with a hierarchy of “universes”. Chapter 3 explained “propositions as types”: propositions are types and proofs are elements of those types. A universe is a “type of types”:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20Prop%0A%23check%20Type%0A%23check%20Type%201%0A%23check%20%28Nat%20%3A%20Type%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="k">Prop</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">Type</span></span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">Type</span> <span class="n">1</span></span><span class="ln" data-l="4"><span class="h">#check</span> (Nat : <span class="k">Type</span>)</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ Prop : Type
+line 2 ▸ Type : Type 1
+line 3 ▸ Type 1 : Type 2
+line 4 ▸ Nat : Type</pre></div></div>
+<p><code>Nat</code> lives in <code>Type</code> (also written <code>Type 0</code>), <code>Type 0</code> lives in <code>Type 1</code>, and so on without end. <code>Prop</code> is the universe reserved for propositions.</p>
+<h3 id="s12-16">First, ZFC: the “universal foundation” of mathematics</h3>
+<p>Mathematics has countless concepts: numbers, functions, geometric figures, probability. In the early twentieth century mathematicians found that all of them can be built from one primitive kind of thing: <strong>sets</strong>. For example:</p>
+<ul>
+<li>the number 0 is the empty set <span class="math inline">\(\varnothing\)</span>, 1 is <span class="math inline">\(\{0\}\)</span>, 2 is <span class="math inline">\(\{0,1\}\)</span>, and so on;</li>
+<li>the ordered pair <span class="math inline">\((a,b)\)</span> is the set <span class="math inline">\(\{\{a\},\{a,b\}\}\)</span>;</li>
+<li>a function is a set of ordered pairs; real numbers can be constructed from sets of rationals.</li>
+</ul>
+<p>Since everything is a set, once you lay down “how sets may be built and used”, all of mathematics has a foundation. <strong>ZFC</strong> is that set of rules, named after the mathematicians Zermelo and Fraenkel plus Choice (the axiom of choice). It has about nine axioms, each quite plain, for example:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Axiom (examples)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Extensionality</td>
+<td>two sets with exactly the same elements are the same set</td>
+</tr>
+<tr class="even">
+<td>Pairing</td>
+<td>given <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, there is a set <span class="math inline">\(\{a,b\}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Power set</td>
+<td>given a set <span class="math inline">\(A\)</span>, there is “the set of all subsets of <span class="math inline">\(A\)</span>”</td>
+</tr>
+<tr class="even">
+<td>Infinity</td>
+<td>there is an infinite set (which gives all the natural numbers)</td>
+</tr>
+<tr class="odd">
+<td>Choice</td>
+<td>see below</td>
+</tr>
+</tbody>
+</table>
+<p>Today the vast majority of mathematicians assume they work in ZFC, though they rarely think about it, just as people living in a building rarely think about its foundations.</p>
+<p>Lean takes another route: its raw material is not “sets” but “types” (Chapters 1–3). So it needs a few axioms of its own, to supply things type theory lacks but mathematicians are used to.</p>
+<h3 id="s12-17">The three axioms</h3>
+<p>On top of type theory, Lean and Mathlib accept only three extra axioms.</p>
+<p><strong>First: propositional extensionality, <code>propext</code>.</strong> Two propositions that imply each other are treated as <strong>the same</strong> proposition. For example “<span class="math inline">\(2+2=4\)</span>” and “true” imply each other, so they are equal:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20twoPlusTwo%20%3A%20%282%20%2B%202%20%3D%204%29%20%3D%20True%20%3A%3D%0A%20%20propext%20%E2%9F%A8fun%20_%20%3D%3E%20trivial%2C%20fun%20_%20%3D%3E%20rfl%E2%9F%A9%0A%0A%23print%20axioms%20twoPlusTwo" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> twoPlusTwo : (<span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span>) = True :=</span><span class="ln" data-l="2">  propext ⟨<span class="k">fun</span> _ =&gt; <span class="t">trivial</span>, <span class="k">fun</span> _ =&gt; <span class="t">rfl</span>⟩</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms twoPlusTwo</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 4 ▸ &#x27;twoPlusTwo&#x27; depends on axioms: [propext]</pre></div></div>
+<p>This matches the mathematician’s intuition: a proposition is about whether it is true, not about how it is written.</p>
+<p><strong>Second: the quotient axiom, <code>Quot.sound</code>.</strong> Mathematics often glues together things “regarded as the same”. For example, the fractions <span class="math inline">\(\frac12\)</span> and <span class="math inline">\(\frac24\)</span> are written differently but we say they are the same number; on a clock face, 13 o’clock and 1 o’clock are the same position. The new object obtained by “gluing according to some rule” is called a <strong>quotient</strong>. <code>Quot.sound</code> says: if two things count as “the same” under the rule, then after gluing they are <strong>really equal</strong>. Here is a 12-hour clock face:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sameHour%20%28a%20b%20%3A%20Nat%29%20%3A%20Prop%20%3A%3D%20a%20%25%2012%20%3D%20b%20%25%2012%0A%0Adef%20Clock%20%3A%20Type%20%3A%3D%20Quot%20sameHour%0A%0Adef%20Clock.of%20%28n%20%3A%20Nat%29%20%3A%20Clock%20%3A%3D%20Quot.mk%20sameHour%20n%0A%0Atheorem%20thirteen_eq_one%20%3A%20Clock.of%2013%20%3D%20Clock.of%201%20%3A%3D%0A%20%20Quot.sound%20rfl%0A%0A%23print%20axioms%20thirteen_eq_one" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sameHour (a b : Nat) : <span class="k">Prop</span> := a % <span class="n">12</span> = b % <span class="n">12</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">def</span> Clock : <span class="k">Type</span> := Quot sameHour</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">def</span> Clock.of (n : Nat) : Clock := Quot.mk sameHour n</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">theorem</span> thirteen_eq_one : Clock.of <span class="n">13</span> = Clock.of <span class="n">1</span> :=</span><span class="ln" data-l="8">  Quot.sound <span class="t">rfl</span></span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#print</span> axioms thirteen_eq_one</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 10 ▸ &#x27;thirteen_eq_one&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p>This axiom also yields <strong>function extensionality</strong>: two functions that give the same output on every input are equal. For example <span class="math inline">\(x\mapsto 0+x\)</span> and <span class="math inline">\(x\mapsto x\)</span>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20sameFun%20%3A%20%28fun%20x%20%3A%20Nat%20%3D%3E%200%20%2B%20x%29%20%3D%20%28fun%20x%20%3D%3E%20x%29%20%3A%3D%0A%20%20funext%20%28fun%20x%20%3D%3E%20Nat.zero_add%20x%29%0A%0A%23print%20axioms%20sameFun" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> sameFun : (<span class="k">fun</span> x : Nat =&gt; <span class="n">0</span> + x) = (<span class="k">fun</span> x =&gt; x) :=</span><span class="ln" data-l="2">  <span class="t">funext</span> (<span class="k">fun</span> x =&gt; Nat.zero_add x)</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms sameFun</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 4 ▸ &#x27;sameFun&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p><strong>Third: the axiom of choice, <code>Classical.choice</code>.</strong> As long as you know a type is “nonempty” (has at least one element), you may <strong>pick</strong> an element of it, even if you can’t say which one.</p>
+<p>The classic image (Russell’s): given infinitely many pairs of shoes, to pick one shoe from each pair you can just say “always the left one”, no axiom needed; but with infinitely many pairs of socks, where left and right can’t be told apart, there is no rule that says “which one to pick”. The axiom of choice says you can still pick: a way of picking exists.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Anoncomputable%20def%20pick%20%28h%20%3A%20Nonempty%20Nat%29%20%3A%20Nat%20%3A%3D%20Classical.choice%20h%0A%0A%23print%20axioms%20pick" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">noncomputable</span> <span class="k">def</span> pick (h : Nonempty Nat) : Nat := Classical.choice h</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms pick</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 3 ▸ &#x27;pick&#x27; depends on axioms: [Classical.choice]</pre></div></div>
+<p>Note <code>noncomputable</code>: Lean knows that something “picked” this way can’t actually be computed, so it requires the marker.</p>
+<p>From the axiom of choice (together with the other two) follows the <strong>law of excluded middle</strong>: for any proposition <span class="math inline">\(p\)</span>, either <span class="math inline">\(p\)</span> holds or <span class="math inline">\(\neg p\)</span> holds. Proof by contradiction depends on it.</p>
+<p>Compare a few theorems with <code>#print axioms</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two%20%3A%201%20%2B%201%20%3D%202%20%3A%3D%20rfl%0Atheorem%20em%27%20%28p%20%3A%20Prop%29%20%3A%20p%20%E2%88%A8%20%C2%ACp%20%3A%3D%20Classical.em%20p%0A%0A%23print%20axioms%20two%0A%23print%20axioms%20em%27%0A%23print%20axioms%20funext" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> two : <span class="n">1</span> + <span class="n">1</span> = <span class="n">2</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">theorem</span> em&#x27; (p : <span class="k">Prop</span>) : p ∨ ¬p := Classical.em p</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms two</span><span class="ln" data-l="5"><span class="h">#print</span> axioms em&#x27;</span><span class="ln" data-l="6"><span class="h">#print</span> axioms <span class="t">funext</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 4 ▸ &#x27;two&#x27; does not depend on any axioms
+line 5 ▸ &#x27;em&#x27;&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+line 6 ▸ &#x27;funext&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p><code>1 + 1 = 2</code> relies on computation alone and uses no axioms; excluded middle uses all three; function extensionality <code>funext</code> uses only <code>Quot.sound</code>. The <code>grh-lean</code> output we saw in Chapter 10 is exactly these three, and nothing else.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Axiom</th>
+<th>In one sentence</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>propext</code></td>
+<td>propositions that imply each other are equal</td>
+<td>“<span class="math inline">\(2+2=4\)</span>” equals “true”</td>
+</tr>
+<tr class="even">
+<td><code>Quot.sound</code></td>
+<td>things glued together are really equal</td>
+<td><span class="math inline">\(\frac12=\frac24\)</span>; 13 o’clock = 1 o’clock on a clock face</td>
+</tr>
+<tr class="odd">
+<td><code>Classical.choice</code></td>
+<td>nonempty means you can pick one</td>
+<td>pick one sock from each of infinitely many pairs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s12-18">Which is stronger, Lean or ZFC?</h3>
+<p>Roughly:</p>
+<ul>
+<li><strong>ZFC plus inaccessible cardinals proves that Lean is consistent.</strong> To build a model of Lean in set theory, every universe <code>Type u</code> must be closed under “taking all functions” while itself being an element of the next universe up. Such a set must be enormous, so large that ZFC cannot prove it exists: that is an “inaccessible cardinal”. An analogy: a box must hold “everything that can be made from the things in the box”, while itself fitting into a bigger box; every extra universe level needs another such giant box. Mario Carneiro’s master’s thesis, <em>The Type Theory of Lean</em>, shows that a Lean proof using <span class="math inline">\(n\)</span> universe levels holds in “ZFC + <span class="math inline">\(n\)</span> inaccessible cardinals” (possibly off by a level or two).</li>
+<li><strong>Conversely, Lean can simulate ZFC.</strong> Mathlib contains a model of ZFC, <code>ZFSet</code>, so Lean can prove “ZFC is consistent”, which ZFC cannot prove about itself (Gödel’s second incompleteness theorem).</li>
+</ul>
+<p>So Lean is <strong>slightly stronger</strong> than ZFC; the usual summary is “about as strong as ZFC plus ‘for every <span class="math inline">\(n\)</span>, there are <span class="math inline">\(n\)</span> inaccessible cardinals’”. The exact strength is still an open question, and people in the community disagree about “how to count universe levels”.</p>
+<p>For ordinary mathematics this difference hardly matters: the great majority of theorems in number theory and analysis use only the lowest one or two universes and hold in ZFC anyway.</p>
+<h2 id="s12-19">12.6 Can all of mathematics be put into Lean?</h2>
+<p><strong>In principle, yes.</strong> Any mathematics that can be written in ZFC can be written in Lean. What needs stronger assumptions (large cardinal axioms, say) can be added explicitly as axioms, and <code>#print axioms</code> will list them.</p>
+<p><strong>In practice, it varies a lot.</strong> The table below is a rough picture of the current state, the author’s summary of the community’s progress:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Progress</th>
+<th>Fields</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fast</td>
+<td>algebra, number theory, combinatorics, measure theory and probability</td>
+<td>the objects are discrete or highly algebraic, and Mathlib’s foundation is thick</td>
+</tr>
+<tr class="even">
+<td>Medium</td>
+<td>complex analysis, algebraic geometry</td>
+<td>the basics such as schemes exist; the deeper theory is still being filled in</td>
+</tr>
+<tr class="odd">
+<td>Slow</td>
+<td>differential geometry, PDE, geometric and topological arguments relying on pictures, higher category theory such as ∞-categories</td>
+<td>a lot of foundation is needed; a step “obvious” on paper may take hundreds of lines when spelled out</td>
+</tr>
+</tbody>
+</table>
+<p>The slowness is not because Lean can’t express these things but because of <strong>cost</strong>. An argument that is “obvious from the picture” has to be broken down into rigorous definitions and lemmas. AI is driving this cost down fast; formal-papers doing over twenty thousand papers at once is a sign of that trend. But the four traps of Section 12.2 do not go away; the faster the translation, the more someone needs to check the statements.</p>
+<h2 id="s12-20">12.7 Case study: IMO 2025 Problem 6</h2>
+<p>There is a YouTube video called “The last IMO problem AI could not solve” about IMO 2025 Problem 6. At the 2025 competition, none of the participating AI systems solved it.</p>
+<blockquote>
+<p>Place some rectangular tiles (possibly of different sizes) on a <span class="math inline">\(2025\times2025\)</span> grid, with tile edges on grid lines, and each unit square covered by at most one tile. Every row and every column must have <strong>exactly one</strong> uncovered unit square. What is the minimum number of tiles needed?</p>
+</blockquote>
+<p>The answer is <span class="math inline">\(2112=2025+2\times45-3\)</span> (<span class="math inline">\(45^2=2025\)</span>). The key to the lower bound is the Erdős–Szekeres theorem: in any permutation of <span class="math inline">\(n\)</span> numbers, the product of the lengths of the longest increasing and longest decreasing subsequences is at least <span class="math inline">\(n\)</span>.</p>
+<p>The Lean statement of the problem comes from the IMOLean repository maintained by Joseph Myers (standardized Lean statements of IMO problems, for evaluating AI). The compfiles repository includes this statement and gives a complete proof: 793 lines in all, with no <code>sorry</code>. The file does not say whether the proof was written by a person or by AI. Here is the statement part:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From compfiles: <code>Compfiles/Imo2025P6.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">/-- A cell of the grid. -/</span></span><span class="ln" data-l="2"><span class="k">abbrev</span> Cell : <span class="k">Type</span> := Fin <span class="n">2025</span> × Fin <span class="n">2025</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="c">/-- A rectangular tile on the grid, given by two corners. -/</span></span><span class="ln" data-l="5"><span class="k">structure</span> Tile <span class="k">where</span></span><span class="ln" data-l="6">  lowerLeft : Cell</span><span class="ln" data-l="7">  upperRight : Cell</span><span class="ln" data-l="8">  below_left : lowerLeft ≤ upperRight</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="k">def</span> Tile.cells (t : Tile) : Set Cell := Set.Icc t.lowerLeft t.upperRight</span><span class="ln" data-l="11"> </span><span class="ln" data-l="12">determine answer : ℕ := <span class="n">2112</span></span><span class="ln" data-l="13"> </span><span class="ln" data-l="14">problem imo2025_p6 :</span><span class="ln" data-l="15">    IsLeast {k : ℕ | ∃ tiles : Fin k → Tile,</span><span class="ln" data-l="16">      Pairwise (Disjoint on (<span class="k">fun</span> i ↦ (tiles i).cells)) ∧</span><span class="ln" data-l="17">      ∃ e : Fin <span class="n">2025</span> ≃ Fin <span class="n">2025</span>, (⋃ i, (tiles i).cells)ᶜ = Set.range <span class="k">fun</span> i ↦ (i, e i)} answer</span></code></pre></div>
+<p>Read it phrase by phrase with what we have learned:</p>
+<ul>
+<li><code>Cell</code> is a pair of <code>Fin 2025</code>, i.e. coordinates <span class="math inline">\((i,j)\)</span> with <span class="math inline">\(0\le i,j&lt;2025\)</span>.</li>
+<li>A <code>Tile</code> is determined by two cells, its lower-left and upper-right corners, and <code>below_left</code> requires the lower-left corner really to be “below and to the left” of the upper-right one (compared componentwise). <code>Tile.cells</code> is the closed interval between the two corners, i.e. the cells the rectangle covers.</li>
+<li><code>IsLeast S answer</code> says <code>answer</code> is the least element of the set <span class="math inline">\(S\)</span>: it belongs to <span class="math inline">\(S\)</span> (it can be achieved), and every number in <span class="math inline">\(S\)</span> is at least as big (you can’t do with fewer).</li>
+<li>A <span class="math inline">\(k\)</span> is in <span class="math inline">\(S\)</span> if: there are <span class="math inline">\(k\)</span> tiles, pairwise disjoint (<code>Pairwise (Disjoint on …)</code>), and there is a permutation <code>e : Fin 2025 ≃ Fin 2025</code> such that <strong>the uncovered cells</strong> (the complement <code>ᶜ</code> of the union) are exactly <span class="math inline">\(\{(i, e(i))\}\)</span>.</li>
+</ul>
+<p>The last point deserves a closer look. The original problem says “exactly one empty square in each row and each column”; the Lean version rewrites it as “the empty squares are exactly the graph of some permutation”. The two are equivalent: exactly one empty square per row defines a function <span class="math inline">\(i\mapsto e(i)\)</span>; exactly one per column makes this function a bijection. This is the “translation” Section 12.2 talked about: the form differs, the meaning must be the same, and judging “the same” is the job of whoever reads the statement.</p>
+<p>Once these dozen or so lines have been checked, the remaining 700-plus lines of proof can be left to Lean. It is exactly the same method we used to read <code>grh-lean</code> in Chapter 10.</p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>A paper in formal-papers is marked “key results refuted”, and the Lean proof of the refutation compiles. Which statement is most accurate?</p>
+<ol type="1">
+<li>The original paper’s result must be wrong</li>
+<li>The formalized Lean proposition must be false, but whether it matches what the original paper meant still needs human judgement</li>
+<li>Lean may have a bug, so the refutation can’t be trusted</li>
+<li>As long as no megatheorem was used, the original paper must be wrong</li>
+</ol>
+<p>Answer: 2. Lean guarantees that “this Lean proposition is false”. Whether it is the sentence the original paper meant is a question of statement faithfulness, which Lean cannot settle. Option 4 is wrong too: even without megatheorems, the translation may still have dropped a condition or got a convention wrong.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Division of labour: AI (or people) write proofs, the Lean kernel checks them, people check the statements. AI makes writing proofs cheap, and the bottleneck moves to “was the problem copied correctly”.</li>
+<li>Four traps: conventions (truncated subtraction, division by 0), implicit conditions, missing definitions, big theorems taken as axioms; plus the question of paper versions.</li>
+<li>The 1,109 refutation records: every refutation was checked by Lean, but “miscopied problem / literal error / real error” are mixed together, and with no human sampling data so far, the share of real errors can’t be given.</li>
+<li>Mathlib: started in 2017, ported to Lean 4 in 2023, about 143,000 definitions, 298,000 theorems, 772 contributors, over 2 million lines; the hardest part is unification.</li>
+<li>Foundations: CIC type theory plus the three axioms <code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code>; slightly stronger than ZFC, roughly ZFC plus any finite number of inaccessible cardinals.</li>
+<li>All of mathematics can in principle be put into Lean; in practice algebra, number theory and combinatorics go fast, fields heavy on geometric intuition go slowly.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Compute <code>(10 : Nat) - 3 - 8</code> and <code>(10 : Nat) - (3 + 8)</code> with <code>#eval</code>. Are they the same? If a paper writes “<span class="math inline">\(a-b-c=a-(b+c)\)</span>”, is the literal natural-number translation true or false?</li>
+<li>Imitating <code>bad</code>, prove <code>¬ ∀ a b : Nat, a / b * b = a</code>. (Hint: take <span class="math inline">\(a=1\)</span>, <span class="math inline">\(b=2\)</span>.)</li>
+<li>Write the Lean statement of “for all <span class="math inline">\(b&gt;0\)</span>, <span class="math inline">\(a/b\cdot b\le a\)</span>” (no proof needed). Compared with exercise 2, what did the author leave out, and what extra did they write?</li>
+<li>Check <code>Nat.add_comm</code> with <code>#print axioms</code>. Which axioms does it use?</li>
+<li>★ In the statement of Section 12.7, if <code>∃ e : Fin 2025 ≃ Fin 2025</code> is replaced by <code>∃ e : Fin 2025 → Fin 2025</code> (an arbitrary function, not required to be a bijection), what does the problem become? Is the answer still 2112?</li>
+</ol>
+</div>
+<h2 id="s12-21">Hints and answers</h2>
+<p><strong>1.</strong> Both are 0. In the natural numbers, <span class="math inline">\(10-3-8\)</span> first computes <span class="math inline">\(10-3=7\)</span>, then <span class="math inline">\(7-8\)</span>, which truncates to 0; <span class="math inline">\(10-(3+8)=10-11\)</span> also truncates to 0. In fact <code>a - b - c = a - (b + c)</code> holds for all natural numbers, so this one happens to “stay true after translation”. But an identity like <span class="math inline">\(a-b+b=a\)</span> does not; it needs <span class="math inline">\(b\le a\)</span>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%2810%20%3A%20Nat%29%20-%203%20-%208%0A%23eval%20%2810%20%3A%20Nat%29%20-%20%283%20%2B%208%29%0Aexample%20%3A%20%E2%88%80%20a%20b%20c%20%3A%20Nat%2C%20a%20-%20b%20-%20c%20%3D%20a%20-%20%28b%20%2B%20c%29%20%3A%3D%20by%0A%20%20intro%20a%20b%20c%0A%20%20omega" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">10</span> : Nat) - <span class="n">3</span> - <span class="n">8</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">10</span> : Nat) - (<span class="n">3</span> + <span class="n">8</span>)</span><span class="ln" data-l="3"><span class="k">example</span> : ∀ a b c : Nat, a - b - c = a - (b + c) := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="t">intro</span> a b c</span><span class="ln" data-l="5">  <span class="t">omega</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ 0
+line 2 ▸ 0</pre></div></div>
+<p><strong>2.</strong> Take <span class="math inline">\(a=1,b=2\)</span>: <span class="math inline">\(1/2=0\)</span> and <span class="math inline">\(0\cdot2=0\ne1\)</span>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad2%20%3A%20%C2%AC%20%E2%88%80%20a%20b%20%3A%20Nat%2C%20a%20%2F%20b%20%2A%20b%20%3D%20a%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20have%20h1%20%3A%3D%20h%201%202%0A%20%20contradiction" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> bad2 : ¬ ∀ a b : Nat, a / b * b = a := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">intro</span> h</span><span class="ln" data-l="3">  <span class="k">have</span> h1 := h <span class="n">1</span> <span class="n">2</span></span><span class="ln" data-l="4">  <span class="t">contradiction</span></span></code></pre></div>
+<p><strong>3.</strong> <code>∀ a b : Nat, 0 &lt; b → a / b * b ≤ a</code>. The original claim left out the condition “<span class="math inline">\(b\)</span> divides <span class="math inline">\(a\)</span>” (needed for the equals sign). Using <span class="math inline">\(\le\)</span> here removes the need for divisibility; and the condition <span class="math inline">\(b&gt;0\)</span> can actually be dropped, because Lean defines <span class="math inline">\(a/0=0\)</span>, and then <span class="math inline">\(0\le a\)</span> still holds. This shows that when the conventions differ, “the conditions needed” change too.</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23print%20axioms%20Nat.add_comm" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#print</span> axioms Nat.add_comm</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>&#x27;Nat.add_comm&#x27; does not depend on any axioms</pre></div></div>
+<p>It depends on no axioms: commutativity of addition can be proved purely by induction.</p>
+<p><strong>5.</strong> The set of empty squares becomes the graph of some function: exactly one empty square per row, but the columns are unconstrained, and several empty squares can sit in the same column. That is a different problem. For example, put all the empty squares in column 0 (<span class="math inline">\(e(i)=0\)</span>); what remains is a complete <span class="math inline">\(2025\times2024\)</span> rectangle, and one tile suffices, so the answer becomes 1. Drop the word “bijection” and the hardest problem of the IMO becomes a one-glance problem. The example shows that when reading a statement, no symbol can be skipped.</p>
+<div class="pn"><a href="ch11.html">← Chapter 11 Reading the proof: the grh theorem line by line</a><span></span><a href="ch13.html">Chapter 13 Inside Lean: how a programming language is built →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

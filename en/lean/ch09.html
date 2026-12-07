@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9 How Mathlib talks: naming, searching and 'eventually' · Lean 4 from Zero: Reading grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 from Zero: Reading grh-lean</a><div class="sp">Introduction</div>
+<a class="" href="ch00.html"><b>0</b> Introduction</a>
+<div class="sp">Part I: What Lean is</div>
+<a class="" href="ch01.html"><b>1</b> Expressions and types</a>
+<a class="" href="ch02.html"><b>2</b> Functions and definitions</a>
+<a class="" href="ch03.html"><b>3</b> Propositions as types</a>
+<div class="sp">Part II: Tactic proofs</div>
+<a class="" href="ch04.html"><b>4</b> The proof state</a>
+<a class="" href="ch05.html"><b>5</b> Logic tactics</a>
+<a class="" href="ch06.html"><b>6</b> Automation tactics</a>
+<a class="" href="ch07.html"><b>7</b> Induction and sums</a>
+<div class="sp">Part III: Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> Type classes and coercions</a>
+<a class="cur" href="ch09.html"><b>9</b> Mathlib dialect</a>
+<div class="sp">Part IV: Reading grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> Reading the statements</a>
+<a class="" href="ch11.html"><b>11</b> Reading the proof</a>
+<div class="sp">Part V: The wider view</div>
+<a class="" href="ch12.html"><b>12</b> Lean and AI mathematics</a>
+<a class="" href="ch13.html"><b>13</b> Inside Lean</a></aside>
+<main><div class="chhead"><div class="chn">Chapter 9</div><h1>How Mathlib talks: naming, searching and 'eventually'</h1></div><nav class="ltoc"><a href="#s9-1">9.1 Naming conventions</a><a href="#s9-2">9.2 Finding lemmas</a><a href="#s9-3">9.3 “Eventually”: ∀ᶠ x in atTop</a><a href="#s9-4">9.4 Real and complex powers</a><a href="#s9-5">9.5 Reading a complete proof</a><a href="#s9-6">Hints and answers</a></nav><div class="box goal"><div class="bl">Goals of this chapter</div>
+<ul>
+<li>Master Mathlib’s naming conventions, so you can read off what a theorem says from a name like <code>rpow_le_rpow_of_exponent_le</code>.</li>
+<li>Find lemmas with <code>exact?</code>, Loogle, the documentation site and “go to definition”.</li>
+<li>Understand <code>∀ᶠ x in atTop, P x</code> (holds for all sufficiently large <span class="math inline">\(x\)</span>) and <code>filter_upwards</code>.</li>
+<li>Know real powers <code>x ^ (y : ℝ)</code> and complex powers <code>(p : ℂ) ^ s</code>, and the modulus of a complex number <code>‖z‖</code>.</li>
+<li>Read a complete <code>grh-lean</code> proof that depends only on Mathlib.</li>
+<li>Prerequisite: Chapter 8.</li>
+</ul>
+</div>
+<p>The last two lines of the proof of <code>grh</code> are:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">rw</span> [LFunction_changeLevel _ χ h_pole] <span class="k">at</span> h_induced</span><span class="ln" data-l="2">  <span class="t">exact</span> left_ne_zero_of_mul h_induced</span></code></pre></div>
+<p>A first-time reader may ask: what is <code>left_ne_zero_of_mul</code>, and where do I look it up? This chapter teaches a faster way: <strong>don’t look it up, read the name.</strong> The names of Mathlib’s hundreds of thousands of lemmas are almost all “spelled out” from the conclusion by uniform rules. <code>left_ne_zero_of_mul</code> splits into left / ne_zero / of / mul: “from (of) a product (mul) [being nonzero], the left factor (left) is nonzero (ne_zero)”, i.e. <span class="math display">\[a\cdot b\ne0\implies a\ne0.\]</span> <code>h_induced</code> says <span class="math inline">\(L(\rho,\chi)\cdot\prod_p(1-\chi(p)p^{-\rho})\ne0\)</span>, so <span class="math inline">\(L(\rho,\chi)\ne0\)</span>, and we are done.</p>
+<h2 id="s9-1">9.1 Naming conventions</h2>
+<p><strong>Case.</strong> Mathlib names come in three styles, and the case tells you what kind of thing it is:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Style</th>
+<th>Used for</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>snake_case</code> (lower case with underscores)</td>
+<td>theorems, lemmas (proofs of propositions)</td>
+<td><code>mul_pos</code>, <code>left_ne_zero_of_mul</code>, <code>exists_between</code></td>
+</tr>
+<tr class="even">
+<td><code>UpperCamelCase</code></td>
+<td>types, structures, type classes, definitions whose value is a proposition</td>
+<td><code>Nat.Prime</code>, <code>DirichletCharacter</code>, <code>NeZero</code>, <code>RiemannHypothesis</code></td>
+</tr>
+<tr class="odd">
+<td><code>lowerCamelCase</code></td>
+<td>other definitions (functions, data)</td>
+<td><code>riemannZeta</code>, <code>primeRemainder</code>, <code>natAbs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Theorem names spell out the conclusion.</strong> A theorem’s name mainly describes its <strong>conclusion</strong>: going through the symbols of the conclusion in order, each symbol becomes a word, joined by underscores. Hypotheses are introduced with <code>of</code> and come after:</p>
+<blockquote>
+<p>conclusion <code>_of_</code> hypothesis1 <code>_of_</code> hypothesis2</p>
+</blockquote>
+<p>For example <code>le_of_lt</code>: conclusion le (<span class="math inline">\(\le\)</span>), hypothesis lt (<span class="math inline">\(&lt;\)</span>): <span class="math inline">\(a&lt;b\implies a\le b\)</span>. <code>pos_of_ne_zero</code>: conclusion pos (<span class="math inline">\(0&lt;\)</span>), hypothesis ne_zero (<span class="math inline">\(\ne0\)</span>): for natural numbers, <span class="math inline">\(n\ne0\implies0&lt;n\)</span>.</p>
+<p><strong>Common vocabulary.</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Meaning</th>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add</code> <code>sub</code> <code>mul</code> <code>div</code></td>
+<td><span class="math inline">\(+\)</span> <span class="math inline">\(-\)</span> <span class="math inline">\(\times\)</span> <span class="math inline">\(\div\)</span></td>
+<td><code>neg</code> <code>inv</code></td>
+<td><span class="math inline">\(-a\)</span>, <span class="math inline">\(a^{-1}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>pow</code> <code>sq</code> <code>sqrt</code></td>
+<td>power, square, square root</td>
+<td><code>rpow</code> <code>cpow</code> <code>zpow</code></td>
+<td>real power, complex power, integer power</td>
+</tr>
+<tr class="odd">
+<td><code>eq</code> <code>ne</code></td>
+<td><span class="math inline">\(=\)</span>, <span class="math inline">\(\ne\)</span></td>
+<td><code>lt</code> <code>le</code> <code>gt</code> <code>ge</code></td>
+<td><span class="math inline">\(&lt;\)</span>, <span class="math inline">\(\le\)</span>, <span class="math inline">\(&gt;\)</span>, <span class="math inline">\(\ge\)</span></td>
+</tr>
+<tr class="even">
+<td><code>zero</code> <code>one</code> <code>two</code></td>
+<td><span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span></td>
+<td><code>pos</code> <code>neg</code></td>
+<td><span class="math inline">\(0&lt;a\)</span>, <span class="math inline">\(a&lt;0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>nonneg</code> <code>nonpos</code></td>
+<td><span class="math inline">\(0\le a\)</span>, <span class="math inline">\(a\le0\)</span></td>
+<td><code>ne_zero</code></td>
+<td><span class="math inline">\(a\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>abs</code> <code>norm</code></td>
+<td><span class="math inline">\(\lvert a\rvert\)</span>, <span class="math inline">\(\lVert a\rVert\)</span></td>
+<td><code>dvd</code></td>
+<td>divides</td>
+</tr>
+<tr class="odd">
+<td><code>mem</code></td>
+<td><span class="math inline">\(\in\)</span></td>
+<td><code>sum</code> <code>prod</code> <code>card</code></td>
+<td><span class="math inline">\(\sum\)</span>, <span class="math inline">\(\prod\)</span>, number of elements</td>
+</tr>
+<tr class="even">
+<td><code>comm</code> <code>assoc</code></td>
+<td>commutativity, associativity</td>
+<td><code>cancel</code></td>
+<td>cancellation</td>
+</tr>
+<tr class="odd">
+<td><code>self</code></td>
+<td>the same variable appears twice, e.g. <code>sub_self</code>: <span class="math inline">\(a-a=0\)</span></td>
+<td><code>cast</code> <code>natCast</code></td>
+<td>coercion</td>
+</tr>
+<tr class="even">
+<td><code>left</code> <code>right</code></td>
+<td>the left / right (argument)</td>
+<td><code>iff</code></td>
+<td>the conclusion is an “iff”</td>
+</tr>
+<tr class="odd">
+<td><code>mono</code> <code>strictMono</code></td>
+<td>monotone, strictly monotone</td>
+<td><code>inj</code></td>
+<td>injective</td>
+</tr>
+<tr class="even">
+<td><code>exists</code></td>
+<td>exists</td>
+<td><code>eventually</code> <code>tendsto</code></td>
+<td>“eventually holds”, tends to (Section 9.3)</td>
+</tr>
+<tr class="odd">
+<td><code>succ</code></td>
+<td>successor <span class="math inline">\(n+1\)</span></td>
+<td><code>floor</code> <code>ceil</code></td>
+<td>floor, ceiling</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Suffixes.</strong> <code>'</code> (prime) marks a variant of the same conclusion, often with a slightly different argument order or form of hypothesis. <code>₀</code> (subscript zero) marks the “group with zero” version; for example <code>div_mul_cancel₀</code> is the version for fields (needing <span class="math inline">\(b\ne0\)</span>). <code>_left</code> and <code>_right</code> say on which side the operation happens. <code>_iff</code> says the conclusion is an equivalence.</p>
+<p>Here are the lemmas used in the proof of <code>grh</code>. Try reading them yourself first, then look at the right:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Split</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>eq_or_ne</code></td>
+<td>eq / or / ne</td>
+<td><span class="math inline">\(a=b\lor a\ne b\)</span></td>
+</tr>
+<tr class="even">
+<td><code>exists_between</code></td>
+<td>exists / between</td>
+<td><span class="math inline">\(a&lt;b\implies\exists c,\ a&lt;c&lt;b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>sub_pos</code></td>
+<td>sub / pos</td>
+<td><span class="math inline">\(0&lt;a-b\iff b&lt;a\)</span></td>
+</tr>
+<tr class="even">
+<td><code>le_rfl</code></td>
+<td>le / rfl</td>
+<td><span class="math inline">\(a\le a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>dvd_mul_right</code></td>
+<td>dvd / mul / right</td>
+<td><span class="math inline">\(a\mid a\cdot b\)</span></td>
+</tr>
+<tr class="even">
+<td><code>dvd_mul_left</code></td>
+<td>dvd / mul / left</td>
+<td><span class="math inline">\(a\mid b\cdot a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>left_ne_zero_of_mul</code></td>
+<td>left / ne_zero / of / mul</td>
+<td><span class="math inline">\(a\cdot b\ne0\implies a\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Nat.odd_iff</code></td>
+<td>Nat / odd / iff</td>
+<td>a natural number <span class="math inline">\(n\)</span> is odd <span class="math inline">\(\iff n\bmod2=1\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>rpow_le_rpow_of_exponent_le</code></td>
+<td>rpow / le / rpow / of / exponent / le</td>
+<td><span class="math inline">\(1\le x\)</span>, <span class="math inline">\(y\le z\implies x^y\le x^z\)</span></td>
+</tr>
+<tr class="even">
+<td><code>rpow_add</code></td>
+<td>rpow / add</td>
+<td><span class="math inline">\(x&gt;0\implies x^{y+z}=x^y x^z\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>tendsto_rpow_atTop</code></td>
+<td>tendsto / rpow / atTop</td>
+<td><span class="math inline">\(y&gt;0\implies x^y\to\infty\)</span> (as <span class="math inline">\(x\to\infty\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p>Let’s check our guesses with <code>#check</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40eq_or_ne%0A%23check%20%40exists_between%0A%23check%20%40left_ne_zero_of_mul%0A%23check%20%40Real.rpow_le_rpow_of_exponent_le%0A%23check%20%40tendsto_rpow_atTop" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @eq_or_ne</span><span class="ln" data-l="2"><span class="h">#check</span> @<span class="t">exists_between</span></span><span class="ln" data-l="3"><span class="h">#check</span> @left_ne_zero_of_mul</span><span class="ln" data-l="4"><span class="h">#check</span> @Real.rpow_le_rpow_of_exponent_le</span><span class="ln" data-l="5"><span class="h">#check</span> @tendsto_rpow_atTop</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @eq_or_ne : ∀ {α : Sort u_1} (x y : α), x = y ∨ x ≠ y
+line 2 ▸ @exists_between : ∀ {α : Type u_1} [inst : LT α] [DenselyOrdered α] {a₁ a₂ : α}, a₁ &lt; a₂ → ∃ a, a₁ &lt; a ∧ a &lt; a₂
+line 3 ▸ @left_ne_zero_of_mul : ∀ {M₀ : Type u_1} [inst : MulZeroClass M₀] {a b : M₀}, a * b ≠ 0 → a ≠ 0
+line 4 ▸ @Real.rpow_le_rpow_of_exponent_le : ∀ {x y z : ℝ}, 1 ≤ x → y ≤ z → x ^ y ≤ x ^ z
+line 5 ▸ @tendsto_rpow_atTop : ∀ {y : ℝ}, 0 &lt; y → Filter.Tendsto (fun x =&gt; x ^ y) Filter.atTop Filter.atTop</pre></div></div>
+<div class="widget" data-wid="ch09-names"><div class="wcap">Interactive demo: Name decoder: type a Mathlib lemma name and get each word explained<span class="pdfonly"> (see the web version)</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s9-2">9.2 Finding lemmas</h2>
+<p>When you meet an unfamiliar name while reading, or need a lemma that “ought to exist” while writing, there are several options:</p>
+<ol type="1">
+<li><strong>Guess the name.</strong> Spell it out using the rules of Section 9.1 and try it with <code>#check</code>. You will guess right more often than you’d think.</li>
+<li><strong><code>exact?</code>, <code>apply?</code>, <code>rw?</code>.</strong> Let Lean search the loaded library (Chapter 4).</li>
+<li><strong>Go to definition.</strong> In VS Code, Ctrl-click (Cmd-click on a Mac) a name to jump to its source, where the full statement and doc comment are. Hovering over a name shows its type and documentation.</li>
+<li><strong>The Mathlib documentation site.</strong> Search by name in Mathlib’s online docs (search for “Mathlib docs”); every definition and theorem has a page with its type, documentation and a link to the source.</li>
+<li><strong>Loogle.</strong> <a href="https://loogle.lean-lang.org">loogle.lean-lang.org</a> searches by “shape”: for example <code>Real.rpow, _ ≤ _</code> finds all lemmas about real powers whose conclusion is an inequality; <code>_ * _ ≠ 0 → _ ≠ 0</code> finds “a nonzero product has nonzero factors”.</li>
+<li><strong>Natural-language search.</strong> Several sites search Mathlib in natural language (LeanSearch, for example); type a description like “product nonzero implies left factor nonzero”.</li>
+</ol>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%2A%20b%20%E2%89%A0%200%29%20%3A%20a%20%E2%89%A0%200%20%3A%3D%20by%20exact%3F" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a * b ≠ <span class="n">0</span>) : a ≠ <span class="n">0</span> := <span class="k">by</span> <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>Try this:
+  [apply] exact left_ne_zero_of_mul h</pre></div></div>
+<h2 id="s9-3">9.3 “Eventually”: ∀ᶠ x in atTop</h2>
+<p>This symbol appears in the core statements of <code>grh-lean</code>:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</span><span class="ln" data-l="2">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ x ≤ x ^ (β - <span class="n">1</span>))</span></code></pre></div>
+<p><code>∀ᶠ x : ℝ in atTop, P x</code> is read “for all sufficiently large real <span class="math inline">\(x\)</span>, <span class="math inline">\(P(x)\)</span> holds”, or “<span class="math inline">\(P(x)\)</span> holds <strong>eventually</strong>”. It is equivalent to <span class="math display">\[\exists N,\ \forall x\ge N,\ P(x).\]</span></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20%3A%20%E2%84%9D%20%E2%86%92%20Prop%29%20%3A%20%28%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20P%20x%29%20%E2%86%94%20%E2%88%83%20N%2C%20%E2%88%80%20x%20%E2%89%A5%20N%2C%20P%20x%20%3A%3D%0A%20%20Filter.eventually_atTop" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P : ℝ → <span class="k">Prop</span>) : (∀ᶠ x <span class="k">in</span> Filter.atTop, P x) ↔ ∃ N, ∀ x ≥ N, P x :=</span><span class="ln" data-l="2">  Filter.eventually_atTop</span></code></pre></div>
+<p>Why not just write <code>∃ N, ∀ x ≥ N, P x</code>? Because Mathlib uses one unifying concept, the <strong>filter</strong>, to describe all the “sufficiently …” phrases: “sufficiently large”, “sufficiently close to <span class="math inline">\(a\)</span>”, “almost everywhere”. <code>atTop</code> is the filter “tending to +∞”, and <code>nhds a</code> (written <code>𝓝 a</code>) is the filter “near <span class="math inline">\(a\)</span>”. The same lemmas then hold in all these situations. When reading code, just remember:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>∀ᶠ x in atTop, P x</code></td>
+<td>for all sufficiently large <span class="math inline">\(x\)</span>, <span class="math inline">\(P(x)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x in 𝓝 a, P x</code></td>
+<td>for all <span class="math inline">\(x\)</span> sufficiently close to <span class="math inline">\(a\)</span>, <span class="math inline">\(P(x)\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Tendsto f atTop atTop</code></td>
+<td><span class="math inline">\(f(x)\to\infty\)</span> as <span class="math inline">\(x\to\infty\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Tendsto f atTop (𝓝 L)</code></td>
+<td><span class="math inline">\(\lim_{x\to\infty}f(x)=L\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>f =O[atTop] g</code></td>
+<td><span class="math inline">\(f=O(g)\)</span> as <span class="math inline">\(x\to\infty\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The most useful property of “eventually” is: <strong>finitely many eventually-true statements are eventually true together</strong> (take the largest <span class="math inline">\(N\)</span>). The tactic <code>filter_upwards</code> does exactly this:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28f%20g%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28hf%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%201%29%20%28hg%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20g%20x%20%E2%89%A4%202%29%20%3A%0A%20%20%20%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%2B%20g%20x%20%E2%89%A4%203%20%3A%3D%20by%0A%20%20filter_upwards%20%5Bhf%2C%20hg%5D%20with%20x%20hfx%20hgx%0A%20%20linarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (f g : ℝ → ℝ) (hf : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ <span class="n">1</span>) (hg : ∀ᶠ x <span class="k">in</span> Filter.atTop, g x ≤ <span class="n">2</span>) :</span><span class="ln hs" data-l="2">    ∀ᶠ x <span class="k">in</span> Filter.atTop, f x + g x ≤ <span class="n">3</span> := <span class="k">by</span></span><span class="ln hs" data-l="3">  <span class="t">filter_upwards</span> [hf, hg] <span class="k">with</span> x hfx hgx</span><span class="ln hs" data-l="4">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;2&quot;: &quot;f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\n⊢ ∀ᶠ (x : ℝ) in Filter.atTop, f x + g x ≤ 3&quot;, &quot;3&quot;: &quot;f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\nx : ℝ\nhfx : f x ≤ 1\nhgx : g x ≤ 2\n⊢ f x + g x ≤ 3&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>∀ᶠ x in Filter.atTop, f x + g x ≤ 3 := by</code></td><td><pre>f g : ℝ → ℝ
+hf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1
+hg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2
+⊢ ∀ᶠ (x : ℝ) in Filter.atTop, f x + g x ≤ 3</pre></td></tr><tr><td><code>filter_upwards [hf, hg] with x hfx hgx</code></td><td><pre>f g : ℝ → ℝ
+hf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1
+hg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2
+x : ℝ
+hfx : f x ≤ 1
+hgx : g x ≤ 2
+⊢ f x + g x ≤ 3</pre></td></tr><tr><td><code>linarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p><code>filter_upwards [hf, hg] with x hfx hgx</code> means: “take an <span class="math inline">\(x\)</span> large enough that both <code>hf</code> and <code>hg</code> hold for it, and call those facts <code>hfx</code> and <code>hgx</code>.” The remaining goal is an ordinary inequality about this <span class="math inline">\(x\)</span>. The mathematician’s “for <span class="math inline">\(x\)</span> large enough, <span class="math inline">\(f(x)\le1\)</span> and <span class="math inline">\(g(x)\le2\)</span>, hence …” is this one line.</p>
+<p><code>Filter.eventually_ge_atTop a</code> gives “eventually <span class="math inline">\(x\ge a\)</span>”, the ingredient most often fed to <code>filter_upwards</code>:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20Filter.atTop%2C%20100%20%2A%20x%20%3C%20x%20%5E%202%20%3A%3D%20by%0A%20%20filter_upwards%20%5BFilter.eventually_ge_atTop%20101%5D%20with%20x%20hx%0A%20%20nlinarith" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> : ∀ᶠ x : ℝ <span class="k">in</span> Filter.atTop, <span class="n">100</span> * x &lt; x ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">filter_upwards</span> [Filter.eventually_ge_atTop <span class="n">101</span>] <span class="k">with</span> x hx</span><span class="ln hs" data-l="3">  <span class="t">nlinarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ∀ᶠ (x : ℝ) in Filter.atTop, 100 * x &lt; x ^ 2&quot;, &quot;2&quot;: &quot;x : ℝ\nhx : 101 ≤ x\n⊢ 100 * x &lt; x ^ 2&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>example : ∀ᶠ x : ℝ in Filter.atTop, 100 * x &lt; x ^ 2 := by</code></td><td><pre>⊢ ∀ᶠ (x : ℝ) in Filter.atTop, 100 * x &lt; x ^ 2</pre></td></tr><tr><td><code>filter_upwards [Filter.eventually_ge_atTop 101] with x hx</code></td><td><pre>x : ℝ
+hx : 101 ≤ x
+⊢ 100 * x &lt; x ^ 2</pre></td></tr><tr><td><code>nlinarith</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>The proof of the one-sided bound from Chapter 6 has exactly such a line:</p>
+<div class="lb"><div class="lbh"><span class="lbt">From grh-lean: <code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">filter_upwards</span> [h_floor, h_large, eventually_ge_atTop <span class="n">2</span>] <span class="k">with</span> y hy_floor hy_large hy</span></code></pre></div>
+<p>It takes a <span class="math inline">\(y\)</span> for which three eventually-true facts hold at once (the bound at integer points, <span class="math inline">\(2C+26\le y^\delta\)</span>, and <span class="math inline">\(y\ge2\)</span>), and the <code>calc</code> chain follows immediately.</p>
+<h2 id="s9-4">9.4 Real and complex powers</h2>
+<p>What <code>x ^ n</code> means depends on the type of <code>n</code>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Form</th>
+<th>Exponent type</th>
+<th>Name</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x ^ (n : ℕ)</code></td>
+<td>ℕ</td>
+<td><code>Monoid.npow</code></td>
+<td>the ordinary <span class="math inline">\(n\)</span>-th power, available in any ring</td>
+</tr>
+<tr class="even">
+<td><code>x ^ (n : ℤ)</code></td>
+<td>ℤ</td>
+<td><code>zpow</code></td>
+<td>integer power; needs inverses</td>
+</tr>
+<tr class="odd">
+<td><code>x ^ (y : ℝ)</code></td>
+<td>ℝ</td>
+<td><code>Real.rpow</code></td>
+<td>real power; for <span class="math inline">\(x&gt;0\)</span> it is <span class="math inline">\(e^{y\ln x}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>(z : ℂ) ^ (s : ℂ)</code></td>
+<td>ℂ</td>
+<td><code>Complex.cpow</code></td>
+<td>complex power; for <span class="math inline">\(z\ne0\)</span> it is <span class="math inline">\(e^{s\log z}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>So <code>x ^ (β - 1)</code> (with <span class="math inline">\(\beta\)</span> real) is <code>Real.rpow</code>, while <code>x ^ 2</code> is an ordinary square. <code>grh-lean</code> writes <code>y ^ (-1 : ℝ)</code> precisely to make it a real power, so it can be handled uniformly with the other <code>rpow</code>s. Converting between kinds of power takes lemmas:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%282%20%3A%20%E2%84%9D%29%20%3D%20x%20%5E%202%20%3A%3D%20by%20norm_cast%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%3C%20x%29%20%28a%20b%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28a%20%2B%20b%29%20%3D%20x%20%5E%20a%20%2A%20x%20%5E%20b%20%3A%3D%20Real.rpow_add%20hx%20a%20b%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28-1%20%3A%20%E2%84%9D%29%20%3D%20x%E2%81%BB%C2%B9%20%3A%3D%20Real.rpow_neg_one%20x" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x : ℝ) : x ^ (<span class="n">2</span> : ℝ) = x ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">norm_cast</span></span><span class="ln" data-l="2"><span class="k">example</span> (x : ℝ) (hx : <span class="n">0</span> &lt; x) (a b : ℝ) : x ^ (a + b) = x ^ a * x ^ b := Real.rpow_add hx a b</span><span class="ln" data-l="3"><span class="k">example</span> (x : ℝ) : x ^ (-<span class="n">1</span> : ℝ) = x⁻¹ := Real.rpow_neg_one x</span></code></pre></div>
+<p>Real powers are defined even for <span class="math inline">\(x&lt;0\)</span> or <span class="math inline">\(x=0\)</span> (a convention so the function is defined everywhere, like <span class="math inline">\(1/0=0\)</span>), so lemmas about <code>rpow</code> often require <code>0 &lt; x</code> or <code>0 ≤ x</code>.</p>
+<p>The absolute value of a complex number is written in Mathlib as the <strong>norm</strong> <code>‖z‖</code> (double bars, not two divisibility signs; if you can’t type it, hover over it in the editor to see how). <span class="math inline">\(|p^{s}|=p^{\operatorname{Re}s}\)</span> (for real <span class="math inline">\(p&gt;0\)</span>) is called <code>Complex.norm_natCast_cpow_of_pos</code> in Mathlib:</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Complex.norm_natCast_cpow_of_pos" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Complex.norm_natCast_cpow_of_pos</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>@Complex.norm_natCast_cpow_of_pos : ∀ {n : ℕ}, 0 &lt; n → ∀ (s : ℂ), ‖↑n ^ s‖ = ↑n ^ s.re</pre></div></div>
+<h2 id="s9-5">9.5 Reading a complete proof</h2>
+<p>We can now read a complete <code>grh-lean</code> proof. Below is the first lemma of <code>Lib/Analytic/ZeroSymmetry</code> (we saw its statement at the start of Chapter 7). It uses only Mathlib, so this book recompiled it in Lean <strong>verbatim</strong>; click each line to see the state:</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">Proof state per line<span class="scr">: click any line on the left</span></span><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aopen%20Complex%20DirichletCharacter%20in%0Alemma%20prod_euler_factor_ne_zero%20%7BN%20%3A%20%E2%84%95%7D%20%28%CF%87%20%3A%20DirichletCharacter%20%E2%84%82%20N%29%20%7BM%20%3A%20%E2%84%95%7D%20%7Bs%20%3A%20%E2%84%82%7D%0A%20%20%20%20%28h_re%20%3A%20s.re%20%E2%89%A0%200%29%20%3A%0A%20%20%20%20%E2%88%8F%20p%20%E2%88%88%20M.primeFactors%2C%20%281%20-%20%CF%87%20p%20%2A%20%28p%20%3A%20%E2%84%82%29%20%5E%20%28-s%29%29%20%E2%89%A0%200%20%3A%3D%20by%0A%20%20refine%20Finset.prod_ne_zero_iff.2%20fun%20p%20hp_mem%20h_factor%20%E2%86%A6%20%3F_%0A%20%20have%20hp%20%3A%20p.Prime%20%3A%3D%20Nat.prime_of_mem_primeFactors%20hp_mem%0A%20%20have%20h%CF%87p%20%3A%20%CF%87%20p%20%3D%20%28p%20%3A%20%E2%84%82%29%20%5E%20s%20%3A%3D%20by%0A%20%20%20%20rwa%20%5Bsub_eq_zero%2C%20cpow_neg%2C%20eq_comm%2C%20mul_inv_eq_one%E2%82%80%20%28by%20simp%20%5Bhp.ne_zero%5D%29%5D%20at%20h_factor%0A%20%20have%20h_conj%20%3A%20star%20%28%CF%87%20p%29%20%3D%20%28%CF%87%20p%29%E2%81%BB%C2%B9%20%3A%3D%20by%20rw%20%5B%CF%87.star_apply%27%2C%20%CF%87.inv_apply_eq_inv%27%5D%0A%20%20have%20h_norm%20%3A%20%E2%80%96%CF%87%20p%E2%80%96%20%3D%20%28p%20%3A%20%E2%84%9D%29%20%5E%20s.re%20%3A%3D%20by%20rw%20%5Bh%CF%87p%2C%20norm_natCast_cpow_of_pos%20hp.pos%5D%0A%20%20have%20h_rpow%20%3A%20%28p%20%3A%20%E2%84%9D%29%20%5E%20s.re%20%3D%20%28p%20%3A%20%E2%84%9D%29%20%5E%20%28-s.re%29%20%3A%3D%20by%0A%20%20%20%20rw%20%5BReal.rpow_neg%20p.cast_nonneg%2C%20%E2%86%90%20h_norm%2C%20%E2%86%90%20norm_inv%2C%20%E2%86%90%20h_conj%2C%20norm_star%5D%0A%20%20have%20h_neg%20%3A%20s.re%20%3D%20-s.re%20%3A%3D%0A%20%20%20%20%28Real.rpow_right_inj%20%28mod_cast%20hp.pos%29%20%28mod_cast%20hp.ne_one%29%29.1%20h_rpow%0A%20%20exact%20h_re%20%28self_eq_neg.1%20h_neg%29" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">open</span> Complex DirichletCharacter <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">lemma</span> prod_euler_factor_ne_zero {N : ℕ} (χ : DirichletCharacter ℂ N) {M : ℕ} {s : ℂ}</span><span class="ln" data-l="3">    (h_re : s.re ≠ <span class="n">0</span>) :</span><span class="ln hs" data-l="4">    ∏ p ∈ M.primeFactors, (<span class="n">1</span> - χ p * (p : ℂ) ^ (-s)) ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln hs" data-l="5">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span><span class="ln hs" data-l="6">  <span class="k">have</span> hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem</span><span class="ln" data-l="7">  <span class="k">have</span> hχp : χ p = (p : ℂ) ^ s := <span class="k">by</span></span><span class="ln hs" data-l="8">    <span class="t">rwa</span> [sub_eq_zero, cpow_neg, eq_comm, mul_inv_eq_one₀ (<span class="k">by</span> <span class="t">simp</span> [hp.ne_zero])] <span class="k">at</span> h_factor</span><span class="ln hs" data-l="9">  <span class="k">have</span> h_conj : star (χ p) = (χ p)⁻¹ := <span class="k">by</span> <span class="t">rw</span> [χ.star_apply&#x27;, χ.inv_apply_eq_inv&#x27;]</span><span class="ln hs" data-l="10">  <span class="k">have</span> h_norm : ‖χ p‖ = (p : ℝ) ^ s.re := <span class="k">by</span> <span class="t">rw</span> [hχp, norm_natCast_cpow_of_pos hp.pos]</span><span class="ln" data-l="11">  <span class="k">have</span> h_rpow : (p : ℝ) ^ s.re = (p : ℝ) ^ (-s.re) := <span class="k">by</span></span><span class="ln hs" data-l="12">    <span class="t">rw</span> [Real.rpow_neg p.cast_nonneg, ← h_norm, ← norm_inv, ← h_conj, norm_star]</span><span class="ln" data-l="13">  <span class="k">have</span> h_neg : s.re = -s.re :=</span><span class="ln hs" data-l="14">    (Real.rpow_right_inj (<span class="t">mod_cast</span> hp.pos) (<span class="t">mod_cast</span> hp.ne_one)).<span class="n">1</span> h_rpow</span><span class="ln hs" data-l="15">  <span class="t">exact</span> h_re (self_eq_neg.<span class="n">1</span> h_neg)</span></code></pre><div class="stp" data-steps="{&quot;4&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\n⊢ ∏ p ∈ M.primeFactors, (1 - χ ↑p * ↑p ^ (-s)) ≠ 0&quot;, &quot;5&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\n⊢ False&quot;, &quot;6&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\n⊢ False&quot;, &quot;8&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\n⊢ False&quot;, &quot;9&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\n⊢ False&quot;, &quot;10&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\n⊢ False&quot;, &quot;12&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\n⊢ False&quot;, &quot;14&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\nh_neg : s.re = -s.re\n⊢ False&quot;, &quot;15&quot;: &quot;&quot;}"><div class="sth">Proof state</div><pre class="stv"></pre></div><table class="sttab"><tr><th>After this line</th><th>Proof state</th></tr><tr><td><code>∏ p ∈ M.primeFactors, (1 - χ p * (p : ℂ) ^ (-s)) ≠ 0 := by</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+⊢ ∏ p ∈ M.primeFactors, (1 - χ ↑p * ↑p ^ (-s)) ≠ 0</pre></td></tr><tr><td><code>refine Finset.prod_ne_zero_iff.2 fun p hp_mem h_factor ↦ ?_</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+⊢ False</pre></td></tr><tr><td><code>have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+⊢ False</pre></td></tr><tr><td><code>rwa [sub_eq_zero, cpow_neg, eq_comm, mul_inv_eq_one₀ (by simp [hp.ne_zero])] at h_factor</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+⊢ False</pre></td></tr><tr><td><code>have h_conj : star (χ p) = (χ p)⁻¹ := by rw [χ.star_apply&#x27;, χ.inv_apply_eq_inv&#x27;]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+⊢ False</pre></td></tr><tr><td><code>have h_norm : ‖χ p‖ = (p : ℝ) ^ s.re := by rw [hχp, norm_natCast_cpow_of_pos hp.pos]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+⊢ False</pre></td></tr><tr><td><code>rw [Real.rpow_neg p.cast_nonneg, ← h_norm, ← norm_inv, ← h_conj, norm_star]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+h_rpow : ↑p ^ s.re = ↑p ^ (-s.re)
+⊢ False</pre></td></tr><tr><td><code>(Real.rpow_right_inj (mod_cast hp.pos) (mod_cast hp.ne_one)).1 h_rpow</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+h_rpow : ↑p ^ s.re = ↑p ^ (-s.re)
+h_neg : s.re = -s.re
+⊢ False</pre></td></tr><tr><td><code>exact h_re (self_eq_neg.1 h_neg)</code></td><td><pre>(No goals left after this step: the current branch or the whole proof is done.)</pre></td></tr></table></div>
+<p>(Compared with the original, we dropped the namespace prefix <code>New.</code>, moved the <code>χ</code> declared by <code>variable</code> in the file into the parameter list, and removed the original comments.)</p>
+<p>Mathematically, the lemma says: if <span class="math inline">\(\operatorname{Re}s\ne0\)</span>, then for every prime factor <span class="math inline">\(p\)</span> of <span class="math inline">\(M\)</span>, <span class="math inline">\(1-\chi(p)p^{-s}\ne0\)</span>. The proof is by contradiction:</p>
+<ol type="1">
+<li><code>refine …</code>: suppose some prime factor <span class="math inline">\(p\)</span> has <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span>; derive a contradiction (goal <code>False</code>).</li>
+<li><code>hp</code>: <span class="math inline">\(p\)</span> is prime (a prime factor is of course prime, <code>Nat.prime_of_mem_primeFactors</code>).</li>
+<li><code>hχp</code>: from <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span> get <span class="math inline">\(\chi(p)=p^{s}\)</span>. This <code>rwa</code> line applies four rewrites in turn: <code>sub_eq_zero</code> (<span class="math inline">\(a-b=0\iff a=b\)</span>), <code>cpow_neg</code> (<span class="math inline">\(p^{-s}=(p^s)^{-1}\)</span>), <code>eq_comm</code> (swap the sides of the equation), <code>mul_inv_eq_one₀</code> (<span class="math inline">\(a\cdot b^{-1}=1\iff a=b\)</span>, needing <span class="math inline">\(b\ne0\)</span>).</li>
+<li><code>h_conj</code>: the values of a Dirichlet character are roots of unity, so <span class="math inline">\(\overline{\chi(p)}=\chi(p)^{-1}\)</span> (<code>star</code> is complex conjugation).</li>
+<li><code>h_norm</code>: <span class="math inline">\(|\chi(p)|=|p^{s}|=p^{\operatorname{Re}s}\)</span>.</li>
+<li><code>h_rpow</code>: <span class="math inline">\(p^{\operatorname{Re}s}=p^{-\operatorname{Re}s}\)</span>. Reason: <span class="math inline">\(p^{-\operatorname{Re}s}=(p^{\operatorname{Re}s})^{-1}=|\chi(p)|^{-1}=|\chi(p)^{-1}|=|\overline{\chi(p)}|=|\chi(p)|=p^{\operatorname{Re}s}\)</span>. The <code>rw</code> sequence, left to right, is exactly this chain (using <code>h_norm</code>, <code>norm_inv</code>, <code>h_conj</code> backwards, and finally <code>norm_star</code>: <span class="math inline">\(|\bar z|=|z|\)</span>).</li>
+<li><code>h_neg</code>: for <span class="math inline">\(p\ne1\)</span> and <span class="math inline">\(p&gt;0\)</span>, <span class="math inline">\(x\mapsto p^x\)</span> is injective (<code>Real.rpow_right_inj</code>), so <span class="math inline">\(\operatorname{Re}s=-\operatorname{Re}s\)</span>.</li>
+<li>Finally: <span class="math inline">\(a=-a\iff a=0\)</span> (<code>self_eq_neg</code>), so <span class="math inline">\(\operatorname{Re}s=0\)</span>, contradicting <code>h_re</code>.</li>
+</ol>
+<p>Read it once more line by line against the states, and you will find that every line is one clear sentence of mathematics. That is the whole secret of “reading a Lean proof”: <strong>look at the state, read the names, translate into math.</strong></p>
+<div class="box quiz"><div class="bl">Quiz</div>
+<p>What does <code>Real.rpow_le_rpow_left_iff</code> most likely say?</p>
+<ol type="1">
+<li><span class="math inline">\(x^y\le x^z\iff y\le z\)</span> (under suitable conditions, e.g. <span class="math inline">\(x&gt;1\)</span>)</li>
+<li><span class="math inline">\(x^y\le z^y\iff x\le z\)</span></li>
+<li><span class="math inline">\(x^y\le x\iff y\le1\)</span></li>
+<li><span class="math inline">\(x\le y\implies x^z\le y^z\)</span></li>
+</ol>
+<p>Answer: 1. rpow_le_rpow says two real powers are compared, left says the base (the left part) is the same, and iff says the conclusion is an equivalence. Check it: it requires <span class="math inline">\(1&lt;x\)</span>.</p>
+</div>
+<div class="box summary"><div class="bl">Summary</div>
+<ul>
+<li>Case: <code>snake_case</code> is a theorem, <code>UpperCamelCase</code> a type or proposition, <code>lowerCamelCase</code> a definition.</li>
+<li>Theorem names spell out the conclusion, with hypotheses introduced by <code>_of_</code>; learn the common vocabulary and most names read themselves.</li>
+<li>Searching: guess the name + <code>#check</code>, <code>exact?</code>, go to definition, the docs site, Loogle, natural-language search.</li>
+<li><code>∀ᶠ x in atTop, P x</code> means “holds for all sufficiently large <span class="math inline">\(x\)</span>”; <code>filter_upwards [h1, h2] with x h1x h2x</code> combines several eventually-true facts.</li>
+<li><code>x ^ (y : ℝ)</code> is <code>Real.rpow</code>, <code>(z : ℂ) ^ s</code> is <code>Complex.cpow</code>, and <code>‖z‖</code> is the modulus of a complex number.</li>
+<li>Reading a proof: look at the state, read the names, translate into math.</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">Exercises</div>
+<ol type="1">
+<li>Read off the meaning of these names, then check with <code>#check</code>: <code>mul_le_mul_of_nonneg_left</code>, <code>sub_nonneg</code>, <code>abs_sub_comm</code>, <code>Nat.le_of_lt_succ</code>, <code>Finset.card_le_card</code>.</li>
+<li>Guess the name of “<span class="math inline">\(a\le b\)</span> and <span class="math inline">\(0&lt;c\)</span> imply <span class="math inline">\(a/c\le b/c\)</span>” (hint: div_le_div_of…) and check it with <code>exact?</code>.</li>
+<li>Prove <code>∀ᶠ x : ℝ in Filter.atTop, 1 / x &lt; 1 / 10</code>. (Hint: <code>filter_upwards [Filter.eventually_gt_atTop 10] with x hx</code>, then <code>one_div_lt_one_div_of_lt</code> or <code>rw [div_lt_div_iff₀ …]</code>, or try <code>exact?</code>.)</li>
+<li>Prove: if <code>∀ᶠ x in atTop, f x ≤ g x</code> and <code>∀ᶠ x in atTop, g x ≤ h x</code>, then <code>∀ᶠ x in atTop, f x ≤ h x</code>.</li>
+<li>Use <code>Real.rpow_natCast</code> to prove <code>example (x : ℝ) : x ^ ((3 : ℕ) : ℝ) = x ^ 3</code>.</li>
+<li>★ In the proof of Section 9.5, why does step 6 need <code>p.cast_nonneg</code>? What is its type?</li>
+</ol>
+</div>
+<h2 id="s9-6">Hints and answers</h2>
+<p><strong>1.</strong> In order: <span class="math inline">\(0\le c\)</span>, <span class="math inline">\(a\le b\implies c\cdot a\le c\cdot b\)</span>; <span class="math inline">\(0\le a-b\iff b\le a\)</span>; <span class="math inline">\(|a-b|=|b-a|\)</span>; <span class="math inline">\(m&lt;n+1\implies m\le n\)</span>; <span class="math inline">\(s\subseteq t\implies\#s\le\#t\)</span>.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40mul_le_mul_of_nonneg_left%0A%23check%20%40sub_nonneg%0A%23check%20%40abs_sub_comm%0A%23check%20%40Nat.le_of_lt_succ%0A%23check%20%40Finset.card_le_card" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @mul_le_mul_of_nonneg_left</span><span class="ln" data-l="2"><span class="h">#check</span> @sub_nonneg</span><span class="ln" data-l="3"><span class="h">#check</span> @abs_sub_comm</span><span class="ln" data-l="4"><span class="h">#check</span> @Nat.le_of_lt_succ</span><span class="ln" data-l="5"><span class="h">#check</span> @Finset.card_le_card</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @mul_le_mul_of_nonneg_left : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [PosMulMono α], b ≤ c → 0 ≤ a → a * b ≤ a * c
+line 2 ▸ @sub_nonneg : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LE α] [AddRightMono α] {a b : α}, 0 ≤ a - b ↔ b ≤ a
+line 3 ▸ @abs_sub_comm : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] (a b : α), |a - b| = |b - a|
+line 4 ▸ @Nat.le_of_lt_succ : ∀ {m n : ℕ}, m &lt; n.succ → m ≤ n
+line 5 ▸ @Finset.card_le_card : ∀ {α : Type u_1} {s t : Finset α}, s ⊆ t → s.card ≤ t.card</pre></div></div>
+<p><strong>2–5.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28hc%20%3A%200%20%3C%20c%29%20%3A%20a%20%2F%20c%20%E2%89%A4%20b%20%2F%20c%20%3A%3D%20by%20exact%3F%0A%0Aexample%20%3A%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20Filter.atTop%2C%201%20%2F%20x%20%3C%201%20%2F%2010%20%3A%3D%20by%0A%20%20filter_upwards%20%5BFilter.eventually_gt_atTop%2010%5D%20with%20x%20hx%0A%20%20exact%20one_div_lt_one_div_of_lt%20%28by%20norm_num%29%20hx%0A%0Aexample%20%28f%20g%20h%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28h1%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%20g%20x%29%0A%20%20%20%20%28h2%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20g%20x%20%E2%89%A4%20h%20x%29%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%20h%20x%20%3A%3D%20by%0A%20%20filter_upwards%20%5Bh1%2C%20h2%5D%20with%20x%20hx1%20hx2%0A%20%20exact%20hx1.trans%20hx2%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28%283%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20x%20%5E%203%20%3A%3D%20Real.rpow_natCast%20x%203" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (h : a ≤ b) (hc : <span class="n">0</span> &lt; c) : a / c ≤ b / c := <span class="k">by</span> <span class="t">exact?</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : ∀ᶠ x : ℝ <span class="k">in</span> Filter.atTop, <span class="n">1</span> / x &lt; <span class="n">1</span> / <span class="n">10</span> := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="t">filter_upwards</span> [Filter.eventually_gt_atTop <span class="n">10</span>] <span class="k">with</span> x hx</span><span class="ln" data-l="5">  <span class="t">exact</span> one_div_lt_one_div_of_lt (<span class="k">by</span> <span class="t">norm_num</span>) hx</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">example</span> (f g h : ℝ → ℝ) (h1 : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ g x)</span><span class="ln" data-l="8">    (h2 : ∀ᶠ x <span class="k">in</span> Filter.atTop, g x ≤ h x) : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ h x := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="t">filter_upwards</span> [h1, h2] <span class="k">with</span> x hx1 hx2</span><span class="ln" data-l="10">  <span class="t">exact</span> hx1.<span class="t">trans</span> hx2</span><span class="ln" data-l="11"> </span><span class="ln" data-l="12"><span class="k">example</span> (x : ℝ) : x ^ ((<span class="n">3</span> : ℕ) : ℝ) = x ^ <span class="n">3</span> := Real.rpow_natCast x <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ Try this:
+  [apply] exact (div_le_div_iff_of_pos_right hc).mpr h</pre></div></div>
+<p><strong>6.</strong> <code>Real.rpow_neg</code> requires a nonnegative base: <span class="math inline">\(x\ge0\implies x^{-y}=(x^y)^{-1}\)</span>. <code>p.cast_nonneg : 0 ≤ (p : ℝ)</code> says “a natural number coerced to a real is nonnegative”; it is <code>Nat.cast_nonneg p</code>, written with dot notation.</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ Compiled</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Real.rpow_neg%0A%23check%20%40Nat.cast_nonneg" target="_blank">Run online ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Real.rpow_neg</span><span class="ln" data-l="2"><span class="h">#check</span> @Nat.cast_nonneg</span></code></pre><div class="lo"><div class="loh">Lean output</div><pre>line 1 ▸ @Real.rpow_neg : ∀ {x : ℝ}, 0 ≤ x → ∀ (y : ℝ), x ^ (-y) = (x ^ y)⁻¹
+line 2 ▸ @Nat.cast_nonneg : ∀ {α : Type u_1} [inst : Semiring α] [inst_1 : PartialOrder α] [IsOrderedRing α] (n : ℕ), 0 ≤ ↑n</pre></div></div>
+<div class="pn"><a href="ch08.html">← Chapter 8 Type classes, coercions and structures</a><span></span><a href="ch10.html">Chapter 10 Reading the statements: Statements.lean, Main.lean and the axioms →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch09.js"></script><script>GRHW.mountAll()</script></body></html>
