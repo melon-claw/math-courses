@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黎曼零点黑板课</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a patient teacher at the board
+   IDEA the lecturer's chalkboard from the screenshot, brought to life: every chalk sketch becomes something you can drag
+   PICTURE the complex plane drawn in chalk over a colour map of ζ, with trivial zeros, the ½ line, and a draggable point and its three mirror images
+   COLOUR board green-black #16231d in both themes, chalk white, chalk red, chalk blue, chalk orange, chalk yellow for what you move
+   TYPE ZCOOL KuaiLe for chalk headings, Noto Sans SC for text, Noto Serif italic for math
+   LAYOUT title across the top, the board full width beneath with readouts beside it; then 8 steps, text beside its own figure; phones stack title, board, controls */
+:root{color-scheme:dark;--bg:#16231d;--bg2:#1c2c25;--ink:#eef0e6;--dim:#a9b5ac;--line:rgba(238,240,230,.18);--red:#ff7b72;--blue:#7cc6f4;--org:#f5b65e;--yel:#f6e27a;--grn:#9be3a6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+body{background-image:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.05),transparent 60%),radial-gradient(ellipse at 90% 40%,rgba(255,255,255,.03),transparent 50%)}
+h1,h2,h3{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}
+h2 .n{color:var(--yel);margin-right:.35em}
+p{margin:0 0 12px;max-width:68ch}
+i.m,.m{font-family:"Noto Serif",Georgia,serif;font-style:italic;white-space:nowrap}
+b{color:var(--yel);font-weight:500}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.band+.band{border-top:1px dashed var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:20px}
+.top p{color:var(--dim);margin:0;max-width:52ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.fig{position:relative;min-height:340px;border-radius:10px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.board{min-height:560px}
+.panel{display:flex;flex-direction:column;gap:12px;font-size:15px}
+.card{background:var(--bg2);border-radius:10px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line)}
+.card h3{font-size:20px;margin-bottom:6px}
+.pts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-family:"Noto Serif",serif;font-style:italic;font-size:16px}
+.pts span:nth-child(odd){font-style:normal;font-family:"Noto Sans SC";font-size:14px;color:var(--dim)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);align-items:start}
+.step.flip>.txt{order:2}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;font-size:15px}
+.ctl label{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.ctl output{font-family:"Noto Serif",serif;font-style:italic;min-width:4.5em;color:var(--yel)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:min(240px,52vw);height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:rgba(238,240,230,.35);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:rgba(238,240,230,.35);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--yel);margin-top:-9px;border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--yel);border:3px solid var(--bg)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-size:14.5px;color:var(--ink);background:transparent;border:1px solid rgba(238,240,230,.4);border-radius:22px;min-height:40px;padding:6px 14px;cursor:pointer}
+button:hover{background:rgba(238,240,230,.08)}
+button:active{transform:translateY(1px)}
+.chk{display:flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#f6e27a}
+.read{margin-top:10px;font-size:15px;color:var(--dim)}
+.read em{font-style:italic;font-family:"Noto Serif",serif;color:var(--ink)}
+.eq{font-family:"Noto Serif",serif;font-style:italic;font-size:18px;background:rgba(0,0,0,.18);border-left:3px solid var(--org);padding:10px 14px;margin:6px 0 14px;overflow-x:auto;white-space:nowrap}
+.rows{display:grid;gap:4px;font-size:14px;margin-top:6px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em 4.6em;gap:10px;align-items:center}
+.row .bar{height:12px;background:var(--org);border-radius:2px;opacity:.85}
+.row .v{font-family:"Noto Serif",serif;font-style:italic;text-align:right;white-space:nowrap}
+.row.h{color:var(--dim);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{font-size:14px;padding:3px 10px;border-radius:14px;background:rgba(124,198,244,.12);color:var(--blue);white-space:nowrap}
+.verdict{margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(246,226,122,.08);font-size:15px}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:16px}
+.recap .card p{font-size:15px;margin:0}
+.nav{display:flex;gap:6px 14px;overflow-x:auto;font-size:14.5px;padding:10px max(5vw,16px);border-bottom:1px dashed var(--line);white-space:nowrap}
+.nav a{color:var(--dim);text-decoration:none;flex:none;padding:6px 0}
+.nav a:hover{color:var(--yel)}
+.foot{color:var(--dim);font-size:14px}
+a{color:var(--blue)}
+.part{background:rgba(0,0,0,.16)}
+.kicker{color:var(--org);font-size:15px;margin-bottom:6px}
+.cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:16px;margin-top:16px}
+.cons .card p{font-size:15px}
+.src{padding-left:1.1em;margin:0;font-size:14.5px}.src li{margin-bottom:8px}
+#mrN{font:16px "Noto Serif",serif;color:var(--ink);background:rgba(0,0,0,.2);border:1px solid rgba(238,240,230,.4);border-radius:8px;min-height:42px;padding:6px 10px;width:min(15em,100%)}
+.prow{margin-bottom:6px}
+ul li{margin-bottom:6px}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5;background:rgba(22,35,29,.94);backdrop-filter:blur(4px)}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}.step.flip>.txt{order:0}.board{min-height:480px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="章节">
+  <a href="#top">黑板</a><a href="#s1">1 ζ 是什么</a><a href="#s2">2 复数 s</a><a href="#s3">3 欧拉乘积</a><a href="#s4">4 解析延拓</a><a href="#s5">5–6 镜子与平凡零点</a><a href="#s7">7 两面镜子</a><a href="#s8">8 黎曼猜想</a><a href="#p5">零点与素数</a><a href="#s12">RH 的推论</a><a href="#s13">验证派与比例派</a><a href="#s14">AI</a>
+</nav>
+
+<header class="band" id="top">
+<div class="wrap">
+  <div class="top">
+    <h1>非凡零点为什么在 0 到 1 之间，<br>又为什么关于 ½ 对称</h1>
+    <p>本页按李永乐老师讲黎曼猜想的视频板书顺序，从高中数学讲 ζ 函数、零点和素数；文中的“黑板”指那块板书。把黑板上那张图搬到这里，每个粉笔记号都能动。点一下或拖动黄色的点 <i class="m">s</i>，看它的三个“镜像”跟着走。</p>
+  </div>
+  <div class="hero">
+    <div class="fig board" id="boardFig"><canvas id="board" aria-label="复平面上的 ζ 零点图"></canvas></div>
+    <div class="panel">
+      <div class="card">
+        <h3>你选的点和它的镜像</h3>
+        <div class="pts" id="pts"></div>
+        <p class="read" id="ptsNote" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <h3>试试这些位置</h3>
+        <div class="ctl" style="margin-top:4px">
+          <button data-s="0.5,14.1347">第一个非凡零点</button>
+          <button data-s="0.8,20">假想的“双胞胎”</button>
+          <button data-s="-4,0">平凡零点 −4</button>
+          <button data-s="2,8">右边的普通点</button>
+        </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="colorOn" checked> 显示 ζ 的颜色地图</label>
+        <p class="read" style="margin:0">颜色代表 ζ(s) 的“方向”（辐角）。所有颜色汇聚的地方，就是零点。</p>
+      </div>
+      <div class="card">
+        <p style="margin:0;font-size:14.5px"><span class="sw" style="background:var(--red)"></span>平凡零点 −2, −4, −6 …<br><span class="sw" style="background:var(--blue)"></span>非凡零点，都在 <i class="m">a = ½</i> 上<br><span class="sw" style="background:var(--org)"></span>竖线 <i class="m">a = 1</i>，右边级数收敛</p>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+<section class="band" id="s1"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">1</span>ζ 函数是什么</h2>
+    <p class="eq">ζ(s) = 1 + 1/2ˢ + 1/3ˢ + 1/4ˢ + …</p>
+    <p>比如 <i class="m">s = 2</i>，就是 1 + 1/4 + 1/9 + …，结果是 <i class="m">π²/6 ≈ 1.6449</i>。</p>
+    <p><i class="m">s</i> 越大，后面的项越小，和越容易收敛。可以证明 <i class="m">s &gt; 1</i> 时这个和是有限的；<i class="m">s = 1</i> 时就是调和级数，会慢慢涨到无穷大。</p>
+    <p>拖动滑块，看前 <i class="m">N</i> 项的和怎么爬升：<i class="m">s</i> 大于 1 时它会贴住一条横线，等于 1 时一直往上走。</p>
+    <div class="ctl"><label>s <input type="range" id="s1s" min="1" max="4" step="0.05" value="2"><output id="s1o"></output></label></div>
+    <p class="read" id="s1r"></p>
+  </div>
+  <div class="fig"><canvas id="c1" aria-label="部分和随项数变化"></canvas></div>
+</div></section>
+
+<section class="band" id="s2"><div class="wrap step flip">
+  <div class="txt">
+    <h2><span class="n">2</span>把 s 换成复数</h2>
+    <p>令 <i class="m">s = a + bi</i>。关键事实：</p>
+    <p class="eq">|1/nˢ| = 1/nᵃ</p>
+    <p>每一项的<b>长短</b>只由实部 <i class="m">a</i> 决定，虚部 <i class="m">b</i> 只让它<b>转个角度</b>。所以把每一项当成一支箭头首尾相接，就画出一条螺旋。</p>
+    <p>只要 <i class="m">a &gt; 1</i>，箭头缩得够快，螺旋收进一个点，那个点就是 ζ(s)。这就是黑板上竖线 <i class="m">a = 1</i> 右边的区域。</p>
+    <div class="ctl">
+      <label>a <input type="range" id="s2a" min="0.3" max="2.5" step="0.01" value="1.05"><output id="s2ao"></output></label>
+      <label>b <input type="range" id="s2b" min="0" max="40" step="0.05" value="6"><output id="s2bo"></output></label>
+    </div>
+    <div class="ctl" style="margin-top:4px">
+      <button data-p="2,0">s = 2</button><button data-p="1.05,6">1.05 + 6i</button><button data-p="0.8,20">0.8 + 20i</button><button data-p="0.5,14.1347">½ + 14.13i</button>
+    </div>
+    <p class="read" id="s2r"></p>
+  </div>
+  <div class="fig" style="min-height:420px"><canvas id="c2" aria-label="复平面中的部分和螺旋"></canvas></div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">3</span>右边为什么没有零点：欧拉乘积</h2>
+    <p>欧拉发现了一个神奇的等式：</p>
+    <p class="eq">1 + 1/2ˢ + 1/3ˢ + … = (1 + 1/2ˢ + 1/4ˢ + …)(1 + 1/3ˢ + 1/9ˢ + …)(1 + 1/5ˢ + …)…</p>
+    <p>每个括号对应一个素数 <i class="m">p</i>，是等比数列，和为 <i class="m">1/(1 − p⁻ˢ)</i>。把右边乘开，每个整数 <i class="m">n</i> 恰好出现一次，因为<b>每个整数都能唯一分解成素数的乘积</b>：</p>
+    <div class="chips" id="chips"></div>
+    <p>一个乘积等于 0，必须有某个因子是 0。但 <i class="m">1/(1 − p⁻ˢ)</i> 永远不是 0。所以 <i class="m">a &gt; 1</i> 时 ζ(s) ≠ 0，<b>右边没有零点</b>。</p>
+    <div class="ctl"><label>s <input type="range" id="s3s" min="1.1" max="4" step="0.05" value="2"><output id="s3o"></output></label></div>
+  </div>
+  <div class="card">
+    <h3>每个素数贡献一个因子</h3>
+    <div class="rows" id="rows"></div>
+    <div class="verdict" id="s3r"></div>
+  </div>
+</div></section>
+
+<section class="band" id="s4"><div class="wrap step flip">
+  <div class="txt">
+    <h2><span class="n">4</span>左边怎么定义：解析延拓</h2>
+    <p><i class="m">a ≤ 1</i> 时，原来的级数不收敛了。但数学家找到了唯一一种“自然地”把函数延伸过去的方式。</p>
+    <p>先看一个熟悉的例子：</p>
+    <p class="eq">1 + x + x² + x³ + … = 1/(1 − x)</p>
+    <p>左边只在 <i class="m">−1 &lt; x &lt; 1</i> 时收敛，右边的公式却在除了 <i class="m">x = 1</i> 以外处处有意义。橙色曲线是公式，蓝色是加了 <i class="m">N</i> 项的级数：中间那段贴合得越来越好，两边则越加越离谱。</p>
+    <p>ζ 也一样：级数只管右半边，但存在唯一一个处处“光滑”的函数和它在右边一致。这就是黑板上写的“解析延拓”。第 2 步里 <i class="m">a &lt; 1</i> 时螺旋绕着打转的那个中心，正是延拓出来的值。</p>
+    <div class="ctl"><label>N <input type="range" id="s4n" min="1" max="30" step="1" value="6"><output id="s4o"></output></label></div>
+    <p class="read" id="s4r"></p>
+  </div>
+  <div class="fig"><canvas id="c4" aria-label="等比级数与 1/(1-x)"></canvas></div>
+</div></section>
+
+<section class="band" id="s5"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">5–6</span>函数方程是一面镜子，镜子里的平凡零点</h2>
+    <p>黎曼证明了，延拓后的 ζ 满足一个方程，把 <i class="m">s</i> 和 <i class="m">1 − s</i> 联系起来：</p>
+    <p class="eq">ζ(s) = 2ˢ πˢ⁻¹ · sin(πs/2) · Γ(1 − s) · ζ(1 − s)</p>
+    <p><i class="m">s</i> 和 <i class="m">1 − s</i> 正好关于 <i class="m">x = ½</i> 左右对称，所以<b>知道右边，就知道左边</b>。</p>
+    <p>如果 <i class="m">a &lt; 0</i>，那么 <i class="m">1 − s</i> 的实部大于 1，由第 3 步，ζ(1 − s) ≠ 0。2ˢ、πˢ⁻¹、Γ(1 − s) 也都不为 0。只剩 <i class="m">sin(πs/2)</i> 可能为 0，它在 <i class="m">s = −2, −4, −6 …</i> 处为 0。这就是<b>平凡零点</b>。</p>
+    <p>拖动 <i class="m">x</i>，看右边哪个因子在“干活”。图上是实数轴上的 ζ(x)（纵轴做了对数压缩，好让左边很小的起伏也看得见）。</p>
+    <div class="ctl"><label>x <input type="range" id="s5x" min="-14.5" max="0.9" step="0.05" value="-4"><output id="s5o"></output></label></div>
+  </div>
+  <div>
+    <div class="fig"><canvas id="c5" aria-label="实轴上的 ζ(x)"></canvas></div>
+    <div class="card" style="margin-top:12px"><div class="rows" id="fac"></div><div class="verdict" id="s5r"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="s6"><div class="wrap">
+  <h2>结论 ①：非凡零点只能在中间那条带子 0 ≤ a ≤ 1 里</h2>
+  <p>右边被欧拉乘积挡住，左边被函数方程挡住，只剩下 sin 的零点 −2, −4, … 。这就是黑板上第 3 条的 ①。1896 年，阿达马和德拉瓦莱普桑进一步证明了边界 <i class="m">a = 1</i> 和 <i class="m">a = 0</i> 上也没有零点，这一步直接推出了素数定理，不过需要大学的分析知识。</p>
+</div></section>
+
+<section class="band" id="s7"><div class="wrap step flip">
+  <div class="txt">
+    <h2><span class="n">7</span>为什么关于 x = ½ 对称：两面镜子</h2>
+    <p><b>左右镜子</b>：由函数方程，ρ 是零点，那么 1 − ρ 也是零点。（这把点关于 ½ 和实轴同时翻了一下。）</p>
+    <p><b>上下镜子</b>：ζ 的系数全是实数，所以对 <i class="m">s</i> 取共轭，ζ 的值也跟着取共轭。0 的共轭还是 0，所以 <i class="m">a + bi</i> 是零点，<i class="m">a − bi</i> 也是零点。</p>
+    <p><b>两面合起来</b>：<i class="m">a + bi</i> 是零点，那么 <i class="m">(1 − a) + bi</i> 也是零点。两点高度相同，左右关于 <i class="m">x = ½</i> 对称。</p>
+    <p>在右边这块小黑板上拖动黄点，四个点总是组成一个以 <i class="m">(½, 0)</i> 为中心的矩形。黄点一旦落到 ½ 线上，矩形就压扁成一条竖线，镜像和自己重合。</p>
+    <h3 style="font-size:22px;margin-top:8px">结论 ②：零点关于 x = ½ 对称</h3>
+  </div>
+  <div class="fig" style="min-height:400px"><canvas id="c7" aria-label="两面镜子示意"></canvas></div>
+</div></section>
+
+<section class="band" id="s8"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">8</span>黎曼猜想到底在问什么</h2>
+    <p>由第 7 步，一个零点如果不在 ½ 线上，就一定有一个“双胞胎”在线的另一边。黎曼猜想说：<b>没有双胞胎，所有非凡零点都正好落在 a = ½ 上</b>。</p>
+    <p>右图是沿着竖线 <i class="m">a = σ</i> 往上走时 |ζ| 的大小。σ = ½ 时，曲线一次次正好碰到 0（蓝点），这些就是黑板上那串蓝点的高度 14.13、21.02、25.01……</p>
+    <p>把 σ 往左或往右挪一点：低谷还在，但再也碰不到 0。已经算过的上万亿个零点，全都老老实实待在 ½ 上。</p>
+    <p>前面两个结论只用到对称性；要证明一个双胞胎都没有，需要真正全新的想法，这就是它难了 160 多年的原因。</p>
+    <div class="ctl"><label>σ <input type="range" id="s8s" min="0.2" max="0.8" step="0.01" value="0.5"><output id="s8o"></output></label></div>
+    <p class="read" id="s8r"></p>
+  </div>
+  <div class="fig" style="min-height:380px"><canvas id="c8" aria-label="沿竖线的 |ζ|"></canvas></div>
+</div></section>
+
+<section class="band part" id="p5"><div class="wrap">
+  <p class="kicker">黑板第四部分 · 5</p>
+  <h2 style="font-size:clamp(30px,4vw,44px)">零点和素数有什么关系</h2>
+  <p>前面 8 步只讲了零点<b>在哪儿</b>。大家这么在乎它们，是因为零点直接管着素数怎么分布。下面四小节对应黑板上 5 ①–④。</p>
+</div></section>
+
+<section class="band" id="s9"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">①</span>基音 Li(x)，泛音 Li(xᵖ)</h2>
+    <p><i class="m">π(x)</i> 表示不超过 <i class="m">x</i> 的素数个数，比如 π(10) = 4（2、3、5、7），π(100) = 25。画出来是一级级台阶，跳的位置看起来毫无规律。</p>
+    <p>高斯发现，<i class="m">x</i> 附近随便挑一个数，它是素数的概率大约是 <i class="m">1/ln x</i>。把这个概率一路加起来（连续地加就是积分），得到一条光滑曲线：</p>
+    <p class="eq">Li(x) = ∫ dt / ln t</p>
+    <p>它和台阶贴得很近：<i class="m">x</i> = 100 万时，π(x) = 78 498，Li(x) ≈ 78 628。这就是黑板上的<b>基音</b>，素数分布的主旋律。</p>
+    <p>黎曼在 1859 年的论文里给出了一个<b>精确</b>的公式，台阶和光滑曲线之间差的部分，全部由非凡零点 ρ 补回来：</p>
+    <p class="eq">π(x) ≈ Li(x) − Σ Li(xᵖ) + 修正项</p>
+    <p>每个零点贡献一个<b>泛音</b>。拖动滑块，一个个加上零点（成对加，ρ 和它的共轭），看光滑曲线怎么一点点“扭”成台阶，就像傅里叶级数加的项越多越接近方波。</p>
+    <div class="ctl"><label>零点个数 <input type="range" id="s9k" min="0" max="10" step="1" value="5"><output id="s9o"></output></label></div>
+    <div class="ctl" style="margin-top:4px" id="s9x"><button data-x="100">x 到 100</button><button data-x="300">x 到 300</button><button data-x="1000">x 到 1000</button></div>
+    <p class="read" id="s9r"></p>
+    <p class="read" style="font-size:13.5px">严格地说，零点公式对的是 π(x) 的一个“加权版”，再用一个简单的换算（默比乌斯反演）才得到 π(x)。图里黄线就是这样算出来的，思路不变。</p>
+  </div>
+  <div class="fig" style="min-height:440px"><canvas id="c9" aria-label="π(x) 与零点叠加"></canvas></div>
+</div></section>
+
+<section class="band" id="s10"><div class="wrap step flip">
+  <div class="txt">
+    <h2><span class="n">②</span>a 是响度，b 是频率</h2>
+    <p>设零点 <i class="m">ρ = a + bi</i>，把 <i class="m">xᵖ</i> 拆成两块：</p>
+    <p class="eq">xᵖ = xᵃ · xᵇⁱ = xᵃ · [cos(b ln x) + i sin(b ln x)]</p>
+    <p><i class="m">xᵃ</i> 是一个正数，就是这个复数的<b>长度（模）</b>，决定泛音有多响。<i class="m">xᵇⁱ</i> 的长度永远是 1，只负责<b>转角度（辐角）</b>，转得多快由 <i class="m">b</i> 决定。所以黑板上写“a：响度，b：频率”。</p>
+    <p>图里画的是一个泛音和主旋律的<b>比值</b>，大约是 <i class="m">xᵃ⁻¹ · cos(b ln x)</i>，横轴是对数刻度。虚线包络 <i class="m">±xᵃ⁻¹</i> 就是响度：</p>
+    <p>只要 <i class="m">a &lt; 1</i>，包络就往 0 收，泛音相对主旋律越来越轻；<i class="m">a = 1</i> 时它永远和主旋律一样响。<i class="m">a</i> 越小，收得越快。</p>
+    <div class="ctl">
+      <label>a <input type="range" id="s10a" min="0.3" max="1" step="0.01" value="0.5"><output id="s10ao"></output></label>
+      <label>b <input type="range" id="s10b" min="2" max="50" step="0.1" value="14.1"><output id="s10bo"></output></label>
+    </div>
+    <p class="read" id="s10r"></p>
+  </div>
+  <div class="fig" style="min-height:380px"><canvas id="c10" aria-label="一个泛音与主旋律的比值"></canvas></div>
+</div></section>
+
+<section class="band" id="s11"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">③④</span>a 越小，误差越小</h2>
+    <p><b>③ 只要所有 a &lt; 1，就有素数定理。</b>主旋律大约是 <i class="m">x / ln x</i>，每个泛音大约是 <i class="m">xᵃ</i>。<i class="m">a &lt; 1</i> 时泛音长得比主旋律慢，比值趋于 0，于是</p>
+    <p class="eq">lim π(x) / Li(x) = 1 （x → ∞）</p>
+    <p>这就是蓝框里的<b>素数定理</b>。1896 年阿达马和德拉瓦莱普桑证明了 <i class="m">a = 1</i> 上没有零点，从而证明了它。（黑板上写的 1876 是笔误。）注意它只保证<b>比例</b>趋于 1，差值本身仍可以很大。</p>
+    <p><b>④ 如果所有 a = ½（黎曼猜想），误差小到极限。</b>每个泛音都只有 <i class="m">√x</i> 那么响，于是 <i class="m">|π(x) − Li(x)|</i> 大约是 <i class="m">√x</i> 的量级。</p>
+    <ul style="padding-left:1.2em;margin:0 0 12px;max-width:66ch">
+      <li><b>1901 年，冯·科赫</b>证明：黎曼猜想成立 ⇔ π(x) − Li(x) = O(√x · ln x)。O(…) 的意思是“不超过某个常数乘以 …”。所以黎曼猜想可以换成一句只谈素数的话。</li>
+      <li><b>1976 年，舍恩菲尔德</b>把常数算了出来：若黎曼猜想成立，则 <i class="m">x ≥ 2657</i> 时 |π(x) − Li(x)| &lt; √x · ln x / (8π)。</li>
+    </ul>
+    <p>这张图是真实数据（你的浏览器刚筛出了 1000 万以内的素数）。黄线是实际误差，蓝线是舍恩菲尔德的上界，橙线是素数定理那种“比例意义”的尺度。</p>
+    <p class="read" id="s11r"></p>
+  </div>
+  <div class="fig" style="min-height:420px"><canvas id="c11" aria-label="误差与上界"></canvas></div>
+</div></section>
+
+<section class="band part" id="p6"><div class="wrap">
+  <p class="kicker">黑板第五部分</p>
+  <h2 style="font-size:clamp(30px,4vw,44px)">地位与进展</h2>
+  <p>为什么黎曼猜想重要，以及一百多年来人们怎么一步步逼近它。黑板上分了四栏：推论、验证派、比例派，以及最后的 AI。</p>
+</div></section>
+
+<section class="band" id="s12"><div class="wrap">
+  <h2><span class="n">1</span>如果（广义）黎曼猜想成立，能推出什么</h2>
+  <p>成千上万篇论文写着“假设 RH 成立，则……”。一旦它被证明，这些结论就全部成立。黑板举了三个例子，每个都可以在这里试一试。</p>
+  <div class="cons">
+    <div class="card">
+      <h3>① 立方数之间一定有素数</h3>
+      <p>1937 年英厄姆已经证明：<i class="m">n</i> 足够大时，<i class="m">n³</i> 和 <i class="m">(n+1)³</i> 之间一定有素数，但“足够大”大得离谱。若黎曼猜想成立，可以证明对<b>每一个</b> <i class="m">n</i> 都对（Caldwell–Cheng，2005），而且相邻素数的空隙不超过约 <i class="m">√p · ln p</i>。</p>
+      <div class="ctl"><label>n <input type="range" id="c12n" min="1" max="214" step="1" value="10"><output id="c12no"></output></label></div>
+      <p class="read" id="c12r"></p>
+    </div>
+    <div class="card">
+      <h3>② 米勒–拉宾检验：快速判断素数</h3>
+      <p>电脑判断一个大数是不是素数，最常用的就是这个测试，加密（比如 RSA）每天都在用。平时它随机挑“底数”来测，有极小的出错可能。若广义黎曼猜想成立，只要测完 <i class="m">2 ≤ a ≤ 2(ln n)²</i> 的底数，结论就是 <b>100% 确定</b>的（Bach，1990）。</p>
+      <div class="ctl"><input id="mrN" inputmode="numeric" value="1000000007" aria-label="要检验的数"><button id="mrGo">检验</button><button data-n="561">561</button><button data-n="2147483647">2³¹ − 1</button></div>
+      <p class="read" id="mrR"></p>
+    </div>
+    <div class="card">
+      <h3>③ 素数的尾数：3、7 比 1、9 多</h3>
+      <p>除了 2 和 5，素数的个位只能是 1、3、7、9。数到同一个 <i class="m">x</i>，尾数 3、7 的素数几乎总比 1、9 多一点（切比雪夫偏差），因为 1 和 9 是平方数的尾数，平方数“占”掉了一些位置。1994 年 Rubinstein 和 Sarnak 在广义黎曼猜想加一个辅助假设下算出：模 4 余 3 的素数领先余 1 的素数的“时间比例”是 <b>99.59%</b>。尾数问题是同一类现象。</p>
+      <div class="fig" style="min-height:200px"><canvas id="c12" aria-label="模 4 素数赛跑"></canvas></div>
+      <div class="rows" id="digits" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="s13"><div class="wrap">
+  <h2><span class="n">2–3</span>验证派和比例派</h2>
+  <div class="step" style="align-items:stretch">
+    <div>
+      <p><b>验证派</b>：直接把零点一个个算出来，看是不是都在 ½ 线上。1914 年哈代证明了 ½ 线上有<b>无穷多个</b>零点（不等于“全部”）；1950 年前后图灵用早期计算机验证了前 1104 个；2001 年起 IBM 工程师 Wedeniwski 发起的分布式计算 ZetaGrid 算到约 9000 亿个；2020 年 Platt 和 Trudgian 严格验证了高度 3×10¹² 以下的全部零点，约 12.4 万亿个。纵轴是对数刻度，每格乘 1000。</p>
+      <div class="fig" style="min-height:320px"><canvas id="c13" aria-label="已验证零点个数随年份"></canvas></div>
+    </div>
+    <div>
+      <p><b>比例派</b>：证明“至少百分之多少的零点在 ½ 线上”。把比例推到 100% 几乎就是黎曼猜想。人类用了 80 年才从 0 推到 41.7%，越往上越难，然后 2026 年突然跳到了 67%。</p>
+      <div class="card">
+        <div class="rows" id="prop"></div>
+        <p class="read" style="font-size:13.5px;margin:10px 0 0">黑板上写“2025 年 41.72%”，我查到的是 Pratt、Robles、Zaharescu、Zeindler 的结果，约 41.7%（five-twelfths），2020 年正式发表。中间的 2011、2012 两行是黑板没写的小进步。</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="s14"><div class="wrap step">
+  <div class="txt">
+    <h2><span class="n">4</span>最后一栏：AI</h2>
+    <p><b>① Claude → 67.25%。</b>2026 年 8 月，Anthropic 宣布一个内部研究版 Claude 写出了一篇论文，证明<b>超过三分之二</b>的非凡零点是单零点且在 ½ 线上；配合一个已知的技术窗口，比例是 <b>67.25%</b>，还证明了至少 83.6% 的零点互不相同。论文署名 Levent Alpöge 和 Ralph Furman（arXiv 2608.13637），他们负责核验，正文写明“论证由 Claude 发现并写出”。这是比例派 80 年来最大的一跳，从 41.7% 到 67.25%。不过它仍然只是“至少”，本身不能推出黎曼猜想。</p>
+    <p><b>② 2026.11.20，阿尔珀格（Alpöge）。</b>他公布了用 Claude 找到的黎曼猜想（连同 Dirichlet L 函数的广义黎曼猜想）的完整证明，写成 Lean 形式化代码，约 1700 万行、175 187 个文件。第二天 Lean 社区和 Mathlib 发表声明，确认定理陈述和证明都通过了机器检查，多个独立的检查器都接受。11 月 25 日 Anthropic 又发布了一个缩短版，紧凑版只有约 7.6 万行。</p>
+    <p><b>③ 他们自己怎么说。</b>Alpöge 在声明里说，他负责把一个“玩具模型”里的想法引到真实情形，最后冲刺主要靠 Claude（“Claude far outpaced me near the finish line”）。缩短版的作者是 Anthropic 的 Luke Sernau，他说做法之一是把定义全部展开成扁平证明，找到简化后再折叠回去，还有不少地方换成了全新的更简单论证，具体方法不便多说。截至 12 月 6 日，两人都没有接受过访谈或上过 YouTube，说法只来自声明、X 帖子和 Lean 论坛。</p>
+    <p>视频说“换成人类语言有 25 万页”，Alpöge 后来在 X 上说这个数字<b>是个玩笑</b>。目前人能读的说明还在写：Rubinstein 整理了一份 265 页的指南和一份 45 页的提纲，但里面的关键步骤仍然依靠机器证明。所以现状是：<b>机器已经确认它是对的，数学家们正在努力弄懂它为什么对。</b></p>
+  </div>
+  <div class="card">
+    <h3>我查到的来源</h3>
+    <ul class="src">
+      <li><a href="https://arxiv.org/pdf/2608.13637">Alpöge &amp; Furman：More than two thirds of the zeta zeros are simple and on the critical line</a></li>
+      <li><a href="https://www.mpim-bonn.mpg.de/node/15886/">马克斯·普朗克数学所报告：67.25% 结果介绍（2026-09-03）</a></li>
+      <li><a href="https://sensemaker.computer/claude-riemann-bound">Sensemaker：67.25% 到底说明了什么</a></li>
+      <li><a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/">Lean 社区：黎曼猜想的 Lean 验证声明（2026-11-21）</a></li>
+      <li><a href="https://alpo.ge/remark.pdf">Alpöge：证明声明 remark.pdf（2026-11-20）</a></li>
+      <li><a href="https://x.com/__alpoge__/status/2124987173439209561">Alpöge 的 X 帖子“Stupid things I did”（2026-11-23）</a></li>
+      <li><a href="https://leanprover.zulipchat.com/#narrow/search/sernau">Sernau 在 Lean Zulip 上介绍缩短版（2026-11-25）</a></li>
+      <li><a href="https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/">Rubinstein：Alpöge/Claude 证明的说明与核验</a></li>
+      <li><a href="https://eprints.lancs.ac.uk/id/eprint/139205">Pratt 等：More than five-twelfths of the zeros of ζ are on the critical line</a></li>
+      <li><a href="https://arxiv.org/pdf/2004.09765">Platt &amp; Trudgian：The Riemann hypothesis is true up to 3·10¹²</a></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>一张图收尾</h2>
+  <div class="recap">
+    <div class="card"><h3>右边 a &gt; 1</h3><p>级数收敛，欧拉乘积没有一个因子是 0，所以没有零点。</p></div>
+    <div class="card"><h3>左边 a &lt; 0</h3><p>函数方程把它照到右边，只剩 sin(πs/2) 的零点 −2, −4, −6 …</p></div>
+    <div class="card"><h3>中间 0 ≤ a ≤ 1</h3><p>非凡零点只能在这里，并且四个一组关于 ½ 线和实轴对称。</p></div>
+    <div class="card"><h3>猜想</h3><p>每一组都缩成 ½ 线上的一对点，没有双胞胎。</p></div>
+    <div class="card"><h3>零点管素数</h3><p>每个零点是一个泛音，实部 a 是响度。a &lt; 1 给出素数定理，a 全是 ½ 则误差压到 √x。</p></div>
+    <div class="card"><h3>现在</h3><p>比例派 2026 年跳到 67.25%；11 月 Alpöge 和 Claude 的完整证明已通过机器检查，人们正在读懂它。</p></div>
+  </div>
+  <p class="foot" style="margin-top:20px">零点高度取自已知数值：14.1347、21.0220、25.0109、30.4249、32.9351、37.5862、40.9187、43.3271、48.0052、49.7738。页面里的 ζ 值都在你的浏览器里现算（欧拉–麦克劳林求和，左半平面用函数方程）；素数是浏览器现筛的 1000 万以内的素数；第 ① 节用了前 300 个零点（用 mpmath 预先算好）。</p>
+</div></section>
+
+<script>
+{
+//MATH-START
+const ZEROS=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832];
+const BN=[1/6,-1/30,1/42,-1/30,5/66,-691/2730,7/6,-3617/510,43867/798,-174611/330];
+const BC=BN.map((b,i)=>{let f=1;for(let j=2;j<=2*i+2;j++)f*=j;return b/f});
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+const cexp=a=>{const r=Math.exp(a[0]);return[r*Math.cos(a[1]),r*Math.sin(a[1])]};
+const clog=a=>[Math.log(Math.hypot(a[0],a[1])),Math.atan2(a[1],a[0])];
+const LG=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+function cgamma(z){ // Re z > 0.5
+  z=[z[0]-1,z[1]];let x=[LG[0],0];
+  for(let i=1;i<9;i++){const q=cdiv([LG[i],0],[z[0]+i,z[1]]);x=[x[0]+q[0],x[1]+q[1]]}
+  const t=[z[0]+7.5,z[1]];
+  const p=cexp(cmul([z[0]+0.5,z[1]],clog(t)));
+  return cmul(cmul([Math.sqrt(2*Math.PI),0],p),cmul(cexp([-t[0],-t[1]]),x));
+}
+function zetaEM(s,t){
+  const N=Math.max(10,Math.ceil(Math.hypot(s,t)/4)+10);
+  let re=0,im=0;
+  for(let n=1;n<N;n++){const l=Math.log(n),r=Math.exp(-s*l);re+=r*Math.cos(t*l);im-=r*Math.sin(t*l)}
+  const lN=Math.log(N),r=Math.exp(-s*lN),ar=r*Math.cos(t*lN),ai=-r*Math.sin(t*lN);
+  const b=cdiv([N*ar,N*ai],[s-1,t]);re+=b[0]+ar/2;im+=b[1]+ai/2;
+  let T=cmul([s,t],[ar/N,ai/N]);
+  for(let k=1;k<=10;k++){re+=BC[k-1]*T[0];im+=BC[k-1]*T[1];T=cmul(cmul(T,[s+2*k-1,t]),[s+2*k,t]);T=[T[0]/(N*N),T[1]/(N*N)]}
+  return[re,im];
+}
+function factors(s,t){ // pieces of the functional equation, for Re s < 1
+  const two=cexp([s*Math.LN2,t*Math.LN2]);
+  const pi=cexp(cmul([s-1,t],[Math.log(Math.PI),0]));
+  const a=Math.PI*s/2,b=Math.PI*t/2;
+  const sn=[Math.sin(a)*Math.cosh(b),Math.cos(a)*Math.sinh(b)];
+  const g=cgamma([1-s,-t]);
+  const z=zetaEM(1-s,-t);
+  return{two,pi,sn,g,z};
+}
+function zeta(s,t){
+  if(Math.abs(s-1)<1e-9&&Math.abs(t)<1e-9)return[Infinity,0];
+  if(s>=0)return zetaEM(s,t);
+  const f=factors(s,t);
+  return cmul(cmul(cmul(f.two,f.pi),cmul(f.sn,f.g)),f.z);
+}
+//MATH-END
+const $=id=>document.getElementById(id);
+const fmt=(x,d=4)=>{if(!isFinite(x))return'∞';const a=Math.abs(x);if(a!==0&&(a<1e-3||a>=1e5))return x.toExponential(2).replace('e','×10^');return(+x.toFixed(d)).toString().replace('-','−')};
+const cfmt=(re,im,d=3)=>{const r=fmt(re,d),i=fmt(Math.abs(im),d);return Math.abs(im)<5e-4?r:(Math.abs(re)<5e-4?'':r+(im<0?' − ':' + '))+i+'i'};
+const COL={ink:'#eef0e6',dim:'rgba(238,240,230,.55)',faint:'rgba(238,240,230,.14)',red:'#ff7b72',blue:'#7cc6f4',org:'#f5b65e',yel:'#f6e27a',grn:'#9be3a6',bg:'#1c2c25'};
+function canvasFig(c,draw){
+  const fn=()=>{const W=c.clientWidth,H=c.clientHeight,d=window.devicePixelRatio||1;
+    if(!W||!H)return;c.width=Math.round(W*d);c.height=Math.round(H*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);draw(x,W,H)};
+  const ro=new ResizeObserver(fn);ro.observe(c);return fn;
+}
+function label(x,t,px,py,col,al='left',sz=14){x.font=sz+'px "Noto Sans SC",sans-serif';x.textAlign=al;x.lineWidth=4;x.strokeStyle=COL.bg;x.strokeText(t,px,py);x.fillStyle=col;x.fillText(t,px,py)}
+function mlabel(x,t,px,py,col,al='left'){x.font='italic 15px "Noto Serif",serif';x.textAlign=al;x.lineWidth=4;x.strokeStyle=COL.bg;x.strokeText(t,px,py);x.fillStyle=col;x.fillText(t,px,py)}
+function chalk(x,col,w=2){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.lineJoin='round'}
+function dot(x,px,py,r,col){x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=col;x.fill()}
+function axes(x,X,Y,x0,x1,y0,y1,xt,yt,W,H,L,B){
+  chalk(x,COL.faint,1);x.font='13px "Noto Serif",serif';x.fillStyle=COL.dim;
+  for(const v of yt){x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-8,Y(v));x.stroke();x.textAlign='right';x.fillText(fmt(v,2),L-6,Y(v)+4)}
+  for(const v of xt){x.textAlign='center';x.fillText(fmt(v,2),X(v),H-B+18)}
+  chalk(x,COL.dim,1.5);x.beginPath();x.moveTo(L,H-B);x.lineTo(W-8,H-B);x.stroke();
+}
+
+/* ---------- hero board ---------- */
+const hs={a:0.8,b:20,color:true};
+const SV=[-9.5,3.5],TV=36;
+let bg=null,bgKey='';
+function phaseImage(W,H){
+  const c=3,w=Math.ceil(W/c),h=Math.ceil(H/c);
+  const off=document.createElement('canvas');off.width=w;off.height=h;
+  const ctx=off.getContext('2d'),img=ctx.createImageData(w,h);
+  for(let j=0;j<h;j++){const t=TV-(j+0.5)/h*2*TV;
+    for(let i=0;i<w;i++){const s=SV[0]+(i+0.5)/w*(SV[1]-SV[0]);
+      const z=zeta(s,t);let hue=(Math.atan2(z[1],z[0])/(2*Math.PI)+1)%1;
+      const L=0.24,S=0.42;
+      const k=(n)=>{const q=(n+hue*12)%12;return L-S*Math.min(L,1-L)*Math.max(-1,Math.min(q-3,9-q,1))};
+      const o=(j*w+i)*4;img.data[o]=k(0)*255;img.data[o+1]=k(8)*255;img.data[o+2]=k(4)*255;img.data[o+3]=255}}
+  ctx.putImageData(img,0,0);return off;
+}
+const board=$('board');
+function boardGeom(W,H){const L=8,R=8,T=10,Bt=10;return{X:s=>L+(s-SV[0])/(SV[1]-SV[0])*(W-L-R),Y:t=>T+(TV-t)/(2*TV)*(H-T-Bt),S:px=>SV[0]+(px-L)/(W-L-R)*(SV[1]-SV[0]),Tt:py=>TV-(py-T)/(H-T-Bt)*2*TV}}
+const drawBoard=canvasFig(board,(x,W,H)=>{
+  const g=boardGeom(W,H),{X,Y}=g;
+  if(hs.color){const key=W+'x'+H;if(bgKey!==key){bg=phaseImage(W,H);bgKey=key}
+    x.imageSmoothingEnabled=true;x.globalAlpha=.95;x.drawImage(bg,0,0,W,H);x.globalAlpha=1}
+  x.fillStyle='rgba(238,240,230,.07)';x.fillRect(X(0),0,X(1)-X(0),H);
+  chalk(x,COL.ink,2);x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();
+  label(x,'实',W-14,Y(0)-8,COL.ink,'right',16);label(x,'虚',X(0)-8,22,COL.ink,'right',16);
+  chalk(x,COL.org,2.5);x.beginPath();x.moveTo(X(1),0);x.lineTo(X(1),H);x.stroke();
+  x.setLineDash([6,6]);chalk(x,COL.blue,2);x.beginPath();x.moveTo(X(.5),0);x.lineTo(X(.5),H);x.stroke();x.setLineDash([]);
+  x.font='13px "Noto Serif",serif';x.fillStyle=COL.dim;x.textAlign='center';
+  for(let s=-8;s<=3;s++)if(s!==0){x.beginPath();x.moveTo(X(s),Y(0)-4);x.lineTo(X(s),Y(0)+4);chalk(x,COL.ink,1.5);x.stroke()}
+  for(const v of [-2,-4,-6,-8]){dot(x,X(v),Y(0),6,COL.red);label(x,'−'+(-v),X(v),Y(0)+22,COL.red,'center')}
+  label(x,'0',X(0)-8,Y(0)+18,COL.ink,'right');label(x,'1',X(1)+6,Y(0)+18,COL.org,'left');
+  label(x,'½',X(.5),14+4,COL.blue,'center',15);
+  for(const z of ZEROS)if(z<TV){for(const sg of [1,-1]){dot(x,X(.5),Y(sg*z),5.5,COL.blue)}
+    if(W>520)label(x,fmt(z,2)+'i',X(.5)+10,Y(z)+5,COL.blue,'left',12.5)}
+  for(let t=10;t<TV;t+=10){x.fillStyle=COL.dim;x.textAlign='right';x.font='12px "Noto Serif",serif';x.fillText(t+'i',X(0)-6,Y(t)+4);x.fillText('−'+t+'i',X(0)-6,Y(-t)+4)}
+  const a=hs.a,b=hs.b,P=[[a,b,'s',COL.yel],[a,-b,'s̄',COL.grn],[1-a,-b,'1 − s',COL.grn],[1-a,b,'1 − s̄',COL.grn]];
+  x.setLineDash([4,5]);chalk(x,'rgba(246,226,122,.8)',1.6);x.beginPath();
+  x.moveTo(X(a),Y(b));x.lineTo(X(a),Y(-b));x.lineTo(X(1-a),Y(-b));x.lineTo(X(1-a),Y(b));x.closePath();x.stroke();x.setLineDash([]);
+  for(let i=P.length-1;i>=0;i--){const[p,q,n,c]=P[i];dot(x,X(p),Y(q),i?6:9,c);if(!i){x.beginPath();x.arc(X(p),Y(q),13,0,7);chalk(x,c,2);x.stroke()}
+    mlabel(x,n,X(p)+(p>=.5?14:-14),Y(q)-12,c,p>=.5?'left':'right')}
+});
+function setPoint(a,b){hs.a=Math.round(a*100)/100;hs.b=Math.round(b*100)/100;
+  for(const z of ZEROS)if(Math.abs(hs.a-.5)<.06&&Math.abs(Math.abs(hs.b)-z)<.5){hs.a=.5;hs.b=Math.sign(hs.b)*z}
+  if(Math.abs(hs.b)<.4){hs.b=0;const r=Math.round(hs.a);if(r<0&&r%2===0&&Math.abs(hs.a-r)<.2)hs.a=r}
+  drawBoard();drawSmall();readPts()}
+function readPts(){const{a,b}=hs,z=zeta(a,b),m=Math.hypot(z[0],z[1]);
+  $('pts').innerHTML=[['s',cfmt(a,b,2)],['共轭 s̄',cfmt(a,-b,2)],['1 − s',cfmt(1-a,-b,2)],['1 − s̄',cfmt(1-a,b,2)],['|ζ(s)|',fmt(m,4)]].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+  let n;if(m<2e-3)n=b===0?'这是平凡零点：sin(πs/2) = 0。它的镜像 1 − s 落在右边，那里 ζ 不为 0，因为平凡零点是 sin 造成的，不受左右镜子约束。':'这是一个零点。它在 ½ 线上，所以四个点两两重合，没有“双胞胎”。';
+  else if(a>1)n='在竖线 a = 1 右边，欧拉乘积保证这里不是零点。';
+  else if(a<0)n='在左边，函数方程保证这里不是零点（除非正好在 −2, −4 … 上）。';
+  else if(Math.abs(a-.5)<1e-9)n='在 ½ 线上：s 和 1 − s̄ 重合。';
+  else n='在带子里但不在 ½ 线上。如果这里有零点，矩形另一边的“双胞胎”也会是零点，黎曼猜想说这种情况不存在。';
+  $('ptsNote').textContent=n}
+let drag=false;
+function fromEv(e,c,geom){const r=c.getBoundingClientRect(),W=r.width,H=r.height,g=geom(W,H);return[g.S(e.clientX-r.left),g.Tt(e.clientY-r.top)]}
+function hook(c,geom){
+  c.addEventListener('pointerdown',e=>{drag=true;const[s,t]=fromEv(e,c,geom);setPoint(s,t);if(e.pointerType==='mouse')c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(drag&&e.pointerType==='mouse'){const[s,t]=fromEv(e,c,geom);setPoint(s,t)}});
+  const up=()=>drag=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
+hook(board,boardGeom);
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{const[a,t]=b.dataset.s.split(',').map(Number);setPoint(a,t)}));
+$('colorOn').addEventListener('change',e=>{hs.color=e.target.checked;drawBoard()});
+
+/* ---------- step 7 small board (same point) ---------- */
+const c7=$('c7');
+function smallGeom(W,H){const span=Math.max(3.2,3.2*W/H*0.6);const s0=.5-span/2,s1=.5+span/2,T=26;return{X:s=>(s-s0)/(s1-s0)*W,Y:t=>H/2-t/T*(H/2-14),S:px=>s0+px/W*(s1-s0),Tt:py=>(H/2-py)/(H/2-14)*T,s0,s1,T}}
+const drawSmall=canvasFig(c7,(x,W,H)=>{const g=smallGeom(W,H),{X,Y}=g;
+  x.fillStyle='rgba(238,240,230,.07)';x.fillRect(X(0),0,X(1)-X(0),H);
+  chalk(x,COL.ink,1.6);x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();
+  x.setLineDash([6,6]);chalk(x,COL.blue,2);x.beginPath();x.moveTo(X(.5),0);x.lineTo(X(.5),H);x.stroke();x.setLineDash([]);
+  label(x,'左右镜子 x = ½',X(.5)+8,H-12,COL.blue,'left');label(x,'上下镜子：实轴',8,Y(0)-8,COL.ink,'left');
+  label(x,'0',X(0)-6,Y(0)+18,COL.ink,'right');label(x,'1',X(1)+6,Y(0)+18,COL.org,'left');
+  dot(x,X(.5),Y(0),4,COL.ink);
+  const a=Math.max(g.s0+.1,Math.min(g.s1-.1,hs.a)),b=Math.max(-g.T+1,Math.min(g.T-1,hs.b));
+  const P=[[a,b,'a + bi',COL.yel],[a,-b,'a − bi',COL.grn],[1-a,-b,'(1−a) − bi',COL.grn],[1-a,b,'(1−a) + bi',COL.grn]];
+  x.setLineDash([4,5]);chalk(x,'rgba(246,226,122,.8)',1.6);x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(a),Y(-b));x.lineTo(X(1-a),Y(-b));x.lineTo(X(1-a),Y(b));x.closePath();x.stroke();
+  x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(1-a),Y(-b));x.stroke();x.setLineDash([]);
+  for(let i=3;i>=0;i--){const[p,q,n,c]=P[i];dot(x,X(p),Y(q),i?6:9,c);mlabel(x,n,X(p)+(p>=.5?12:-12),Y(q)+(q>=0?-12:22),c,p>=.5?'left':'right')}
+  if(Math.abs(a-.5)<1e-9)label(x,'在 ½ 线上：镜像与自己重合',12,22,COL.yel,'left',15);
+});
+hook(c7,smallGeom);
+
+/* ---------- step 1 ---------- */
+const c1=$('c1');let s1=2;
+const draw1=canvasFig(c1,(x,W,H)=>{const N=60,L=48,B=30,T=16;
+  const S=[];let acc=0;for(let n=1;n<=N;n++){acc+=Math.pow(n,-s1);S.push(acc)}
+  const z=s1>1.001?zeta(s1,0)[0]:Infinity;const ymax=Math.max(S[N-1],isFinite(z)?z:0)*1.12,ymin=0.8;
+  const X=n=>L+(n-1)/(N-1)*(W-L-14),Y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+  const yt=[];for(let v=1;v<ymax;v+=ymax>3?1:.25)yt.push(+v.toFixed(2));
+  axes(x,X,Y,1,N,ymin,ymax,W<520?[1,30,60]:[1,10,20,30,40,50,60],yt,W,H,L,B);
+  label(x,'项数 N',W-14,H-B-8,COL.dim,'right',13);
+  if(isFinite(z)){x.setLineDash([6,5]);chalk(x,COL.org,2);x.beginPath();x.moveTo(L,Y(z));x.lineTo(W-8,Y(z));x.stroke();x.setLineDash([]);label(x,'ζ('+fmt(s1,2)+') = '+fmt(z,4),W-14,Y(z)-8,COL.org,'right')}
+  chalk(x,COL.yel,2);x.beginPath();S.forEach((v,i)=>i?x.lineTo(X(i+1),Y(v)):x.moveTo(X(1),Y(v)));x.stroke();
+  S.forEach((v,i)=>{if(i<12||i%6===5)dot(x,X(i+1),Y(v),2.6,COL.yel)});
+  $('s1r').innerHTML=`前 60 项的和 = <em>${fmt(S[N-1],4)}</em>。`+(isFinite(z)?` 无穷多项的和 = <em>${fmt(z,4)}</em>`+(Math.abs(s1-2)<1e-9?'，正是 π²/6。':'。'):' s = 1 时每多加一倍的项，和就多涨约 0.69（ln 2），永远停不下来。');
+});
+$('s1s').addEventListener('input',e=>{s1=+e.target.value;$('s1o').textContent=fmt(s1,2);draw1()});$('s1o').textContent='2';
+
+/* ---------- step 2 spiral ---------- */
+const c2=$('c2');const sp={a:1.3,b:10};
+const draw2=canvasFig(c2,(x,W,H)=>{const{a,b}=sp,N=a<1?400:300;const P=[[0,0]];let re=0,im=0;
+  for(let n=1;n<=N;n++){const l=Math.log(n),r=Math.exp(-a*l);re+=r*Math.cos(b*l);im-=r*Math.sin(b*l);P.push([re,im])}
+  const z=zeta(a,b);let x0=z[0],x1=z[0],y0=z[1],y1=z[1];
+  for(const p of P.slice(Math.max(3,Math.round(b/2)),a<1?Math.max(120,4*b):N+1)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const pad=30,sc=Math.min((W-2*pad)/Math.max(x1-x0,.5),(H-2*pad)/Math.max(y1-y0,.5));const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const X=v=>W/2+(v-cx)*sc,Y=v=>H/2-(v-cy)*sc;
+  chalk(x,COL.faint,1);x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();
+  label(x,'0',X(0)-6,Y(0)+16,COL.dim,'right',13);label(x,'镜头对准螺旋尾巴，开头几支长箭头可能伸出画面',10,20,COL.dim,'left',12.5);
+  for(let i=1;i<P.length;i++){const f=i/P.length;x.strokeStyle=`rgba(246,226,122,${(i<20?1:.95-.6*f).toFixed(2)})`;x.lineWidth=i<20?2.4:1.4;x.beginPath();x.moveTo(X(P[i-1][0]),Y(P[i-1][1]));x.lineTo(X(P[i][0]),Y(P[i][1]));x.stroke()}
+  for(let i=1;i<=4;i++){dot(x,X(P[i][0]),Y(P[i][1]),3,COL.yel)}
+  label(x,'1',X(1),Y(0)-10,COL.yel,'center',13);
+  dot(x,X(z[0]),Y(z[1]),7,a>1?COL.org:COL.blue);x.beginPath();x.arc(X(z[0]),Y(z[1]),12,0,7);chalk(x,a>1?COL.org:COL.blue,2);x.stroke();
+  label(x,a>1?'ζ(s)':'ζ(s)（延拓值）',X(z[0])+16,Y(z[1])+5,a>1?COL.org:COL.blue,'left');
+  const m=Math.hypot(z[0],z[1]);
+  $('s2r').innerHTML=(a>1?`螺旋收进 ζ(s) = <em>${cfmt(z[0],z[1],3)}</em>。`:a>=.999?'a = 1 时箭头缩得太慢，螺旋收不拢。':`a &lt; 1：箭头缩得太慢，螺旋不收敛，而是绕着蓝点越转越大。蓝点 ζ(s) = <em>${cfmt(z[0],z[1],3)}</em> 是第 4 步“延拓”出的值。`)+(m<1e-3?' 这里 ζ(s) = 0，螺旋正绕着原点转：这就是第一个非凡零点。':'');
+});
+function set2(a,b){sp.a=a;sp.b=b;$('s2a').value=a;$('s2b').value=b;$('s2ao').textContent=fmt(a,2);$('s2bo').textContent=fmt(b,2);draw2()}
+$('s2a').addEventListener('input',e=>set2(+e.target.value,sp.b));$('s2b').addEventListener('input',e=>set2(sp.a,+e.target.value));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const[a,t]=b.dataset.p.split(',').map(Number);set2(a,t)}));
+
+/* ---------- step 3 Euler product ---------- */
+const PR=[];{const lim=20000,sv=new Uint8Array(lim);for(let i=2;i<lim;i++)if(!sv[i]){PR.push(i);for(let j=i*i;j<lim;j+=i)sv[j]=1}}
+function fac(n){const o=[];for(const p of PR){if(p*p>n)break;let e=0;while(n%p===0){n/=p;e++}if(e)o.push(p+(e>1?'⁰¹²³⁴⁵⁶⁷⁸⁹'[e]:''))}if(n>1)o.push(n);return o.join(' × ')}
+$('chips').innerHTML=[6,12,18,30,45,60,84,100].map(n=>`<span>${n} = ${fac(n)}</span>`).join('');
+let s3=2;
+function draw3(){const z=zeta(s3,0)[0];let prod=1;const rows=[];
+  for(let i=0;i<10;i++){const p=PR[i],f=1/(1-Math.pow(p,-s3));prod*=f;rows.push([p,f,prod])}
+  let all=prod;for(let i=10;i<PR.length;i++)all*=1/(1-Math.pow(PR[i],-s3));
+  const fmax=1/(1-Math.pow(2,-s3));
+  $('rows').innerHTML=`<div class="row h"><span>素数 p</span><span>因子 1/(1 − p⁻ˢ)</span><span style="text-align:right">因子</span><span style="text-align:right">累乘</span></div>`+
+    rows.map(r=>`<div class="row"><span class="m">${r[0]}</span><div class="bar" style="width:${(r[1]/fmax*100).toFixed(1)}%"></div><span class="v">${r[1].toFixed(4)}</span><span class="v">${r[2].toFixed(4)}</span></div>`).join('');
+  $('s3r').innerHTML=`每个因子都大于 1，没有一个是 0。乘上前 ${PR.length.toLocaleString()} 个素数得 <b>${all.toFixed(5)}</b>，ζ(${fmt(s3,2)}) = <b>${z.toFixed(5)}</b>：两边一样。`}
+$('s3s').addEventListener('input',e=>{s3=+e.target.value;$('s3o').textContent=fmt(s3,2);draw3()});$('s3o').textContent='2';
+
+/* ---------- step 4 geometric series ---------- */
+const c4=$('c4');let n4=6;
+const draw4=canvasFig(c4,(x,W,H)=>{const L=40,B=30,T=12,x0=-2.5,x1=2.5,y0=-6,y1=6;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-12),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  x.fillStyle='rgba(124,198,244,.08)';x.fillRect(X(-1),T,X(1)-X(-1),H-T-B);
+  label(x,'级数收敛区 −1 < x < 1',X(0),T+18,COL.blue,'center',13);
+  axes(x,X,Y,x0,x1,y0,y1,[-2,-1,0,1,2],[-6,-3,0,3,6],W,H,L,B);
+  chalk(x,COL.dim,1);x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),H-B);x.stroke();
+  const clip=v=>Math.max(y0-1,Math.min(y1+1,v));x.save();x.beginPath();x.rect(L,T,W-L-12,H-T-B);x.clip();
+  chalk(x,COL.org,2.6);x.beginPath();let pen=false;for(let px=L;px<=W-12;px+=1.5){const v=x0+(px-L)/(W-L-12)*(x1-x0);if(Math.abs(v-1)<.02){pen=false;continue}const y=1/(1-v);if(Math.abs(y)>40){pen=false;continue}pen?x.lineTo(px,Y(clip(y))):x.moveTo(px,Y(clip(y)));pen=true}x.stroke();
+  chalk(x,COL.blue,2);x.beginPath();for(let px=L;px<=W-12;px+=1.5){const v=x0+(px-L)/(W-L-12)*(x1-x0);let s=0,p=1;for(let k=0;k<n4;k++){s+=p;p*=v}px===L?x.moveTo(px,Y(clip(s))):x.lineTo(px,Y(clip(s)))}x.stroke();x.restore();
+  label(x,'1/(1 − x)',X(-2.4),Y(1/3.4)-12,COL.org,'left');label(x,'前 N 项',X(1.55),Y(-4.6),COL.blue,'left');
+  $('s4r').innerHTML=`在 x = 2 处：公式给出 <em>1/(1 − 2) = −1</em>；级数的前 ${n4} 项却是 <em>${(2**n4-1).toLocaleString()}</em>，越加越大。延拓就是认定 −1 才是“正确”的值。`;
+});
+$('s4n').addEventListener('input',e=>{n4=+e.target.value;$('s4o').textContent=n4;draw4()});$('s4o').textContent='6';
+
+/* ---------- step 5–6 real axis ---------- */
+const c5=$('c5');let x5=-4;const comp=v=>Math.sign(v)*Math.log10(1+Math.abs(v)*1e4);
+const draw5=canvasFig(c5,(x,W,H)=>{const L=14,B=30,T=14,x0=-15,x1=4.5,y0=-5.5,y1=5.5;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-12),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  x.fillStyle='rgba(238,240,230,.07)';x.fillRect(X(0),T,X(1)-X(0),H-T-B);
+  axes(x,X,Y,x0,x1,y0,y1,W<520?[-14,-8,-2,1,4]:[-14,-12,-10,-8,-6,-4,-2,0,1,2,4],[],W,H,L,B);
+  chalk(x,COL.ink,1.5);x.beginPath();x.moveTo(L,Y(0));x.lineTo(W-8,Y(0));x.stroke();
+  x.setLineDash([6,6]);chalk(x,COL.blue,1.6);x.beginPath();x.moveTo(X(.5),T);x.lineTo(X(.5),H-B);x.stroke();x.setLineDash([]);
+  chalk(x,COL.org,1.6);x.beginPath();x.moveTo(X(1),T);x.lineTo(X(1),H-B);x.stroke();
+  x.save();x.beginPath();x.rect(L,T,W-L-12,H-T-B);x.clip();chalk(x,COL.yel,2.4);x.beginPath();let pen=false;
+  for(let px=L;px<=W-12;px+=1){const v=x0+(px-L)/(W-L-12)*(x1-x0);if(Math.abs(v-1)<.03){pen=false;continue}const y=comp(zeta(v,0)[0]);pen?x.lineTo(px,Y(y)):x.moveTo(px,Y(y));pen=true}x.stroke();x.restore();
+  for(let k=-14;k<=-2;k+=2){dot(x,X(k),Y(0),5,COL.red)}
+  label(x,'ζ(x)',X(2.1),Y(comp(zeta(2.1,0)[0]))-10,COL.yel,'left');
+  const m=1-x5;chalk(x,COL.yel,1.5);x.setLineDash([3,4]);x.beginPath();x.moveTo(X(x5),Y(0)+16);x.quadraticCurveTo(X(.5),Y(0)+56,Math.min(X(m),W-16),Y(0)+16);x.stroke();x.setLineDash([]);
+  const mx=Math.min(X(m),W-16);dot(x,X(x5),Y(0),7,COL.yel);dot(x,mx,Y(0),6,COL.grn);mlabel(x,'x',X(x5),Y(0)-12,COL.yel,'center');mlabel(x,'1 − x = '+fmt(m,2)+(X(m)>W-16?' →':''),mx,Y(0)-14,COL.grn,'right');
+  });
+function read5(){const f=factors(x5,0),z=zeta(x5,0)[0];
+  const R=[['2ˣ',f.two[0]],['πˣ⁻¹',f.pi[0]],['sin(πx/2)',f.sn[0]],['Γ(1 − x)',f.g[0]],['ζ(1 − x)',f.z[0]]];
+  $('fac').innerHTML=`<div class="row h" style="grid-template-columns:minmax(0,1fr) 7em"><span>因子（x = ${fmt(x5,2)}）</span><span style="text-align:right">值</span></div>`+R.map(r=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 7em"><span class="m">${r[0]}</span><span class="v" style="color:${Math.abs(r[1])<1e-9?'var(--red)':'inherit'}">${Math.abs(r[1])<1e-12?'0':fmt(r[1],4)}</span></div>`).join('');
+  const zero=Math.abs(f.sn[0])<1e-9;
+  $('s5r').innerHTML=(zero?`<b>sin(πx/2) = 0</b>，其余因子都不是 0，所以 ζ(${fmt(x5,0)}) = 0：一个平凡零点。`:`五个因子都不是 0，乘起来 ζ(${fmt(x5,2)}) = <b>${fmt(z,5)}</b>。`)+(x5>=0?' （x 在 0 到 1 之间时 1 − x 也在带子里，这里用不上欧拉乘积，要另想办法。）':'')}
+$('s5x').addEventListener('input',e=>{let v=+e.target.value;const r=Math.round(v);if(r<0&&r%2===0&&Math.abs(v-r)<.08)v=r;x5=v;$('s5o').textContent=fmt(v,2);draw5();read5()});$('s5o').textContent='−4';
+
+/* ---------- step 8 critical line ---------- */
+const c8=$('c8');let s8=.5;
+const draw8=canvasFig(c8,(x,W,H)=>{const L=36,B=30,T=14,t0=0,t1=50,y0=0,y1=4;
+  const X=v=>L+(v-t0)/(t1-t0)*(W-L-12),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  axes(x,X,Y,t0,t1,y0,y1,W<520?[0,25,50]:[0,10,20,30,40,50],[0,1,2,3,4],W,H,L,B);
+  label(x,'高度 t →',W-14,T+16,COL.dim,'right',13);
+  x.save();x.beginPath();x.rect(L,T-2,W-L-12,H-T-B+4);x.clip();chalk(x,COL.yel,2.2);x.beginPath();
+  for(let px=L;px<=W-12;px+=1){const t=t0+(px-L)/(W-L-12)*(t1-t0);const z=zeta(s8,t),m=Math.min(y1+.5,Math.hypot(z[0],z[1]));px===L?x.moveTo(px,Y(m)):x.lineTo(px,Y(m))}x.stroke();x.restore();
+  for(const z of ZEROS){dot(x,X(z),Y(0),5,COL.blue)}
+  if(W>=520)label(x,'14.13',X(ZEROS[0]),Y(0)-10,COL.blue,'center',12.5);
+  label(x,'|ζ('+fmt(s8,2)+' + it)|',L+8,T+16,COL.yel,'left');
+  const mins=ZEROS.map(z=>{let b=1e9;for(let d=-.3;d<=.3;d+=.005){const q=zeta(s8,z+d);b=Math.min(b,Math.hypot(q[0],q[1]))}return b});
+  const lo=Math.min(...mins);
+  $('s8r').innerHTML=Math.abs(s8-.5)<1e-9?'σ = ½：十个低谷全部精确碰到 0。':`σ = ${fmt(s8,2)}：十个低谷里离 0 最近的一个也有 <em>${fmt(lo,3)}</em>，一个零点都没有。`;
+});
+$('s8s').addEventListener('input',e=>{s8=+e.target.value;$('s8o').textContent=fmt(s8,2);draw8()});$('s8o').textContent='0.5';
+
+/* ================= part 5: primes ================= */
+const RZ=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832,52.970321,56.446248,59.347044,60.831779,65.112544,67.079811,69.546402,72.067158,75.704691,77.144840,79.337375,82.910381,84.735493,87.425275,88.809111,92.491899,94.651344,95.870634,98.831194,101.317851,103.725538,105.446623,107.168611,111.029536,111.874659,114.320221,116.226680,118.790783,121.370125,122.946829,124.256819,127.516684,129.578704,131.087689,133.497737,134.756510,138.116042,139.736209,141.123707,143.111846,146.000982,147.422765,150.053520,150.925258,153.024694,156.112909,157.597592,158.849988,161.188964,163.030710,165.537069,167.184440,169.094515,169.911976,173.411537,174.754192,176.441434,178.377408,179.916484,182.207078,184.874468,185.598784,187.228923,189.416159,192.026656,193.079727,195.265397,196.876482,198.015310,201.264752,202.493595,204.189672,205.394697,207.906259,209.576510,211.690863,213.347919,214.547045,216.169539,219.067596,220.714919,221.430706,224.007000,224.983325,227.421444,229.337413,231.250189,231.987235,233.693404,236.524230,237.769820,239.555478,241.049158,242.823272,244.070898,247.136990,248.101990,249.573690,251.014948,253.069987,255.306256,256.380714,258.610439,259.874407,260.805085,263.573894,265.557852,266.614974,267.921915,269.970449,271.494056,273.459609,275.587493,276.452050,278.250744,279.229251,282.465115,283.211186,284.835964,286.667445,287.911921,289.579855,291.846291,293.558434,294.965370,295.573255,297.979277,299.840326,301.649325,302.696750,304.864371,305.728913,307.219496,310.109463,311.165142,312.427801,313.985286,315.475616,317.734806,318.853104,321.160134,322.144559,323.466970,324.862866,327.443901,329.033072,329.953240,331.474468,333.645379,334.211355,336.841850,338.339993,339.858217,341.042261,342.054878,344.661703,346.347871,347.272678,349.316261,350.408419,351.878649,353.488900,356.017575,357.151302,357.952685,359.743755,361.289362,363.331331,364.736024,366.212710,367.993575,368.968438,370.050919,373.061928,373.864874,375.825913,376.324092,378.436680,379.872975,381.484469,383.443529,384.956117,385.861301,387.222890,388.846128,391.456084,392.245083,393.427744,395.582870,396.381854,397.918736,399.985120,401.839229,402.861918,404.236442,405.134387,407.581460,408.947246,410.513869,411.972268,413.262736,415.018810,415.455215,418.387706,419.861365,420.643828,422.076710,423.716580,425.069882,427.208825,428.127914,430.328745,431.301307,432.138642,433.889218,436.161006,437.581698,438.621739,439.918442,441.683199,442.904546,444.319336,446.860623,447.441704,449.148546,450.126946,451.403308,453.986738,454.974684,456.328427,457.903893,459.513415,460.087944,462.065367,464.057287,465.671539,466.570287,467.439046,469.536005,470.773655,472.799175,473.835232,475.600339,476.769015,478.075264,478.942182,481.830339,482.834783,483.851427,485.539148,486.528718,488.380567,489.661762,491.398822,493.314442,493.957998,495.358829,496.429696,498.580782,500.309085,501.604447,502.276270,504.499773,505.415232,506.464153,508.800700,510.264228,511.562290,512.623145,513.668986,515.435057,517.589669,518.234223,520.106310,521.525193,522.456696,523.960531,525.077386,527.903642,528.406214,529.806226,530.866918,532.688183,533.779631,535.664314,537.069759,538.428526,540.213166,540.631390,541.847437];
+const MU=[0,1,-1,-1,0,-1,1,-1,0,0,1,-1,0,-1,1,1,0,-1,0,-1,0,1,1,-1,0,0,1,0,0,-1,-1];
+function E1(w){let b=[w[0]+1,w[1]],c=[1e30,0],d=cdiv([1,0],b),h=d;
+  for(let i=1;i<400;i++){const an=-i*i;b=[b[0]+2,b[1]];d=cdiv([1,0],[an*d[0]+b[0],an*d[1]+b[1]]);const ic=cdiv([1,0],c);c=[b[0]+an*ic[0],b[1]+an*ic[1]];const del=cmul(c,d);h=cmul(h,del);if(Math.abs(del[0]-1)+Math.abs(del[1])<1e-12)break}
+  return cmul(h,cexp([-w[0],-w[1]]))}
+function li(y){const L=Math.log(y);let s=0.5772156649015329+Math.log(L),t=1;for(let k=1;k<400;k++){t*=L/k;s+=t/k;if(t/k<1e-16*Math.abs(s)&&k>L)break}return s}
+function tailI(y){let s=0;const M=120,a=Math.log(y);for(let i=0;i<M;i++){const u=a+(i+0.5)/M*8,t=Math.exp(u);s+=8/M/((t*t-1)*u)}return s}
+const NMAX=10000000,SV8=new Uint8Array(NMAX+1);SV8[0]=SV8[1]=1;
+for(let i=2;i*i<=NMAX;i++)if(!SV8[i])for(let j=i*i;j<=NMAX;j+=i)SV8[j]=1;
+const isP=n=>n>=2&&n<=NMAX&&!SV8[n];
+function piCount(x){let c=0;for(let n=2;n<=x;n++)if(!SV8[n])c++;return c}
+/* checkpoint prefix counts every 1000 for fast pi */
+const PC=new Uint32Array(NMAX/1000+1);{let c=0;for(let n=0;n<=NMAX;n++){if(n>=2&&!SV8[n])c++;if(n%1000===0)PC[n/1000]=c}}
+function piF(x){x=Math.floor(x);const b=Math.floor(x/1000);let c=PC[b];for(let n=b*1000+1;n<=x;n++)if(!SV8[n])c++;return c}
+
+const KS=[0,1,2,3,5,10,20,50,100,200,300];let k9=5,xm9=100,ef=null;
+function buildEF(W){const P=Math.min(700,Math.max(200,Math.round(W))),xs=[],base=[],cum=[];
+  for(let i=0;i<P;i++){const x=2+(xm9-2)*i/(P-1);xs.push(x);let b=0;const row=new Float64Array(301);
+    for(let n=1;Math.pow(x,1/n)>=2;n++){if(!MU[n])continue;const y=Math.pow(x,1/n),L=Math.log(y),m=MU[n]/n;b+=m*(li(y)-Math.LN2+tailI(y));
+      let acc=0;for(let k=0;k<300;k++){acc+=2*E1([-0.5*L,-RZ[k]*L])[0];row[k+1]+=m*acc}}
+    base.push(b);cum.push(row)}
+  ef={P,xs,base,cum,W:Math.round(W),xm:xm9}}
+const c9=$('c9');
+const draw9=canvasFig(c9,(x,W,H)=>{if(!ef||ef.W!==Math.round(W)||ef.xm!==xm9)buildEF(W);
+  const K=KS[k9],L=40,B=30,T=14,ymax=piF(xm9)*1.12+1;
+  const X=v=>L+(v-0)/(xm9)*(W-L-12),Y=v=>T+(ymax-v)/ymax*(H-T-B);
+  const yt=[];const st=ymax>120?50:ymax>40?10:5;for(let v=0;v<ymax;v+=st)yt.push(v);
+  axes(x,X,Y,0,xm9,0,ymax,(W<520?[0,xm9/2,xm9]:[0,xm9/4,xm9/2,3*xm9/4,xm9]),yt,W,H,L,B);
+  chalk(x,COL.ink,2);x.beginPath();let c=0;x.moveTo(X(0),Y(0));for(let n=2;n<=xm9;n++){if(!SV8[n]){x.lineTo(X(n),Y(c));c++;x.lineTo(X(n),Y(c))}}x.lineTo(X(xm9),Y(c));x.stroke();
+  x.setLineDash([6,5]);chalk(x,COL.org,2);x.beginPath();for(let i=0;i<ef.P;i++){const v=li(ef.xs[i]);i?x.lineTo(X(ef.xs[i]),Y(v)):x.moveTo(X(ef.xs[i]),Y(v))}x.stroke();x.setLineDash([]);
+  chalk(x,COL.yel,2.2);x.beginPath();for(let i=0;i<ef.P;i++){const v=ef.base[i]-ef.cum[i][K];i?x.lineTo(X(ef.xs[i]),Y(v)):x.moveTo(X(ef.xs[i]),Y(v))}x.stroke();
+  label(x,'π(x) 台阶',L+10,T+16,COL.ink,'left');label(x,'Li(x) 基音',L+10,T+36,COL.org,'left');label(x,'基音 + '+K+' 个零点的泛音',L+10,T+56,COL.yel,'left');
+  let err=0;for(let i=0;i<ef.P;i++){const xx=ef.xs[i],fr=xx-Math.floor(xx);if(fr<.08||fr>.92)continue;err=Math.max(err,Math.abs(ef.base[i]-ef.cum[i][K]-piF(xx)))}
+  $('s9r').innerHTML=K?`加了前 ${K} 个零点（第 ${K} 个高度约 ${RZ[K-1].toFixed(2)}）。避开台阶跳跃的地方，黄线和台阶最多差 <em>${err.toFixed(2)}</em>。`:`还没加零点：黄线是只用基音得到的光滑曲线，和台阶最多差 <em>${err.toFixed(2)}</em>。`;
+});
+$('s9k').addEventListener('input',e=>{k9=+e.target.value;$('s9o').textContent=KS[k9];draw9()});$('s9o').textContent=KS[k9];
+document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{xm9=+b.dataset.x;draw9()}));
+
+const c10=$('c10');let a10=.5,b10=14.1;
+const draw10=canvasFig(c10,(x,W,H)=>{const L=40,B=30,T=14,l0=0,l1=8;
+  const X=v=>L+(v-l0)/(l1-l0)*(W-L-12),Y=v=>T+(1.1-v)/2.2*(H-T-B);
+  axes(x,X,Y,l0,l1,-1.1,1.1,[],[-1,-.5,0,.5,1],W,H,L,B);
+  x.font='13px "Noto Serif",serif';x.fillStyle=COL.dim;x.textAlign='center';for(let e=0;e<=8;e+=(W<520?2:1))x.fillText(e?'10'+'⁰¹²³⁴⁵⁶⁷⁸'[e]:'1',X(e),H-B+18);
+  label(x,'x（对数刻度）',W-14,H-B-8,COL.dim,'right',13);
+  for(const sg of [1,-1]){x.setLineDash([5,5]);chalk(x,COL.blue,1.6);x.beginPath();for(let px=L;px<=W-12;px+=2){const lg=(px-L)/(W-L-12)*8,v=sg*Math.pow(10,lg*(a10-1));px===L?x.moveTo(px,Y(v)):x.lineTo(px,Y(v))}x.stroke();x.setLineDash([])}
+  chalk(x,COL.yel,2);x.beginPath();for(let px=L;px<=W-12;px+=.75){const lg=(px-L)/(W-L-12)*8,xx=Math.pow(10,lg),v=Math.pow(xx,a10-1)*Math.cos(b10*Math.log(xx));px===L?x.moveTo(px,Y(v)):x.lineTo(px,Y(v))}x.stroke();
+  label(x,'包络 ±x^(a−1)：响度',W-14,T+16,COL.blue,'right',13);
+  const env=Math.pow(10,8*(a10-1));
+  $('s10r').innerHTML=`到 x = 10⁸ 时，这个泛音只剩主旋律的 <em>${env<1e-3?env.toExponential(1).replace('e','×10^'):(env*100).toFixed(env>.1?0:2)+'%'}</em>。`+(a10>=.995?' a = 1：永远不变小，素数定理就会失败。':Math.abs(a10-.5)<.005?' a = ½：就是黎曼猜想说的情况。':'');
+});
+function set10(){$('s10ao').textContent=fmt(a10,2);$('s10bo').textContent=fmt(b10,1);draw10()}
+$('s10a').addEventListener('input',e=>{a10=+e.target.value;set10()});$('s10b').addEventListener('input',e=>{b10=+e.target.value;set10()});
+
+const c11=$('c11');const E11=[];{for(let i=0;i<=500;i++){const xx=Math.pow(10,2+5*i/500);E11.push([xx,Math.abs(piF(xx)-li(xx))])}}
+const draw11=canvasFig(c11,(x,W,H)=>{const L=46,B=30,T=14,l0=2,l1=7,y0=-1,y1=6;
+  const X=v=>L+(Math.log10(v)-l0)/(l1-l0)*(W-L-12),Y=v=>T+(y1-Math.log10(Math.max(v,.1)))/(y1-y0)*(H-T-B);
+  chalk(x,COL.faint,1);x.font='13px "Noto Serif",serif';x.fillStyle=COL.dim;
+  for(let e=y0;e<=y1;e++){x.beginPath();x.moveTo(L,Y(10**e));x.lineTo(W-8,Y(10**e));x.stroke();x.textAlign='right';x.fillText(e<0?'0.1':e===0?'1':'10'+'⁰¹²³⁴⁵⁶'[e],L-6,Y(10**e)+4)}
+  for(let e=l0;e<=l1;e++){x.textAlign='center';x.fillText('10'+'⁰¹²³⁴⁵⁶⁷'[e],X(10**e),H-B+18)}
+  x.setLineDash([3,4]);chalk(x,COL.dim,1);x.beginPath();x.moveTo(X(2657),T);x.lineTo(X(2657),H-B);x.stroke();x.setLineDash([]);
+  label(x,'2657',X(2657)+4,H-B-8,COL.dim,'left',12.5);
+  const curve=(f,col,w,dash)=>{x.setLineDash(dash||[]);chalk(x,col,w);x.beginPath();for(let i=0;i<=200;i++){const xx=10**(l0+(l1-l0)*i/200),v=f(xx);i?x.lineTo(X(xx),Y(v)):x.moveTo(X(xx),Y(v))}x.stroke();x.setLineDash([])};
+  curve(v=>v/Math.log(v),COL.org,2,[6,5]);curve(v=>Math.sqrt(v)*Math.log(v)/(8*Math.PI),COL.blue,2.2);
+  chalk(x,COL.yel,1.6);x.beginPath();E11.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+  label(x,'x / ln x',X(10**5.6),Y(10**5.6/Math.log(10**5.6))-10,COL.org,'center',13);
+  label(x,'√x · ln x / 8π',X(10**6.2),Y(Math.sqrt(10**6.2)*Math.log(10**6.2)/(8*Math.PI))-12,COL.blue,'center',13);
+  label(x,'|π(x) − Li(x)|',X(10**4.6),Y(4),COL.yel,'center',13);
+});
+{const x6=1e6,p6=piF(x6),l6=li(x6),x7=1e7,p7=piF(x7),l7=li(x7);
+ $('s11r').innerHTML=`x = 10⁶：π(x) = <em>${p6.toLocaleString()}</em>，Li(x) ≈ <em>${Math.round(l6).toLocaleString()}</em>，差 <em>${Math.round(l6-p6)}</em>；上界 √x·ln x/8π ≈ <em>${Math.round(Math.sqrt(x6)*Math.log(x6)/(8*Math.PI))}</em>；而 x/ln x ≈ <em>${Math.round(x6/Math.log(x6)).toLocaleString()}</em>。<br>x = 10⁷：π(x) = <em>${p7.toLocaleString()}</em>，差 <em>${Math.round(l7-p7)}</em>，上界 ≈ <em>${Math.round(Math.sqrt(x7)*Math.log(x7)/(8*Math.PI)).toLocaleString()}</em>。黎曼猜想把误差从几万压到了几百。`}
+
+/* ================= part 6: status ================= */
+function read12(){const n=+$('c12n').value,a=n**3,b=(n+1)**3;let c=0,first=0;for(let m=a+1;m<b;m++)if(!SV8[m]){c++;if(!first)first=m}
+  $('c12no').textContent=n;$('c12r').innerHTML=`${a.toLocaleString()} 到 ${b.toLocaleString()} 之间有 <em>${c.toLocaleString()}</em> 个素数，第一个是 <em>${first.toLocaleString()}</em>。区间长 ${(b-a).toLocaleString()}，而黎曼猜想预言的最大空隙只有约 ${Math.round(Math.sqrt(b)*Math.log(b)).toLocaleString()}。`}
+$('c12n').addEventListener('input',read12);
+function mpow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r}
+function mr(){const out=$('mrR');let s=$('mrN').value.trim().replace(/[ ,_]/g,'');
+  if(!/^\d{1,40}$/.test(s)){out.textContent='请输入一个不超过 40 位的正整数。';return}
+  const n=BigInt(s);if(n<4n){out.textContent=n>=2n?'是素数。':'1 不是素数。';return}
+  if(n%2n===0n){out.textContent='偶数，是合数。';return}
+  let d=n-1n,r=0;while(d%2n===0n){d/=2n;r++}
+  const ln=s.length*Math.LN10+Math.log(+('0.'+s.slice(0,15))),lim=Math.min(Math.floor(2*ln*ln),Number(n-2n));
+  for(let a=2;a<=lim;a++){const A=BigInt(a);let x=mpow(A,d,n);if(x===1n||x===n-1n)continue;let ok=false;for(let i=1;i<r;i++){x=x*x%n;if(x===n-1n){ok=true;break}}
+    if(!ok){out.innerHTML=`<b>合数</b>：底数 a = ${a} 就把它揭穿了。`+(s==='561'?' 561 = 3 × 11 × 17 是“卡迈克尔数”，能骗过更简单的费马测试，却骗不过米勒–拉宾。':'');return}}
+  out.innerHTML=`测完了全部 ${lim-1} 个底数（2 到 ${lim}），都没发现破绽：若广义黎曼猜想成立，它<b>一定是素数</b>。`}
+$('mrGo').addEventListener('click',mr);$('mrN').addEventListener('keydown',e=>{if(e.key==='Enter')mr()});
+document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{$('mrN').value=b.dataset.n;mr()}));
+
+const R4=[];{let d=0;for(let n=3;n<=100000;n++){if(!SV8[n])d+=n%4===3?1:-1;if(n%50===0)R4.push([n,d])}}
+const c12=$('c12');
+const draw12=canvasFig(c12,(x,W,H)=>{const L=34,B=26,T=10,ym=Math.max(...R4.map(p=>p[1]))*1.1;
+  const X=v=>L+v/100000*(W-L-10),Y=v=>T+(ym-v)/(ym+8)*(H-T-B);
+  axes(x,X,Y,0,1e5,-8,ym,[],[0,20,40],W,H,L,B);x.textAlign='center';x.fillText('0',X(0),H-B+18);x.fillText('5 万',X(5e4),H-B+18);x.textAlign='right';x.fillText('10 万',W-10,H-B+18);
+  chalk(x,COL.dim,1);x.beginPath();x.moveTo(L,Y(0));x.lineTo(W-10,Y(0));x.stroke();
+  chalk(x,COL.yel,1.6);x.beginPath();R4.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+  dot(x,X(26861),Y(-1),4,COL.red);label(x,'26861：第一次被反超',X(26861)+8,Y(-1)+16,COL.red,'left',12.5);
+  label(x,'（模 4 余 3）−（余 1）的个数',L+6,T+14,COL.yel,'left',12.5);
+});
+{const cnt={1:0,3:0,7:0,9:0};for(let n=7;n<=NMAX;n++)if(!SV8[n])cnt[n%10]++;const mx=Math.max(...Object.values(cnt));
+ $('digits').innerHTML='<div class="row h" style="grid-template-columns:7em minmax(0,1fr) 6em"><span>1000 万以内</span><span></span><span style="text-align:right">个数</span></div>'+[1,3,7,9].map(d=>`<div class="row" style="grid-template-columns:7em minmax(0,1fr) 6em"><span>尾数 ${d}</span><div class="bar" style="width:${(cnt[d]/mx*100).toFixed(2)}%;background:${d===3||d===7?'var(--org)':'var(--blue)'}"></div><span class="v">${cnt[d].toLocaleString()}</span></div>`).join('')+`<p class="read" style="margin:6px 0 0">3 和 7 合计比 1 和 9 多 <em>${(cnt[3]+cnt[7]-cnt[1]-cnt[9]).toLocaleString()}</em> 个。差距很小，但方向几乎从不改变。</p>`}
+
+const VER=[[1859,3,'黎曼'],[1903,15,'Gram'],[1914,79,'Backlund'],[1925,138,'Hutchinson'],[1935,195,'Titchmarsh'],[1953,1104,'图灵'],[1956,25000,'Lehmer'],[1968,3.5e6,'Rosser 等'],[1979,8.1e7,'Brent'],[1986,1.5e9,'van de Lune 等'],[2001,1e10,'van de Lune'],[2004,9e11,'ZetaGrid'],[2004.6,1e13,'Gourdon'],[2020,1.2363e13,'Platt & Trudgian']];
+const c13=$('c13');
+const draw13=canvasFig(c13,(x,W,H)=>{const L=46,B=30,T=14,y0=0,y1=14,t0=1850,t1=2030;
+  const X=v=>L+(v-t0)/(t1-t0)*(W-L-12),Y=v=>T+(y1-Math.log10(v))/(y1-y0)*(H-T-B);
+  chalk(x,COL.faint,1);x.font='13px "Noto Serif",serif';x.fillStyle=COL.dim;
+  for(let e=0;e<=12;e+=3){x.beginPath();x.moveTo(L,Y(10**e));x.lineTo(W-8,Y(10**e));x.stroke();x.textAlign='right';x.fillText(e?'10'+(e>9?'¹'+'⁰¹²'[e-10]:'⁰¹²³⁴⁵⁶⁷⁸⁹'[e]):'1',L-6,Y(10**e)+4)}
+  for(const t of (W<520?[1850,1950,2026]:[1850,1900,1950,2000,2026])){x.textAlign='center';x.fillText(t,X(t),H-B+18)}
+  chalk(x,COL.yel,2);x.beginPath();VER.forEach((p,i)=>{if(i){x.lineTo(X(p[0]),Y(VER[i-1][1]))}i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))});x.lineTo(X(2026),Y(VER[VER.length-1][1]));x.stroke();
+  VER.forEach(p=>dot(x,X(p[0]),Y(p[1]),3.5,COL.yel));
+  const show=W<520?['图灵','Platt & Trudgian']:['Gram','图灵','Rosser 等','van de Lune 等','ZetaGrid','Platt & Trudgian'];
+  VER.forEach(p=>{if(!show.includes(p[2]))return;const right=p[0]<1990;label(x,p[2]+' '+(p[1]>=1e8?(p[1]/1e8>=1e4?(p[1]/1e12).toFixed(p[1]<1e13?1:1)+' 万亿':(p[1]/1e8).toFixed(0)+' 亿'):p[1]>=1e4?(p[1]/1e4).toFixed(0)+' 万':p[1]),X(p[0])+(right?8:-8),Y(p[1])+(right?16:-10),COL.ink,right?'left':'right',12.5)});
+  label(x,'1914 哈代：½ 线上有无穷多个零点',X(1914)+6,Y(10**12.4),COL.blue,'left',12.5);
+  x.setLineDash([3,4]);chalk(x,COL.blue,1.2);x.beginPath();x.moveTo(X(1914),Y(10**12.4)-4);x.lineTo(X(1914),H-B);x.stroke();x.setLineDash([]);
+});
+const PROP=[[1942,'Selberg',2,'> 0'],[1974,'Levinson',34.74,'34.74%'],[1989,'Conrey',40.88,'40.88%'],[2011,'Bui–Conrey–Young',41.05,'41.05%'],[2012,'冯绍继',41.28,'41.28%'],[2020,'Pratt 等',41.73,'41.7%'],[2026,'Claude（Alpöge–Furman）',67.25,'67.25%'],[2026.9,'Alpöge + Claude：完整证明',100,'100%']];
+$('prop').innerHTML='<div class="row h" style="grid-template-columns:3.2em minmax(0,1fr) 4.6em"><span>年份</span><span>谁 · ½ 线上零点的比例（0–100%）</span><span></span></div>'+PROP.map(p=>`<div class="row prow" style="grid-template-columns:3.2em minmax(0,1fr) 4.6em"><span class="m">${Math.floor(p[0])}</span><div><div style="font-size:13.5px;color:var(--dim)">${p[1]}</div><div class="bar" style="width:${p[2]}%;background:${p[0]>=2026?(p[2]===100?'var(--grn)':'var(--yel)'):'var(--org)'}"></div></div><span class="v">${p[3]}</span></div>`).join('');
+read12();set10();mr();
+
+set2(1.05,6);draw3();read5();readPts();
+}
+</script>
+</body>
+</html>

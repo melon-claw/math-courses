@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章 Galois 群、p 进数与 Frobenius · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="cur" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 11 章</div><h1>Galois 群、p 进数与 Frobenius</h1></div><nav class="ltoc"><a href="#s11-1">11.1 Galois 群</a><a href="#s11-2">11.2 Frobenius：素数的指纹</a><a href="#s11-3">11.3 一个非交换的互反律</a><a href="#s11-4">11.4 <span class="math inline">\(\ell\)</span> 进整数</a><a href="#s11-5">11.5 分圆特征：第一个 ℓ 进表示</a><a href="#s11-6">11.6 分歧、惯性与局部 Galois 群</a><a href="#s11-7">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>复习域扩张与 Galois 群，认识“绝对 Galois 群” <span class="math inline">\(G_\Q=\mathrm{Gal}(\bar\Q/\Q)\)</span>：它是数论中最重要、也最神秘的群。</li>
+<li>理解 Frobenius 元素：素数 <span class="math inline">\(p\)</span> 在 Galois 群里留下的“指纹”，以及 Chebotarev 密度定理。</li>
+<li>用 <span class="math inline">\(x^3-x-1\)</span> 的例子看到：Frobenius 的分布可以由一个模形式控制（Hecke 的权 1 例子），这是模性的最小版本。</li>
+<li>认识 <span class="math inline">\(\ell\)</span> 进整数 <span class="math inline">\(\Z_\ell\)</span>，并用它定义分圆特征 <span class="math inline">\(\chi_\ell\)</span>：第一个“<span class="math inline">\(\ell\)</span> 进 Galois 表示”。</li>
+<li>掌握“非分歧”“惯性群”的含义：Ribet 定理就是关于“在某个素数处是否分歧”的定理。</li>
+</ul>
+<p>前置：第 3–4 章（<span class="math inline">\(\Z[\omega]\)</span>、<span class="math inline">\(\Z[\zeta_p]\)</span>、理想）；同余、原根（姊妹教程第 5–6 章）。姊妹教程第 20 章（Galois 理论、分圆域、Frobenius）和第 21 章（<span class="math inline">\(p\)</span> 进数）讲得更详细，本章是面向费马大定理的精简版。</p>
+</div>
+<p>到第 10 章为止，我们比较的是两串数：<span class="math inline">\(a_p(E)\)</span> 和 <span class="math inline">\(a_p(f)\)</span>。要证明它们相等，需要一个更有结构的舞台，在那里椭圆曲线和模形式都表现为同一种对象。这个舞台是 <strong>Galois 群的表示</strong>。本章先搭舞台：Galois 群和 Frobenius；下一章把演员请上来。</p>
+<h2 id="s11-1">11.1 Galois 群</h2>
+<p>设 <span class="math inline">\(K/\Q\)</span> 是有限次的 Galois 扩张（例如某个有理系数多项式的全部根生成的域）。<span class="math inline">\(K\)</span> 的<strong>Galois 群</strong> <span class="math inline">\(\mathrm{Gal}(K/\Q)\)</span> 是所有保持加法、乘法、并且固定 <span class="math inline">\(\Q\)</span> 的双射 <span class="math inline">\(\sigma:K\to K\)</span> 构成的群。<span class="math inline">\(\sigma\)</span> 把多项式的根映到根，所以 Galois 群就是“根的置换中保持所有代数关系的那些”。</p>
+<table>
+<thead>
+<tr class="header">
+<th>域 <span class="math inline">\(K\)</span></th>
+<th><span class="math inline">\(\mathrm{Gal}(K/\Q)\)</span></th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Q(i)\)</span></td>
+<td><span class="math inline">\(\Z/2\)</span></td>
+<td><span class="math inline">\(i\mapsto\pm i\)</span>（恒等与复共轭）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q(\sqrt d)\)</span></td>
+<td><span class="math inline">\(\Z/2\)</span></td>
+<td><span class="math inline">\(\sqrt d\mapsto\pm\sqrt d\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Q(\zeta_n)\)</span></td>
+<td><span class="math inline">\((\Z/n)^\times\)</span></td>
+<td><span class="math inline">\(\sigma_a:\zeta_n\mapsto\zeta_n^a\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(x^3-2\)</span> 的分裂域 <span class="math inline">\(\Q(\sqrt[3]2,\omega)\)</span></td>
+<td><span class="math inline">\(S_3\)</span></td>
+<td>三个根的全部置换</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x^3-x-1\)</span> 的分裂域</td>
+<td><span class="math inline">\(S_3\)</span></td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>表 11.1　几个 Galois 群（姊妹教程第 20 章）。</p>
+<p>把所有有限 Galois 扩张一起考虑，得到<strong>代数闭包</strong> <span class="math inline">\(\bar\Q\)</span>（所有代数数）和 <span class="math display">\[G_\Q=\mathrm{Gal}(\bar\Q/\Q).\]</span> 它是一个无限群，但是“由有限群拼成的”（射有限群，profinite group）：知道一个元素 <span class="math inline">\(\sigma\in G_\Q\)</span>，就等于知道它在每个有限扩张上的作用，而且这些作用彼此相容。<span class="math inline">\(G_\Q\)</span> 包含了 <span class="math inline">\(\Q\)</span> 上所有代数数之间的所有对称性。我们对它的整体结构所知甚少；<strong>研究 <span class="math inline">\(G_\Q\)</span> 的主要方法，是看它如何作用在各种具体的有限维空间上</strong>，也就是它的表示。</p>
+<h2 id="s11-2">11.2 Frobenius：素数的指纹</h2>
+<p>设 <span class="math inline">\(K=\Q(\alpha)\)</span>，<span class="math inline">\(\alpha\)</span> 是首一整系数多项式 <span class="math inline">\(g(x)\)</span> 的根，<span class="math inline">\(K/\Q\)</span> 是 Galois 扩张。对不整除 <span class="math inline">\(g\)</span> 的判别式的素数 <span class="math inline">\(p\)</span>（称 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(K\)</span> 中<strong>非分歧</strong>），存在一个特殊的 Galois 元素 <span class="math inline">\(\mathrm{Frob}_p\)</span>，它在模 <span class="math inline">\(p\)</span> 的意义下就是“<span class="math inline">\(p\)</span> 次方映射”： <span class="math display">\[\mathrm{Frob}_p(\beta)\equiv\beta^p\pmod{\mathfrak p}\quad\text{对 }K\text{ 的所有代数整数 }\beta.\]</span> 这里 <span class="math inline">\(\mathfrak p\)</span> 是 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(K\)</span> 中的一个素理想因子（第 4 章）。换一个 <span class="math inline">\(\mathfrak p\)</span>，<span class="math inline">\(\mathrm{Frob}_p\)</span> 会被共轭，所以 <span class="math inline">\(\mathrm{Frob}_p\)</span> 作为一个<strong>共轭类</strong>是良定义的。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（分圆域）</span></div>
+<p>在 <span class="math inline">\(\Q(\zeta_n)\)</span> 中，<span class="math inline">\(p\nmid n\)</span> 时 <span class="math inline">\(\mathrm{Frob}_p=\sigma_p:\zeta_n\mapsto\zeta_n^p\)</span>。所以“<span class="math inline">\(\mathrm{Frob}_p\)</span> 是哪个元素”<strong>只依赖于 <span class="math inline">\(p\bmod n\)</span></strong>。这就是分圆域的“互反律”。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（二次域）</span></div>
+<p>在 <span class="math inline">\(\Q(\sqrt d)\)</span> 中，<span class="math inline">\(\mathrm{Frob}_p(\sqrt d)\equiv(\sqrt d)^p=d^{(p-1)/2}\sqrt d\equiv\left(\frac dp\right)\sqrt d\)</span>（Euler 判别法）。所以 <span class="math inline">\(\mathrm{Frob}_p\)</span> 是恒等还是共轭，由 Legendre 符号 <span class="math inline">\(\left(\frac dp\right)\)</span> 决定。二次互反律说这又只依赖 <span class="math inline">\(p\)</span> 模 <span class="math inline">\(4|d|\)</span>。</p>
+</div>
+<p><strong>Frobenius 与“模 <span class="math inline">\(p\)</span> 有几个根”</strong>：<span class="math inline">\(\mathrm{Frob}_p\)</span> 作为根的置换，它的不动点个数等于 <span class="math inline">\(g(x)\)</span> 模 <span class="math inline">\(p\)</span> 的根的个数。更一般地，<span class="math inline">\(\mathrm{Frob}_p\)</span> 的轮换型等于 <span class="math inline">\(g(x)\)</span> 模 <span class="math inline">\(p\)</span> 的不可约因子的次数型。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Chebotarev 密度定理（1922））</span></div>
+<p>对 <span class="math inline">\(\mathrm{Gal}(K/\Q)\)</span> 的每个共轭类 <span class="math inline">\(C\)</span>，满足 <span class="math inline">\(\mathrm{Frob}_p\in C\)</span> 的素数 <span class="math inline">\(p\)</span> 的比例（密度）为 <span class="math inline">\(\#C/\#\mathrm{Gal}(K/\Q)\)</span>。</p>
+</div>
+<p>所以每个 Galois 元素都会“作为某个素数的 Frobenius”出现无穷多次。这有一个关键推论：<strong>一个 Galois 表示由它在所有 <span class="math inline">\(\mathrm{Frob}_p\)</span> 上的迹决定</strong>（加上 Brauer–Nesbitt 定理）。这就是为什么比较 <span class="math inline">\(a_p\)</span> 足以比较整个表示。</p>
+<h2 id="s11-3">11.3 一个非交换的互反律</h2>
+<p>看多项式 <span class="math inline">\(g(x)=x^3-x-1\)</span>，判别式 <span class="math inline">\(-23\)</span>。它的分裂域的 Galois 群是 <span class="math inline">\(S_3\)</span>。对 <span class="math inline">\(p\ne23\)</span>，<span class="math inline">\(\mathrm{Frob}_p\)</span> 的类型由 <span class="math inline">\(g\)</span> 模 <span class="math inline">\(p\)</span> 的根数决定：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(g\)</span> 模 <span class="math inline">\(p\)</span> 的根数</th>
+<th><span class="math inline">\(\mathrm{Frob}_p\)</span> 的类型</th>
+<th>Chebotarev 密度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td>恒等</td>
+<td><span class="math inline">\(1/6\)</span></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>对换</td>
+<td><span class="math inline">\(1/2\)</span></td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>3-轮换</td>
+<td><span class="math inline">\(1/3\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>这次 <span class="math inline">\(\mathrm{Gal}=S_3\)</span> 不是交换群，“根数”<strong>不</strong>只依赖 <span class="math inline">\(p\)</span> 模某个数。那它依赖什么？Hecke 发现了答案：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke）</span></div>
+<p>对素数 <span class="math inline">\(p\neq23\)</span>， <span class="math display">\[\#\{x\in\F_p:\ x^3-x-1\equiv0\}-1=\text{（}q\prod_{n\ge1}(1-q^n)(1-q^{23n})\text{ 中 }q^p\text{ 的系数）}.\]</span></p>
+</div>
+<p>右边是 <span class="math inline">\(\eta(\tau)\eta(23\tau)\)</span>，一个<strong>权 1、水平 23</strong> 的模形式（带一个二次特征）。我们用计算机核对了 <span class="math inline">\(p&lt;400\)</span> 的全部素数。“<span class="math inline">\(p\)</span> 次方映射在根上如何置换”这个纯代数的信息，被一个上半平面上的解析函数完全控制。</p>
+<div class="widget" data-wid="ch11-hecke23"><div class="wcap">交互演示：x³ − x − 1 模 p 的根数与 η(τ)η(23τ) 的系数：一个非交换的互反律<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>这是 Galois 表示 <span class="math inline">\(\rho:\mathrm{Gal}\to S_3\hookrightarrow\mathrm{GL}_2(\C)\)</span>（<span class="math inline">\(S_3\)</span> 的二维表示）的模性：<span class="math inline">\(\operatorname{tr}\rho(\mathrm{Frob}_p)\)</span> = 根数 <span class="math inline">\(-1\)</span> = 模形式的系数。第 12 章：椭圆曲线给出 <span class="math inline">\(\mathrm{GL}_2\)</span> 的表示，模性定理说它们也被模形式控制，只是权从 1 变成 2。Langlands–Tunnell 定理（1980–1981）证明了所有“<span class="math inline">\(S_4\)</span> 型”的二维表示都是模的，<strong>这恰恰是 Wiles 证明的起点</strong>（第 14 章的 3-5 技巧）。</p>
+<h2 id="s11-4">11.4 <span class="math inline">\(\ell\)</span> 进整数</h2>
+<p>为了处理椭圆曲线，我们需要比 <span class="math inline">\(\C\)</span> 更“算术”的系数。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（ℓ 进整数）</span></div>
+<p>设 <span class="math inline">\(\ell\)</span> 是素数。一个 <strong><span class="math inline">\(\ell\)</span> 进整数</strong>是一串相容的余数 <span class="math display">\[x=(x_1,x_2,x_3,\dots),\qquad x_n\in\Z/\ell^n,\quad x_{n+1}\equiv x_n\pmod{\ell^n}.\]</span> 全体记为 <span class="math inline">\(\Z_\ell\)</span>，加法乘法逐分量进行。等价地，它是形式级数 <span class="math inline">\(\sum_{k\ge0}c_k\ell^k\)</span>（<span class="math inline">\(0\le c_k&lt;\ell\)</span>）。</p>
+</div>
+<p><span class="math inline">\(\Z\subset\Z_\ell\)</span>（整数 <span class="math inline">\(m\)</span> 对应 <span class="math inline">\((m\bmod\ell,m\bmod\ell^2,\dots)\)</span>）。但 <span class="math inline">\(\Z_\ell\)</span> 大得多：例如在 <span class="math inline">\(\Z_5\)</span> 中，<span class="math inline">\(-1=4+4\cdot5+4\cdot5^2+\cdots\)</span>，而且 <span class="math inline">\(\sqrt{-1}\)</span> 存在（因为 <span class="math inline">\(2^2\equiv-1\pmod5\)</span>，由 Hensel 引理可以逐步提升到模 <span class="math inline">\(5^n\)</span>）。</p>
+<p><span class="math inline">\(\Z_\ell\)</span> 的分式域记为 <span class="math inline">\(\Q_\ell\)</span>。<span class="math inline">\(\ell\)</span> 进绝对值 <span class="math inline">\(|x|_\ell=\ell^{-v_\ell(x)}\)</span> 让“被 <span class="math inline">\(\ell\)</span> 的高次幂整除”变成“很小”。姊妹教程第 21 章详细讲了 Ostrowski 定理、Hensel 引理和乘积公式。</p>
+<div class="widget" data-wid="ch11-padic"><div class="wcap">交互演示：ℓ 进展开：看 −1、1/3、√−1 等在 Z_ℓ 中的“无穷位数”，以及 Hensel 提升如何一位一位算出平方根<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p><strong>为什么费马大定理需要 <span class="math inline">\(\Z_\ell\)</span>？</strong> 第 5 章说 <span class="math inline">\(E[\ell^n]\cong(\Z/\ell^n)^2\)</span>。把所有 <span class="math inline">\(n\)</span> 拼起来，得到 <span class="math inline">\(\Z_\ell^2\)</span>（第 12 章的 Tate 模）。Galois 群在上面的作用给出 <span class="math inline">\(2\times2\)</span> 的 <span class="math inline">\(\Z_\ell\)</span> 系数矩阵。而模 <span class="math inline">\(\ell\)</span> 的信息（<span class="math inline">\(n=1\)</span>）就是“<span class="math inline">\(\bmod\ell\)</span> 影子” <span class="math inline">\(\bar\rho\)</span>。<strong><span class="math inline">\(\Z_\ell\)</span> 是从“模 <span class="math inline">\(\ell\)</span> 的影子”到“完整的表示”的桥梁</strong>：Wiles 的形变理论研究的正是一个模 <span class="math inline">\(\ell\)</span> 表示有多少种方式提升到 <span class="math inline">\(\Z_\ell\)</span>。</p>
+<h2 id="s11-5">11.5 分圆特征：第一个 ℓ 进表示</h2>
+<p><span class="math inline">\(\ell^n\)</span> 次单位根 <span class="math inline">\(\mu_{\ell^n}=\{\zeta:\zeta^{\ell^n}=1\}\)</span> 是 <span class="math inline">\(\Z/\ell^n\)</span> 阶循环群。<span class="math inline">\(\sigma\in G_\Q\)</span> 把单位根映到单位根，所以 <span class="math inline">\(\sigma(\zeta)=\zeta^{a_n(\sigma)}\)</span>，<span class="math inline">\(a_n(\sigma)\in(\Z/\ell^n)^\times\)</span>。这些 <span class="math inline">\(a_n\)</span> 相容，拼成 <span class="math display">\[\chi_\ell:\ G_\Q\to\Z_\ell^\times,\]</span> 称为 <strong><span class="math inline">\(\ell\)</span> 进分圆特征</strong>。它是一个一维的 <span class="math inline">\(\ell\)</span> 进 Galois 表示。</p>
+<p>对 <span class="math inline">\(p\ne\ell\)</span>：<span class="math inline">\(\mathrm{Frob}_p(\zeta)=\zeta^p\)</span>，所以 <span class="math display">\[\chi_\ell(\mathrm{Frob}_p)=p.\]</span> 第 12 章：椭圆曲线的 <span class="math inline">\(\ell\)</span> 进表示的<strong>行列式</strong>就是 <span class="math inline">\(\chi_\ell\)</span>，所以 <span class="math inline">\(\det\rho_{E,\ell}(\mathrm{Frob}_p)=p\)</span>。这就是第 6 章 <span class="math inline">\(\alpha\bar\alpha=p\)</span> 的 Galois 解释。</p>
+<h2 id="s11-6">11.6 分歧、惯性与局部 Galois 群</h2>
+<p>对每个素数 <span class="math inline">\(p\)</span>，有一个<strong>局部 Galois 群</strong> <span class="math inline">\(G_{\Q_p}=\mathrm{Gal}(\bar\Q_p/\Q_p)\)</span>，它可以看成 <span class="math inline">\(G_\Q\)</span> 的子群（<strong>分解群</strong>，在共轭意义下）。它有一个正规子群 <span class="math inline">\(I_p\)</span>，称为<strong>惯性群</strong>，满足 <span class="math display">\[G_{\Q_p}/I_p\cong\mathrm{Gal}(\bar\F_p/\F_p)\cong\hat\Z,\]</span> 由 Frobenius（<span class="math inline">\(x\mapsto x^p\)</span>）生成。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（非分歧）</span></div>
+<p><span class="math inline">\(G_\Q\)</span> 的表示 <span class="math inline">\(\rho\)</span> 称为<strong>在 <span class="math inline">\(p\)</span> 处非分歧</strong>（unramified at <span class="math inline">\(p\)</span>），如果 <span class="math inline">\(\rho(I_p)=\{1\}\)</span>。此时 <span class="math inline">\(\rho(\mathrm{Frob}_p)\)</span> 是良定义的（共轭意义下）。</p>
+</div>
+<p>直观上，“<span class="math inline">\(\rho\)</span> 在 <span class="math inline">\(p\)</span> 处分歧”意味着 <span class="math inline">\(\rho\)</span> 所对应的那些代数数在 <span class="math inline">\(p\)</span> 处有“坏行为”（判别式被 <span class="math inline">\(p\)</span> 整除）。</p>
+<ul>
+<li>分圆特征 <span class="math inline">\(\chi_\ell\)</span> 在 <span class="math inline">\(p\ne\ell\)</span> 处非分歧（<span class="math inline">\(\Q(\zeta_{\ell^n})\)</span> 的判别式只含 <span class="math inline">\(\ell\)</span>）。</li>
+<li>第 12 章：<span class="math inline">\(\rho_{E,\ell}\)</span> 在 <span class="math inline">\(p\nmid\ell N_E\)</span> 处非分歧（好约化 ⇒ 非分歧，Néron–Ogg–Shafarevich 判别法）。</li>
+<li><strong>第 13 章的关键</strong>：Frey 曲线在 <span class="math inline">\(p\mid abc\)</span> 处坏约化，所以 <span class="math inline">\(\rho_{E,\ell}\)</span> 在那里分歧；但它的<strong>模 <span class="math inline">\(p\)</span> 约化 <span class="math inline">\(\bar\rho_{E,p}\)</span></strong> 却在那里<strong>非分歧</strong>。Ribet 定理把“模 <span class="math inline">\(p\)</span> 非分歧”翻译成“可以把这个素数从水平里拿掉”。</li>
+</ul>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（分歧 = 水平）</span></div>
+<p>对模形式 <span class="math inline">\(f\)</span> 的 Galois 表示，<span class="math inline">\(\rho_{f,\ell}\)</span> 在哪些素数处分歧，恰好由 <span class="math inline">\(f\)</span> 的水平 <span class="math inline">\(N\)</span> 决定（<span class="math inline">\(p\mid N\)</span> 的那些）。所以“水平”是“分歧”在模形式一侧的名字，“导子”是它在椭圆曲线一侧的名字。模性定理中“<span class="math inline">\(N_E\)</span> = 水平”就是这个对应。Serre 的猜想说：模 <span class="math inline">\(p\)</span> 表示 <span class="math inline">\(\bar\rho\)</span> 来自水平恰为“<span class="math inline">\(\bar\rho\)</span> 的导子”的模形式；Ribet 证明了这一点中最关键的情形。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】Galois 群、分圆域、Frobenius、Chebotarev：姊妹教程第 20 章。GRH 证明中的 <span class="math inline">\(E=K(\zeta)\)</span>、惰性素数的 Frobenius 是复共轭，都用到这些。</li>
+<li>【标准】<span class="math inline">\(p\)</span> 进数、Hensel：姊妹教程第 21 章；GRH 证明中 <span class="math inline">\(p\)</span> 进大小与乘积公式是核心工具，FLT 证明中 <span class="math inline">\(\Z_\ell\)</span> 是 Galois 表示的系数环。</li>
+<li>【标准】Hecke 的 <span class="math inline">\(\eta(\tau)\eta(23\tau)\)</span> 是 Langlands–Tunnell 定理（二维 Artin 表示的模性）的最简单例子；Wiles 用 Langlands–Tunnell 处理模 3 表示（第 14 章）。</li>
+<li>【标准】“非分歧 ⇔ 可降水平”是 Ribet 定理的核心（第 13 章）。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><span class="math inline">\(G_\Q=\mathrm{Gal}(\bar\Q/\Q)\)</span> 是所有代数数的对称群；通过表示来研究它。</li>
+<li><span class="math inline">\(\mathrm{Frob}_p\)</span>：模 <span class="math inline">\(p\)</span> 意义下的 <span class="math inline">\(p\)</span> 次方映射；在 <span class="math inline">\(\Q(\zeta_n)\)</span> 中只依赖 <span class="math inline">\(p\bmod n\)</span>；Chebotarev 说每个类都以正密度出现。</li>
+<li><span class="math inline">\(x^3-x-1\)</span> 的 Frobenius 由 <span class="math inline">\(\eta(\tau)\eta(23\tau)\)</span> 控制：非交换的互反律、模性的最小版本。</li>
+<li><span class="math inline">\(\Z_\ell\)</span>：相容余数串；是 Galois 表示的系数环。分圆特征 <span class="math inline">\(\chi_\ell(\mathrm{Frob}_p)=p\)</span>。</li>
+<li>惯性群 <span class="math inline">\(I_p\)</span>；非分歧 ⇔ <span class="math inline">\(\rho(I_p)=1\)</span>；分歧的素数 ↔︎ 水平/导子。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>写出 <span class="math inline">\(\mathrm{Gal}(\Q(\zeta_5)/\Q)\)</span> 的全部元素，并说明它为什么是循环群 <span class="math inline">\(\Z/4\)</span>。</li>
+<li>在 <span class="math inline">\(\Q(\zeta_8)\)</span> 中，<span class="math inline">\(\mathrm{Frob}_3\)</span>、<span class="math inline">\(\mathrm{Frob}_5\)</span>、<span class="math inline">\(\mathrm{Frob}_7\)</span> 分别是什么？</li>
+<li>对 <span class="math inline">\(g(x)=x^3-x-1\)</span>，求它模 5、模 7、模 59 的根数，并与 <span class="math inline">\(\eta(\tau)\eta(23\tau)\)</span> 的系数（演示中可查）比较。</li>
+<li>证明：<span class="math inline">\(\mathrm{Frob}_p\)</span> 作为根的置换，不动点个数等于 <span class="math inline">\(g\)</span> 模 <span class="math inline">\(p\)</span> 的根数。（提示：<span class="math inline">\(\mathrm{Frob}_p(\alpha)\equiv\alpha^p\)</span>，而 <span class="math inline">\(\alpha\in\F_p\)</span> 当且仅当 <span class="math inline">\(\alpha^p=\alpha\)</span>。）</li>
+<li>在 <span class="math inline">\(\Z_5\)</span> 中计算 <span class="math inline">\(1/3\)</span> 的前四位 5 进数字。</li>
+<li>用 Hensel 引理求 <span class="math inline">\(\sqrt{-1}\)</span> 在 <span class="math inline">\(\Z_5\)</span> 中模 <span class="math inline">\(5^3\)</span> 的值（从 <span class="math inline">\(2\)</span> 出发）。</li>
+<li>★ 证明 <span class="math inline">\(\chi_\ell(\mathrm{Frob}_p)=p\)</span> 与 <span class="math inline">\(\det\rho_{E,\ell}(\mathrm{Frob}_p)=p\)</span>（第 12 章）和第 6 章的 <span class="math inline">\(\alpha\bar\alpha=p\)</span> 一致。</li>
+<li>★ Chebotarev 预言 <span class="math inline">\(x^3-x-1\)</span> 在约 <span class="math inline">\(1/3\)</span> 的素数模下没有根。用演示统计 <span class="math inline">\(p&lt;2000\)</span> 的比例。</li>
+</ol>
+</div>
+<h2 id="s11-7">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(\sigma_a:\zeta\mapsto\zeta^a\)</span>，<span class="math inline">\(a=1,2,3,4\)</span>；<span class="math inline">\((\Z/5)^\times\)</span> 由 2 生成（<span class="math inline">\(2,4,3,1\)</span>），所以是循环群。</li>
+<li><span class="math inline">\(\sigma_3,\sigma_5,\sigma_7\)</span>：<span class="math inline">\(\zeta_8\mapsto\zeta_8^3,\zeta_8^5,\zeta_8^7\)</span>。<span class="math inline">\((\Z/8)^\times\cong\Z/2\times\Z/2\)</span>，不是循环群。</li>
+<li>模 5：<span class="math inline">\(0,1,2,3,4\)</span> 代入得 <span class="math inline">\(-1,-1,5,23,59\)</span>，即 <span class="math inline">\(4,4,0,3,4\)</span>，只有 <span class="math inline">\(x=2\)</span> 是根，根数 1，系数 0。模 7：根数 1（<span class="math inline">\(x=5\)</span>：<span class="math inline">\(125-6=119=17\cdot7\)</span>），系数 0。模 59：根数 3，系数 2（59 是使 <span class="math inline">\(x^3-x-1\)</span> 完全分裂的最小素数）。</li>
+<li>若 <span class="math inline">\(\alpha\bmod\mathfrak p\)</span> 在 <span class="math inline">\(\F_p\)</span> 中，则 <span class="math inline">\(\alpha^p\equiv\alpha\)</span>，<span class="math inline">\(\mathrm{Frob}_p\)</span> 固定 <span class="math inline">\(\alpha\)</span>；反之亦然。根两两模 <span class="math inline">\(\mathfrak p\)</span> 不同（<span class="math inline">\(p\)</span> 不整除判别式）。</li>
+<li><span class="math inline">\(1/3\)</span>：<span class="math inline">\(3x\equiv1\pmod5\)</span>，<span class="math inline">\(x\equiv2\)</span>；继续得 <span class="math inline">\(1/3=2+3\cdot5+1\cdot5^2+3\cdot5^3+\cdots\)</span>（循环 <span class="math inline">\(3,1\)</span>）。</li>
+<li><span class="math inline">\(x_1=2\)</span>；<span class="math inline">\(x_2=2+5t\)</span>，<span class="math inline">\((2+5t)^2+1=5+20t+25t^2\equiv0\pmod{25}\)</span> ⇒ <span class="math inline">\(1+4t\equiv0\pmod5\)</span> ⇒ <span class="math inline">\(t=1\)</span>，<span class="math inline">\(x_2=7\)</span>；<span class="math inline">\(x_3=7+25s\)</span>，<span class="math inline">\(49+1+350s\equiv0\pmod{125}\)</span> ⇒ <span class="math inline">\(2+14s\equiv0\pmod5\)</span> ⇒ <span class="math inline">\(s=2\)</span>，<span class="math inline">\(x_3=57\)</span>。验证 <span class="math inline">\(57^2+1=3250=26\cdot125\)</span>。✓</li>
+<li><span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span>，而 <span class="math inline">\(\rho_{E,\ell}(\mathrm{Frob}_p)\)</span> 的特征值是 <span class="math inline">\(\alpha,\bar\alpha\)</span>，它们的积是行列式 <span class="math inline">\(p\)</span>。</li>
+<li>约 33%。</li>
+</ol>
+<div class="pn"><a href="ch10.html">← 第 10 章 L 函数与模性定理</a><span></span><a href="ch12.html">第 12 章 椭圆曲线与模形式的 Galois 表示 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch11.js"></script><script>GRHW.mountAll()</script></body></html>

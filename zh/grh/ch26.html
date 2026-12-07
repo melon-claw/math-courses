@@ -1,0 +1,572 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 26 章 Galois 表示、Ribet 方法与 Selmer 群 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="cur" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 26 章</div><h1>Galois 表示、Ribet 方法与 Selmer 群</h1></div><nav class="ltoc"><a href="#s26-1">26.1 表示：群到矩阵群的同态</a><a href="#s26-4">26.2 一维 Galois 表示：从 Dirichlet 特征到分圆特征</a><a href="#s26-8">26.3 Δ 的 ℓ 进表示：迹等于 Hecke 本征值</a><a href="#s26-9">26.4 模 ℓ 约化与 691</a><a href="#s26-13">26.5 群上同调 H¹：cocycle 与 coboundary</a><a href="#s26-18">26.6 上三角表示就是扩张类</a><a href="#s26-19">26.7 Ribet 引理：同余给出非分裂的格</a><a href="#s26-22">26.8 Herbrand–Ribet 定理：ℓ = 37 与 B₃₂</a><a href="#s26-26">26.9 Selmer 群：加了局部条件的 H¹</a><a href="#s26-31">26.10 回到证明：正则扭族与分母</a><a href="#s26-32">小结</a><a href="#s26-33">习题</a><a href="#s26-34">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>知道什么是群的<strong>表示</strong>（群到 <span class="math inline">\(GL_n\)</span> 的同态），会用迹、不变子空间、半单化来描述它；知道一维 Galois 表示的两类例子：Dirichlet 特征与 <strong><span class="math inline">\(\ell\)</span> 进分圆特征</strong> <span class="math inline">\(\chi_\ell:\operatorname{Gal}(\Q(\zeta_{\ell^\infty})/\Q)\to\Z_\ell^\times\)</span>，<span class="math inline">\(\operatorname{Frob}_p\mapsto p\)</span>。</li>
+<li>能准确陈述 <span class="math inline">\(\Delta\)</span> 的 <span class="math inline">\(\ell\)</span> 进 Galois 表示：<span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)=\tau(p)\)</span>，<span class="math inline">\(\det\rho(\operatorname{Frob}_p)=p^{11}\)</span>（Deligne，【标准】），理解“迹由 Frobenius 决定”的密度论证，知道 <code>grh-lean</code> 里的版本是弱化的。</li>
+<li>证明 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span> 与“<span class="math inline">\(\bar\rho_\Delta\)</span> 的半单化是 <span class="math inline">\(1\oplus\bar\chi^{11}\)</span>”等价；会用 cocycle/coboundary 定义 <span class="math inline">\(H^1\)</span>，证明“上三角表示 <span class="math inline">\(\leftrightarrow\)</span> 1-cocycle，非分裂 <span class="math inline">\(\leftrightarrow\)</span> 非零类”，并完整证明 <strong>Ribet 引理</strong>。</li>
+<li>能陈述 <strong>Herbrand–Ribet 定理</strong>并用 <span class="math inline">\(\ell=37\)</span>、<span class="math inline">\(B_{32}\)</span> 做数值核对；理解 <strong>Selmer 群</strong>是“加了局部条件的 <span class="math inline">\(H^1\)</span>”，类群是它的例子；知道辅助素数、tie、奇类与偶类这些 GUIDE 术语大致指什么。</li>
+<li>说清这些东西在 GRH 证明里的位置：定理 C 需要“正则扭族”，而 Selmer 群小保证同余数（denominator）小。</li>
+</ol>
+<p>前置：第 6 章（群、同态、商群）；第 12 章（有限交换群的特征）；第 15 章（矩阵、基变换、行列式）；第 19 章 19.7 节（类群）；第 20 章（Galois 群、分圆域、Frobenius 元 20.6–20.7 节、Chebotarev、CM 域与复共轭 20.8 节）；第 21 章（<span class="math inline">\(\Z_p\)</span> 与相容余数 21.5 节、Hensel 引理 21.6 节）；第 22 章（<span class="math inline">\(\Delta\)</span>、<span class="math inline">\(\tau(n)\)</span>、<span class="math inline">\(\sigma_{11}\)</span> 与 691）；第 23 章（Hecke 算子与本征值，只作引用）。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 视频第八章的最后一节 3:49:58 叫“还欠的一批货：正则扭族”，第九章 3:51:09 整章（“定理 C（下）：同余、Galois 表示与 Selmer 群”）都在还这笔账。定理 C 说“整的形式必然长”，它的证明要给一个行列式找<strong>下界</strong>，而下界里有两种可能的损失：一是 Hecke <span class="math inline">\(L\)</span> 值之比可能很小，二是某些投影可能带有很大的 <span class="math inline">\(\ell\)</span> 进<strong>分母</strong>。GUIDE 把后者叫 denominator，并注明它是“一个同余数”（a congruence number）【代码】。分母大，意味着 lift 与别的形式之间有很深的同余。本章要讲的链条是：同余 <span class="math inline">\(\Rightarrow\)</span>（Ribet 方法）Galois 表示里出现非分裂的上三角块 <span class="math inline">\(\Rightarrow\)</span> 一个非零的 Galois 上同调类 <span class="math inline">\(\Rightarrow\)</span> Selmer 群不小。倒过来读就是：<strong>只要 Selmer 群小，同余就浅，分母就小</strong>。<code>grh-lean</code> 的文件夹 <code>New/Congruences</code> 的副标题是“Lower bound: congruences”，其中各子文件夹依次是“Congruences and Galois representations”“Congruences to first order”“Anticyclotomic twists with small Selmer groups”（GUIDE）【代码】，正好是这条链的三个环节【推断】。</p>
+<p>这条链最早、最干净的例子是 Ribet 在 1976 年对 Herbrand 定理逆命题的证明，它的出发点就是第 22 章的同余 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span> 那一类现象。本章就以它为主线：先讲表示和 Galois 表示，再讲 691，然后把“上三角矩阵 <span class="math inline">\(\to\)</span> cocycle <span class="math inline">\(\to\)</span> 类群元素”这条线上每一步的初等部分完整证明，最后回到 <code>grh-lean</code>。</p>
+<h2 id="s26-1">26.1 表示：群到矩阵群的同态</h2>
+<h3 id="s26-2">定义</h3>
+<p>第 6 章讲过群同态，第 12 章讲过有限交换群的<strong>特征</strong>：同态 <span class="math inline">\(G\to\C^\times\)</span>。特征是“一维的”，把每个群元素变成一个非零数。把数换成可逆矩阵，就得到表示。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（表示）</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是群，<span class="math inline">\(F\)</span> 是域（或者像 <span class="math inline">\(\Z_\ell\)</span> 这样的环）。<span class="math inline">\(G\)</span> 在 <span class="math inline">\(F\)</span> 上的一个 <span class="math inline">\(n\)</span> 维<strong>表示</strong>（representation）是群同态 <span class="math display">\[\rho:G\to GL_n(F),\qquad \rho(gh)=\rho(g)\rho(h),\]</span> <span class="math inline">\(GL_n(F)\)</span> 是 <span class="math inline">\(F\)</span> 上 <span class="math inline">\(n\times n\)</span> 可逆矩阵组成的群。等价地说，<span class="math inline">\(G\)</span> 通过线性变换作用在向量空间 <span class="math inline">\(V=F^n\)</span> 上。两个表示 <span class="math inline">\(\rho,\rho&#39;\)</span> <strong>同构</strong>，如果存在可逆矩阵 <span class="math inline">\(P\)</span> 使 <span class="math inline">\(\rho&#39;(g)=P\rho(g)P^{-1}\)</span> 对一切 <span class="math inline">\(g\)</span> 成立（只是换了一组基）。</p>
+</div>
+<p>换基不改变特征多项式，所以<strong>迹</strong> <span class="math inline">\(\operatorname{tr}\rho(g)\)</span> 和行列式 <span class="math inline">\(\det\rho(g)\)</span> 是同构不变量。函数 <span class="math inline">\(g\mapsto\operatorname{tr}\rho(g)\)</span> 叫 <span class="math inline">\(\rho\)</span> 的<strong>特征标</strong>（character）。一维表示就是特征本身：<span class="math inline">\(GL_1(F)=F^\times\)</span>，迹就是它的值。<span class="math inline">\(\det\rho:G\to F^\times\)</span> 总是一个一维表示（第 15 章：<span class="math inline">\(\det(AB)=\det A\det B\)</span>）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（三个小例子）</span></div>
+<ol type="1">
+<li><strong>旋转。</strong> <span class="math inline">\(\Z/3\Z\to GL_2(\R)\)</span>，<span class="math inline">\(k\mapsto R^k\)</span>，<span class="math inline">\(R=\begin{pmatrix}-1/2&amp;-\sqrt3/2\\ \sqrt3/2&amp;-1/2\end{pmatrix}\)</span> 是旋转 <span class="math inline">\(120^\circ\)</span>。<span class="math inline">\(R^3=I\)</span>，所以这是同态。迹：<span class="math inline">\(\operatorname{tr}R^0=2\)</span>，<span class="math inline">\(\operatorname{tr}R=\operatorname{tr}R^2=-1\)</span>。</li>
+<li><strong>置换。</strong> <span class="math inline">\(S_3\)</span> 置换 <span class="math inline">\(F^3\)</span> 的三个坐标：<span class="math inline">\(\sigma\)</span> 把 <span class="math inline">\(e_i\)</span> 送到 <span class="math inline">\(e_{\sigma(i)}\)</span>。<span class="math inline">\(\operatorname{tr}\rho(\sigma)\)</span> 是 <span class="math inline">\(\sigma\)</span> 的不动点个数：恒等 <span class="math inline">\(3\)</span>，对换 <span class="math inline">\(1\)</span>，三轮换 <span class="math inline">\(0\)</span>。</li>
+<li><strong>上三角。</strong> <span class="math inline">\(\Z\to GL_2(\Q)\)</span>，<span class="math inline">\(k\mapsto\begin{pmatrix}1&amp;k\\0&amp;1\end{pmatrix}\)</span>。乘法 <span class="math inline">\(\begin{pmatrix}1&amp;a\\0&amp;1\end{pmatrix}\begin{pmatrix}1&amp;b\\0&amp;1\end{pmatrix}=\begin{pmatrix}1&amp;a+b\\0&amp;1\end{pmatrix}\)</span> 说明这是同态。迹恒为 <span class="math inline">\(2\)</span>，和平凡的二维表示 <span class="math inline">\(k\mapsto I\)</span> 一样，但两者不同构（<span class="math inline">\(I\)</span> 和别的矩阵不共轭）。</li>
+</ol>
+</div>
+<p>第 3 个例子是本章的主角的雏形：<strong>迹相同，表示却可以不同</strong>，差别藏在右上角。</p>
+<h3 id="s26-3">不变子空间、可约与半单化</h3>
+<p>子空间 <span class="math inline">\(W\subseteq V\)</span> 叫<strong>不变</strong>的，如果 <span class="math inline">\(\rho(g)W\subseteq W\)</span> 对一切 <span class="math inline">\(g\)</span>。若 <span class="math inline">\(V\)</span> 只有 <span class="math inline">\(0\)</span> 和 <span class="math inline">\(V\)</span> 两个不变子空间，<span class="math inline">\(\rho\)</span> 叫<strong>不可约</strong>（irreducible）。</p>
+<p>二维的情形最简单：有一条不变直线 <span class="math inline">\(Fv_1\)</span>，就把 <span class="math inline">\(v_1\)</span> 扩充成基 <span class="math inline">\(v_1,v_2\)</span>，在这组基下 <span class="math display">\[\rho(g)=\begin{pmatrix}\psi_1(g)&amp;b(g)\\0&amp;\psi_2(g)\end{pmatrix}.\]</span> 比较 <span class="math inline">\(\rho(gh)=\rho(g)\rho(h)\)</span> 的对角元，<span class="math inline">\(\psi_1,\psi_2:G\to F^\times\)</span> 都是一维表示：<span class="math inline">\(\psi_1\)</span> 是 <span class="math inline">\(G\)</span> 在直线 <span class="math inline">\(Fv_1\)</span> 上的作用，<span class="math inline">\(\psi_2\)</span> 是在商空间 <span class="math inline">\(V/Fv_1\)</span> 上的作用。<strong>“有不变直线”和“能写成上三角”是同一件事。</strong></p>
+<p>如果还能找到第二条不变直线（和 <span class="math inline">\(Fv_1\)</span> 不同），在这两条直线组成的基下 <span class="math inline">\(\rho\)</span> 是对角的，<span class="math inline">\(\rho\cong\psi_1\oplus\psi_2\)</span>，叫<strong>分裂</strong>（split）。否则叫<strong>非分裂</strong>。例 3 是非分裂的：<span class="math inline">\(\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\)</span> 的特征向量只有 <span class="math inline">\(e_1\)</span> 的倍数。</p>
+<p>一般地，把 <span class="math inline">\(V\)</span> 用一串不变子空间 <span class="math inline">\(0=V_0\subset V_1\subset\cdots\subset V_r=V\)</span> 切开，使每一段 <span class="math inline">\(V_i/V_{i-1}\)</span> 不可约，再把各段直和起来，得到的表示叫 <span class="math inline">\(\rho\)</span> 的<strong>半单化</strong>（semisimplification），记作 <span class="math inline">\(\rho^{\mathrm{ss}}\)</span>。它不依赖切法（Jordan–Hölder 定理，【标准】），而且和 <span class="math inline">\(\rho\)</span> 有相同的特征多项式：分块上三角矩阵的特征多项式是各对角块特征多项式之积。上面二维的情形，<span class="math inline">\(\rho^{\mathrm{ss}}=\psi_1\oplus\psi_2\)</span>，不管 <span class="math inline">\(b\)</span> 是什么。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Brauer–Nesbitt）</span></div>
+<p>【标准】设 <span class="math inline">\(F\)</span> 是域，<span class="math inline">\(\rho,\rho&#39;\)</span> 是有限维表示。若对一切 <span class="math inline">\(g\in G\)</span>，<span class="math inline">\(\rho(g)\)</span> 与 <span class="math inline">\(\rho&#39;(g)\)</span> 的特征多项式相同，则 <span class="math inline">\(\rho^{\mathrm{ss}}\cong\rho&#39;^{\mathrm{ss}}\)</span>。若 <span class="math inline">\(F\)</span> 的特征是 <span class="math inline">\(0\)</span>（或大于维数），只比较迹就够了。</p>
+</div>
+<p>所以<strong>特征多项式只能看见半单化</strong>。这是本章的第一个关键点：同余告诉我们的是迹，迹只能决定半单化，非分裂的上三角块这类更细的信息要另想办法（26.7 节的 Ribet 引理）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（模 3 时置换表示不再分裂）</span></div>
+<p>在 <span class="math inline">\(F=\Q\)</span> 上，<span class="math inline">\(S_3\)</span> 的置换表示有不变直线 <span class="math inline">\(L=F(1,1,1)\)</span> 和不变平面 <span class="math inline">\(W=\{x+y+z=0\}\)</span>，<span class="math inline">\(F^3=L\oplus W\)</span>。在 <span class="math inline">\(F=\F_3\)</span> 上情况变了：<span class="math inline">\(1+1+1=0\)</span>，所以 <span class="math inline">\(L\subset W\)</span>！取 <span class="math inline">\(W\)</span> 的基 <span class="math inline">\(v_1=(1,1,1)\)</span>，<span class="math inline">\(v_2=(1,-1,0)\)</span>，用对换 <span class="math inline">\((12)\)</span> 与三轮换 <span class="math inline">\((123)\)</span> 作用（<span class="math inline">\((123)\)</span> 把 <span class="math inline">\(e_1\mapsto e_2\mapsto e_3\mapsto e_1\)</span>），在 <span class="math inline">\(\F_3\)</span> 上算得 <span class="math display">\[\rho((12))=\begin{pmatrix}1&amp;0\\0&amp;-1\end{pmatrix},\qquad \rho((123))=\begin{pmatrix}1&amp;-1\\0&amp;1\end{pmatrix}.\]</span> （<span class="math inline">\((123)v_2=(0,1,-1)=-v_1+v_2\)</span>，因为模 <span class="math inline">\(3\)</span> 时 <span class="math inline">\(-(1,1,1)+(1,-1,0)=(0,-2,-1)=(0,1,-1)\)</span>。）对角线上是平凡特征 <span class="math inline">\(1\)</span> 和符号特征 <span class="math inline">\(\operatorname{sgn}\)</span>。它非分裂：另一条不变直线必须是 <span class="math inline">\(\rho((123))\)</span> 的特征直线，而这个幺幂矩阵只有 <span class="math inline">\(v_1\)</span> 一条。</p>
+</div>
+<p>这个例子说明：在特征 <span class="math inline">\(0\)</span> 里，有限群的表示总能拆成不可约的直和（<strong>Maschke 定理</strong>，【标准】，证明是对群求平均，要除以 <span class="math inline">\(|G|\)</span>）；但当 <span class="math inline">\(\ell\)</span> 整除 <span class="math inline">\(|G|\)</span> 时，模 <span class="math inline">\(\ell\)</span> 的表示可以“粘住”拆不开。Galois 表示模 <span class="math inline">\(\ell\)</span> 约化后出现的非分裂现象，和这里是同一类事情。</p>
+<h2 id="s26-4">26.2 一维 Galois 表示：从 Dirichlet 特征到分圆特征</h2>
+<h3 id="s26-5">有限的情形：Dirichlet 特征</h3>
+<p>第 20 章证明了 <span class="math inline">\(\operatorname{Gal}(\Q(\zeta_N)/\Q)\cong(\Z/N\Z)^\times\)</span>，<span class="math inline">\(\sigma_a(\zeta)=\zeta^a\)</span>，并且 <span class="math inline">\(p\nmid N\)</span> 时 <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>（20.7 节）。于是一个模 <span class="math inline">\(N\)</span> 的 Dirichlet 特征 <span class="math inline">\(\chi\)</span>（第 12 章 12.7 节）可以看成 Galois 群的一维表示： <span class="math display">\[\rho_\chi:\operatorname{Gal}(\Q(\zeta_N)/\Q)\cong(\Z/N\Z)^\times\xrightarrow{\ \chi\ }\C^\times,\qquad \rho_\chi(\operatorname{Frob}_p)=\chi(p).\]</span> 最熟悉的是 <span class="math inline">\(\chi_K\)</span>：<span class="math inline">\(\operatorname{Gal}(K/\Q)=\{1,\text{复共轭}\}\to\{\pm1\}\)</span>，<span class="math inline">\(\operatorname{Frob}_p\mapsto\chi_K(p)\)</span>（第 20 章 20.6 节的例子）。</p>
+<p>这样看，<span class="math inline">\(L\)</span> 函数也能用 Galois 的语言写： <span class="math display">\[L(s,\chi)=\prod_{p\nmid N}\frac1{1-\chi(p)p^{-s}}=\prod_{p\nmid N}\frac1{\det\bigl(1-\rho_\chi(\operatorname{Frob}_p)p^{-s}\bigr)}.\]</span> 右边这个写法对任何维数的表示都有意义。<strong>一个 Galois 表示在 Frobenius 元处的特征多项式，就是一个 <span class="math inline">\(L\)</span> 函数的 Euler 因子。</strong> 这是 Langlands 纲领（第 27 章）的一角。</p>
+<h3 id="s26-6">无限的情形：<span class="math inline">\(\ell\)</span> 进分圆特征</h3>
+<p>现在固定素数 <span class="math inline">\(\ell\)</span>，把所有 <span class="math inline">\(\ell^k\)</span> 次单位根一起考虑。对 <span class="math inline">\(\sigma\in\operatorname{Gal}(\overline\Q/\Q)\)</span> 和每个 <span class="math inline">\(k\)</span>，<span class="math inline">\(\sigma\)</span> 把本原 <span class="math inline">\(\ell^k\)</span> 次单位根送到本原 <span class="math inline">\(\ell^k\)</span> 次单位根，所以存在唯一的 <span class="math inline">\(a_k\in(\Z/\ell^k\Z)^\times\)</span> 使 <span class="math display">\[\sigma(\zeta)=\zeta^{a_k}\qquad\text{对一切满足 }\zeta^{\ell^k}=1\text{ 的 }\zeta.\]</span> （同一个 <span class="math inline">\(a_k\)</span> 对所有 <span class="math inline">\(\ell^k\)</span> 次单位根都对：它们都是某个本原根 <span class="math inline">\(\zeta_{\ell^k}\)</span> 的幂。）这些 <span class="math inline">\(a_k\)</span> 彼此<strong>相容</strong>：若 <span class="math inline">\(\zeta^{\ell^k}=1\)</span>，它也满足 <span class="math inline">\(\zeta^{\ell^{k+1}}=1\)</span>，所以 <span class="math inline">\(\zeta^{a_{k+1}}=\zeta^{a_k}\)</span>，即 <span class="math inline">\(a_{k+1}\equiv a_k\pmod{\ell^k}\)</span>。第 21 章 21.5 节说过：一列相容的余数恰好是一个 <span class="math inline">\(\ell\)</span> 进整数。所以：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（ℓ 进分圆特征）</span></div>
+<p><strong><span class="math inline">\(\ell\)</span> 进分圆特征</strong>（cyclotomic character）是 <span class="math display">\[\chi_\ell:\operatorname{Gal}(\overline\Q/\Q)\to\Z_\ell^\times,\qquad \sigma(\zeta)=\zeta^{\chi_\ell(\sigma)\bmod \ell^k}\quad(\zeta^{\ell^k}=1,\ k=1,2,\ldots).\]</span> 它只依赖于 <span class="math inline">\(\sigma\)</span> 在 <span class="math inline">\(\Q(\zeta_{\ell^\infty})=\bigcup_k\Q(\zeta_{\ell^k})\)</span> 上的限制，并给出同构 <span class="math inline">\(\operatorname{Gal}(\Q(\zeta_{\ell^\infty})/\Q)\cong\Z_\ell^\times\)</span>（每一层是第 20 章的 <span class="math inline">\((\Z/\ell^k\Z)^\times\)</span>）。它是同态：<span class="math inline">\(\sigma\tau(\zeta)=\sigma(\zeta^{b})=\zeta^{ab}\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Frobenius ↦ p）</span></div>
+<p>设 <span class="math inline">\(p\ne\ell\)</span> 是素数。则 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\zeta_{\ell^\infty})\)</span> 中不分歧，并且 <span class="math display">\[\chi_\ell(\operatorname{Frob}_p)=p\in\Z_\ell^\times.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对每个 <span class="math inline">\(k\)</span>，第 20 章 20.7 节的定理说 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\zeta_{\ell^k})\)</span> 中不分歧且 <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>，即 <span class="math inline">\(\operatorname{Frob}_p(\zeta)=\zeta^{p}\)</span>。所以 <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)\equiv p\pmod{\ell^k}\)</span> 对一切 <span class="math inline">\(k\)</span> 成立。<span class="math inline">\(\ell\)</span> 进整数由它的各层余数唯一决定，故 <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>。</p>
+</div>
+<p>注意 <span class="math inline">\(p\)</span> 本身是一个普通整数，它在 <span class="math inline">\(\Z_\ell\)</span> 里的展开是有限的。例如 <span class="math inline">\(\ell=5\)</span>、<span class="math inline">\(p=7\)</span>：<span class="math inline">\(7=2+1\cdot5\)</span>，各层余数是 <span class="math inline">\(7\bmod5=2\)</span>，<span class="math inline">\(7\bmod25=7\)</span>，<span class="math inline">\(7\bmod125=7\)</span>，……。Frobenius 元在 <span class="math inline">\(5\)</span> 次单位根上是 <span class="math inline">\(\zeta\mapsto\zeta^2\)</span>，在 <span class="math inline">\(25\)</span> 次、<span class="math inline">\(125\)</span> 次单位根上都是 <span class="math inline">\(\zeta\mapsto\zeta^7\)</span>。</p>
+<figure>
+<svg viewBox="0 0 720 330" font-family="sans-serif">
+<defs><marker id="ah26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker></defs><circle cx="170" cy="165" r="115" fill="none" stroke="#ccc"/><path d="M250.3,86.6 Q210.5,94.8 197.8,56.2" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M182.2,56.2 Q137.0,107.8 69.7,121.2" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M112.5,74.4 Q126.9,165.0 112.5,255.6" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M69.7,130.2 Q162.5,178.0 250.3,234.4" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M69.7,199.8 Q162.5,152.0 250.3,95.6" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M112.5,255.6 Q126.9,165.0 112.5,74.4" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M182.2,273.8 Q137.0,222.2 69.7,208.8" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><path d="M250.3,243.4 Q210.5,235.2 197.8,273.8" fill="none" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#ah26)"/><circle cx="285.0" cy="165.0" r="5" fill="#9aa4ae"/><text x="305.0" y="169.0" font-size="13" text-anchor="middle" fill="#9aa4ae">ζ⁰</text><circle cx="258.1" cy="91.1" r="5" fill="#1f2328"/><text x="273.4" y="82.2" font-size="13" text-anchor="middle" fill="#1f2328">ζ¹</text><circle cx="190.0" cy="51.7" r="5" fill="#1f2328"/><text x="193.4" y="36.1" font-size="13" text-anchor="middle" fill="#1f2328">ζ²</text><circle cx="112.5" cy="65.4" r="5" fill="#1d4ed8"/><text x="102.5" y="52.1" font-size="13" text-anchor="middle" fill="#1d4ed8">ζ³</text><circle cx="61.9" cy="125.7" r="5" fill="#1f2328"/><text x="43.1" y="122.8" font-size="13" text-anchor="middle" fill="#1f2328">ζ⁴</text><circle cx="61.9" cy="204.3" r="5" fill="#1f2328"/><text x="43.1" y="215.2" font-size="13" text-anchor="middle" fill="#1f2328">ζ⁵</text><circle cx="112.5" cy="264.6" r="5" fill="#1d4ed8"/><text x="102.5" y="285.9" font-size="13" text-anchor="middle" fill="#1d4ed8">ζ⁶</text><circle cx="190.0" cy="278.3" r="5" fill="#1f2328"/><text x="193.4" y="301.9" font-size="13" text-anchor="middle" fill="#1f2328">ζ⁷</text><circle cx="258.1" cy="238.9" r="5" fill="#1f2328"/><text x="273.4" y="255.8" font-size="13" text-anchor="middle" fill="#1f2328">ζ⁸</text><text x="330" y="70" font-size="13.5" fill="#1f2328">Frob₂ 作用在 μ₉ 上：ζ ↦ ζ²（因为 2 mod 9 = 2）</text><text x="330" y="98" font-size="13.5" fill="#1f2328">本原 9 次单位根（黑）：ζ→ζ²→ζ⁴→ζ⁸→ζ⁷→ζ⁵→ζ，一个 6-循环</text><text x="330" y="126" font-size="13.5" fill="#1f2328">3 次单位根（蓝）：ζ³ ↔︎ ζ⁶，一个 2-循环；ζ⁰ = 1 不动</text><text x="330" y="154" font-size="13.5" fill="#1f2328">2 在 (ℤ/9ℤ)ˣ 中的阶是 6 = φ(9)：2 在 ℚ(ζ₉) 中惰性</text><text x="330" y="182" font-size="13.5" fill="#1f2328">2 在 (ℤ/3ℤ)ˣ 中的阶是 2：2 在 ℚ(ζ₃) 中也惰性</text><text x="330" y="210" font-size="13.5" fill="#1f2328">χ₃(Frob₂) = 2 ∈ ℤ₃ˣ，各层余数 2 mod 3, 2 mod 9, 2 mod 27, …</text><text x="330" y="238" font-size="13.5" fill="#1f2328">对比 p = 7：7 ≡ 1 (mod 3)，Frob₇ 在 μ₃ 上平凡，</text><text x="330" y="266" font-size="13.5" fill="#1f2328">在 μ₉ 上 ζ ↦ ζ⁷，阶为 3</text>
+</svg>
+<figcaption>
+图 26.1　分圆特征的一层：素数 p 的 Frobenius 元在 ℓ^k 次单位根上的作用只由 p mod ℓ^k 决定（这里 ℓ^k = 9，p = 2）。
+</figcaption>
+</figure>
+<p>剩余次数也能直接读出：<span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\zeta_{\ell^k})\)</span> 中的剩余次数等于 <span class="math inline">\(p\)</span> 在 <span class="math inline">\((\Z/\ell^k\Z)^\times\)</span> 中的阶（第 20 章）。例如 <span class="math inline">\(7\)</span> 模 <span class="math inline">\(3\)</span> 的阶是 <span class="math inline">\(1\)</span>，模 <span class="math inline">\(9\)</span> 的阶是 <span class="math inline">\(3\)</span>（<span class="math inline">\(7,4,1\)</span>），所以 <span class="math inline">\(7\)</span> 在 <span class="math inline">\(\Q(\zeta_3)\)</span> 中完全分裂，在 <span class="math inline">\(\Q(\zeta_9)\)</span> 中每个素理想的剩余次数是 <span class="math inline">\(3\)</span>。</p>
+<div class="widget" data-wid="ch26-cyclo"><div class="wcap">交互演示：分圆特征的一层：选 ℓ、k 与素数 p，看 Frob_p 怎样按 ζ ↦ ζ^(p mod ℓ^k) 置换 ℓ^k 次单位根，读出 p 的 ℓ 进各层余数、轨道结构与剩余次数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s26-7">连续性：只讲直觉</h3>
+<p><span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 是无限群。我们要求 Galois 表示<strong>连续</strong>，精确定义要用 profinite 拓扑，这里只讲它的实际含义：</p>
+<blockquote>
+<p>对每个 <span class="math inline">\(k\)</span>，表示模 <span class="math inline">\(\ell^k\)</span> 之后只依赖于 <span class="math inline">\(\sigma\)</span> 在某个<strong>有限</strong> Galois 扩张 <span class="math inline">\(L_k/\Q\)</span> 上的限制。</p>
+</blockquote>
+<p>分圆特征正是如此：<span class="math inline">\(\chi_\ell\bmod\ell^k\)</span> 只依赖于 <span class="math inline">\(\sigma|_{\Q(\zeta_{\ell^k})}\)</span>。所以一个连续的 <span class="math inline">\(\ell\)</span> 进表示可以看成一串有限群的表示 <span class="math inline">\(\operatorname{Gal}(L_k/\Q)\to GL_n(\Z/\ell^k\Z)\)</span>，一层套一层，就像 <span class="math inline">\(\Z_\ell\)</span> 是一串 <span class="math inline">\(\Z/\ell^k\Z\)</span>。</p>
+<p>这条直觉马上给出一个重要推论。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（迹由 Frobenius 决定）</span></div>
+<p>设 <span class="math inline">\(\rho,\rho&#39;:\operatorname{Gal}(\overline\Q/\Q)\to GL_n(\Z_\ell)\)</span> 连续，并且除有限多个 <span class="math inline">\(p\)</span> 外，二者在 <span class="math inline">\(p\)</span> 处不分歧、<span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)=\operatorname{tr}\rho&#39;(\operatorname{Frob}_p)\)</span>。则 <span class="math inline">\(\operatorname{tr}\rho=\operatorname{tr}\rho&#39;\)</span> 处处成立。特征多项式同理。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>固定 <span class="math inline">\(k\)</span>，取有限 Galois 扩张 <span class="math inline">\(L\)</span> 使 <span class="math inline">\(\rho\bmod\ell^k\)</span> 和 <span class="math inline">\(\rho&#39;\bmod\ell^k\)</span> 都只依赖于在 <span class="math inline">\(L\)</span> 上的限制。任给 <span class="math inline">\(\sigma\)</span>，由 Chebotarev 密度定理（第 20 章 20.7 节），<span class="math inline">\(\sigma|_L\)</span> 所在的共轭类里有无穷多个 <span class="math inline">\(\operatorname{Frob}_p|_L\)</span>，其中总有不在例外集里的 <span class="math inline">\(p\)</span>。迹是共轭不变的，所以 <span class="math inline">\(\operatorname{tr}\rho(\sigma)\equiv\operatorname{tr}\rho(\operatorname{Frob}_p)=\operatorname{tr}\rho&#39;(\operatorname{Frob}_p)\equiv\operatorname{tr}\rho&#39;(\sigma)\pmod{\ell^k}\)</span>。对一切 <span class="math inline">\(k\)</span> 成立，故相等。</p>
+</div>
+<p>一句话：<strong>Frobenius 元在 Galois 群里“处处稠密”，连续函数由它们在 Frobenius 处的值决定</strong>。<code>grh-lean</code> 里反复用的正是这个论证。例如 <code>New/Congruences/GaloisRepresentations/SelmerHypotheses</code> 里引理 <code>avatar_conjGal_mul_avatar</code> 的证明第一行注释是“Both sides are continuous, so by density it suffices to check most Frobenius elements”（两边都连续，由稠密性只需检查大多数 Frobenius 元）【代码】。GUIDE 的术语表也解释了 <code>mostFrobenii</code>：Frobenius 数据上的一个滤子，对大多数 Frobenius 成立的性质在一个稠密集上成立【代码】。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（代码里的分圆特征为什么带“逆”）</span></div>
+<p><code>grh-lean</code> 常用的是<strong>逆</strong>分圆特征 <code>cyclotomicInv</code>，并配合<strong>几何</strong> Frobenius（算术 Frobenius <span class="math inline">\(\operatorname{Frob}_p\)</span> 的逆）。引理 <code>New.Selmer.cyclotomicInv_frob</code> 说：在不整除 <span class="math inline">\(\ell\)</span> 的位处，逆分圆特征在几何 Frobenius 处的值是该位的范数 <span class="math inline">\(q\)</span>【代码】。这和上面的定理是一回事：<span class="math inline">\(\chi_\ell^{-1}(\operatorname{Frob}_p^{-1})=\chi_\ell(\operatorname{Frob}_p)=p\)</span>。两种约定在文献中都常见，读代码时要留意。</p>
+</div>
+<h2 id="s26-8">26.3 Δ 的 ℓ 进表示：迹等于 Hecke 本征值</h2>
+<p>第 22 章介绍了判别式模形式 <span class="math inline">\(\Delta(z)=q\prod_{n\ge1}(1-q^n)^{24}=\sum_{n\ge1}\tau(n)q^n\)</span>，前几个系数是</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(-1472\)</span></td>
+<td><span class="math inline">\(4830\)</span></td>
+<td><span class="math inline">\(-6048\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td><span class="math inline">\(84480\)</span></td>
+<td><span class="math inline">\(-113643\)</span></td>
+<td><span class="math inline">\(-115920\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>第 23 章 23.6 节讲了 Hecke 算子：<span class="math inline">\(\Delta\)</span> 是每个 <span class="math inline">\(T_p\)</span> 的本征形式，<span class="math inline">\(T_p\Delta=\tau(p)\Delta\)</span>，由此 <span class="math inline">\(\tau\)</span> 是积性的，并且 <span class="math inline">\(\tau(p^{k+1})=\tau(p)\tau(p^k)-p^{11}\tau(p^{k-1})\)</span>。用 <span class="math inline">\(L\)</span> 函数的语言， <span class="math display">\[\sum_{n\ge1}\frac{\tau(n)}{n^s}=\prod_p\frac1{1-\tau(p)p^{-s}+p^{11-2s}}.\]</span> Euler 因子的分母 <span class="math inline">\(1-\tau(p)X+p^{11}X^2\)</span> 叫 <span class="math inline">\(p\)</span> 处的 <strong>Hecke 多项式</strong>。把它和上一节的 <span class="math inline">\(\det(1-\rho(\operatorname{Frob}_p)X)\)</span> 对照：一个二维表示满足 <span class="math inline">\(\det(1-AX)=1-(\operatorname{tr}A)X+(\det A)X^2\)</span>。于是自然问：有没有二维 Galois 表示，在 <span class="math inline">\(\operatorname{Frob}_p\)</span> 处迹是 <span class="math inline">\(\tau(p)\)</span>、行列式是 <span class="math inline">\(p^{11}\)</span>？</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Deligne（1969））</span></div>
+<p>【标准】对每个素数 <span class="math inline">\(\ell\)</span>，存在连续表示 <span class="math display">\[\rho_{\Delta,\ell}:\operatorname{Gal}(\overline\Q/\Q)\to GL_2(\Z_\ell),\]</span> 它在每个 <span class="math inline">\(p\ne\ell\)</span> 处不分歧，并且 <span class="math display">\[\operatorname{tr}\rho_{\Delta,\ell}(\operatorname{Frob}_p)=\tau(p),\qquad \det\rho_{\Delta,\ell}(\operatorname{Frob}_p)=p^{11}\qquad(p\ne\ell).\]</span> 由 26.2 节的引理，<span class="math inline">\(\det\rho_{\Delta,\ell}=\chi_\ell^{11}\)</span>。这个表示在 <span class="math inline">\(\Q_\ell\)</span> 上不可约（【标准】）。</p>
+</div>
+<p>（“在 <span class="math inline">\(p\)</span> 处不分歧”保证 <span class="math inline">\(\rho(\operatorname{Frob}_p)\)</span> 的特征多项式是确定的：Frobenius 元本来只确定到共轭和惯性群，不分歧就是惯性群作用平凡。）Deligne 的构造用到 Kuga–Sato 簇（模曲线上万有椭圆曲线的纤维积）的 étale 上同调，远超本书范围，流水线的轮廓见第 27 章 27.7 节。1974 年他证明 Weil 猜想后，由此推出 Ramanujan 猜想 <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>【标准】：<span class="math inline">\(\rho(\operatorname{Frob}_p)\)</span> 的两个特征值的复绝对值都是 <span class="math inline">\(p^{11/2}\)</span>。比值 <span class="math inline">\(\tau(p)/(2p^{11/2})\)</span> 的数值表（都落在 <span class="math inline">\([-1,1]\)</span> 里）见第 27 章 27.3 节，那里还会讲它们的分布（Sato–Tate）。</p>
+<p>这个定理的分量是：<strong><span class="math inline">\(\tau(p)\)</span> 这个从 <span class="math inline">\(q\)</span> 展开里冒出来的整数，同时是一个 Galois 群元素作用的迹</strong>。一边是分析（模形式、上半平面），一边是算术（<span class="math inline">\(\overline\Q\)</span> 的对称）。第 27 章会把这种对应放进 Langlands 纲领的框架。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（对偶的痕迹）</span></div>
+<p>二阶可逆矩阵满足 <span class="math inline">\(\operatorname{tr}(A^{-1})=\operatorname{tr}A/\det A\)</span>（习题 2）。所以 <span class="math inline">\(\operatorname{tr}\rho_\Delta(g)=\chi_\ell(g)^{11}\operatorname{tr}\rho_\Delta(g^{-1})\)</span>：<span class="math inline">\(\rho_\Delta\)</span> 与它的对偶差一个 <span class="math inline">\(\chi_\ell^{11}\)</span> 的扭。证明里的表示是 CM 域 <span class="math inline">\(E\)</span> 上的，相应的关系叫“共轭自对偶”：<code>New.Selmer.isConjSelfDual_of_attached</code> 说与 Hecke 本征形式相伴的 <span class="math inline">\(n\)</span> 维表示满足 <span class="math inline">\(\operatorname{tr}r(g^c)=\chi(g)^{n-1}\operatorname{tr}r(g^{-1})\)</span>，<span class="math inline">\(\chi\)</span> 是逆分圆特征，<span class="math inline">\(g^c=cgc\)</span> 是用复共轭 <span class="math inline">\(c\)</span> 共轭；文件头说证明先在大多数 Frobenius 上得到这个关系（<span class="math inline">\(w\)</span> 与 <span class="math inline">\(\bar w\)</span> 处的 Hecke 算子互为对偶），再沿滤子 <code>mostFrobeniiAt</code> 推到每个 <span class="math inline">\(g\)</span>【代码】。这正是 26.2 节“迹由 Frobenius 决定”的论证。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 里的 Galois 表示是弱化的）</span></div>
+<p>GUIDE 第 1 节专门提醒：<code>Lib</code> 证明的是若干标准理论的<strong>弱化版本</strong>，够用即可。以 Galois 表示为例，原话是：Galois 表示只对<strong>大多数</strong> Frobenius 元与 Hecke 多项式匹配，而且是“对每个 <span class="math inline">\(\eta&gt;0\)</span>”的版本（<code>GaloisRep.Attached</code>）；局部多项式只是“杀死”表示，不必是特征多项式；也不构造 Weil–Deligne 表示【代码】。特征形式的 Galois 表示的总览在 <code>GaloisRep.sphericalCompat_std</code> 所在文件的文件头里（GUIDE）【代码】，<code>CONTENTS.md</code> 中 <code>Lib/GaloisRep/Main/AllRanks</code> 的标题是“在每个正秩中的本征形式的同型空间与相伴 Galois 表示”【代码】。“对每个 <span class="math inline">\(\eta&gt;0\)</span>”具体指什么，GUIDE 没有展开；我们的理解是：匹配不是对一切 <span class="math inline">\(p\)</span> 都证，而是对“除去一个可以任意小的部分”之外的 Frobenius 证，这对上面的稠密性论证已经足够【推断】。视频第十章 4:27:48 的标题“自守形式的 Galois 表示与两处弱化”讲的就是这件事。</p>
+</div>
+<p>所以和上面的 Deligne 定理相比，证明里用到的是：(1) 维数为 <span class="math inline">\(n\)</span> 的、CM 域 <span class="math inline">\(E\)</span> 上的表示，而不是 <span class="math inline">\(\Q\)</span> 上的二维表示；(2) 迹与 Hecke 多项式只在“大多数”Frobenius 处匹配。本章其余部分为了直观仍用 <span class="math inline">\(\Delta\)</span> 讲，读者要记住这层差别。</p>
+<h2 id="s26-9">26.4 模 ℓ 约化与 691</h2>
+<h3 id="s26-10">约化依赖于格，半单化不依赖</h3>
+<p><span class="math inline">\(\rho_{\Delta,\ell}\)</span> 的矩阵元在 <span class="math inline">\(\Z_\ell\)</span> 中，把每个矩阵元模 <span class="math inline">\(\ell\)</span>，得到<strong>模 <span class="math inline">\(\ell\)</span> 约化</strong> <span class="math display">\[\bar\rho:\operatorname{Gal}(\overline\Q/\Q)\to GL_2(\F_\ell).\]</span> （取个位 <span class="math inline">\(\Z_\ell\to\F_\ell\)</span> 是环同态，第 21 章 21.5 节，所以约化保持乘法。）但这里有一个容易忽略的选择：<span class="math inline">\(\rho\)</span> 本质上是 <span class="math inline">\(\Q_\ell^2\)</span> 上的线性作用，“矩阵元在 <span class="math inline">\(\Z_\ell\)</span> 中”指选了一个在群作用下不变的<strong>格</strong> <span class="math inline">\(T\subset\Q_\ell^2\)</span>（一个 <span class="math inline">\(\Z_\ell\)</span>-基张成的 <span class="math inline">\(\Z_\ell\)</span>-子模）。换一个不变格，就是用 <span class="math inline">\(GL_2(\Q_\ell)\)</span> 中的矩阵 <span class="math inline">\(P\)</span> 共轭，<span class="math inline">\(P\rho P^{-1}\)</span> 的矩阵元可能仍在 <span class="math inline">\(\Z_\ell\)</span> 中，但约化后可以不同构（26.7 节会看到具体例子）。</p>
+<p>不过特征多项式是共轭不变的，模 <span class="math inline">\(\ell\)</span> 约化后也不变。由 Brauer–Nesbitt，<strong><span class="math inline">\(\bar\rho\)</span> 的半单化 <span class="math inline">\(\bar\rho^{\mathrm{ss}}\)</span> 不依赖格的选取</strong>。</p>
+<h3 id="s26-11">691 的同余就是半单化</h3>
+<p>把 <span class="math inline">\(\bar\chi\)</span> 记作 <span class="math inline">\(\chi_\ell\bmod\ell\)</span>，它是 <span class="math inline">\(\operatorname{Gal}(\Q(\zeta_\ell)/\Q)\cong(\Z/\ell\Z)^\times\)</span> 上的恒等映射，<span class="math inline">\(\bar\chi(\operatorname{Frob}_p)=p\bmod\ell\)</span>。第 22 章 22.8 节的同余是 <span class="math display">\[\tau(n)\equiv\sigma_{11}(n)=\sum_{d\mid n}d^{11}\pmod{691}.\]</span> python 对 <span class="math inline">\(n\le1200\)</span> 全部验证无误。下面是前几个值模 691：</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\bmod691\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(667\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(601\)</span></td>
+<td><span class="math inline">\(684\)</span></td>
+<td><span class="math inline">\(171\)</span></td>
+<td><span class="math inline">\(531\)</span></td>
+<td><span class="math inline">\(178\)</span></td>
+<td><span class="math inline">\(372\)</span></td>
+<td><span class="math inline">\(168\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sigma_{11}(n)\bmod691\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(667\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(601\)</span></td>
+<td><span class="math inline">\(684\)</span></td>
+<td><span class="math inline">\(171\)</span></td>
+<td><span class="math inline">\(531\)</span></td>
+<td><span class="math inline">\(178\)</span></td>
+<td><span class="math inline">\(372\)</span></td>
+<td><span class="math inline">\(168\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="box thm"><div class="bl">定理<span class="bt">（同余 = 半单化）</span></div>
+<p>设 <span class="math inline">\(\ell=691\)</span>，<span class="math inline">\(\rho=\rho_{\Delta,691}\)</span>。下面两条等价：</p>
+<p><strong>（a）</strong> 对一切与 <span class="math inline">\(691\)</span> 互素的 <span class="math inline">\(n\)</span>，<span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span>；</p>
+<p><strong>（b）</strong> <span class="math inline">\(\bar\rho^{\mathrm{ss}}\cong1\oplus\bar\chi^{11}\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>（b）<span class="math inline">\(\Rightarrow\)</span>（a）</strong>：对 <span class="math inline">\(p\ne691\)</span>，<span class="math inline">\(\operatorname{tr}\bar\rho(\operatorname{Frob}_p)=\tau(p)\bmod691\)</span>，而 <span class="math inline">\(1\oplus\bar\chi^{11}\)</span> 在 <span class="math inline">\(\operatorname{Frob}_p\)</span> 处的迹是 <span class="math inline">\(1+p^{11}=\sigma_{11}(p)\)</span>。半单化不改变迹，所以 <span class="math inline">\(\tau(p)\equiv\sigma_{11}(p)\)</span>。再推到 <span class="math inline">\(p^k\)</span>：<span class="math inline">\(\tau(p^k)\)</span> 满足递推 <span class="math inline">\(\tau(p^{k+1})=\tau(p)\tau(p^k)-p^{11}\tau(p^{k-1})\)</span>，而 <span class="math inline">\(\sigma_{11}(p^k)=1+p^{11}+\cdots+p^{11k}\)</span> 满足同一个递推（把 <span class="math inline">\(\tau(p)\)</span> 换成 <span class="math inline">\(1+p^{11}\)</span>；直接验证 <span class="math inline">\((1+p^{11})\sigma_{11}(p^k)-p^{11}\sigma_{11}(p^{k-1})=\sigma_{11}(p^{k+1})\)</span>）。初值 <span class="math inline">\(k=0,1\)</span> 同余，所以全部同余。最后两边都是积性函数，推到一切与 <span class="math inline">\(691\)</span> 互素的 <span class="math inline">\(n\)</span>。</p>
+<p><strong>（a）<span class="math inline">\(\Rightarrow\)</span>（b）</strong>：取 <span class="math inline">\(n=p\)</span>，得 <span class="math inline">\(\operatorname{tr}\bar\rho(\operatorname{Frob}_p)=1+p^{11}=\operatorname{tr}(1\oplus\bar\chi^{11})(\operatorname{Frob}_p)\)</span>，行列式两边都是 <span class="math inline">\(p^{11}\)</span>。所以两者在每个 <span class="math inline">\(\operatorname{Frob}_p\)</span>（<span class="math inline">\(p\ne691\)</span>）处的特征多项式相同。由 26.2 节的引理（在 <span class="math inline">\(k=1\)</span> 层用 Chebotarev），特征多项式处处相同。由 Brauer–Nesbitt，<span class="math inline">\(\bar\rho^{\mathrm{ss}}\cong1\oplus\bar\chi^{11}\)</span>。</p>
+</div>
+<p>具体看 <span class="math inline">\(p=2\)</span>：特征多项式 <span class="math inline">\(X^2-\tau(2)X+2^{11}=X^2+24X+2048\)</span> 模 <span class="math inline">\(691\)</span> 的根是 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(666\)</span>，而 <span class="math inline">\(2^{11}=2048\equiv666\)</span>。<span class="math inline">\(p=3,5,7\)</span> 同样分解成 <span class="math inline">\((X-1)(X-p^{11})\)</span>。<strong>Galois 表示的特征值“模 691 退化成”<span class="math inline">\(1\)</span> 和 <span class="math inline">\(p^{11}\)</span></strong>，这就是同余的真正含义。</p>
+<h3 id="s26-12">别的“例外素数”</h3>
+<p>691 不是唯一的。对每个 <span class="math inline">\(\ell\)</span>，问 <span class="math inline">\(\bar\rho_{\Delta,\ell}\)</span> 是否可约，等价于问是否有整数 <span class="math inline">\(a,b\)</span>（<span class="math inline">\(a+b\equiv11\pmod{\ell-1}\)</span>，因为行列式是 <span class="math inline">\(\bar\chi^{11}\)</span>）使 <span class="math inline">\(\tau(p)\equiv p^a+p^b\pmod\ell\)</span> 对一切 <span class="math inline">\(p\ne\ell\)</span> 成立。python 对 <span class="math inline">\(p&lt;1200\)</span> 搜索：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\ell\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(691\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>拟合 <span class="math inline">\(\bar\rho^{\mathrm{ss}}=\bar\chi^a\oplus\bar\chi^b\)</span></td>
+<td><span class="math inline">\(1\oplus1\)</span></td>
+<td><span class="math inline">\(1\oplus\bar\chi\)</span></td>
+<td><span class="math inline">\(\bar\chi\oplus\bar\chi^2\)</span></td>
+<td><span class="math inline">\(\bar\chi\oplus\bar\chi^4\)</span></td>
+<td>无</td>
+<td>无</td>
+<td>无</td>
+<td><span class="math inline">\(1\oplus\bar\chi^{11}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>【标准】（Serre、Swinnerton-Dyer）<span class="math inline">\(\bar\rho_{\Delta,\ell}\)</span> 可约恰好当 <span class="math inline">\(\ell\in\{2,3,5,7,691\}\)</span>。<span class="math inline">\(\ell=23\)</span> 是另一种例外：<span class="math inline">\(\bar\rho_{\Delta,23}\)</span> 不可约，但像很小，同构于 <span class="math inline">\(S_3\)</span> 的二维表示（26.1 节例 2 去掉平凡部分）。这个 <span class="math inline">\(S_3\)</span> 是 <span class="math inline">\(\Q(\sqrt{-23})\)</span> 的 Hilbert 类域在 <span class="math inline">\(\Q\)</span> 上的 Galois 群，<span class="math inline">\(h(-23)=3\)</span>（第 19 章 19.7 节）【标准】。于是 <span class="math inline">\(\tau(p)\bmod23\)</span> 只取三个值：<span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\sqrt{-23})\)</span> 中惰性时 <span class="math inline">\(\equiv0\)</span>（Frobenius 是对换，迹 <span class="math inline">\(0\)</span>），<span class="math inline">\(p=x^2+23y^2\)</span> 时 <span class="math inline">\(\equiv2\)</span>（Frobenius 平凡），其余分裂素数 <span class="math inline">\(\equiv-1\)</span>（三轮换，迹 <span class="math inline">\(-1\)</span>）。<span class="math inline">\(p&lt;1200\)</span> 中这三类分别有 <span class="math inline">\(101,30,64\)</span> 个，比例 <span class="math inline">\(0.52,0.15,0.33\)</span>，与 Chebotarev 的预测 <span class="math inline">\(\frac12,\frac16,\frac13\)</span> 吻合（对照第 20 章 20.7 节的 <span class="math inline">\(S_3\)</span> 例子）。</p>
+<p>还可以说得更具体。这个 Hilbert 类域是多项式 <span class="math inline">\(x^3-x-1\)</span> 的分裂域（它的判别式是 <span class="math inline">\(-4\cdot(-1)^3-27=-23\)</span>）【标准】。第 20 章 20.7 节说过：Frobenius 作为三个根的置换，不动点个数等于多项式模 <span class="math inline">\(p\)</span> 的根数；而 <span class="math inline">\(S_3\)</span> 的二维表示的迹恰是“不动点个数减 <span class="math inline">\(1\)</span>”（26.1 节例 2：置换表示 <span class="math inline">\(=\)</span> 平凡 <span class="math inline">\(\oplus\)</span> 二维）。于是应当有 <span class="math display">\[\tau(p)\equiv\#\{x\bmod p:\ x^3-x-1\equiv0\}-1\pmod{23}\qquad(p\ne23).\]</span> python 对 <span class="math inline">\(p&lt;1200\)</span> 逐一核对，无一例外：根数为 <span class="math inline">\(3,1,0\)</span> 时 <span class="math inline">\(\tau(p)\bmod23\)</span> 分别是 <span class="math inline">\(2,0,-1\)</span>。例如 <span class="math inline">\(p=59=6^2+23\cdot1^2\)</span>，<span class="math inline">\(x^3-x-1\equiv0\pmod{59}\)</span> 的根是 <span class="math inline">\(4,13,42\)</span>，<span class="math inline">\(\tau(59)\equiv2\)</span>；<span class="math inline">\(p=13\)</span> 时无根，<span class="math inline">\(\tau(13)=-577738\equiv-1\pmod{23}\)</span>。一个模形式的系数，竟然由一个三次方程模 <span class="math inline">\(p\)</span> 的解数决定，这就是“Galois 表示”这个词的威力。</p>
+<div class="widget" data-wid="ch26-tau"><div class="wcap">交互演示：τ(p) 模 ℓ：选 ℓ，画出点 (p mod ℓ, τ(p) mod ℓ)；例外素数时点全部落在曲线 y = x^a + x^b 上（空心圈），ℓ = 23 时看三种值的频率，ℓ = 691 时同时逐个检验 τ(n) ≡ σ₁₁(n)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s26-13">26.5 群上同调 H¹：cocycle 与 coboundary</h2>
+<p>26.1 节的上三角矩阵右上角那个 <span class="math inline">\(b(g)\)</span> 满足什么规律？这一节先把规律抽出来，下一节再说明它就是右上角。</p>
+<h3 id="s26-14">定义</h3>
+<p>设 <span class="math inline">\(G\)</span> 是群，<span class="math inline">\(M\)</span> 是一个交换群（本章总是 <span class="math inline">\(\F_\ell\)</span> 或 <span class="math inline">\(\Z/\ell^k\Z\)</span> 上的向量空间/模），<span class="math inline">\(G\)</span> 线性地作用在 <span class="math inline">\(M\)</span> 上，记作 <span class="math inline">\(m\mapsto gm\)</span>。这样的 <span class="math inline">\(M\)</span> 叫 <strong><span class="math inline">\(G\)</span>-模</strong>。本章最常见的是一维的：<span class="math inline">\(M=\F_\ell\)</span>，<span class="math inline">\(g\)</span> 作用为乘以 <span class="math inline">\(\psi(g)\)</span>，<span class="math inline">\(\psi:G\to\F_\ell^\times\)</span> 是一个特征，记作 <span class="math inline">\(\F_\ell(\psi)\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（1-cocycle、1-coboundary 与 H¹）</span></div>
+<ul>
+<li>函数 <span class="math inline">\(c:G\to M\)</span> 叫 <strong>1-cocycle</strong>（上闭链），如果 <span class="math display">\[c(gh)=c(g)+g\,c(h)\qquad\text{对一切 }g,h\in G.\]</span> 全体 cocycle 组成一个交换群 <span class="math inline">\(Z^1(G,M)\)</span>。</li>
+<li>对 <span class="math inline">\(m\in M\)</span>，函数 <span class="math inline">\((\delta m)(g)=gm-m\)</span> 叫 <strong>1-coboundary</strong>（上边缘）。全体 coboundary 组成子群 <span class="math inline">\(B^1(G,M)\)</span>。</li>
+<li><strong>第一上同调群</strong> <span class="math inline">\(H^1(G,M)=Z^1(G,M)/B^1(G,M)\)</span>。</li>
+</ul>
+</div>
+<p>先验证 coboundary 确实是 cocycle：<span class="math inline">\((\delta m)(gh)=ghm-m=(gm-m)+g(hm-m)=(\delta m)(g)+g(\delta m)(h)\)</span>。在 cocycle 条件里取 <span class="math inline">\(g=h=1\)</span> 得 <span class="math inline">\(c(1)=0\)</span>。</p>
+<p><strong>作用平凡时</strong>，cocycle 条件变成 <span class="math inline">\(c(gh)=c(g)+c(h)\)</span>，即 <span class="math inline">\(c\)</span> 是群同态 <span class="math inline">\(G\to M\)</span>；coboundary 全是 <span class="math inline">\(0\)</span>。所以 <span class="math display">\[H^1(G,M)=\operatorname{Hom}(G,M)\qquad(G\text{ 平凡作用在 }M\text{ 上}).\]</span> 这是 26.8 节把类群写成 <span class="math inline">\(H^1\)</span> 的出发点。</p>
+<h3 id="s26-15">循环群</h3>
+<p>设 <span class="math inline">\(G=\Z/n\Z\)</span>，生成元 <span class="math inline">\(1\)</span> 作用为线性映射 <span class="math inline">\(s:M\to M\)</span>，<span class="math inline">\(s^n=1\)</span>。cocycle 由 <span class="math inline">\(v=c(1)\)</span> 决定：反复用 cocycle 条件， <span class="math display">\[c(k)=v+sv+\cdots+s^{k-1}v=(1+s+\cdots+s^{k-1})v.\]</span> 它要在 <span class="math inline">\(\Z/n\Z\)</span> 上良定义，需要 <span class="math inline">\(c(n)=c(0)=0\)</span>，即 <span class="math inline">\(Nv=0\)</span>，<span class="math inline">\(N=1+s+\cdots+s^{n-1}\)</span> 叫<strong>范数</strong>。反过来满足 <span class="math inline">\(Nv=0\)</span> 的 <span class="math inline">\(v\)</span> 都给出 cocycle。coboundary 对应 <span class="math inline">\(v=sm-m\)</span>。所以 <span class="math display">\[H^1(\Z/n\Z,M)=\{v:Nv=0\}\big/(s-1)M.\]</span> 对 <span class="math inline">\(M=\F_\ell(\psi)\)</span>，<span class="math inline">\(s\)</span> 是乘以 <span class="math inline">\(r=\psi(1)\)</span>：若 <span class="math inline">\(r\ne1\)</span>，<span class="math inline">\((s-1)\)</span> 可逆，<span class="math inline">\(H^1=0\)</span>；若 <span class="math inline">\(r=1\)</span>，<span class="math inline">\(N=n\)</span>，<span class="math inline">\(H^1=\F_\ell\)</span>（当 <span class="math inline">\(\ell\mid n\)</span>）或 <span class="math inline">\(0\)</span>（当 <span class="math inline">\(\ell\nmid n\)</span>）。</p>
+<h3 id="s26-16">两个“消失”引理</h3>
+<div class="box lem"><div class="bl">引理<span class="bt">（阶与 ℓ 互素的有限群：H¹ = 0（求平均））</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是有限群，<span class="math inline">\(|G|\)</span> 在 <span class="math inline">\(M\)</span> 上可逆（例如 <span class="math inline">\(M\)</span> 是 <span class="math inline">\(\F_\ell\)</span>-向量空间且 <span class="math inline">\(\ell\nmid|G|\)</span>）。则 <span class="math inline">\(H^1(G,M)=0\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(c\)</span> 是 cocycle。把 <span class="math inline">\(c(gh)=c(g)+g\,c(h)\)</span> 对 <span class="math inline">\(h\)</span> 求和：<span class="math inline">\(h\)</span> 跑遍 <span class="math inline">\(G\)</span> 时 <span class="math inline">\(gh\)</span> 也跑遍 <span class="math inline">\(G\)</span>，记 <span class="math inline">\(S=\sum_{h\in G}c(h)\)</span>，得 <span class="math inline">\(S=|G|\,c(g)+gS\)</span>。于是 <span class="math inline">\(c(g)=gm-m\)</span>，其中 <span class="math inline">\(m=-S/|G|\)</span>。所以 <span class="math inline">\(c=\delta m\)</span> 是 coboundary。</p>
+</div>
+<div class="box lem"><div class="bl">引理<span class="bt">（被标量作用的元素（Sah 引理的一个形式））</span></div>
+<p>设 <span class="math inline">\(\gamma\in G\)</span> 在 <span class="math inline">\(M\)</span> 上作用为乘以标量 <span class="math inline">\(\zeta\)</span>，且 <span class="math inline">\(\zeta-1\)</span> 在 <span class="math inline">\(M\)</span> 上可逆。则每个上同调类中<strong>恰有一个</strong> cocycle 满足 <span class="math inline">\(c(\gamma)=0\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>存在：给定 cocycle <span class="math inline">\(c\)</span>，令 <span class="math inline">\(m=(\zeta-1)^{-1}c(\gamma)\)</span>，则 <span class="math inline">\((c-\delta m)(\gamma)=c(\gamma)-(\zeta m-m)=0\)</span>，而 <span class="math inline">\(c-\delta m\)</span> 与 <span class="math inline">\(c\)</span> 同类。唯一：若两个同类的 cocycle 在 <span class="math inline">\(\gamma\)</span> 处都为 <span class="math inline">\(0\)</span>，它们的差是某个 <span class="math inline">\(\delta m\)</span>，且 <span class="math inline">\((\delta m)(\gamma)=(\zeta-1)m=0\)</span>，所以 <span class="math inline">\(m=0\)</span>，两者相同。</p>
+</div>
+<p>（若 <span class="math inline">\(\gamma\)</span> 还在 <span class="math inline">\(G\)</span> 的中心里，把 cocycle 条件用于 <span class="math inline">\(c(\gamma g)=c(g\gamma)\)</span> 可推出 <span class="math inline">\((\zeta-1)c=\delta(c(\gamma))\)</span>，从而 <span class="math inline">\(H^1=0\)</span>，见习题 5。这是 Sah 引理的经典形式。）<code>New/Congruences/Selmer/SelmerData</code> 的文件头写道：数据里包含一个 Galois 群元素 <span class="math inline">\(\gamma_*\)</span>，它在格上作用为标量 <span class="math inline">\(\zeta_*\)</span>，且 <span class="math inline">\(\zeta_*^2-1\)</span> 是单位；“<span class="math inline">\(H^1(E,W)\)</span> 中的一个类，与它的在 <span class="math inline">\(\gamma_*\)</span> 处为零的那个 cocycle 等同起来”；文件把 Sah 引理列为所用的已知结果【代码】。定义 <code>classRelations</code> 的注释也说，“在 <span class="math inline">\(\gamma_*=\)</span> <code>T.γ</code> 处为零”这一条“在每个上同调类里挑出一个 cocycle”【代码】。这正是上面的引理：代码里不处理商群，而是直接用这个唯一代表元【推断】。</p>
+<h3 id="s26-17">一个非平凡的例子：仿射群</h3>
+<p>上面两个引理说明，要 <span class="math inline">\(H^1\ne0\)</span>，群的阶必须被 <span class="math inline">\(\ell\)</span> 整除，而且不能有“被标量作用的中心元素”来捣乱。最小的好例子是<strong>仿射群</strong> <span class="math display">\[G=\operatorname{Aff}(\F_\ell)=\{x\mapsto ux+t:\ u\in\F_\ell^\times,\ t\in\F_\ell\},\qquad (u,t)(u&#39;,t&#39;)=(uu&#39;,\,ut&#39;+t),\]</span> 阶为 <span class="math inline">\(\ell(\ell-1)\)</span>。取 <span class="math inline">\(\psi(u,t)=u\)</span>，<span class="math inline">\(M=\F_\ell(\psi)\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（c(u,t) = t 是不可消去的 cocycle）</span></div>
+<p>令 <span class="math inline">\(c(u,t)=t\)</span>。验证 cocycle 条件：<span class="math inline">\(c((u,t)(u&#39;,t&#39;))=ut&#39;+t=c(u,t)+\psi(u,t)c(u&#39;,t&#39;)\)</span>。✓。它不是 coboundary：coboundary 形如 <span class="math inline">\((\delta m)(u,t)=(u-1)m\)</span>，在 <span class="math inline">\(u=1\)</span>、<span class="math inline">\(t\ne0\)</span> 处为 <span class="math inline">\(0\)</span>，而 <span class="math inline">\(c(1,t)=t\ne0\)</span>。所以 <span class="math inline">\(H^1(\operatorname{Aff}(\F_\ell),\F_\ell(\psi))\ne0\)</span>。用线性代数可以算出它恰是一维的；把 <span class="math inline">\(\psi\)</span> 换成 <span class="math inline">\(u\mapsto u^j\)</span>（<span class="math inline">\(j\not\equiv1\pmod{\ell-1}\)</span>）则 <span class="math inline">\(H^1=0\)</span>（python 对 <span class="math inline">\(\ell=3,5,7\)</span> 逐一核对）。<span class="math inline">\(\ell=3\)</span> 时 <span class="math inline">\(\operatorname{Aff}(\F_3)\cong S_3\)</span>，<span class="math inline">\(\psi\)</span> 就是符号特征，这个类正是 26.1 节模 3 置换表示里的那个。</p>
+</div>
+<p>这个例子还有算术意义：取 <span class="math inline">\(a\)</span> 不是 <span class="math inline">\(\ell\)</span> 次幂，<span class="math inline">\(\Q(\zeta_\ell,\sqrt[\ell]a)/\Q\)</span> 的 Galois 群就是 <span class="math inline">\(\operatorname{Aff}(\F_\ell)\)</span>（<span class="math inline">\(\sigma(\zeta_\ell)=\zeta_\ell^u\)</span>，<span class="math inline">\(\sigma(\sqrt[\ell]a)=\zeta_\ell^t\sqrt[\ell]a\)</span>）【标准】，<span class="math inline">\(\psi\)</span> 就是 <span class="math inline">\(\bar\chi\)</span>。<span class="math inline">\(c(\sigma)=t\)</span> 叫 <strong>Kummer cocycle</strong>：它是 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 的一个以 <span class="math inline">\(\F_\ell(\bar\chi)\)</span> 为系数的上同调类，“由 <span class="math inline">\(a\)</span> 开 <span class="math inline">\(\ell\)</span> 次方”得到。<code>CONTENTS.md</code> 中 <code>Lib/ClassField/GaloisCohomology/KummerCyclicClasses</code> 的标题含“Hilbert 90, Kummer cocycles”【代码】。</p>
+<div class="widget" data-wid="ch26-cocycle"><div class="wcap">交互演示：cocycle 计算器：选群（ℤ/n 或 Aff(𝔽_ℓ)）与特征 ψ，用 c = α·c₀ + β·(ψ−1) 组合出候选函数，逐对检验 cocycle 条件、搜索 coboundary，并用线性代数算出 Z¹、B¹、H¹ 的维数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>纸面读者可以看下表：<span class="math inline">\(\ell=3\)</span>，<span class="math inline">\(G=\operatorname{Aff}(\F_3)\)</span>（行 <span class="math inline">\(u\)</span>，列 <span class="math inline">\(t\)</span>），三个函数的值。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\((u,t)\)</span></th>
+<th><span class="math inline">\((1,0)\)</span></th>
+<th><span class="math inline">\((1,1)\)</span></th>
+<th><span class="math inline">\((1,2)\)</span></th>
+<th><span class="math inline">\((2,0)\)</span></th>
+<th><span class="math inline">\((2,1)\)</span></th>
+<th><span class="math inline">\((2,2)\)</span></th>
+<th>cocycle?</th>
+<th>coboundary?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(c=t\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(c=(u-1)\cdot1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>是</td>
+<td>是（<span class="math inline">\(m=1\)</span>）</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c=u-1+t\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td>是</td>
+<td>否，与第一行同类</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s26-18">26.6 上三角表示就是扩张类</h2>
+<p>现在说明 cocycle 就是上三角矩阵的右上角。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（上三角表示 ↔ cocycle）</span></div>
+<p>设 <span class="math inline">\(\psi_1,\psi_2:G\to F^\times\)</span> 是特征，<span class="math inline">\(b:G\to F\)</span> 是函数，<span class="math inline">\(\psi=\psi_1/\psi_2\)</span>。</p>
+<p><strong>（1）</strong> <span class="math inline">\(g\mapsto\begin{pmatrix}\psi_1(g)&amp;b(g)\\0&amp;\psi_2(g)\end{pmatrix}\)</span> 是同态，当且仅当 <span class="math inline">\(c=b/\psi_2\)</span> 是 <span class="math inline">\(F(\psi)\)</span> 中的 cocycle。</p>
+<p><strong>（2）</strong> 这个表示分裂（与 <span class="math inline">\(\psi_1\oplus\psi_2\)</span> 同构），当且仅当 <span class="math inline">\(c\)</span> 是 coboundary。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>（1）</strong> 矩阵乘积的右上角是 <span class="math inline">\(\psi_1(g)b(h)+b(g)\psi_2(h)\)</span>，所以同态条件就是 <span class="math display">\[b(gh)=\psi_1(g)b(h)+b(g)\psi_2(h)\]</span> （对角元自动相容，因为 <span class="math inline">\(\psi_i\)</span> 是特征）。两边除以 <span class="math inline">\(\psi_2(gh)=\psi_2(g)\psi_2(h)\)</span>： <span class="math display">\[c(gh)=\frac{\psi_1(g)}{\psi_2(g)}c(h)+c(g)=c(g)+\psi(g)c(h),\]</span> 正是 <span class="math inline">\(F(\psi)\)</span> 中的 cocycle 条件。</p>
+<p><strong>（2）</strong> 第一条直线 <span class="math inline">\(Fe_1\)</span> 已经不变（<span class="math inline">\(\psi_1\)</span>）。表示分裂，当且仅当还有一条不变直线，它不等于 <span class="math inline">\(Fe_1\)</span>，所以可以写成 <span class="math inline">\(F(m e_1+e_2)\)</span>。计算 <span class="math display">\[\rho(g)(me_1+e_2)=(\psi_1(g)m+b(g))e_1+\psi_2(g)e_2.\]</span> 它在直线 <span class="math inline">\(F(me_1+e_2)\)</span> 上，当且仅当它等于 <span class="math inline">\(\psi_2(g)(me_1+e_2)\)</span>，即 <span class="math inline">\(b(g)=\psi_2(g)m-\psi_1(g)m\)</span>，两边除以 <span class="math inline">\(\psi_2(g)\)</span>：<span class="math inline">\(c(g)=m-\psi(g)m=(\delta(-m))(g)\)</span>。所以“存在这样的 <span class="math inline">\(m\)</span>”恰好是“<span class="math inline">\(c\)</span> 是 coboundary”。</p>
+</div>
+<p>换基 <span class="math inline">\(e_2\mapsto e_2+me_1\)</span> 把 <span class="math inline">\(c\)</span> 改变一个 coboundary（证明 (2) 的计算），所以<strong>上三角表示（保持第一条直线、不计较第二个基向量怎么选）的同构类，与 <span class="math inline">\(H^1(G,F(\psi_1/\psi_2))\)</span> 的元素一一对应</strong>；非分裂的表示对应非零类。这类表示叫 <span class="math inline">\(\psi_2\)</span> 被 <span class="math inline">\(\psi_1\)</span> 的<strong>扩张</strong>（extension），<span class="math inline">\(H^1\)</span> 因此也叫“扩张类”的群。26.1 节模 3 置换表示：<span class="math inline">\(\psi_1=1\)</span>，<span class="math inline">\(\psi_2=\operatorname{sgn}\)</span>，<span class="math inline">\(b((123))=-1\)</span>，<span class="math inline">\(b((12))=0\)</span>，于是 <span class="math inline">\(c=b/\operatorname{sgn}\)</span> 在 <span class="math inline">\((123)\)</span> 处是 <span class="math inline">\(-1\)</span>，非零类，对应 <span class="math inline">\(H^1(S_3,\F_3(\operatorname{sgn}))\ne0\)</span>。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么叫“扩张”）</span></div>
+<p>上三角表示里有一条不变直线（被 <span class="math inline">\(\psi_1\)</span> 作用）和一个商（被 <span class="math inline">\(\psi_2\)</span> 作用）。“已知子和商，问整体有几种拼法”，答案是 <span class="math inline">\(H^1\)</span>：零类是直接并排放（分裂），非零类是真正粘在一起的拼法。Galois 表示里，一个非零的扩张类会“切出”一个新的数域扩张（26.8 节），这就是从表示得到算术信息的方式。</p>
+</div>
+<h2 id="s26-19">26.7 Ribet 引理：同余给出非分裂的格</h2>
+<p>回到 691。我们知道 <span class="math inline">\(\bar\rho_\Delta^{\mathrm{ss}}=1\oplus\bar\chi^{11}\)</span>，但 <span class="math inline">\(\bar\rho_\Delta\)</span> 本身是什么样子取决于格。有没有一个格，使约化是<strong>非分裂</strong>的上三角？Ribet 的观察是：只要 <span class="math inline">\(\rho\)</span> 本身不可约，总有。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Ribet 引理（二维））</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是群，<span class="math inline">\(\rho:G\to GL_2(\Q_\ell)\)</span> 是不可约表示，并保持某个格（即在某组基下矩阵元都在 <span class="math inline">\(\Z_\ell\)</span> 中）。设 <span class="math inline">\(\bar\rho^{\mathrm{ss}}\cong\psi_1\oplus\psi_2\)</span>，<span class="math inline">\(\psi_1,\psi_2:G\to\F_\ell^\times\)</span>，且 <span class="math inline">\(\psi_1\ne\psi_2\)</span>。则存在不变格，使约化为 <span class="math display">\[\bar\rho=\begin{pmatrix}\psi_1&amp;*\\0&amp;\psi_2\end{pmatrix}\quad\text{且非分裂}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>第 1 步：把一个元素对角化。</strong> 因为 <span class="math inline">\(\psi_1\ne\psi_2\)</span>，取 <span class="math inline">\(g_0\)</span> 使 <span class="math inline">\(\psi_1(g_0)\ne\psi_2(g_0)\)</span>。<span class="math inline">\(\rho(g_0)\)</span> 的特征多项式模 <span class="math inline">\(\ell\)</span> 等于 <span class="math inline">\((X-\psi_1(g_0))(X-\psi_2(g_0))\)</span>（半单化有相同特征多项式），两个根在 <span class="math inline">\(\F_\ell\)</span> 中且不同，都是单根。由 Hensel 引理（第 21 章 21.6 节），它们提升为 <span class="math inline">\(\Z_\ell\)</span> 中的两个根 <span class="math inline">\(\lambda_1,\lambda_2\)</span>，<span class="math inline">\(\lambda_i\equiv\psi_i(g_0)\)</span>。在不变格 <span class="math inline">\(T_0\)</span> 中取 <span class="math inline">\(\rho(g_0)\)</span> 的特征向量 <span class="math inline">\(v_1,v_2\)</span>，并除掉公共的 <span class="math inline">\(\ell\)</span> 的幂使它们模 <span class="math inline">\(\ell\)</span> 不为零。它们的约化是 <span class="math inline">\(\bar\rho(g_0)\)</span> 关于不同特征值的特征向量，所以模 <span class="math inline">\(\ell\)</span> 线性无关，于是 <span class="math inline">\(\det(v_1,v_2)\)</span> 是 <span class="math inline">\(\Z_\ell\)</span> 的单位，<span class="math inline">\(v_1,v_2\)</span> 是 <span class="math inline">\(T_0\)</span> 的一组基。在这组基下 <span class="math display">\[\rho(g_0)=\begin{pmatrix}\lambda_1&amp;0\\0&amp;\lambda_2\end{pmatrix},\qquad \rho(g)=\begin{pmatrix}a(g)&amp;b(g)\\c(g)&amp;d(g)\end{pmatrix},\quad a,b,c,d\in\Z_\ell.\]</span></p>
+<p><strong>第 2 步：对角元模 <span class="math inline">\(\ell\)</span> 是 <span class="math inline">\(\psi_1,\psi_2\)</span>。</strong> 令 <span class="math inline">\(\varepsilon=\frac{\rho(g_0)-\lambda_2I}{\lambda_1-\lambda_2}=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}\)</span>（<span class="math inline">\(\lambda_1-\lambda_2\)</span> 是单位，因为模 <span class="math inline">\(\ell\)</span> 不为零）。一方面 <span class="math inline">\(\operatorname{tr}(\rho(g)\varepsilon)=a(g)\)</span>。另一方面 <span class="math display">\[\operatorname{tr}(\rho(g)\varepsilon)=\frac{\operatorname{tr}\rho(gg_0)-\lambda_2\operatorname{tr}\rho(g)}{\lambda_1-\lambda_2},\]</span> 模 <span class="math inline">\(\ell\)</span> 后迹可以用半单化算：<span class="math inline">\(\operatorname{tr}\bar\rho(h)=\psi_1(h)+\psi_2(h)\)</span>。代入并约去，得 <span class="math display">\[\bar a(g)=\frac{\psi_1(g)\psi_1(g_0)+\psi_2(g)\psi_2(g_0)-\psi_2(g_0)\psi_1(g)-\psi_2(g_0)\psi_2(g)}{\psi_1(g_0)-\psi_2(g_0)}=\psi_1(g).\]</span> 同理（用 <span class="math inline">\(I-\varepsilon\)</span>，即把 <span class="math inline">\(\lambda_1,\lambda_2\)</span> 的角色交换）<span class="math inline">\(\bar d(g)=\psi_2(g)\)</span>。这里关键是 <span class="math inline">\(\varepsilon\)</span> 是 <span class="math inline">\(\rho(g_0)\)</span> 的多项式，所以 <span class="math inline">\(\operatorname{tr}(\rho(g)\varepsilon)\)</span> 只用到 <span class="math inline">\(\rho\)</span> 的迹，不依赖于基。</p>
+<p><strong>第 3 步：<span class="math inline">\(b(g)c(h)\equiv0\pmod\ell\)</span>。</strong> 比较 <span class="math inline">\(\rho(gh)=\rho(g)\rho(h)\)</span> 的左上角：<span class="math inline">\(a(gh)=a(g)a(h)+b(g)c(h)\)</span>。模 <span class="math inline">\(\ell\)</span> 后 <span class="math inline">\(\psi_1(gh)=\psi_1(g)\psi_1(h)+\overline{b(g)c(h)}\)</span>，所以 <span class="math inline">\(b(g)c(h)\equiv0\)</span>。</p>
+<p><strong>第 4 步：用对角矩阵换格。</strong> 令 <span class="math inline">\(\beta=\min_g v_\ell(b(g))\)</span>，<span class="math inline">\(\gamma=\min_h v_\ell(c(h))\)</span>。<span class="math inline">\(\rho\)</span> 不可约，所以 <span class="math inline">\(b\)</span> 不恒为 <span class="math inline">\(0\)</span>（否则 <span class="math inline">\(\Q_\ell v_2\)</span> 不变）、<span class="math inline">\(c\)</span> 不恒为 <span class="math inline">\(0\)</span>（否则 <span class="math inline">\(\Q_\ell v_1\)</span> 不变），<span class="math inline">\(\beta,\gamma\)</span> 是有限的非负整数；第 3 步说明 <span class="math inline">\(\beta+\gamma\ge1\)</span>。换到格 <span class="math inline">\(T=\Z_\ell\,\ell^\beta v_1+\Z_\ell v_2\)</span>，即用 <span class="math inline">\(P=\operatorname{diag}(\ell^\beta,1)\)</span> 共轭： <span class="math display">\[P^{-1}\rho(g)P=\begin{pmatrix}a(g)&amp;\ell^{-\beta}b(g)\\ \ell^{\beta}c(g)&amp;d(g)\end{pmatrix}.\]</span> 右上角的最小赋值是 <span class="math inline">\(0\)</span>，左下角的赋值 <span class="math inline">\(\ge\beta+\gamma\ge1\)</span>。所以矩阵元仍在 <span class="math inline">\(\Z_\ell\)</span> 中（<span class="math inline">\(T\)</span> 是不变格），约化后左下角为 <span class="math inline">\(0\)</span>，对角是 <span class="math inline">\(\psi_1,\psi_2\)</span>，右上角不恒为零： <span class="math display">\[\bar\rho_T=\begin{pmatrix}\psi_1&amp;\bar b&#39;\\0&amp;\psi_2\end{pmatrix},\qquad \bar b&#39;\not\equiv0.\]</span></p>
+<p><strong>第 5 步：非分裂。</strong> <span class="math inline">\(P\)</span> 是对角的，所以在新基下 <span class="math inline">\(\bar\rho_T(g_0)\)</span> 仍是 <span class="math inline">\(\operatorname{diag}(\psi_1(g_0),\psi_2(g_0))\)</span>，两个特征值不同。若 <span class="math inline">\(\bar\rho_T\)</span> 分裂，就有一条不同于第一条坐标轴的不变直线，它是关于 <span class="math inline">\(\psi_2\)</span> 的特征直线，于是必须是 <span class="math inline">\(\bar\rho_T(g_0)\)</span> 的 <span class="math inline">\(\psi_2(g_0)\)</span>-特征直线，即第二条坐标轴。但第二条坐标轴不变意味着 <span class="math inline">\(\bar b&#39;\equiv0\)</span>，矛盾。</p>
+</div>
+<p>把这个证明和 26.6 节合起来：<strong>同余（半单化可约）+ 表示本身不可约 <span class="math inline">\(\Rightarrow\)</span> 一个非零的类 <span class="math inline">\(c=\bar b&#39;/\psi_2\in H^1(G,\F_\ell(\psi_1/\psi_2))\)</span></strong>。另外，交换 <span class="math inline">\(\psi_1,\psi_2\)</span> 的角色，同一个证明给出“反方向”的非分裂格（取 <span class="math inline">\(P=\operatorname{diag}(1,\ell^\gamma)\)</span>）。</p>
+<h3 id="s26-20">只用迹的看法</h3>
+<p>证明的第 2、3 步有一个值得单独拿出来的结构：<span class="math inline">\(a(g)=\operatorname{tr}(\rho(g)\varepsilon)\)</span> 是迹的线性组合，而 <span class="math display">\[b(g)c(h)=a(gh)-a(g)a(h)\]</span> 也只用迹表达。所以由全体 <span class="math inline">\(b(g)c(h)\)</span> 生成的理想（它衡量“<span class="math inline">\(\rho\)</span> 离可约有多远”）完全由迹函数 <span class="math inline">\(g\mapsto\operatorname{tr}\rho(g)\)</span> 决定。同余 <span class="math inline">\(\operatorname{tr}\rho\equiv\psi_1+\psi_2\pmod{\ell^\nu}\)</span> 越深，这个理想就越小，第 4 步换格之后得到的非分裂扩张就能在模更高的 <span class="math inline">\(\ell\)</span> 的幂时仍然成立。这种“只看迹和特征多项式”的处理正适合 <code>grh-lean</code> 的情形，因为那里的 Galois 表示本来就只通过迹和 Hecke 多项式与自守形式联系（26.3 节）。二阶矩阵的 Cayley–Hamilton 定理 <span class="math inline">\(A^2-(\operatorname{tr}A)A+\det A=0\)</span> 让我们能把矩阵的乘积关系改写成迹的关系；代码说它的 Ribet 方法是“从 Cayley–Hamilton 定理导出”的【代码】，其精神与此相同【推断】。</p>
+<h3 id="s26-21">一个可以手算的格阶梯</h3>
+<p>设 <span class="math inline">\(\ell\)</span> 是奇素数，<span class="math inline">\(e,f\ge0\)</span>，<span class="math inline">\(e+f\ge1\)</span>。令 <span class="math inline">\(G\)</span> 是由下面两个矩阵生成的 <span class="math inline">\(GL_2(\Z_\ell)\)</span> 的子群： <span class="math display">\[g_0=\begin{pmatrix}1&amp;0\\0&amp;2\end{pmatrix},\qquad h=\begin{pmatrix}1&amp;\ell^{e}\\ \ell^{f}&amp;1+\ell^{e+f}\end{pmatrix},\quad \det h=1.\]</span> 它在 <span class="math inline">\(\Q_\ell^2\)</span> 上不可约：不变直线必须是 <span class="math inline">\(g_0\)</span> 的特征直线（坐标轴），而 <span class="math inline">\(h\)</span> 不保持任何一条。<span class="math inline">\(\psi_1(g_0)=1\ne2=\psi_2(g_0)\)</span>，<span class="math inline">\(\psi_1(h)=\psi_2(h)=1\)</span>。格 <span class="math inline">\(T_j=\Z_\ell\,\ell^jv_1+\Z_\ell v_2\)</span> 下，<span class="math inline">\(h\)</span> 的矩阵是 <span class="math inline">\(\begin{pmatrix}1&amp;\ell^{e-j}\\ \ell^{f+j}&amp;1+\ell^{e+f}\end{pmatrix}\)</span>，所以 <span class="math inline">\(T_j\)</span> 不变当且仅当 <span class="math inline">\(-f\le j\le e\)</span>，并且：<span class="math inline">\(j=e\)</span> 时右上角是单位、左下角被 <span class="math inline">\(\ell\)</span> 整除，约化是上三角非分裂；<span class="math inline">\(j=-f\)</span> 时反过来，是下三角非分裂；<span class="math inline">\(-f&lt;j&lt;e\)</span> 时两个角都被 <span class="math inline">\(\ell\)</span> 整除，<span class="math inline">\(h\)</span> 约化成单位矩阵，约化分裂（<span class="math inline">\(g_0\)</span> 总是约化为 <span class="math inline">\(\operatorname{diag}(1,2)\)</span>）。下图是 <span class="math inline">\(\ell=5\)</span>、<span class="math inline">\(e=3\)</span>、<span class="math inline">\(f=0\)</span> 的情形。</p>
+<figure>
+<svg viewBox="0 0 720 250" font-family="sans-serif">
+<rect x="20" y="40" width="150" height="150" rx="10" fill="#1d4ed8" fill-opacity="0.07" stroke="#1d4ed8"/><text x="95" y="64" font-size="13" text-anchor="middle" fill="#1f2328">T₀ = ⟨v₁, v₂⟩</text><text x="95" y="92" font-size="12" text-anchor="middle" fill="#555">h 的约化</text><text x="70" y="128" font-size="22" text-anchor="middle" fill="#1f2328">(</text><text x="120" y="128" font-size="22" text-anchor="middle" fill="#1f2328">)</text><text x="95" y="116" font-size="15" text-anchor="middle" fill="#1d4ed8" xml:space="preserve">1 0</text><text x="95" y="138" font-size="15" text-anchor="middle" fill="#1d4ed8" xml:space="preserve">1 1</text><text x="95" y="174" font-size="13" text-anchor="middle" fill="#1d4ed8" font-weight="bold">下三角，非分裂</text><line x1="172" y1="115" x2="192" y2="115" stroke="#999" stroke-width="1.5"/><rect x="195" y="40" width="150" height="150" rx="10" fill="#2f8f46" fill-opacity="0.07" stroke="#2f8f46"/><text x="270" y="64" font-size="13" text-anchor="middle" fill="#1f2328">T₁ = ⟨5v₁, v₂⟩</text><text x="270" y="92" font-size="12" text-anchor="middle" fill="#555">h 的约化</text><text x="245" y="128" font-size="22" text-anchor="middle" fill="#1f2328">(</text><text x="295" y="128" font-size="22" text-anchor="middle" fill="#1f2328">)</text><text x="270" y="116" font-size="15" text-anchor="middle" fill="#2f8f46" xml:space="preserve">1 0</text><text x="270" y="138" font-size="15" text-anchor="middle" fill="#2f8f46" xml:space="preserve">0 1</text><text x="270" y="174" font-size="13" text-anchor="middle" fill="#2f8f46" font-weight="bold">分裂</text><line x1="347" y1="115" x2="367" y2="115" stroke="#999" stroke-width="1.5"/><rect x="370" y="40" width="150" height="150" rx="10" fill="#2f8f46" fill-opacity="0.07" stroke="#2f8f46"/><text x="445" y="64" font-size="13" text-anchor="middle" fill="#1f2328">T₂ = ⟨25v₁, v₂⟩</text><text x="445" y="92" font-size="12" text-anchor="middle" fill="#555">h 的约化</text><text x="420" y="128" font-size="22" text-anchor="middle" fill="#1f2328">(</text><text x="470" y="128" font-size="22" text-anchor="middle" fill="#1f2328">)</text><text x="445" y="116" font-size="15" text-anchor="middle" fill="#2f8f46" xml:space="preserve">1 0</text><text x="445" y="138" font-size="15" text-anchor="middle" fill="#2f8f46" xml:space="preserve">0 1</text><text x="445" y="174" font-size="13" text-anchor="middle" fill="#2f8f46" font-weight="bold">分裂</text><line x1="522" y1="115" x2="542" y2="115" stroke="#999" stroke-width="1.5"/><rect x="545" y="40" width="150" height="150" rx="10" fill="#8a3b12" fill-opacity="0.07" stroke="#8a3b12"/><text x="620" y="64" font-size="13" text-anchor="middle" fill="#1f2328">T₃ = ⟨125v₁, v₂⟩</text><text x="620" y="92" font-size="12" text-anchor="middle" fill="#555">h 的约化</text><text x="595" y="128" font-size="22" text-anchor="middle" fill="#1f2328">(</text><text x="645" y="128" font-size="22" text-anchor="middle" fill="#1f2328">)</text><text x="620" y="116" font-size="15" text-anchor="middle" fill="#8a3b12" xml:space="preserve">1 1</text><text x="620" y="138" font-size="15" text-anchor="middle" fill="#8a3b12" xml:space="preserve">0 1</text><text x="620" y="174" font-size="13" text-anchor="middle" fill="#8a3b12" font-weight="bold">上三角，非分裂</text><text x="360" y="24" font-size="13" text-anchor="middle" fill="#1f2328">ℓ = 5，e = 3，f = 0：g₀ 的约化总是 diag(1, 2)，h = [[1, 125], [1, 126]]</text><text x="360" y="222" font-size="12.5" text-anchor="middle" fill="#555">从 T_j 到 T_{j+1}：右上角除以 5，左下角乘以 5。左端只有左下角是单位，右端只有右上角是单位。</text>
+</svg>
+<figcaption>
+图 26.2　格阶梯：同一个不可约表示在四个不变格下的模 5 约化。半单化都是 1 ⊕ ψ₂，但“粘法”不同；Ribet 引理取最右端。
+</figcaption>
+</figure>
+<p>阶梯两端是两个方向的非分裂约化，中间都是分裂的。Ribet 引理的第 4 步就是“走到阶梯的最右端”。</p>
+<div class="widget" data-wid="ch26-ribet"><div class="wcap">交互演示：Ribet 的格阶梯：选 ℓ 与右上角、左下角的 ℓ 指数 e、f，拖动 j 在不变格 T_j 之间移动，看 h 与 g₀ 的矩阵、它们的约化以及约化是“下三角非分裂 / 分裂 / 上三角非分裂”中的哪一种<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 里的 Ribet 方法）</span></div>
+<p><code>grh-lean</code> 用的是 Ribet 方法的一个更代数、更一般的版本。<code>New/Congruences/FirstOrder/RibetMethod</code> 的文件头说：它证明分块矩阵的 Amitsur 公式，并“从 Cayley–Hamilton 定理导出 Ribet 方法”；主引理 <code>New.Selmer.exists_ribet_polynomial</code> 处理一个 <span class="math inline">\(R\)</span>-代数 <span class="math inline">\(\Lambda\)</span> 的矩阵表示，其特征多项式系数在 <span class="math inline">\(R\)</span> 的像中，结论是某个多项式 <span class="math inline">\(P\)</span> 的常数项等于一个行列式 <span class="math inline">\(\det B\)</span>，并且一个左理想乘以 <span class="math inline">\(P(\rho_0)\)</span> 落进给定的双边理想【代码】。<code>New/Congruences/FirstOrder/RibetLemma</code> 的文件头说那里是“离散赋值环上一阶的 Ribet 方法，不涉及 Galois 群”：一族表示 <span class="math inline">\(u_x\)</span> 在某些 <span class="math inline">\(x\)</span> 处是“主求和项（block）加上若干特征”，文件把 block 和特征的“tied rows”矩阵粘起来，结果在 <code>New.Selmer.ribet_columns</code> 里应用到 Galois 表示【代码】。和上面二维的证明比较：上面是“一个表示、两个特征”，代码里是“一个高维的主块、许多个特征”，并且要定量地控制赋值（<code>New.Selmer.exists_isCommonRibetElement_addVal_le</code> 给出“有界赋值”的 Ribet 元素）【代码】。所以证明需要的不只是“有非零类”，而是“同余有多深，类就有多大”这样的定量版本【推断】。</p>
+</div>
+<h2 id="s26-22">26.8 Herbrand–Ribet 定理：ℓ = 37 与 B₃₂</h2>
+<h3 id="s26-23">陈述</h3>
+<p>Bernoulli 数 <span class="math inline">\(B_k\)</span> 由 <span class="math inline">\(\frac{x}{e^x-1}=\sum_k B_k\frac{x^k}{k!}\)</span> 定义，<span class="math inline">\(B_{12}=-\frac{691}{2730}\)</span>；第 22 章讲了 691 怎样从 <span class="math inline">\(E_{12}\)</span> 的常数项（与 <span class="math inline">\(B_{12}\)</span> 成正比）进入 <span class="math inline">\(\tau\)</span> 的同余。素数 <span class="math inline">\(\ell\)</span> 叫<strong>非正则的</strong>（irregular），如果它整除某个 <span class="math inline">\(B_k\)</span>（<span class="math inline">\(k=2,4,\ldots,\ell-3\)</span>）的分子。Kummer 证明了：<span class="math inline">\(\ell\)</span> 非正则 <span class="math inline">\(\iff\ell\)</span> 整除 <span class="math inline">\(\Q(\zeta_\ell)\)</span> 的类数【标准】。</p>
+<p><span class="math inline">\(\Delta_\ell=\operatorname{Gal}(\Q(\zeta_\ell)/\Q)\cong(\Z/\ell\Z)^\times\)</span> 作用在类群上（<span class="math inline">\(\sigma\)</span> 把理想 <span class="math inline">\(\mathfrak a\)</span> 送到 <span class="math inline">\(\sigma(\mathfrak a)\)</span>）。设 <span class="math inline">\(A\)</span> 是 <span class="math inline">\(\Q(\zeta_\ell)\)</span> 类群的 <span class="math inline">\(\ell\)</span> 部分（阶为 <span class="math inline">\(\ell\)</span> 的幂的元素组成的子群）。<span class="math inline">\(|\Delta_\ell|=\ell-1\)</span> 与 <span class="math inline">\(\ell\)</span> 互素，用 26.5 节同样的“求平均”可以把 <span class="math inline">\(A\)</span> 拆成<strong>特征分量</strong>：对 <span class="math inline">\(i\in\Z/(\ell-1)\)</span>， <span class="math display">\[A(\omega^i)=\{x\in A:\ \sigma_a(x)=\omega(a)^i x\ \text{对一切 }a\},\qquad A=\bigoplus_{i}A(\omega^i),\]</span> 其中 <span class="math inline">\(\omega:(\Z/\ell\Z)^\times\to\Z_\ell^\times\)</span> 是 Teichmüller 特征，满足 <span class="math inline">\(\omega(a)\equiv a\pmod\ell\)</span>（模 <span class="math inline">\(\ell\)</span> 就是 <span class="math inline">\(\bar\chi\)</span>）【标准】。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Herbrand–Ribet）</span></div>
+<p>【标准】设 <span class="math inline">\(\ell\)</span> 是奇素数，<span class="math inline">\(k\)</span> 是偶数，<span class="math inline">\(2\le k\le\ell-3\)</span>。则 <span class="math display">\[\ell\mid B_k\ (\text{分子})\iff A(\omega^{1-k})\ne0.\]</span> “<span class="math inline">\(\Leftarrow\)</span>”是 Herbrand（1932），“<span class="math inline">\(\Rightarrow\)</span>”是 Ribet（1976）。</p>
+</div>
+<p>注意 <span class="math inline">\(k\)</span> 是偶数，所以 <span class="math inline">\(1-k\)</span> 是奇数，<span class="math inline">\(\omega^{1-k}(-1)=-1\)</span>：这些分量都在类群的“负部分”（复共轭作用为 <span class="math inline">\(-1\)</span>），和 26.9 节的奇偶有关。</p>
+<h3 id="s26-24">数值核对：ℓ = 37</h3>
+<p><span class="math inline">\(37\)</span> 是最小的非正则素数。python 计算 <span class="math inline">\(B_2,B_4,\ldots,B_{34}\)</span> 的分子，只有 <span class="math inline">\(B_{32}\)</span> 被 <span class="math inline">\(37\)</span> 整除。另一方面，<span class="math inline">\(\Q(\zeta_{37})\)</span> 的“相对类数”可以用解析类数公式 <span class="math display">\[h^-=2\ell\prod_{\chi\text{ 奇}}\Bigl(-\tfrac12B_{1,\chi}\Bigr),\qquad B_{1,\chi}=\frac1\ell\sum_{a=1}^{\ell-1}\chi(a)a\]</span> 计算【标准】（乘积跑遍 <span class="math inline">\(18\)</span> 个满足 <span class="math inline">\(\chi(-1)=-1\)</span> 的模 <span class="math inline">\(37\)</span> 特征）。python 用复数直接算得 <span class="math inline">\(h^-=37.0000\)</span>；而实子域的类数是 <span class="math inline">\(1\)</span>【标准】，所以 <span class="math inline">\(h(\Q(\zeta_{37}))=37\)</span>，<span class="math inline">\(A\cong\Z/37\Z\)</span>。（作为对照：同样的公式给出 <span class="math inline">\(\ell\le19\)</span> 时 <span class="math inline">\(h^-=1\)</span>，<span class="math inline">\(\ell=23\)</span> 时 <span class="math inline">\(3\)</span>，<span class="math inline">\(\ell=29,31\)</span> 时 <span class="math inline">\(8,9\)</span>，都与 <span class="math inline">\(\ell\)</span> 互素，这与 <span class="math inline">\(23,29,31\)</span> 都是正则素数一致。）</p>
+<p>Herbrand–Ribet 预言 <span class="math inline">\(A=A(\omega^{1-32})\)</span>。<span class="math inline">\(\omega\)</span> 的阶是 <span class="math inline">\(36\)</span>，<span class="math inline">\(1-32=-31\equiv5\pmod{36}\)</span>，所以 <span class="math inline">\(A=A(\omega^5)\)</span>：<strong><span class="math inline">\(\sigma_a\)</span> 在 <span class="math inline">\(\Z/37\Z\)</span> 上作用为乘以 <span class="math inline">\(a^5\bmod37\)</span></strong>。再用另一个独立的检验：同余 <span class="math inline">\(B_{1,\omega^{k-1}}\equiv B_k/k\pmod\ell\)</span>【标准】在 <span class="math inline">\(k=32\)</span> 时说 <span class="math inline">\(B_{1,\omega^{31}}\equiv0\pmod{37}\)</span>。python 用 <span class="math inline">\(\omega(a)\equiv a^{37}\pmod{37^2}\)</span> 计算 <span class="math inline">\(\frac1{37}\sum_a a\,\omega(a)^i\bmod37\)</span> 对各个奇数 <span class="math inline">\(i\)</span>，恰好只有 <span class="math inline">\(i=31\)</span> 时为 <span class="math inline">\(0\)</span>（<span class="math inline">\(i=35\)</span> 即 <span class="math inline">\(\omega^{-1}\)</span> 除外：这时和式本身不被 <span class="math inline">\(37\)</span> 整除，<span class="math inline">\(B_{1,\omega^{-1}}\)</span> 不是 <span class="math inline">\(37\)</span> 进整数，与 <span class="math inline">\(k\equiv0\pmod{\ell-1}\)</span> 不在同余的适用范围内相符）。三个计算互相吻合。</p>
+<p>691 本身也是非正则的：<span class="math inline">\(691\)</span> 整除 <span class="math inline">\(B_{12}\)</span> 和 <span class="math inline">\(B_{200}\)</span> 的分子（python 搜索 <span class="math inline">\(k&lt;700\)</span>，只有这两个），所以 <span class="math inline">\(\Q(\zeta_{691})\)</span> 类群的 <span class="math inline">\(\omega^{-11}\)</span> 分量与 <span class="math inline">\(\omega^{-199}\)</span> 分量都非零。</p>
+<h3 id="s26-25">Ribet 证明的骨架</h3>
+<p>“<span class="math inline">\(\Rightarrow\)</span>”方向的思路（以 <span class="math inline">\(\ell=691\)</span>、<span class="math inline">\(k=12\)</span> 示意；Ribet 原文实际用的是权 <span class="math inline">\(2\)</span>、水平 <span class="math inline">\(\ell\)</span>、带特征的尖形式，与第 22 章 22.8 节的说法一致）：</p>
+<ol type="1">
+<li><strong>同余。</strong> <span class="math inline">\(\ell\mid B_k\)</span> 使 Eisenstein 级数 <span class="math inline">\(E_k\)</span> 的常数项 <span class="math inline">\(-B_k/(2k)\)</span> 模 <span class="math inline">\(\ell\)</span> 消失，于是存在一个尖形式 <span class="math inline">\(f\)</span>，其 Hecke 本征值同余于 <span class="math inline">\(E_k\)</span> 的本征值 <span class="math inline">\(1+p^{k-1}\)</span>（第 22 章的 <span class="math inline">\(\Delta\equiv\)</span> 某个 Eisenstein 级数，正是这样）。</li>
+<li><strong>半单化。</strong> 由 26.4 节，<span class="math inline">\(\bar\rho_f^{\mathrm{ss}}=1\oplus\bar\chi^{k-1}\)</span>。</li>
+<li><strong>Ribet 引理。</strong> <span class="math inline">\(\rho_f\)</span> 不可约，<span class="math inline">\(1\ne\bar\chi^{k-1}\)</span>，于是有格使 <span class="math inline">\(\bar\rho_f=\begin{pmatrix}1&amp;*\\0&amp;\bar\chi^{k-1}\end{pmatrix}\)</span> 非分裂，得到非零类 <span class="math inline">\(c\in H^1(\operatorname{Gal}(\overline\Q/\Q),\F_\ell(\bar\chi^{1-k}))\)</span>（26.6 节：<span class="math inline">\(\psi_1/\psi_2=\bar\chi^{1-k}\)</span>）。</li>
+<li><strong>局部条件。</strong> 证明这个类在每个素数处都“不分歧”。<span class="math inline">\(p\ne\ell\)</span> 处来自 <span class="math inline">\(\rho_f\)</span> 在 <span class="math inline">\(p\)</span> 处不分歧；<span class="math inline">\(\ell\)</span> 处要用模形式在 <span class="math inline">\(\ell\)</span> 处的精细性质，这是 Ribet 证明最深的部分，本书略去。</li>
+<li><strong>类群。</strong> 下面的定理把“处处不分歧的类”翻译成 <span class="math inline">\(A(\omega^{1-k})\ne0\)</span>。</li>
+</ol>
+<div class="box thm"><div class="bl">定理<span class="bt">（H¹ 与类群的特征分量）</span></div>
+<p>设 <span class="math inline">\(F=\Q(\zeta_\ell)\)</span>，<span class="math inline">\(H=\operatorname{Gal}(\overline\Q/F)=\ker\bar\chi\)</span>，<span class="math inline">\(\psi=\bar\chi^i\)</span>。对 cocycle <span class="math inline">\(c\in Z^1(\operatorname{Gal}(\overline\Q/\Q),\F_\ell(\psi))\)</span>：</p>
+<p><strong>（1）</strong> <span class="math inline">\(c|_H\)</span> 是群同态 <span class="math inline">\(H\to\F_\ell\)</span>，只依赖于 <span class="math inline">\(c\)</span> 的类，并满足 <span class="math inline">\(c(\sigma h\sigma^{-1})=\psi(\sigma)c(h)\)</span>；</p>
+<p><strong>（2）</strong> <span class="math inline">\(c|_H=0\)</span> 当且仅当 <span class="math inline">\(c\)</span> 是 coboundary。</p>
+<p>【标准】<strong>（3）</strong> 若 <span class="math inline">\(c|_H\)</span> 在 <span class="math inline">\(F\)</span> 的每个素理想处不分歧（在各惯性群上为零），则它经由 Artin 映射（第 20 章 20.7 节）分解为 <span class="math inline">\(\operatorname{Cl}_F\to\F_\ell\)</span>，再由 (1) 的等变性得 <span class="math inline">\(A(\omega^i)\ne0\)</span>（当 <span class="math inline">\(c\)</span> 不是 coboundary 时）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>（1）</strong> <span class="math inline">\(\psi\)</span> 在 <span class="math inline">\(H\)</span> 上平凡，所以 cocycle 条件在 <span class="math inline">\(H\)</span> 上就是 <span class="math inline">\(c(hh&#39;)=c(h)+c(h&#39;)\)</span>。coboundary 在 <span class="math inline">\(H\)</span> 上为 <span class="math inline">\((\psi(h)-1)m=0\)</span>，所以只依赖类。由 <span class="math inline">\(0=c(1)=c(\sigma\sigma^{-1})=c(\sigma)+\psi(\sigma)c(\sigma^{-1})\)</span>， <span class="math display">\[c(\sigma h\sigma^{-1})=c(\sigma)+\psi(\sigma)c(h)+\psi(\sigma h)c(\sigma^{-1})=c(\sigma)+\psi(\sigma)c(h)+\psi(\sigma)c(\sigma^{-1})=\psi(\sigma)c(h).\]</span> <strong>（2）</strong> 若 <span class="math inline">\(c|_H=0\)</span>，则对 <span class="math inline">\(h\in H\)</span>，<span class="math inline">\(c(gh)=c(g)+\psi(g)c(h)=c(g)\)</span>，<span class="math inline">\(c(hg)=c(h)+c(g)=c(g)\)</span>，所以 <span class="math inline">\(c\)</span> 是商群 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)/H\cong\Delta_\ell\)</span> 上的 cocycle。<span class="math inline">\(|\Delta_\ell|=\ell-1\)</span> 与 <span class="math inline">\(\ell\)</span> 互素，由 26.5 节求平均的引理它是 coboundary。反方向见 (1)。</p>
+</div>
+<ol start="3" type="1">
+<li>的条件是对 <span class="math inline">\(c|_H\)</span> 说的，而骨架第 4 步说的是“<span class="math inline">\(c\)</span> 在每个素数 <span class="math inline">\(v\)</span> 处不分歧”，即 <span class="math inline">\(c\)</span> 限制到 <span class="math inline">\(\Q\)</span> 的惯性群 <span class="math inline">\(I_v\)</span> 上是 coboundary。两者一致：<span class="math inline">\(I_v\)</span> 在 <span class="math inline">\(\operatorname{Gal}(F/\Q)\)</span> 中的像的阶整除 <span class="math inline">\(\ell-1\)</span>，与 <span class="math inline">\(\ell\)</span> 互素，把 (2) 的论证用到群 <span class="math inline">\(I_v\)</span> 和它的正规子群 <span class="math inline">\(I_v\cap H\)</span>（<span class="math inline">\(F\)</span> 的惯性群）上，可知 <span class="math inline">\(c|_{I_v}\)</span> 是 coboundary 当且仅当 <span class="math inline">\(c\)</span> 在 <span class="math inline">\(I_v\cap H\)</span> 上为零。</li>
+</ol>
+<p>(1)(2) 合起来说：非零的类给出非零的同态 <span class="math inline">\(c|_H:H\to\F_\ell\)</span>，它的核切出 <span class="math inline">\(F\)</span> 的一个 <span class="math inline">\(\ell\)</span> 次循环扩张 <span class="math inline">\(M\)</span>，并且 <span class="math inline">\(M/\Q\)</span> 是 Galois 的，<span class="math inline">\(\Delta_\ell\)</span> 通过 <span class="math inline">\(\psi\)</span> 作用在 <span class="math inline">\(\operatorname{Gal}(M/F)\cong\F_\ell\)</span> 上。“处处不分歧”说 <span class="math inline">\(M\)</span> 落在 <span class="math inline">\(F\)</span> 的 Hilbert 类域里，于是 <span class="math inline">\(\operatorname{Gal}(M/F)\)</span> 是类群的商，并且是 <span class="math inline">\(\psi\)</span>-分量的商。这就是 Ribet 从“同余”得到“类群中的元素”的方式。</p>
+<h2 id="s26-26">26.9 Selmer 群：加了局部条件的 H¹</h2>
+<h3 id="s26-27">定义</h3>
+<p>上一节的第 4 步叫<strong>局部条件</strong>。把它一般化：设 <span class="math inline">\(K\)</span> 是数域，<span class="math inline">\(M\)</span> 是有限的 <span class="math inline">\(\operatorname{Gal}(\overline K/K)\)</span>-模。对 <span class="math inline">\(K\)</span> 的每个位 <span class="math inline">\(v\)</span>，有分解群 <span class="math inline">\(G_v\subset\operatorname{Gal}(\overline K/K)\)</span>（第 20 章 20.6 节的无限版本）和其中的惯性群 <span class="math inline">\(I_v\)</span>。把 cocycle 限制到 <span class="math inline">\(G_v\)</span> 上，得到局部类。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Selmer 群）</span></div>
+<p>为每个位 <span class="math inline">\(v\)</span> 选一个子群 <span class="math inline">\(L_v\subseteq H^1(G_v,M)\)</span>（<strong>局部条件</strong>）。<strong>Selmer 群</strong>是 <span class="math display">\[H^1_{\mathcal L}(K,M)=\{c\in H^1(\operatorname{Gal}(\overline K/K),M):\ c|_{G_v}\in L_v\ \text{对一切 }v\}.\]</span> 最常见的选择：在不整除 <span class="math inline">\(\ell\)</span> 的有限多个“坏”位以外，<span class="math inline">\(L_v\)</span> 是<strong>不分歧类</strong>（在 <span class="math inline">\(I_v\)</span> 上为零的类）；在 <span class="math inline">\(\ell\)</span> 上方的位，<span class="math inline">\(L_v\)</span> 是某种更精细的条件（例如“晶体的”，来自 <span class="math inline">\(p\)</span> 进 Hodge 理论，本书不讲）。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（类群是 Selmer 群）</span></div>
+<p>取 <span class="math inline">\(M=\F_\ell\)</span>（平凡作用），所有 <span class="math inline">\(L_v\)</span> 都是不分歧类。由 26.5 节，<span class="math inline">\(H^1=\operatorname{Hom}(\operatorname{Gal}(\overline K/K),\F_\ell)\)</span>；处处不分歧的同态就是 Hilbert 类域 <span class="math inline">\(H_K\)</span> 的 Galois 群上的同态，由 Artin 互反律（第 20 章） <span class="math display">\[H^1_{\mathrm{ur}}(K,\F_\ell)\cong\operatorname{Hom}(\operatorname{Cl}_K,\F_\ell).\]</span> 它非零当且仅当 <span class="math inline">\(\ell\mid h(K)\)</span>。例如 <span class="math inline">\(K=\Q(\sqrt{-23})\)</span>，<span class="math inline">\(\ell=3\)</span>：<span class="math inline">\(h=3\)</span>，所以 <span class="math inline">\(H^1_{\mathrm{ur}}(K,\F_3)\cong\F_3\)</span>，对应的不分歧 <span class="math inline">\(3\)</span> 次循环扩张就是 26.4 节的 <span class="math inline">\(K(\alpha)\)</span>，<span class="math inline">\(\alpha^3-\alpha-1=0\)</span>。<span class="math inline">\(\tau\)</span> 模 <span class="math inline">\(23\)</span> 的那个 <span class="math inline">\(S_3\)</span> 表示，是从这个 Selmer 群里“长”出来的。上一节的定理是它的“带特征”的版本：<span class="math inline">\(K=\Q\)</span>，<span class="math inline">\(M=\F_\ell(\bar\chi^i)\)</span>，局部条件是“限制到 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(\zeta_\ell))\)</span> 后处处不分歧”，Selmer 群非零当且仅当 <span class="math inline">\(A(\omega^i)\ne0\)</span>（“<span class="math inline">\(\Rightarrow\)</span>”是上一节的 (3)，“<span class="math inline">\(\Leftarrow\)</span>”也由类域论得到，【标准】）。</p>
+</div>
+<p>于是 Herbrand–Ribet 可以读成：<strong><span class="math inline">\(\ell\)</span> 整除 <span class="math inline">\(L\)</span> 值 <span class="math inline">\(\zeta(1-k)=-B_k/k\)</span> 当且仅当某个 Selmer 群非零</strong>。“<span class="math inline">\(L\)</span> 值的可除性 = Selmer 群的大小”是 Iwasawa 主猜想（Mazur–Wiles 证明）与 Bloch–Kato 猜想的核心主题【标准】。GRH 证明里也同时出现 <span class="math inline">\(L\)</span> 值之比和 Selmer 群，这不是巧合【推断】。</p>
+<h3 id="s26-28">奇类与偶类</h3>
+<p>证明里的数域是 CM 域 <span class="math inline">\(E\)</span>（第 20 章 20.8–20.9 节），复共轭 <span class="math inline">\(c\)</span> 是 <span class="math inline">\(\operatorname{Gal}(E/E^+)\)</span> 的生成元。当 <span class="math inline">\(M\)</span> 上的作用来自 <span class="math inline">\(E^+\)</span> 时，<span class="math inline">\(c\)</span> 作用在 <span class="math inline">\(H^1(E,M)\)</span> 上，<span class="math inline">\(c^2=1\)</span>。<span class="math inline">\(\ell\)</span> 是奇素数时，任何 <span class="math inline">\(\F_\ell\)</span>-向量空间 <span class="math inline">\(V\)</span> 上的这种作用都能拆开： <span class="math display">\[v=\underbrace{\tfrac{v+cv}2}_{V^+}+\underbrace{\tfrac{v-cv}2}_{V^-},\qquad V=V^+\oplus V^-,\]</span> <span class="math inline">\(V^\pm=\{v:cv=\pm v\}\)</span>（又一次“求平均”，要除以 <span class="math inline">\(2\)</span>）。<span class="math inline">\(V^+\)</span> 中的类叫<strong>偶</strong>的，<span class="math inline">\(V^-\)</span> 中的叫<strong>奇</strong>的。Herbrand–Ribet 的分量 <span class="math inline">\(A(\omega^{1-k})\)</span> 都是奇的。</p>
+<p>GUIDE 术语表的 even class / odd class（<code>Selmer.evenClasses</code>、<code>Selmer.shaOdd</code>）是：模 <span class="math inline">\(\ell^\nu\)</span> 的、系数在一个 <strong>Tate 扭</strong>中的 cocycle，在 <span class="math inline">\(\ell\)</span> 上方有局部条件，在 <span class="math inline">\(\ell\)</span> 之外不分歧（偶类还要求在新加入的位之外不分歧），在复共轭下为偶或奇；对扭 <span class="math inline">\(0\)</span>，奇类不加奇偶条件【代码】。这里 <strong>Tate 扭</strong> <span class="math inline">\(\Z/\ell^\nu(j)\)</span> 指 <span class="math inline">\(\Z/\ell^\nu\)</span> 上 <span class="math inline">\(g\)</span> 作用为乘以 <span class="math inline">\(\chi_\ell(g)^j\)</span>，正是 26.6 节里两个分圆特征幂之间的扩张所在的系数模【推断】。GUIDE 第 1 节把“分圆域上的奇类”列为 <code>Lib</code> 的一块理论，主定理 <code>exists_length_shaOdd_le</code>【代码】；<code>CONTENTS.md</code> 中 <code>Lib/Cyclotomic/OddSha</code> 的标题是“探测不分歧的 cocycle，以及 Ш 的奇部分的一个模型的一致上界”，同一文件夹还有 Stickelberger 定理的弱形式和 Kolyvagin 的导数 cocycle【代码】。这些正是 Herbrand–Ribet、Mazur–Wiles 一脉的分圆域类群理论。视频 4:11:31 一节的标题是“分圆特征之间的类：奇与偶”。</p>
+<h3 id="s26-29">证明里的 Selmer 数据</h3>
+<p><code>New/Congruences/Selmer/SelmerData</code> 的结构 <code>New.Selmer.SelmerDatum</code> 包括【代码】：一个格 <span class="math inline">\(T=O^n\)</span> 上的连续作用 <span class="math inline">\(\rho\)</span>；允许分歧的位的集合 <span class="math inline">\(S\)</span>（含 <span class="math inline">\(\ell\)</span> 上方的位），<span class="math inline">\(T\)</span> 在 <span class="math inline">\(S\)</span> 外不分歧；<span class="math inline">\(\ell\)</span> 上方每个位 <span class="math inline">\(w\)</span> 处一个局部 cocycle 的模 <span class="math inline">\(Z_w\)</span>（含全体 coboundary），这就是局部条件；<span class="math inline">\(T/\varpi\)</span> 绝对不可约；以及 26.5 节说的元素 <span class="math inline">\(\gamma_*\)</span> 与标量 <span class="math inline">\(\zeta_*\)</span>。它还定义了一个数 <span class="math inline">\(\beta_T\)</span>，等于一个“整体项”加若干“局部项”；整体项 <code>congruenceTerm</code> 是模 <span class="math inline">\(\operatorname{Hom}_G(W,W^{*c})\)</span> 的长度的上确界【代码】。这些项大概就是 Selmer 群大小的上界里出现的量（<code>CONTENTS.md</code> 中 <code>Selmer/Count</code> 的标题是“tied Selmer 群的对偶与计数”）【推断】。</p>
+<h3 id="s26-30">辅助素数与 tie</h3>
+<p>GUIDE 的术语 <strong>tie</strong>（<code>Selmer.tieRelations</code>）是：一个 cocycle 在某个<strong>辅助位</strong>的<strong>驯顺生成元</strong>处的值与在该位的 Frobenius 元处的值之间的线性关系【代码】。<code>tiedSelmer</code> 的定义注释说得更具体：tied Selmer 群是在 <span class="math inline">\(\gamma_*\)</span> 处为零、在 <span class="math inline">\(S\cup R\cup\bar R\)</span> 外不分歧、满足局部条件、并且对 <span class="math inline">\(J\)</span> 中每个辅助位 <span class="math inline">\(v\)</span> 满足 <span class="math display">\[z(\gamma_v)=s\cdot z(\varphi_v),\qquad z(\gamma_v^{-c})=s\cdot z(\varphi_v^{-c})\]</span> 的 cocycle 组成的群；<span class="math inline">\(\gamma_v,\varphi_v\)</span> 是驯顺生成元与 Frobenius 元，<span class="math inline">\(s\)</span> 是“斜率”【代码】。</p>
+<p>读法【推断】：在辅助位 <span class="math inline">\(v\)</span> 处允许 cocycle 分歧（局部条件放宽，类可能变多），但要求它在惯性（<span class="math inline">\(\gamma_v\)</span>）上的值被它在 Frobenius 上的值“拴住”（tie，类又被约束）。通过精心挑选辅助素数，可以让放宽和约束互相抵消得恰到好处，从而把 Selmer 群的大小算清楚。这种“加辅助素数来控制 Selmer 群”的思想源于 Taylor–Wiles 的方法与 Greenberg–Wiles 公式【标准】；<code>grh-lean</code> 有 <code>Lib/ClassField/GreenbergWiles</code> 文件夹（<code>CONTENTS.md</code> 中标题为“Greenberg–Wiles counting of Selmer groups”），<code>New/Congruences/Selmer/AuxiliaryPrimes</code> 的标题是“辅助素数、反分圆特征、斜率与 tie”【代码】。<code>RibetLemma</code> 的文件头也提到，在应用中 <span class="math inline">\(\tau(j,\text{true})\)</span>、<span class="math inline">\(\varphi(j,\text{true})\)</span> 是新位 <span class="math inline">\(j\)</span> 处的驯顺生成元与 Frobenius 元【代码】，说明 Ribet 方法得到的 cocycle 正是要在这些辅助位上满足 tie 的【推断】。</p>
+<h2 id="s26-31">26.10 回到证明：正则扭族与分母</h2>
+<p>把本章的线索收拢到定理 C。以下逐条标明来源。</p>
+<p><strong>定理 C 需要什么。</strong> 定理 C（<code>D.integral_forms_long</code>，所在文件 <code>New/Determinant/Twist/LongForms</code>）说整的形式必然长；<code>New/Determinant/Twist/FitTwists</code> 定义正则扭族（GUIDE 第 1 节）【代码】。GUIDE 术语表：<strong>regular</strong>（<code>D.IsRegularFamily</code>）指一族模与 <span class="math inline">\(\ell\)</span> 互素的扭，其第 <span class="math inline">\(j\)</span> 次幂使 <span class="math inline">\(W_j\to V_j\)</span> 的 lift 以及主对（main pair）的 <span class="math inline">\(U(1)\)</span> lift 的分母都小（<code>D.HasDenominatorsLe</code>），并且它的前 <span class="math inline">\(m\)</span> 个幂及其逆，对分歧对而言，<span class="math inline">\(L\)</span> 值的逆比的高度至多 <span class="math inline">\(x_1\)</span>（<code>D.HasSmallRatios</code>）【代码】。所以“正则”有两个要求：<strong>分母小</strong>，<strong><span class="math inline">\(L\)</span> 值比可控</strong>。<code>CONTENTS.md</code> 中 <code>New/Congruences/FitTwistsExist</code> 的标题是“所有数据都有 <span class="math inline">\(m\)</span> 重扭的正则族”【代码】。</p>
+<p><strong>分母是同余数。</strong> GUIDE 术语表：<strong>denominator</strong>（<code>Selmer.DenominatorLe</code>）是整形式中与 false lift 正交者到 lift 上的投影的 <span class="math inline">\(\ell\)</span> 进大小，“一个同余数”【代码】。直观上【推断】：如果 lift <span class="math inline">\(f\)</span> 与一个与它正交的整形式 <span class="math inline">\(g\)</span> 模 <span class="math inline">\(\ell^\nu\)</span> 同余，把整形式投影到 <span class="math inline">\(f\)</span> 上就会出现 <span class="math inline">\(\ell^{-\nu}\)</span> 这样的分母。同余越深，分母越大。</p>
+<p><strong>lift 的 Galois 表示里有“串”。</strong> GUIDE 术语表的 <strong>string</strong> 的第二个意思是：lift 的表示中逆分圆特征的连续幂之和【代码】。代码里的定义 <code>New.Selmer.HasLiftTrace</code>：<span class="math inline">\(u\)</span> 的迹等于 <span class="math inline">\(\psi\cdot\operatorname{tr}R+\sum_{e&lt;t}\chi^{-e}\)</span>，其中 <span class="math inline">\(\chi^{-1}\)</span> 是逆分圆特征，即在迹的层面 <span class="math inline">\(u\)</span> 是扭过的主求和项 <span class="math inline">\(\psi R\)</span> 加上 <span class="math inline">\(1,\chi^{-1},\ldots,\chi^{-(t-1)}\)</span> 这一串特征【代码】。对照 26.4 节：<span class="math inline">\(\Delta\)</span> 模 691 是 <span class="math inline">\(1\oplus\bar\chi^{11}\)</span>，两个分圆特征的幂。lift 的表示里有一整串分圆特征的幂，所以和 <span class="math inline">\(\Delta\)</span> 一样，它和别的形式的同余会经由 Ribet 方法产生扩张类：在相邻的分圆特征幂之间产生 Tate 扭中的类（奇类、偶类），在 <span class="math inline">\(\psi R\)</span> 与分圆特征之间产生 <span class="math inline">\(R\)</span> 的扭的 Selmer 类【推断】。</p>
+<p><strong>Selmer 小 <span class="math inline">\(\Rightarrow\)</span> 分母小。</strong> 把 Ribet 方法定量化（26.7 节“只用迹的看法”）：同余深度为 <span class="math inline">\(\nu\)</span> 时，得到的 cocycle 取值在 <span class="math inline">\(\Z/\ell^\nu\)</span> 中且阶为 <span class="math inline">\(\ell^\nu\)</span>，Selmer 群至少有 <span class="math inline">\(\ell^{\nu}\)</span> 那么大（大致地）。逆否：Selmer 群小，同余就浅，分母就小【推断】。这正是 <code>New/Congruences</code> 的组织：<code>FirstOrder</code> 里有 Ribet 方法和 <code>DenominatorBound</code>（“分母的界”），<code>Selmer</code> 里是“Selmer 群小的反分圆扭”，其中有 <code>TwistingTheorem</code>（扭定理）和 <code>LValueSystems</code>（“<span class="math inline">\(L\)</span> 值的 Stickelberger 系”）（<code>CONTENTS.md</code> 的标题）【代码】；把它们连成“Selmer 小 <span class="math inline">\(\Rightarrow\)</span> 分母小（<code>D.HasDenominatorsLe</code>，正则的第一个条件）”的箭头是我们的读法【推断】；正则还要求 <span class="math inline">\(L\)</span> 值比可控（下面）。视频 4:06:23“Selmer 群、扭与辅助素数”与 4:08:46“<span class="math inline">\(\ell\)</span> 进圆盘、单位根引理与扭定理”讲的是怎样选扭使 Selmer 群小；<code>CONTENTS.md</code> 中 <code>Selmer/RootsOfUnity</code> 的标题是“使多项式在 <span class="math inline">\(\zeta-1\)</span> 处几乎不比在给定点处更可除的单位根 <span class="math inline">\(\zeta\)</span>”【代码】。</p>
+<p><strong>对所有 <span class="math inline">\(\ell\)</span> 求和。</strong> 分母要对每个素数 <span class="math inline">\(\ell\)</span> 都控制，而且总量要进预算。GUIDE 术语表：<strong>error unit, budget</strong>（<code>D.errorUnit</code>、<code>D.denominatorBudget</code>、<code>Selmer.clearingBound</code>）：误差单位是 <span class="math inline">\(f\cdot a\cdot(\log b)^3\)</span>；预算是它除以 <span class="math inline">\(m\cdot k\)</span>，它界住各个 <span class="math inline">\(\ell\)</span> 的 <span class="math inline">\(\beta_\ell\)</span> 之和，其中一个 <span class="math inline">\(\ell\)</span> 进大小至少 <span class="math inline">\(\exp(-\dim\cdot r\cdot\beta_\ell)\)</span> 的行列式能清掉一个 lift 的分母；<code>Selmer.clearingBound</code> 是单个 <span class="math inline">\(\ell\)</span> 分到的份额，写成 <span class="math inline">\(\ell\)</span> 的指数【代码】。视频 4:14:01 的标题是“局部损失：对所有 <span class="math inline">\(\ell\)</span> 求和”，4:17:14 是“定理 C 与主不等式完成”。</p>
+<p><strong><span class="math inline">\(L\)</span> 值比。</strong> 正则的第二个要求是 <span class="math inline">\(L\)</span> 值之比可控（<code>D.HasSmallRatios</code>），它在视频 3:41:14“L 值比怎样偿还 lift 的代价”里出场。<code>Lib/ClassField/Avatar/HeckeBaseChange</code> 证明了：<span class="math inline">\(U(1)\)</span> 的特征经基变换得到的 Hecke <span class="math inline">\(L\)</span> 函数（去掉 <span class="math inline">\(S\cup\bar S\)</span> 处的因子）在权 <span class="math inline">\(e\ne0\)</span>、<span class="math inline">\(S\)</span> 有限时，在实数 <span class="math inline">\(s\ge1\)</span> 处不为零（<code>New.AutChar.HasWeight.L_ne_zero</code>）【代码】。同一文件还给出“用 <span class="math inline">\(\chi^d\mu\)</span> 扭表示”的引理 <code>New.Variety.exists_twist_algHeckeChar</code>，<span class="math inline">\(\chi\)</span> 是分圆特征，<span class="math inline">\(\mu\)</span> 是一个 Hecke 特征的 <span class="math inline">\(\ell\)</span> 进化身（avatar）【代码】；化身的局部–整体相容性在 <code>Lib/ClassField/Avatar/LocalGlobalCompatibility</code>（<code>New.GaloisRep.avatarCompatAt_of_hasPrimitiveRoot5040</code>）【代码】。这些是“一维 Galois 表示”在证明里的具体形态：Hecke 特征对应一维 <span class="math inline">\(\ell\)</span> 进表示，就像 Dirichlet 特征对应 26.2 节的 <span class="math inline">\(\rho_\chi\)</span>【推断】。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章在证明中的位置）</span></div>
+<ul>
+<li>定理 C 的下界需要正则扭族：分母小、<span class="math inline">\(L\)</span> 值比可控（GUIDE，<code>D.IsRegularFamily</code>）【代码】。主不等式由定理 A、B、C 合成，这些的完整组装在第 28 章。</li>
+<li>分母是同余数；同余经 Ribet 方法变成 Galois 上同调类；Selmer 群小则同余浅【推断，依据是 GUIDE 术语表与 <code>New/Congruences</code> 各文件夹的标题】。</li>
+<li><code>grh-lean</code> 的 Galois 表示是弱化的：只在大多数 Frobenius 处与 Hecke 多项式匹配（GUIDE 第 1 节）【代码】；“迹由 Frobenius 决定”的稠密性论证在代码里是 <code>mostFrobenii</code> 滤子【代码】。</li>
+<li>视频：第九章 3:51:09 全章；3:53:18“Delta、691 与同余”对应 26.3–26.4 节，3:57:35“Galois 表示”对应 26.2–26.3 节，4:00:35“Ribet 方法：同余给出上三角”对应 26.6–26.7 节，4:02:17“类群与 Herbrand–Ribet 定理”对应 26.8 节，4:06:23–4:14:01 对应 26.9–26.10 节。Langlands 的总框架见第 27 章。</li>
+</ul>
+</div>
+<h2 id="s26-32">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>表示</strong>是同态 <span class="math inline">\(\rho:G\to GL_n(F)\)</span>。迹与特征多项式是同构不变量，但只能决定<strong>半单化</strong>（Brauer–Nesbitt）。有不变直线 <span class="math inline">\(\iff\)</span> 能写成上三角；模 <span class="math inline">\(\ell\)</span> 时表示可以非分裂（<span class="math inline">\(S_3\)</span> 在 <span class="math inline">\(\F_3^3\)</span> 上）。</li>
+<li><strong>分圆特征</strong> <span class="math inline">\(\chi_\ell\)</span>：<span class="math inline">\(\sigma(\zeta)=\zeta^{\chi_\ell(\sigma)}\)</span>，各层余数相容所以取值在 <span class="math inline">\(\Z_\ell^\times\)</span>；<span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>。连续性 = 每一层只依赖于有限扩张；由 Chebotarev，<strong>迹由 Frobenius 处的值决定</strong>。</li>
+<li><strong>Deligne</strong>：<span class="math inline">\(\rho_{\Delta,\ell}\)</span> 满足 <span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)=\tau(p)\)</span>、<span class="math inline">\(\det=\chi_\ell^{11}\)</span>。<code>grh-lean</code> 用的是弱化版：只对大多数 Frobenius 匹配 Hecke 多项式。</li>
+<li><strong>691</strong>：<span class="math inline">\(\tau\equiv\sigma_{11}\pmod{691}\iff\bar\rho^{\mathrm{ss}}=1\oplus\bar\chi^{11}\)</span>。<span class="math inline">\(\bar\rho_\Delta\)</span> 可约的 <span class="math inline">\(\ell\)</span> 是 <span class="math inline">\(2,3,5,7,691\)</span>；<span class="math inline">\(\ell=23\)</span> 时像是 <span class="math inline">\(S_3\)</span>。</li>
+<li><strong><span class="math inline">\(H^1=Z^1/B^1\)</span></strong>：cocycle <span class="math inline">\(c(gh)=c(g)+gc(h)\)</span>，coboundary <span class="math inline">\(gm-m\)</span>。平凡作用时 <span class="math inline">\(H^1=\operatorname{Hom}\)</span>；阶与 <span class="math inline">\(\ell\)</span> 互素的有限群 <span class="math inline">\(H^1=0\)</span>（求平均）；被标量作用的 <span class="math inline">\(\gamma\)</span> 让每类有唯一的“在 <span class="math inline">\(\gamma\)</span> 处为零”的代表（代码里这样选代表元）。</li>
+<li><strong>上三角 <span class="math inline">\(\leftrightarrow\)</span> cocycle</strong>：右上角除以 <span class="math inline">\(\psi_2\)</span> 是 <span class="math inline">\(F(\psi_1/\psi_2)\)</span> 中的 cocycle；分裂 <span class="math inline">\(\iff\)</span> coboundary。</li>
+<li><strong>Ribet 引理</strong>：<span class="math inline">\(\rho\)</span> 不可约、<span class="math inline">\(\bar\rho^{\mathrm{ss}}=\psi_1\oplus\psi_2\)</span>、<span class="math inline">\(\psi_1\ne\psi_2\)</span> <span class="math inline">\(\Rightarrow\)</span> 有格使 <span class="math inline">\(\bar\rho\)</span> 非分裂上三角。证明：Hensel 对角化一个元素、迹算出对角元、<span class="math inline">\(bc\equiv0\)</span>、对角矩阵换格。</li>
+<li><strong>Herbrand–Ribet</strong>：<span class="math inline">\(\ell\mid B_k\iff A(\omega^{1-k})\ne0\)</span>。<span class="math inline">\(\ell=37\)</span>：只有 <span class="math inline">\(B_{32}\)</span>，<span class="math inline">\(h(\Q(\zeta_{37}))=37\)</span>，<span class="math inline">\(A=A(\omega^5)\)</span>。</li>
+<li><strong>Selmer 群</strong> = 满足局部条件的 <span class="math inline">\(H^1\)</span>；类群是例子。证明里的奇类、偶类、tie 与辅助素数都是控制 Selmer 群大小的工具。<strong>Selmer 小 <span class="math inline">\(\Rightarrow\)</span> 同余浅 <span class="math inline">\(\Rightarrow\)</span> 分母小</strong>，分母小再加上 <span class="math inline">\(L\)</span> 值比可控就是<strong>正则扭族</strong>，这是定理 C 的最后一块（第 28 章组装）。这条箭头链是我们根据 GUIDE 与文件标题的读法【推断】。</li>
+</ul>
+</div>
+<h2 id="s26-33">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>取 <span class="math inline">\(\ell=5\)</span>。(a) 求 <span class="math inline">\(7\)</span> 在 <span class="math inline">\((\Z/25\Z)^\times\)</span> 中的阶，并说明 <span class="math inline">\(7\)</span> 在 <span class="math inline">\(\Q(\zeta_{25})\)</span> 中分解成几个素理想。(b) 写出 <span class="math inline">\(\operatorname{Frob}_7\)</span> 在 <span class="math inline">\(25\)</span> 次单位根上的作用。(c) 求 <span class="math inline">\(\chi_5(\operatorname{Frob}_7\operatorname{Frob}_{11})\bmod125\)</span>。</li>
+<li>证明：对二阶可逆矩阵 <span class="math inline">\(A\)</span>，<span class="math inline">\(\operatorname{tr}(A^{-1})=\operatorname{tr}A/\det A\)</span>。由此说明 <span class="math inline">\(\operatorname{tr}\rho_\Delta(g^{-1})\cdot\chi_\ell(g)^{11}=\operatorname{tr}\rho_\Delta(g)\)</span>。</li>
+<li>用 <span class="math inline">\(\tau(2)=-24\)</span> 和递推算出 <span class="math inline">\(\tau(4),\tau(8)\)</span>，并手算验证 <span class="math inline">\(\tau(2)\equiv\sigma_{11}(2)\)</span>、<span class="math inline">\(\tau(4)\equiv\sigma_{11}(4)\pmod{691}\)</span>。（提示：<span class="math inline">\(2^{11}=2048\)</span>。）</li>
+<li>设 <span class="math inline">\(G=\Z/n\Z\)</span>，<span class="math inline">\(M=\F_\ell(\psi)\)</span>，<span class="math inline">\(r=\psi(1)\ne1\)</span>。直接证明每个 cocycle 都是 coboundary：给出 <span class="math inline">\(m\)</span> 使 <span class="math inline">\(c=\delta m\)</span>。</li>
+<li>★（Sah 引理）设 <span class="math inline">\(z\)</span> 在 <span class="math inline">\(G\)</span> 的中心里，在 <span class="math inline">\(M\)</span> 上作用为乘以标量 <span class="math inline">\(\zeta\)</span>，且 <span class="math inline">\(\zeta-1\)</span> 在 <span class="math inline">\(M\)</span> 上可逆。比较 <span class="math inline">\(c(zg)\)</span> 与 <span class="math inline">\(c(gz)\)</span>，证明 <span class="math inline">\((\zeta-1)c(g)=gc(z)-c(z)\)</span>，从而 <span class="math inline">\(H^1(G,M)=0\)</span>。</li>
+<li>在 <span class="math inline">\(G=\operatorname{Aff}(\F_\ell)\)</span> 中，(a) 写出 <span class="math inline">\(c(u,t)=t\)</span> 对应的上三角表示 <span class="math inline">\(G\to GL_2(\F_\ell)\)</span>，并说明它就是 <span class="math inline">\(x\mapsto ux+t\)</span> 的“矩阵写法”；(b) 证明 <span class="math inline">\(c&#39;(u,t)=t+5(u-1)\)</span> 与 <span class="math inline">\(c\)</span> 同类。</li>
+<li>在 26.7 节的格阶梯中取 <span class="math inline">\(\ell=5\)</span>、<span class="math inline">\(e=3\)</span>、<span class="math inline">\(f=0\)</span>。分别写出 <span class="math inline">\(T_0,T_1,T_2,T_3\)</span> 下 <span class="math inline">\(h\)</span> 的约化，并对 <span class="math inline">\(T_3\)</span> 写出 26.6 节的 cocycle 在 <span class="math inline">\(g_0\)</span> 与 <span class="math inline">\(h\)</span> 处的值，验证它不是 coboundary。</li>
+<li>★ 设 <span class="math inline">\(\ell=37\)</span>，<span class="math inline">\(A\cong\Z/37\Z\)</span> 且 <span class="math inline">\(A=A(\omega^5)\)</span>。求 <span class="math inline">\(\sigma_2\)</span>、<span class="math inline">\(\sigma_{-1}\)</span> 在 <span class="math inline">\(A\)</span> 上的作用，说明复共轭作用为 <span class="math inline">\(-1\)</span>；再说明为什么 <span class="math inline">\(A(\omega^5)\)</span> 对应 <span class="math inline">\(k=32\)</span>。</li>
+<li>设 <span class="math inline">\(p\ne23\)</span> 是素数。利用 26.4 节的公式，预测 <span class="math inline">\(\tau(2)\)</span>、<span class="math inline">\(\tau(5)\)</span> 模 <span class="math inline">\(23\)</span> 的值，并与 <span class="math inline">\(\tau(2)=-24\)</span>、<span class="math inline">\(\tau(5)=4830\)</span> 比较。</li>
+<li>★ 设 <span class="math inline">\(\ell\)</span> 是奇素数，<span class="math inline">\(c\)</span> 是 <span class="math inline">\(\F_\ell\)</span>-向量空间 <span class="math inline">\(V\)</span> 上的线性映射，<span class="math inline">\(c^2=1\)</span>。证明 <span class="math inline">\(V=V^+\oplus V^-\)</span>，并说明若 <span class="math inline">\(\ell=2\)</span> 这个分解可能失败（举 <span class="math inline">\(\F_2^2\)</span> 上的例子）。</li>
+</ol>
+</div>
+<h2 id="s26-34">习题提示与答案</h2>
+<ol type="1">
+<li><ol type="a">
+<li><span class="math inline">\(7^2=49\equiv-1\pmod{25}\)</span>，所以阶是 <span class="math inline">\(4\)</span>；剩余次数 <span class="math inline">\(f=4\)</span>，<span class="math inline">\(g=\varphi(25)/4=5\)</span> 个素理想。(b) <span class="math inline">\(\zeta\mapsto\zeta^7\)</span>。(c) 由同态性，<span class="math inline">\(\chi_5(\operatorname{Frob}_7\operatorname{Frob}_{11})=77\)</span>，模 <span class="math inline">\(125\)</span> 就是 <span class="math inline">\(77\)</span>。</li>
+</ol></li>
+<li><p>二阶矩阵 <span class="math inline">\(A=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\)</span> 的逆是 <span class="math inline">\(\frac1{\det A}\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</span>，迹 <span class="math inline">\(\frac{a+d}{\det A}\)</span>。代入 <span class="math inline">\(A=\rho_\Delta(g)\)</span>，<span class="math inline">\(\det A=\chi_\ell(g)^{11}\)</span>。</p></li>
+<li><p><span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}=576-2048=-1472\)</span>；<span class="math inline">\(\tau(8)=\tau(2)\tau(4)-2^{11}\tau(2)=35328+49152=84480\)</span>，与 26.3 节的表一致。<span class="math inline">\(\sigma_{11}(2)=2049=2\cdot691+667\)</span>，<span class="math inline">\(-24+691=667\)</span>。✓。<span class="math inline">\(\sigma_{11}(4)=1+2048+4194304=4196353\)</span>，模 <span class="math inline">\(691\)</span> 是 <span class="math inline">\(601\)</span>；<span class="math inline">\(-1472+3\cdot691=601\)</span>。✓。</p></li>
+<li><p>取 <span class="math inline">\(m=(r-1)^{-1}c(1)\)</span>。则 <span class="math inline">\((\delta m)(1)=rm-m=c(1)\)</span>；两个 cocycle 在生成元处相等，由 <span class="math inline">\(c(k)=(1+r+\cdots+r^{k-1})c(1)\)</span> 处处相等。</p></li>
+<li><p><span class="math inline">\(c(zg)=c(z)+\zeta c(g)\)</span>，<span class="math inline">\(c(gz)=c(g)+gc(z)\)</span>，二者相等，所以 <span class="math inline">\((\zeta-1)c(g)=gc(z)-c(z)\)</span>，即 <span class="math inline">\(c=\delta\bigl((\zeta-1)^{-1}c(z)\bigr)\)</span>（<span class="math inline">\(z\)</span> 在中心、作用为标量，<span class="math inline">\((\zeta-1)^{-1}\)</span> 与 <span class="math inline">\(g\)</span> 交换）。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\((u,t)\mapsto\begin{pmatrix}u&amp;t\\0&amp;1\end{pmatrix}\)</span>；把 <span class="math inline">\(x\)</span> 写成列向量 <span class="math inline">\((x,1)^T\)</span>，矩阵乘出来是 <span class="math inline">\((ux+t,1)^T\)</span>。复合 <span class="math inline">\(x\mapsto u(u&#39;x+t&#39;)+t\)</span> 对应矩阵乘法，这就是“同态”。(b) <span class="math inline">\(c&#39;-c=5(u-1)=(\psi-1)\cdot5=\delta(5)\)</span>。</li>
+</ol></li>
+<li><p><span class="math inline">\(T_0\)</span>：<span class="math inline">\(\begin{pmatrix}1&amp;0\\1&amp;1\end{pmatrix}\)</span>（下三角非分裂）；<span class="math inline">\(T_1,T_2\)</span>：单位矩阵（与 <span class="math inline">\(\bar g_0=\operatorname{diag}(1,2)\)</span> 一起，分裂）；<span class="math inline">\(T_3\)</span>：<span class="math inline">\(\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\)</span>。<span class="math inline">\(T_3\)</span> 下 <span class="math inline">\(\psi_1=1\)</span>、<span class="math inline">\(\psi_2(g_0)=2\)</span>、<span class="math inline">\(\psi_2(h)=1\)</span>，cocycle <span class="math inline">\(c=\bar b/\psi_2\)</span>：<span class="math inline">\(c(g_0)=0\)</span>，<span class="math inline">\(c(h)=1\)</span>，系数模 <span class="math inline">\(\F_5(\psi)\)</span>，<span class="math inline">\(\psi(g_0)=1/2=3\)</span>，<span class="math inline">\(\psi(h)=1\)</span>。若 <span class="math inline">\(c=\delta m\)</span>，则 <span class="math inline">\(c(h)=(\psi(h)-1)m=0\)</span>，矛盾。</p></li>
+<li><p><span class="math inline">\(\omega^5(2)\equiv2^5=32\pmod{37}\)</span>，所以 <span class="math inline">\(\sigma_2\)</span> 作用为乘以 <span class="math inline">\(32\)</span>；<span class="math inline">\(\sigma_{-1}\)</span> 是复共轭，作用为 <span class="math inline">\((-1)^5=-1\)</span>。<span class="math inline">\(k=32\)</span> 时 <span class="math inline">\(1-k=-31\equiv5\pmod{36}\)</span>。</p></li>
+<li><p>模 <span class="math inline">\(2\)</span> 时 <span class="math inline">\(x^3-x-1\equiv x^3+x+1\)</span> 在 <span class="math inline">\(\F_2\)</span> 中无根（<span class="math inline">\(0\mapsto1\)</span>，<span class="math inline">\(1\mapsto1\)</span>），预测 <span class="math inline">\(\tau(2)\equiv-1\)</span>；确实 <span class="math inline">\(-24=-23-1\)</span>。模 <span class="math inline">\(5\)</span> 时只有根 <span class="math inline">\(x=2\)</span>（<span class="math inline">\(8-2-1=5\)</span>），预测 <span class="math inline">\(\tau(5)\equiv0\)</span>；确实 <span class="math inline">\(4830=23\cdot210\)</span>。</p></li>
+<li><p><span class="math inline">\(v=\frac{v+cv}2+\frac{v-cv}2\)</span>，前者被 <span class="math inline">\(c\)</span> 固定，后者被 <span class="math inline">\(c\)</span> 变号；若 <span class="math inline">\(v\in V^+\cap V^-\)</span>，则 <span class="math inline">\(v=-v\)</span>，<span class="math inline">\(2v=0\)</span>，<span class="math inline">\(v=0\)</span>。<span class="math inline">\(\ell=2\)</span> 时 <span class="math inline">\(\frac12\)</span> 不存在：<span class="math inline">\(c=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\)</span> 在 <span class="math inline">\(\F_2^2\)</span> 上满足 <span class="math inline">\(c^2=1\)</span>，但 <span class="math inline">\(V^+=V^-\)</span> 只是一条直线 <span class="math inline">\(\F_2e_1\)</span>，不能拆成直和。这和 26.1 节“<span class="math inline">\(\ell\)</span> 整除群的阶时 Maschke 失败”是同一现象。</p></li>
+</ol>
+<div class="pn"><a href="ch25.html">← 第 25 章 theta 对应、Weil 表示与 seesaw</a><span></span><a href="ch27.html">第 27 章 Langlands 纲领鸟瞰 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch26.js"></script><script>GRHW.mountAll()</script></body></html>

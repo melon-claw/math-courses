@@ -1,0 +1,1136 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 18 章 环、域、多项式与域扩张 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="cur" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 18 章</div><h1>环、域、多项式与域扩张</h1></div><nav class="ltoc"><a href="#s18-1">18.1 环：能加、减、乘的数系</a><a href="#s18-7">18.2 理想与商环</a><a href="#s18-12">18.3 多项式环 F[x]：带余除法与唯一分解</a><a href="#s18-18">18.4 多项式的根与不可约性判别</a><a href="#s18-24">18.5 分圆多项式</a><a href="#s18-27">18.6 域扩张与次数</a><a href="#s18-31">18.7 单扩张 F(α)</a><a href="#s18-34">18.8 有限域</a><a href="#s18-38">18.9 数域的嵌入、范数与迹</a><a href="#s18-43">18.10 代数整数</a><a href="#s18-47">18.11 读懂“E = K(ζ)”</a><a href="#s18-48">小结</a><a href="#s18-49">习题</a><a href="#s18-50">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>掌握<strong>环</strong>（ring）、<strong>整环</strong>、<strong>域</strong>（field）的定义，会判断单位与零因子；理解 <span class="math inline">\(\Z/n\Z\)</span> 是域当且仅当 <span class="math inline">\(n\)</span> 是素数。</li>
+<li>理解<strong>理想</strong>与<strong>商环</strong>：会用同态基本定理认出 <span class="math inline">\(\Z/n\Z=\Z/(n)\)</span>、<span class="math inline">\(\R[x]/(x^2+1)\cong\C\)</span>；知道素理想、极大理想与“商是整环 / 商是域”的对应。</li>
+<li>熟练掌握多项式环 <span class="math inline">\(F[x]\)</span>：带余除法、Euclid 算法、唯一分解、根与因式；会用有理根定理、Gauss 引理、Eisenstein 判别法判断不可约；认识分圆多项式 <span class="math inline">\(\Phi_n(x)\)</span>。</li>
+<li>理解域扩张的<strong>次数</strong>与<strong>塔律</strong>，会求最小多项式，知道 <span class="math inline">\(F(\alpha)\cong F[x]/(m_\alpha)\)</span>、基是 <span class="math inline">\(1,\alpha,\dots,\alpha^{n-1}\)</span>；认识有限域 <span class="math inline">\(\F_{p^n}\)</span>。</li>
+<li>认识数域的<strong>嵌入</strong>、实嵌入与复嵌入、<strong>范数</strong>与<strong>迹</strong>、<strong>代数整数</strong>；最后逐字读懂 <code>grh-lean</code> 里“<span class="math inline">\(E=K(\zeta)\)</span>”这句话。</li>
+</ol>
+<p>前置：第 5 章（带余除法、Euclid 算法与 Bézout 5.2–5.3 节、算术基本定理 5.4 节、<span class="math inline">\(\Z/n\Z\)</span> 与逆元 5.6–5.7 节、<span class="math inline">\(\varphi\)</span> 与 <span class="math inline">\(\sum_{d\mid n}\varphi(d)=n\)</span> 5.8 节）；第 6 章（群、同态、原根存在定理的证明 6.6 节）；第 15 章（向量空间、基与维数 15.2–15.3 节、矩阵与行列式、特征多项式 15.11 节）。另外用到第 4 章的单位根和第 7 章的二次式 <span class="math inline">\(x^2+xy+2y^2\)</span>。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 到第 17 章为止，我们的数都是有理数、实数、复数。可是 Alpöge–Claude 证明的后半程（视频第三、四章）真正工作的舞台是一个很大的<strong>数域</strong>：<code>grh-lean</code> 的文件 <code>New/Reduction/Data/FieldsAndPlaces</code> 一开头就写着“the field <span class="math inline">\(E=K(\zeta)\)</span>, its infinite places and its roots of unity”，其中 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，<span class="math inline">\(\zeta\)</span> 是一个 <span class="math inline">\(q_1\)</span> 次单位根【代码】。证明要比较一个非零数的两种“大小”：它能被多少素数整除（第 19、21 章用 <span class="math inline">\(E\)</span> 的素理想和 <span class="math inline">\(p\)</span> 进绝对值来量），和它在 <span class="math inline">\(E\)</span> 的各个“无穷位”处的复数绝对值（用 <span class="math inline">\(E\)</span> 到 <span class="math inline">\(\C\)</span> 的嵌入来量）。两者被乘积公式（第 21 章）绑在一起。这句话里的“数域”“<span class="math inline">\(K(\zeta)\)</span>”“嵌入”“无穷位”“范数”，以及第 19 章的“整数环”“素理想”，全都建立在本章的环、域、多项式与域扩张之上。本章最朴素的一个结论已经是这种比较的雏形：<strong>一个非零代数整数在所有嵌入下的绝对值之积不小于 1</strong>（18.10 节），它不可能在每个无穷位处都很小。视频 1:40:32“分圆域与 CM 域 E”介绍了这个域；读完本章，你应当能看懂那一节的每个名词（除了 CM 和 Frobenius，它们在第 20 章）。</p>
+<h2 id="s18-1">18.1 环：能加、减、乘的数系</h2>
+<h3 id="s18-2">定义</h3>
+<p>第 6 章把“一个集合加一种运算”抽象成了群。整数却有<strong>两种</strong>运算：加法和乘法，并且它们通过分配律联系在一起。把这种结构抽出来，就是环。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（环）</span></div>
+<p>一个<strong>环</strong>（ring）是一个集合 <span class="math inline">\(R\)</span>，配有加法 <span class="math inline">\(+\)</span> 和乘法 <span class="math inline">\(\cdot\)</span> 两种二元运算，满足：</p>
+<ol type="1">
+<li><span class="math inline">\((R,+)\)</span> 是交换群（第 6 章）：加法结合、交换，有零元 <span class="math inline">\(0\)</span>，每个 <span class="math inline">\(a\)</span> 有相反数 <span class="math inline">\(-a\)</span>；</li>
+<li>乘法结合：<span class="math inline">\((ab)c=a(bc)\)</span>；有乘法单位元 <span class="math inline">\(1\)</span>：<span class="math inline">\(1\cdot a=a\cdot1=a\)</span>；</li>
+<li>分配律：<span class="math inline">\(a(b+c)=ab+ac\)</span>，<span class="math inline">\((a+b)c=ac+bc\)</span>。</li>
+</ol>
+<p>若还满足 <span class="math inline">\(ab=ba\)</span>（对所有 <span class="math inline">\(a,b\)</span>），称为<strong>交换环</strong>（commutative ring）。</p>
+</div>
+<p><strong>本书约定</strong>：除非特别说明，“环”都指<strong>带 <span class="math inline">\(1\)</span> 的交换环</strong>。这是数论里几乎所有环的样子。</p>
+<p>从公理马上能推出几条熟悉的规则，例如 <span class="math inline">\(0\cdot a=0\)</span>：因为 <span class="math inline">\(0\cdot a=(0+0)\cdot a=0\cdot a+0\cdot a\)</span>，两边减去 <span class="math inline">\(0\cdot a\)</span> 即得。类似地 <span class="math inline">\((-a)b=-(ab)\)</span>，<span class="math inline">\((-1)(-1)=1\)</span>。“负负得正”在这里不是规定，而是分配律的推论。</p>
+<h3 id="s18-3">例子</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>环</th>
+<th>元素</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Z\)</span></td>
+<td>整数</td>
+<td>原型</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q,\R,\C\)</span></td>
+<td>有理数、实数、复数</td>
+<td>还能做除法（是域）</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Z/n\Z\)</span></td>
+<td>模 <span class="math inline">\(n\)</span> 的剩余类 <span class="math inline">\(\bar0,\dots,\overline{n-1}\)</span></td>
+<td>第 5 章 5.6 节；加法、乘法都模 <span class="math inline">\(n\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q[x]\)</span>、<span class="math inline">\(\Z[x]\)</span>、<span class="math inline">\(F[x]\)</span></td>
+<td>系数在 <span class="math inline">\(\Q\)</span>、<span class="math inline">\(\Z\)</span>、<span class="math inline">\(F\)</span> 中的多项式</td>
+<td>18.3 节的主角</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Z[i]=\{a+bi:a,b\in\Z\}\)</span></td>
+<td>Gauss 整数</td>
+<td>复平面上的正方形格（第 16 章）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Z[\sqrt{-5}]=\{a+b\sqrt{-5}\}\)</span></td>
+<td></td>
+<td>唯一分解失败的经典例子（第 5 章 5.4 节）</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Z[\omega]=\{a+b\omega\}\)</span>，<span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span></td>
+<td></td>
+<td>第 7、16 章的老朋友；18.10 节说明它是 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 的“整数”</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\Z[i]\)</span>、<span class="math inline">\(\Z[\sqrt{-5}]\)</span> 对乘法封闭是直接验算：<span class="math inline">\((a+bi)(c+di)=(ac-bd)+(ad+bc)i\)</span>。<span class="math inline">\(\Z[\omega]\)</span> 稍微要想一下：<span class="math inline">\(\omega\)</span> 是 <span class="math inline">\(x^2-x+2=0\)</span> 的根（<span class="math inline">\(\omega+\bar\omega=1\)</span>，<span class="math inline">\(\omega\bar\omega=\frac{1+7}4=2\)</span>），所以 <span class="math inline">\(\omega^2=\omega-2\)</span>，于是 <span class="math display">\[(a+b\omega)(c+d\omega)=ac+(ad+bc)\omega+bd(\omega-2)=(ac-2bd)+(ad+bc+bd)\omega,\]</span> 又回到了 <span class="math inline">\(\{a+b\omega\}\)</span>。关键是 <span class="math inline">\(\omega^2\)</span> 能用 <span class="math inline">\(1,\omega\)</span> 的<strong>整系数</strong>组合写出来；18.10 节会看到，这正是“代数整数”的定义。</p>
+<p>像 <span class="math inline">\(\Z[i]\subset\C\)</span> 这样，一个环的子集包含 <span class="math inline">\(1\)</span>、对加减乘封闭，就叫<strong>子环</strong>（subring），它自动是环（运算律从大环继承）。</p>
+<p><strong>非交换的例子（只说一句）。</strong> <span class="math inline">\(2\times2\)</span> 实矩阵全体 <span class="math inline">\(M_2(\R)\)</span> 对矩阵加法和乘法构成环，单位元是单位矩阵，但 <span class="math inline">\(\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}\begin{pmatrix}0&amp;0\\1&amp;0\end{pmatrix}=\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}\)</span>，反过来乘却得 <span class="math inline">\(\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}\)</span>。本书以后不再碰非交换环。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（偶数集合不是（带 1 的）环）</span></div>
+<p>第 5 章 5.4 节的“偶数世界” <span class="math inline">\(2\Z\)</span> 对加减乘封闭，但没有乘法单位元。按本书约定它不是环。它在下一节会以另一个身份出现：<span class="math inline">\(\Z\)</span> 的一个<strong>理想</strong>。</p>
+</div>
+<h3 id="s18-4">单位与零因子</h3>
+<p>在 <span class="math inline">\(\Z\)</span> 里只有 <span class="math inline">\(\pm1\)</span> 有倒数；在 <span class="math inline">\(\Z/n\Z\)</span> 里，与 <span class="math inline">\(n\)</span> 互素的类有逆元（第 5 章 5.7 节）。一般地：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（单位、零因子、整环）</span></div>
+<p>设 <span class="math inline">\(R\)</span> 是环。</p>
+<ul>
+<li><span class="math inline">\(u\in R\)</span> 叫<strong>单位</strong>（unit，可逆元），如果存在 <span class="math inline">\(v\in R\)</span> 使 <span class="math inline">\(uv=1\)</span>。全体单位记作 <span class="math inline">\(R^\times\)</span>，它在乘法下是一个群（<strong>单位群</strong>）。</li>
+<li><span class="math inline">\(a\ne0\)</span> 叫<strong>零因子</strong>（zero divisor），如果存在 <span class="math inline">\(b\ne0\)</span> 使 <span class="math inline">\(ab=0\)</span>。</li>
+<li><span class="math inline">\(1\ne0\)</span> 且没有零因子的环叫<strong>整环</strong>（integral domain）。</li>
+</ul>
+</div>
+<p>单位群这个记号与第 6 章的 <span class="math inline">\((\Z/n\Z)^\times\)</span> 完全一致：那里的“既约剩余类群”正是环 <span class="math inline">\(\Z/n\Z\)</span> 的单位群。几个例子：</p>
+<ul>
+<li><span class="math inline">\(\Z^\times=\{\pm1\}\)</span>；<span class="math inline">\(\Q[x]^\times\)</span> 是非零常数（次数的理由见 18.3 节）。</li>
+<li><span class="math inline">\(\Z/6\Z\)</span>：<span class="math inline">\(\bar2\cdot\bar3=\bar0\)</span>，所以 <span class="math inline">\(\bar2,\bar3,\bar4\)</span> 是零因子；<span class="math inline">\(\bar1,\bar5\)</span> 是单位。<span class="math inline">\(\Z/6\Z\)</span> 不是整环。</li>
+<li><span class="math inline">\(\Z[i]^\times=\{\pm1,\pm i\}\)</span>。证明用一个以后会反复出现的工具：<strong>范数</strong> <span class="math inline">\(N(a+bi)=a^2+b^2=|a+bi|^2\)</span>。它是乘性的，<span class="math inline">\(N(zw)=|zw|^2=|z|^2|w|^2=N(z)N(w)\)</span>，而且在 <span class="math inline">\(\Z[i]\)</span> 上取非负整数值。若 <span class="math inline">\(uv=1\)</span>，则 <span class="math inline">\(N(u)N(v)=1\)</span>，两个正整数之积为 <span class="math inline">\(1\)</span>，只能 <span class="math inline">\(N(u)=1\)</span>，即 <span class="math inline">\(a^2+b^2=1\)</span>，解是 <span class="math inline">\((\pm1,0),(0,\pm1)\)</span>。</li>
+<li>同理 <span class="math inline">\(\Z[\sqrt{-5}]^\times=\{\pm1\}\)</span>（<span class="math inline">\(a^2+5b^2=1\)</span> 只有 <span class="math inline">\(b=0,a=\pm1\)</span>），<span class="math inline">\(\Z[\omega]^\times=\{\pm1\}\)</span>（<span class="math inline">\(a^2+ab+2b^2=(a+\frac b2)^2+\frac74b^2=1\)</span> 迫使 <span class="math inline">\(b=0\)</span>）。</li>
+<li>实的例子就不同了：<span class="math inline">\(\Z[\sqrt2]\)</span> 里 <span class="math inline">\((1+\sqrt2)(-1+\sqrt2)=1\)</span>，所以 <span class="math inline">\(1+\sqrt2\)</span> 是单位，它的所有幂 <span class="math inline">\((1+\sqrt2)^k\)</span> 也是，单位群是无限的。虚二次域的整数环单位很少、实二次域的很多，这个对比第 19 章还会提到。</li>
+</ul>
+<p>整环里可以<strong>消去</strong>：若 <span class="math inline">\(ab=ac\)</span> 且 <span class="math inline">\(a\ne0\)</span>，则 <span class="math inline">\(a(b-c)=0\)</span>，没有零因子就推出 <span class="math inline">\(b=c\)</span>。第 5 章 5.6 节“不能随便约分”说的正是 <span class="math inline">\(\Z/n\Z\)</span> 有零因子时消去律失效。</p>
+<h3 id="s18-5">域</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（域）</span></div>
+<p>一个<strong>域</strong>（field）是满足 <span class="math inline">\(1\ne0\)</span>、且每个非零元都是单位的交换环。逐条写出来：<span class="math inline">\(F\)</span> 上有加法和乘法，</p>
+<ol type="1">
+<li>加法：结合、交换、有 <span class="math inline">\(0\)</span>、每个元有相反数；</li>
+<li>乘法：结合、交换、有 <span class="math inline">\(1\ne0\)</span>、每个<strong>非零</strong>元 <span class="math inline">\(a\)</span> 有倒数 <span class="math inline">\(a^{-1}\)</span>；</li>
+<li>分配律 <span class="math inline">\(a(b+c)=ab+ac\)</span>。</li>
+</ol>
+<p>也就是说：<span class="math inline">\((F,+)\)</span> 与 <span class="math inline">\((F\setminus\{0\},\cdot)\)</span> 都是交换群，再用分配律连起来。</p>
+</div>
+<p>这兑现了第 15 章 15.2 节“第 18 章会给出逐条的正式定义”的承诺。例子：<span class="math inline">\(\Q,\R,\C\)</span>；<span class="math inline">\(\F_p=\Z/p\Z\)</span>（<span class="math inline">\(p\)</span> 素数）；还有 <span class="math inline">\(\Q(\sqrt2)=\{a+b\sqrt2:a,b\in\Q\}\)</span>，它对除法封闭是因为 <span class="math display">\[\frac1{a+b\sqrt2}=\frac{a-b\sqrt2}{(a+b\sqrt2)(a-b\sqrt2)}=\frac{a}{a^2-2b^2}-\frac{b}{a^2-2b^2}\sqrt2,\]</span> 分母 <span class="math inline">\(a^2-2b^2\ne0\)</span>（否则 <span class="math inline">\(\sqrt2=|a/b|\)</span> 是有理数）。例如 <span class="math inline">\(\frac1{1+\sqrt2}=\sqrt2-1\)</span>。同样 <span class="math inline">\(\Q(i)=\{a+bi:a,b\in\Q\}\)</span> 是域，<span class="math inline">\(\frac1{a+bi}=\frac{a-bi}{a^2+b^2}\)</span>。“分子分母同乘共轭”这个中学技巧，到 18.9 节会变成“范数”的一般定义。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（域与整环）</span></div>
+<ol type="1">
+<li>域是整环。(2) 有限的整环是域。(3) 对整数 <span class="math inline">\(n\ge2\)</span>，以下三条等价：<span class="math inline">\(\Z/n\Z\)</span> 是域；<span class="math inline">\(\Z/n\Z\)</span> 是整环；<span class="math inline">\(n\)</span> 是素数。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>设 <span class="math inline">\(ab=0\)</span>，<span class="math inline">\(a\ne0\)</span>。两边乘 <span class="math inline">\(a^{-1}\)</span> 得 <span class="math inline">\(b=0\)</span>。所以没有零因子。</p></li>
+<li><p>设 <span class="math inline">\(R\)</span> 是有限整环，<span class="math inline">\(a\ne0\)</span>。考虑映射 <span class="math inline">\(x\mapsto ax\)</span>。由消去律它是单射；有限集到自身的单射一定是满射（抽屉原理），所以有 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(ax=1\)</span>。</p></li>
+<li><p>若 <span class="math inline">\(n=p\)</span> 是素数，第 5 章 5.7 节已证每个非零类有逆元，是域。若 <span class="math inline">\(n=ab\)</span>，<span class="math inline">\(1&lt;a,b&lt;n\)</span>，则 <span class="math inline">\(\bar a\bar b=\bar0\)</span> 而 <span class="math inline">\(\bar a,\bar b\ne\bar0\)</span>，有零因子，不是整环，更不是域。结合 (1) 即得三者等价。</p></li>
+</ol>
+</div>
+<ol start="2" type="1">
+<li>的证明和第 6 章用消去律证明 Lagrange 定理时的想法一样：在有限的世界里，“不把两个东西弄成一个”就等于“每个东西都被打到”。<span class="math inline">\(\Z\)</span> 是整环但不是域，说明“有限”不能去掉。</li>
+</ol>
+<p><strong>特征。</strong> 在任一个域 <span class="math inline">\(F\)</span> 里，看 <span class="math inline">\(1,\ 1+1,\ 1+1+1,\dots\)</span>。若它们永不为 <span class="math inline">\(0\)</span>，称 <span class="math inline">\(F\)</span> 的<strong>特征</strong>（characteristic）为 <span class="math inline">\(0\)</span>，这时 <span class="math inline">\(F\)</span> 包含一份 <span class="math inline">\(\Q\)</span>（<span class="math inline">\(\frac mn\)</span> 就是 <span class="math inline">\(m\)</span> 个 <span class="math inline">\(1\)</span> 之和除以 <span class="math inline">\(n\)</span> 个 <span class="math inline">\(1\)</span> 之和）。否则，使 <span class="math inline">\(n\)</span> 个 <span class="math inline">\(1\)</span> 之和为 <span class="math inline">\(0\)</span> 的最小正整数 <span class="math inline">\(n\)</span> 叫特征。特征一定是素数：若 <span class="math inline">\(n=ab\)</span>，<span class="math inline">\(1&lt;a,b&lt;n\)</span>，则 <span class="math inline">\((a\cdot1)(b\cdot1)=n\cdot1=0\)</span>，而 <span class="math inline">\(a\cdot1,b\cdot1\ne0\)</span>，与“域没有零因子”矛盾。这时 <span class="math inline">\(\{0,1,\dots,(p-1)\cdot1\}\)</span> 就是 <span class="math inline">\(F\)</span> 里的一份 <span class="math inline">\(\F_p\)</span>。所以<strong>每个域都包含 <span class="math inline">\(\Q\)</span> 或某个 <span class="math inline">\(\F_p\)</span></strong>，称为它的<strong>素域</strong>。<span class="math inline">\(\Q,\R,\C\)</span> 的特征是 <span class="math inline">\(0\)</span>，<span class="math inline">\(\F_p\)</span> 的特征是 <span class="math inline">\(p\)</span>。</p>
+<h3 id="s18-6">不可约元与素元</h3>
+<p>第 5 章 5.4 节强调过：<span class="math inline">\(\Z\)</span> 中唯一分解的根基是 Euclid 引理“<span class="math inline">\(p\mid ab\Rightarrow p\mid a\)</span> 或 <span class="math inline">\(p\mid b\)</span>”，并预告第 18、19 章会把满足它的元素单独起名。在一般整环里，“素数”这个词裂成了两个概念：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（不可约元与素元）</span></div>
+<p>设 <span class="math inline">\(R\)</span> 是整环，<span class="math inline">\(p\in R\)</span> 非零且不是单位。</p>
+<ul>
+<li>若 <span class="math inline">\(p=ab\)</span> 必有 <span class="math inline">\(a\)</span> 或 <span class="math inline">\(b\)</span> 是单位，称 <span class="math inline">\(p\)</span> 为<strong>不可约元</strong>（irreducible）：不能再拆。</li>
+<li>若 <span class="math inline">\(p\mid ab\)</span> 必有 <span class="math inline">\(p\mid a\)</span> 或 <span class="math inline">\(p\mid b\)</span>，称 <span class="math inline">\(p\)</span> 为<strong>素元</strong>（prime）：满足 Euclid 引理。</li>
+</ul>
+</div>
+<p>这里 <span class="math inline">\(p\mid a\)</span> 的意思是存在 <span class="math inline">\(c\in R\)</span> 使 <span class="math inline">\(a=pc\)</span>。在 <span class="math inline">\(\Z\)</span> 里两个概念一致（第 5 章证明了不可约的素数满足 Euclid 引理），所以中学只有一个词“素数”。在 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 里它们分开了：</p>
+<div class="box ex"><div class="bl">例<span class="bt">（在 ℤ[√−5] 里，2 不可约，但不是素元）</span></div>
+<p>用范数 <span class="math inline">\(N(a+b\sqrt{-5})=a^2+5b^2=|a+b\sqrt{-5}|^2\)</span>，它是乘性的。</p>
+<p><strong>2 不可约。</strong> 若 <span class="math inline">\(2=\alpha\beta\)</span>，则 <span class="math inline">\(4=N(\alpha)N(\beta)\)</span>。<span class="math inline">\(N(\alpha)=2\)</span> 不可能（<span class="math inline">\(a^2+5b^2=2\)</span> 无整数解），所以 <span class="math inline">\(N(\alpha)=1\)</span> 或 <span class="math inline">\(N(\beta)=1\)</span>，即 <span class="math inline">\(\alpha\)</span> 或 <span class="math inline">\(\beta\)</span> 是 <span class="math inline">\(\pm1\)</span>，是单位。</p>
+<p><strong>2 不是素元。</strong> <span class="math inline">\((1+\sqrt{-5})(1-\sqrt{-5})=6\)</span> 被 <span class="math inline">\(2\)</span> 整除，但 <span class="math inline">\(2\nmid1\pm\sqrt{-5}\)</span>：<span class="math inline">\(\frac{1\pm\sqrt{-5}}2\)</span> 的系数不是整数，不在 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 里。</p>
+</div>
+<p>同样可证 <span class="math inline">\(3\)</span>、<span class="math inline">\(1\pm\sqrt{-5}\)</span> 都不可约（范数 <span class="math inline">\(9\)</span>、<span class="math inline">\(6\)</span>，而 <span class="math inline">\(a^2+5b^2\)</span> 取不到 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(3\)</span>），于是 <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> 是两种本质不同的不可约分解。18.3 节会说明：在“每个理想都由一个元素生成”的环里，不可约元就是素元，唯一分解成立。第 19 章再讲怎样用下一节的“理想”挽救 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 这样的环。</p>
+<h2 id="s18-7">18.2 理想与商环</h2>
+<h3 id="s18-8">从“n 的倍数”到理想</h3>
+<p>同余“<span class="math inline">\(a\equiv b\pmod n\)</span>”的意思是 <span class="math inline">\(a-b\in n\Z\)</span>。为什么模 <span class="math inline">\(n\)</span> 的加法、乘法有意义？第 5 章验证过：若 <span class="math inline">\(a\equiv a&#39;\)</span>、<span class="math inline">\(b\equiv b&#39;\)</span>，则 <span class="math inline">\(ab-a&#39;b&#39;=a(b-b&#39;)+(a-a&#39;)b&#39;\)</span> 仍是 <span class="math inline">\(n\)</span> 的倍数。这一步只用到了集合 <span class="math inline">\(n\Z\)</span> 的两个性质：两个 <span class="math inline">\(n\)</span> 的倍数相加还是 <span class="math inline">\(n\)</span> 的倍数；<span class="math inline">\(n\)</span> 的倍数乘<strong>任何</strong>整数还是 <span class="math inline">\(n\)</span> 的倍数。把这两条抽出来：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（理想）</span></div>
+<p>环 <span class="math inline">\(R\)</span> 的子集 <span class="math inline">\(I\)</span> 叫<strong>理想</strong>（ideal），如果 <span class="math inline">\(0\in I\)</span>，<span class="math inline">\(I\)</span> 对加法和取相反数封闭，并且对任意 <span class="math inline">\(r\in R\)</span>、<span class="math inline">\(a\in I\)</span> 有 <span class="math inline">\(ra\in I\)</span>（“吸收”乘法）。</p>
+</div>
+<p>最重要的理想由一个元素生成：<span class="math inline">\((a)=aR=\{ra:r\in R\}\)</span>，叫<strong>主理想</strong>（principal ideal）。更一般地，<span class="math inline">\((a_1,\dots,a_k)=\{r_1a_1+\dots+r_ka_k:r_i\in R\}\)</span> 是包含 <span class="math inline">\(a_1,\dots,a_k\)</span> 的最小理想。</p>
+<p>例子：<span class="math inline">\(\{0\}=(0)\)</span> 和 <span class="math inline">\(R=(1)\)</span> 总是理想。若理想 <span class="math inline">\(I\)</span> 含一个单位 <span class="math inline">\(u\)</span>，则 <span class="math inline">\(1=u^{-1}u\in I\)</span>，于是 <span class="math inline">\(I=R\)</span>。所以<strong>域只有两个理想</strong> <span class="math inline">\((0)\)</span> 和 <span class="math inline">\((1)\)</span>。在 <span class="math inline">\(\Z\)</span> 里 <span class="math inline">\((6)=6\Z\)</span>；在 <span class="math inline">\(\Z[x]\)</span> 里 <span class="math inline">\((2,x)\)</span> 是常数项为偶数的整系数多项式全体。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（ℤ 的每个理想都是主理想）</span></div>
+<p>若 <span class="math inline">\(I\)</span> 是 <span class="math inline">\(\Z\)</span> 的理想，则存在唯一的 <span class="math inline">\(n\ge0\)</span> 使 <span class="math inline">\(I=(n)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(I=\{0\}\)</span> 时取 <span class="math inline">\(n=0\)</span>。否则 <span class="math inline">\(I\)</span> 含正整数（<span class="math inline">\(a\in I\)</span> 则 <span class="math inline">\(-a\in I\)</span>），取最小的正整数 <span class="math inline">\(n\in I\)</span>。显然 <span class="math inline">\((n)\subseteq I\)</span>。反之对 <span class="math inline">\(a\in I\)</span>，带余除法 <span class="math inline">\(a=qn+r\)</span>，<span class="math inline">\(0\le r&lt;n\)</span>，而 <span class="math inline">\(r=a-qn\in I\)</span>；由 <span class="math inline">\(n\)</span> 的最小性 <span class="math inline">\(r=0\)</span>，所以 <span class="math inline">\(a\in(n)\)</span>。唯一性：<span class="math inline">\((n)=(m)\)</span> 且 <span class="math inline">\(n,m\ge0\)</span> 推出 <span class="math inline">\(n\mid m\)</span>、<span class="math inline">\(m\mid n\)</span>，<span class="math inline">\(n=m\)</span>。</p>
+</div>
+<p>这个证明和第 5 章 5.3 节证明 Bézout 等式的方法一模一样。实际上 Bézout 等式就是在说：<span class="math inline">\((a,b)=(\gcd(a,b))\)</span>，由 <span class="math inline">\(a,b\)</span> 生成的理想恰好是 <span class="math inline">\(\gcd(a,b)\)</span> 的倍数全体。每个理想都是主理想的整环叫<strong>主理想整环</strong>（principal ideal domain，PID）。<span class="math inline">\(\Z\)</span> 是 PID；18.3 节会证明 <span class="math inline">\(F[x]\)</span> 也是。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（ℤ[x] 不是主理想整环）</span></div>
+<p>设 <span class="math inline">\((2,x)=(f)\)</span>。<span class="math inline">\(2\in(f)\)</span> 说明 <span class="math inline">\(f\mid2\)</span>，比较次数 <span class="math inline">\(f\)</span> 是常数 <span class="math inline">\(\pm1\)</span> 或 <span class="math inline">\(\pm2\)</span>。若 <span class="math inline">\(f=\pm1\)</span>，则 <span class="math inline">\(1\in(2,x)\)</span>，但 <span class="math inline">\((2,x)\)</span> 中多项式的常数项都是偶数，矛盾。若 <span class="math inline">\(f=\pm2\)</span>，则 <span class="math inline">\(x\in(2)\)</span>，即 <span class="math inline">\(x\)</span> 的系数全是偶数，矛盾。所以 <span class="math inline">\((2,x)\)</span> 不是主理想。<span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中的 <span class="math inline">\((2,1+\sqrt{-5})\)</span> 也不是主理想【标准】，这与那里唯一分解的失败密切相关（第 19 章的话题）。</p>
+</div>
+<h3 id="s18-9">商环</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（商环）</span></div>
+<p>设 <span class="math inline">\(I\)</span> 是 <span class="math inline">\(R\)</span> 的理想。若 <span class="math inline">\(a-b\in I\)</span>，记 <span class="math inline">\(a\equiv b\pmod I\)</span>。<span class="math inline">\(a\)</span> 所在的等价类 <span class="math inline">\(\bar a=a+I=\{a+x:x\in I\}\)</span> 叫<strong>陪集</strong>。全体陪集记作 <span class="math inline">\(R/I\)</span>，定义 <span class="math display">\[\bar a+\bar b=\overline{a+b},\qquad \bar a\cdot\bar b=\overline{ab}.\]</span> 它是一个环，叫<strong>商环</strong>（quotient ring），零元 <span class="math inline">\(\bar0=I\)</span>，单位元 <span class="math inline">\(\bar1\)</span>。</p>
+</div>
+<p>要说明运算<strong>良定义</strong>（与代表元的选取无关）：若 <span class="math inline">\(a\equiv a&#39;\)</span>、<span class="math inline">\(b\equiv b&#39;\)</span>，则 <span class="math inline">\((a+b)-(a&#39;+b&#39;)=(a-a&#39;)+(b-b&#39;)\in I\)</span>；<span class="math inline">\(ab-a&#39;b&#39;=a(b-b&#39;)+(a-a&#39;)b&#39;\in I\)</span>，第二式用到了吸收性。环公理从 <span class="math inline">\(R\)</span> 直接继承。<span class="math inline">\(I\)</span> 只是加法子群而不吸收乘法时，乘法就无法良定义，这就是理想定义的来由。</p>
+<p>例子：</p>
+<ul>
+<li><span class="math inline">\(\Z/(n)\)</span> 就是第 5 章的 <span class="math inline">\(\Z/n\Z\)</span>。这是我们一直在用的商环。</li>
+<li><span class="math inline">\(\Q[x]/(x^2-2)\)</span>。用 <span class="math inline">\(x^2-2\)</span> 去除任一多项式，余式次数 <span class="math inline">\(&lt;2\)</span>，所以每个陪集里恰有一个 <span class="math inline">\(a+bx\)</span>（<span class="math inline">\(a,b\in\Q\)</span>）。在商环里 <span class="math inline">\(\bar x^2=\bar2\)</span>，于是 <span class="math display">\[(a+b\bar x)(c+d\bar x)=(ac+2bd)+(ad+bc)\bar x.\]</span> 这正是 <span class="math inline">\((a+b\sqrt2)(c+d\sqrt2)\)</span> 的乘法规则。商环 <span class="math inline">\(\Q[x]/(x^2-2)\)</span> 和 <span class="math inline">\(\Q(\sqrt2)\)</span>“长得一样”，<span class="math inline">\(\bar x\)</span> 扮演 <span class="math inline">\(\sqrt2\)</span>。</li>
+<li>同样 <span class="math inline">\(\R[x]/(x^2+1)\)</span> 的元素是 <span class="math inline">\(a+b\bar x\)</span>，<span class="math inline">\(\bar x^2=-1\)</span>：这就是 <span class="math inline">\(\C\)</span>，<span class="math inline">\(\bar x\)</span> 扮演 <span class="math inline">\(i\)</span>。这给出了复数的一种严格构造：<strong><span class="math inline">\(i\)</span> 无非是“模掉 <span class="math inline">\(x^2+1\)</span> 之后的 <span class="math inline">\(x\)</span>”</strong>，不必再纠结“<span class="math inline">\(\sqrt{-1}\)</span> 存不存在”。</li>
+</ul>
+<h3 id="s18-10">同态与同态基本定理</h3>
+<p>“长得一样”要说精确，需要同态。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（环同态）</span></div>
+<p>映射 <span class="math inline">\(\phi:R\to S\)</span> 叫<strong>环同态</strong>（ring homomorphism），如果 <span class="math inline">\(\phi(a+b)=\phi(a)+\phi(b)\)</span>、<span class="math inline">\(\phi(ab)=\phi(a)\phi(b)\)</span>、<span class="math inline">\(\phi(1)=1\)</span>。它的<strong>核</strong>是 <span class="math inline">\(\ker\phi=\{a:\phi(a)=0\}\)</span>，<strong>像</strong>是 <span class="math inline">\(\operatorname{im}\phi=\phi(R)\)</span>。双射的同态叫<strong>同构</strong>（isomorphism），记 <span class="math inline">\(R\cong S\)</span>。</p>
+</div>
+<p>例子：约化映射 <span class="math inline">\(\Z\to\Z/n\Z\)</span>，<span class="math inline">\(a\mapsto\bar a\)</span>；复共轭 <span class="math inline">\(\C\to\C\)</span>；<strong>赋值映射</strong> <span class="math inline">\(\R[x]\to\C\)</span>，<span class="math inline">\(f\mapsto f(i)\)</span>（多项式的加法、乘法在代入后保持，这是“代入”的本质）；<span class="math inline">\(\Q(\sqrt2)\to\Q(\sqrt2)\)</span>，<span class="math inline">\(a+b\sqrt2\mapsto a-b\sqrt2\)</span>（验证乘法：两边都等于 <span class="math inline">\((ac+2bd)-(ad+bc)\sqrt2\)</span>）。</p>
+<p>核总是理想：<span class="math inline">\(\phi(a)=\phi(b)=0\)</span> 推出 <span class="math inline">\(\phi(a+b)=0\)</span>、<span class="math inline">\(\phi(ra)=\phi(r)\cdot0=0\)</span>。同态是单射当且仅当核是 <span class="math inline">\(\{0\}\)</span>（因为 <span class="math inline">\(\phi(a)=\phi(b)\iff a-b\in\ker\phi\)</span>）。特别地，<strong>从域出发的环同态一定是单射</strong>：核是域的理想，只能是 <span class="math inline">\((0)\)</span> 或整个域，而 <span class="math inline">\(\phi(1)=1\ne0\)</span> 排除了后者。这一条在 18.9 节讲“嵌入”时非常方便。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（同态基本定理（第一同构定理））</span></div>
+<p>设 <span class="math inline">\(\phi:R\to S\)</span> 是环同态。则 <span class="math inline">\(R/\ker\phi\cong\operatorname{im}\phi\)</span>，同构由 <span class="math inline">\(\bar a\mapsto\phi(a)\)</span> 给出。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(I=\ker\phi\)</span>，令 <span class="math inline">\(\psi(\bar a)=\phi(a)\)</span>。良定义：<span class="math inline">\(\bar a=\bar b\Rightarrow a-b\in I\Rightarrow\phi(a)=\phi(b)\)</span>。同态：<span class="math inline">\(\psi(\bar a\bar b)=\phi(ab)=\phi(a)\phi(b)\)</span>，加法同理。单射：<span class="math inline">\(\psi(\bar a)=0\Rightarrow a\in I\Rightarrow\bar a=\bar0\)</span>。满射到 <span class="math inline">\(\operatorname{im}\phi\)</span>：按定义。</p>
+</div>
+<p>这条定理的用法总是同一个套路：<strong>想认出一个商环 <span class="math inline">\(R/I\)</span>，就找一个从 <span class="math inline">\(R\)</span> 出发、核恰好是 <span class="math inline">\(I\)</span> 的同态，看它的像。</strong></p>
+<div class="box ex"><div class="bl">例<span class="bt">（三个用法）</span></div>
+<ol type="1">
+<li>约化 <span class="math inline">\(\Z\to\Z/n\Z\)</span> 满，核是 <span class="math inline">\((n)\)</span>，所以 <span class="math inline">\(\Z/(n)\cong\Z/n\Z\)</span>（说的是同一件事，现在有了理由）。</li>
+<li>赋值 <span class="math inline">\(\R[x]\to\C\)</span>，<span class="math inline">\(f\mapsto f(i)\)</span>，满（<span class="math inline">\(a+bx\mapsto a+bi\)</span>）。核：用 <span class="math inline">\(x^2+1\)</span> 除 <span class="math inline">\(f\)</span> 得 <span class="math inline">\(f=q\cdot(x^2+1)+(a+bx)\)</span>，<span class="math inline">\(f(i)=a+bi\)</span>，它为 <span class="math inline">\(0\)</span> 当且仅当 <span class="math inline">\(a=b=0\)</span>，即 <span class="math inline">\((x^2+1)\mid f\)</span>。所以核是 <span class="math inline">\((x^2+1)\)</span>，<span class="math inline">\(\R[x]/(x^2+1)\cong\C\)</span>。</li>
+<li>赋值 <span class="math inline">\(\Q[x]\to\R\)</span>，<span class="math inline">\(f\mapsto f(\sqrt2)\)</span>，像是 <span class="math inline">\(\Q(\sqrt2)\)</span>，核是 <span class="math inline">\((x^2-2)\)</span>（同样的论证，用到 <span class="math inline">\(a+b\sqrt2=0\Rightarrow a=b=0\)</span>）。所以 <span class="math inline">\(\Q[x]/(x^2-2)\cong\Q(\sqrt2)\)</span>。18.7 节会把这个例子推广成一般定理。</li>
+</ol>
+</div>
+<h3 id="s18-11">素理想与极大理想</h3>
+<p><span class="math inline">\(\Z/(n)\)</span> 什么时候是整环、什么时候是域？答案是“<span class="math inline">\(n\)</span> 素数”，对应于理想 <span class="math inline">\((n)\)</span> 的性质。一般地：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（素理想、极大理想）</span></div>
+<p>设 <span class="math inline">\(I\ne R\)</span> 是理想。</p>
+<ul>
+<li>若 <span class="math inline">\(ab\in I\)</span> 必有 <span class="math inline">\(a\in I\)</span> 或 <span class="math inline">\(b\in I\)</span>，称 <span class="math inline">\(I\)</span> 为<strong>素理想</strong>（prime ideal），常记作 <span class="math inline">\(\mathfrak p\)</span>。</li>
+<li>若不存在理想 <span class="math inline">\(J\)</span> 使 <span class="math inline">\(I\subsetneq J\subsetneq R\)</span>，称 <span class="math inline">\(I\)</span> 为<strong>极大理想</strong>（maximal ideal），常记作 <span class="math inline">\(\mathfrak m\)</span>。</li>
+</ul>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（商环的性质对应理想的性质）</span></div>
+<ol type="1">
+<li><span class="math inline">\(R/\mathfrak p\)</span> 是整环 <span class="math inline">\(\iff\)</span> <span class="math inline">\(\mathfrak p\)</span> 是素理想。(2) <span class="math inline">\(R/\mathfrak m\)</span> 是域 <span class="math inline">\(\iff\)</span> <span class="math inline">\(\mathfrak m\)</span> 是极大理想。特别地，极大理想都是素理想。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>在 <span class="math inline">\(R/I\)</span> 里，<span class="math inline">\(\bar a\bar b=\bar0\)</span> 就是 <span class="math inline">\(ab\in I\)</span>，<span class="math inline">\(\bar a=\bar0\)</span> 就是 <span class="math inline">\(a\in I\)</span>。“没有零因子”逐字翻译过来就是素理想的定义（<span class="math inline">\(I\ne R\)</span> 对应 <span class="math inline">\(\bar1\ne\bar0\)</span>）。</p></li>
+<li><p>设 <span class="math inline">\(\mathfrak m\)</span> 极大，<span class="math inline">\(\bar a\ne\bar0\)</span>，即 <span class="math inline">\(a\notin\mathfrak m\)</span>。理想 <span class="math inline">\(\mathfrak m+(a)=\{m+ra\}\)</span> 严格包含 <span class="math inline">\(\mathfrak m\)</span>，只能是 <span class="math inline">\(R\)</span>，所以 <span class="math inline">\(1=m+ra\)</span>，即 <span class="math inline">\(\bar r\bar a=\bar1\)</span>：<span class="math inline">\(\bar a\)</span> 可逆。反之设 <span class="math inline">\(R/\mathfrak m\)</span> 是域，<span class="math inline">\(J\supsetneq\mathfrak m\)</span> 是理想，取 <span class="math inline">\(a\in J\setminus\mathfrak m\)</span>，有 <span class="math inline">\(b\)</span> 使 <span class="math inline">\(ab\equiv1\)</span>，即 <span class="math inline">\(1-ab\in\mathfrak m\subset J\)</span>，于是 <span class="math inline">\(1=(1-ab)+ab\in J\)</span>，<span class="math inline">\(J=R\)</span>。</p></li>
+</ol>
+</div>
+<p>在 <span class="math inline">\(\Z\)</span> 里：<span class="math inline">\((n)\)</span>（<span class="math inline">\(n\ge2\)</span>）是素理想 <span class="math inline">\(\iff\)</span> <span class="math inline">\(n\)</span> 是素数（这是 Euclid 引理），也 <span class="math inline">\(\iff\)</span> <span class="math inline">\((n)\)</span> 极大（<span class="math inline">\((n)\subseteq(m)\)</span> 即 <span class="math inline">\(m\mid n\)</span>）。<span class="math inline">\((0)\)</span> 是素理想（<span class="math inline">\(\Z\)</span> 是整环）但不是极大理想（<span class="math inline">\(\Z\)</span> 不是域）。所以 <span class="math inline">\(\Z\)</span> 的素理想是 <span class="math inline">\((0)\)</span> 和 <span class="math inline">\((p)\)</span>；上一节定理 (3) 现在有了更结构化的说法：<span class="math inline">\(\Z/(p)\)</span> 是域，因为 <span class="math inline">\((p)\)</span> 极大。</p>
+<p>在 <span class="math inline">\(\Z[x]\)</span> 里，<span class="math inline">\((x)\)</span> 是素理想但不极大：赋值 <span class="math inline">\(f\mapsto f(0)\)</span> 给出 <span class="math inline">\(\Z[x]/(x)\cong\Z\)</span>，是整环不是域；而 <span class="math inline">\((2,x)\supsetneq(x)\)</span> 是极大的：<span class="math inline">\(f\mapsto f(0)\bmod2\)</span> 给出 <span class="math inline">\(\Z[x]/(2,x)\cong\F_2\)</span>。</p>
+<p>第 19 章的核心对象是二次域整数环 <span class="math inline">\(\mathcal O_K\)</span> 的<strong>素理想</strong>，它们扮演“素数”的角色；每个非零素理想 <span class="math inline">\(\mathfrak p\)</span> 的商 <span class="math inline">\(\mathcal O_K/\mathfrak p\)</span> 都是有限域（它是有限的整环，第 19 章；有限整环是域，18.1 节），它的元素个数叫 <span class="math inline">\(\mathfrak p\)</span> 的范数。这就是“在素数 <span class="math inline">\(p\)</span> 处的可除性”在数域里的落脚点。</p>
+<h2 id="s18-12">18.3 多项式环 F[x]：带余除法与唯一分解</h2>
+<p>本节 <span class="math inline">\(F\)</span> 是一个域（<span class="math inline">\(\Q,\R,\C,\F_p\)</span> 都可以）。<span class="math inline">\(F[x]\)</span> 是系数在 <span class="math inline">\(F\)</span> 中的多项式全体，<span class="math inline">\(f=a_nx^n+\dots+a_1x+a_0\)</span>，<span class="math inline">\(a_n\ne0\)</span> 时 <span class="math inline">\(n=\deg f\)</span> 叫<strong>次数</strong>，<span class="math inline">\(a_n\)</span> 叫<strong>首项系数</strong>，<span class="math inline">\(a_n=1\)</span> 时叫<strong>首一</strong>（monic）。零多项式不定义次数（或约定为 <span class="math inline">\(-\infty\)</span>）。</p>
+<p><strong>多项式就是系数序列。</strong> 这里 <span class="math inline">\(x\)</span> 只是一个记号，<span class="math inline">\(f\)</span> 由系数 <span class="math inline">\((a_0,a_1,\dots)\)</span> 决定，而不是由“代入后的函数值”决定。在 <span class="math inline">\(\R\)</span> 上两种看法没区别，但在 <span class="math inline">\(\F_p\)</span> 上有区别：<span class="math inline">\(x^p-x\in\F_p[x]\)</span> 是非零多项式，可是由 Fermat 小定理，它在 <span class="math inline">\(\F_p\)</span> 的每个点上取值都是 <span class="math inline">\(0\)</span>。</p>
+<h3 id="s18-13">次数公式</h3>
+<p>在整环（特别是域）上，<span class="math inline">\(\deg(fg)=\deg f+\deg g\)</span>：首项 <span class="math inline">\(a_nb_mx^{n+m}\)</span> 的系数 <span class="math inline">\(a_nb_m\ne0\)</span>。由此</p>
+<ul>
+<li><span class="math inline">\(F[x]\)</span> 是整环（<span class="math inline">\(f,g\ne0\Rightarrow fg\ne0\)</span>）；</li>
+<li><span class="math inline">\(F[x]^\times\)</span> 是非零常数（<span class="math inline">\(fg=1\)</span> 迫使 <span class="math inline">\(\deg f=\deg g=0\)</span>）。</li>
+</ul>
+<div class="box warn"><div class="bl">注意<span class="bt">（系数环有零因子时次数公式失效）</span></div>
+<p>在 <span class="math inline">\((\Z/6\Z)[x]\)</span> 中 <span class="math inline">\((2x+1)(3x+1)=6x^2+5x+1=5x+1\)</span>，两个一次多项式之积是一次的。这时次数论证全都失灵。本节坚持系数在域里。</p>
+</div>
+<h3 id="s18-14">带余除法</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（多项式的带余除法）</span></div>
+<p>设 <span class="math inline">\(f,g\in F[x]\)</span>，<span class="math inline">\(g\ne0\)</span>。则存在唯一的 <span class="math inline">\(q,r\in F[x]\)</span> 使 <span class="math display">\[f=qg+r,\qquad r=0\ \text{或}\ \deg r&lt;\deg g.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>存在</strong>：对 <span class="math inline">\(\deg f\)</span> 归纳。若 <span class="math inline">\(f=0\)</span> 或 <span class="math inline">\(\deg f&lt;\deg g\)</span>，取 <span class="math inline">\(q=0,r=f\)</span>。否则设 <span class="math inline">\(f\)</span> 首项 <span class="math inline">\(a_nx^n\)</span>，<span class="math inline">\(g\)</span> 首项 <span class="math inline">\(b_mx^m\)</span>，<span class="math inline">\(n\ge m\)</span>。令 <span class="math inline">\(f_1=f-\frac{a_n}{b_m}x^{n-m}g\)</span>，首项被消掉，<span class="math inline">\(\deg f_1&lt;n\)</span>，由归纳假设 <span class="math inline">\(f_1=q_1g+r\)</span>，于是 <span class="math inline">\(f=(q_1+\frac{a_n}{b_m}x^{n-m})g+r\)</span>。</p>
+<p><strong>唯一</strong>：若 <span class="math inline">\(qg+r=q&#39;g+r&#39;\)</span>，则 <span class="math inline">\((q-q&#39;)g=r&#39;-r\)</span>。右边是 <span class="math inline">\(0\)</span> 或次数 <span class="math inline">\(&lt;\deg g\)</span>；左边若非零，次数 <span class="math inline">\(\ge\deg g\)</span>。所以两边都是 <span class="math inline">\(0\)</span>。</p>
+</div>
+<p>证明中唯一要除的数是 <span class="math inline">\(g\)</span> 的首项系数 <span class="math inline">\(b_m\)</span>。所以<strong>若 <span class="math inline">\(g\)</span> 首一，整系数多项式的带余除法可以完全在 <span class="math inline">\(\Z[x]\)</span> 里完成</strong>（第 6 章 6.6 节证明“根不超过次数”时用过这一点，18.5 节证明 <span class="math inline">\(\Phi_n\in\Z[x]\)</span> 时还要用）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（一次长除法）</span></div>
+<p>在 <span class="math inline">\(\Q[x]\)</span> 中用 <span class="math inline">\(g=x^2+x+1\)</span> 除 <span class="math inline">\(f=2x^4+3x^3-x+5\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>步</th>
+<th>商的新项</th>
+<th>减去</th>
+<th>剩下</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(2x^2\)</span></td>
+<td><span class="math inline">\(2x^2g=2x^4+2x^3+2x^2\)</span></td>
+<td><span class="math inline">\(x^3-2x^2-x+5\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(x\)</span></td>
+<td><span class="math inline">\(xg=x^3+x^2+x\)</span></td>
+<td><span class="math inline">\(-3x^2-2x+5\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(-3\)</span></td>
+<td><span class="math inline">\(-3g=-3x^2-3x-3\)</span></td>
+<td><span class="math inline">\(x+8\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>所以 <span class="math inline">\(q=2x^2+x-3\)</span>，<span class="math inline">\(r=x+8\)</span>。验算：<span class="math inline">\((2x^2+x-3)(x^2+x+1)+x+8=2x^4+3x^3-x+5\)</span>。这和小学的竖式除法是同一个算法，“退位”换成了“降次”。</p>
+</div>
+<h3 id="s18-15">F[x] 是主理想整环；gcd 与 Bézout</h3>
+<p>带余除法一旦到手，第 5 章关于整数的整套理论几乎逐字搬过来，“绝对值”换成“次数”。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（F[x] 是主理想整环）</span></div>
+<p><span class="math inline">\(F[x]\)</span> 的每个理想 <span class="math inline">\(I\ne(0)\)</span> 都形如 <span class="math inline">\((g)\)</span>，<span class="math inline">\(g\)</span> 可取为 <span class="math inline">\(I\)</span> 中次数最低的首一多项式，且这样的首一 <span class="math inline">\(g\)</span> 唯一。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>取 <span class="math inline">\(I\)</span> 中次数最低的非零元，乘以首项系数的倒数得首一的 <span class="math inline">\(g\in I\)</span>。对 <span class="math inline">\(f\in I\)</span>，<span class="math inline">\(f=qg+r\)</span>，<span class="math inline">\(r=f-qg\in I\)</span> 且 <span class="math inline">\(r=0\)</span> 或 <span class="math inline">\(\deg r&lt;\deg g\)</span>；由最小性 <span class="math inline">\(r=0\)</span>。唯一性：两个这样的首一 <span class="math inline">\(g,g&#39;\)</span> 互相整除、次数相同、首项都是 <span class="math inline">\(1\)</span>，所以相等。</p>
+</div>
+<p>于是对不全为零的 <span class="math inline">\(f,g\)</span>，理想 <span class="math inline">\((f,g)\)</span> 由唯一的首一多项式 <span class="math inline">\(d\)</span> 生成，叫 <span class="math inline">\(f,g\)</span> 的<strong>最大公因式</strong> <span class="math inline">\(\gcd(f,g)\)</span>。由 <span class="math inline">\(d\in(f,g)\)</span> 立即得到</p>
+<p><span class="math display">\[\textbf{Bézout：}\quad d=s f+t g,\qquad s,t\in F[x],\]</span></p>
+<p>而 <span class="math inline">\(f,g\in(d)\)</span> 说明 <span class="math inline">\(d\)</span> 是公因式；任何公因式 <span class="math inline">\(h\)</span> 整除 <span class="math inline">\(sf+tg=d\)</span>，所以 <span class="math inline">\(d\)</span> 是“最大”的。计算 <span class="math inline">\(d\)</span> 和 <span class="math inline">\(s,t\)</span> 用 <strong>Euclid 算法</strong>：反复做带余除法 <span class="math inline">\(r_{k-1}=q_kr_k+r_{k+1}\)</span>，次数严格下降，必然终止，最后一个非零余式（化成首一）就是 <span class="math inline">\(\gcd\)</span>；倒推（或者像第 5 章 5.3 节那样同步维护系数）就得到 <span class="math inline">\(s,t\)</span>。理由也和整数时一样：<span class="math inline">\((r_{k-1},r_k)=(r_k,r_{k+1})\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（Euclid 算法）</span></div>
+<p><span class="math inline">\(f=x^4+x^3+2x^2+x+1\)</span>，<span class="math inline">\(g=x^3-1\)</span>。</p>
+<p><span class="math display">\[\begin{aligned}
+x^4+x^3+2x^2+x+1&amp;=(x+1)(x^3-1)+(2x^2+2x+2),\\
+x^3-1&amp;=\Big(\tfrac12x-\tfrac12\Big)(2x^2+2x+2)+0.
+\end{aligned}\]</span></p>
+<p>最后一个非零余式是 <span class="math inline">\(2x^2+2x+2\)</span>，化成首一：<span class="math inline">\(\gcd(f,g)=x^2+x+1\)</span>。由第一行，<span class="math inline">\(x^2+x+1=\frac12f-\frac12(x+1)g\)</span>，即 <span class="math inline">\(s=\frac12\)</span>，<span class="math inline">\(t=-\frac12(x+1)\)</span>。（核对：<span class="math inline">\(f=(x^2+1)(x^2+x+1)\)</span>，<span class="math inline">\(g=(x-1)(x^2+x+1)\)</span>。）注意 <span class="math inline">\(\gcd\)</span> 里出现了分数 <span class="math inline">\(\frac12\)</span>：在 <span class="math inline">\(\Q[x]\)</span> 里做 Euclid 算法，系数通常会离开 <span class="math inline">\(\Z\)</span>。</p>
+</div>
+<p>下面的演示可以输入任意两个多项式，在 <span class="math inline">\(\Q\)</span> 或 <span class="math inline">\(\F_p\)</span> 上逐步执行 Euclid 算法。在 <span class="math inline">\(\F_p\)</span> 上系数始终是 <span class="math inline">\(0,\dots,p-1\)</span>，不会膨胀；同一对多项式在不同的 <span class="math inline">\(p\)</span> 下 <span class="math inline">\(\gcd\)</span> 可能不同（试试 <span class="math inline">\(x^2+1\)</span> 与 <span class="math inline">\(x+2\)</span> 在 <span class="math inline">\(p=5\)</span> 和 <span class="math inline">\(p=7\)</span> 下）。</p>
+<div class="widget" data-wid="ch18-euclid"><div class="wcap">交互演示：多项式的带余除法与 Euclid 算法：输入两个多项式，选择 ℚ 或 𝔽_p，逐步显示余式序列、gcd 与 Bézout 系数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s18-16">不可约多项式与唯一分解</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（不可约多项式）</span></div>
+<p>次数 <span class="math inline">\(\ge1\)</span> 的 <span class="math inline">\(f\in F[x]\)</span> 叫<strong>在 <span class="math inline">\(F\)</span> 上不可约</strong>（irreducible over <span class="math inline">\(F\)</span>），如果它不能写成两个次数都 <span class="math inline">\(\ge1\)</span> 的多项式之积。</p>
+</div>
+<p>这是 18.1 节“不可约元”在 <span class="math inline">\(F[x]\)</span> 里的样子（单位是非零常数）。“在 <span class="math inline">\(F\)</span> 上”三个字不能省：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>多项式</th>
+<th>在 <span class="math inline">\(\Q\)</span> 上</th>
+<th>在 <span class="math inline">\(\R\)</span> 上</th>
+<th>在 <span class="math inline">\(\C\)</span> 上</th>
+<th>在 <span class="math inline">\(\F_2\)</span> 上</th>
+<th>在 <span class="math inline">\(\F_5\)</span> 上</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x^2-2\)</span></td>
+<td>不可约</td>
+<td><span class="math inline">\((x-\sqrt2)(x+\sqrt2)\)</span></td>
+<td>同左</td>
+<td><span class="math inline">\(x^2\)</span></td>
+<td>不可约</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(x^2+1\)</span></td>
+<td>不可约</td>
+<td>不可约</td>
+<td><span class="math inline">\((x-i)(x+i)\)</span></td>
+<td><span class="math inline">\((x+1)^2\)</span></td>
+<td><span class="math inline">\((x-2)(x+2)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(\F_5\)</span> 中 <span class="math inline">\(2^2=4=-1\)</span>，所以 <span class="math inline">\(x^2+1=(x-2)(x+2)\)</span>；<span class="math inline">\(2\)</span> 不是模 <span class="math inline">\(5\)</span> 的平方剩余，所以 <span class="math inline">\(x^2-2\)</span> 在 <span class="math inline">\(\F_5\)</span> 上没有根。这和第 7 章的二次剩余是一回事。）</p>
+<p>一次多项式总是不可约的。对二次、三次多项式有一个简单判别：<strong>次数为 2 或 3 的 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(F\)</span> 上不可约，当且仅当它在 <span class="math inline">\(F\)</span> 中没有根。</strong> 因为若可约，分解中必有一个一次因子 <span class="math inline">\(a(x-c)\)</span>，<span class="math inline">\(c\)</span> 就是根；反之有根 <span class="math inline">\(c\)</span> 则 <span class="math inline">\((x-c)\mid f\)</span>（下一节的因式定理）。四次及以上就不行了，见 18.4 节的警告。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（多项式的 Euclid 引理）</span></div>
+<p>若 <span class="math inline">\(p\in F[x]\)</span> 不可约且 <span class="math inline">\(p\mid fg\)</span>，则 <span class="math inline">\(p\mid f\)</span> 或 <span class="math inline">\(p\mid g\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(p\nmid f\)</span>。<span class="math inline">\(\gcd(p,f)\)</span> 整除 <span class="math inline">\(p\)</span>，只能是 <span class="math inline">\(1\)</span> 或 <span class="math inline">\(p\)</span> 的常数倍（化成首一后）；后者意味着 <span class="math inline">\(p\mid f\)</span>，排除。所以 <span class="math inline">\(\gcd=1\)</span>，<span class="math inline">\(1=sp+tf\)</span>，乘以 <span class="math inline">\(g\)</span>：<span class="math inline">\(g=spg+tfg\)</span>，两项都被 <span class="math inline">\(p\)</span> 整除。</p>
+</div>
+<p>和第 5 章一样，这条引理推出：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（F[x] 中的唯一分解）</span></div>
+<p>每个次数 <span class="math inline">\(\ge1\)</span> 的 <span class="math inline">\(f\in F[x]\)</span> 都可写成 <span class="math inline">\(f=c\,p_1p_2\cdots p_k\)</span>，<span class="math inline">\(c\in F^\times\)</span> 是首项系数，<span class="math inline">\(p_i\)</span> 是首一不可约多项式；除了因子的顺序，这种写法唯一。</p>
+</div>
+<p>证明与第 5 章 5.4 节的算术基本定理完全相同：存在性对次数归纳（可约就拆成两个次数更低的），唯一性用 Euclid 引理逐个约去。</p>
+<p><strong>主理想整环都是唯一分解整环。</strong> 上面的链条“带余除法 <span class="math inline">\(\Rightarrow\)</span> 主理想 <span class="math inline">\(\Rightarrow\)</span> 不可约即素 <span class="math inline">\(\Rightarrow\)</span> 唯一分解”，后两步对任何主理想整环 <span class="math inline">\(R\)</span> 都成立。不可约即素：设 <span class="math inline">\(p\)</span> 不可约，<span class="math inline">\(p\mid ab\)</span>，<span class="math inline">\(p\nmid a\)</span>。理想 <span class="math inline">\((p,a)=(c)\)</span>，<span class="math inline">\(c\mid p\)</span>，所以 <span class="math inline">\(c\)</span> 是单位或 <span class="math inline">\(p\)</span> 的单位倍；后者会推出 <span class="math inline">\(p\mid a\)</span>，排除，故 <span class="math inline">\((p,a)=R\)</span>，<span class="math inline">\(1=sp+ta\)</span>，<span class="math inline">\(b=spb+tab\)</span> 被 <span class="math inline">\(p\)</span> 整除（和上面引理的证明一样）。于是唯一性的论证照搬。存在性在一般 PID 里不能对次数归纳，要换成“理想的严格上升链 <span class="math inline">\((a_1)\subsetneq(a_2)\subsetneq\cdots\)</span> 必然停止”【标准】。每个元素都能（除单位与顺序外）唯一地分解成不可约元之积的整环叫<strong>唯一分解整环</strong>（UFD）。所以 <span class="math inline">\(\Z\)</span>、<span class="math inline">\(F[x]\)</span> 都是 UFD；<span class="math inline">\(\Z[\sqrt{-5}]\)</span> 唯一分解失败，就说明它不是 PID。</p>
+<h3 id="s18-17">商环 F[x]/(f)</h3>
+<p>下面这条定理是本章的枢纽，18.7 节的“<span class="math inline">\(F(\alpha)\cong F[x]/(m_\alpha)\)</span>”和 18.8 节的有限域都建立在它上面。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（F[x]/(f) 何时是域）</span></div>
+<p>设 <span class="math inline">\(f\in F[x]\)</span>，<span class="math inline">\(\deg f=n\ge1\)</span>。</p>
+<ol type="1">
+<li><p><span class="math inline">\(F[x]/(f)\)</span> 的每个元素可以唯一地写成 <span class="math inline">\(c_0+c_1\bar x+\dots+c_{n-1}\bar x^{n-1}\)</span>，<span class="math inline">\(c_i\in F\)</span>。因此它是 <span class="math inline">\(F\)</span> 上的 <span class="math inline">\(n\)</span> 维向量空间，<span class="math inline">\(1,\bar x,\dots,\bar x^{n-1}\)</span> 是一组基。</p></li>
+<li><p><span class="math inline">\(F[x]/(f)\)</span> 是域 <span class="math inline">\(\iff\)</span> <span class="math inline">\(f\)</span> 不可约 <span class="math inline">\(\iff\)</span> <span class="math inline">\((f)\)</span> 是极大理想。</p></li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>任一 <span class="math inline">\(g\)</span> 除以 <span class="math inline">\(f\)</span> 得余式 <span class="math inline">\(r\)</span>，<span class="math inline">\(\deg r&lt;n\)</span>，<span class="math inline">\(\bar g=\bar r\)</span>；两个次数 <span class="math inline">\(&lt;n\)</span> 的余式同余意味着它们的差被 <span class="math inline">\(f\)</span> 整除，只能相等。</p></li>
+<li><p>若 <span class="math inline">\(f\)</span> 不可约，<span class="math inline">\(\bar g\ne\bar0\)</span>（即 <span class="math inline">\(f\nmid g\)</span>），则 <span class="math inline">\(\gcd(f,g)=1\)</span>，<span class="math inline">\(sg+tf=1\)</span>，所以 <span class="math inline">\(\bar s\bar g=\bar1\)</span>：<span class="math inline">\(\bar g\)</span> 可逆。若 <span class="math inline">\(f=gh\)</span>，<span class="math inline">\(1\le\deg g,\deg h&lt;n\)</span>，则 <span class="math inline">\(\bar g,\bar h\ne\bar0\)</span> 而 <span class="math inline">\(\bar g\bar h=\bar0\)</span>，有零因子。第二个等价是 18.2 节的定理。</p></li>
+</ol>
+</div>
+<p>这个证明不只说“有逆”，还<strong>给出</strong>了求逆的方法：用扩展 Euclid 算法求 <span class="math inline">\(s\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（在 ℚ[x]/(x³−2) 中求 1+x̄ 的逆）</span></div>
+<p><span class="math inline">\(x^3-2\)</span> 在 <span class="math inline">\(\Q\)</span> 上没有有理根（18.4 节的有理根定理：候选只有 <span class="math inline">\(\pm1,\pm2\)</span>），是不可约的三次式，所以 <span class="math inline">\(\Q[x]/(x^3-2)\)</span> 是域。求 <span class="math inline">\((1+\bar x)^{-1}\)</span>：由 <span class="math inline">\(x^3+1=(x+1)(x^2-x+1)\)</span> 得 <span class="math inline">\(x^3-2=(x+1)(x^2-x+1)-3\)</span>，所以 <span class="math display">\[(1+\bar x)(\bar x^2-\bar x+1)=\bar x^3+1=3,\qquad (1+\bar x)^{-1}=\tfrac13(1-\bar x+\bar x^2).\]</span> 把 <span class="math inline">\(\bar x\)</span> 读成 <span class="math inline">\(\sqrt[3]2\)</span>：<span class="math inline">\(\dfrac1{1+\sqrt[3]2}=\dfrac{1-\sqrt[3]2+\sqrt[3]4}{3}\)</span>。这是“分母有理化”在三次根式上的版本，中学的共轭技巧做不出来。</p>
+</div>
+<h2 id="s18-18">18.4 多项式的根与不可约性判别</h2>
+<h3 id="s18-19">因式定理与根的个数</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（因式定理）</span></div>
+<p>设 <span class="math inline">\(F\)</span> 是域（或整环），<span class="math inline">\(f\in F[x]\)</span>，<span class="math inline">\(a\in F\)</span>。则 <span class="math inline">\(f(a)\)</span> 是 <span class="math inline">\(f\)</span> 除以 <span class="math inline">\(x-a\)</span> 的余数；特别地 <span class="math inline">\(f(a)=0\iff(x-a)\mid f\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(x-a\)</span> 首一，带余除法 <span class="math inline">\(f=q\cdot(x-a)+r\)</span>，<span class="math inline">\(r\)</span> 是常数。代入 <span class="math inline">\(x=a\)</span> 得 <span class="math inline">\(r=f(a)\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（根不超过次数）</span></div>
+<p>设 <span class="math inline">\(F\)</span> 是域（或整环），<span class="math inline">\(f\in F[x]\)</span> 非零，<span class="math inline">\(\deg f=n\)</span>。则 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(F\)</span> 中至多有 <span class="math inline">\(n\)</span> 个根。更进一步，若 <span class="math inline">\(a_1,\dots,a_n\)</span> 是 <span class="math inline">\(f\)</span> 的 <span class="math inline">\(n\)</span> 个<strong>不同</strong>的根，则 <span class="math display">\[f=c\,(x-a_1)(x-a_2)\cdots(x-a_n),\qquad c\text{ 为首项系数}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由因式定理 <span class="math inline">\(f=(x-a_1)f_1\)</span>，<span class="math inline">\(\deg f_1=n-1\)</span>。对 <span class="math inline">\(j\ge2\)</span>，<span class="math inline">\(0=f(a_j)=(a_j-a_1)f_1(a_j)\)</span>，而 <span class="math inline">\(a_j-a_1\ne0\)</span>，<strong>整环中没有零因子</strong>，所以 <span class="math inline">\(f_1(a_j)=0\)</span>。对 <span class="math inline">\(f_1\)</span> 归纳：它至多 <span class="math inline">\(n-1\)</span> 个根，且 <span class="math inline">\(f_1=c(x-a_2)\cdots(x-a_n)\)</span>。任何根 <span class="math inline">\(b\)</span> 满足 <span class="math inline">\((b-a_1)f_1(b)=0\)</span>，所以 <span class="math inline">\(b=a_1\)</span> 或 <span class="math inline">\(b\)</span> 是 <span class="math inline">\(f_1\)</span> 的根，至多 <span class="math inline">\(1+(n-1)=n\)</span> 个。</p>
+</div>
+<p>第 6 章 6.6 节在 <span class="math inline">\(\F_p\)</span> 上证过前半句（那是原根存在定理的关键）；第 4 章 4.6 节用到了后半句：<span class="math inline">\(1,\zeta_n,\dots,\zeta_n^{n-1}\)</span> 是 <span class="math inline">\(x^n-1\)</span> 的 <span class="math inline">\(n\)</span> 个不同的根，所以 <span class="math inline">\(x^n-1=\prod_{k=0}^{n-1}(x-\zeta_n^k)\)</span>。那里欠下的理由现在补上了。证明中“没有零因子”是关键，第 6 章已经看到模 <span class="math inline">\(8\)</span> 时 <span class="math inline">\(x^2-1\)</span> 有 <span class="math inline">\(4\)</span> 个根。</p>
+<p>两个推论：(a) 两个次数 <span class="math inline">\(\le n\)</span> 的多项式若在 <span class="math inline">\(n+1\)</span> 个不同点上取值相同，则它们相等（差有 <span class="math inline">\(n+1\)</span> 个根）。(b) 若 <span class="math inline">\(F\)</span> 无限，多项式由它的函数值决定；<span class="math inline">\(F\)</span> 有限时则不然，如前面的 <span class="math inline">\(x^p-x\)</span>。</p>
+<h3 id="s18-20">重根与导数</h3>
+<p>对 <span class="math inline">\(f=\sum a_kx^k\)</span> 定义<strong>形式导数</strong> <span class="math inline">\(f&#39;=\sum ka_kx^{k-1}\)</span>（不需要极限，只是一条代数规则；乘积法则 <span class="math inline">\((fg)&#39;=f&#39;g+fg&#39;\)</span> 可以直接验证）。若 <span class="math inline">\(f=(x-a)^2g\)</span>，则 <span class="math inline">\(f&#39;=2(x-a)g+(x-a)^2g&#39;\)</span>，所以 <span class="math inline">\(f(a)=f&#39;(a)=0\)</span>。反之若 <span class="math inline">\(f(a)=f&#39;(a)=0\)</span>，写 <span class="math inline">\(f=(x-a)h\)</span>，<span class="math inline">\(f&#39;=h+(x-a)h&#39;\)</span>，得 <span class="math inline">\(h(a)=0\)</span>，<span class="math inline">\(a\)</span> 是重根。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（特征 0 的不可约多项式没有重根）</span></div>
+<p>若 <span class="math inline">\(f\in\Q[x]\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约，则 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(\C\)</span> 中的根两两不同。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(f&#39;\ne0\)</span> 且 <span class="math inline">\(\deg f&#39;&lt;\deg f\)</span>。<span class="math inline">\(\gcd(f,f&#39;)\)</span> 整除不可约的 <span class="math inline">\(f\)</span>，又不能是 <span class="math inline">\(f\)</span> 本身（<span class="math inline">\(f\nmid f&#39;\)</span>，次数太低），只能是 <span class="math inline">\(1\)</span>：<span class="math inline">\(sf+tf&#39;=1\)</span>。若 <span class="math inline">\(a\in\C\)</span> 是重根，代入得 <span class="math inline">\(0=1\)</span>，矛盾。</p>
+</div>
+<p>（在特征 <span class="math inline">\(p\)</span> 时 <span class="math inline">\(f&#39;\)</span> 可能是 <span class="math inline">\(0\)</span>，比如 <span class="math inline">\((x^p)&#39;=px^{p-1}=0\)</span>，这条定理需要修改；本书用到的有限域情形 18.8 节单独处理。）这条定理保证了 18.9 节“次数 <span class="math inline">\(n\)</span> 的数域恰有 <span class="math inline">\(n\)</span> 个嵌入”中的“恰有”。</p>
+<h3 id="s18-21">有理根定理</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（有理根定理）</span></div>
+<p>设 <span class="math inline">\(f=a_nx^n+\dots+a_0\in\Z[x]\)</span>，<span class="math inline">\(a_n\ne0\)</span>。若既约分数 <span class="math inline">\(\frac rs\)</span>（<span class="math inline">\(\gcd(r,s)=1\)</span>，<span class="math inline">\(s&gt;0\)</span>）是 <span class="math inline">\(f\)</span> 的根，则 <span class="math inline">\(r\mid a_0\)</span>，<span class="math inline">\(s\mid a_n\)</span>。特别地，<strong>首一整系数多项式的有理根都是整数</strong>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>乘以 <span class="math inline">\(s^n\)</span>：<span class="math inline">\(a_nr^n+a_{n-1}r^{n-1}s+\dots+a_0s^n=0\)</span>。除第一项外每项都含因子 <span class="math inline">\(s\)</span>，所以 <span class="math inline">\(s\mid a_nr^n\)</span>，而 <span class="math inline">\(\gcd(s,r)=1\)</span>，由 Euclid 引理（第 5 章）<span class="math inline">\(s\mid a_n\)</span>。同理除最后一项外每项都含 <span class="math inline">\(r\)</span>，<span class="math inline">\(r\mid a_0s^n\)</span>，<span class="math inline">\(r\mid a_0\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(x^3-2\)</span> 的有理根只能是 <span class="math inline">\(\pm1,\pm2\)</span>，代入都不是，所以它没有有理根，作为三次式在 <span class="math inline">\(\Q\)</span> 上不可约，<span class="math inline">\(\sqrt[3]2\)</span> 是无理数。同理 <span class="math inline">\(x^2-2\)</span> 推出 <span class="math inline">\(\sqrt2\)</span> 无理：中学的反证法其实就是有理根定理的特例。</p>
+<h3 id="s18-22">Gauss 引理</h3>
+<p>整系数多项式在 <span class="math inline">\(\Q\)</span> 上分解，能不能在 <span class="math inline">\(\Z\)</span> 上分解？答案是能，这就是 Gauss 引理。称 <span class="math inline">\(f\in\Z[x]\)</span> 为<strong>本原的</strong>（primitive），如果它的系数的最大公约数是 <span class="math inline">\(1\)</span>。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（Gauss 引理）</span></div>
+<ol type="1">
+<li><p>两个本原多项式之积仍是本原的。</p></li>
+<li><p>若 <span class="math inline">\(f\in\Z[x]\)</span> 在 <span class="math inline">\(\Q[x]\)</span> 中分解为 <span class="math inline">\(f=gh\)</span>（<span class="math inline">\(\deg g,\deg h\ge1\)</span>），则 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(\Z[x]\)</span> 中也有分解 <span class="math inline">\(f=g_1h_1\)</span>，<span class="math inline">\(\deg g_1=\deg g\)</span>，<span class="math inline">\(\deg h_1=\deg h\)</span>。特别地，首一整系数多项式的首一有理系数因子必是整系数的。</p></li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>设 <span class="math inline">\(g,h\)</span> 本原而某个素数 <span class="math inline">\(p\)</span> 整除 <span class="math inline">\(gh\)</span> 的全部系数。把系数模 <span class="math inline">\(p\)</span>，得到 <span class="math inline">\(\bar g\bar h=0\)</span> 在 <span class="math inline">\(\F_p[x]\)</span> 中成立。<span class="math inline">\(\F_p[x]\)</span> 是整环（18.3 节），所以 <span class="math inline">\(\bar g=0\)</span> 或 <span class="math inline">\(\bar h=0\)</span>，即 <span class="math inline">\(p\)</span> 整除 <span class="math inline">\(g\)</span> 或 <span class="math inline">\(h\)</span> 的全部系数，与本原矛盾。</p></li>
+<li><p>把 <span class="math inline">\(g\)</span> 的系数通分并提出公因数，可写 <span class="math inline">\(g=\frac ab g_0\)</span>，<span class="math inline">\(g_0\in\Z[x]\)</span> 本原，<span class="math inline">\(\frac ab\)</span> 为有理数；同样 <span class="math inline">\(h=\frac cd h_0\)</span>。则 <span class="math inline">\(f=\frac{ac}{bd}g_0h_0\)</span>。由 (1)，<span class="math inline">\(g_0h_0\)</span> 本原，而 <span class="math inline">\(f\)</span> 是整系数的，所以 <span class="math inline">\(\frac{ac}{bd}\)</span> 必为整数（若既约分母 <span class="math inline">\(&gt;1\)</span>，它的一个素因子要整除 <span class="math inline">\(g_0h_0\)</span> 的全部系数）。取 <span class="math inline">\(g_1=\frac{ac}{bd}g_0\)</span>，<span class="math inline">\(h_1=h_0\)</span>。首一的情形：<span class="math inline">\(g_0h_0\)</span> 的首项系数 <span class="math inline">\(\pm1\)</span> 迫使 <span class="math inline">\(g_0,h_0\)</span> 的首项系数都是 <span class="math inline">\(\pm1\)</span>，于是首一的 <span class="math inline">\(g=\pm g_0\in\Z[x]\)</span>。</p></li>
+</ol>
+</div>
+<ol type="1">
+<li>的证明是本章的一个小亮点：一个关于整数的命题，借“模 <span class="math inline">\(p\)</span> 后在一个整环里”而一行解决。</li>
+</ol>
+<h3 id="s18-23">Eisenstein 判别法</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Eisenstein 判别法）</span></div>
+<p>设 <span class="math inline">\(f=a_nx^n+\dots+a_1x+a_0\in\Z[x]\)</span>，<span class="math inline">\(n\ge1\)</span>，素数 <span class="math inline">\(p\)</span> 满足：<span class="math inline">\(p\nmid a_n\)</span>；<span class="math inline">\(p\mid a_i\)</span>（<span class="math inline">\(0\le i&lt;n\)</span>）；<span class="math inline">\(p^2\nmid a_0\)</span>。则 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(\Q\)</span> 上可约，由 Gauss 引理 <span class="math inline">\(f=gh\)</span>，<span class="math inline">\(g,h\in\Z[x]\)</span>，次数 <span class="math inline">\(k,n-k\ge1\)</span>。模 <span class="math inline">\(p\)</span>：<span class="math inline">\(\bar f=\bar a_nx^n=\bar g\bar h\)</span>。由 <span class="math inline">\(\F_p[x]\)</span> 的唯一分解，<span class="math inline">\(x^n\)</span> 的因子只能是 <span class="math inline">\(x\)</span> 的幂乘常数，所以 <span class="math inline">\(\bar g=bx^k\)</span>，<span class="math inline">\(\bar h=cx^{n-k}\)</span>（<span class="math inline">\(p\nmid a_n\)</span> 保证模 <span class="math inline">\(p\)</span> 后次数不降）。由于 <span class="math inline">\(k,n-k\ge1\)</span>，<span class="math inline">\(\bar g\)</span>、<span class="math inline">\(\bar h\)</span> 的常数项都是 <span class="math inline">\(0\)</span>，即 <span class="math inline">\(p\mid g(0)\)</span>、<span class="math inline">\(p\mid h(0)\)</span>，于是 <span class="math inline">\(p^2\mid g(0)h(0)=a_0\)</span>，矛盾。</p>
+</div>
+<p>例子：<span class="math inline">\(x^n-2\)</span>（<span class="math inline">\(p=2\)</span>）对每个 <span class="math inline">\(n\)</span> 都不可约；<span class="math inline">\(x^5-6x+3\)</span>（<span class="math inline">\(p=3\)</span>）不可约；<span class="math inline">\(x^4+10x+5\)</span>（<span class="math inline">\(p=5\)</span>）不可约。Eisenstein 判别法有时要先换元：<span class="math inline">\(f(x)\)</span> 不可约当且仅当 <span class="math inline">\(f(x+1)\)</span> 不可约（分解 <span class="math inline">\(f=gh\)</span> 与 <span class="math inline">\(f(x+1)=g(x+1)h(x+1)\)</span> 一一对应）。18.5 节用这一招证明 <span class="math inline">\(\Phi_p\)</span> 不可约。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（没有根 ≠ 不可约；模 p 也不总灵）</span></div>
+<p>四次以上的多项式可以没有根却可约：<span class="math inline">\(x^4+4=(x^2+2x+2)(x^2-2x+2)\)</span>。另一个常用判别是“模某个 <span class="math inline">\(p\)</span> 后（次数不变）不可约，则在 <span class="math inline">\(\Q\)</span> 上不可约”，例如 <span class="math inline">\(x^4+x+1\)</span> 在 <span class="math inline">\(\F_2\)</span> 上不可约，所以在 <span class="math inline">\(\Q\)</span> 上不可约。但反过来不成立：<span class="math inline">\(x^4+1\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约（下一节它是 <span class="math inline">\(\Phi_8\)</span>），可它模<strong>每个</strong>素数都可约，例如模 <span class="math inline">\(2\)</span> 为 <span class="math inline">\((x+1)^4\)</span>，模 <span class="math inline">\(3\)</span> 为 <span class="math inline">\((x^2+x-1)(x^2-x-1)\)</span>，模 <span class="math inline">\(5\)</span> 为 <span class="math inline">\((x^2-2)(x^2+2)\)</span>。</p>
+</div>
+<h2 id="s18-24">18.5 分圆多项式</h2>
+<h3 id="s18-25">定义与因子分解</h3>
+<p>第 4 章 4.6 节定义了 <span class="math inline">\(n\)</span> 次本原单位根：阶恰为 <span class="math inline">\(n\)</span> 的单位根，即 <span class="math inline">\(\zeta_n^k\)</span>，<span class="math inline">\(\gcd(k,n)=1\)</span>，共 <span class="math inline">\(\varphi(n)\)</span> 个。把它们作为根拼成一个多项式：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（分圆多项式）</span></div>
+<p><span class="math display">\[\Phi_n(x)=\prod_{\substack{1\le k\le n\\ \gcd(k,n)=1}}\big(x-\zeta_n^k\big),\qquad \zeta_n=e^{2\pi i/n}.\]</span> 它是首一的，次数 <span class="math inline">\(\varphi(n)\)</span>，根恰是全部 <span class="math inline">\(n\)</span> 次本原单位根。名字来自“分圆”：<span class="math inline">\(n\)</span> 次单位根把单位圆 <span class="math inline">\(n\)</span> 等分（cyclotomy）。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（x^n − 1 的分解）</span></div>
+<p><span class="math display">\[x^n-1=\prod_{d\mid n}\Phi_d(x).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>左边的根是全部 <span class="math inline">\(n\)</span> 个 <span class="math inline">\(n\)</span> 次单位根，两两不同，所以 <span class="math inline">\(x^n-1=\prod_{k=0}^{n-1}(x-\zeta_n^k)\)</span>（18.4 节）。每个 <span class="math inline">\(n\)</span> 次单位根 <span class="math inline">\(z\)</span> 有一个阶 <span class="math inline">\(d\)</span>，<span class="math inline">\(d\mid n\)</span>（第 6 章：阶整除群的阶，这里的群是 <span class="math inline">\(\mu_n\)</span>），而 <span class="math inline">\(z\)</span> 恰是一个 <span class="math inline">\(d\)</span> 次本原单位根；反之每个 <span class="math inline">\(d\)</span> 次本原单位根（<span class="math inline">\(d\mid n\)</span>）都是 <span class="math inline">\(n\)</span> 次单位根。把右边的因子 <span class="math inline">\(x-z\)</span> 按 <span class="math inline">\(z\)</span> 的阶分组，阶为 <span class="math inline">\(d\)</span> 的那一组之积就是 <span class="math inline">\(\Phi_d(x)\)</span>。</p>
+</div>
+<p>比较两边的次数，又一次得到第 5 章 5.8 节的恒等式 <span class="math inline">\(\sum_{d\mid n}\varphi(d)=n\)</span>。图 18.1 是 <span class="math inline">\(n=12\)</span> 的情形。</p>
+<figure>
+<svg viewBox="0 0 700 300" font-family="sans-serif">
+<line x1="20" y1="150" x2="280" y2="150" stroke="#ccc"/><line x1="150" y1="20" x2="150" y2="280" stroke="#ccc"/><circle cx="150" cy="150" r="105" fill="none" stroke="#bbb"/><circle cx="255.0" cy="150.0" r="5.5" fill="#1f2328"/><text x="275.0" y="154.0" font-size="11" fill="#1f2328" text-anchor="middle" >1</text><circle cx="240.9" cy="97.5" r="7" fill="#8a3b12"/><text x="258.3" y="91.5" font-size="11" fill="#8a3b12" text-anchor="middle" >ζ</text><circle cx="202.5" cy="59.1" r="5.5" fill="#c2620c"/><text x="212.5" y="45.7" font-size="11" fill="#c2620c" text-anchor="middle" >ζ²</text><circle cx="150.0" cy="45.0" r="5.5" fill="#1d4ed8"/><text x="150.0" y="29.0" font-size="11" fill="#1d4ed8" text-anchor="middle" >ζ³</text><circle cx="97.5" cy="59.1" r="5.5" fill="#2f8f46"/><text x="87.5" y="45.7" font-size="11" fill="#2f8f46" text-anchor="middle" >ζ⁴</text><circle cx="59.1" cy="97.5" r="7" fill="#8a3b12"/><text x="41.7" y="91.5" font-size="11" fill="#8a3b12" text-anchor="middle" >ζ⁵</text><circle cx="45.0" cy="150.0" r="5.5" fill="#9aa0a6"/><text x="25.0" y="154.0" font-size="11" fill="#9aa0a6" text-anchor="middle" >ζ⁶</text><circle cx="59.1" cy="202.5" r="7" fill="#8a3b12"/><text x="41.7" y="216.5" font-size="11" fill="#8a3b12" text-anchor="middle" >ζ⁷</text><circle cx="97.5" cy="240.9" r="5.5" fill="#2f8f46"/><text x="87.5" y="262.3" font-size="11" fill="#2f8f46" text-anchor="middle" >ζ⁸</text><circle cx="150.0" cy="255.0" r="5.5" fill="#1d4ed8"/><text x="150.0" y="279.0" font-size="11" fill="#1d4ed8" text-anchor="middle" >ζ⁹</text><circle cx="202.5" cy="240.9" r="5.5" fill="#c2620c"/><text x="212.5" y="262.3" font-size="11" fill="#c2620c" text-anchor="middle" >ζ¹⁰</text><circle cx="240.9" cy="202.5" r="7" fill="#8a3b12"/><text x="258.3" y="216.5" font-size="11" fill="#8a3b12" text-anchor="middle" >ζ¹¹</text><text x="150.0" y="290.0" font-size="12" fill="#1f2328" text-anchor="middle" >十二次单位根 ζ = e^(2πi/12)，按阶着色</text><text x="330.0" y="40.0" font-size="15" fill="#1f2328" text-anchor="start" >x¹² − 1 =</text><rect x="330" y="58" width="14" height="14" fill="#1f2328"/><text x="352.0" y="70.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">1</tspan><tspan dy="-3"> = x − 1</tspan></text><text x="530.0" y="70.0" font-size="12" fill="#1f2328" text-anchor="start" >根：1</text><rect x="330" y="92" width="14" height="14" fill="#9aa0a6"/><text x="352.0" y="104.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">2</tspan><tspan dy="-3"> = x + 1</tspan></text><text x="530.0" y="104.0" font-size="12" fill="#9aa0a6" text-anchor="start" >根：ζ⁶ = −1</text><rect x="330" y="126" width="14" height="14" fill="#2f8f46"/><text x="352.0" y="138.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">3</tspan><tspan dy="-3"> = x² + x + 1</tspan></text><text x="530.0" y="138.0" font-size="12" fill="#2f8f46" text-anchor="start" >根：ζ⁴, ζ⁸</text><rect x="330" y="160" width="14" height="14" fill="#1d4ed8"/><text x="352.0" y="172.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">4</tspan><tspan dy="-3"> = x² + 1</tspan></text><text x="530.0" y="172.0" font-size="12" fill="#1d4ed8" text-anchor="start" >根：ζ³, ζ⁹</text><rect x="330" y="194" width="14" height="14" fill="#c2620c"/><text x="352.0" y="206.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">6</tspan><tspan dy="-3"> = x² − x + 1</tspan></text><text x="530.0" y="206.0" font-size="12" fill="#c2620c" text-anchor="start" >根：ζ², ζ¹⁰</text><rect x="330" y="228" width="14" height="14" fill="#8a3b12"/><text x="352.0" y="240.0" font-size="13" fill="#1f2328" text-anchor="start" >Φ<tspan font-size="9" dy="3">12</tspan><tspan dy="-3"> = x⁴ − x² + 1</tspan></text><text x="530.0" y="240.0" font-size="12" fill="#8a3b12" text-anchor="start" >根：ζ, ζ⁵, ζ⁷, ζ¹¹</text><text x="330.0" y="282.0" font-size="12" fill="#1f2328" text-anchor="start" >次数 1+1+2+2+2+4 = 12 = Σ φ(d)（d 取遍 12 的因数）</text>
+</svg>
+<figcaption>
+图 18.1　左：十二次单位根，同色的是同一阶（阶 d 的恰有 φ(d) 个，最大的点是 12 次本原单位根）。右：按阶分组得到 x¹² − 1 = Φ₁Φ₂Φ₃Φ₄Φ₆Φ₁₂
+</figcaption>
+</figure>
+<p>由这个公式可以递推地算出 <span class="math inline">\(\Phi_n\)</span>： <span class="math display">\[\Phi_n(x)=\frac{x^n-1}{\prod_{d\mid n,\ d&lt;n}\Phi_d(x)}.\]</span> 例如 <span class="math inline">\(\Phi_1=x-1\)</span>，<span class="math inline">\(\Phi_p=\frac{x^p-1}{x-1}=x^{p-1}+\dots+x+1\)</span>（<span class="math inline">\(p\)</span> 素数），<span class="math inline">\(\Phi_4=\frac{x^4-1}{(x-1)(x+1)}=x^2+1\)</span>，<span class="math inline">\(\Phi_6=\frac{x^6-1}{(x-1)(x+1)(x^2+x+1)}=x^2-x+1\)</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(\Phi_n(x)\)</span></th>
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(\Phi_n(x)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(x-1\)</span></td>
+<td>7</td>
+<td><span class="math inline">\(x^6+x^5+x^4+x^3+x^2+x+1\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(x+1\)</span></td>
+<td>8</td>
+<td><span class="math inline">\(x^4+1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(x^2+x+1\)</span></td>
+<td>9</td>
+<td><span class="math inline">\(x^6+x^3+1\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><span class="math inline">\(x^2+1\)</span></td>
+<td>10</td>
+<td><span class="math inline">\(x^4-x^3+x^2-x+1\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><span class="math inline">\(x^4+x^3+x^2+x+1\)</span></td>
+<td>12</td>
+<td><span class="math inline">\(x^4-x^2+1\)</span></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><span class="math inline">\(x^2-x+1\)</span></td>
+<td>15</td>
+<td><span class="math inline">\(x^8-x^7+x^5-x^4+x^3-x+1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表里的系数都是整数，而且都在 <span class="math inline">\(\{-1,0,1\}\)</span> 中。前者总成立（下一条定理），后者不然：第一个反例是 <span class="math inline">\(n=105=3\cdot5\cdot7\)</span>，<span class="math inline">\(\Phi_{105}\)</span> 的 <span class="math inline">\(x^{41}\)</span> 与 <span class="math inline">\(x^7\)</span> 的系数是 <span class="math inline">\(-2\)</span>（用 python 或下面的演示可以验证）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Φ_n 是首一整系数多项式）</span></div>
+<p>对每个 <span class="math inline">\(n\ge1\)</span>，<span class="math inline">\(\Phi_n(x)\in\Z[x]\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对 <span class="math inline">\(n\)</span> 强归纳。<span class="math inline">\(\Phi_1=x-1\)</span>。设对所有 <span class="math inline">\(d&lt;n\)</span> 已有 <span class="math inline">\(\Phi_d\in\Z[x]\)</span>，则 <span class="math inline">\(g=\prod_{d\mid n,d&lt;n}\Phi_d\)</span> 是首一整系数多项式。在 <span class="math inline">\(\Z[x]\)</span> 里用首一的 <span class="math inline">\(g\)</span> 除 <span class="math inline">\(x^n-1\)</span>（18.3 节：除式首一时不出分数），得 <span class="math inline">\(x^n-1=qg+r\)</span>，<span class="math inline">\(q,r\in\Z[x]\)</span>。另一方面在 <span class="math inline">\(\C[x]\)</span> 里 <span class="math inline">\(x^n-1=\Phi_n\cdot g+0\)</span>。由 <span class="math inline">\(\C[x]\)</span> 中带余除法的唯一性，<span class="math inline">\(\Phi_n=q\)</span>，<span class="math inline">\(r=0\)</span>。所以 <span class="math inline">\(\Phi_n\in\Z[x]\)</span>。</p>
+</div>
+<p>几个有用的恒等式（习题里有证明的提示）：<span class="math inline">\(\Phi_{p^k}(x)=\Phi_p\big(x^{p^{k-1}}\big)\)</span>；对奇数 <span class="math inline">\(n&gt;1\)</span>，<span class="math inline">\(\Phi_{2n}(x)=\Phi_n(-x)\)</span>（如 <span class="math inline">\(\Phi_{10}(x)=\Phi_5(-x)\)</span>）。下面这一条在 18.11 节读 <code>grh-lean</code> 时要用：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（素因子已出现时的“展开”）</span></div>
+<p>若素数 <span class="math inline">\(p\mid n\)</span>，则 <span class="math inline">\(\Phi_{np}(x)=\Phi_n(x^p)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(y\)</span> 是 <span class="math inline">\(\Phi_n(x^p)\)</span> 的根 <span class="math inline">\(\iff\)</span> <span class="math inline">\(y^p\)</span> 的阶是 <span class="math inline">\(n\)</span>。设 <span class="math inline">\(y\)</span> 的阶为 <span class="math inline">\(m\)</span>，则 <span class="math inline">\(y^p\)</span> 的阶是 <span class="math inline">\(m/\gcd(m,p)\)</span>（第 6 章 6.3 节阶的公式），它等于 <span class="math inline">\(n\)</span> 意味着 <span class="math inline">\(m=n\)</span>（当 <span class="math inline">\(p\nmid m\)</span>）或 <span class="math inline">\(m=np\)</span>（当 <span class="math inline">\(p\mid m\)</span>）。前一种情形 <span class="math inline">\(p\nmid m=n\)</span>，与 <span class="math inline">\(p\mid n\)</span> 矛盾。所以 <span class="math inline">\(\Phi_n(x^p)\)</span> 的根恰是全部 <span class="math inline">\(np\)</span> 次本原单位根（反过来，阶为 <span class="math inline">\(np\)</span> 的 <span class="math inline">\(y\)</span> 满足 <span class="math inline">\(y^p\)</span> 阶为 <span class="math inline">\(n\)</span>）。<span class="math inline">\(\Phi_n(x^p)\)</span> 整除 <span class="math inline">\(x^{np}-1\)</span>，没有重根；它首一、次数 <span class="math inline">\(p\varphi(n)\)</span>，而 <span class="math inline">\(p\mid n\)</span> 时 <span class="math inline">\(\varphi(np)=p\varphi(n)\)</span>（第 5 章 <span class="math inline">\(\varphi\)</span> 的公式）。根与次数都对上，所以 <span class="math inline">\(\Phi_n(x^p)=\Phi_{np}(x)\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(\Phi_4(x)=\Phi_2(x^2)=x^2+1\)</span>，<span class="math inline">\(\Phi_{12}(x)=\Phi_6(x^2)=x^4-x^2+1\)</span>，<span class="math inline">\(\Phi_9(x)=\Phi_3(x^3)=x^6+x^3+1\)</span>。</p>
+<h3 id="s18-26">不可约性</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Φ_p 在 ℚ 上不可约）</span></div>
+<p>对素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(\Phi_p(x)=x^{p-1}+\dots+x+1\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>只需证 <span class="math inline">\(\Phi_p(x+1)\)</span> 不可约。由 <span class="math inline">\(\Phi_p(x)=\frac{x^p-1}{x-1}\)</span>， <span class="math display">\[\Phi_p(x+1)=\frac{(x+1)^p-1}{x}=\sum_{k=1}^{p}\binom pk x^{k-1}=x^{p-1}+\binom p{p-1}x^{p-2}+\dots+\binom p2x+p.\]</span> 首项系数 <span class="math inline">\(1\)</span>；对 <span class="math inline">\(1\le k\le p-1\)</span>，<span class="math inline">\(p\mid\binom pk\)</span>（分子 <span class="math inline">\(p!\)</span> 含 <span class="math inline">\(p\)</span>，分母 <span class="math inline">\(k!(p-k)!\)</span> 不含）；常数项 <span class="math inline">\(\binom p1=p\)</span> 不被 <span class="math inline">\(p^2\)</span> 整除。由 Eisenstein 判别法即得。</p>
+</div>
+<p>例如 <span class="math inline">\(\Phi_5(x+1)=x^4+5x^3+10x^2+10x+5\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Φ_n 在 ℚ 上不可约（陈述））</span></div>
+<p>对每个 <span class="math inline">\(n\ge1\)</span>，<span class="math inline">\(\Phi_n(x)\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约。因此 <span class="math inline">\(\Phi_n\)</span> 是 <span class="math inline">\(\zeta_n\)</span> 的最小多项式（18.6 节），<span class="math inline">\([\Q(\zeta_n):\Q]=\varphi(n)\)</span>。【标准】</p>
+</div>
+<p>证明思路（第 20 章会用到这个结论）：设 <span class="math inline">\(f\)</span> 是 <span class="math inline">\(\zeta=\zeta_n\)</span> 在 <span class="math inline">\(\Q\)</span> 上的首一不可约因子，<span class="math inline">\(\Phi_n=fg\)</span>，由 Gauss 引理 <span class="math inline">\(f,g\in\Z[x]\)</span>。关键一步是证明：对每个素数 <span class="math inline">\(p\nmid n\)</span>，<span class="math inline">\(\zeta^p\)</span> 也是 <span class="math inline">\(f\)</span> 的根。反设 <span class="math inline">\(g(\zeta^p)=0\)</span>，则 <span class="math inline">\(\zeta\)</span> 是 <span class="math inline">\(g(x^p)\)</span> 的根，于是 <span class="math inline">\(f\mid g(x^p)\)</span>。模 <span class="math inline">\(p\)</span> 时有 <span class="math inline">\(g(x^p)\equiv g(x)^p\)</span>（18.8 节的“Frobenius”：在特征 <span class="math inline">\(p\)</span> 下 <span class="math inline">\((a+b)^p=a^p+b^p\)</span>，且 <span class="math inline">\(\F_p\)</span> 中 <span class="math inline">\(c^p=c\)</span>），所以 <span class="math inline">\(\bar f\mid\bar g^p\)</span>，<span class="math inline">\(\bar f\)</span> 的任一不可约因子 <span class="math inline">\(h\)</span> 也整除 <span class="math inline">\(\bar g\)</span>（Euclid 引理），于是 <span class="math inline">\(h^2\mid\bar f\bar g=\bar\Phi_n\)</span>，而 <span class="math inline">\(\bar\Phi_n\mid x^n-1\)</span>。可是 <span class="math inline">\(x^n-1=h^2k\)</span> 会推出 <span class="math inline">\(h\)</span> 整除导数 <span class="math inline">\(nx^{n-1}\)</span>（乘积法则），而 <span class="math inline">\(p\nmid n\)</span> 时 <span class="math inline">\(\gcd(x^n-1,nx^{n-1})=1\)</span>，矛盾。有了这一步，任何 <span class="math inline">\(\zeta^k\)</span>（<span class="math inline">\(\gcd(k,n)=1\)</span>）都可以把 <span class="math inline">\(k\)</span> 拆成素数之积、逐个乘方地从 <span class="math inline">\(\zeta\)</span> 走到，所以每个本原 <span class="math inline">\(n\)</span> 次单位根都是 <span class="math inline">\(f\)</span> 的根，<span class="math inline">\(f=\Phi_n\)</span>。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（在 ℚ 上不可约，到了更大的域上可能可约）</span></div>
+<p><span class="math inline">\(\Phi_8=x^4+1\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约，但在 <span class="math inline">\(\Q(i)\)</span> 上 <span class="math inline">\(x^4+1=(x^2-i)(x^2+i)\)</span>，在 <span class="math inline">\(\Q(\sqrt2)\)</span> 上 <span class="math inline">\(x^4+1=(x^2-\sqrt2x+1)(x^2+\sqrt2x+1)\)</span>。再如 <span class="math inline">\(\Phi_3=x^2+x+1\)</span> 在 <span class="math inline">\(\Q(\sqrt{-3})\)</span> 上分解为两个一次因子，因为 <span class="math inline">\(\zeta_3=\frac{-1+\sqrt{-3}}2\)</span> 本身就在 <span class="math inline">\(\Q(\sqrt{-3})\)</span> 里。所以“<span class="math inline">\(\Phi_{q_1}\)</span> 在 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 上仍不可约”是一个需要证明的命题，<code>grh-lean</code> 专门证了它（18.11 节）。</p>
+</div>
+<p>下面的演示画出 <span class="math inline">\(n\)</span> 次单位根（按阶着色，本原的加粗），列出 <span class="math inline">\(\Phi_n\)</span> 的系数，并把 <span class="math inline">\(x^n-1\)</span> 按因数分解成 <span class="math inline">\(\prod_{d\mid n}\Phi_d\)</span>。试试 <span class="math inline">\(n=105\)</span> 找那两个 <span class="math inline">\(-2\)</span>，以及 <span class="math inline">\(n=p\)</span>、<span class="math inline">\(2p\)</span>、<span class="math inline">\(p^2\)</span> 时系数的规律。</p>
+<div class="widget" data-wid="ch18-cyclo"><div class="wcap">交互演示：分圆多项式：拖动 n，看单位根按阶分组、Φ_n 的系数与 x^n − 1 的分解<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s18-27">18.6 域扩张与次数</h2>
+<h3 id="s18-28">大域是小域上的向量空间</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（域扩张与次数）</span></div>
+<p>若 <span class="math inline">\(F\)</span> 是域 <span class="math inline">\(L\)</span> 的子域（<span class="math inline">\(F\subseteq L\)</span>，运算一致），称 <span class="math inline">\(L\)</span> 是 <span class="math inline">\(F\)</span> 的<strong>扩张</strong>（extension），记作 <span class="math inline">\(L/F\)</span>（读作“<span class="math inline">\(L\)</span> 在 <span class="math inline">\(F\)</span> 上”，不是商）。<span class="math inline">\(L\)</span> 中的元素可以相加，也可以被 <span class="math inline">\(F\)</span> 中的元素乘，向量空间的公理（第 15 章 15.2 节）全部由域公理给出，所以 <strong><span class="math inline">\(L\)</span> 是 <span class="math inline">\(F\)</span> 上的向量空间</strong>。它的维数叫扩张的<strong>次数</strong>（degree），记作 <span class="math inline">\([L:F]\)</span>。<span class="math inline">\([L:F]&lt;\infty\)</span> 时称为<strong>有限扩张</strong>。</p>
+</div>
+<p>这是本章最重要的视角转换：一个大域，从小域看过去，只是一个向量空间。第 15 章的基、维数、线性映射、矩阵、行列式，现在都可以用在域上。</p>
+<p>例子：</p>
+<ul>
+<li><span class="math inline">\([\C:\R]=2\)</span>，基 <span class="math inline">\(1,i\)</span>。</li>
+<li><span class="math inline">\([\Q(\sqrt2):\Q]=2\)</span>，基 <span class="math inline">\(1,\sqrt2\)</span>。它们张成 <span class="math inline">\(\Q(\sqrt2)\)</span> 是定义；线性无关是因为 <span class="math inline">\(a+b\sqrt2=0\)</span>（<span class="math inline">\(a,b\in\Q\)</span>）推出 <span class="math inline">\(a=b=0\)</span>（否则 <span class="math inline">\(\sqrt2=-a/b\)</span> 有理）。</li>
+<li><span class="math inline">\([\Q(i):\Q]=2\)</span>，<span class="math inline">\([\Q(\sqrt{-7}):\Q]=2\)</span>，基分别是 <span class="math inline">\(1,i\)</span> 与 <span class="math inline">\(1,\sqrt{-7}\)</span>；后者也可以取 <span class="math inline">\(1,\omega\)</span>，<span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span>。</li>
+<li><span class="math inline">\([\R:\Q]=\infty\)</span>。（例如 <span class="math inline">\(1,\pi,\pi^2,\dots\)</span> 在 <span class="math inline">\(\Q\)</span> 上线性无关，这是 Lindemann 的 <span class="math inline">\(\pi\)</span> 超越性定理【标准】，我们不证。）</li>
+<li><span class="math inline">\([F:F]=1\)</span>；反过来 <span class="math inline">\([L:F]=1\)</span> 意味着 <span class="math inline">\(L=F\)</span>（<span class="math inline">\(1\)</span> 就是一组基）。</li>
+</ul>
+<h3 id="s18-29">塔律</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（塔律）</span></div>
+<p>设 <span class="math inline">\(F\subseteq K\subseteq L\)</span> 是域。若 <span class="math inline">\([L:K]\)</span> 与 <span class="math inline">\([K:F]\)</span> 都有限，则 <span class="math display">\[[L:F]=[L:K]\,[K:F].\]</span> 更具体地，若 <span class="math inline">\(\alpha_1,\dots,\alpha_m\)</span> 是 <span class="math inline">\(K\)</span> 在 <span class="math inline">\(F\)</span> 上的基，<span class="math inline">\(\beta_1,\dots,\beta_n\)</span> 是 <span class="math inline">\(L\)</span> 在 <span class="math inline">\(K\)</span> 上的基，则 <span class="math inline">\(mn\)</span> 个乘积 <span class="math inline">\(\alpha_i\beta_j\)</span> 是 <span class="math inline">\(L\)</span> 在 <span class="math inline">\(F\)</span> 上的基。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>张成。</strong> 任一 <span class="math inline">\(x\in L\)</span> 可写成 <span class="math inline">\(x=\sum_jc_j\beta_j\)</span>，<span class="math inline">\(c_j\in K\)</span>；每个 <span class="math inline">\(c_j=\sum_ia_{ij}\alpha_i\)</span>，<span class="math inline">\(a_{ij}\in F\)</span>。代入得 <span class="math inline">\(x=\sum_{i,j}a_{ij}\,\alpha_i\beta_j\)</span>。</p>
+<p><strong>线性无关。</strong> 设 <span class="math inline">\(\sum_{i,j}a_{ij}\alpha_i\beta_j=0\)</span>，<span class="math inline">\(a_{ij}\in F\)</span>。按 <span class="math inline">\(\beta_j\)</span> 整理：<span class="math inline">\(\sum_j\big(\sum_ia_{ij}\alpha_i\big)\beta_j=0\)</span>，括号里的系数在 <span class="math inline">\(K\)</span> 中。<span class="math inline">\(\beta_j\)</span> 在 <span class="math inline">\(K\)</span> 上线性无关，所以每个 <span class="math inline">\(\sum_ia_{ij}\alpha_i=0\)</span>；<span class="math inline">\(\alpha_i\)</span> 在 <span class="math inline">\(F\)</span> 上线性无关，所以每个 <span class="math inline">\(a_{ij}=0\)</span>。</p>
+</div>
+<p>塔律的威力在于<strong>整除</strong>：中间域的次数必须整除总次数。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（ℚ(√2, √3)）</span></div>
+<p>令 <span class="math inline">\(K=\Q(\sqrt2)\)</span>，<span class="math inline">\(L=K(\sqrt3)=\{a+b\sqrt3:a,b\in K\}\)</span>（它对除法封闭的理由和 <span class="math inline">\(\Q(\sqrt2)\)</span> 一样，只要 <span class="math inline">\(\sqrt3\notin K\)</span>）。</p>
+<p><span class="math inline">\(\sqrt3\notin\Q(\sqrt2)\)</span>：若 <span class="math inline">\(\sqrt3=a+b\sqrt2\)</span>，<span class="math inline">\(a,b\in\Q\)</span>，平方得 <span class="math inline">\(3=a^2+2b^2+2ab\sqrt2\)</span>，所以 <span class="math inline">\(ab=0\)</span>。<span class="math inline">\(b=0\)</span> 则 <span class="math inline">\(\sqrt3=a\)</span> 有理；<span class="math inline">\(a=0\)</span> 则 <span class="math inline">\(\sqrt3=b\sqrt2\)</span>，<span class="math inline">\(\sqrt6=2b\)</span> 有理。都矛盾。</p>
+<p>所以 <span class="math inline">\([L:K]=2\)</span>（基 <span class="math inline">\(1,\sqrt3\)</span>），<span class="math inline">\([L:\Q]=2\cdot2=4\)</span>，由塔律的证明，<span class="math inline">\(\Q\)</span> 上的一组基是 <span class="math inline">\(1,\sqrt2,\sqrt3,\sqrt6\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（∛2 生成的域里没有 √2）</span></div>
+<p>18.7 节会证明 <span class="math inline">\([\Q(\sqrt[3]2):\Q]=3\)</span>。若 <span class="math inline">\(\sqrt2\in\Q(\sqrt[3]2)\)</span>，则 <span class="math inline">\(\Q\subset\Q(\sqrt2)\subseteq\Q(\sqrt[3]2)\)</span>，由塔律 <span class="math inline">\(2=[\Q(\sqrt2):\Q]\)</span> 整除 <span class="math inline">\(3\)</span>，矛盾。不用任何计算就知道：<span class="math inline">\(\sqrt2\)</span> 不能写成 <span class="math inline">\(a+b\sqrt[3]2+c\sqrt[3]4\)</span>（<span class="math inline">\(a,b,c\in\Q\)</span>）。古希腊“倍立方”尺规作图不可能，用的就是这种论证：尺规作出的数所在的域，次数都是 <span class="math inline">\(2\)</span> 的幂，而 <span class="math inline">\(\sqrt[3]2\)</span> 的次数是 <span class="math inline">\(3\)</span>【标准】。</p>
+</div>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif">
+<line x1="80" y1="162" x2="200" y2="238" stroke="#9aa0a6" stroke-width="1.5"/><text x="130.0" y="204.0" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="80" y1="138" x2="200" y2="57" stroke="#9aa0a6" stroke-width="1.5"/><text x="130.0" y="101.5" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="200" y1="162" x2="200" y2="238" stroke="#9aa0a6" stroke-width="1.5"/><text x="209.0" y="204.0" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="200" y1="138" x2="200" y2="57" stroke="#9aa0a6" stroke-width="1.5"/><text x="209.0" y="101.5" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="320" y1="162" x2="200" y2="238" stroke="#9aa0a6" stroke-width="1.5"/><text x="270.0" y="204.0" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="320" y1="138" x2="200" y2="57" stroke="#9aa0a6" stroke-width="1.5"/><text x="270.0" y="101.5" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><text x="200.0" y="255.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ</text><text x="80.0" y="155.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(√2)</text><text x="200.0" y="155.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(√3)</text><text x="320.0" y="155.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(√6)</text><text x="200.0" y="50.0" font-size="14" fill="#1f2328" text-anchor="middle" >ℚ(√2, √3) = ℚ(√2+√3)</text><text x="200.0" y="285.0" font-size="12" fill="#9aa0a6" text-anchor="middle" >每条边上的数是相邻两域的次数，[L:ℚ] = 2·2 = 4</text><text x="560.0" y="45.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(∛2, √2)</text><text x="450.0" y="150.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(∛2)</text><text x="650.0" y="150.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ(√2)</text><text x="560.0" y="255.0" font-size="15" fill="#1f2328" text-anchor="middle" >ℚ</text><line x1="460" y1="135" x2="545" y2="58" stroke="#9aa0a6" stroke-width="1.5"/><line x1="640" y1="135" x2="575" y2="58" stroke="#9aa0a6" stroke-width="1.5"/><line x1="460" y1="162" x2="550" y2="240" stroke="#9aa0a6" stroke-width="1.5"/><line x1="640" y1="162" x2="570" y2="240" stroke="#9aa0a6" stroke-width="1.5"/><text x="493.0" y="208.0" font-size="12" fill="#8a3b12" text-anchor="middle" >3</text><text x="616.0" y="208.0" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><text x="492.0" y="92.0" font-size="12" fill="#8a3b12" text-anchor="middle" >?</text><text x="620.0" y="92.0" font-size="12" fill="#8a3b12" text-anchor="middle" >?</text><text x="560.0" y="285.0" font-size="12" fill="#9aa0a6" text-anchor="middle" >总次数被 2 和 3 整除，所以 √2 ∉ ℚ(∛2)</text>
+</svg>
+<figcaption>
+图 18.2　塔律的两个用法。左：ℚ(√2, √3) 的子域图，次数沿每条路径相乘。右：[ℚ(∛2):ℚ] = 3 是奇数，容不下次数 2 的子域 ℚ(√2)
+</figcaption>
+</figure>
+<h3 id="s18-30">代数元与最小多项式</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（代数元、超越元）</span></div>
+<p>设 <span class="math inline">\(L/F\)</span> 是扩张。<span class="math inline">\(\alpha\in L\)</span> 叫<strong>在 <span class="math inline">\(F\)</span> 上代数</strong>（algebraic），如果存在非零的 <span class="math inline">\(f\in F[x]\)</span> 使 <span class="math inline">\(f(\alpha)=0\)</span>；否则叫<strong>超越</strong>（transcendental）。<span class="math inline">\(F=\Q\)</span> 时直接说<strong>代数数</strong>、<strong>超越数</strong>。</p>
+</div>
+<p><span class="math inline">\(\sqrt2\)</span>、<span class="math inline">\(i\)</span>、<span class="math inline">\(\sqrt[3]2\)</span>、<span class="math inline">\(\zeta_n\)</span>、<span class="math inline">\(\frac{1+\sqrt{-7}}2\)</span> 都是代数数；<span class="math inline">\(e\)</span>、<span class="math inline">\(\pi\)</span> 是超越数（Hermite、Lindemann 的定理【标准】）。</p>
+<p><strong>有限扩张中每个元素都是代数的。</strong> 若 <span class="math inline">\([L:F]=n\)</span>，对 <span class="math inline">\(\alpha\in L\)</span>，<span class="math inline">\(n+1\)</span> 个元素 <span class="math inline">\(1,\alpha,\dots,\alpha^n\)</span> 在 <span class="math inline">\(n\)</span> 维空间里必线性相关：有不全为零的 <span class="math inline">\(c_i\in F\)</span> 使 <span class="math inline">\(\sum c_i\alpha^i=0\)</span>，即 <span class="math inline">\(\alpha\)</span> 是非零多项式 <span class="math inline">\(\sum c_ix^i\)</span> 的根。</p>
+<p>对代数元 <span class="math inline">\(\alpha\)</span>，集合 <span class="math inline">\(I_\alpha=\{f\in F[x]:f(\alpha)=0\}\)</span> 是 <span class="math inline">\(F[x]\)</span> 的理想（它是赋值同态 <span class="math inline">\(f\mapsto f(\alpha)\)</span> 的核），而且非零。由 18.3 节，它由唯一的首一多项式生成。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（最小多项式）</span></div>
+<p><span class="math inline">\(I_\alpha\)</span> 的首一生成元叫 <span class="math inline">\(\alpha\)</span> 在 <span class="math inline">\(F\)</span> 上的<strong>最小多项式</strong>（minimal polynomial，也译作<strong>极小多项式</strong>，第 19、20 章用后一个名字），记作 <span class="math inline">\(m_\alpha\)</span> 或 <span class="math inline">\(m_{\alpha,F}\)</span>。它是以 <span class="math inline">\(\alpha\)</span> 为根的次数最低的首一多项式，并且：<strong><span class="math inline">\(f(\alpha)=0\iff m_\alpha\mid f\)</span></strong>。<span class="math inline">\(\deg m_\alpha\)</span> 叫 <span class="math inline">\(\alpha\)</span> 在 <span class="math inline">\(F\)</span> 上的<strong>次数</strong>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（最小多项式的刻画）</span></div>
+<p><span class="math inline">\(m_\alpha\)</span> 在 <span class="math inline">\(F\)</span> 上不可约。反之，若首一不可约的 <span class="math inline">\(p\in F[x]\)</span> 满足 <span class="math inline">\(p(\alpha)=0\)</span>，则 <span class="math inline">\(p=m_\alpha\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(m_\alpha=gh\)</span>，次数都更低，则 <span class="math inline">\(g(\alpha)h(\alpha)=0\)</span>，而 <span class="math inline">\(L\)</span> 是域，<span class="math inline">\(g(\alpha)=0\)</span> 或 <span class="math inline">\(h(\alpha)=0\)</span>，与最小性矛盾。反之 <span class="math inline">\(p(\alpha)=0\)</span> 推出 <span class="math inline">\(m_\alpha\mid p\)</span>；<span class="math inline">\(p\)</span> 不可约而 <span class="math inline">\(m_\alpha\)</span> 不是常数，所以 <span class="math inline">\(p=c\,m_\alpha\)</span>，都首一，<span class="math inline">\(c=1\)</span>。</p>
+</div>
+<p>所以<strong>求最小多项式 = 找一个以 <span class="math inline">\(\alpha\)</span> 为根的首一多项式，再证明它不可约</strong>。</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\alpha\)</span></th>
+<th>域 <span class="math inline">\(F\)</span></th>
+<th><span class="math inline">\(m_\alpha\)</span></th>
+<th>不可约的理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt2\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(x^2-2\)</span></td>
+<td>无有理根</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt2\)</span></td>
+<td><span class="math inline">\(\R\)</span></td>
+<td><span class="math inline">\(x-\sqrt2\)</span></td>
+<td>一次</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(\Q\)</span> 或 <span class="math inline">\(\R\)</span></td>
+<td><span class="math inline">\(x^2+1\)</span></td>
+<td>无实根</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(x^2-x+2\)</span></td>
+<td>判别式 <span class="math inline">\(-7&lt;0\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt[3]2\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(x^3-2\)</span></td>
+<td>Eisenstein（<span class="math inline">\(p=2\)</span>）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\zeta_p\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(\Phi_p(x)\)</span></td>
+<td>18.5 节</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\zeta_n\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(\Phi_n(x)\)</span></td>
+<td>18.5 节（陈述）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt2+\sqrt3\)</span></td>
+<td><span class="math inline">\(\Q\)</span></td>
+<td><span class="math inline">\(x^4-10x^2+1\)</span></td>
+<td>次数 <span class="math inline">\(=[\Q(\sqrt2,\sqrt3):\Q]=4\)</span>，见习题 7</td>
+</tr>
+</tbody>
+</table>
+<p>最后一行的多项式这样得到：<span class="math inline">\(\alpha=\sqrt2+\sqrt3\)</span>，<span class="math inline">\(\alpha^2=5+2\sqrt6\)</span>，<span class="math inline">\((\alpha^2-5)^2=24\)</span>，即 <span class="math inline">\(\alpha^4-10\alpha^2+1=0\)</span>。注意 <span class="math inline">\(m_{\sqrt2}\)</span> 随着 <span class="math inline">\(F\)</span> 变大而“变小”：同一个数，在越大的域上越“简单”。</p>
+<h2 id="s18-31">18.7 单扩张 F(α)</h2>
+<h3 id="s18-32">F(α) ≅ F[x]/(m_α)</h3>
+<p>设 <span class="math inline">\(L/F\)</span> 是扩张，<span class="math inline">\(\alpha\in L\)</span>。记 <span class="math inline">\(F[\alpha]=\{g(\alpha):g\in F[x]\}\)</span>（<span class="math inline">\(\alpha\)</span> 的 <span class="math inline">\(F\)</span> 系数多项式全体，是一个子环），记 <span class="math inline">\(F(\alpha)\)</span> 为 <span class="math inline">\(L\)</span> 中包含 <span class="math inline">\(F\)</span> 和 <span class="math inline">\(\alpha\)</span> 的<strong>最小子域</strong>（它由所有 <span class="math inline">\(g(\alpha)/h(\alpha)\)</span>，<span class="math inline">\(h(\alpha)\ne0\)</span> 组成）。一般 <span class="math inline">\(F[\alpha]\subseteq F(\alpha)\)</span>；对超越元，比如 <span class="math inline">\(\Q[\pi]\ne\Q(\pi)\)</span>（<span class="math inline">\(1/\pi\)</span> 不是 <span class="math inline">\(\pi\)</span> 的多项式）。对代数元，两者相等，而且结构完全清楚：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（单扩张的结构）</span></div>
+<p>设 <span class="math inline">\(\alpha\)</span> 在 <span class="math inline">\(F\)</span> 上代数，最小多项式 <span class="math inline">\(m_\alpha\)</span> 的次数为 <span class="math inline">\(n\)</span>。则</p>
+<ol type="1">
+<li>赋值 <span class="math inline">\(F[x]\to L\)</span>，<span class="math inline">\(g\mapsto g(\alpha)\)</span> 诱导同构 <span class="math inline">\(F[x]/(m_\alpha)\cong F[\alpha]\)</span>；</li>
+<li><span class="math inline">\(F[\alpha]=F(\alpha)\)</span> 是域；</li>
+<li><span class="math inline">\(1,\alpha,\alpha^2,\dots,\alpha^{n-1}\)</span> 是 <span class="math inline">\(F(\alpha)\)</span> 在 <span class="math inline">\(F\)</span> 上的一组基，所以 <span class="math inline">\([F(\alpha):F]=n=\deg m_\alpha\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>赋值映射是环同态，像是 <span class="math inline">\(F[\alpha]\)</span>，核是 <span class="math inline">\(I_\alpha=(m_\alpha)\)</span>。由同态基本定理（18.2 节）得 1。<span class="math inline">\(m_\alpha\)</span> 不可约，由 18.3 节 <span class="math inline">\(F[x]/(m_\alpha)\)</span> 是域，所以 <span class="math inline">\(F[\alpha]\)</span> 是域；它包含 <span class="math inline">\(F\)</span> 和 <span class="math inline">\(\alpha\)</span>，又显然包含于 <span class="math inline">\(F(\alpha)\)</span>，由 <span class="math inline">\(F(\alpha)\)</span> 的最小性得 2。3 是 18.3 节“<span class="math inline">\(F[x]/(f)\)</span> 以 <span class="math inline">\(1,\bar x,\dots,\bar x^{n-1}\)</span> 为基”经过同构 <span class="math inline">\(\bar x\mapsto\alpha\)</span> 的翻译。</p>
+</div>
+<p>这条定理把“数”的问题变成了“多项式”的问题：在 <span class="math inline">\(F(\alpha)\)</span> 里计算，就是在多项式里计算，再用 <span class="math inline">\(m_\alpha(\alpha)=0\)</span> 把次数降到 <span class="math inline">\(n-1\)</span> 以下。求逆则用扩展 Euclid 算法（18.3 节）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（五个例子）</span></div>
+<ol type="1">
+<li><strong><span class="math inline">\(\Q(\sqrt2)\)</span></strong>：<span class="math inline">\(m=x^2-2\)</span>，基 <span class="math inline">\(1,\sqrt2\)</span>，<span class="math inline">\([\Q(\sqrt2):\Q]=2\)</span>。</li>
+<li><strong><span class="math inline">\(\Q(i)\)</span></strong>：<span class="math inline">\(m=x^2+1\)</span>，基 <span class="math inline">\(1,i\)</span>。</li>
+<li><strong><span class="math inline">\(\Q(\sqrt{-7})\)</span></strong>：<span class="math inline">\(m=x^2+7\)</span>，基 <span class="math inline">\(1,\sqrt{-7}\)</span>。由于 <span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\in\Q(\sqrt{-7})\)</span> 且 <span class="math inline">\(\sqrt{-7}=2\omega-1\)</span>，<span class="math inline">\(\Q(\sqrt{-7})=\Q(\omega)\)</span>，另一组基是 <span class="math inline">\(1,\omega\)</span>，乘法用 <span class="math inline">\(\omega^2=\omega-2\)</span>。第 19 章会说明后一组基更“自然”：它张成的整系数部分 <span class="math inline">\(\Z[\omega]\)</span> 才是这个域的整数环。</li>
+<li><strong><span class="math inline">\(\Q(\zeta_n)\)</span></strong>：<span class="math inline">\(m=\Phi_n\)</span>，<span class="math inline">\([\Q(\zeta_n):\Q]=\varphi(n)\)</span>，基 <span class="math inline">\(1,\zeta,\dots,\zeta^{\varphi(n)-1}\)</span>。例如在 <span class="math inline">\(\Q(\zeta_5)\)</span> 中，<span class="math inline">\(\zeta^4=-1-\zeta-\zeta^2-\zeta^3\)</span>；<span class="math inline">\(\Q(\zeta_3)=\Q(\sqrt{-3})\)</span>（因为 <span class="math inline">\(\zeta_3=\frac{-1+\sqrt{-3}}2\)</span>），<span class="math inline">\(\Q(\zeta_4)=\Q(i)\)</span>，<span class="math inline">\(\Q(\zeta_8)=\Q(i,\sqrt2)\)</span>（<span class="math inline">\(\zeta_8=\frac{1+i}{\sqrt2}\)</span>，次数 <span class="math inline">\(\varphi(8)=4\)</span>）。</li>
+<li><strong><span class="math inline">\(\Q(\sqrt[3]2)\)</span></strong>：<span class="math inline">\(m=x^3-2\)</span>，记 <span class="math inline">\(t=\sqrt[3]2\)</span>，基 <span class="math inline">\(1,t,t^2\)</span>，<span class="math inline">\([\Q(t):\Q]=3\)</span>。乘法规则：<span class="math inline">\(t^3=2\)</span>，<span class="math inline">\(t^4=2t\)</span>。例如 <span class="math display">\[(1+t)(1-t+t^2)=1+t^3=3,\]</span> 所以 <span class="math inline">\((1+t)^{-1}=\frac13(1-t+t^2)\)</span>，与 18.3 节在 <span class="math inline">\(\Q[x]/(x^3-2)\)</span> 里的计算一字不差。</li>
+</ol>
+</div>
+<h3 id="s18-33">不需要大域：Kronecker 构造</h3>
+<p>上面的讨论假定 <span class="math inline">\(\alpha\)</span> 已经生活在某个大域 <span class="math inline">\(L\)</span>（比如 <span class="math inline">\(\C\)</span>）里。但 18.3 节的定理说：<strong>只要 <span class="math inline">\(f\in F[x]\)</span> 不可约，<span class="math inline">\(F[x]/(f)\)</span> 本身就是一个域</strong>，其中 <span class="math inline">\(\bar x\)</span> 是 <span class="math inline">\(f\)</span> 的根。于是我们可以凭空造出“<span class="math inline">\(f\)</span> 的一个根”，不必事先知道它住在哪里。<span class="math inline">\(\R[x]/(x^2+1)\cong\C\)</span> 就是这样造出 <span class="math inline">\(i\)</span> 的；18.8 节用同样的办法造有限域 <span class="math inline">\(\F_4\)</span>，那里没有现成的 <span class="math inline">\(\C\)</span> 可用。</p>
+<p>一个直接推论：<strong>若 <span class="math inline">\(\alpha,\beta\)</span> 是同一个不可约多项式 <span class="math inline">\(m\)</span> 的两个根，则 <span class="math inline">\(F(\alpha)\cong F(\beta)\)</span></strong>，同构把 <span class="math inline">\(\alpha\)</span> 送到 <span class="math inline">\(\beta\)</span>，在 <span class="math inline">\(F\)</span> 上不动（两者都同构于 <span class="math inline">\(F[x]/(m)\)</span>）。例如 <span class="math inline">\(\Q(\sqrt[3]2)\)</span> 与 <span class="math inline">\(\Q(\sqrt[3]2\,\zeta_3)\)</span> 作为域是同构的，尽管前者在 <span class="math inline">\(\R\)</span> 里，后者不在。这就引出了 18.9 节的“嵌入”。</p>
+<h2 id="s18-34">18.8 有限域</h2>
+<h3 id="s18-35">有限域的大小</h3>
+<p>设 <span class="math inline">\(F\)</span> 是有限域。它的特征不能是 <span class="math inline">\(0\)</span>（否则包含无限的 <span class="math inline">\(\Q\)</span>），所以是某个素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(F\)</span> 包含素域 <span class="math inline">\(\F_p\)</span>（18.1 节）。<span class="math inline">\(F\)</span> 是 <span class="math inline">\(\F_p\)</span> 上的有限维向量空间，设维数为 <span class="math inline">\(n\)</span>，取一组基 <span class="math inline">\(e_1,\dots,e_n\)</span>，每个元素唯一地写成 <span class="math inline">\(c_1e_1+\dots+c_ne_n\)</span>，<span class="math inline">\(c_i\)</span> 各有 <span class="math inline">\(p\)</span> 种取法，所以 <span class="math display">\[|F|=p^n.\]</span> <strong>有限域的元素个数一定是素数的幂。</strong> 没有 <span class="math inline">\(6\)</span> 个元素的域，也没有 <span class="math inline">\(10\)</span> 个元素的域。</p>
+<h3 id="s18-36">构造 𝔽₄</h3>
+<p>要一个 <span class="math inline">\(4\)</span> 元域，按 Kronecker 构造，找一个 <span class="math inline">\(\F_2\)</span> 上的二次不可约多项式。<span class="math inline">\(\F_2\)</span> 上的二次多项式只有 <span class="math inline">\(x^2,\ x^2+1=(x+1)^2,\ x^2+x=x(x+1),\ x^2+x+1\)</span> 四个，最后一个在 <span class="math inline">\(0,1\)</span> 处都取值 <span class="math inline">\(1\)</span>，没有根，不可约。令 <span class="math display">\[\F_4=\F_2[x]/(x^2+x+1)=\{0,\ 1,\ \alpha,\ \alpha+1\},\qquad \alpha=\bar x,\ \alpha^2=\alpha+1.\]</span> （在特征 <span class="math inline">\(2\)</span> 里 <span class="math inline">\(-1=1\)</span>，所以 <span class="math inline">\(\alpha^2=-\alpha-1=\alpha+1\)</span>。）加法表与乘法表：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(+\)</span></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(\alpha\)</span></th>
+<th><span class="math inline">\(\alpha+1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\times\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(\alpha\)</span></th>
+<th><span class="math inline">\(\alpha+1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(\alpha+1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\alpha\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>例如 <span class="math inline">\(\alpha(\alpha+1)=\alpha^2+\alpha=(\alpha+1)+\alpha=1\)</span>。乘法表里每行都有 <span class="math inline">\(1\)</span>，每个非零元都可逆，确实是域。而且 <span class="math inline">\(\alpha^1=\alpha\)</span>，<span class="math inline">\(\alpha^2=\alpha+1\)</span>，<span class="math inline">\(\alpha^3=1\)</span>：非零元组成 <span class="math inline">\(3\)</span> 阶循环群，由 <span class="math inline">\(\alpha\)</span> 生成。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（𝔽₄ 不是 ℤ/4ℤ）</span></div>
+<p><span class="math inline">\(\Z/4\Z\)</span> 也有 <span class="math inline">\(4\)</span> 个元素，但 <span class="math inline">\(\bar2\cdot\bar2=\bar0\)</span>，有零因子，不是域。两者连加法群都不一样：<span class="math inline">\(\Z/4\Z\)</span> 中 <span class="math inline">\(\bar1\)</span> 的加法阶是 <span class="math inline">\(4\)</span>，<span class="math inline">\(\F_4\)</span> 中每个元素加两次都是 <span class="math inline">\(0\)</span>（加法群是 <span class="math inline">\(C_2\times C_2\)</span>）。“<span class="math inline">\(p^n\)</span> 元域”绝不是“模 <span class="math inline">\(p^n\)</span> 的剩余类”（除非 <span class="math inline">\(n=1\)</span>）。</p>
+</div>
+<h3 id="s18-37">存在、唯一与循环</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（有限域的存在与唯一（陈述））</span></div>
+<p>对每个素数 <span class="math inline">\(p\)</span> 和正整数 <span class="math inline">\(n\)</span>，存在 <span class="math inline">\(p^n\)</span> 元的域，并且任何两个 <span class="math inline">\(p^n\)</span> 元域都同构。记作 <span class="math inline">\(\F_{p^n}\)</span>。它的元素恰好是多项式 <span class="math inline">\(x^{p^n}-x\)</span> 的全部 <span class="math inline">\(p^n\)</span> 个根。【标准】</p>
+</div>
+<p>证明的思路：<span class="math inline">\(F^\times\)</span> 是 <span class="math inline">\(p^n-1\)</span> 阶群，由 Lagrange 定理每个非零 <span class="math inline">\(a\)</span> 满足 <span class="math inline">\(a^{p^n-1}=1\)</span>，所以每个元素都是 <span class="math inline">\(x^{p^n}-x\)</span> 的根，而这个多项式至多 <span class="math inline">\(p^n\)</span> 个根，于是 <span class="math inline">\(F\)</span> 恰是它的根集。存在性则要在某个扩域里取 <span class="math inline">\(x^{p^n}-x\)</span> 的全部根（反复使用 Kronecker 构造），并验证它们对加减乘除封闭；这里用到下面的 Frobenius 映射。等价地，存在性也可以表述为：<span class="math inline">\(\F_p\)</span> 上对每个 <span class="math inline">\(n\)</span> 都有 <span class="math inline">\(n\)</span> 次不可约多项式 <span class="math inline">\(f\)</span>，<span class="math inline">\(\F_{p^n}=\F_p[x]/(f)\)</span>。<span class="math inline">\(\F_2\)</span> 上的首一不可约多项式：</p>
+<table>
+<thead>
+<tr class="header">
+<th>次数</th>
+<th>个数</th>
+<th>多项式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2</td>
+<td><span class="math inline">\(x,\ x+1\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>1</td>
+<td><span class="math inline">\(x^2+x+1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td><span class="math inline">\(x^3+x+1,\ x^3+x^2+1\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>3</td>
+<td><span class="math inline">\(x^4+x+1,\ x^4+x^3+1,\ x^4+x^3+x^2+x+1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Frobenius 映射。</strong> 在特征 <span class="math inline">\(p\)</span> 的环里，<span class="math inline">\((a+b)^p=a^p+b^p\)</span>，因为二项式系数 <span class="math inline">\(\binom pk\)</span>（<span class="math inline">\(1\le k\le p-1\)</span>）被 <span class="math inline">\(p\)</span> 整除，中间项全部消失（“新手之梦”在这里是真的）。所以 <span class="math inline">\(a\mapsto a^p\)</span> 是环同态，叫 <strong>Frobenius 映射</strong>。在 <span class="math inline">\(\F_p\)</span> 上它是恒等映射（Fermat 小定理），在 <span class="math inline">\(\F_{p^n}\)</span> 上它是一个非平凡的自同构。第 20 章的“Frobenius 元”就是从这里出发的：素数 <span class="math inline">\(p\)</span> 在数域里的分解方式，由 <span class="math inline">\(a\mapsto a^p\)</span> 在剩余域上怎样作用来描述。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（有限域的乘法群是循环群）</span></div>
+<p>若 <span class="math inline">\(F\)</span> 是有限域，<span class="math inline">\(|F|=q\)</span>，则 <span class="math inline">\(F^\times\)</span> 是 <span class="math inline">\(q-1\)</span> 阶循环群。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>与第 6 章 6.6 节“原根存在定理”的证明逐字相同。记 <span class="math inline">\(N=q-1\)</span>，对 <span class="math inline">\(d\mid N\)</span> 令 <span class="math inline">\(\psi(d)\)</span> 为 <span class="math inline">\(F^\times\)</span> 中阶为 <span class="math inline">\(d\)</span> 的元素个数，则 <span class="math inline">\(\sum_{d\mid N}\psi(d)=N\)</span>。若 <span class="math inline">\(\psi(d)&gt;0\)</span>，取阶为 <span class="math inline">\(d\)</span> 的 <span class="math inline">\(a\)</span>，则 <span class="math inline">\(1,a,\dots,a^{d-1}\)</span> 是 <span class="math inline">\(x^d-1\)</span> 的 <span class="math inline">\(d\)</span> 个不同的根；由 18.4 节，<strong>在域里</strong> <span class="math inline">\(x^d-1\)</span> 至多 <span class="math inline">\(d\)</span> 个根，所以它的根恰是 <span class="math inline">\(\langle a\rangle\)</span>，阶为 <span class="math inline">\(d\)</span> 的元素都在 <span class="math inline">\(\langle a\rangle\)</span> 里，恰有 <span class="math inline">\(\varphi(d)\)</span> 个。于是 <span class="math inline">\(\psi(d)\le\varphi(d)\)</span>，而 <span class="math inline">\(\sum\psi(d)=N=\sum\varphi(d)\)</span>，只能处处相等，<span class="math inline">\(\psi(N)=\varphi(N)\ge1\)</span>。</p>
+</div>
+<p>第 6 章证明里唯一用到“<span class="math inline">\(p\)</span> 是素数”的地方，就是“<span class="math inline">\(x^d-1\)</span> 模 <span class="math inline">\(p\)</span> 至多 <span class="math inline">\(d\)</span> 个根”，而它对任何域都成立。所以证明原封不动地推广了。例子：<span class="math inline">\(\F_4^\times=\langle\alpha\rangle\)</span>；<span class="math inline">\(\F_9=\F_3[x]/(x^2+1)=\{a+bi:a,b\in\F_3\}\)</span>（<span class="math inline">\(x^2+1\)</span> 在 <span class="math inline">\(\F_3\)</span> 上无根），<span class="math inline">\(i\)</span> 的阶是 <span class="math inline">\(4\)</span>，而 <span class="math inline">\((1+i)^2=2i\)</span>，<span class="math inline">\((1+i)^4=(2i)^2=-4=-1\)</span>，所以 <span class="math inline">\(1+i\)</span> 的阶是 <span class="math inline">\(8\)</span>，是 <span class="math inline">\(\F_9^\times\)</span> 的生成元。</p>
+<h2 id="s18-38">18.9 数域的嵌入、范数与迹</h2>
+<h3 id="s18-39">数域与嵌入</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（数域）</span></div>
+<p><span class="math inline">\(\Q\)</span> 的有限扩张 <span class="math inline">\(K\)</span> 叫<strong>数域</strong>（number field），<span class="math inline">\(n=[K:\Q]\)</span> 叫它的次数。次数 <span class="math inline">\(2\)</span> 的叫<strong>二次域</strong>；<span class="math inline">\(\Q(\sqrt{-d})\)</span>（<span class="math inline">\(d&gt;0\)</span>）叫<strong>虚二次域</strong>。</p>
+</div>
+<p><span class="math inline">\(\Q(\sqrt2)\)</span>、<span class="math inline">\(\Q(i)\)</span>、<span class="math inline">\(\Q(\sqrt{-7})\)</span>、<span class="math inline">\(\Q(\sqrt[3]2)\)</span>、<span class="math inline">\(\Q(\zeta_n)\)</span>、<span class="math inline">\(\Q(\sqrt2,\sqrt3)\)</span> 都是数域。数域里的元素都是代数数（18.6 节）。</p>
+<p>我们一直把这些域看成 <span class="math inline">\(\C\)</span> 的子集，但 18.7 节末尾提醒我们：同一个抽象的域可以用不同的方式放进 <span class="math inline">\(\C\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（嵌入）</span></div>
+<p>数域 <span class="math inline">\(K\)</span> 的一个<strong>嵌入</strong>（embedding）是一个环同态 <span class="math inline">\(\sigma:K\to\C\)</span>。</p>
+</div>
+<p>由 18.2 节，从域出发的同态都是单射，所以 <span class="math inline">\(\sigma\)</span> 把 <span class="math inline">\(K\)</span> 一模一样地复制进 <span class="math inline">\(\C\)</span>。<span class="math inline">\(\sigma(1)=1\)</span> 推出 <span class="math inline">\(\sigma\)</span> 在整数上、进而在有理数上不动：<span class="math inline">\(\sigma(m/n)=m/n\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（嵌入的个数）</span></div>
+<p>次数为 <span class="math inline">\(n\)</span> 的数域恰有 <span class="math inline">\(n\)</span> 个嵌入。若 <span class="math inline">\(K=\Q(\alpha)\)</span>，<span class="math inline">\(\alpha\)</span> 的最小多项式 <span class="math inline">\(m_\alpha\)</span> 在 <span class="math inline">\(\C\)</span> 中的根为 <span class="math inline">\(\alpha_1,\dots,\alpha_n\)</span>，则这 <span class="math inline">\(n\)</span> 个嵌入是 <span class="math display">\[\sigma_j:\ g(\alpha)\mapsto g(\alpha_j)\qquad(g\in\Q[x]),\qquad j=1,\dots,n.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（<span class="math inline">\(K=\Q(\alpha)\)</span> 的情形。）<strong>每个嵌入都是某个 <span class="math inline">\(\sigma_j\)</span></strong>：<span class="math inline">\(\sigma\)</span> 保持加法、乘法、有理数，所以 <span class="math inline">\(\sigma(g(\alpha))=g(\sigma(\alpha))\)</span>；特别地 <span class="math inline">\(0=\sigma(m_\alpha(\alpha))=m_\alpha(\sigma(\alpha))\)</span>，<span class="math inline">\(\sigma(\alpha)\)</span> 必是某个 <span class="math inline">\(\alpha_j\)</span>，而 <span class="math inline">\(\sigma\)</span> 由 <span class="math inline">\(\sigma(\alpha)\)</span> 完全决定。<strong>每个 <span class="math inline">\(\sigma_j\)</span> 都是嵌入</strong>：由 18.7 节，<span class="math inline">\(K\cong\Q[x]/(m_\alpha)\cong\Q(\alpha_j)\)</span>，复合起来就是 <span class="math inline">\(g(\alpha)\mapsto g(\alpha_j)\)</span>，它是良定义的环同态。<strong>恰好 <span class="math inline">\(n\)</span> 个</strong>：<span class="math inline">\(m_\alpha\)</span> 不可约，由 18.4 节在 <span class="math inline">\(\C\)</span> 中没有重根，<span class="math inline">\(n\)</span> 个根两两不同，给出 <span class="math inline">\(n\)</span> 个不同的嵌入。</p>
+</div>
+<p>一般的数域也能化成这种情形：<strong>本原元定理</strong>说每个数域都形如 <span class="math inline">\(\Q(\alpha)\)</span>【标准】。例如 <span class="math inline">\(\Q(\sqrt2,\sqrt3)=\Q(\sqrt2+\sqrt3)\)</span>（习题 7）。</p>
+<p><span class="math inline">\(\sigma_j(\alpha)=\alpha_j\)</span> 这些数叫 <span class="math inline">\(\alpha\)</span> 的<strong>共轭</strong>（conjugates）。对二次域 <span class="math inline">\(K=\Q(\sqrt D)\)</span>（<span class="math inline">\(D\)</span> 不是完全平方数），两个嵌入是 <span class="math inline">\(\sqrt D\mapsto\pm\sqrt D\)</span>，而映射 <span class="math display">\[a+b\sqrt D\ \mapsto\ a-b\sqrt D\]</span> 是 <span class="math inline">\(K\)</span> 到自身的域同构，叫 <strong>Galois 共轭</strong>（第 17 章 17.10 节用过这个名字）。<span class="math inline">\(D&lt;0\)</span> 且把 <span class="math inline">\(K\)</span> 看成 <span class="math inline">\(\C\)</span> 的子域时，它正是复共轭。一个域到自身的全部同构组成的群，就是第 20 章 Galois 理论的研究对象。</p>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif">
+<line x1="45" y1="150" x2="295" y2="150" stroke="#ccc"/><line x1="170" y1="25" x2="170" y2="275" stroke="#ccc"/><text x="292.0" y="166.0" font-size="11" fill="#9aa0a6" text-anchor="middle" >ℝ</text><text x="170.0" y="300.0" font-size="12" fill="#1f2328" text-anchor="middle" >ℚ(∛2) 的三个嵌入：r₁ = 1，r₂ = 1</text><circle cx="170" cy="150" r="88.2" fill="none" stroke="#ddd" stroke-dasharray="4 3"/><circle cx="258.2" cy="150.0" r="6" fill="#8a3b12"/><text x="268.2" y="140.0" font-size="11" fill="#8a3b12" text-anchor="start" >σ₁(∛2) = 1.260（实）</text><circle cx="125.9" cy="73.6" r="6" fill="#1d4ed8"/><text x="117.9" y="63.6" font-size="11" fill="#1d4ed8" text-anchor="middle" >σ₂(∛2) = ∛2·ω</text><circle cx="125.9" cy="226.4" r="6" fill="#1d4ed8"/><text x="117.9" y="246.4" font-size="11" fill="#1d4ed8" text-anchor="middle" >σ₃(∛2) = ∛2·ω²</text><line x1="405" y1="150" x2="655" y2="150" stroke="#ccc"/><line x1="530" y1="25" x2="530" y2="275" stroke="#ccc"/><text x="652.0" y="166.0" font-size="11" fill="#9aa0a6" text-anchor="middle" >ℝ</text><text x="530.0" y="300.0" font-size="12" fill="#1f2328" text-anchor="middle" >ℚ(√−7) 的两个嵌入：r₁ = 0，r₂ = 1</text><circle cx="530" cy="30.9" r="6" fill="#1d4ed8"/><text x="542.0" y="34.9" font-size="11" fill="#1d4ed8" text-anchor="start" >σ₁(√−7) = i√7</text><circle cx="530" cy="269.1" r="6" fill="#1d4ed8"/><text x="542.0" y="273.1" font-size="11" fill="#1d4ed8" text-anchor="start" >σ₂(√−7) = −i√7</text>
+</svg>
+<figcaption>
+图 18.3　嵌入就是“把生成元送到它的极小多项式的某个复根”。左：x³ − 2 有一个实根、一对共轭复根。右：x² + 7 的两根互为共轭，ℚ(√−7) 没有实嵌入
+</figcaption>
+</figure>
+<div class="box ex"><div class="bl">例<span class="bt">（三个例子）</span></div>
+<ul>
+<li><strong><span class="math inline">\(\Q(\sqrt{-7})\)</span></strong>：<span class="math inline">\(m=x^2+7\)</span>，根 <span class="math inline">\(\pm i\sqrt7\)</span>。两个嵌入 <span class="math inline">\(\sigma_1(a+b\sqrt{-7})=a+bi\sqrt7\)</span>，<span class="math inline">\(\sigma_2(a+b\sqrt{-7})=a-bi\sqrt7\)</span>，互为复共轭。</li>
+<li><strong><span class="math inline">\(\Q(\sqrt[3]2)\)</span></strong>：<span class="math inline">\(m=x^3-2\)</span>，根 <span class="math inline">\(t_1=\sqrt[3]2\approx1.260\)</span>，<span class="math inline">\(t_2=\sqrt[3]2\,\zeta_3\)</span>，<span class="math inline">\(t_3=\sqrt[3]2\,\zeta_3^2\)</span>（<span class="math inline">\(\zeta_3=e^{2\pi i/3}\)</span>）。三个嵌入 <span class="math inline">\(a+bt+ct^2\mapsto a+bt_j+ct_j^2\)</span>；<span class="math inline">\(\sigma_1\)</span> 的像在 <span class="math inline">\(\R\)</span> 里，<span class="math inline">\(\sigma_2,\sigma_3\)</span> 互为复共轭。</li>
+<li><strong><span class="math inline">\(\Q(\zeta_n)\)</span></strong>（<span class="math inline">\(n\ge3\)</span>）：<span class="math inline">\(m=\Phi_n\)</span>，<span class="math inline">\(\varphi(n)\)</span> 个嵌入 <span class="math inline">\(\zeta_n\mapsto\zeta_n^k\)</span>，<span class="math inline">\(\gcd(k,n)=1\)</span>。<span class="math inline">\(\zeta_n^k\)</span> 与 <span class="math inline">\(\zeta_n^{-k}=\overline{\zeta_n^k}\)</span> 配对，没有一个是实的（<span class="math inline">\(n\ge3\)</span> 时本原单位根不是 <span class="math inline">\(\pm1\)</span>）。</li>
+</ul>
+</div>
+<h3 id="s18-40">实嵌入、复嵌入与无穷位</h3>
+<p>若 <span class="math inline">\(\sigma\)</span> 是嵌入，则 <span class="math inline">\(\bar\sigma\)</span>（先 <span class="math inline">\(\sigma\)</span> 再取复共轭）也是嵌入。<span class="math inline">\(\sigma(K)\subseteq\R\)</span> 时 <span class="math inline">\(\bar\sigma=\sigma\)</span>，称 <span class="math inline">\(\sigma\)</span> 为<strong>实嵌入</strong>；否则 <span class="math inline">\(\sigma\ne\bar\sigma\)</span>，称为<strong>复嵌入</strong>，复嵌入成对出现。记实嵌入有 <span class="math inline">\(r_1\)</span> 个，复嵌入有 <span class="math inline">\(r_2\)</span> 对，则 <span class="math display">\[r_1+2r_2=n.\]</span> 一个实嵌入，或一对共轭的复嵌入，叫 <span class="math inline">\(K\)</span> 的一个<strong>无穷位</strong>（infinite place），共 <span class="math inline">\(r_1+r_2\)</span> 个。（“位”的正式定义用绝对值：<span class="math inline">\(\sigma\)</span> 给出 <span class="math inline">\(K\)</span> 上的绝对值 <span class="math inline">\(|x|_\sigma=|\sigma(x)|\)</span>，<span class="math inline">\(\sigma\)</span> 与 <span class="math inline">\(\bar\sigma\)</span> 给出同一个。第 21 章会把它和 <span class="math inline">\(p\)</span> 进绝对值，即“有限位”，放在一起讲。）<span class="math inline">\(r_2=0\)</span> 的叫<strong>全实域</strong>（totally real），<span class="math inline">\(r_1=0\)</span> 的叫<strong>全复域</strong>（totally complex）。</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(K\)</span></th>
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(r_1\)</span></th>
+<th><span class="math inline">\(r_2\)</span></th>
+<th>无穷位个数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\Q\)</span></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q(\sqrt2)\)</span></td>
+<td>2</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Q(\sqrt{-7})\)</span></td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q(\sqrt[3]2)\)</span></td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Q(\zeta_n)\)</span>，<span class="math inline">\(n\ge3\)</span></td>
+<td><span class="math inline">\(\varphi(n)\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\varphi(n)/2\)</span></td>
+<td><span class="math inline">\(\varphi(n)/2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Q(\zeta_n+\zeta_n^{-1})\)</span>，<span class="math inline">\(n\ge3\)</span></td>
+<td><span class="math inline">\(\varphi(n)/2\)</span></td>
+<td><span class="math inline">\(\varphi(n)/2\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\varphi(n)/2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>最后一行：<span class="math inline">\(\zeta_n+\zeta_n^{-1}=2\cos\frac{2\pi}n\)</span> 在每个嵌入下变成某个 <span class="math inline">\(2\cos\frac{2\pi k}n\)</span>，是实数，所以这个域是全实的【标准】。<span class="math inline">\(\Q(\zeta_n)\)</span> 是全实域 <span class="math inline">\(\Q(\zeta_n+\zeta_n^{-1})\)</span> 上的二次扩张，而且全复：这正是第 20 章 <strong>CM 域</strong>的原型。证明里的 <span class="math inline">\(E\)</span> 就是一个 CM 域（18.11 节）。</p>
+<h3 id="s18-41">范数与迹</h3>
+<p>18.1 节用 <span class="math inline">\(|z|^2\)</span> 当作 <span class="math inline">\(\Z[i]\)</span> 的范数，18.3 节之前的求逆公式“分子分母同乘共轭”也藏着同一个量。一般的定义有两种说法，一种看嵌入，一种看矩阵。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（范数与迹（用嵌入））</span></div>
+<p>设 <span class="math inline">\(K\)</span> 是 <span class="math inline">\(n\)</span> 次数域，<span class="math inline">\(\sigma_1,\dots,\sigma_n\)</span> 是它的全部嵌入。对 <span class="math inline">\(\beta\in K\)</span>，定义 <span class="math display">\[N_{K/\Q}(\beta)=\prod_{j=1}^n\sigma_j(\beta),\qquad \operatorname{Tr}_{K/\Q}(\beta)=\sum_{j=1}^n\sigma_j(\beta).\]</span> 分别叫 <span class="math inline">\(\beta\)</span> 的<strong>范数</strong>（norm）和<strong>迹</strong>（trace）。在不会混淆时简写 <span class="math inline">\(N(\beta)\)</span>、<span class="math inline">\(\operatorname{Tr}(\beta)\)</span>。</p>
+</div>
+<div class="box def"><div class="bl">定义<span class="bt">（范数与迹（用矩阵））</span></div>
+<p>乘以 <span class="math inline">\(\beta\)</span> 的映射 <span class="math inline">\(\mu_\beta:K\to K\)</span>，<span class="math inline">\(x\mapsto\beta x\)</span> 是 <span class="math inline">\(\Q\)</span> 线性映射。取 <span class="math inline">\(K\)</span> 在 <span class="math inline">\(\Q\)</span> 上的一组基，得到 <span class="math inline">\(\mu_\beta\)</span> 的 <span class="math inline">\(n\times n\)</span> 有理矩阵 <span class="math inline">\(M_\beta\)</span>。<span class="math inline">\(N(\beta)=\det M_\beta\)</span>，<span class="math inline">\(\operatorname{Tr}(\beta)=\operatorname{tr}M_\beta\)</span>（矩阵的<strong>迹</strong> <span class="math inline">\(\operatorname{tr}\)</span> 是对角元之和）。</p>
+</div>
+<p>第二种定义与基的选取无关：换基把 <span class="math inline">\(M_\beta\)</span> 变成 <span class="math inline">\(P^{-1}M_\beta P\)</span>，行列式不变（第 15 章乘积公式），迹也不变（<span class="math inline">\(\operatorname{tr}(AB)=\operatorname{tr}(BA)\)</span>，直接展开验证）。两种定义各有所长：</p>
+<ul>
+<li>从矩阵定义看，<span class="math inline">\(N(\beta),\operatorname{Tr}(\beta)\)</span> 显然是<strong>有理数</strong>（有理矩阵的行列式与迹）；<span class="math inline">\(\mu_{\beta\gamma}=\mu_\beta\circ\mu_\gamma\)</span> 推出 <span class="math inline">\(N(\beta\gamma)=N(\beta)N(\gamma)\)</span>；<span class="math inline">\(\mu_{\beta+\gamma}=\mu_\beta+\mu_\gamma\)</span> 推出 <span class="math inline">\(\operatorname{Tr}\)</span> 可加；<span class="math inline">\(\beta\ne0\)</span> 时 <span class="math inline">\(\mu_\beta\)</span> 可逆（逆是 <span class="math inline">\(\mu_{\beta^{-1}}\)</span>），<span class="math inline">\(N(\beta)\ne0\)</span>；对 <span class="math inline">\(c\in\Q\)</span>，<span class="math inline">\(N(c)=c^n\)</span>，<span class="math inline">\(\operatorname{Tr}(c)=nc\)</span>。</li>
+<li>从嵌入定义看，<span class="math inline">\(|N(\beta)|=\prod_j|\sigma_j(\beta)|\)</span> 是 <span class="math inline">\(\beta\)</span> 在各个嵌入下<strong>复数大小的乘积</strong>。这是“大小”的语言，第 21 章的乘积公式和证明的“大小对可除性”就从这里出发。</li>
+</ul>
+<div class="box thm"><div class="bl">定理<span class="bt">（两种定义一致）</span></div>
+<p>对 <span class="math inline">\(n\)</span> 次数域 <span class="math inline">\(K\)</span> 的任一元素 <span class="math inline">\(\beta\)</span>，<span class="math inline">\(\det M_\beta=\prod_j\sigma_j(\beta)\)</span>，<span class="math inline">\(\operatorname{tr}M_\beta=\sum_j\sigma_j(\beta)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由本原元定理设 <span class="math inline">\(K=\Q(\alpha)\)</span>，取基 <span class="math inline">\(1,\alpha,\dots,\alpha^{n-1}\)</span>。元素 <span class="math inline">\(x=\sum_ic_i\alpha^i\)</span> 的坐标是列向量 <span class="math inline">\(c=(c_0,\dots,c_{n-1})^{\mathsf T}\)</span>，<span class="math inline">\(M_\beta c\)</span> 是 <span class="math inline">\(\beta x\)</span> 的坐标。令行向量 <span class="math inline">\(v_j=(1,\alpha_j,\dots,\alpha_j^{n-1})\)</span>，则 <span class="math inline">\(v_jc=\sum_ic_i\alpha_j^i=\sigma_j(x)\)</span>。由于 <span class="math inline">\(\sigma_j\)</span> 保持乘法， <span class="math display">\[v_j\,(M_\beta c)=\sigma_j(\beta x)=\sigma_j(\beta)\,\sigma_j(x)=\sigma_j(\beta)\,v_jc\qquad\text{对所有 }c,\]</span> 即 <span class="math inline">\(v_jM_\beta=\sigma_j(\beta)v_j\)</span>。把 <span class="math inline">\(v_1,\dots,v_n\)</span> 排成矩阵 <span class="math inline">\(V\)</span>（第 <span class="math inline">\(j\)</span> 行是 <span class="math inline">\(v_j\)</span>），得 <span class="math inline">\(VM_\beta=DV\)</span>，<span class="math inline">\(D=\operatorname{diag}(\sigma_1(\beta),\dots,\sigma_n(\beta))\)</span>。<span class="math inline">\(V\)</span> 可逆：若 <span class="math inline">\(Vc=0\)</span>，则次数 <span class="math inline">\(&lt;n\)</span> 的多项式 <span class="math inline">\(\sum c_ix^i\)</span> 有 <span class="math inline">\(n\)</span> 个不同的根 <span class="math inline">\(\alpha_1,\dots,\alpha_n\)</span>，由 18.4 节它是零多项式。所以 <span class="math inline">\(M_\beta=V^{-1}DV\)</span>，两边取行列式与迹即得。</p>
+</div>
+<p>（这个证明还说明：<span class="math inline">\(M_\beta\)</span> 的特征值恰是 <span class="math inline">\(\beta\)</span> 在各嵌入下的像。<span class="math inline">\(\beta=\alpha\)</span> 时，<span class="math inline">\(M_\alpha\)</span> 的特征多项式就是 <span class="math inline">\(\prod_j(x-\alpha_j)=m_\alpha(x)\)</span>。）</p>
+<div class="box ex"><div class="bl">例<span class="bt">（ℚ(√−7) 中的范数与迹）</span></div>
+<p><strong>基 <span class="math inline">\(1,\sqrt{-7}\)</span>。</strong> <span class="math inline">\(\beta=a+b\sqrt{-7}\)</span>：<span class="math inline">\(\beta\cdot1=a+b\sqrt{-7}\)</span>，<span class="math inline">\(\beta\cdot\sqrt{-7}=-7b+a\sqrt{-7}\)</span>， <span class="math display">\[M_\beta=\begin{pmatrix}a&amp;-7b\\ b&amp;a\end{pmatrix},\qquad N(\beta)=a^2+7b^2,\qquad\operatorname{Tr}(\beta)=2a.\]</span> 用嵌入：<span class="math inline">\((a+bi\sqrt7)(a-bi\sqrt7)=a^2+7b^2=|a+bi\sqrt7|^2\)</span>，<span class="math inline">\((a+bi\sqrt7)+(a-bi\sqrt7)=2a\)</span>。一致。</p>
+<p><strong>基 <span class="math inline">\(1,\omega\)</span></strong>，<span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span>，<span class="math inline">\(\omega^2=\omega-2\)</span>。<span class="math inline">\(\beta=a+b\omega\)</span>：<span class="math inline">\(\beta\cdot1=a+b\omega\)</span>，<span class="math inline">\(\beta\cdot\omega=a\omega+b(\omega-2)=-2b+(a+b)\omega\)</span>， <span class="math display">\[M_\beta=\begin{pmatrix}a&amp;-2b\\ b&amp;a+b\end{pmatrix},\qquad N(a+b\omega)=a^2+ab+2b^2,\qquad\operatorname{Tr}(a+b\omega)=2a+b.\]</span></p>
+</div>
+<p><span class="math inline">\(a^2+ab+2b^2\)</span>：这正是第 7 章 7.1、7.9 节那个表示素数的二次式！当时我们看到 <span class="math inline">\(x^2+xy+2y^2=\big(x+\frac{1+\sqrt{-7}}2y\big)\big(x+\frac{1-\sqrt{-7}}2y\big)\)</span>，现在可以说得更清楚：<strong>它是 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 的范数在 <span class="math inline">\(\Z[\omega]\)</span> 上的样子</strong>。“素数 <span class="math inline">\(p\)</span> 能写成 <span class="math inline">\(x^2+xy+2y^2\)</span>”就是“<span class="math inline">\(p\)</span> 是 <span class="math inline">\(\Z[\omega]\)</span> 中某个元素的范数”；第 16 章 16.1 节把它画成了格点到原点距离的平方。范数的乘性立刻给出一个不显然的事实：两个能写成 <span class="math inline">\(x^2+xy+2y^2\)</span> 的数之积仍能这样写。例如 <span class="math inline">\(2=N(\omega)\)</span>，<span class="math inline">\(11=N(1+2\omega)\)</span>（<span class="math inline">\(1+2+8=11\)</span>），于是 <span class="math display">\[22=N\big(\omega(1+2\omega)\big)=N(-4+3\omega)=16-12+18. \]</span> （<span class="math inline">\(\omega+2\omega^2=\omega+2(\omega-2)=-4+3\omega\)</span>。）</p>
+<div class="box ex"><div class="bl">例<span class="bt">（ℚ(∛2) 中的范数）</span></div>
+<p>基 <span class="math inline">\(1,t,t^2\)</span>（<span class="math inline">\(t=\sqrt[3]2\)</span>），<span class="math inline">\(\beta=a+bt+ct^2\)</span>：<span class="math inline">\(\beta\cdot1=a+bt+ct^2\)</span>，<span class="math inline">\(\beta t=2c+at+bt^2\)</span>，<span class="math inline">\(\beta t^2=2b+2ct+at^2\)</span>， <span class="math display">\[M_\beta=\begin{pmatrix}a&amp;2c&amp;2b\\ b&amp;a&amp;2c\\ c&amp;b&amp;a\end{pmatrix},\qquad N(\beta)=a^3+2b^3+4c^3-6abc,\qquad\operatorname{Tr}(\beta)=3a.\]</span> 核对：<span class="math inline">\(N(t)=2\)</span>（<span class="math inline">\(a=c=0,b=1\)</span>），而用嵌入 <span class="math inline">\(t_1t_2t_3=\sqrt[3]2^3\cdot\zeta_3^{0+1+2}=2\)</span>。<span class="math inline">\(N(1+t)=1+2=3\)</span>。再由 <span class="math inline">\((1+t)(1-t+t^2)=3\)</span> 和乘性，<span class="math inline">\(N(1-t+t^2)=N(3)/N(1+t)=27/3=9\)</span>；用公式直接算（<span class="math inline">\(a=1,b=-1,c=1\)</span>）：<span class="math inline">\(1-2+4+6=9\)</span>。一致。</p>
+</div>
+<h3 id="s18-42">相对范数</h3>
+<p>有时小域不是 <span class="math inline">\(\Q\)</span> 而是另一个数域 <span class="math inline">\(K\)</span>。设 <span class="math inline">\(L\supseteq K\)</span> 都是数域，把 <span class="math inline">\(K\)</span> 固定地看成 <span class="math inline">\(\C\)</span> 的子域。<span class="math inline">\(L\)</span> 的一个嵌入若在 <span class="math inline">\(K\)</span> 上是恒等，就叫 <strong><span class="math inline">\(K\)</span>-嵌入</strong>。与上面同样的论证（把 <span class="math inline">\(\Q\)</span> 换成 <span class="math inline">\(K\)</span>）给出：<span class="math inline">\(K\)</span>-嵌入恰有 <span class="math inline">\([L:K]\)</span> 个【标准】，并定义<strong>相对范数</strong> <span class="math display">\[N_{L/K}(y)=\prod_{\tau:\ K\text{-嵌入}}\tau(y)\ \in K .\]</span> 它也等于 <span class="math inline">\(K\)</span> 线性映射 <span class="math inline">\(\mu_y:x\mapsto yx\)</span>（<span class="math inline">\(L\)</span> 看成 <span class="math inline">\(K\)</span> 上的 <span class="math inline">\([L:K]\)</span> 维空间）的行列式。18.11 节会看到 <code>grh-lean</code> 里恰好有这条等式。</p>
+<p>下面的演示把虚二次域 <span class="math inline">\(\Q(\sqrt{-d})\)</span> 的整数环画成复平面上的格点（<span class="math inline">\(d=1,2,5\)</span> 时是 <span class="math inline">\(\Z[\sqrt{-d}]\)</span>，<span class="math inline">\(d\equiv3\pmod4\)</span> 时是 <span class="math inline">\(\Z[\frac{1+\sqrt{-d}}2]\)</span>，理由见 18.10 节与第 19 章）。范数 <span class="math inline">\(N(z)=|z|^2\)</span> 的等高线是同心圆；拖动 <span class="math inline">\(N\)</span>，看半径 <span class="math inline">\(\sqrt N\)</span> 的圆上有没有格点，右侧列出哪些整数是范数、哪些素数是范数。</p>
+<div class="widget" data-wid="ch18-norm"><div class="wcap">交互演示：虚二次域的范数形式：整数环的格点、范数等高线，以及哪些整数（素数）是范数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 720 340" font-family="sans-serif">
+<rect x="0" y="0" width="720" height="340" fill="#fcfcfa"/><line x1="0" y1="170" x2="720" y2="170" stroke="#ddd"/><line x1="360" y1="0" x2="360" y2="340" stroke="#ddd"/><circle cx="360" cy="170" r="46.0" fill="none" stroke="#1f2328" stroke-width="1.2" stroke-opacity="0.8"/><circle cx="360" cy="170" r="65.1" fill="none" stroke="#2f8f46" stroke-width="1.2" stroke-opacity="0.8"/><circle cx="360" cy="170" r="92.0" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-opacity="0.8"/><circle cx="360" cy="170" r="121.7" fill="none" stroke="#c2620c" stroke-width="1.2" stroke-opacity="0.8"/><circle cx="360" cy="170" r="130.1" fill="none" stroke="#8a3b12" stroke-width="1.2" stroke-opacity="0.8"/><circle cx="15.0" cy="109.1" r="2.6" fill="#888"/><circle cx="38.0" cy="48.3" r="2.6" fill="#888"/><circle cx="15.0" cy="230.9" r="2.6" fill="#888"/><circle cx="38.0" cy="170.0" r="2.6" fill="#888"/><circle cx="61.0" cy="109.1" r="2.6" fill="#888"/><circle cx="84.0" cy="48.3" r="2.6" fill="#888"/><circle cx="38.0" cy="291.7" r="2.6" fill="#888"/><circle cx="61.0" cy="230.9" r="2.6" fill="#888"/><circle cx="84.0" cy="170.0" r="2.6" fill="#888"/><circle cx="107.0" cy="109.1" r="2.6" fill="#888"/><circle cx="130.0" cy="48.3" r="2.6" fill="#888"/><circle cx="84.0" cy="291.7" r="2.6" fill="#888"/><circle cx="107.0" cy="230.9" r="2.6" fill="#888"/><circle cx="130.0" cy="170.0" r="2.6" fill="#888"/><circle cx="153.0" cy="109.1" r="2.6" fill="#888"/><circle cx="176.0" cy="48.3" r="2.6" fill="#888"/><circle cx="130.0" cy="291.7" r="2.6" fill="#888"/><circle cx="153.0" cy="230.9" r="2.6" fill="#888"/><circle cx="176.0" cy="170.0" r="2.6" fill="#888"/><circle cx="199.0" cy="109.1" r="2.6" fill="#888"/><circle cx="222.0" cy="48.3" r="2.6" fill="#888"/><circle cx="176.0" cy="291.7" r="2.6" fill="#888"/><circle cx="199.0" cy="230.9" r="2.6" fill="#888"/><circle cx="222.0" cy="170.0" r="2.6" fill="#888"/><circle cx="245.0" cy="109.1" r="4.5" fill="#8a3b12"/><circle cx="268.0" cy="48.3" r="2.6" fill="#888"/><circle cx="222.0" cy="291.7" r="2.6" fill="#888"/><circle cx="245.0" cy="230.9" r="4.5" fill="#8a3b12"/><circle cx="268.0" cy="170.0" r="4.5" fill="#1d4ed8"/><circle cx="291.0" cy="109.1" r="4.5" fill="#1d4ed8"/><circle cx="314.0" cy="48.3" r="4.5" fill="#8a3b12"/><circle cx="268.0" cy="291.7" r="2.6" fill="#888"/><circle cx="291.0" cy="230.9" r="4.5" fill="#1d4ed8"/><circle cx="314.0" cy="170.0" r="4.5" fill="#1f2328"/><circle cx="337.0" cy="109.1" r="4.5" fill="#2f8f46"/><circle cx="360.0" cy="48.3" r="4.5" fill="#c2620c"/><circle cx="314.0" cy="291.7" r="4.5" fill="#8a3b12"/><circle cx="337.0" cy="230.9" r="4.5" fill="#2f8f46"/><circle cx="360.0" cy="170.0" r="2.6" fill="#888"/><circle cx="383.0" cy="109.1" r="4.5" fill="#2f8f46"/><circle cx="406.0" cy="48.3" r="4.5" fill="#8a3b12"/><circle cx="360.0" cy="291.7" r="4.5" fill="#c2620c"/><circle cx="383.0" cy="230.9" r="4.5" fill="#2f8f46"/><circle cx="406.0" cy="170.0" r="4.5" fill="#1f2328"/><circle cx="429.0" cy="109.1" r="4.5" fill="#1d4ed8"/><circle cx="452.0" cy="48.3" r="2.6" fill="#888"/><circle cx="406.0" cy="291.7" r="4.5" fill="#8a3b12"/><circle cx="429.0" cy="230.9" r="4.5" fill="#1d4ed8"/><circle cx="452.0" cy="170.0" r="4.5" fill="#1d4ed8"/><circle cx="475.0" cy="109.1" r="4.5" fill="#8a3b12"/><circle cx="498.0" cy="48.3" r="2.6" fill="#888"/><circle cx="452.0" cy="291.7" r="2.6" fill="#888"/><circle cx="475.0" cy="230.9" r="4.5" fill="#8a3b12"/><circle cx="498.0" cy="170.0" r="2.6" fill="#888"/><circle cx="521.0" cy="109.1" r="2.6" fill="#888"/><circle cx="544.0" cy="48.3" r="2.6" fill="#888"/><circle cx="498.0" cy="291.7" r="2.6" fill="#888"/><circle cx="521.0" cy="230.9" r="2.6" fill="#888"/><circle cx="544.0" cy="170.0" r="2.6" fill="#888"/><circle cx="567.0" cy="109.1" r="2.6" fill="#888"/><circle cx="590.0" cy="48.3" r="2.6" fill="#888"/><circle cx="544.0" cy="291.7" r="2.6" fill="#888"/><circle cx="567.0" cy="230.9" r="2.6" fill="#888"/><circle cx="590.0" cy="170.0" r="2.6" fill="#888"/><circle cx="613.0" cy="109.1" r="2.6" fill="#888"/><circle cx="636.0" cy="48.3" r="2.6" fill="#888"/><circle cx="590.0" cy="291.7" r="2.6" fill="#888"/><circle cx="613.0" cy="230.9" r="2.6" fill="#888"/><circle cx="636.0" cy="170.0" r="2.6" fill="#888"/><circle cx="659.0" cy="109.1" r="2.6" fill="#888"/><circle cx="682.0" cy="48.3" r="2.6" fill="#888"/><circle cx="636.0" cy="291.7" r="2.6" fill="#888"/><circle cx="659.0" cy="230.9" r="2.6" fill="#888"/><circle cx="682.0" cy="170.0" r="2.6" fill="#888"/><circle cx="705.0" cy="109.1" r="2.6" fill="#888"/><circle cx="682.0" cy="291.7" r="2.6" fill="#888"/><circle cx="705.0" cy="230.9" r="2.6" fill="#888"/><text x="413.0" y="163.0" font-size="11" fill="#1f2328" text-anchor="start" >1</text><text x="390.0" y="102.1" font-size="11" fill="#1f2328" text-anchor="start" >ω</text><text x="344.0" y="102.1" font-size="11" fill="#1f2328" text-anchor="start" >ω−1</text><text x="436.0" y="102.1" font-size="11" fill="#1f2328" text-anchor="start" >1+ω</text><text x="367.0" y="41.3" font-size="11" fill="#1f2328" text-anchor="start" >√−7 = 2ω−1</text><rect x="4" y="4" width="150" height="118" fill="#fcfcfa" stroke="#ddd"/><rect x="12" y="12" width="12" height="3" fill="#1f2328"/><text x="30.0" y="18.0" font-size="11" fill="#1f2328" text-anchor="start" >N = 1</text><rect x="12" y="29" width="12" height="3" fill="#2f8f46"/><text x="30.0" y="35.0" font-size="11" fill="#2f8f46" text-anchor="start" >N = 2</text><rect x="12" y="46" width="12" height="3" fill="#1d4ed8"/><text x="30.0" y="52.0" font-size="11" fill="#1d4ed8" text-anchor="start" >N = 4</text><rect x="12" y="63" width="12" height="3" fill="#c2620c"/><text x="30.0" y="69.0" font-size="11" fill="#c2620c" text-anchor="start" >N = 7</text><rect x="12" y="80" width="12" height="3" fill="#8a3b12"/><text x="30.0" y="86.0" font-size="11" fill="#8a3b12" text-anchor="start" >N = 8</text><text x="12.0" y="113.0" font-size="11" fill="#666" text-anchor="start" >灰点：N = 9, 11, 14, …</text><text x="710.0" y="330.0" font-size="12" fill="#1f2328" text-anchor="end" >N(a + bω) = a² + ab + 2b² = |a + bω|²</text>
+</svg>
+<figcaption>
+图 18.4　ℤ[ω]（ω = (1+√−7)/2）的格点与范数圆。整数 N 是范数，当且仅当半径 √N 的圆上有格点：1, 2, 4, 7, 8 是，3, 5, 6 不是
+</figcaption>
+</figure>
+<p>以 <span class="math inline">\(d=7\)</span> 为例：在 <span class="math inline">\(1\)</span> 到 <span class="math inline">\(30\)</span> 之间，是范数的整数是 <span class="math inline">\(1,2,4,7,8,9,11,14,16,18,22,23,25,28,29\)</span>。其中的素数 <span class="math inline">\(2,7,11,23,29\)</span> 恰是第 7 章 7.9 节表中 <span class="math inline">\(\chi_K(p)\ne-1\)</span> 的那些；<span class="math inline">\(3,5,13,17,19\)</span> 是惰性素数，不是范数。</p>
+<h2 id="s18-43">18.10 代数整数</h2>
+<h3 id="s18-44">什么样的代数数配叫“整数”</h3>
+<p>在 <span class="math inline">\(\Q\)</span> 里，<span class="math inline">\(\Z\)</span> 是特殊的子环。在一个数域 <span class="math inline">\(K\)</span> 里，谁扮演 <span class="math inline">\(\Z\)</span> 的角色？天真的答案是“系数为整数的那些”，比如在 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 里取 <span class="math inline">\(\Z[\sqrt{-7}]\)</span>。但第 7、16 章已经暗示，<span class="math inline">\(\Z[\omega]\)</span>（<span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span>）才是“对的”整数：它的范数形式 <span class="math inline">\(a^2+ab+2b^2\)</span> 恰好表示 <span class="math inline">\(\chi_K(p)\ne-1\)</span> 的素数，而 <span class="math inline">\(\Z[\sqrt{-7}]\)</span> 的 <span class="math inline">\(a^2+7b^2\)</span> 连 <span class="math inline">\(2\)</span>、<span class="math inline">\(11\)</span> 都表示不了。正确的定义来自多项式：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（代数整数）</span></div>
+<p>复数 <span class="math inline">\(\alpha\)</span> 叫<strong>代数整数</strong>（algebraic integer），如果它是某个<strong>首一整系数</strong>多项式的根。数域 <span class="math inline">\(K\)</span> 中全体代数整数记作 <span class="math inline">\(\mathcal O_K\)</span>，叫 <span class="math inline">\(K\)</span> 的<strong>整数环</strong>（ring of integers）。</p>
+</div>
+<p>例子：每个整数 <span class="math inline">\(m\)</span>（<span class="math inline">\(x-m\)</span>）；<span class="math inline">\(\sqrt2\)</span>（<span class="math inline">\(x^2-2\)</span>）；<span class="math inline">\(i\)</span>（<span class="math inline">\(x^2+1\)</span>）；<span class="math inline">\(\sqrt[3]2\)</span>（<span class="math inline">\(x^3-2\)</span>）；<span class="math inline">\(\zeta_n\)</span>（<span class="math inline">\(x^n-1\)</span>）；<span class="math inline">\(\omega=\frac{1+\sqrt{-7}}2\)</span>（<span class="math inline">\(x^2-x+2\)</span>）；<span class="math inline">\(\sqrt2+\sqrt3\)</span>（<span class="math inline">\(x^4-10x^2+1\)</span>）。</p>
+<p>不是代数整数的例子要用下面的判别法。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（用最小多项式判别）</span></div>
+<p>代数数 <span class="math inline">\(\alpha\)</span> 是代数整数，当且仅当它在 <span class="math inline">\(\Q\)</span> 上的最小多项式 <span class="math inline">\(m_\alpha\)</span> 的系数全是整数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>“当”显然（<span class="math inline">\(m_\alpha\)</span> 首一）。“仅当”：设 <span class="math inline">\(f\in\Z[x]\)</span> 首一，<span class="math inline">\(f(\alpha)=0\)</span>。则 <span class="math inline">\(m_\alpha\mid f\)</span>，<span class="math inline">\(f=m_\alpha h\)</span>，<span class="math inline">\(m_\alpha,h\)</span> 都首一、有理系数。由 Gauss 引理（18.4 节）首一整系数多项式的首一有理因子是整系数的，所以 <span class="math inline">\(m_\alpha\in\Z[x]\)</span>。</p>
+</div>
+<p>推论：</p>
+<ul>
+<li><strong>有理数中的代数整数恰是整数</strong>：<span class="math inline">\(\frac rs\)</span> 的最小多项式是 <span class="math inline">\(x-\frac rs\)</span>。（这也是有理根定理的另一种说法。）所以“代数整数”确实推广了“整数”，而不是多出什么奇怪的有理数。</li>
+<li><span class="math inline">\(\frac{1+\sqrt{-5}}2\)</span> 不是代数整数：它的最小多项式是 <span class="math inline">\(x^2-x+\frac32\)</span>（两根之和 <span class="math inline">\(1\)</span>、积 <span class="math inline">\(\frac{1+5}4\)</span>）。<span class="math inline">\(\frac{1+\sqrt{-7}}2\)</span> 是，因为积是 <span class="math inline">\(\frac{1+7}4=2\)</span>。差别在于 <span class="math inline">\(-5\equiv3\)</span> 而 <span class="math inline">\(-7\equiv1\pmod4\)</span>。第 19 章由此算出全部虚二次域的整数环：对无平方因子的 <span class="math inline">\(d&gt;0\)</span>，<span class="math inline">\(-d\equiv1\pmod4\)</span> 时 <span class="math inline">\(\mathcal O_K=\Z[\frac{1+\sqrt{-d}}2]\)</span>，否则 <span class="math inline">\(\mathcal O_K=\Z[\sqrt{-d}]\)</span>【标准】。证明里 <span class="math inline">\(d\equiv7\pmod8\)</span>，属于前一种。</li>
+<li>代数整数的共轭也是代数整数（满足同一个首一整系数多项式）；所以 <span class="math inline">\(\alpha\in\mathcal O_K\)</span> 的范数和迹都是<strong>整数</strong>（它们是 <span class="math inline">\(\Q\)</span> 中的代数整数，见下面的定理）。例如 <span class="math inline">\(N(a+b\omega)=a^2+ab+2b^2\in\Z\)</span>，<span class="math inline">\(\operatorname{Tr}(a+b\omega)=2a+b\in\Z\)</span>。</li>
+</ul>
+<h3 id="s18-45">代数整数构成环</h3>
+<p><span class="math inline">\(\sqrt2\)</span> 和 <span class="math inline">\(\sqrt3\)</span> 是代数整数，<span class="math inline">\(\sqrt2+\sqrt3\)</span>、<span class="math inline">\(\sqrt2\sqrt3\)</span> 是吗？逐个找多项式总能做到，但一般的和与积呢？</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（代数整数构成环（陈述））</span></div>
+<p>若 <span class="math inline">\(\alpha,\beta\)</span> 是代数整数，则 <span class="math inline">\(\alpha+\beta\)</span>、<span class="math inline">\(\alpha-\beta\)</span>、<span class="math inline">\(\alpha\beta\)</span> 也是。所以全体代数整数是 <span class="math inline">\(\C\)</span> 的子环，<span class="math inline">\(\mathcal O_K\)</span> 是 <span class="math inline">\(K\)</span> 的子环。【标准】</p>
+</div>
+<p>思路（“有限生成”与行列式技巧）：若 <span class="math inline">\(\alpha\)</span> 满足 <span class="math inline">\(n\)</span> 次首一整系数方程，则 <span class="math inline">\(\alpha^n\)</span> 可以写成 <span class="math inline">\(1,\alpha,\dots,\alpha^{n-1}\)</span> 的整系数组合，进而每个 <span class="math inline">\(\alpha^k\)</span> 都可以；即 <span class="math inline">\(\Z[\alpha]\)</span> 中每个元素都是<strong>有限个</strong>固定元素的整系数组合。同理若 <span class="math inline">\(\beta\)</span> 满足 <span class="math inline">\(m\)</span> 次方程，<span class="math inline">\(\Z[\alpha,\beta]\)</span> 由 <span class="math inline">\(nm\)</span> 个元素 <span class="math inline">\(w_{ij}=\alpha^i\beta^j\)</span> 整系数生成。现在取 <span class="math inline">\(\gamma\in\Z[\alpha,\beta]\)</span>（比如 <span class="math inline">\(\gamma=\alpha+\beta\)</span> 或 <span class="math inline">\(\alpha\beta\)</span>），每个 <span class="math inline">\(\gamma w_{ij}\)</span> 仍在 <span class="math inline">\(\Z[\alpha,\beta]\)</span> 里，所以存在<strong>整数</strong>矩阵 <span class="math inline">\(A\)</span> 使 <span class="math display">\[\gamma\,w=A\,w,\qquad w=(w_{ij})\text{ 排成列向量},\ w\ne0 .\]</span> 于是 <span class="math inline">\((\gamma I-A)w=0\)</span> 有非零解，<span class="math inline">\(\det(\gamma I-A)=0\)</span>，即 <span class="math inline">\(\gamma\)</span> 是 <span class="math inline">\(A\)</span> 的特征多项式 <span class="math inline">\(\det(xI-A)\)</span> 的根，而后者首一、整系数。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（√2 + √3）</span></div>
+<p>生成元取 <span class="math inline">\(w=(1,\sqrt2,\sqrt3,\sqrt6)^{\mathsf T}\)</span>，<span class="math inline">\(\gamma=\sqrt2+\sqrt3\)</span>： <span class="math display">\[\gamma\cdot1=\sqrt2+\sqrt3,\quad\gamma\sqrt2=2+\sqrt6,\quad\gamma\sqrt3=3+\sqrt6,\quad\gamma\sqrt6=3\sqrt2+2\sqrt3,\]</span> <span class="math display">\[A=\begin{pmatrix}0&amp;1&amp;1&amp;0\\2&amp;0&amp;0&amp;1\\3&amp;0&amp;0&amp;1\\0&amp;3&amp;2&amp;0\end{pmatrix},\qquad\det(xI-A)=x^4-10x^2+1 .\]</span> 正是 18.6 节直接求出的最小多项式。</p>
+</div>
+<h3 id="s18-46">整数环的预告与“不能处处都小”</h3>
+<p><span class="math inline">\(\mathcal O_K\)</span> 是本书第 19 章的主角。这里先记下几个事实【标准】：<span class="math inline">\(\mathcal O_K\)</span> 在 <span class="math inline">\(\Q\)</span> 上张成 <span class="math inline">\(K\)</span>；它是秩为 <span class="math inline">\(n\)</span> 的自由 <span class="math inline">\(\Z\)</span> 模，即存在 <span class="math inline">\(\omega_1,\dots,\omega_n\)</span> 使 <span class="math inline">\(\mathcal O_K=\Z\omega_1\oplus\dots\oplus\Z\omega_n\)</span>（<strong>整基</strong>），通过嵌入它成为 <span class="math inline">\(\R^{r_1}\times\C^{r_2}\cong\R^n\)</span> 中的一个格（第 16 章）。<span class="math inline">\(\Q(\sqrt{-7})\)</span> 的整基是 <span class="math inline">\(1,\omega\)</span>，格就是图 18.4。<span class="math inline">\(\mathcal O_K\)</span> 一般不是唯一分解整环（<span class="math inline">\(\Z[\sqrt{-5}]\)</span>），但它的<strong>理想</strong>总能唯一分解成素理想之积，这是第 19 章的内容。</p>
+<p>最后是本章与证明主线联系最紧的一个事实：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（非零代数整数不能处处都小）</span></div>
+<p>设 <span class="math inline">\(\alpha\in\mathcal O_K\)</span>，<span class="math inline">\(\alpha\ne0\)</span>。则 <span class="math inline">\(N(\alpha)\)</span> 是非零整数，因此 <span class="math display">\[\prod_{j=1}^n|\sigma_j(\alpha)|=|N(\alpha)|\ge1 .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(N(\alpha)\in\Z\)</span>（上面的推论），<span class="math inline">\(N(\alpha)\ne0\)</span>（18.9 节：<span class="math inline">\(\alpha\ne0\)</span> 时 <span class="math inline">\(\mu_\alpha\)</span> 可逆），非零整数的绝对值至少是 <span class="math inline">\(1\)</span>。</p>
+</div>
+<p>例如在 <span class="math inline">\(\Q(\sqrt2)\)</span> 中，<span class="math inline">\(\alpha=(\sqrt2-1)^k\)</span> 在恒等嵌入下趋于 <span class="math inline">\(0\)</span>，但在另一个嵌入下是 <span class="math inline">\((-\sqrt2-1)^k\)</span>，绝对值趋于无穷，两者之积的绝对值恒为 <span class="math inline">\(1\)</span>。一个整的东西在某个无穷位处很小，就必须在别处付出代价。再把“能被很多素数整除”也算进来，这个不等式就升级成第 21 章的<strong>乘积公式</strong>：对非零 <span class="math inline">\(x\in K\)</span>，所有位（无穷位与有限位）的绝对值之积等于 <span class="math inline">\(1\)</span>【标准】。证明后半程的策略正是如此：构造一个非零的代数整数（theta 函数的某个 Taylor 系数），证明它被很多素数整除（<span class="math inline">\(p\)</span> 进地小）而复大小又不大，两者合起来与乘积公式矛盾，除非素数和的余项满足单侧上界【推断】。视频第四章 1:51:49“p 进绝对值与乘积公式”讲的就是这一步。</p>
+<h2 id="s18-47">18.11 读懂“E = K(ζ)”</h2>
+<p>现在把本章的工具全部用在证明的那个域上。<code>grh-lean</code> 的 <code>New/Reduction/Data/FieldsAndPlaces</code> 文件头写道【代码】：</p>
+<blockquote>
+<p>Fix a multiple <code>q₀</code> of <code>18480</code> and a prime <code>d ≡ q₀/2 - 1 mod q₀</code>. Let <code>K = ℚ(√-d)</code>, and let <code>E = K(ζ)</code> with <code>ζ</code> of order <code>q₁ = q₀ * towerDeg s</code>. The file counts the places, describes how they act on <code>ζ</code>, shows that every root of unity of <code>E</code> is a power of <code>ζ</code>, and writes norms from <code>E</code> to <code>K</code> as products over the embeddings <code>Φ v</code>.</p>
+</blockquote>
+<p>逐个名词翻译如下。</p>
+<p><strong>参数。</strong> <span class="math inline">\(18480=2^4\cdot3\cdot5\cdot7\cdot11\)</span> 整除 <span class="math inline">\(q_0\)</span>；<span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，文件里写成“<span class="math inline">\(q_0\mid2(d+1)\)</span> 但 <span class="math inline">\(q_0\nmid d+1\)</span>”，由此 <span class="math inline">\(d\equiv7\pmod8\)</span>（第 5 章 5.7 节）【代码】。<span class="math inline">\(s\)</span> 是一个随 <span class="math inline">\(x\)</span> 变化的自然数参数，<code>towerDeg s</code> <span class="math inline">\(=3^{c}\cdot2^s\)</span>，<span class="math inline">\(c=\lfloor\log_3s\rfloor+5\)</span>，记 <span class="math inline">\(T=\)</span> <code>towerDeg s</code>，<span class="math inline">\(q_1=q_0T\)</span>【代码】。注意 <span class="math inline">\(T\)</span> 的素因子只有 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(3\)</span>，它们都整除 <span class="math inline">\(q_0\)</span>。</p>
+<p><strong><span class="math inline">\(K=\Q(\sqrt{-d})\)</span>。</strong> 虚二次域，<span class="math inline">\([K:\Q]=2\)</span>，基 <span class="math inline">\(1,\sqrt{-d}\)</span>，没有实嵌入（<span class="math inline">\(r_1=0,r_2=1\)</span>）。由于 <span class="math inline">\(-d\equiv1\pmod4\)</span>，整数环是 <span class="math inline">\(\Z[\beta_K]\)</span>，<span class="math inline">\(\beta_K=\frac{1+\sqrt{-d}}2\)</span>，最小多项式 <span class="math inline">\(x^2-x+\frac{d+1}4\)</span>。<code>grh-lean</code> 的 <code>New/Derivatives/Field/PrimeDecomposition</code> 里就有 <code>betaKInE</code>（“the number <span class="math inline">\(\beta_K=(1+\sqrt{-d})/2\)</span>”）和引理“<span class="math inline">\(\beta_K\bar\beta_K=(d+1)/4\)</span>，<span class="math inline">\(\bar\beta_K=1-\beta_K\)</span>”【代码】，即 <span class="math inline">\(N(\beta_K)=\frac{d+1}4\)</span>，<span class="math inline">\(\operatorname{Tr}(\beta_K)=1\)</span>。<span class="math inline">\(d=7\)</span> 时它就是本章的 <span class="math inline">\(\omega\)</span>，<span class="math inline">\(N(\omega)=2\)</span>。</p>
+<p><strong><span class="math inline">\(\zeta\)</span> 与 <span class="math inline">\(E=K(\zeta)\)</span>。</strong> <span class="math inline">\(\zeta\)</span> 是 <span class="math inline">\(q_1\)</span> 次本原单位根。Lean 里的定义是 <code>def E : Type := CyclotomicField (P.q₁ s) P.K</code>，即“在 <span class="math inline">\(K\)</span> 上添加 <span class="math inline">\(q_1\)</span> 次本原单位根得到的分圆域”【代码】。按 18.7 节，<span class="math inline">\(E=K(\zeta)\cong K[x]/(m_{\zeta,K})\)</span>。<span class="math inline">\(\zeta\)</span> 在 <span class="math inline">\(K\)</span> 上的最小多项式是什么？它整除 <span class="math inline">\(\Phi_{q_1}\)</span>，但 18.5 节的警告说，<span class="math inline">\(\Phi_n\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约，到 <span class="math inline">\(K\)</span> 上未必。文件里专门有一条</p>
+<blockquote>
+<p><code>New.Parameters.irreducible_cyclotomic</code>: the cyclotomic polynomial of order <code>q₁</code> is irreducible over <code>K</code>, so <code>Gal(E/K) = (ℤ/q₁)ˣ</code>.</p>
+</blockquote>
+<p>【代码】它的证明注释说：把 <span class="math inline">\(K\)</span> 嵌入 <span class="math inline">\(\Q(\zeta_d)\)</span>，由于 <span class="math inline">\(q_1\)</span> 与 <span class="math inline">\(d\)</span> 互素，次数够大【代码】。（<span class="math inline">\(K\subseteq\Q(\zeta_d)\)</span> 用的是 Gauss 和，Lean 注释原话是“the embedding of <code>K</code> in <code>M</code> given by the Gauss sum”，其中 <code>M</code> 就是 <span class="math inline">\(\Q(\zeta_d)\)</span>【代码】：<span class="math inline">\(d\equiv3\pmod4\)</span> 时 <span class="math inline">\(\sqrt{-d}\)</span> 是 <span class="math inline">\(d\)</span> 次单位根的整系数组合，第 12 章 12.10 节证明了 <span class="math inline">\(\tau^2=\left(\frac{-1}d\right)d=-d\)</span>；最小的例子是 <span class="math inline">\(\zeta_7+\zeta_7^2+\zeta_7^4=\frac{-1+\sqrt{-7}}2\)</span>。）所以 <span class="math inline">\(m_{\zeta,K}=\Phi_{q_1}\)</span>，由 18.7 节</p>
+<p><span class="math display">\[[E:K]=\varphi(q_1),\qquad E\text{ 在 }K\text{ 上的基}:\ 1,\zeta,\zeta^2,\dots,\zeta^{\varphi(q_1)-1},\]</span></p>
+<p>再由塔律 <span class="math inline">\([E:\Q]=[E:K]\,[K:\Q]=2\varphi(q_1)\)</span>。</p>
+<figure>
+<svg viewBox="0 0 720 305" font-family="sans-serif">
+<line x1="360" y1="238" x2="200" y2="164" stroke="#9aa0a6" stroke-width="1.5"/><text x="266.0" y="204.0" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><line x1="360" y1="238" x2="520" y2="164" stroke="#9aa0a6" stroke-width="1.5"/><text x="470.0" y="204.0" font-size="12" fill="#8a3b12" text-anchor="middle" >φ(q₁)</text><line x1="200" y1="138" x2="360" y2="59" stroke="#9aa0a6" stroke-width="1.5"/><text x="250.0" y="101.5" font-size="12" fill="#8a3b12" text-anchor="middle" >φ(q₁)</text><line x1="520" y1="138" x2="360" y2="59" stroke="#9aa0a6" stroke-width="1.5"/><text x="454.0" y="101.5" font-size="12" fill="#8a3b12" text-anchor="middle" >2</text><text x="360.0" y="255.0" font-size="14" fill="#1f2328" text-anchor="middle" >ℚ</text><text x="200.0" y="155.0" font-size="14" fill="#1f2328" text-anchor="middle" >K = ℚ(√−d)</text><text x="520.0" y="155.0" font-size="14" fill="#1f2328" text-anchor="middle" >ℚ(ζ)，ζ 为 q₁ 次本原单位根</text><text x="360.0" y="50.0" font-size="14" fill="#1f2328" text-anchor="middle" >E = K(ζ)</text><text x="360.0" y="290.0" font-size="12" fill="#9aa0a6" text-anchor="middle" >[E:ℚ] = 2·φ(q₁)；E 的无穷位个数 f = φ(q₁) = T·φ(q₀)</text>
+</svg>
+<figcaption>
+图 18.5　证明里的域塔。[E:K] = φ(q₁) 是因为 Φ<sub>q₁</sub> 在 K 上仍不可约（grh-lean 的 irreducible_cyclotomic）；右边 [E:ℚ(ζ)] = 2 由塔律推出
+</figcaption>
+</figure>
+<p><strong>无穷位的个数。</strong> <span class="math inline">\(E\)</span> 的每个嵌入限制到 <span class="math inline">\(K\)</span> 上是 <span class="math inline">\(K\)</span> 的嵌入，而 <span class="math inline">\(K\)</span> 没有实嵌入，所以 <span class="math inline">\(E\)</span> 也没有：<span class="math inline">\(E\)</span> 是<strong>全复域</strong>（Lean 里有实例 <code>IsTotallyComplex (P.E s)</code>）【代码】。于是 <span class="math inline">\(r_1=0\)</span>，<span class="math inline">\(2r_2=2\varphi(q_1)\)</span>，无穷位有 <span class="math inline">\(r_2=\varphi(q_1)\)</span> 个。<span class="math inline">\(T\)</span> 的素因子都整除 <span class="math inline">\(q_0\)</span>，所以 <span class="math inline">\(\varphi(q_1)=\varphi(q_0T)=T\varphi(q_0)\)</span>（第 5 章 <span class="math inline">\(\varphi\)</span> 的公式）。Lean 的说法是【代码】</p>
+<blockquote>
+<p><code>New.Parameters.numInfPlaces_E</code>: there are <code>towerDeg s * φ(q₀)</code> places, … this rests on <code>cyclotomic q₁ = (cyclotomic q₀)(X ^ towerDeg s)</code> (<code>New.Parameters.expand_towerDeg_cyclotomic</code>).</p>
+</blockquote>
+<p>后半句就是 18.5 节的“展开”定理反复使用：<span class="math inline">\(T\)</span> 的每个素因子 <span class="math inline">\(p\in\{2,3\}\)</span> 都整除 <span class="math inline">\(q_0\)</span>，所以 <span class="math inline">\(\Phi_{q_0T}(x)=\Phi_{q_0}(x^T)\)</span>，比较次数得 <span class="math inline">\(\varphi(q_1)=T\varphi(q_0)\)</span>。GUIDE 第 3 节的参数表里，<span class="math inline">\(f\)</span> 是“number of infinite places of E”，等于 <span class="math inline">\(T\varphi(q_0)\)</span>【代码】。这个数有多大？GUIDE 同一张表说 <span class="math inline">\(T\)</span> 落在 <span class="math inline">\([x^{11},\,x^{11}(\ln b)^{1/5}]\)</span> 里（GUIDE 原文写 <span class="math inline">\(\log b\)</span>，指自然对数；<span class="math inline">\(b\)</span> 是随 <span class="math inline">\(x\)</span> 增长的另一个尺度参数）【代码】，所以 <span class="math inline">\([E:\Q]=2T\varphi(q_0)\ge2x^{11}\varphi(q_0)\)</span>：<span class="math inline">\(E\)</span> 的次数随 <span class="math inline">\(x\)</span> 增长，是一个极其巨大的数域。为了对大小有个感觉，按上面的定义做一个示意计算（证明里实际用到的 <span class="math inline">\(s\)</span> 要大得多）：取最小的 <span class="math inline">\(q_0=18480\)</span>（<span class="math inline">\(\varphi(18480)=8\cdot2\cdot4\cdot6\cdot10=3840\)</span>）和 <span class="math inline">\(s=1\)</span>（<span class="math inline">\(\lfloor\log_31\rfloor=0\)</span>，<span class="math inline">\(T=3^5\cdot2^1=486\)</span>），<span class="math inline">\(E\)</span> 就已有 <span class="math inline">\(486\cdot3840=1866240\)</span> 个无穷位。</p>
+<p><strong><span class="math inline">\(K\)</span>-嵌入与 CM 类型。</strong> 固定 <span class="math inline">\(K\subset\C\)</span>。<span class="math inline">\(E\)</span> 的 <span class="math inline">\(K\)</span>-嵌入把 <span class="math inline">\(\zeta\)</span> 送到 <span class="math inline">\(\Phi_{q_1}\)</span> 的某个根 <span class="math inline">\(\zeta^a\)</span>，<span class="math inline">\(\gcd(a,q_1)=1\)</span>，共 <span class="math inline">\(\varphi(q_1)\)</span> 个，恰好等于无穷位的个数。这不是巧合：每个无穷位是一对共轭嵌入 <span class="math inline">\(\{\sigma,\bar\sigma\}\)</span>，两者在 <span class="math inline">\(K\)</span> 上互为共轭，而 <span class="math inline">\(K\)</span> 上的复共轭不是恒等（<span class="math inline">\(\sqrt{-d}\mapsto-\sqrt{-d}\)</span>），所以<strong>每对里恰有一个是 <span class="math inline">\(K\)</span>-嵌入</strong>。Lean 的引理 <code>algHom_eq_of_mk_eq</code>（“Two <code>K</code>-embeddings of <code>E</code> in <code>ℂ</code> that induce the same infinite place are equal”）说的就是这件事【代码】。从每个无穷位 <span class="math inline">\(v\)</span> 选出这个 <span class="math inline">\(K\)</span>-嵌入，记作 <span class="math inline">\(\Phi_v\)</span>，这一族选择叫 <span class="math inline">\(E\)</span> 的 <strong>CM 类型</strong>（第 20 章）。于是无穷位与 <span class="math inline">\((\Z/q_1\Z)^\times\)</span> 一一对应（位 <span class="math inline">\(v\)</span> 对应的 <span class="math inline">\(a\)</span> 使 <span class="math inline">\(\zeta\mapsto\zeta^a\)</span>，见 <code>galOfPlace_zeta</code>），文件把这个对应做成了群同构 <code>placeMulEquiv</code>【代码】。其中模 <span class="math inline">\(q_0\)</span> 余 <span class="math inline">\(1\)</span> 的那 <span class="math inline">\(T\)</span> 个位，GUIDE 叫 a-places【代码】。</p>
+<p><strong>范数是嵌入之积。</strong> 18.9 节的相对范数在 Lean 里是【代码】</p>
+<blockquote>
+<p><code>New.Parameters.prod_phi_eq_norm</code>: the product of the images of <code>y</code> under the <code>K</code>-embeddings <code>Φ v</code> of <code>E</code> in <code>ℂ</code> is the norm of <code>y</code> from <code>E</code> to <code>K</code>.</p>
+</blockquote>
+<p>即 <span class="math inline">\(\prod_v\Phi_v(y)=N_{E/K}(y)\)</span>。每个无穷位恰贡献一个因子，因为每个位里恰有一个 <span class="math inline">\(K\)</span>-嵌入。</p>
+<p><strong>其余几句。</strong> “every root of unity of <span class="math inline">\(E\)</span> is a power of <span class="math inline">\(\zeta\)</span>”（<code>exists_zeta_pow_eq</code>）：<span class="math inline">\(E\)</span> 里的单位根恰是 <span class="math inline">\(\mu_{q_1}\)</span>，不会多出别的【代码】。<code>PrimeDecomposition</code> 文件还证明了整数环 <span class="math inline">\(\mathcal O_E=\Z[\beta_K,\zeta]\)</span>（<code>adjoin_betaKInE_zetaInt_eq_top</code>，注释写着“<span class="math inline">\(\mathcal O_K=\Z[\beta_K]\)</span> and <span class="math inline">\(\mathcal O_E=\mathcal O_K[\zeta]\)</span>”）【代码】。复共轭在 <span class="math inline">\(E\)</span> 上把 <span class="math inline">\(\zeta\)</span> 变成 <span class="math inline">\(\zeta^{-1}\)</span>（<code>star_zeta</code>），被它固定的部分是一个全实域，所以 <span class="math inline">\(E\)</span> 是 CM 域；文件还说 <span class="math inline">\(E\)</span> 可以嵌入 <span class="math inline">\(\Q(\zeta_{q_1d})\)</span>，因此在 <span class="math inline">\(\Q\)</span> 上是 abelian 扩张【代码】。这些属于第 20 章（Galois 群、CM、Frobenius）和第 19 章（整数环、素数分解）。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章知识在证明中的位置）</span></div>
+<ul>
+<li>【代码】<code>New/Reduction/Data/FieldsAndPlaces</code>：<span class="math inline">\(E=K(\zeta)\)</span> 定义为 <code>CyclotomicField (P.q₁ s) P.K</code>；<code>irreducible_cyclotomic</code>（<span class="math inline">\(\Phi_{q_1}\)</span> 在 <span class="math inline">\(K\)</span> 上不可约，本章 18.5、18.7 节）；<code>numInfPlaces_E</code> 与 <code>expand_towerDeg_cyclotomic</code>（无穷位 <span class="math inline">\(T\varphi(q_0)\)</span> 个，本章 18.5、18.9 节）；<code>algHom_eq_of_mk_eq</code>、<code>prod_phi_eq_norm</code>（<span class="math inline">\(K\)</span>-嵌入与相对范数，本章 18.9 节）。GUIDE 第 2 节：“E = <code>D.E</code> is K(ζ) with K = ℚ(√−d) and ζ of order q₁”；第 3 节：<span class="math inline">\(f=T\varphi(q_0)\)</span>，<span class="math inline">\(T\)</span> 是 a-places 的个数。</li>
+<li>【代码】<code>New/Derivatives/Field/PrimeDecomposition</code>：<span class="math inline">\(\beta_K=\frac{1+\sqrt{-d}}2\)</span>，<span class="math inline">\(\beta_K\bar\beta_K=\frac{d+1}4\)</span>；<span class="math inline">\(\mathcal O_E=\Z[\beta_K,\zeta]\)</span>（本章 18.10 节的代数整数，第 19 章细讲）。</li>
+<li>【标准】<span class="math inline">\(|N(\alpha)|\ge1\)</span> 对非零代数整数成立（18.10 节），是第 21 章乘积公式的雏形；【推断】证明用乘积公式把“可除性”和“复大小”夹在一起，视频第四章 1:51:49。</li>
+<li>视频第三章 1:40:32“分圆域与 CM 域 E”：本章给出了理解“分圆域”“次数”“嵌入”“无穷位”所需的全部定义；“CM 域”“Frobenius”（1:43:23）见第 20 章。</li>
+<li>后续：第 19 章（二次域的整数环、素理想分解、类群）用到本章 18.2 节的理想与商环、18.10 节的代数整数；第 20 章用到 18.5 节 <span class="math inline">\(\Phi_n\)</span> 的不可约性、18.8 节的 Frobenius 映射与 18.9 节的嵌入；第 21 章用到 18.9 节的无穷位与 18.10 节的“不能处处都小”。</li>
+</ul>
+</div>
+<h2 id="s18-48">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>环</strong>：有加、减、乘，满足通常运算律（本书默认交换、带 <span class="math inline">\(1\)</span>）。单位群 <span class="math inline">\(R^\times\)</span>；零因子；<strong>整环</strong>没有零因子，可以消去；<strong>域</strong>中每个非零元可逆。域是整环，有限整环是域；<span class="math inline">\(\Z/n\Z\)</span> 是域 <span class="math inline">\(\iff\)</span> <span class="math inline">\(n\)</span> 素数。每个域包含 <span class="math inline">\(\Q\)</span> 或某个 <span class="math inline">\(\F_p\)</span>（特征 <span class="math inline">\(0\)</span> 或 <span class="math inline">\(p\)</span>）。</li>
+<li>一般整环里“不可约”与“素”可以不同：<span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中 <span class="math inline">\(2\)</span> 不可约但不是素元。</li>
+<li><strong>理想</strong>是吸收乘法的加法子群；<span class="math inline">\(\Z\)</span>、<span class="math inline">\(F[x]\)</span> 是主理想整环，<span class="math inline">\(\Z[x]\)</span> 不是。<strong>商环</strong> <span class="math inline">\(R/I\)</span>；<strong>同态基本定理</strong> <span class="math inline">\(R/\ker\phi\cong\operatorname{im}\phi\)</span>，例如 <span class="math inline">\(\R[x]/(x^2+1)\cong\C\)</span>。<span class="math inline">\(R/\mathfrak p\)</span> 整环 <span class="math inline">\(\iff\)</span> <span class="math inline">\(\mathfrak p\)</span> 素理想；<span class="math inline">\(R/\mathfrak m\)</span> 域 <span class="math inline">\(\iff\)</span> <span class="math inline">\(\mathfrak m\)</span> 极大理想。</li>
+<li><strong><span class="math inline">\(F[x]\)</span></strong>：带余除法、Euclid 算法、Bézout、唯一分解；<span class="math inline">\(F[x]/(f)\)</span> 是 <span class="math inline">\(n\)</span> 维空间，且是域 <span class="math inline">\(\iff\)</span> <span class="math inline">\(f\)</span> 不可约。因式定理；<span class="math inline">\(n\)</span> 次多项式在域中至多 <span class="math inline">\(n\)</span> 个根，<span class="math inline">\(n\)</span> 个不同的根给出完全分解；<span class="math inline">\(\Q\)</span> 上不可约多项式无重根。</li>
+<li>不可约判别：二、三次看有没有根；有理根定理；Gauss 引理（本原 × 本原 = 本原）；Eisenstein 判别法；模 <span class="math inline">\(p\)</span> 约化（只能证不可约，不能证可约）。</li>
+<li><strong>分圆多项式</strong> <span class="math inline">\(\Phi_n=\prod_{\gcd(k,n)=1}(x-\zeta_n^k)\)</span>：<span class="math inline">\(x^n-1=\prod_{d\mid n}\Phi_d\)</span>，<span class="math inline">\(\Phi_n\in\Z[x]\)</span>，<span class="math inline">\(p\mid n\)</span> 时 <span class="math inline">\(\Phi_{np}(x)=\Phi_n(x^p)\)</span>；<span class="math inline">\(\Phi_p\)</span> 不可约（Eisenstein），<span class="math inline">\(\Phi_n\)</span> 都在 <span class="math inline">\(\Q\)</span> 上不可约（陈述），但在更大的域上可能可约。</li>
+<li><strong>域扩张</strong> <span class="math inline">\(L/F\)</span>：<span class="math inline">\(L\)</span> 是 <span class="math inline">\(F\)</span> 上的向量空间，次数 <span class="math inline">\([L:F]\)</span>；<strong>塔律</strong> <span class="math inline">\([L:F]=[L:K][K:F]\)</span>。代数元的<strong>最小多项式</strong> <span class="math inline">\(m_\alpha\)</span> 不可约，<span class="math inline">\(F(\alpha)=F[\alpha]\cong F[x]/(m_\alpha)\)</span>，基 <span class="math inline">\(1,\alpha,\dots,\alpha^{n-1}\)</span>，<span class="math inline">\([F(\alpha):F]=\deg m_\alpha\)</span>；<span class="math inline">\([\Q(\zeta_n):\Q]=\varphi(n)\)</span>。</li>
+<li><strong>有限域</strong>有 <span class="math inline">\(p^n\)</span> 个元素，对每个 <span class="math inline">\(p^n\)</span> 存在且唯一；<span class="math inline">\(\F_4=\F_2[x]/(x^2+x+1)\ne\Z/4\Z\)</span>；乘法群是循环群（证明同原根定理）；Frobenius <span class="math inline">\(a\mapsto a^p\)</span> 是环同态。</li>
+<li><strong>数域</strong>的嵌入恰有 <span class="math inline">\(n=[K:\Q]\)</span> 个，对应最小多项式的 <span class="math inline">\(n\)</span> 个根；<span class="math inline">\(r_1+2r_2=n\)</span>，无穷位 <span class="math inline">\(r_1+r_2\)</span> 个。<strong>范数、迹</strong> = 所有嵌入下的积、和 = 乘法映射的行列式、迹。<span class="math inline">\(N(a+b\omega)=a^2+ab+2b^2\)</span> 就是第 7 章的二次式。</li>
+<li><strong>代数整数</strong>：首一整系数多项式的根 <span class="math inline">\(\iff\)</span> 最小多项式整系数；它们构成环；<span class="math inline">\(\mathcal O_K\)</span> 是 <span class="math inline">\(K\)</span> 的整数环，<span class="math inline">\(\Q(\sqrt{-7})\)</span> 的是 <span class="math inline">\(\Z[\omega]\)</span>。非零代数整数满足 <span class="math inline">\(\prod_j|\sigma_j(\alpha)|=|N(\alpha)|\ge1\)</span>。</li>
+<li><strong><span class="math inline">\(E=K(\zeta)\)</span></strong>：<span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，<span class="math inline">\(\zeta\)</span> 为 <span class="math inline">\(q_1=q_0T\)</span> 次本原单位根；<span class="math inline">\(\Phi_{q_1}\)</span> 在 <span class="math inline">\(K\)</span> 上不可约，<span class="math inline">\([E:K]=\varphi(q_1)\)</span>，<span class="math inline">\([E:\Q]=2\varphi(q_1)\)</span>；<span class="math inline">\(E\)</span> 全复，无穷位 <span class="math inline">\(f=\varphi(q_1)=T\varphi(q_0)\)</span> 个，每个位里恰有一个 <span class="math inline">\(K\)</span>-嵌入 <span class="math inline">\(\Phi_v\)</span>，<span class="math inline">\(\prod_v\Phi_v(y)=N_{E/K}(y)\)</span>。</li>
+</ul>
+</div>
+<h2 id="s18-49">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>列出 <span class="math inline">\(\Z/12\Z\)</span> 的全部单位和全部零因子。证明：在<strong>有限</strong>交换环里，每个非零元要么是单位，要么是零因子。</li>
+<li>设 <span class="math inline">\(\zeta_3=\frac{-1+\sqrt{-3}}2\)</span>。证明 <span class="math inline">\(N(a+b\zeta_3)=|a+b\zeta_3|^2=a^2-ab+b^2\)</span>，并求 <span class="math inline">\(\Z[\zeta_3]\)</span> 的全部单位。</li>
+<li>在 <span class="math inline">\(\Q[x]\)</span> 中，理想 <span class="math inline">\((x^2-1)\)</span> 和 <span class="math inline">\((x^2+1)\)</span> 是不是素理想？是不是极大理想？在 <span class="math inline">\(\Q[x]/(x^2-1)\)</span> 中找出一对零因子；说明 <span class="math inline">\(\Q[x]/(x^2+1)\cong\Q(i)\)</span>。</li>
+<li><ol type="a">
+<li>在 <span class="math inline">\(\Q[x]\)</span> 中用 <span class="math inline">\(x^2+x+1\)</span> 除 <span class="math inline">\(x^5+1\)</span>，求商和余式。(b) 用 Euclid 算法求 <span class="math inline">\(\gcd(x^4+x^2+1,\ x^3+1)\)</span>，并写出 Bézout 等式。</li>
+</ol></li>
+<li>判断下列多项式在 <span class="math inline">\(\Q\)</span> 上是否不可约，说明理由：(a) <span class="math inline">\(x^3+x+1\)</span>；(b) <span class="math inline">\(x^4+4\)</span>；(c) <span class="math inline">\(x^5-6x+3\)</span>；(d) <span class="math inline">\(x^4+x+1\)</span>。另外，<span class="math inline">\(x^3+x+1\)</span> 在 <span class="math inline">\(\F_2\)</span>、<span class="math inline">\(\F_3\)</span> 上可约吗？</li>
+<li>用递推公式算出 <span class="math inline">\(\Phi_9,\Phi_{10},\Phi_{12}\)</span>。证明：对奇数 <span class="math inline">\(n&gt;1\)</span>，<span class="math inline">\(\Phi_{2n}(x)=\Phi_n(-x)\)</span>。</li>
+<li>设 <span class="math inline">\(\gamma=\sqrt2+\sqrt3\)</span>。算出 <span class="math inline">\(\gamma^3\)</span>，证明 <span class="math inline">\(\sqrt2,\sqrt3\in\Q(\gamma)\)</span>，从而 <span class="math inline">\(\Q(\gamma)=\Q(\sqrt2,\sqrt3)\)</span>；再说明 <span class="math inline">\(x^4-10x^2+1\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约。</li>
+<li>设 <span class="math inline">\(\F_8=\F_2[x]/(x^3+x+1)\)</span>，<span class="math inline">\(\alpha=\bar x\)</span>。列出 <span class="math inline">\(\alpha,\alpha^2,\dots,\alpha^7\)</span>（写成 <span class="math inline">\(a+b\alpha+c\alpha^2\)</span>），验证 <span class="math inline">\(\alpha\)</span> 生成 <span class="math inline">\(\F_8^\times\)</span>，并求 <span class="math inline">\(\alpha^{-1}\)</span>。为什么 <span class="math inline">\(\F_8^\times\)</span> 中每个 <span class="math inline">\(\ne1\)</span> 的元素都是生成元？</li>
+<li>★ 在 <span class="math inline">\(K=\Q(\sqrt[3]2)\)</span> 中（<span class="math inline">\(t=\sqrt[3]2\)</span>）：(a) 求 <span class="math inline">\(N(1-t)\)</span>、<span class="math inline">\(\operatorname{Tr}(t^2)\)</span>、<span class="math inline">\(N(t^2)\)</span>。(b) 证明 <span class="math inline">\(1-t\)</span> 是 <span class="math inline">\(\Z[t]\)</span> 的单位并求它的逆。(c) 说明 <span class="math inline">\(\Z[t]\)</span> 的单位群是无限的。(d) 求 <span class="math inline">\(K\)</span> 的 <span class="math inline">\(r_1,r_2\)</span>。</li>
+<li>★ (a) 设 <span class="math inline">\(p\)</span> 是素数，<span class="math inline">\(\zeta=\zeta_p\)</span>。证明在 <span class="math inline">\(\Q(\zeta)\)</span> 中 <span class="math inline">\(N(1-\zeta)=p\)</span>，<span class="math inline">\(\operatorname{Tr}(\zeta)=-1\)</span>。(b) 设素数 <span class="math inline">\(p\nmid n\)</span>，证明 <span class="math inline">\(\Phi_n(x^p)=\Phi_{np}(x)\Phi_n(x)\)</span>，并用 <span class="math inline">\(n=3,p=2\)</span> 验证。（与 18.5 节 <span class="math inline">\(p\mid n\)</span> 的情形对比。）</li>
+</ol>
+</div>
+<h2 id="s18-50">习题提示与答案</h2>
+<ol type="1">
+<li><p>单位：<span class="math inline">\(1,5,7,11\)</span>（与 <span class="math inline">\(12\)</span> 互素）。零因子：<span class="math inline">\(2,3,4,6,8,9,10\)</span>（例如 <span class="math inline">\(2\cdot6=0\)</span>，<span class="math inline">\(3\cdot4=0\)</span>，<span class="math inline">\(8\cdot3=0\)</span>，<span class="math inline">\(9\cdot4=0\)</span>，<span class="math inline">\(10\cdot6=0\)</span>）。一般地，设 <span class="math inline">\(a\ne0\)</span>，看映射 <span class="math inline">\(x\mapsto ax\)</span>。若它是单射，在有限集上就是满射，有 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(ax=1\)</span>，<span class="math inline">\(a\)</span> 是单位；若不是单射，有 <span class="math inline">\(b\ne c\)</span> 使 <span class="math inline">\(ab=ac\)</span>，则 <span class="math inline">\(a(b-c)=0\)</span>，<span class="math inline">\(b-c\ne0\)</span>，<span class="math inline">\(a\)</span> 是零因子。（两者不会同时成立：单位 <span class="math inline">\(a\)</span> 若 <span class="math inline">\(ab=0\)</span>，乘 <span class="math inline">\(a^{-1}\)</span> 得 <span class="math inline">\(b=0\)</span>。）</p></li>
+<li><p><span class="math inline">\(\zeta_3+\bar\zeta_3=-1\)</span>，<span class="math inline">\(\zeta_3\bar\zeta_3=1\)</span>，所以 <span class="math inline">\((a+b\zeta_3)(a+b\bar\zeta_3)=a^2+ab(\zeta_3+\bar\zeta_3)+b^2=a^2-ab+b^2\)</span>。单位就是范数为 <span class="math inline">\(1\)</span> 的元素（18.1 节的论证）。<span class="math inline">\(a^2-ab+b^2=(a-\frac b2)^2+\frac34b^2=1\)</span> 迫使 <span class="math inline">\(|b|\le1\)</span>，逐个检查得 <span class="math inline">\((a,b)=(\pm1,0),(0,\pm1),(1,1),(-1,-1)\)</span>，即 <span class="math inline">\(\pm1,\pm\zeta_3,\pm(1+\zeta_3)=\mp\zeta_3^2\)</span>。共 <span class="math inline">\(6\)</span> 个，正是六次单位根。</p></li>
+<li><p><span class="math inline">\(x^2-1=(x-1)(x+1)\)</span>，<span class="math inline">\((x-1)(x+1)\in(x^2-1)\)</span> 但两个因子都不在其中（次数太低），所以不是素理想，更不是极大理想；<span class="math inline">\(\overline{x-1}\cdot\overline{x+1}=\bar0\)</span> 是一对零因子。<span class="math inline">\(x^2+1\)</span> 在 <span class="math inline">\(\Q\)</span> 上不可约（无有理根），由 18.3 节 <span class="math inline">\((x^2+1)\)</span> 是极大理想，因而也是素理想。赋值 <span class="math inline">\(\Q[x]\to\C\)</span>，<span class="math inline">\(f\mapsto f(i)\)</span> 的像是 <span class="math inline">\(\Q(i)\)</span>，核是 <span class="math inline">\((x^2+1)\)</span>（与 18.2 节 <span class="math inline">\(\R[x]\)</span> 的例子同样的论证），由同态基本定理得同构。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(x^5+1=(x^3-x^2+1)(x^2+x+1)-x\)</span>，商 <span class="math inline">\(x^3-x^2+1\)</span>，余式 <span class="math inline">\(-x\)</span>。(b) <span class="math inline">\(x^4+x^2+1=x\cdot(x^3+1)+(x^2-x+1)\)</span>；<span class="math inline">\(x^3+1=(x+1)(x^2-x+1)+0\)</span>。所以 <span class="math inline">\(\gcd=x^2-x+1\)</span>，Bézout：<span class="math inline">\(x^2-x+1=1\cdot(x^4+x^2+1)+(-x)\cdot(x^3+1)\)</span>。（核对：<span class="math inline">\(x^4+x^2+1=(x^2+x+1)(x^2-x+1)\)</span>，<span class="math inline">\(x^3+1=(x+1)(x^2-x+1)\)</span>。）</li>
+</ol></li>
+<li><ol type="a">
+<li>不可约：三次，有理根只能是 <span class="math inline">\(\pm1\)</span>，<span class="math inline">\(f(1)=3\)</span>，<span class="math inline">\(f(-1)=-1\)</span>。(b) 可约：<span class="math inline">\((x^2+2x+2)(x^2-2x+2)\)</span>。(c) 不可约：Eisenstein，<span class="math inline">\(p=3\)</span>（<span class="math inline">\(3\mid-6,3\)</span>；<span class="math inline">\(9\nmid3\)</span>；<span class="math inline">\(3\nmid1\)</span>）。(d) 不可约：模 <span class="math inline">\(2\)</span> 后 <span class="math inline">\(x^4+x+1\)</span> 在 <span class="math inline">\(\F_2\)</span> 中无根（<span class="math inline">\(0\mapsto1\)</span>，<span class="math inline">\(1\mapsto1\)</span>），也不是两个二次不可约式之积（<span class="math inline">\(\F_2\)</span> 上唯一的二次不可约式是 <span class="math inline">\(x^2+x+1\)</span>，其平方为 <span class="math inline">\(x^4+x^2+1\ne x^4+x+1\)</span>），所以在 <span class="math inline">\(\F_2\)</span> 上不可约；若在 <span class="math inline">\(\Q\)</span> 上可约，由 Gauss 引理在 <span class="math inline">\(\Z\)</span> 上可约，首项为 <span class="math inline">\(1\)</span>，模 <span class="math inline">\(2\)</span> 后仍是同次数的分解，矛盾。<span class="math inline">\(\F_2\)</span> 上 <span class="math inline">\(x^3+x+1\)</span> 无根，不可约；<span class="math inline">\(\F_3\)</span> 上 <span class="math inline">\(1\)</span> 是根（<span class="math inline">\(1+1+1=3=0\)</span>），<span class="math inline">\(x^3+x+1=(x-1)(x^2+x+2)\)</span>，可约。</li>
+</ol></li>
+<li><p><span class="math inline">\(\Phi_9=\frac{x^9-1}{(x-1)(x^2+x+1)}=\frac{x^9-1}{x^3-1}=x^6+x^3+1\)</span>。<span class="math inline">\(\Phi_{10}=\frac{x^{10}-1}{\Phi_1\Phi_2\Phi_5}=\frac{x^{10}-1}{(x^2-1)(x^4+x^3+x^2+x+1)}=x^4-x^3+x^2-x+1\)</span>。<span class="math inline">\(\Phi_{12}=\frac{x^{12}-1}{\Phi_1\Phi_2\Phi_3\Phi_4\Phi_6}=\frac{x^{12}-1}{(x^6-1)(x^2+1)}=\frac{x^6+1}{x^2+1}=x^4-x^2+1\)</span>。证明：<span class="math inline">\(n\)</span> 奇时，<span class="math inline">\(z\mapsto-z\)</span> 把 <span class="math inline">\(n\)</span> 次本原单位根一一地变成 <span class="math inline">\(2n\)</span> 次本原单位根（<span class="math inline">\(-z\)</span> 的阶是 <span class="math inline">\(\operatorname{lcm}(2,n)=2n\)</span>；两边个数都是 <span class="math inline">\(\varphi(n)=\varphi(2n)\)</span>）。于是 <span class="math inline">\(\Phi_n(-x)=\prod_z(-x-z)=(-1)^{\varphi(n)}\prod_z(x-(-z))=\Phi_{2n}(x)\)</span>，因为 <span class="math inline">\(n\ge3\)</span> 时 <span class="math inline">\(\varphi(n)\)</span> 是偶数。</p></li>
+<li><p><span class="math inline">\(\gamma^3=2\sqrt2+3\cdot2\cdot\sqrt3+3\cdot\sqrt2\cdot3+3\sqrt3=11\sqrt2+9\sqrt3\)</span>，所以 <span class="math inline">\(\gamma^3-9\gamma=2\sqrt2\)</span>，<span class="math inline">\(\sqrt2=\frac{\gamma^3-9\gamma}2\in\Q(\gamma)\)</span>，<span class="math inline">\(\sqrt3=\gamma-\sqrt2\in\Q(\gamma)\)</span>。因此 <span class="math inline">\(\Q(\sqrt2,\sqrt3)\subseteq\Q(\gamma)\)</span>，反向包含显然。由 18.6 节 <span class="math inline">\([\Q(\gamma):\Q]=4\)</span>，所以 <span class="math inline">\(\gamma\)</span> 的最小多项式次数为 <span class="math inline">\(4\)</span>；<span class="math inline">\(x^4-10x^2+1\)</span> 是以 <span class="math inline">\(\gamma\)</span> 为根的首一四次式，只能就是它，因而不可约。</p></li>
+<li><p><span class="math inline">\(\alpha^3=\alpha+1\)</span>。<span class="math inline">\(\alpha^4=\alpha^2+\alpha\)</span>，<span class="math inline">\(\alpha^5=\alpha^3+\alpha^2=\alpha^2+\alpha+1\)</span>，<span class="math inline">\(\alpha^6=\alpha^3+\alpha^2+\alpha=\alpha^2+1\)</span>，<span class="math inline">\(\alpha^7=\alpha^3+\alpha=1\)</span>。<span class="math inline">\(\alpha,\dots,\alpha^7\)</span> 恰是 <span class="math inline">\(7\)</span> 个不同的非零元，所以 <span class="math inline">\(\alpha\)</span> 是生成元。<span class="math inline">\(\alpha^{-1}=\alpha^6=\alpha^2+1\)</span>（验证 <span class="math inline">\(\alpha(\alpha^2+1)=\alpha^3+\alpha=1\)</span>）。<span class="math inline">\(|\F_8^\times|=7\)</span> 是素数，由 Lagrange 定理每个 <span class="math inline">\(\ne1\)</span> 的元素阶为 <span class="math inline">\(7\)</span>。</p></li>
+<li><ol type="a">
+<li>用 <span class="math inline">\(N(a+bt+ct^2)=a^3+2b^3+4c^3-6abc\)</span>：<span class="math inline">\(N(1-t)=1-2=-1\)</span>；<span class="math inline">\(N(t^2)=4\cdot1=4\)</span>（也等于 <span class="math inline">\(N(t)^2=4\)</span>）；<span class="math inline">\(\operatorname{Tr}(t^2)=3a=0\)</span>（<span class="math inline">\(t^2\)</span> 的三个共轭 <span class="math inline">\(\sqrt[3]4,\sqrt[3]4\zeta_3^2,\sqrt[3]4\zeta_3\)</span> 之和为 <span class="math inline">\(0\)</span>）。(b) <span class="math inline">\((1-t)(1+t+t^2)=1-t^3=-1\)</span>，所以 <span class="math inline">\((1-t)^{-1}=-(1+t+t^2)\in\Z[t]\)</span>。(c) <span class="math inline">\(|1-t|=|1-1.26|=0.26\ne1\)</span>（实嵌入下），所以 <span class="math inline">\((1-t)^k\)</span>（<span class="math inline">\(k=1,2,\dots\)</span>）绝对值互不相同，是无穷多个不同的单位。(d) <span class="math inline">\(r_1=1\)</span>，<span class="math inline">\(r_2=1\)</span>。</li>
+</ol></li>
+<li><ol type="a">
+<li><span class="math inline">\(\zeta\)</span> 的共轭是 <span class="math inline">\(\zeta^k\)</span>（<span class="math inline">\(1\le k\le p-1\)</span>），<span class="math inline">\(N(1-\zeta)=\prod_{k=1}^{p-1}(1-\zeta^k)=\Phi_p(1)=1+1+\dots+1=p\)</span>。<span class="math inline">\(\operatorname{Tr}(\zeta)=\sum_{k=1}^{p-1}\zeta^k=-1\)</span>（<span class="math inline">\(p\)</span> 次单位根之和为 <span class="math inline">\(0\)</span>，第 4 章 4.6 节）。(b) <span class="math inline">\(y\)</span> 是 <span class="math inline">\(\Phi_n(x^p)\)</span> 的根 <span class="math inline">\(\iff\)</span> <span class="math inline">\(y^p\)</span> 的阶为 <span class="math inline">\(n\)</span>。设 <span class="math inline">\(y\)</span> 的阶为 <span class="math inline">\(m\)</span>，则 <span class="math inline">\(m/\gcd(m,p)=n\)</span>；<span class="math inline">\(p\nmid n\)</span> 时 <span class="math inline">\(m=n\)</span> 或 <span class="math inline">\(m=np\)</span> 都可能。所以 <span class="math inline">\(\Phi_n(x^p)\)</span> 的根恰是全体 <span class="math inline">\(n\)</span> 次与 <span class="math inline">\(np\)</span> 次本原单位根（反之这些 <span class="math inline">\(y\)</span> 都满足 <span class="math inline">\(y^p\)</span> 阶为 <span class="math inline">\(n\)</span>：<span class="math inline">\(p\nmid n\)</span> 时 <span class="math inline">\(y\mapsto y^p\)</span> 在 <span class="math inline">\(n\)</span> 次本原单位根上是置换）。<span class="math inline">\(\Phi_n(x^p)\mid x^{np}-1\)</span> 无重根，次数 <span class="math inline">\(p\varphi(n)=\varphi(n)+(p-1)\varphi(n)=\varphi(n)+\varphi(np)\)</span>，所以 <span class="math inline">\(\Phi_n(x^p)=\Phi_n(x)\Phi_{np}(x)\)</span>。验证：<span class="math inline">\(\Phi_3(x^2)=x^4+x^2+1=(x^2+x+1)(x^2-x+1)=\Phi_3\Phi_6\)</span>。</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch17.html">← 第 17 章 Hermite 型与酉群</a><span></span><a href="ch19.html">第 19 章 二次域：整数环、素数分解与类群 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch18.js"></script><script>GRHW.mountAll()</script></body></html>

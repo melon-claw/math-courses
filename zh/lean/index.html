@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lean 4 入门：从零读懂 grh-lean · 可视化讲解</title><link rel="stylesheet" href="style.css">
+<style>
+#map{width:100%;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5em}
+#map svg{display:block}
+.node rect{fill:#f3efe4;stroke:#c9c3b3;rx:6}
+.node.done rect{fill:#fff4e8;stroke:#c2620c}
+.node text{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;fill:#333;pointer-events:none}
+.node{cursor:pointer}
+.node.hl rect{fill:#ffe1b8;stroke:#8a3b12;stroke-width:2}
+.node.cur rect{fill:#8a3b12} .node.cur text{fill:#fff}
+.edge{fill:none;stroke:#d6d0c0;stroke-width:1.2}
+.edge.hl{stroke:#c2620c;stroke-width:2}
+.ptitle{font-family:"Noto Sans CJK SC",sans-serif;font-size:12px;fill:#8a3b12;font-weight:700}
+.legend{font-size:.85em;color:var(--mute);font-family:"Noto Sans CJK SC",sans-serif}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8em;margin:1em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:.8em 1em;background:#fff;font-size:.9em}
+.card b{color:var(--accent)}
+#info{min-height:3em;font-family:"Noto Sans CJK SC",sans-serif;font-size:.9em;margin:.5em 0}
+</style></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main>
+<div class="chhead"><div class="chn">交互教程</div><h1>Lean 4 入门：从零读懂 grh-lean</h1></div>
+<p>这是一本给只学过高中数学的读者写的 Lean 4 入门小书。终点很具体：能逐个符号读懂 Alpöge–Claude 广义黎曼猜想证明的 Lean 版本 <code>grh-lean</code> 里的陈述，并逐行读懂主定理 <code>grh</code> 的证明。</p>
+<p><b>书里每一段代码都用真实的 Lean 4.35 + Mathlib（与 grh-lean 同一版本）编译过。</b>代码下面的“Lean 输出”是编译器真实打印的内容；带“逐行证明状态”标签的证明，点任意一行就能看到 Lean 在这一行之后的状态；每段代码右上角的“在线运行”会在 Lean 官方网页编辑器里打开它。先从<a href="ch00.html">导言</a>开始。</p>
+<h2>章节地图</h2>
+<p class="legend">把鼠标移到（或点一下）某一章上，会高亮读它之前需要先读的章节。再点一次打开它。</p>
+<div id="info">　</div>
+<div id="map"></div>
+<h2>配套页面</h2>
+<div class="cards">
+<div class="card"><b>从高中数学到 GRH</b><br>证明背后的数学，29 章。本书讲 Lean 语言，那本书讲数学，两者配合读。<br><a href="../grh/" target="_blank">打开 →</a></div>
+<div class="card"><b>GRH 证明逐章导读</b><br>把 B 站讲解视频每一节对应到 grh-lean 的 Lean 文件和定理。<br><a href="../grh-lean-guide/" target="_blank">打开 →</a></div>
+<div class="card"><b>grh-lean</b><br>证明的可读 Lean 版本，GUIDE.md 是最好的入口。<br><a href="https://github.com/lsernau/grh-lean" target="_blank">GitHub →</a></div>
+<div class="card"><b>Lean 网页编辑器</b><br>不用安装，打开就能写 Lean，已装好 Mathlib。<br><a href="https://live.lean-lang.org" target="_blank">live.lean-lang.org →</a></div>
+</div>
+</main></div>
+<script>
+const CH=[{"n": 0, "part": "导言", "title": "导言：为什么学 Lean，怎么读这本小书", "short": "导言", "deps": [], "done": true}, {"n": 1, "part": "第一篇 Lean 是什么", "title": "第一次见面：表达式、类型与 #eval", "short": "表达式与类型", "deps": [0], "done": true}, {"n": 2, "part": "第一篇 Lean 是什么", "title": "函数与定义：fun、def 与隐式参数", "short": "函数与定义", "deps": [1], "done": true}, {"n": 3, "part": "第一篇 Lean 是什么", "title": "命题即类型：证明就是一个程序", "short": "命题即类型", "deps": [2], "done": true}, {"n": 4, "part": "第二篇 战术证明", "title": "战术模式：读懂证明状态", "short": "证明状态", "deps": [3], "done": true}, {"n": 5, "part": "第二篇 战术证明", "title": "逻辑联结词的战术：且、或、非、存在", "short": "逻辑战术", "deps": [4], "done": true}, {"n": 6, "part": "第二篇 战术证明", "title": "计算与不等式：让机器做杂事", "short": "自动化战术", "deps": [5], "done": true}, {"n": 7, "part": "第二篇 战术证明", "title": "归纳法与有限求和", "short": "归纳与求和", "deps": [6], "done": true}, {"n": 8, "part": "第三篇 Mathlib", "title": "类型类、类型转换与结构", "short": "类型类与转换", "deps": [7], "done": true}, {"n": 9, "part": "第三篇 Mathlib", "title": "Mathlib 的说话方式：命名、搜索与“最终成立”", "short": "Mathlib 方言", "deps": [8], "done": true}, {"n": 10, "part": "第四篇 读 grh-lean", "title": "读陈述：Statements.lean、Main.lean 与公理", "short": "读陈述", "deps": [9], "done": true}, {"n": 11, "part": "第四篇 读 grh-lean", "title": "读证明：grh 定理逐行精读", "short": "读证明", "deps": [10], "done": true}, {"n": 12, "part": "第五篇 放眼看", "title": "Lean、AI 与数学的边界", "short": "Lean 与 AI 数学", "deps": [11], "done": true}, {"n": 13, "part": "第五篇 放眼看", "title": "Lean 的内部：一门编程语言是怎样造出来的", "short": "Lean 的内部", "deps": [12], "done": true}];
+(function(){
+ const parts=[...new Set(CH.map(c=>c.part))];
+ const colW=128,nodeW=112,nodeH=34,gapY=14,top=40;
+ const pos={};parts.forEach((p,i)=>{CH.filter(c=>c.part===p).forEach((c,j)=>{pos[c.n]={x:10+i*colW,y:top+j*(nodeH+gapY)};});});
+ const H=top+Math.max(...parts.map(p=>CH.filter(c=>c.part===p).length))*(nodeH+gapY)+10,W=10+parts.length*colW;
+ const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=W+'px';
+ parts.forEach((p,i)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',10+i*colW);t.setAttribute('y',22);t.setAttribute('class','ptitle');t.textContent=p.replace(/^第.篇 /,'');svg.appendChild(t);});
+ const edges=[];CH.forEach(c=>c.deps.forEach(d=>{const a=pos[d],b=pos[c.n];const p=document.createElementNS(NS,'path');
+   let x1=a.x+nodeW,y1=a.y+nodeH/2,x2=b.x,y2=b.y+nodeH/2;
+   if(a.x===b.x){x1=a.x+nodeW/2;y1=a.y+nodeH;x2=b.x+nodeW/2;y2=b.y;p.setAttribute('d',`M${x1},${y1} L${x2},${y2}`);}
+   else p.setAttribute('d',`M${x1},${y1} C${x1+40},${y1} ${x2-40},${y2} ${x2},${y2}`);
+   p.setAttribute('class','edge');svg.appendChild(p);edges.push({from:d,to:c.n,el:p});}));
+ const nodes={};CH.forEach(c=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','node'+(c.done?' done':''));
+   g.setAttribute('transform',`translate(${pos[c.n].x},${pos[c.n].y})`);const r=document.createElementNS(NS,'rect');r.setAttribute('width',nodeW);r.setAttribute('height',nodeH);
+   const t=document.createElementNS(NS,'text');t.setAttribute('x',8);t.setAttribute('y',22);t.textContent=c.n+' '+c.short;g.appendChild(r);g.appendChild(t);svg.appendChild(g);nodes[c.n]=g;
+   g.addEventListener('mouseenter',()=>hl(c.n));g.addEventListener('click',()=>{if(sel===c.n&&c.done)location.href='ch'+String(c.n).padStart(2,'0')+'.html';else{sel=c.n;hl(c.n);}});});
+ let sel=null;const byN=Object.fromEntries(CH.map(c=>[c.n,c]));
+ function anc(n,s=new Set()){byN[n].deps.forEach(d=>{if(!s.has(d)){s.add(d);anc(d,s);}});return s;}
+ function hl(n){const a=anc(n);Object.entries(nodes).forEach(([k,g])=>{g.classList.toggle('hl',a.has(+k));g.classList.toggle('cur',+k===n);});
+   edges.forEach(e=>e.el.classList.toggle('hl',(a.has(e.to)||e.to===n)&&a.has(e.from)));
+   const c=byN[n];document.getElementById('info').innerHTML=`<b>${c.n===0?'导言':'第 '+c.n+' 章'}　${c.title}</b>　${c.done?'（已写好，再点一次打开）':'（计划中）'}<br>需要先读：${a.size?[...a].sort((x,y)=>x-y).map(x=>x+' '+byN[x].short).join('、'):'无，可直接开始'}`;}
+ document.getElementById('map').appendChild(svg);
+})();
+</script></body></html>

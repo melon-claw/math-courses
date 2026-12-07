@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 同余子群、Hecke 算子与新形式 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="cur" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 9 章</div><h1>同余子群、Hecke 算子与新形式</h1></div><nav class="ltoc"><a href="#s9-1">9.1 同余子群 <span class="math inline">\(\Gamma_0(N)\)</span></a><a href="#s9-2">9.2 维数：亏格公式</a><a href="#s9-3">9.3 Hecke 算子</a><a href="#s9-5">9.4 旧形式与新形式</a><a href="#s9-6">9.5 Hecke 代数</a><a href="#s9-7">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>定义同余子群 <span class="math inline">\(\Gamma_0(N)\)</span> 和水平 <span class="math inline">\(N\)</span>、权 2 的尖点形式空间 <span class="math inline">\(S_2(\Gamma_0(N))\)</span>。</li>
+<li>用亏格公式计算 <span class="math inline">\(\dim S_2(\Gamma_0(N))\)</span>，并亲手确认<strong><span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span></strong>：费马大定理证明的最后一步。</li>
+<li>理解 Hecke 算子 <span class="math inline">\(T_p\)</span>：它为什么解释了 <span class="math inline">\(\tau(n)\)</span> 和 <span class="math inline">\(a_n\)</span> 的积性，什么是 Hecke 特征形式。</li>
+<li>理解旧形式与新形式（Atkin–Lehner），以及“新形式由它的 <span class="math inline">\(a_p\)</span> 决定”。</li>
+<li>认识 Hecke 代数 <span class="math inline">\(\mathbb T\)</span>：Wiles 证明中“<span class="math inline">\(R=T\)</span>”的那个 <span class="math inline">\(T\)</span>。</li>
+</ul>
+<p>前置：第 8 章。</p>
+</div>
+<p>费马大定理证明的最后一句话是：“水平 2 上没有权 2 的尖点形式，矛盾。”本章的任务就是把这句话的每个词讲清楚，并引入 Hecke 算子这一模形式理论中最重要的工具。</p>
+<h2 id="s9-1">9.1 同余子群 <span class="math inline">\(\Gamma_0(N)\)</span></h2>
+<div class="box def"><div class="bl">定义<span class="bt">（Γ₀(N)）</span></div>
+<p><span class="math display">\[\Gamma_0(N)=\left\{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z):\ c\equiv0\pmod N\right\}.\]</span></p>
+</div>
+<p>它是 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 的子群（左下角模 <span class="math inline">\(N\)</span> 为 0 的性质在乘法下保持），指数为 <span class="math display">\[\mu_N=[\mathrm{SL}_2(\Z):\Gamma_0(N)]=N\prod_{p\mid N}\Big(1+\frac1p\Big).\]</span> 例如 <span class="math inline">\(\mu_2=3\)</span>，<span class="math inline">\(\mu_{11}=12\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（水平 N 的模形式）</span></div>
+<p>满足第 8 章定义但只要求对 <span class="math inline">\(\gamma\in\Gamma_0(N)\)</span> 有 <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span>，并且在<strong>每一个尖点</strong>处全纯（尖点形式则要求在每个尖点处为 0）的函数，称为<strong>水平 <span class="math inline">\(N\)</span>、权 <span class="math inline">\(k\)</span></strong> 的模形式。空间记为 <span class="math inline">\(M_k(\Gamma_0(N))\)</span>、<span class="math inline">\(S_k(\Gamma_0(N))\)</span>。</p>
+</div>
+<p>“每一个尖点”是什么意思？对 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 来说，所有有理数 <span class="math inline">\(a/c\)</span> 和 <span class="math inline">\(i\infty\)</span> 都在同一个轨道里，只有一个尖点。对较小的 <span class="math inline">\(\Gamma_0(N)\)</span>，它们分成若干个轨道：比如 <span class="math inline">\(\Gamma_0(p)\)</span> 有两个尖点，<span class="math inline">\(\infty\)</span> 和 <span class="math inline">\(0\)</span>。模形式在每个尖点附近都要有“<span class="math inline">\(q\)</span> 展开”且没有负幂次。</p>
+<p><span class="math inline">\(\Gamma_0(N)\)</span> 的基本区域由 <span class="math inline">\(\mu_N\)</span> 个 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 的基本区域拼成。把它的边界按照群作用粘起来，再补上尖点，得到一个紧的曲面，称为<strong>模曲线</strong> <span class="math inline">\(X_0(N)\)</span>。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（X₀(N) 参数化什么）</span></div>
+<p><span class="math inline">\(X_0(N)\)</span> 上的点（尖点除外）一一对应于“一条椭圆曲线 <span class="math inline">\(E\)</span> 加上一个 <span class="math inline">\(N\)</span> 阶循环子群 <span class="math inline">\(C\subset E\)</span>”，或等价地，一个“<span class="math inline">\(N\)</span>-同源” <span class="math inline">\(E\to E/C\)</span>。第 7 章 Mazur–Kenku 的同源定理正是在研究 <span class="math inline">\(X_0(N)\)</span> 的有理点。</p>
+</div>
+<h2 id="s9-2">9.2 维数：亏格公式</h2>
+<p>权 2 的尖点形式 <span class="math inline">\(f\)</span> 给出 <span class="math inline">\(X_0(N)\)</span> 上的全纯微分 <span class="math inline">\(f(\tau)\,d\tau\)</span>（第 8 章 8.2 节的直觉）。Riemann 曲面理论告诉我们，全纯微分的空间维数等于曲面的<strong>亏格</strong> <span class="math inline">\(g\)</span>（洞的个数）。所以 <span class="math display">\[\dim S_2(\Gamma_0(N))=g(X_0(N)).\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（X₀(N) 的亏格）</span></div>
+<p><span class="math display">\[g(X_0(N))=1+\frac{\mu_N}{12}-\frac{\nu_2}{4}-\frac{\nu_3}{3}-\frac{\nu_\infty}{2},\]</span> 其中 - <span class="math inline">\(\nu_2\)</span> = 椭圆点（阶 2）的个数：<span class="math inline">\(4\mid N\)</span> 时为 0，否则为 <span class="math inline">\(\prod_{p\mid N}\big(1+\big(\frac{-4}{p}\big)\big)\)</span>； - <span class="math inline">\(\nu_3\)</span> = 椭圆点（阶 3）的个数：<span class="math inline">\(9\mid N\)</span> 时为 0，否则为 <span class="math inline">\(\prod_{p\mid N}\big(1+\big(\frac{-3}{p}\big)\big)\)</span>； - <span class="math inline">\(\nu_\infty=\sum_{d\mid N}\varphi(\gcd(d,N/d))\)</span> 是尖点个数。</p>
+</div>
+<p>这是 Riemann–Hurwitz 公式（覆叠映射 <span class="math inline">\(X_0(N)\to X_0(1)\)</span> 的欧拉示性数计算）的结果。椭圆点对应基本区域里的 <span class="math inline">\(i\)</span> 和 <span class="math inline">\(e^{2\pi i/3}\)</span>，那里有额外的对称性（第 8 章 8.6 节，<span class="math inline">\(j=1728\)</span> 和 <span class="math inline">\(j=0\)</span>）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（N = 2：费马大定理的终点）</span></div>
+<p><span class="math inline">\(\mu_2=2\cdot\frac32=3\)</span>。<span class="math inline">\(\left(\frac{-4}{2}\right)=0\)</span>，所以 <span class="math inline">\(\nu_2=1\)</span>。<span class="math inline">\(\left(\frac{-3}{2}\right)=-1\)</span>，所以 <span class="math inline">\(\nu_3=0\)</span>。尖点：<span class="math inline">\(d=1,2\)</span>，<span class="math inline">\(\varphi(1)+\varphi(1)=2\)</span>。 <span class="math display">\[g(X_0(2))=1+\frac3{12}-\frac14-0-\frac22=0.\]</span> <strong>所以 <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>：水平 2、权 2 的尖点形式只有零函数。</strong></p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（N = 11）</span></div>
+<p><span class="math inline">\(\mu_{11}=12\)</span>。<span class="math inline">\(\left(\frac{-4}{11}\right)=-1\)</span>（<span class="math inline">\(11\equiv3\pmod4\)</span>），<span class="math inline">\(\nu_2=0\)</span>。<span class="math inline">\(\left(\frac{-3}{11}\right)=-1\)</span>（<span class="math inline">\(11\equiv2\pmod3\)</span>），<span class="math inline">\(\nu_3=0\)</span>。<span class="math inline">\(\nu_\infty=2\)</span>。 <span class="math display">\[g=1+1-0-0-1=1.\]</span> 所以 <span class="math inline">\(S_2(\Gamma_0(11))\)</span> 是一维的，由第 6 章那个无穷乘积 <span class="math inline">\(f_{11}=q\prod(1-q^n)^2(1-q^{11n})^2\)</span> 张成。</p>
+</div>
+<p>计算到 <span class="math inline">\(N=60\)</span>，亏格为 0 的 <span class="math inline">\(N\)</span> 恰好是 <span class="math display">\[N\in\{1,2,3,4,5,6,7,8,9,10,12,13,16,18,25\}.\]</span> 这些水平上没有权 2 尖点形式。由模性定理，<strong>不存在导子小于 11 的椭圆曲线</strong>（这一事实也可以不依赖模性定理，通过直接分析判别式与约化类型得到）。</p>
+<div class="widget" data-wid="ch09-genus"><div class="wcap">交互演示：亏格计算器：对每个 N 算出 μ、ν₂、ν₃、ν∞ 和 dim S₂(Γ₀(N))，以及其中“新”的部分<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s9-3">9.3 Hecke 算子</h2>
+<p>第 8 章说 <span class="math inline">\(\tau(n)\)</span> 是积性的，第 6 章的 <span class="math inline">\(a_n\)</span> 也是（<span class="math inline">\(a_{mn}=a_ma_n\)</span> 对互素的 <span class="math inline">\(m,n\)</span>）。这背后的原因是 <strong>Hecke 算子</strong>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Hecke 算子（权 k，水平 N，素数 p ∤ N））</span></div>
+<p>对 <span class="math inline">\(f=\sum a_nq^n\in M_k(\Gamma_0(N))\)</span>，定义 <span class="math display">\[T_pf=\sum_{n\ge0}\Big(a_{pn}+p^{k-1}a_{n/p}\Big)q^n,\]</span> 其中 <span class="math inline">\(p\nmid n\)</span> 时约定 <span class="math inline">\(a_{n/p}=0\)</span>。对 <span class="math inline">\(p\mid N\)</span>，定义 <span class="math inline">\(U_pf=\sum a_{pn}q^n\)</span>。</p>
+</div>
+<p>这个公式看起来是凭空写出的。它的来源是：<span class="math inline">\(T_p\)</span> 对一个格 <span class="math inline">\(\Lambda\)</span> 求“所有指数为 <span class="math inline">\(p\)</span> 的子格”上的平均。翻译成 <span class="math inline">\(\tau\)</span> 就是 <span class="math display">\[(T_pf)(\tau)=p^{k-1}f(p\tau)+\frac1p\sum_{j=0}^{p-1}f\Big(\frac{\tau+j}{p}\Big).\]</span> 展开 <span class="math inline">\(q\)</span> 级数，<span class="math inline">\(\sum_j e^{2\pi i n(\tau+j)/p}\)</span> 只在 <span class="math inline">\(p\mid n\)</span> 时不为零，于是得到上面的公式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke）</span></div>
+<ol type="1">
+<li><span class="math inline">\(T_p\)</span> 把 <span class="math inline">\(M_k(\Gamma_0(N))\)</span> 映到自身，把尖点形式映到尖点形式。</li>
+<li>不同的 <span class="math inline">\(T_p\)</span>、<span class="math inline">\(U_p\)</span> 两两交换。</li>
+<li>在 Petersson 内积下，<span class="math inline">\(T_p\)</span>（<span class="math inline">\(p\nmid N\)</span>）是自伴的，所以 <span class="math inline">\(S_k(\Gamma_0(N))\)</span> 有一组由所有 <span class="math inline">\(T_p\)</span> 的<strong>公共特征向量</strong>组成的基。</li>
+</ol>
+</div>
+<div class="box def"><div class="bl">定义<span class="bt">（Hecke 特征形式）</span></div>
+<p>若 <span class="math inline">\(f=\sum a_nq^n\)</span> 对所有 <span class="math inline">\(p\)</span> 满足 <span class="math inline">\(T_pf=\lambda_pf\)</span>，并且 <span class="math inline">\(a_1=1\)</span>（归一化），称 <span class="math inline">\(f\)</span> 为<strong>归一化 Hecke 特征形式</strong>。</p>
+</div>
+<p>比较 <span class="math inline">\(T_pf=\lambda_pf\)</span> 两边 <span class="math inline">\(q^1\)</span> 的系数：左边是 <span class="math inline">\(a_p\)</span>，右边是 <span class="math inline">\(\lambda_pa_1=\lambda_p\)</span>。所以<strong>特征值就是系数</strong>：<span class="math inline">\(\lambda_p=a_p\)</span>。比较 <span class="math inline">\(q^n\)</span> 的系数： <span class="math display">\[a_{pn}+p^{k-1}a_{n/p}=a_pa_n.\]</span> 由此推出：</p>
+<ul>
+<li>若 <span class="math inline">\(p\nmid n\)</span>：<span class="math inline">\(a_{pn}=a_pa_n\)</span>（积性）；</li>
+<li><span class="math inline">\(a_{p^{r+1}}=a_pa_{p^r}-p^{k-1}a_{p^{r-1}}\)</span>（素数幂递推）。</li>
+</ul>
+<p>这正是 Ramanujan 对 <span class="math inline">\(\tau(n)\)</span> 观察到的两条性质！<span class="math inline">\(S_{12}\)</span> 是一维的，<span class="math inline">\(\Delta\)</span> 必然是 <span class="math inline">\(T_p\)</span> 的特征向量。</p>
+<div class="widget" data-wid="ch09-hecke"><div class="wcap">交互演示：对 q 展开作用 T_p：Δ 和 f₁₁ 是特征向量（T_p f = a_p f），而 E₄³ 这样的组合不是<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s9-4">用 L 函数的语言</h3>
+<p>积性加素数幂递推，等价于说 Dirichlet 级数有 <strong>Euler 乘积</strong>： <span class="math display">\[\sum_{n\ge1}\frac{a_n}{n^s}=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{k-1-2s}}\prod_{p\mid N}\frac1{1-a_pp^{-s}}.\]</span> （就像 <span class="math inline">\(\zeta(s)=\prod(1-p^{-s})^{-1}\)</span>，姊妹教程第 8 章。）第 10 章会看到，椭圆曲线的 <span class="math inline">\(L\)</span> 函数也有完全一样形状的 Euler 乘积，其中 <span class="math inline">\(a_p\)</span> 是点数误差，<span class="math inline">\(k=2\)</span>。比较二者是模性定理的一种表述。</p>
+<h2 id="s9-5">9.4 旧形式与新形式</h2>
+<p>若 <span class="math inline">\(M\mid N\)</span>，水平 <span class="math inline">\(M\)</span> 的形式自动也是水平 <span class="math inline">\(N\)</span> 的形式（<span class="math inline">\(\Gamma_0(N)\subset\Gamma_0(M)\)</span>）。另外，若 <span class="math inline">\(f(\tau)\)</span> 是水平 <span class="math inline">\(M\)</span> 的，<span class="math inline">\(f(d\tau)\)</span>（<span class="math inline">\(dM\mid N\)</span>）也是水平 <span class="math inline">\(N\)</span> 的。这些从低水平“搬上来”的形式称为<strong>旧形式</strong>（oldforms），它们张成的子空间的正交补称为<strong>新形式空间</strong>（newforms）。</p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(g(X_0(22))=2\)</span>，但 <span class="math inline">\(S_2(\Gamma_0(22))\)</span> 由 <span class="math inline">\(f_{11}(\tau)\)</span> 和 <span class="math inline">\(f_{11}(2\tau)\)</span> 张成，都是旧形式。新形式空间是 0。<span class="math inline">\(g(X_0(33))=3\)</span>，旧形式贡献 <span class="math inline">\(f_{11}(\tau),f_{11}(3\tau)\)</span> 两维，剩下一维是一个新形式，对应导子 33 的椭圆曲线。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Atkin–Lehner，1970（重数一））</span></div>
+<p>新形式空间 <span class="math inline">\(S_k^{\rm new}(\Gamma_0(N))\)</span> 有一组由归一化 Hecke 特征形式组成的基（称为<strong>新形式</strong>，newforms）。两个新形式（水平可以不同）如果对几乎所有素数 <span class="math inline">\(p\)</span> 有相同的 <span class="math inline">\(a_p\)</span>，则它们相等（水平也相同）。</p>
+</div>
+<p>“新形式由它的 <span class="math inline">\(a_p\)</span> 决定”这一性质（<strong>强重数一</strong>）在第 13 章至关重要：Ribet 定理说一个新形式的 <span class="math inline">\(a_p\)</span> 模某个素数同余于一个更低水平的新形式。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（新形式的个数公式）</span></div>
+<p><span class="math inline">\(\dim S_2^{\rm new}(\Gamma_0(N))=\sum_{M\mid N}\beta(N/M)\,g(X_0(M))\)</span>，其中 <span class="math inline">\(\beta\)</span> 是积性函数，<span class="math inline">\(\beta(p)=-2\)</span>，<span class="math inline">\(\beta(p^2)=1\)</span>，<span class="math inline">\(\beta(p^r)=0\)</span>（<span class="math inline">\(r\ge3\)</span>）。例如 <span class="math inline">\(N=22\)</span>：<span class="math inline">\(g(22)-2g(11)-2g(2)+4g(1)=2-2=0\)</span>。上面的演示用这个公式计算新形式维数。</p>
+</div>
+<h2 id="s9-6">9.5 Hecke 代数</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（Hecke 代数）</span></div>
+<p>由所有 <span class="math inline">\(T_p\)</span>（<span class="math inline">\(p\nmid N\)</span>）和 <span class="math inline">\(U_p\)</span>（<span class="math inline">\(p\mid N\)</span>）在 <span class="math inline">\(\mathrm{End}(S_2(\Gamma_0(N)))\)</span> 中生成的交换环，记为 <span class="math inline">\(\mathbb T=\mathbb T(N)\)</span>。</p>
+</div>
+<p>几个基本事实：</p>
+<ul>
+<li><span class="math inline">\(\mathbb T\)</span> 作为 <span class="math inline">\(\Z\)</span>-模是<strong>有限生成</strong>的（秩等于 <span class="math inline">\(\dim S_2\)</span>），因为 <span class="math inline">\(S_2(\Gamma_0(N))\)</span> 有一组系数是整数的基，<span class="math inline">\(T_p\)</span> 保持整系数。</li>
+<li><span class="math inline">\(\mathbb T\otimes\C\)</span> 的每个“特征”（环同态 <span class="math inline">\(\mathbb T\to\C\)</span>）对应一个特征形式 <span class="math inline">\(f\)</span>：<span class="math inline">\(T_p\mapsto a_p(f)\)</span>。所以 <span class="math inline">\(a_p(f)\)</span> 都是<strong>代数整数</strong>（满足整系数首一多项式，即 <span class="math inline">\(T_p\)</span> 的特征多项式）。</li>
+<li>若某个新形式的所有 <span class="math inline">\(a_p\)</span> 都是<strong>有理整数</strong>，那么它对应的环同态是 <span class="math inline">\(\mathbb T\to\Z\)</span>。第 10 章：这类新形式恰好对应椭圆曲线（Eichler–Shimura）。</li>
+</ul>
+<p>Wiles 证明的核心定理 “<span class="math inline">\(R=\mathbb T\)</span>” 中的 <span class="math inline">\(\mathbb T\)</span>，就是 Hecke 代数的一个<strong>局部化</strong>（只看模某个素数 <span class="math inline">\(p\)</span> 的极大理想附近），它记录了“所有与给定形式模 <span class="math inline">\(p\)</span> 同余的模形式”。第 14 章再展开。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】<span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span> 是费马大定理证明的最后一步（第 13 章）：Ribet 降水平后得到一个水平 2 的权 2 新形式，但这个空间是零，矛盾。</li>
+<li>【标准】Hecke 算子与特征形式：姊妹教程第 23 章（theta 级数与 Hecke 算子）和第 24 章（定号酉群上的代数模形式，用 <span class="math inline">\(p\)</span>-邻居定义 Hecke 矩阵）是同一思想在不同群上的版本。GRH 证明中的 Hecke 算子作用在 theta 函数上；FLT 证明中的 Hecke 算子作用在 <span class="math inline">\(\Gamma_0(N)\)</span> 的权 2 形式上。</li>
+<li>【标准】Hecke 代数 <span class="math inline">\(\mathbb T\)</span> 是 Wiles 的 <span class="math inline">\(R=\mathbb T\)</span> 的一半；另一半 <span class="math inline">\(R\)</span> 是 Galois 表示的形变环（第 14 章）。</li>
+<li>【标准】强重数一（新形式由 <span class="math inline">\(a_p\)</span> 决定）在 Ribet 定理、Serre 猜想的表述中反复使用。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><span class="math inline">\(\Gamma_0(N)\)</span>：左下角 <span class="math inline">\(\equiv0\pmod N\)</span>；指数 <span class="math inline">\(\mu_N=N\prod(1+1/p)\)</span>；模曲线 <span class="math inline">\(X_0(N)\)</span> 参数化 <span class="math inline">\(N\)</span>-同源。</li>
+<li><span class="math inline">\(\dim S_2(\Gamma_0(N))=g(X_0(N))=1+\frac{\mu_N}{12}-\frac{\nu_2}4-\frac{\nu_3}3-\frac{\nu_\infty}2\)</span>。</li>
+<li><span class="math inline">\(g(X_0(2))=0\)</span>：水平 2 无权 2 尖点形式。<span class="math inline">\(g(X_0(11))=1\)</span>：由 <span class="math inline">\(f_{11}\)</span> 张成。</li>
+<li>Hecke 算子 <span class="math inline">\(T_p\)</span>：<span class="math inline">\(a_{pn}+p^{k-1}a_{n/p}\)</span>；特征形式的特征值就是系数，系数积性、满足素数幂递推，<span class="math inline">\(L\)</span> 函数有 Euler 乘积。</li>
+<li>新形式由 <span class="math inline">\(a_p\)</span> 决定（Atkin–Lehner）；Hecke 代数 <span class="math inline">\(\mathbb T\)</span> 是有限生成 <span class="math inline">\(\Z\)</span>-模。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>验证 <span class="math inline">\(\Gamma_0(N)\)</span> 对乘法封闭。</li>
+<li>计算 <span class="math inline">\(\mu_N\)</span> 对 <span class="math inline">\(N=2,3,4,6,11,12\)</span> 的值。</li>
+<li>用亏格公式计算 <span class="math inline">\(g(X_0(13))\)</span>、<span class="math inline">\(g(X_0(14))\)</span>、<span class="math inline">\(g(X_0(37))\)</span>。</li>
+<li>用 Hecke 算子公式，从 <span class="math inline">\(\Delta\)</span> 的系数验证 <span class="math inline">\(T_2\Delta=-24\Delta\)</span> 的前 4 个系数。</li>
+<li>对 <span class="math inline">\(f_{11}\)</span> 验证 <span class="math inline">\(a_4=a_2^2-2\)</span>，<span class="math inline">\(a_6=a_2a_3\)</span>，<span class="math inline">\(a_9=a_3^2-3\)</span>。</li>
+<li>为什么 <span class="math inline">\(S_2(\Gamma_0(22))\)</span> 中 <span class="math inline">\(f_{11}(\tau)\)</span> 和 <span class="math inline">\(f_{11}(2\tau)\)</span> 是线性无关的？它们是 <span class="math inline">\(T_3\)</span> 的特征向量吗？</li>
+<li>★ 证明：若 <span class="math inline">\(f=\sum a_nq^n\)</span> 是归一化特征形式，则 <span class="math inline">\(\sum a_nn^{-s}\)</span> 有 9.3 节的 Euler 乘积。（提示：先对 <span class="math inline">\(p\)</span> 的幂次求和得到 <span class="math inline">\(\sum_r a_{p^r}X^r=(1-a_pX+p^{k-1}X^2)^{-1}\)</span>。）</li>
+<li>★ 用新形式个数公式计算 <span class="math inline">\(\dim S_2^{\rm new}(\Gamma_0(N))\)</span> 对 <span class="math inline">\(N=11,22,33,37\)</span>。</li>
+</ol>
+</div>
+<h2 id="s9-7">习题提示与答案</h2>
+<ol type="1">
+<li>两个矩阵相乘后左下角为 <span class="math inline">\(c_1a_2+d_1c_2\)</span>，两项都是 <span class="math inline">\(N\)</span> 的倍数。</li>
+<li><span class="math inline">\(3,4,6,12,12,24\)</span>。</li>
+<li><span class="math inline">\(g(13)\)</span>：<span class="math inline">\(\mu=14\)</span>，<span class="math inline">\(\nu_2=2\)</span>（<span class="math inline">\(13\equiv1\bmod4\)</span>），<span class="math inline">\(\nu_3=2\)</span>（<span class="math inline">\(13\equiv1\bmod3\)</span>），<span class="math inline">\(\nu_\infty=2\)</span>，<span class="math inline">\(g=1+\frac{14}{12}-\frac12-\frac23-1=0\)</span>。<span class="math inline">\(g(14)=1\)</span>，<span class="math inline">\(g(37)=2\)</span>。</li>
+<li><span class="math inline">\(T_2\Delta\)</span> 的 <span class="math inline">\(q^n\)</span> 系数是 <span class="math inline">\(\tau(2n)+2^{11}\tau(n/2)\)</span>：<span class="math inline">\(n=1\)</span>：<span class="math inline">\(-24\)</span>；<span class="math inline">\(n=2\)</span>：<span class="math inline">\(\tau(4)+2048=576=(-24)(-24)\)</span>；<span class="math inline">\(n=3\)</span>：<span class="math inline">\(\tau(6)=-6048=(-24)(252)\)</span>；<span class="math inline">\(n=4\)</span>：<span class="math inline">\(\tau(8)+2048\tau(2)=84480-49152=35328=(-24)(-1472)\)</span>。✓</li>
+<li><span class="math inline">\(a_2=-2,a_3=-1\)</span>：<span class="math inline">\(a_4=4-2=2\)</span> ✓，<span class="math inline">\(a_6=2\)</span> ✓，<span class="math inline">\(a_9=1-3=-2\)</span> ✓（与第 6 章 6.5 节的展开一致）。</li>
+<li><span class="math inline">\(q\)</span> 展开分别以 <span class="math inline">\(q\)</span> 和 <span class="math inline">\(q^2\)</span> 开头，线性无关。<span class="math inline">\(T_3\)</span> 与 <span class="math inline">\(\tau\mapsto2\tau\)</span> 交换（<span class="math inline">\(3\nmid2\)</span>），所以二者都是 <span class="math inline">\(T_3\)</span> 的特征向量，特征值都是 <span class="math inline">\(a_3(f_{11})=-1\)</span>。</li>
+<li>由素数幂递推，<span class="math inline">\((1-a_pX+p^{k-1}X^2)\sum_ra_{p^r}X^r=1\)</span>；再由积性把各素数的因子相乘。</li>
+<li><span class="math inline">\(N=11\)</span>：<span class="math inline">\(1\)</span>。<span class="math inline">\(N=22\)</span>：<span class="math inline">\(0\)</span>。<span class="math inline">\(N=33\)</span>：<span class="math inline">\(g(33)-2g(11)-2g(3)+4g(1)=3-2=1\)</span>。<span class="math inline">\(N=37\)</span>：<span class="math inline">\(2\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch08.html">← 第 8 章 上半平面、模群与模形式</a><span></span><a href="ch10.html">第 10 章 L 函数与模性定理 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch09.js"></script><script>GRHW.mountAll()</script></body></html>

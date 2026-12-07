@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 Lean、AI 与数学的边界 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="cur" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 12 章</div><h1>Lean、AI 与数学的边界</h1></div><nav class="ltoc"><a href="#s12-1">12.1 分工：谁写证明，谁检查，谁负责“题目没抄错”</a><a href="#s12-2">12.2 抄题为什么难：四类陷阱</a><a href="#s12-7">12.3 读懂“1109 篇证伪记录”</a><a href="#s12-11">12.4 Mathlib：一个社区共建的数学库</a><a href="#s12-14">12.5 地基：一个类型论加三条公理</a><a href="#s12-19">12.6 所有数学都能 Lean 化吗？</a><a href="#s12-20">12.7 案例：IMO 2025 第 6 题</a><a href="#s12-21">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>弄清 Lean 在这一轮 AI 数学突破中的分工：AI 负责写证明，Lean 负责检查，人负责核对陈述。</li>
+<li>理解“把数学翻译成 Lean”难在哪里：惯例、隐含条件、缺失的定义、当作公理的大定理。</li>
+<li>学会冷静地读 DeepMind formal-papers 的“证伪记录”：1109 篇到底说明了什么，没说明什么。</li>
+<li>了解 Mathlib 的历史与规模，以及 Lean 的地基：一个类型论加三条公理，和 ZFC 相比强度如何。</li>
+<li>判断“所有数学都能 Lean 化吗”，并读一个完整的例子：IMO 2025 第 6 题。</li>
+<li>前置：第 10、11 章。本章的 Lean 例子只用 Lean 核心，不需要 Mathlib，全部用 Lean v4.35.0 编译过。</li>
+</ul>
+</div>
+<p>前面十一章，我们一直在 <code>grh-lean</code> 内部打转。这一章走出来，看看 Lean 在更大的图景里扮演什么角色。写作时（2026 年 12 月）有两件事正好可以对照着看：一件是 Alpöge 与 Claude 的广义黎曼猜想证明，另一件是 Google DeepMind 公开的 formal-papers 项目，用 Gemini 4 把约 2.8 万篇论文翻译成了 Lean。</p>
+<p>本章区分两类内容：<strong>事实</strong>都给出处；<strong>推断</strong>会明确标出“这是推断”。</p>
+<h2 id="s12-1">12.1 分工：谁写证明，谁检查，谁负责“题目没抄错”</h2>
+<p>一个 Lean 形式化项目里有三种角色：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>角色</th>
+<th>做什么</th>
+<th>可靠性从哪里来</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>证明的作者（人或 AI）</td>
+<td>写出几十万到上千万行证明</td>
+<td>不需要可靠，写错了 Lean 会拒绝</td>
+</tr>
+<tr class="even">
+<td>Lean 内核</td>
+<td>逐步检查每一步推理是否合法</td>
+<td>内核很小，规则固定，被很多人审查过</td>
+</tr>
+<tr class="odd">
+<td>读陈述的人</td>
+<td>核对 Lean 里的<strong>命题</strong>是不是想证明的那个命题</td>
+<td>只能靠人（或另一个独立的检查者）仔细读</td>
+</tr>
+</tbody>
+</table>
+<p>第 10 章已经体会过这个分工。<code>grh-lean</code> 的证明有几十万行，原始版本更有一千多万行，但要信任它，只需要读 <code>Statements.lean</code>（16 行代码）、<code>Main.lean</code> 的五个陈述，再跑一遍 <code>#print axioms</code>。AI 带来的变化是：第一列的成本骤降。以前形式化一篇论文要专家花几个月，现在 AI 可以一口气做几万篇。于是瓶颈整体移到了第三列。</p>
+<div class="box intuition"><div class="bl">直觉</div>
+<p>Lean 能保证“这道题的解答没有错”，但不能保证“这道题就是原来那道题”。就像一个小学生把题目抄错了，然后完美地解出了抄错的题：每一步计算都对，可惜已经是另一道题了。</p>
+</div>
+<h2 id="s12-2">12.2 抄题为什么难：四类陷阱</h2>
+<h3 id="s12-3">陷阱一：惯例不同</h3>
+<p>数学家写 <span class="math inline">\(n-1\)</span> 时，脑子里默认 <span class="math inline">\(n\ge1\)</span>，或者默认在整数里做减法。Lean 里自然数的减法是“截断减法”，小于 0 的结果一律算作 0；除以 0 也规定为 0：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%283%20%3A%20Nat%29%20-%205%0A%23eval%20%287%20%3A%20Nat%29%20%2F%200" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">3</span> : Nat) - <span class="n">5</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : Nat) / <span class="n">0</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 0
+第 2 行 ▸ 0</pre></div></div>
+<p>于是，“对所有自然数 <span class="math inline">\(n\)</span>，<span class="math inline">\(n-1+1=n\)</span>”这句话，照字面翻译成 Lean 就是<strong>假的</strong>，Lean 能证明它的否定（反例是 <span class="math inline">\(n=0\)</span>）：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad%20%3A%20%C2%AC%20%E2%88%80%20n%20%3A%20Nat%2C%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20have%20h0%20%3A%3D%20h%200%0A%20%20contradiction" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> bad : ¬ ∀ n : Nat, n - <span class="n">1</span> + <span class="n">1</span> = n := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> h</span><span class="ln hs" data-l="3">  <span class="k">have</span> h0 := h <span class="n">0</span></span><span class="ln hs" data-l="4">  <span class="t">contradiction</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ¬∀ (n : Nat), n - 1 + 1 = n&quot;, &quot;2&quot;: &quot;h : ∀ (n : Nat), n - 1 + 1 = n\n⊢ False&quot;, &quot;3&quot;: &quot;h : ∀ (n : Nat), n - 1 + 1 = n\nh0 : 0 - 1 + 1 = 0\n⊢ False&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem bad : ¬ ∀ n : Nat, n - 1 + 1 = n := by</code></td><td><pre>⊢ ¬∀ (n : Nat), n - 1 + 1 = n</pre></td></tr><tr><td><code>intro h</code></td><td><pre>h : ∀ (n : Nat), n - 1 + 1 = n
+⊢ False</pre></td></tr><tr><td><code>have h0 := h 0</code></td><td><pre>h : ∀ (n : Nat), n - 1 + 1 = n
+h0 : 0 - 1 + 1 = 0
+⊢ False</pre></td></tr><tr><td><code>contradiction</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>补上作者心里默认的条件 <span class="math inline">\(0&lt;n\)</span>，就成立了：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20good%20%3A%20%E2%88%80%20n%20%3A%20Nat%2C%200%20%3C%20n%20%E2%86%92%20n%20-%201%20%2B%201%20%3D%20n%20%3A%3D%20by%0A%20%20intro%20n%20hn%0A%20%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> good : ∀ n : Nat, <span class="n">0</span> &lt; n → n - <span class="n">1</span> + <span class="n">1</span> = n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">intro</span> n hn</span><span class="ln" data-l="3">  <span class="t">omega</span></span></code></pre></div>
+<p>如果 AI 翻译论文时漏掉了这个条件，它就会“证伪”一个其实没错的结论。这类“证伪”只说明翻译不忠实，不说明论文有错。</p>
+<h3 id="s12-4">陷阱二：隐含条件</h3>
+<p>新闻里举过一个真实的例子：一篇贝叶斯学习论文的推导默认“损失函数能取到最小值”。AI 给出反例：一个越来越接近 0、却永远等于不了 0 的函数。这类错误在 Lean 里同样一抓就到。下面是它的“自然数版本”：如果把“非空集合有最大元”当成理所当然，Lean 立刻给出反例（全体自然数）：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20noMax%20%3A%20%C2%AC%20%E2%88%80%20S%20%3A%20Nat%20%E2%86%92%20Prop%2C%20%28%E2%88%83%20n%2C%20S%20n%29%20%E2%86%92%20%E2%88%83%20m%2C%20S%20m%20%E2%88%A7%20%E2%88%80%20n%2C%20S%20n%20%E2%86%92%20n%20%E2%89%A4%20m%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20obtain%20%E2%9F%A8m%2C%20-%2C%20hm%E2%9F%A9%20%3A%3D%20h%20%28fun%20_%20%3D%3E%20True%29%20%E2%9F%A80%2C%20trivial%E2%9F%A9%0A%20%20have%20%3A%3D%20hm%20%28m%20%2B%201%29%20trivial%0A%20%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> noMax : ¬ ∀ S : Nat → <span class="k">Prop</span>, (∃ n, S n) → ∃ m, S m ∧ ∀ n, S n → n ≤ m := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> h</span><span class="ln hs" data-l="3">  <span class="t">obtain</span> ⟨m, -, hm⟩ := h (<span class="k">fun</span> _ =&gt; True) ⟨<span class="n">0</span>, <span class="t">trivial</span>⟩</span><span class="ln hs" data-l="4">  <span class="k">have</span> := hm (m + <span class="n">1</span>) <span class="t">trivial</span></span><span class="ln hs" data-l="5">  <span class="t">omega</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ¬∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m&quot;, &quot;2&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\n⊢ False&quot;, &quot;3&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\n⊢ False&quot;, &quot;4&quot;: &quot;h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m\nm : Nat\nhm : ∀ (n : Nat), True → n ≤ m\nthis : m + 1 ≤ m\n⊢ False&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem noMax : ¬ ∀ S : Nat → Prop, (∃ n, S n) → ∃ m, S m ∧ ∀ n, S n → n ≤ m := by</code></td><td><pre>⊢ ¬∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m</pre></td></tr><tr><td><code>intro h</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+⊢ False</pre></td></tr><tr><td><code>obtain ⟨m, -, hm⟩ := h (fun _ =&gt; True) ⟨0, trivial⟩</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+m : Nat
+hm : ∀ (n : Nat), True → n ≤ m
+⊢ False</pre></td></tr><tr><td><code>have := hm (m + 1) trivial</code></td><td><pre>h : ∀ (S : Nat → Prop), (∃ n, S n) → ∃ m, S m ∧ ∀ (n : Nat), S n → n ≤ m
+m : Nat
+hm : ∀ (n : Nat), True → n ≤ m
+this : m + 1 ≤ m
+⊢ False</pre></td></tr><tr><td><code>omega</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>这里的 <code>S : Nat → Prop</code> 表示一个自然数集合（<code>S n</code> 读作“<span class="math inline">\(n\)</span> 属于 <span class="math inline">\(S\)</span>”）。证明取 <span class="math inline">\(S\)</span> 为全体自然数，得到所谓的最大元 <span class="math inline">\(m\)</span>，再拿 <span class="math inline">\(m+1\)</span> 去推出矛盾。</p>
+<p>这类情况和陷阱一不同：原文<strong>字面上</strong>确实漏了条件，只是通常一补就好，结论不受影响。</p>
+<h3 id="s12-5">陷阱三：定义缺失</h3>
+<p>论文里一句“设 <span class="math inline">\(X\)</span> 是一个 Hodge 结构”，背后是一整套理论。如果 Mathlib 还没有这个概念，AI 就得当场补一个定义。补得不对，后面的证明再严密，也是在证别的东西。formal-papers 为此建了一个共享库 PaperLib（建在 Mathlib 之上），把补出来的定义集中存放，但这些定义同样没有经过人工审查。</p>
+<h3 id="s12-6">陷阱四：当作公理的大定理</h3>
+<p>论文常常引用一个大定理，比如“由 Faltings 定理……”。如果这个定理还没有形式化，只能先当作公理放进去。formal-papers 称之为 <strong>megatheorem</strong>（大定理），用一个带标记的声明，背后是一条 Lean 公理。</p>
+<p>危险在于：公理写错了，Lean 不会报错，反而会“帮你”推出错误的结论。下面故意写一条错误的“大定理”：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aaxiom%20bigTheorem%20%3A%20%E2%88%80%20n%20%3A%20Nat%2C%20n%20%2A%200%20%3D%201%0A%0Atheorem%20silly%20%3A%20%285%20%3A%20Nat%29%20%2A%200%20%3D%201%20%3A%3D%20bigTheorem%205%0A%0A%23print%20axioms%20silly" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">axiom bigTheorem : ∀ n : Nat, n * <span class="n">0</span> = <span class="n">1</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">theorem</span> silly : (<span class="n">5</span> : Nat) * <span class="n">0</span> = <span class="n">1</span> := bigTheorem <span class="n">5</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#print</span> axioms silly</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 5 行 ▸ &#x27;silly&#x27; depends on axioms: [bigTheorem]</pre></div></div>
+<p><code>silly</code> 顺利通过检查，而 <code>#print axioms</code> 会老老实实地把 <code>bigTheorem</code> 列出来。这正是第 10 章说“一定要查公理”的原因。formal-papers 的说明里写道，大约有 27 篇论文依赖这类额外公理，其中 3 篇用到了“黎曼猜想”这条 megatheorem，并注明引用 Alpöge 的 Lean 证明。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（还有第五类：版本）</span></div>
+<p>很多 arXiv 论文有多个版本。AI 翻译的可能是旧版，而作者已经在新版里改正了。下一节会看到，这个因素不小。</p>
+</div>
+<h2 id="s12-7">12.3 读懂“1109 篇证伪记录”</h2>
+<h3 id="s12-8">事实</h3>
+<p>以下数字来自 formal-papers 仓库与第三方统计（i10x，2026 年 12 月 5 日的快照）：</p>
+<ul>
+<li>共 27,939 篇论文，约 24 万个 Lean 文件，分布在 42 个按年代划分的仓库里。绝大多数来自 arXiv。</li>
+<li>证明里没有 <code>sorry</code>。也就是说，<strong>每一条“证伪”都是 Lean 检查过的</strong>：形式化后的那条命题确实是假的。</li>
+<li>有 1,109 篇论文的说明里出现了 “Refuted Key Results”（被证伪的关键结论）一节，占 4.0%。其中数学类约 2.1%，计算机类约 5.9%。</li>
+<li>所有条目的状态都是 <code>agent-reviewed</code>（由 AI 智能体审查）和 <code>not-contacted</code>（未联系原作者），<strong>没有任何人工核查记录</strong>。</li>
+<li>1,109 篇里有 920 篇能和 arXiv 版本对上，其中 219 篇（约 24%）作者后来又发了新版本。</li>
+</ul>
+<p>仓库的 README 有一节 “Expect Mistakes”，列出四个误差来源：</p>
+<ol type="1">
+<li>定义和定理陈述可能误述、过度简化、特殊化，或偏离原意；</li>
+<li>megatheorem 的陈述没有被证明，所以写错了也检查不出来；</li>
+<li>省略的惯例、隐含的假设、AI 的翻译错误都会造成差异，README 明确说这些“不应被理解为原论文有错”；</li>
+<li>有的论文有多个版本，形式化的可能不是最新版。</li>
+</ol>
+<h3 id="s12-9">读一条真实的证伪记录</h3>
+<p>以 2026 年的 arXiv:2605.23805（一篇关于电路复杂度与有界算术的论文）为例，它的说明文件里写了三条被证伪的结论。读下去会发现：</p>
+<ul>
+<li>被推翻的是“按原文<strong>字面</strong>写下来的一条推理规则”。照字面理解，这个系统会退化成一个更弱的系统，于是“完备性”定理不成立。</li>
+<li>同一份说明还记录了几处排印错误：一条公理在某个具体输入上字面不成立，一处差一错误，还有一个记号和标准定义不一致。形式化时改用了作者显然想表达的版本。</li>
+</ul>
+<p>也就是说，同一个“证伪”标签下混着三种情况：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>含义</th>
+<th>是论文的错吗</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>抄错题</td>
+<td>AI 翻译不忠实（漏条件、搞错惯例）</td>
+<td>不是</td>
+</tr>
+<tr class="even">
+<td>字面错误</td>
+<td>原文字面上确实有错，但作者本意一看便知，容易修好</td>
+<td>算笔误，不影响结论</td>
+</tr>
+<tr class="odd">
+<td>真错误</td>
+<td>作者想证明的结论本身就不成立</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s12-10">那么到底有多少真错误？</h3>
+<p><strong>没有可靠的数字。</strong> 要回答这个问题，需要领域专家随机抽一两百篇，逐篇判断属于上表哪一类。到写作时为止，没有人公布过这样的核查。</p>
+<p><strong>推断（不是数据）：</strong> 从 README 的措辞、约四分之一的论文已有新版本、以及上面那份说明的样子来看，第一、二类应该占大头，第三类（结论本身错误）只占少数。另一个旁证是：据报道，类似的事情此前已经发生过，DeepMind 宣布解决的一批问题里，有的在形式化时把“密度”一词的含义写错了，事后才更正。但比例究竟是 5% 还是 30%，在有人抽样核查之前都只是猜测。</p>
+<div class="box intuition"><div class="bl">直觉</div>
+<p>这件事最有价值的地方不是“AI 推翻了 1109 篇论文”，而是它把“哪里可能有问题”精确定位到了一条条 Lean 命题上。人只需要核对那几行陈述，而不是重读整篇论文。</p>
+</div>
+<h2 id="s12-11">12.4 Mathlib：一个社区共建的数学库</h2>
+<h3 id="s12-12">历史</h3>
+<ul>
+<li><strong>2013 年</strong>：Leonardo de Moura 在微软研究院开始开发 Lean。</li>
+<li><strong>2017 年</strong>：在 Lean 3 时期，社区把数学部分从核心库里独立出来，成为 mathlib。早期主力包括 Mario Carneiro、Johannes Hölzl 等人。</li>
+<li><strong>2019 年</strong>：Buzzard、Commelin、Massot 形式化了完美胚空间（perfectoid space）的定义，第一次证明可以在 Lean 里写出“前沿数学”的对象。</li>
+<li><strong>2020–2022 年</strong>：Scholze 发起“液态张量实验”（Liquid Tensor Experiment），请社区形式化他自己最没把握的一个定理。关键部分 2021 年中完成，全部在 2022 年完成。</li>
+<li><strong>2023 年</strong>：整个库从 Lean 3 移植到 Lean 4（即 Mathlib 4，也就是本书一直在用的版本）。同年，Gowers、Green、Manners、Tao 证明了 PFR 猜想，社区只用了大约 3 周就把它形式化。</li>
+<li><strong>2024 年起</strong>：Buzzard 主持费马大定理的形式化项目，目标是把证明归约到 1980 年代已知的结果。</li>
+</ul>
+<h3 id="s12-13">规模</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th>数值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>定义</td>
+<td>142,880</td>
+<td>Mathlib 官方统计页</td>
+</tr>
+<tr class="even">
+<td>定理</td>
+<td>298,155</td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>贡献者</td>
+<td>772</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td>总行数</td>
+<td>2025 年 10 月突破 200 万行（含注释、空行；纯代码约 125 万行）</td>
+<td>Lean Zulip 讨论</td>
+</tr>
+<tr class="odd">
+<td>文件数</td>
+<td>约 7,500 个（2026 年 2 月）</td>
+<td>arXiv:2604.24797</td>
+</tr>
+</tbody>
+</table>
+<p>光看行数会低估它的难度。真正难的是<strong>统一</strong>：整个库只有一套实数、一套“群”、一套测度论，所有分支都建在同一个地基上，彼此兼容。每个新贡献都要经过审稿，常常被要求推广、改名、拆分。第 9 章介绍的命名规则和 <code>Filter</code>、<code>Tendsto</code> 那一套“说话方式”，就是这种统一的产物。</p>
+<p>这也解释了为什么 <code>grh-lean</code> 的陈述能只写 16 行：<code>riemannZeta</code> 和 <code>DirichletCharacter.LFunction</code> 都是 Mathlib 早就定义好、而且被很多人用过的标准对象。</p>
+<h2 id="s12-14">12.5 地基：一个类型论加三条公理</h2>
+<h3 id="s12-15">类型论</h3>
+<p>Lean 的逻辑叫<strong>归纳构造演算</strong>（Calculus of Inductive Constructions，CIC），带有一层层的“宇宙”。第 3 章讲过“命题即类型”：命题是类型，证明是这个类型的元素。宇宙是“类型的类型”：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20Prop%0A%23check%20Type%0A%23check%20Type%201%0A%23check%20%28Nat%20%3A%20Type%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="k">Prop</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">Type</span></span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">Type</span> <span class="n">1</span></span><span class="ln" data-l="4"><span class="h">#check</span> (Nat : <span class="k">Type</span>)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ Prop : Type
+第 2 行 ▸ Type : Type 1
+第 3 行 ▸ Type 1 : Type 2
+第 4 行 ▸ Nat : Type</pre></div></div>
+<p><code>Nat</code> 住在 <code>Type</code>（也写作 <code>Type 0</code>）里，<code>Type 0</code> 又住在 <code>Type 1</code> 里，依此类推，没有尽头。<code>Prop</code> 是专门放命题的宇宙。</p>
+<h3 id="s12-16">先说 ZFC：数学的“通用地基”</h3>
+<p>数学里有无数概念，比如数、函数、几何图形、概率。二十世纪初，数学家发现它们都可以用一种最原始的东西搭出来：<strong>集合</strong>。比如：</p>
+<ul>
+<li>数字 0 是空集 <span class="math inline">\(\varnothing\)</span>，1 是 <span class="math inline">\(\{0\}\)</span>，2 是 <span class="math inline">\(\{0,1\}\)</span>，依此类推；</li>
+<li>有序对 <span class="math inline">\((a,b)\)</span> 是集合 <span class="math inline">\(\{\{a\},\{a,b\}\}\)</span>；</li>
+<li>函数是一个由有序对组成的集合；实数可以用有理数的集合来构造。</li>
+</ul>
+<p>既然一切都是集合，只要规定好“集合能怎样造、怎样用”，整个数学就有了地基。<strong>ZFC</strong> 就是这套规定，名字来自 Zermelo、Fraenkel 两位数学家，加上 Choice（选择公理）。它一共九条左右的公理，每条都很朴素，例如：</p>
+<table>
+<thead>
+<tr class="header">
+<th>公理（举例）</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>外延公理</td>
+<td>两个集合元素完全相同，它们就是同一个集合</td>
+</tr>
+<tr class="even">
+<td>配对公理</td>
+<td>有了 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span>，就有集合 <span class="math inline">\(\{a,b\}\)</span></td>
+</tr>
+<tr class="odd">
+<td>幂集公理</td>
+<td>有了集合 <span class="math inline">\(A\)</span>，就有“<span class="math inline">\(A\)</span> 的所有子集组成的集合”</td>
+</tr>
+<tr class="even">
+<td>无穷公理</td>
+<td>存在一个无穷集合（于是有了全体自然数）</td>
+</tr>
+<tr class="odd">
+<td>选择公理</td>
+<td>见下文</td>
+</tr>
+</tbody>
+</table>
+<p>今天绝大多数数学家都默认自己在 ZFC 里工作，虽然平时很少想到它，就像住楼的人很少想到地基。</p>
+<p>Lean 走的是另一条路：它的原始材料不是“集合”，而是“类型”（第 1–3 章）。所以需要另外几条公理，来补上类型论里缺、而数学家习惯使用的东西。</p>
+<h3 id="s12-17">三条公理</h3>
+<p>Lean 和 Mathlib 在类型论之上，只额外承认三条公理。</p>
+<p><strong>第一条：命题外延性 <code>propext</code>。</strong> 两个命题如果能互相推出，就把它们当作<strong>同一个</strong>命题。比如“<span class="math inline">\(2+2=4\)</span>”和“真”能互相推出，于是它们相等：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20twoPlusTwo%20%3A%20%282%20%2B%202%20%3D%204%29%20%3D%20True%20%3A%3D%0A%20%20propext%20%E2%9F%A8fun%20_%20%3D%3E%20trivial%2C%20fun%20_%20%3D%3E%20rfl%E2%9F%A9%0A%0A%23print%20axioms%20twoPlusTwo" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> twoPlusTwo : (<span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span>) = True :=</span><span class="ln" data-l="2">  propext ⟨<span class="k">fun</span> _ =&gt; <span class="t">trivial</span>, <span class="k">fun</span> _ =&gt; <span class="t">rfl</span>⟩</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms twoPlusTwo</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 4 行 ▸ &#x27;twoPlusTwo&#x27; depends on axioms: [propext]</pre></div></div>
+<p>这对应数学家的直觉：命题只看真假，不看它是怎么写出来的。</p>
+<p><strong>第二条：商的公理 <code>Quot.sound</code>。</strong> 数学里常把“看作一样”的东西粘在一起。比如分数 <span class="math inline">\(\frac12\)</span> 和 <span class="math inline">\(\frac24\)</span> 写法不同，但我们说它们是同一个数；再比如钟表上，13 点和 1 点是同一个位置。这种“按某种规则粘起来”得到的新对象叫<strong>商</strong>。<code>Quot.sound</code> 说：如果两个东西按规则算“一样”，那么粘起来之后它们<strong>真的相等</strong>。下面造一个 12 小时的钟面：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sameHour%20%28a%20b%20%3A%20Nat%29%20%3A%20Prop%20%3A%3D%20a%20%25%2012%20%3D%20b%20%25%2012%0A%0Adef%20Clock%20%3A%20Type%20%3A%3D%20Quot%20sameHour%0A%0Adef%20Clock.of%20%28n%20%3A%20Nat%29%20%3A%20Clock%20%3A%3D%20Quot.mk%20sameHour%20n%0A%0Atheorem%20thirteen_eq_one%20%3A%20Clock.of%2013%20%3D%20Clock.of%201%20%3A%3D%0A%20%20Quot.sound%20rfl%0A%0A%23print%20axioms%20thirteen_eq_one" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sameHour (a b : Nat) : <span class="k">Prop</span> := a % <span class="n">12</span> = b % <span class="n">12</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">def</span> Clock : <span class="k">Type</span> := Quot sameHour</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">def</span> Clock.of (n : Nat) : Clock := Quot.mk sameHour n</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">theorem</span> thirteen_eq_one : Clock.of <span class="n">13</span> = Clock.of <span class="n">1</span> :=</span><span class="ln" data-l="8">  Quot.sound <span class="t">rfl</span></span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#print</span> axioms thirteen_eq_one</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 10 行 ▸ &#x27;thirteen_eq_one&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p>由这条公理还能推出<strong>函数外延性</strong>：两个函数如果对每个输入都给出相同的输出，它们就相等。比如 <span class="math inline">\(x\mapsto 0+x\)</span> 和 <span class="math inline">\(x\mapsto x\)</span>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20sameFun%20%3A%20%28fun%20x%20%3A%20Nat%20%3D%3E%200%20%2B%20x%29%20%3D%20%28fun%20x%20%3D%3E%20x%29%20%3A%3D%0A%20%20funext%20%28fun%20x%20%3D%3E%20Nat.zero_add%20x%29%0A%0A%23print%20axioms%20sameFun" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> sameFun : (<span class="k">fun</span> x : Nat =&gt; <span class="n">0</span> + x) = (<span class="k">fun</span> x =&gt; x) :=</span><span class="ln" data-l="2">  <span class="t">funext</span> (<span class="k">fun</span> x =&gt; Nat.zero_add x)</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms sameFun</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 4 行 ▸ &#x27;sameFun&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p><strong>第三条：选择公理 <code>Classical.choice</code>。</strong> 只要知道一个类型“非空”（里面至少有一个元素），就可以从中<strong>取出</strong>一个元素，哪怕说不出取的是哪一个。</p>
+<p>经典的比喻（罗素）：有无穷多双鞋，要从每双里挑一只，可以规定“都挑左脚”，不需要任何公理；但如果是无穷多双袜子，左右分不出来，就没有一条规则能写出“挑哪只”。选择公理说：照样可以挑，挑法是存在的。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Anoncomputable%20def%20pick%20%28h%20%3A%20Nonempty%20Nat%29%20%3A%20Nat%20%3A%3D%20Classical.choice%20h%0A%0A%23print%20axioms%20pick" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">noncomputable</span> <span class="k">def</span> pick (h : Nonempty Nat) : Nat := Classical.choice h</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms pick</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ &#x27;pick&#x27; depends on axioms: [Classical.choice]</pre></div></div>
+<p>注意 <code>noncomputable</code>：Lean 知道这样“取”出来的东西没法真正算出来，所以要求标记一下。</p>
+<p>由选择公理（配合前两条）可以推出<strong>排中律</strong>：任何命题 <span class="math inline">\(p\)</span>，要么 <span class="math inline">\(p\)</span> 成立，要么 <span class="math inline">\(\neg p\)</span> 成立。反证法就靠它。</p>
+<p>用 <code>#print axioms</code> 对比几个定理：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two%20%3A%201%20%2B%201%20%3D%202%20%3A%3D%20rfl%0Atheorem%20em%27%20%28p%20%3A%20Prop%29%20%3A%20p%20%E2%88%A8%20%C2%ACp%20%3A%3D%20Classical.em%20p%0A%0A%23print%20axioms%20two%0A%23print%20axioms%20em%27%0A%23print%20axioms%20funext" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> two : <span class="n">1</span> + <span class="n">1</span> = <span class="n">2</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">theorem</span> em&#x27; (p : <span class="k">Prop</span>) : p ∨ ¬p := Classical.em p</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#print</span> axioms two</span><span class="ln" data-l="5"><span class="h">#print</span> axioms em&#x27;</span><span class="ln" data-l="6"><span class="h">#print</span> axioms <span class="t">funext</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 4 行 ▸ &#x27;two&#x27; does not depend on any axioms
+第 5 行 ▸ &#x27;em&#x27;&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+第 6 行 ▸ &#x27;funext&#x27; depends on axioms: [Quot.sound]</pre></div></div>
+<p><code>1 + 1 = 2</code> 只靠计算，一条公理都不用；排中律用到全部三条；函数外延性 <code>funext</code> 只用到 <code>Quot.sound</code>。第 10 章看到的 <code>grh-lean</code> 输出，也恰好是这三条，没有别的。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>公理</th>
+<th>一句话</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>propext</code></td>
+<td>能互相推出的命题相等</td>
+<td>“<span class="math inline">\(2+2=4\)</span>”就等于“真”</td>
+</tr>
+<tr class="even">
+<td><code>Quot.sound</code></td>
+<td>粘在一起的东西真的相等</td>
+<td><span class="math inline">\(\frac12=\frac24\)</span>；钟面上 13 点 = 1 点</td>
+</tr>
+<tr class="odd">
+<td><code>Classical.choice</code></td>
+<td>非空就能取出一个</td>
+<td>从无穷多双袜子里各挑一只</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s12-18">和 ZFC 比，谁强？</h3>
+<p>两者的关系大致如下：</p>
+<ul>
+<li><strong>ZFC 加不可达基数，能证明 Lean 无矛盾。</strong> 在集合论里给 Lean 造一个模型时，每一个宇宙 <code>Type u</code> 都要对“取所有函数”封闭，同时它本身又必须是上一层宇宙里的一个元素。这样的集合必须非常大，大到 ZFC 自己证明不了它存在，这就是“不可达基数”。打个比方：一个盒子要装下“用盒子里的东西能做出的一切”，同时自己还得被装进更大的盒子里；每多一层宇宙，就要多一个这样的超大盒子。Mario Carneiro 的硕士论文《The Type Theory of Lean》证明了：一个用到 <span class="math inline">\(n\)</span> 层宇宙的 Lean 证明，在“ZFC + <span class="math inline">\(n\)</span> 个不可达基数”里成立（层数可能差一两层）。</li>
+<li><strong>反过来，Lean 能模拟 ZFC。</strong> Mathlib 里有 ZFC 的模型 <code>ZFSet</code>，所以 Lean 能证明“ZFC 无矛盾”，而 ZFC 自己证明不了这一点（哥德尔第二不完备定理）。</li>
+</ul>
+<p>所以 Lean 比 ZFC <strong>严格强一点</strong>，常见的概括是“强度大致等于 ZFC 加上‘对每个 <span class="math inline">\(n\)</span> 都有 <span class="math inline">\(n\)</span> 个不可达基数’”。精确的强度还是开放问题，社区里也有人对“怎样数宇宙层数”有不同意见。</p>
+<p>对普通数学来说，这点差别几乎无关紧要：数论、分析里的绝大部分定理只用到最底下一两层宇宙，在 ZFC 里本来就成立。</p>
+<h2 id="s12-19">12.6 所有数学都能 Lean 化吗？</h2>
+<p><strong>原则上能。</strong> 凡是能在 ZFC 里写出来的数学，都能在 Lean 里写出来。需要更强假设的（比如大基数公理），可以显式地作为公理加进去，<code>#print axioms</code> 会把它们列出来。</p>
+<p><strong>实践上差别很大。</strong> 下表是粗略的现状，属于作者根据社区进展所做的概括：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>进展</th>
+<th>领域</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>快</td>
+<td>代数、数论、组合、测度论与概率</td>
+<td>对象离散或高度代数化，Mathlib 地基厚</td>
+</tr>
+<tr class="even">
+<td>中等</td>
+<td>复分析、代数几何</td>
+<td>概形等基础已有，深层理论还在补</td>
+</tr>
+<tr class="odd">
+<td>慢</td>
+<td>微分几何、偏微分方程、依赖图形直觉的几何与拓扑论证、∞-范畴等高阶范畴论</td>
+<td>需要大量地基；纸面上“显然”的一步，展开后可能要几百行</td>
+</tr>
+</tbody>
+</table>
+<p>慢的原因不是 Lean 表达不了，而是<strong>成本</strong>。一个“从图上看显然”的论证，要拆成严格的定义和引理。AI 正在快速压低这个成本，formal-papers 能一次做两万多篇，就是这个趋势的体现。但 12.2 节的四个陷阱不会因此消失，翻译得越快，越需要有人核对陈述。</p>
+<h2 id="s12-20">12.7 案例：IMO 2025 第 6 题</h2>
+<p>YouTube 上有一期视频叫“The last IMO problem AI could not solve”，讲的是 IMO 2025 第 6 题。2025 年比赛时，参赛的 AI 系统都没有做出这道题。</p>
+<blockquote>
+<p>在 <span class="math inline">\(2025\times2025\)</span> 的方格表上放一些矩形瓷砖（大小可以不同），瓷砖的边都在格线上，每个小方格至多被一块瓷砖覆盖。要求每一行、每一列都<strong>恰好有一个</strong>小方格没有被覆盖。问最少需要多少块瓷砖？</p>
+</blockquote>
+<p>答案是 <span class="math inline">\(2112=2025+2\times45-3\)</span>（<span class="math inline">\(45^2=2025\)</span>）。下界的关键是 Erdős–Szekeres 定理：<span class="math inline">\(n\)</span> 个数的任意排列里，最长上升子列与最长下降子列的长度之积至少是 <span class="math inline">\(n\)</span>。</p>
+<p>这道题的 Lean 陈述来自 Joseph Myers 维护的 IMOLean 仓库（为 IMO 题目写标准化的 Lean 陈述，方便评测 AI）。compfiles 仓库收录了这个陈述，并给出了完整证明：文件共 793 行，没有 <code>sorry</code>。文件里没有注明证明是人写的还是 AI 写的。下面是它的陈述部分：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 compfiles：<code>Compfiles/Imo2025P6.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">/-- A cell of the grid. -/</span></span><span class="ln" data-l="2"><span class="k">abbrev</span> Cell : <span class="k">Type</span> := Fin <span class="n">2025</span> × Fin <span class="n">2025</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="c">/-- A rectangular tile on the grid, given by two corners. -/</span></span><span class="ln" data-l="5"><span class="k">structure</span> Tile <span class="k">where</span></span><span class="ln" data-l="6">  lowerLeft : Cell</span><span class="ln" data-l="7">  upperRight : Cell</span><span class="ln" data-l="8">  below_left : lowerLeft ≤ upperRight</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="k">def</span> Tile.cells (t : Tile) : Set Cell := Set.Icc t.lowerLeft t.upperRight</span><span class="ln" data-l="11"> </span><span class="ln" data-l="12">determine answer : ℕ := <span class="n">2112</span></span><span class="ln" data-l="13"> </span><span class="ln" data-l="14">problem imo2025_p6 :</span><span class="ln" data-l="15">    IsLeast {k : ℕ | ∃ tiles : Fin k → Tile,</span><span class="ln" data-l="16">      Pairwise (Disjoint on (<span class="k">fun</span> i ↦ (tiles i).cells)) ∧</span><span class="ln" data-l="17">      ∃ e : Fin <span class="n">2025</span> ≃ Fin <span class="n">2025</span>, (⋃ i, (tiles i).cells)ᶜ = Set.range <span class="k">fun</span> i ↦ (i, e i)} answer</span></code></pre></div>
+<p>用前面学过的知识逐句读：</p>
+<ul>
+<li><code>Cell</code> 是一对 <code>Fin 2025</code>，即坐标 <span class="math inline">\((i,j)\)</span>，<span class="math inline">\(0\le i,j&lt;2025\)</span>。</li>
+<li><code>Tile</code> 由左下角和右上角两个格子确定，<code>below_left</code> 要求左下角确实在右上角的“左下方”（按分量比较）。<code>Tile.cells</code> 是这两个角之间的闭区间，也就是矩形覆盖的格子。</li>
+<li><code>IsLeast S answer</code> 说 <code>answer</code> 是集合 <span class="math inline">\(S\)</span> 的最小元：它属于 <span class="math inline">\(S\)</span>（能做到），而且 <span class="math inline">\(S\)</span> 里每个数都不小于它（不能更少）。</li>
+<li><span class="math inline">\(S\)</span> 里的 <span class="math inline">\(k\)</span> 满足：存在 <span class="math inline">\(k\)</span> 块瓷砖，两两不相交（<code>Pairwise (Disjoint on …)</code>），并且存在一个排列 <code>e : Fin 2025 ≃ Fin 2025</code>，使得<strong>没被覆盖的格子</strong>（并集的补集 <code>ᶜ</code>）恰好是 <span class="math inline">\(\{(i, e(i))\}\)</span>。</li>
+</ul>
+<p>最后一条值得细看。原题说“每行每列恰好一个空格”，Lean 版本把它改写成“空格恰好是某个排列的图像”。两者等价：每行恰好一个空格，就定义了一个函数 <span class="math inline">\(i\mapsto e(i)\)</span>；每列也恰好一个，这个函数就是双射。这就是 12.2 节说的“翻译”：形式不同，意思必须一样，而判断“一样”的责任在读陈述的人。</p>
+<p>核对完这十几行，剩下的 700 多行证明就可以交给 Lean。这和第 10 章读 <code>grh-lean</code> 的方法完全相同。</p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p>formal-papers 里某篇论文被标记为“关键结论被证伪”，并且证伪的 Lean 证明编译通过。下面哪个说法最准确？</p>
+<ol type="1">
+<li>原论文的结论一定是错的</li>
+<li>形式化后的那条 Lean 命题一定是假的，但它和原论文的意思是否一致还需要人来判断</li>
+<li>Lean 可能出了 bug，所以证伪不可信</li>
+<li>只要没用 megatheorem，原论文就一定有错</li>
+</ol>
+<p>答案：2。Lean 保证的是“这条 Lean 命题是假的”。它是不是原论文想说的那句话，属于陈述忠实性问题，Lean 管不了。选项 4 也不对，即使没有 megatheorem，翻译时仍可能漏掉条件或搞错惯例。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>分工：AI（或人）写证明，Lean 内核检查证明，人核对陈述。AI 让写证明变便宜，瓶颈移到了“题目有没有抄对”。</li>
+<li>四类陷阱：惯例（截断减法、除以 0）、隐含条件、缺失的定义、当作公理的大定理；另外还有论文版本的问题。</li>
+<li>1109 篇证伪记录：每条证伪都经过 Lean 检查，但“抄错题 / 字面错误 / 真错误”三类混在一起，目前没有人工抽样数据，无法给出真错误的比例。</li>
+<li>Mathlib：2017 年起步，2023 年移植到 Lean 4，约 14.3 万个定义、29.8 万条定理、772 位贡献者、200 多万行；最难的是统一。</li>
+<li>地基：CIC 类型论加 <code>propext</code>、<code>Quot.sound</code>、<code>Classical.choice</code> 三条公理，强度略高于 ZFC，大致相当于 ZFC 加任意有限多个不可达基数。</li>
+<li>所有数学原则上都能 Lean 化，实践上代数、数论、组合快，几何直觉多的领域慢。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用 <code>#eval</code> 计算 <code>(10 : Nat) - 3 - 8</code> 和 <code>(10 : Nat) - (3 + 8)</code>。结果一样吗？如果一篇论文写“<span class="math inline">\(a-b-c=a-(b+c)\)</span>”，照字面翻译成自然数版本，这条命题是真是假？</li>
+<li>仿照 <code>bad</code>，证明 <code>¬ ∀ a b : Nat, a / b * b = a</code>。（提示：取 <span class="math inline">\(a=1\)</span>，<span class="math inline">\(b=2\)</span>。）</li>
+<li>写出“对所有 <span class="math inline">\(b&gt;0\)</span>，<span class="math inline">\(a/b\cdot b\le a\)</span>”的 Lean 陈述（不必证明）。和第 2 题对比，作者漏写了什么，又多写了什么？</li>
+<li>用 <code>#print axioms</code> 检查 <code>Nat.add_comm</code>。它用到了哪些公理？</li>
+<li>★ 在 12.7 节的陈述里，如果把 <code>∃ e : Fin 2025 ≃ Fin 2025</code> 换成 <code>∃ e : Fin 2025 → Fin 2025</code>（一般函数，不要求双射），题目会变成什么？答案还会是 2112 吗？</li>
+</ol>
+</div>
+<h2 id="s12-21">习题提示与答案</h2>
+<p><strong>1.</strong> 两者都是 0。在自然数里，<span class="math inline">\(10-3-8\)</span> 先算 <span class="math inline">\(10-3=7\)</span>，再算 <span class="math inline">\(7-8\)</span>，截断为 0；<span class="math inline">\(10-(3+8)=10-11\)</span> 也截断为 0。事实上 <code>a - b - c = a - (b + c)</code> 对所有自然数都成立，所以这条恰好“翻译后仍然为真”。不过像 <span class="math inline">\(a-b+b=a\)</span> 这样的式子就不行了，必须加上 <span class="math inline">\(b\le a\)</span>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%2810%20%3A%20Nat%29%20-%203%20-%208%0A%23eval%20%2810%20%3A%20Nat%29%20-%20%283%20%2B%208%29%0Aexample%20%3A%20%E2%88%80%20a%20b%20c%20%3A%20Nat%2C%20a%20-%20b%20-%20c%20%3D%20a%20-%20%28b%20%2B%20c%29%20%3A%3D%20by%0A%20%20intro%20a%20b%20c%0A%20%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">10</span> : Nat) - <span class="n">3</span> - <span class="n">8</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">10</span> : Nat) - (<span class="n">3</span> + <span class="n">8</span>)</span><span class="ln" data-l="3"><span class="k">example</span> : ∀ a b c : Nat, a - b - c = a - (b + c) := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="t">intro</span> a b c</span><span class="ln" data-l="5">  <span class="t">omega</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 0
+第 2 行 ▸ 0</pre></div></div>
+<p><strong>2.</strong> 取 <span class="math inline">\(a=1,b=2\)</span>，<span class="math inline">\(1/2=0\)</span>，<span class="math inline">\(0\cdot2=0\ne1\)</span>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad2%20%3A%20%C2%AC%20%E2%88%80%20a%20b%20%3A%20Nat%2C%20a%20%2F%20b%20%2A%20b%20%3D%20a%20%3A%3D%20by%0A%20%20intro%20h%0A%20%20have%20h1%20%3A%3D%20h%201%202%0A%20%20contradiction" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> bad2 : ¬ ∀ a b : Nat, a / b * b = a := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">intro</span> h</span><span class="ln" data-l="3">  <span class="k">have</span> h1 := h <span class="n">1</span> <span class="n">2</span></span><span class="ln" data-l="4">  <span class="t">contradiction</span></span></code></pre></div>
+<p><strong>3.</strong> <code>∀ a b : Nat, 0 &lt; b → a / b * b ≤ a</code>。原来的说法漏写了“<span class="math inline">\(b\)</span> 整除 <span class="math inline">\(a\)</span>”这个条件（有了它才能写等号）。这里改用 <span class="math inline">\(\le\)</span>，就不再需要整除；而 <span class="math inline">\(b&gt;0\)</span> 这个条件其实可以去掉，因为 Lean 规定 <span class="math inline">\(a/0=0\)</span>，此时 <span class="math inline">\(0\le a\)</span> 照样成立。这说明惯例不同时，“需要的条件”也会跟着变。</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23print%20axioms%20Nat.add_comm" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#print</span> axioms Nat.add_comm</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>&#x27;Nat.add_comm&#x27; does not depend on any axioms</pre></div></div>
+<p>它不依赖任何公理：加法交换律可以纯粹用归纳法证明。</p>
+<p><strong>5.</strong> 空格集合变成某个函数的图像：每行恰好一个空格，但列不受限制，可以有好几个空格落在同一列。这是另一道题。比如所有空格都放在第 0 列（<span class="math inline">\(e(i)=0\)</span>），剩下的部分是一个 <span class="math inline">\(2025\times2024\)</span> 的完整矩形，一块瓷砖就够了，答案变成 1。少了一个“双射”，题目就从 IMO 最难的一题变成了一眼题。这个例子说明，读陈述时每个符号都不能放过。</p>
+<div class="pn"><a href="ch11.html">← 第 11 章 读证明：grh 定理逐行精读</a><span></span><a href="ch13.html">第 13 章 Lean 的内部：一门编程语言是怎样造出来的 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,1194 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 27 章 Langlands 纲领鸟瞰 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="cur" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 27 章</div><h1>Langlands 纲领鸟瞰</h1></div><nav class="ltoc"><a href="#s27-1">27.1 两种语言，同一组数</a><a href="#s27-2">27.2 GL₁：类域论就是一维的 Langlands</a><a href="#s27-7">27.3 GL₂：模形式、椭圆曲线与二维 Galois 表示</a><a href="#s27-14">27.4 字典的精确形式：Hecke 多项式 = Frobenius 的特征多项式</a><a href="#s27-18">27.5 局部 Langlands：一句话版</a><a href="#s27-19">27.6 函子性：base change、诱导与 theta 对应</a><a href="#s27-26">27.7 从自守形式造 Galois 表示：流水线</a><a href="#s27-27">27.8 p 进 Hodge 理论：在 ℓ 本身处看 Galois 表示</a><a href="#s27-31">27.9 GRH 证明用到的背景定理清单</a><a href="#s27-32">小结</a><a href="#s27-33">习题</a><a href="#s27-34">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>看清 <strong>Langlands 纲领</strong>（Langlands program）的总图：一边是自守形式与 Hecke 本征值，一边是 Galois 表示与 Frobenius 迹，两边用“同一组数 <span class="math inline">\(a_p\)</span>”和“同一个 <span class="math inline">\(L\)</span> 函数”连起来。</li>
+<li>认识一维情形：Dirichlet 特征 = <span class="math inline">\(\Q\)</span> 上的 Hecke 特征 = 一维 Galois 表示，这就是类域论；会用 <span class="math inline">\(\zeta_{\Q(i)}(s)=\zeta(s)L(s,\chi_{-4})\)</span> 这类等式做具体验算。</li>
+<li>认识二维情形的三个具体例子：<span class="math inline">\(\Delta\)</span> 与 <span class="math inline">\(\tau(p)\)</span>；椭圆曲线 11a 与 <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span>；有复乘的曲线 <span class="math inline">\(y^2=x^3-x\)</span> 与 <span class="math inline">\(\Z[i]\)</span> 上的 Hecke 特征。会数点、会对照系数，知道 Sato–Tate 分布。</li>
+<li>知道局部 Langlands、函子性（base change、自守诱导、theta 对应）、“从 Shimura 簇的上同调造 Galois 表示”的流水线和 <span class="math inline">\(p\)</span> 进 Hodge 理论各说什么，以及它们哪些以弱化形式出现在 <code>grh-lean</code> 的 <code>Lib</code> 中。</li>
+<li>拿到一张清单：GRH 证明用到的背景定理，每条在 <code>Lib</code> 里的入口定理名和弱化方式。</li>
+</ol>
+<p>前置：第 12–13 章（Dirichlet 特征、<span class="math inline">\(L\)</span> 函数与欧拉乘积）；第 20 章（Galois 群、Frobenius 元、Artin 映射、Chebotarev）；第 21 章（<span class="math inline">\(p\)</span> 进数、局部域、adele 一瞥）；第 22–26 章（模形式与 <span class="math inline">\(\Delta\)</span>、Hecke 算子、代数模形式、theta 对应、Galois 表示与 Ribet 方法）。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 前面六章的工具最后都要在定理 C（“整的形式必然长”）里会合。视频第九章 3:57:35“Galois 表示”、4:00:35“Ribet 方法：同余给出上三角”讲的是：从定号酉群上的 Hecke 本征形式出发，造出一个 <span class="math inline">\(\ell\)</span> 进 Galois 表示，用同余得到上三角形状，再用 Selmer 群的上界控制“局部损失”（第 26 章）。这一步要的“本征形式 <span class="math inline">\(\Rightarrow\)</span> Galois 表示”，正是 Langlands 纲领里“自守 <span class="math inline">\(\to\)</span> Galois”的那个方向；GUIDE 第 30 行列出了 <code>Lib</code> 为此证明的一整排标准理论，例如类域论 <code>artin_reciprocity</code>、本征形式的 Galois 表示 <code>GaloisRep.sphericalCompat_std</code>、Shimura 簇 <code>Variety.Model.exists_galois_rep</code>【代码】。视频第十章 4:18:41“工具箱：背景定理巡礼”整章都在讲这张书架，其中 4:20:46 的标题就是“Langlands 纲领：两种语言的字典”。</p>
+<p>这一章是鸟瞰：深的定理一律只给精确陈述、数值例子和思路，标【标准】；能用初等方法验证的（数点、对照系数、欧拉乘积的数值）都用 python 算过。最后一节对照 GUIDE 列出证明真正用到的版本，并如实说明它们比教科书版本弱在哪里。</p>
+<h2 id="s27-1">27.1 两种语言，同一组数</h2>
+<p>先看一个现象。下面两行数各来自完全不同的地方。(A) 行是 <span class="math inline">\(p-N_p\)</span>，其中 <span class="math inline">\(N_p\)</span> 是同余方程 <span class="math inline">\(y^2+y\equiv x^3-x^2-10x-20\pmod p\)</span> 的解 <span class="math inline">\((x,y)\)</span> 的个数（<span class="math inline">\(x,y\)</span> 取遍 <span class="math inline">\(0,1,\dots,p-1\)</span>）；(B) 行是无穷乘积 <span class="math inline">\(q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2\)</span> 展开后 <span class="math inline">\(q^p\)</span> 的系数。</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(A) 数解：<span class="math inline">\(p-N_p\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td>(B) 展开系数</td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（python 对 <span class="math inline">\(p&lt;60\)</span> 全部核对过，一个不差。）(A) 是<strong>数方程的解</strong>，纯粹的代数，模 <span class="math inline">\(p\)</span> 的有限计算；(B) 是<strong>一个无穷乘积展开的系数</strong>，它来自上半平面上一个有对称性的解析函数（第 22 章的模形式）。两者每一项都相等，这不是巧合，而是 Langlands 纲领最著名的实例之一（模性定理，27.3 节）。</p>
+<p>Langlands 纲领的核心猜想可以粗略地说成一句话：</p>
+<blockquote>
+<p><strong>自守的一侧</strong>（模形式、自守表示，用 Hecke 算子的本征值描述）与 <strong>Galois 的一侧</strong>（Galois 群的表示，用 Frobenius 元的迹描述）之间有一本字典；字典两边对应的对象，在几乎每个素数 <span class="math inline">\(p\)</span> 处给出同一组数，因此有同一个 <span class="math inline">\(L\)</span> 函数。</p>
+</blockquote>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif">
+<rect x="10" y="10" width="300" height="280" rx="10" fill="#fdf6ef" stroke="#c2620c"/> <rect x="410" y="10" width="300" height="280" rx="10" fill="#eef3fd" stroke="#1d4ed8"/> <text x="160" y="36" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a3b12">自守的一侧（分析）</text> <text x="560" y="36" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">Galois 的一侧（代数）</text> <text x="160" y="72" text-anchor="middle" font-size="13">Dirichlet 特征 χ（GL₁）</text> <text x="560" y="72" text-anchor="middle" font-size="13">一维表示 Gal(ℚ̄/ℚ) → ℂˣ</text> <text x="160" y="110" text-anchor="middle" font-size="13">模形式 Δ，η(τ)²η(11τ)²（GL₂）</text> <text x="560" y="110" text-anchor="middle" font-size="13">二维 ℓ 进表示（Δ 的、椭圆曲线的）</text> <text x="160" y="148" text-anchor="middle" font-size="13">GLₙ 上的自守表示 π</text> <text x="560" y="148" text-anchor="middle" font-size="13">n 维 ℓ 进表示 ρ</text> <text x="160" y="196" text-anchor="middle" font-size="13">Hecke 本征值 / Hecke 多项式</text> <text x="560" y="196" text-anchor="middle" font-size="13">Frobₚ 的迹 / 特征多项式</text> <text x="160" y="244" text-anchor="middle" font-size="13">L(s, π) = ∏ₚ (局部因子)</text> <text x="560" y="244" text-anchor="middle" font-size="13">L(s, ρ) = ∏ₚ det(1 − ρ(Frobₚ)p⁻ˢ)⁻¹</text> <line x1="315" y1="68" x2="405" y2="68" stroke="#1f2328" stroke-width="1.4"/> <line x1="315" y1="106" x2="405" y2="106" stroke="#1f2328" stroke-width="1.4"/> <line x1="315" y1="144" x2="405" y2="144" stroke="#1f2328" stroke-width="1.4" stroke-dasharray="5,4"/> <line x1="315" y1="192" x2="405" y2="192" stroke="#2f8f46" stroke-width="2.2"/> <line x1="315" y1="240" x2="405" y2="240" stroke="#2f8f46" stroke-width="2.2"/> <text x="360" y="186" text-anchor="middle" font-size="12" fill="#2f8f46">相等</text> <text x="360" y="234" text-anchor="middle" font-size="12" fill="#2f8f46">相等</text> <text x="360" y="62" text-anchor="middle" font-size="11">类域论</text> <text x="360" y="100" text-anchor="middle" font-size="11">定理</text> <text x="360" y="138" text-anchor="middle" font-size="11">猜想</text>
+</svg>
+<figcaption>
+图 27.1　Langlands 字典的总图。上面三行是对象的对应（GL₁ 是类域论，已证；GL₂ 在本章的例子中是定理；一般 GLₙ 大部分仍是猜想，虚线），下面两行是“对应”的含义：在几乎所有素数处，数据与 L 函数相等
+</figcaption>
+</figure>
+<p><strong><span class="math inline">\(L\)</span> 函数相等带来了什么。</strong> 举两个例子。第一，椭圆曲线的 <span class="math inline">\(L(E,s)=\prod_p(1-a_pp^{-s}+p^{1-2s})^{-1}\)</span>（好素数处）从定义只在 <span class="math inline">\(\operatorname{Re}s&gt;\frac32\)</span> 收敛；它是否能解析延拓到 <span class="math inline">\(s=1\)</span>，从 Galois 一侧完全看不出来。一旦知道它等于某个模形式的 <span class="math inline">\(L\)</span> 函数，就可以像第 13 章 13.5 节处理 <span class="math inline">\(L(s,\chi)\)</span> 那样，用 Mellin 变换和模形式的对称性 <span class="math inline">\(\tau\mapsto-1/(N\tau)\)</span> 得到解析延拓与函数方程【标准】；Birch–Swinnerton-Dyer 猜想问的 <span class="math inline">\(L(E,1)\)</span> 这才有意义。第二，Artin 当年为有限 Galois 表示定义的 <span class="math inline">\(L\)</span> 函数，解析性同样无从下手；一维情形靠类域论把它变成 Dirichlet/Hecke <span class="math inline">\(L\)</span> 函数才得到解决【标准】。</p>
+<p>为什么值得把两边连起来？因为两边擅长的事情不一样。Galois 一侧是代数，适合做同余、做“模 <span class="math inline">\(\ell\)</span> 约化”，第 26 章的 Ribet 方法就在这一侧做；自守一侧是分析，<span class="math inline">\(L\)</span> 函数的解析延拓、函数方程、Hecke 算子的谱理论、迹公式都在这一侧。字典让人把一侧的难题搬到另一侧去解决。GRH 的证明里两侧都在用：定理 B 的“形式够多”用迹公式数自守形式（视频 3:18:39“数形式：迹公式与重数比较”），定理 C 用 Galois 表示和 Selmer 群控制可除性（视频第九章）。</p>
+<p>本章的“自守一侧”只在 <span class="math inline">\(\Q\)</span> 和 CM 域上谈，“Galois 一侧”用第 20 章的语言：<span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 是所有数域 Galois 群拼起来的大群【标准】，对不分歧的素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(\operatorname{Frob}_p\)</span> 是其中一个确定到共轭的元素。一个 <strong><span class="math inline">\(n\)</span> 维表示</strong>是连续同态 <span class="math inline">\(\rho:\operatorname{Gal}(\overline\Q/\Q)\to GL_n(\text{某个域})\)</span>；<span class="math inline">\(\rho\)</span> 在 <span class="math inline">\(p\)</span> 处<strong>不分歧</strong>指 <span class="math inline">\(\rho(\operatorname{Frob}_p)\)</span> 有意义（惯性群作用平凡），这时它的迹 <span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)\)</span> 和特征多项式 <span class="math inline">\(\det(X-\rho(\operatorname{Frob}_p))\)</span> 与共轭的选取无关。系数域是 <span class="math inline">\(\C\)</span> 时像必然有限；要得到“无穷阶”的 Frobenius（比如迹是 <span class="math inline">\(\tau(p)\)</span>），系数要取 <span class="math inline">\(\ell\)</span> 进数域 <span class="math inline">\(\overline\Q_\ell\)</span>（第 21 章、第 26 章）【标准】。</p>
+<h2 id="s27-2">27.2 GL₁：类域论就是一维的 Langlands</h2>
+<h3 id="s27-3">Frobenius 的像是 <span class="math inline">\(p\bmod n\)</span></h3>
+<p>第 20 章 20.7 节证明了：在分圆域 <span class="math inline">\(\Q(\zeta_n)\)</span> 中，<span class="math inline">\(p\nmid n\)</span> 时 <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>，即 <span class="math inline">\(\zeta\mapsto\zeta^p\)</span>；在同构 <span class="math inline">\(\operatorname{Gal}(\Q(\zeta_n)/\Q)\cong(\Z/n\Z)^\times\)</span> 下，<strong><span class="math inline">\(\operatorname{Frob}_p\)</span> 的像就是 <span class="math inline">\(p\bmod n\)</span></strong>。这句话有两个读法。</p>
+<ul>
+<li>从 Galois 一侧看：一个素数在 <span class="math inline">\(\Q(\zeta_n)\)</span> 中如何分解（<span class="math inline">\(f\)</span> = <span class="math inline">\(p\bmod n\)</span> 的阶），只由 <span class="math inline">\(p\bmod n\)</span> 决定。</li>
+<li>从“自守”一侧看：<span class="math inline">\(p\mapsto p\bmod n\)</span> 是一个<strong>同余条件</strong>，是关于整数的最朴素的“周期函数”。</li>
+</ul>
+<p>二次互反律是它最早的特例。以 <span class="math inline">\(\Q(\sqrt5)\subset\Q(\zeta_5)\)</span> 为例：<span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\sqrt5)\)</span> 中分裂还是惰性，可以用 <span class="math inline">\(x^2-x-1\)</span> 模 <span class="math inline">\(p\)</span> 有没有根判断（<span class="math inline">\(\frac{1+\sqrt5}2\)</span> 是它的根），python 数出来：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x^2-x-1\)</span> 模 <span class="math inline">\(p\)</span> 的根数</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\bmod5\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>根数是 <span class="math inline">\(2\)</span> 恰好当 <span class="math inline">\(p\equiv\pm1\pmod5\)</span>。一个“看方程有没有根”的问题，答案是“看余数”：这就是<strong>互反律</strong>（reciprocity law）这个名字的来历，也是 Langlands 把整套猜想叫作“互反”的原因。</p>
+<h3 id="s27-4">一维的字典</h3>
+<p>设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(n\)</span> 的 Dirichlet 特征（第 12 章 12.7 节）。它在 <span class="math inline">\((\Z/n\Z)^\times\)</span> 上是一个同态，复合上 <span class="math display">\[\operatorname{Gal}(\overline\Q/\Q)\twoheadrightarrow\operatorname{Gal}(\Q(\zeta_n)/\Q)\cong(\Z/n\Z)^\times\xrightarrow{\ \chi\ }\C^\times\]</span> 就得到一个一维 Galois 表示 <span class="math inline">\(\rho_\chi\)</span>。由“<span class="math inline">\(\operatorname{Frob}_p\mapsto p\bmod n\)</span>”， <span class="math display">\[\rho_\chi(\operatorname{Frob}_p)=\chi(p)\qquad(p\nmid n),\]</span> 所以两边的 <span class="math inline">\(L\)</span> 函数逐个欧拉因子相等： <span class="math display">\[L(s,\rho_\chi)=\prod_{p\nmid n}\frac1{1-\rho_\chi(\operatorname{Frob}_p)p^{-s}}=\prod_{p\nmid n}\frac1{1-\chi(p)p^{-s}}=L(s,\chi).\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（GL₁ 的互反律（Kronecker–Weber + Artin））</span></div>
+<p>【标准】下面三类对象之间有自然的一一对应，对应的对象在每个不整除导子的素数 <span class="math inline">\(p\)</span> 处取同一个值、有同一个 <span class="math inline">\(L\)</span> 函数：</p>
+<ol type="1">
+<li>本原 Dirichlet 特征 <span class="math inline">\(\chi\)</span>；</li>
+<li><span class="math inline">\(\Q\)</span> 上有限阶的 Hecke 特征（idele 类群 <span class="math inline">\(\mathbb A_\Q^\times/\Q^\times\)</span> 的有限阶连续特征）；</li>
+<li>连续同态 <span class="math inline">\(\rho:\operatorname{Gal}(\overline\Q/\Q)\to\C^\times\)</span>。</li>
+</ol>
+<p>(1)<span class="math inline">\(\leftrightarrow\)</span>(3) 的方向：每个 <span class="math inline">\(\rho\)</span> 的核是一个交换扩张，由 Kronecker–Weber 定理（第 20 章 20.5 节）落在某个 <span class="math inline">\(\Q(\zeta_n)\)</span> 里，从而 <span class="math inline">\(\rho\)</span> 来自 <span class="math inline">\((\Z/n\Z)^\times\)</span> 的一个特征。</p>
+</div>
+<ol start="2" type="1">
+<li>在这里只是 (1) 的“adele 化”：第 21 章 21.10 节的 idele 群可以写成 <span class="math inline">\(\mathbb A_\Q^\times=\Q^\times\cdot\big(\R_{&gt;0}\times\prod_p\Z_p^\times\big)\)</span>【标准】，所以 idele 类群的有限阶特征就是 <span class="math inline">\(\prod_p\Z_p^\times\)</span> 的、通过某个 <span class="math inline">\((\Z/n\Z)^\times\)</span> 分解的特征。这个看似多余的改写，换到一般数域 <span class="math inline">\(F\)</span> 上就不多余了：那时 Dirichlet 特征不够用，<strong>Hecke 特征</strong>（idele 类群 <span class="math inline">\(\mathbb A_F^\times/F^\times\)</span> 的连续特征）才是对的对象，而类域论说 <span class="math inline">\(\mathbb A_F^\times/F^\times\)</span> 的有限阶连续特征，恰好对应 <span class="math inline">\(\operatorname{Gal}(\overline\Q/F)\)</span> 的一维表示（Artin 互反律，第 20 章 20.7 节的“一句话版”）【标准】。<span class="math inline">\(GL_1(\mathbb A_F)=\mathbb A_F^\times\)</span>，所以人们说：<strong>类域论就是 <span class="math inline">\(GL_1\)</span> 的 Langlands 纲领</strong>。</li>
+</ol>
+<p><strong>数值例子。</strong> 取模 <span class="math inline">\(5\)</span> 的特征 <span class="math inline">\(\chi(2)=i\)</span>（<span class="math inline">\(2\)</span> 是原根，于是 <span class="math inline">\(\chi(4)=-1\)</span>，<span class="math inline">\(\chi(3)=-i\)</span>）。Frobenius 一侧：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{Frob}_p\in(\Z/5)^\times\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\rho_\chi(\operatorname{Frob}_p)=\chi(p)\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>在 <span class="math inline">\(s=2\)</span> 处，Dirichlet 级数 <span class="math inline">\(\sum_{n\le 2\cdot10^5}\chi(n)n^{-2}\)</span> 与欧拉乘积 <span class="math inline">\(\prod_{p&lt;10^5}(1-\chi(p)p^{-2})^{-1}\)</span> 都给出 <span class="math inline">\(L(2,\chi)\approx0.958716+0.145566\,i\)</span>（python，两者前 <span class="math inline">\(8\)</span> 位一致；只乘 <span class="math inline">\(p&lt;100\)</span> 时是 <span class="math inline">\(0.958678+0.145539\,i\)</span>）。</p>
+<h3 id="s27-5">一个不平凡的等式：<span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span></h3>
+<p>上面的“<span class="math inline">\(L\)</span> 函数相等”在 <span class="math inline">\(GL_1\)</span> 是定义式的同义反复。下面这个就不是了。<span class="math inline">\(\Q(i)\)</span> 的 <strong>Dedekind ζ 函数</strong>是 <span class="math display">\[\zeta_{\Q(i)}(s)=\sum_{\mathfrak a\ne0}\frac1{N(\mathfrak a)^s}=\sum_{n\ge1}\frac{a(n)}{n^s},\qquad a(n)=\#\{\Z[i]\text{ 中范数为 }n\text{ 的理想}\}.\]</span> 它的欧拉因子由 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Z[i]\)</span> 中的分解决定（第 19 章 19.5 节）：<span class="math inline">\(p\equiv1\pmod4\)</span> 分裂成两个范数 <span class="math inline">\(p\)</span> 的素理想，给出 <span class="math inline">\((1-p^{-s})^{-2}\)</span>；<span class="math inline">\(p\equiv3\pmod4\)</span> 惰性，给出 <span class="math inline">\((1-p^{-2s})^{-1}\)</span>；<span class="math inline">\(2=-i(1+i)^2\)</span> 分歧，给出 <span class="math inline">\((1-2^{-s})^{-1}\)</span>。逐项对比 <span class="math inline">\(\zeta(s)L(s,\chi_{-4})\)</span> 的欧拉因子 <span class="math inline">\((1-p^{-s})^{-1}(1-\chi_{-4}(p)p^{-s})^{-1}\)</span>，完全一样【标准】。展开成系数，就是 <span class="math display">\[a(n)=\sum_{d\mid n}\chi_{-4}(d).\]</span> python 核对（<span class="math inline">\(a(n)\)</span> 用 <span class="math inline">\(r_2(n)/4\)</span> 计算，<span class="math inline">\(r_2(n)\)</span> 是把 <span class="math inline">\(n\)</span> 写成两个整数平方和的方法数，因为每个理想恰有 <span class="math inline">\(4\)</span> 个生成元 <span class="math inline">\(\pm\alpha,\pm i\alpha\)</span>）：</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(25\)</span></th>
+<th><span class="math inline">\(65\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a(n)=r_2(n)/4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sum_{d\mid n}\chi_{-4}(d)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>用 Galois 语言说：<span class="math inline">\(\Q(i)/\Q\)</span> 的 Galois 群 <span class="math inline">\(\{1,c\}\)</span> 的正则表示分解成平凡表示 <span class="math inline">\(\mathbf 1\)</span> 加符号表示 <span class="math inline">\(\chi_{-4}\)</span>，所以 <span class="math inline">\(\zeta_{\Q(i)}=L(s,\mathbf 1)L(s,\chi_{-4})\)</span>。27.6 节会看到，这个等式是“函子性”的第一个例子：把 <span class="math inline">\(\Q(i)\)</span> 上的平凡特征“诱导”到 <span class="math inline">\(\Q\)</span> 上。</p>
+<p>同样的等式对证明里的 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 也成立：<span class="math inline">\(\zeta_K(s)=\zeta(s)L(s,\chi_K)\)</span>。<code>grh-lean</code> 在 <code>Lib/CM/ChowlaSelberg</code> 中证明了它（<code>New.QuadField.eulerProd_one_eq_zeta_mul</code>，对实数 <span class="math inline">\(s&gt;1\)</span>），证法正是逐个比较欧拉因子（第 19 章 19.6 节）【代码】。</p>
+<div class="widget" data-wid="ch27-artin"><div class="wcap">交互演示：一维字典：选模 n 与一个 Dirichlet 特征 χ。素数 p 走遍 p≤X，看 Frob_p 落在 (ℤ/n)^× 的哪一格（柱高 = 次数，Chebotarev 预言均匀）、χ(Frob_p)=χ(p) 是单位圆上的哪个方向，以及 L(2,χ) 的欧拉乘积与 Dirichlet 级数如何一致<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>上面的演示与第 20 章的 Frobenius 演示是同一个计数，但多了一层：把每一格染上 <span class="math inline">\(\chi\)</span> 的值以后，“Frobenius 在各格均匀分布”（Chebotarev，即 Dirichlet 定理）就变成“<span class="math inline">\(\sum_{p\le X}\chi(p)\)</span> 相对于 <span class="math inline">\(\pi(X)\)</span> 趋于 <span class="math inline">\(0\)</span>”（非主特征），这正是第 13 章用 <span class="math inline">\(L(1,\chi)\ne0\)</span> 证明的东西。</p>
+<h3 id="s27-6">CM 域上的 Hecke 特征：带“无穷型”的特征</h3>
+<p>数域 <span class="math inline">\(F\ne\Q\)</span> 时，Hecke 特征可以有<strong>无穷部分</strong>，不再是有限阶。最简单的例子在 <span class="math inline">\(F=\Q(i)\)</span>：对与 <span class="math inline">\(2\)</span> 互素的理想 <span class="math inline">\(\mathfrak a\)</span>，它恰有一个生成元 <span class="math inline">\(\alpha=a+bi\)</span> 满足 <span class="math inline">\(\alpha\equiv1\pmod{(2+2i)}\)</span>，具体条件是 <span class="math display">\[b\ \text{偶},\qquad a+b\equiv1\pmod4\]</span> （<span class="math inline">\((2+2i)\)</span> 中的元素是 <span class="math inline">\(c+di\)</span>，<span class="math inline">\(c,d\)</span> 偶且 <span class="math inline">\(c+d\equiv0\pmod4\)</span>；<span class="math inline">\(\Z[i]/(2+2i)\)</span> 的单位群有 <span class="math inline">\(4\)</span> 个元素，恰被 <span class="math inline">\(\pm1,\pm i\)</span> 代表，所以这样的生成元唯一）。令 <span class="math display">\[\psi(\mathfrak a)=\alpha .\]</span> 它是理想群上的乘法函数，<span class="math inline">\(|\psi(\mathfrak a)|=N(\mathfrak a)^{1/2}\)</span>，不是有限阶的。例如 <span class="math inline">\(5=(1+2i)(1-2i)\)</span>，两个素理想的这种生成元是 <span class="math inline">\(-1+2i\)</span> 和 <span class="math inline">\(-1-2i\)</span>；<span class="math inline">\((3)\)</span> 的是 <span class="math inline">\(-3\)</span>（<span class="math inline">\(3\equiv3\)</span>，<span class="math inline">\(-3\equiv1\pmod 4\)</span>）。这种“在主理想上等于 <span class="math inline">\(\alpha\)</span> 本身（或 <span class="math inline">\(\alpha\)</span> 的某个幂）”的 Hecke 特征叫<strong>代数 Hecke 特征</strong>，<span class="math inline">\(\alpha\mapsto\alpha\)</span> 这个指数叫它的<strong>无穷型</strong>（infinity type）【标准】。27.3 节会看到，<span class="math inline">\(\psi\)</span> 就是曲线 <span class="math inline">\(y^2=x^3-x\)</span> 在自守一侧的化身。</p>
+<p>代数 Hecke 特征在 Galois 一侧对应的是一维 <span class="math inline">\(\ell\)</span> 进表示（系数在 <span class="math inline">\(\overline\Q_\ell\)</span> 中，不再是有限阶），这是 Weil、Serre、Taniyama 的经典理论【标准】。<code>grh-lean</code> 把这个 <span class="math inline">\(\ell\)</span> 进特征叫 <strong>avatar</strong>（化身）。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 中的一维字典）</span></div>
+<ul>
+<li>【代码】<code>Lib/ClassField/Global/ArtinReciprocity</code> 的文件头是 <code>Lib</code> 中类域论的总览（第 20 章已转述）。要点：主定理 <code>New.artin_reciprocity</code>；<span class="math inline">\(K(\mu_q)\)</span> 的情形是 <code>New.artin_reciprocity_cyclotomic</code>；总览明说这些结果“代替了局部与整体类域论（只用有限 idele，不用 Weil 群）”、局部 Tate 对偶与 Greenberg–Wiles 公式（只有上循环的不等式，没有完美配对、没有对偶 Selmer 群），以及 Hecke <span class="math inline">\(L\)</span> 函数的延拓（无穷型由整数给出，只对实数 <span class="math inline">\(s\)</span>）。同一总览列出 <code>New.IsHeckeOfType.eulerProd_ne_zero</code>：无穷型由整数给出、<span class="math inline">\(\psi^2\ne1\)</span> 的 Hecke 特征，去掉有限个欧拉因子后的 <span class="math inline">\(L^S(s,\psi)\)</span> 在实数 <span class="math inline">\(s\ge1\)</span> 处不为零。</li>
+<li>【代码】<code>Lib/ClassField/Avatar/LocalGlobalCompatibility</code>：CM 域 <span class="math inline">\(E\)</span> 上代数 Hecke 特征 <span class="math inline">\(\theta\)</span> 的 <span class="math inline">\(\ell\)</span> 进 avatar 的局部–整体相容性，包括 <span class="math inline">\(\ell\)</span> 上方的位（<code>New.GaloisRep.avatarCompatAt_of_hasPrimitiveRoot5040</code>）。相容性 <code>AvatarCompatAt</code> 的内容按原文是：在每个位上 avatar 是 finite type 的，它的跳（jumps）是 <span class="math inline">\(\theta\)</span> 的型的相反数，惯性与几何 Frobenius 通过 <span class="math inline">\(\theta\)</span> 和局部类域论作用。文件头说参考了 Serre 1968 年的《Abelian ℓ-adic representations and elliptic curves》。</li>
+<li>【推断】这里“Frobenius 通过 <span class="math inline">\(\theta\)</span> 作用”就是本节 <span class="math inline">\(\rho_\chi(\operatorname{Frob}_p)=\chi(p)\)</span> 的推广：一维字典在 CM 域上的精确形式。</li>
+</ul>
+</div>
+<h2 id="s27-7">27.3 GL₂：模形式、椭圆曲线与二维 Galois 表示</h2>
+<h3 id="s27-8"><span class="math inline">\(\Delta\)</span> 与 <span class="math inline">\(\tau(p)\)</span></h3>
+<p>第 22 章的 <span class="math inline">\(\Delta(\tau)=q\prod_{n\ge1}(1-q^n)^{24}=\sum\tau(n)q^n\)</span> 是权 <span class="math inline">\(12\)</span> 的尖形式，第 23 章 23.6 节说明它是所有 Hecke 算子 <span class="math inline">\(T_p\)</span> 的公共本征向量，<span class="math inline">\(T_p\Delta=\tau(p)\Delta\)</span>。它的 <span class="math inline">\(L\)</span> 函数有欧拉乘积 <span class="math display">\[L(s,\Delta)=\sum_{n\ge1}\frac{\tau(n)}{n^s}=\prod_p\frac1{1-\tau(p)p^{-s}+p^{11-2s}}\qquad\text{（Mordell，第 23 章 23.6 节）}.\]</span> 分母里的二次式 <span class="math inline">\(X^2-\tau(p)X+p^{11}\)</span> 叫 <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(p\)</span> 处的 <strong>Hecke 多项式</strong>。</p>
+<p>第 26 章 26.3 节已经陈述了 Deligne 的定理【标准】：对每个素数 <span class="math inline">\(\ell\)</span> 有连续表示 <span class="math inline">\(\rho_{\Delta,\ell}:\operatorname{Gal}(\overline\Q/\Q)\to GL_2(\Z_\ell)\)</span>，在 <span class="math inline">\(p\ne\ell\)</span> 处不分歧，并且 <span class="math display">\[\det\big(X-\rho_{\Delta,\ell}(\operatorname{Frob}_p)\big)=X^2-\tau(p)X+p^{11};\]</span> Deligne 后来由 Weil 猜想推出 Ramanujan 猜想 <span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>，即 Hecke 多项式的两根的绝对值都是 <span class="math inline">\(p^{11/2}\)</span>。这里只换一个角度看它：<strong>Hecke 多项式 = Frobenius 的特征多项式</strong>，正是字典的“同一组数”。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(p)\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(4830\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td><span class="math inline">\(534612\)</span></td>
+<td><span class="math inline">\(-577738\)</span></td>
+<td><span class="math inline">\(-6905934\)</span></td>
+<td><span class="math inline">\(10661420\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\tau(p)/(2p^{11/2})\)</span></td>
+<td><span class="math inline">\(-0.265\)</span></td>
+<td><span class="math inline">\(0.299\)</span></td>
+<td><span class="math inline">\(0.346\)</span></td>
+<td><span class="math inline">\(-0.188\)</span></td>
+<td><span class="math inline">\(0.500\)</span></td>
+<td><span class="math inline">\(-0.216\)</span></td>
+<td><span class="math inline">\(-0.590\)</span></td>
+<td><span class="math inline">\(0.494\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>第二行都落在 <span class="math inline">\([-1,1]\)</span> 里（Ramanujan–Deligne），本节末尾会问它们在 <span class="math inline">\([-1,1]\)</span> 里怎样分布。至于 Ramanujan 同余 <span class="math inline">\(\tau(p)\equiv1+p^{11}\pmod{691}\)</span>（第 22 章 22.8 节），用字典的眼光看就是 <span class="math inline">\(\rho_{\Delta,691}\)</span> 模 <span class="math inline">\(691\)</span> 约化后半单化为 <span class="math inline">\(\mathbf 1\oplus\bar\chi^{11}\)</span>，这在第 26 章 26.4 节已经证明，Ribet 方法正是从这种“约化后变成两个一维表示”的现象出发的。</p>
+<h3 id="s27-9">椭圆曲线速成</h3>
+<p><strong>椭圆曲线</strong>（elliptic curve）在这里就是一个方程 <span class="math inline">\(y^2=f(x)\)</span>，<span class="math inline">\(f\)</span> 是无重根的三次整系数多项式（更一般地允许 <span class="math inline">\(y^2+a_1xy+a_3y=x^3+\cdots\)</span> 的形式）。对素数 <span class="math inline">\(p\)</span>，数一数模 <span class="math inline">\(p\)</span> 的解： <span class="math display">\[\#E(\F_p)=1+\#\{(x,y)\in\F_p^2:\ y^2\equiv f(x)\},\]</span> 前面的 <span class="math inline">\(1\)</span> 是“无穷远点”（几何上曲线在射影平面里还多一个点）。定义 <span class="math display">\[a_p=p+1-\#E(\F_p).\]</span> 当 <span class="math inline">\(f\)</span> 模 <span class="math inline">\(p\)</span> 仍无重根（<span class="math inline">\(p\)</span> 是<strong>好约化</strong>素数）时，<span class="math inline">\(a_p\)</span> 是“解的个数偏离 <span class="math inline">\(p+1\)</span> 多少”。对 <span class="math inline">\(y^2=f(x)\)</span> 型且 <span class="math inline">\(p\)</span> 为奇素数，对每个 <span class="math inline">\(x\)</span>，<span class="math inline">\(y\)</span> 的个数是 <span class="math inline">\(1+\left(\frac{f(x)}p\right)\)</span>（第 7 章的 Legendre 符号），所以 <span class="math display">\[a_p=-\sum_{x\bmod p}\left(\frac{f(x)}p\right).\]</span> 这给出一个<strong>完全初等</strong>的算法，下面的表都是这样算的。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hasse 界）</span></div>
+<p>【标准】好约化的 <span class="math inline">\(p\)</span> 处 <span class="math inline">\(|a_p|\le2\sqrt p\)</span>。</p>
+</div>
+<p>和 Ramanujan–Deligne 的形状一样：<span class="math inline">\(a_p/(2\sqrt p)\in[-1,1]\)</span>。这不是巧合：椭圆曲线对应的是权 <span class="math inline">\(2\)</span> 的模形式，<span class="math inline">\(2\sqrt p=2p^{(2-1)/2}\)</span>，而 <span class="math inline">\(\Delta\)</span> 是权 <span class="math inline">\(12\)</span>，<span class="math inline">\(2p^{11/2}=2p^{(12-1)/2}\)</span>。</p>
+<p>在 Galois 一侧，椭圆曲线给出二维 <span class="math inline">\(\ell\)</span> 进表示 <span class="math inline">\(\rho_{E,\ell}\)</span>（作用在 <span class="math inline">\(\ell^k\)</span> 阶挠点组成的“Tate 模” <span class="math inline">\(T_\ell E\)</span> 上），在好约化且 <span class="math inline">\(p\ne\ell\)</span> 处不分歧，并且【标准】 <span class="math display">\[\det\big(X-\rho_{E,\ell}(\operatorname{Frob}_p)\big)=X^2-a_pX+p .\]</span> 所以“数解”这件事本身就是在算一个 Galois 表示的 Frobenius 迹。</p>
+<h3 id="s27-10">例一：11a 与 <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span></h3>
+<p>取 <span class="math inline">\(E:\ y^2+y=x^3-x^2-10x-20\)</span>（文献编号 11a1，坏素数只有 <span class="math inline">\(11\)</span>）。配方 <span class="math inline">\((2y+1)^2=4x^3-4x^2-40x-79\)</span> 后可用上面的 Legendre 和公式。自守一侧取 <span class="math display">\[f(\tau)=\eta(\tau)^2\eta(11\tau)^2=q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2=\sum_{n\ge1}c(n)q^n,\]</span> 它是 <span class="math inline">\(\Gamma_0(11)\)</span> 上权 <span class="math inline">\(2\)</span> 的尖形式（这个空间是一维的）【标准】。python 的对照表：</p>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+<col style="width: 8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(31\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\#E(\F_p)\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+<td><span class="math inline">\(30\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c(p)\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（这是 27.1 节那张表加上点数一行；第 22 章 22.9 节例 4 已对 <span class="math inline">\(p\le19\)</span> 核对过。<span class="math inline">\(p&lt;60\)</span> 全部相等；<span class="math inline">\(p=11\)</span> 是坏素数，那里 <span class="math inline">\(a_{11}=1\)</span> 也对上。）合数处的系数由 Hecke 关系决定，例如 <span class="math inline">\(c(4)=c(2)^2-2=2\)</span>，<span class="math inline">\(c(8)=c(2)c(4)-2c(2)=0\)</span>，与展开式一致。</p>
+<p>再看第一行：除了 <span class="math inline">\(p=11\)</span>，<span class="math inline">\(\#E(\F_p)\)</span> 全是 <span class="math inline">\(5\)</span> 的倍数（python 核对到 <span class="math inline">\(p&lt;5000\)</span>），等价地 <span class="math inline">\(a_p\equiv1+p\pmod5\)</span>。原因是 <span class="math inline">\(E\)</span> 有一个 <span class="math inline">\(5\)</span> 阶的有理点【标准】，于是模 <span class="math inline">\(5\)</span> 的 Galois 表示可约，迹 <span class="math inline">\(\equiv1+p\)</span>。这和 <span class="math inline">\(\Delta\)</span> 的 <span class="math inline">\(691\)</span> 同余是同一个形状，第 26 章的 Ribet 方法正是从这种“模 <span class="math inline">\(\ell\)</span> 可约”出发的。</p>
+<h3 id="s27-11">例二：<span class="math inline">\(y^2=x^3-x\)</span> 与 Hecke 特征</h3>
+<p>取 <span class="math inline">\(E&#39;:\ y^2=x^3-x\)</span>（坏素数只有 <span class="math inline">\(2\)</span>，导子 <span class="math inline">\(32\)</span>）。这条曲线有额外的对称 <span class="math inline">\((x,y)\mapsto(-x,iy)\)</span>，即 <span class="math inline">\(\Z[i]\)</span> 作用在它上面，叫<strong>复乘</strong>（complex multiplication，CM；第 20 章 20.8 节提到过这个词的来历）。</p>
+<p><strong><span class="math inline">\(p\equiv3\pmod4\)</span> 时 <span class="math inline">\(a_p=0\)</span>。</strong> 这有一个一行的证明：<span class="math inline">\(f(x)=x^3-x\)</span> 是奇函数，<span class="math inline">\(\left(\frac{-1}p\right)=-1\)</span>，所以 <span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>，<span class="math inline">\(x\)</span> 与 <span class="math inline">\(-x\)</span> 的项两两抵消（<span class="math inline">\(x=0\)</span> 处 <span class="math inline">\(f=0\)</span>），和为 <span class="math inline">\(0\)</span>。</p>
+<p><strong><span class="math inline">\(p\equiv1\pmod4\)</span> 时。</strong> 写 <span class="math inline">\(p=a^2+b^2\)</span>，<span class="math inline">\(b\)</span> 偶，并按 <span class="math inline">\(a+b\equiv1\pmod4\)</span> 选定 <span class="math inline">\(a\)</span> 的符号，也就是取 <span class="math inline">\(\pi=a+bi\equiv1\pmod{(2+2i)}\)</span>，它正是 27.2 节 <span class="math inline">\(\psi\)</span> 在 <span class="math inline">\(p\)</span> 上方素理想处的值。则【标准】 <span class="math display">\[a_p=2a=\pi+\bar\pi=\psi(\mathfrak p)+\psi(\bar{\mathfrak p}).\]</span></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(17\)</span></th>
+<th><span class="math inline">\(29\)</span></th>
+<th><span class="math inline">\(37\)</span></th>
+<th><span class="math inline">\(41\)</span></th>
+<th><span class="math inline">\(53\)</span></th>
+<th><span class="math inline">\(61\)</span></th>
+<th><span class="math inline">\(73\)</span></th>
+<th><span class="math inline">\(97\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p\)</span>（数点）</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\pi=a+bi\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1+2i\)</span></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(3+2i\)</span></td>
+<td><span class="math inline">\(1+4i\)</span></td>
+<td><span class="math inline">\(-5+2i\)</span></td>
+<td><span class="math inline">\(-1+6i\)</span></td>
+<td><span class="math inline">\(5+4i\)</span></td>
+<td><span class="math inline">\(7+2i\)</span></td>
+<td><span class="math inline">\(-5+6i\)</span></td>
+<td><span class="math inline">\(-3+8i\)</span></td>
+<td><span class="math inline">\(9+4i\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(2a\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span> 的系数</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(-10\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(18\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（python 对 <span class="math inline">\(3\le p&lt;3000\)</span> 核对了“<span class="math inline">\(a_p=2a\)</span>”的规则，对 <span class="math inline">\(n\le300\)</span> 核对了下面的 theta 级数恒等式。）表的最后一行来自权 <span class="math inline">\(2\)</span>、<span class="math inline">\(\Gamma_0(32)\)</span> 上的尖形式 <span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span>，而它又等于一个<strong>带 Hecke 特征的 theta 级数</strong>： <span class="math display">\[\eta(4\tau)^2\eta(8\tau)^2=\sum_{\mathfrak a\,:\ (\mathfrak a,2)=1}\psi(\mathfrak a)\,q^{N(\mathfrak a)}=\sum_{\substack{a+bi:\ b\text{ 偶}\\ a+b\equiv1\ (4)}}a\,q^{a^2+b^2}.\]</span> （右边的虚部 <span class="math inline">\(b\)</span> 因为 <span class="math inline">\(\pm b\)</span> 抵消，只剩实部。）例如 <span class="math inline">\(q^{25}\)</span> 的系数：范数 <span class="math inline">\(25\)</span> 的理想有 <span class="math inline">\((1+2i)^2,(1-2i)^2,(5)\)</span>，<span class="math inline">\(\psi\)</span> 值为 <span class="math inline">\(-3-4i\)</span>、<span class="math inline">\(-3+4i\)</span>、<span class="math inline">\(5\)</span>，和为 <span class="math inline">\(-1\)</span>；展开式里 <span class="math inline">\(q^{25}\)</span> 的系数确实是 <span class="math inline">\(-1\)</span>。于是三方相等： <span class="math display">\[L(E&#39;,s)=L(s,\psi)=L\big(s,\eta(4\tau)^2\eta(8\tau)^2\big).\]</span> 这是 Hecke 的定理（带 Hecke 特征的 theta 级数是模形式）加上 Deuring 的定理（CM 椭圆曲线的 <span class="math inline">\(L\)</span> 函数是 Hecke <span class="math inline">\(L\)</span> 函数）【标准】。用 Langlands 的语言：<span class="math inline">\(\Q(i)\)</span> 上的 <span class="math inline">\(GL_1\)</span> 对象 <span class="math inline">\(\psi\)</span>，经过“诱导”变成 <span class="math inline">\(\Q\)</span> 上的 <span class="math inline">\(GL_2\)</span> 对象；Galois 一侧对应的是把 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> 的一维表示诱导成 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 的二维表示。惰性素数（<span class="math inline">\(p\equiv3\bmod 4\)</span>）处 <span class="math inline">\(a_p=0\)</span>，正是“诱导表示在不属于子群的元素上迹为 <span class="math inline">\(0\)</span>”的反映【标准】。</p>
+<div class="widget" data-wid="ch27-ap"><div class="wcap">交互演示：椭圆曲线的 a_p 与模形式系数：选 11a 或 y²=x³−x，拖动范围。上图是 a_p（点）与 Hasse 界 ±2√p（曲线），下表逐个对照数点得到的 a_p、η 积展开的系数，以及（CM 曲线）p=a²+b² 给出的 2a<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s27-12">模性定理</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（模性定理（Wiles，Taylor–Wiles，Breuil–Conrad–Diamond–Taylor））</span></div>
+<p>【标准】设 <span class="math inline">\(E\)</span> 是 <span class="math inline">\(\Q\)</span> 上导子为 <span class="math inline">\(N\)</span> 的椭圆曲线。则存在 <span class="math inline">\(\Gamma_0(N)\)</span> 上权 <span class="math inline">\(2\)</span> 的正规化 Hecke 本征尖形式 <span class="math inline">\(f=\sum c(n)q^n\)</span>，使得对每个好约化素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(c(p)=a_p(E)\)</span>。等价地，<span class="math inline">\(L(E,s)=L(s,f)\)</span>。</p>
+</div>
+<p>1995 年 Wiles（与 Taylor 合作）证明了半稳定情形，从而证明了 Fermat 大定理；2001 年 Breuil、Conrad、Diamond、Taylor 完成了一般情形【标准】。方法是“<span class="math inline">\(R=T\)</span>”：比较 Galois 表示的形变环 <span class="math inline">\(R\)</span> 与 Hecke 代数 <span class="math inline">\(T\)</span>。<code>grh-lean</code> 的 <code>CONTENTS.md</code> 里有 <code>Lib/GaloisRep/TaylorWiles</code>（“Auxiliary places, base level, integral Hecke algebra and operators at the auxiliary places”），名字取自这一方法中的辅助素数技术【代码】；它在证明中具体做什么，属于第 26 章的范围。</p>
+<h3 id="s27-13">Sato–Tate：<span class="math inline">\(a_p/(2\sqrt p)\)</span> 怎样分布</h3>
+<p>Hasse 界说 <span class="math inline">\(x_p=a_p/(2\sqrt p)\in[-1,1]\)</span>。写 <span class="math inline">\(x_p=\cos\theta_p\)</span>，<span class="math inline">\(\theta_p\in[0,\pi]\)</span>。<span class="math inline">\(\theta_p\)</span> 怎样分布？</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Sato–Tate）</span></div>
+<p>【标准】若 <span class="math inline">\(E/\Q\)</span> <strong>没有</strong>复乘，则 <span class="math inline">\(\theta_p\)</span> 按密度 <span class="math inline">\(\frac2\pi\sin^2\theta\)</span> 分布；等价地，<span class="math inline">\(x_p\)</span> 按密度 <span class="math inline">\(\frac2\pi\sqrt{1-x^2}\)</span>（半圆律）分布。这由 Clozel、Harris、Shepherd-Barron、Taylor 等人在 2008–2011 年证明；同样的结论对 <span class="math inline">\(\tau(p)/(2p^{11/2})\)</span> 也成立。</p>
+<p>若 <span class="math inline">\(E\)</span> <strong>有</strong>复乘（如 <span class="math inline">\(y^2=x^3-x\)</span>），则一半的素数（惰性的那一半）<span class="math inline">\(x_p=0\)</span>，另一半的 <span class="math inline">\(\theta_p\)</span> 在 <span class="math inline">\([0,\pi]\)</span> 上均匀分布，即 <span class="math inline">\(x_p\)</span> 按 <span class="math inline">\(\frac1{2\pi\sqrt{1-x^2}}\)</span> 加上 <span class="math inline">\(0\)</span> 处质量 <span class="math inline">\(\frac12\)</span> 分布（这一情形由 Hecke 特征 <span class="math inline">\(L\)</span> 函数的性质即可得到）。</p>
+</div>
+<p>CM 情形的“均匀”有一个看得见的理由：<span class="math inline">\(\pi=\sqrt p\,e^{i\theta}\)</span>，<span class="math inline">\(x_p=\cos\theta\)</span>，而 Gauss 整数 <span class="math inline">\(\pi\)</span> 的辐角在圆周上是均匀分布的（Hecke 证明的“角度均匀分布”）【标准】。python 对 <span class="math inline">\(p&lt;20000\)</span> 的统计（去掉坏素数 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(11\)</span>，共 <span class="math inline">\(2260\)</span> 个素数）：</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x_p\)</span> 所在区间</th>
+<th><span class="math inline">\([-1,-.8)\)</span></th>
+<th><span class="math inline">\([-.8,-.6)\)</span></th>
+<th><span class="math inline">\([-.6,-.4)\)</span></th>
+<th><span class="math inline">\([-.4,-.2)\)</span></th>
+<th><span class="math inline">\([-.2,0)\)</span></th>
+<th><span class="math inline">\([0,.2)\)</span></th>
+<th><span class="math inline">\([.2,.4)\)</span></th>
+<th><span class="math inline">\([.4,.6)\)</span></th>
+<th><span class="math inline">\([.6,.8)\)</span></th>
+<th><span class="math inline">\([.8,1]\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11a 实际比例</td>
+<td><span class="math inline">\(.049\)</span></td>
+<td><span class="math inline">\(.083\)</span></td>
+<td><span class="math inline">\(.112\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.128\)</span></td>
+<td><span class="math inline">\(.130\)</span></td>
+<td><span class="math inline">\(.117\)</span></td>
+<td><span class="math inline">\(.106\)</span></td>
+<td><span class="math inline">\(.096\)</span></td>
+<td><span class="math inline">\(.052\)</span></td>
+</tr>
+<tr class="even">
+<td>半圆律预测</td>
+<td><span class="math inline">\(.052\)</span></td>
+<td><span class="math inline">\(.090\)</span></td>
+<td><span class="math inline">\(.110\)</span></td>
+<td><span class="math inline">\(.121\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.126\)</span></td>
+<td><span class="math inline">\(.121\)</span></td>
+<td><span class="math inline">\(.110\)</span></td>
+<td><span class="math inline">\(.090\)</span></td>
+<td><span class="math inline">\(.052\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-x\)</span> 实际比例</td>
+<td><span class="math inline">\(.099\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.040\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.535\)</span></td>
+<td><span class="math inline">\(.031\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.044\)</span></td>
+<td><span class="math inline">\(.104\)</span></td>
+</tr>
+<tr class="even">
+<td>CM 律预测</td>
+<td><span class="math inline">\(.102\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.032\)</span></td>
+<td><span class="math inline">\(.532\)</span></td>
+<td><span class="math inline">\(.033\)</span></td>
+<td><span class="math inline">\(.037\)</span></td>
+<td><span class="math inline">\(.045\)</span></td>
+<td><span class="math inline">\(.102\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(x_p=0\)</span> 算进 <span class="math inline">\([0,.2)\)</span>。11a 中 <span class="math inline">\(x_p=0\)</span> 的比例只有 <span class="math inline">\(0.010\)</span>，CM 曲线是 <span class="math inline">\(0.502\)</span>。）</p>
+<figure>
+<svg viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<text x="180.0" y="14" text-anchor="middle" font-size="12">11a（非 CM）：p&lt;20000，去掉 2、11，共 2260 个素数</text> <line x1="20" y1="204" x2="340" y2="204" stroke="#1f2328"/> <rect x="20.5" y="180.2" width="15.0" height="23.8" fill="#c2620c" opacity="0.75"/> <rect x="36.5" y="158.2" width="15.0" height="45.8" fill="#c2620c" opacity="0.75"/> <rect x="52.5" y="144.4" width="15.0" height="59.6" fill="#c2620c" opacity="0.75"/> <rect x="68.5" y="145.7" width="15.0" height="58.3" fill="#c2620c" opacity="0.75"/> <rect x="84.5" y="122.5" width="15.0" height="81.5" fill="#c2620c" opacity="0.75"/> <rect x="100.5" y="126.3" width="15.0" height="77.7" fill="#c2620c" opacity="0.75"/> <rect x="116.5" y="115.0" width="15.0" height="89.0" fill="#c2620c" opacity="0.75"/> <rect x="132.5" y="114.4" width="15.0" height="89.6" fill="#c2620c" opacity="0.75"/> <rect x="148.5" y="111.2" width="15.0" height="92.8" fill="#c2620c" opacity="0.75"/> <rect x="164.5" y="115.6" width="15.0" height="88.4" fill="#c2620c" opacity="0.75"/> <rect x="180.5" y="108.1" width="15.0" height="95.9" fill="#c2620c" opacity="0.75"/> <rect x="196.5" y="115.6" width="15.0" height="88.4" fill="#c2620c" opacity="0.75"/> <rect x="212.5" y="120.0" width="15.0" height="84.0" fill="#c2620c" opacity="0.75"/> <rect x="228.5" y="122.5" width="15.0" height="81.5" fill="#c2620c" opacity="0.75"/> <rect x="244.5" y="121.3" width="15.0" height="82.7" fill="#c2620c" opacity="0.75"/> <rect x="260.5" y="136.9" width="15.0" height="67.1" fill="#c2620c" opacity="0.75"/> <rect x="276.5" y="132.5" width="15.0" height="71.5" fill="#c2620c" opacity="0.75"/> <rect x="292.5" y="138.8" width="15.0" height="65.2" fill="#c2620c" opacity="0.75"/> <rect x="308.5" y="155.7" width="15.0" height="48.3" fill="#c2620c" opacity="0.75"/> <rect x="324.5" y="178.3" width="15.0" height="25.7" fill="#c2620c" opacity="0.75"/> <polyline points="21.6,191.3 23.2,186.1 24.8,182.1 26.4,178.7 28.0,175.8 29.6,173.2 31.2,170.9 32.8,168.7 34.4,166.6 36.0,164.7 37.6,162.9 39.2,161.2 40.8,159.5 42.4,158.0 44.0,156.5 45.6,155.1 47.2,153.7 48.8,152.4 50.4,151.1 52.0,149.9 53.6,148.7 55.2,147.6 56.8,146.5 58.4,145.4 60.0,144.3 61.6,143.3 63.2,142.4 64.8,141.4 66.4,140.5 68.0,139.6 69.6,138.7 71.2,137.9 72.8,137.0 74.4,136.2 76.0,135.5 77.6,134.7 79.2,134.0 80.8,133.2 82.4,132.5 84.0,131.8 85.6,131.2 87.2,130.5 88.8,129.9 90.4,129.3 92.0,128.7 93.6,128.1 95.2,127.5 96.8,127.0 98.4,126.4 100.0,125.9 101.6,125.4 103.2,124.9 104.8,124.4 106.4,123.9 108.0,123.5 109.6,123.0 111.2,122.6 112.8,122.2 114.4,121.7 116.0,121.3 117.6,121.0 119.2,120.6 120.8,120.2 122.4,119.9 124.0,119.5 125.6,119.2 127.2,118.9 128.8,118.6 130.4,118.3 132.0,118.0 133.6,117.7 135.2,117.4 136.8,117.2 138.4,116.9 140.0,116.7 141.6,116.4 143.2,116.2 144.8,116.0 146.4,115.8 148.0,115.6 149.6,115.5 151.2,115.3 152.8,115.1 154.4,115.0 156.0,114.8 157.6,114.7 159.2,114.6 160.8,114.5 162.4,114.4 164.0,114.3 165.6,114.2 167.2,114.1 168.8,114.0 170.4,114.0 172.0,113.9 173.6,113.9 175.2,113.9 176.8,113.8 178.4,113.8 180.0,113.8 181.6,113.8 183.2,113.8 184.8,113.9 186.4,113.9 188.0,113.9 189.6,114.0 191.2,114.0 192.8,114.1 194.4,114.2 196.0,114.3 197.6,114.4 199.2,114.5 200.8,114.6 202.4,114.7 204.0,114.8 205.6,115.0 207.2,115.1 208.8,115.3 210.4,115.5 212.0,115.6 213.6,115.8 215.2,116.0 216.8,116.2 218.4,116.4 220.0,116.7 221.6,116.9 223.2,117.2 224.8,117.4 226.4,117.7 228.0,118.0 229.6,118.3 231.2,118.6 232.8,118.9 234.4,119.2 236.0,119.5 237.6,119.9 239.2,120.2 240.8,120.6 242.4,121.0 244.0,121.3 245.6,121.7 247.2,122.2 248.8,122.6 250.4,123.0 252.0,123.5 253.6,123.9 255.2,124.4 256.8,124.9 258.4,125.4 260.0,125.9 261.6,126.4 263.2,127.0 264.8,127.5 266.4,128.1 268.0,128.7 269.6,129.3 271.2,129.9 272.8,130.5 274.4,131.2 276.0,131.8 277.6,132.5 279.2,133.2 280.8,134.0 282.4,134.7 284.0,135.5 285.6,136.2 287.2,137.0 288.8,137.9 290.4,138.7 292.0,139.6 293.6,140.5 295.2,141.4 296.8,142.4 298.4,143.3 300.0,144.3 301.6,145.4 303.2,146.5 304.8,147.6 306.4,148.7 308.0,149.9 309.6,151.1 311.2,152.4 312.8,153.7 314.4,155.1 316.0,156.5 317.6,158.0 319.2,159.5 320.8,161.2 322.4,162.9 324.0,164.7 325.6,166.6 327.2,168.7 328.8,170.9 330.4,173.2 332.0,175.8 333.6,178.7 335.2,182.1 336.8,186.1 338.4,191.3" fill="none" stroke="#1d4ed8" stroke-width="1.6"/> <text x="20.0" y="217" text-anchor="middle" font-size="10">-1</text> <text x="100.0" y="217" text-anchor="middle" font-size="10">-0.5</text> <text x="180.0" y="217" text-anchor="middle" font-size="10">0</text> <text x="260.0" y="217" text-anchor="middle" font-size="10">0.5</text> <text x="340.0" y="217" text-anchor="middle" font-size="10">1</text> <text x="540.0" y="14" text-anchor="middle" font-size="12">y²=x³−x（CM）：同样的素数</text> <line x1="380" y1="204" x2="700" y2="204" stroke="#1f2328"/> <rect x="380.5" y="110.0" width="15.0" height="94.0" fill="#c2620c" opacity="0.75"/> <rect x="396.5" y="158.2" width="15.0" height="45.8" fill="#c2620c" opacity="0.75"/> <rect x="412.5" y="171.4" width="15.0" height="32.6" fill="#c2620c" opacity="0.75"/> <rect x="428.5" y="172.7" width="15.0" height="31.3" fill="#c2620c" opacity="0.75"/> <rect x="444.5" y="173.3" width="15.0" height="30.7" fill="#c2620c" opacity="0.75"/> <rect x="460.5" y="178.3" width="15.0" height="25.7" fill="#c2620c" opacity="0.75"/> <rect x="476.5" y="178.9" width="15.0" height="25.1" fill="#c2620c" opacity="0.75"/> <rect x="492.5" y="182.7" width="15.0" height="21.3" fill="#c2620c" opacity="0.75"/> <rect x="508.5" y="182.1" width="15.0" height="21.9" fill="#c2620c" opacity="0.75"/> <rect x="524.5" y="178.9" width="15.0" height="25.1" fill="#c2620c" opacity="0.75"/> <rect x="540.5" y="34.0" width="15.0" height="170.0" fill="#c2620c" opacity="0.75"/> <text x="548.0" y="31.0" text-anchor="middle" font-size="9">5.2</text> <rect x="556.5" y="179.6" width="15.0" height="24.4" fill="#c2620c" opacity="0.75"/> <rect x="572.5" y="180.8" width="15.0" height="23.2" fill="#c2620c" opacity="0.75"/> <rect x="588.5" y="183.9" width="15.0" height="20.1" fill="#c2620c" opacity="0.75"/> <rect x="604.5" y="175.2" width="15.0" height="28.8" fill="#c2620c" opacity="0.75"/> <rect x="620.5" y="180.8" width="15.0" height="23.2" fill="#c2620c" opacity="0.75"/> <rect x="636.5" y="179.6" width="15.0" height="24.4" fill="#c2620c" opacity="0.75"/> <rect x="652.5" y="166.4" width="15.0" height="37.6" fill="#c2620c" opacity="0.75"/> <rect x="668.5" y="157.6" width="15.0" height="46.4" fill="#c2620c" opacity="0.75"/> <rect x="684.5" y="102.5" width="15.0" height="101.5" fill="#c2620c" opacity="0.75"/> <polyline points="381.6,44.2 383.2,90.7 384.8,111.3 386.4,123.5 388.0,131.8 389.6,137.9 391.2,142.7 392.8,146.5 394.4,149.6 396.0,152.3 397.6,154.6 399.2,156.5 400.8,158.3 402.4,159.8 404.0,161.2 405.6,162.4 407.2,163.6 408.8,164.6 410.4,165.6 412.0,166.4 413.6,167.2 415.2,168.0 416.8,168.7 418.4,169.3 420.0,169.9 421.6,170.5 423.2,171.0 424.8,171.5 426.4,172.0 428.0,172.4 429.6,172.8 431.2,173.2 432.8,173.6 434.4,174.0 436.0,174.3 437.6,174.7 439.2,175.0 440.8,175.3 442.4,175.5 444.0,175.8 445.6,176.1 447.2,176.3 448.8,176.6 450.4,176.8 452.0,177.0 453.6,177.2 455.2,177.4 456.8,177.6 458.4,177.8 460.0,178.0 461.6,178.1 463.2,178.3 464.8,178.5 466.4,178.6 468.0,178.8 469.6,178.9 471.2,179.0 472.8,179.2 474.4,179.3 476.0,179.4 477.6,179.5 479.2,179.6 480.8,179.7 482.4,179.8 484.0,179.9 485.6,180.0 487.2,180.1 488.8,180.2 490.4,180.3 492.0,180.4 493.6,180.4 495.2,180.5 496.8,180.6 498.4,180.7 500.0,180.7 501.6,180.8 503.2,180.8 504.8,180.9 506.4,180.9 508.0,181.0 509.6,181.0 511.2,181.1 512.8,181.1 514.4,181.2 516.0,181.2 517.6,181.2 519.2,181.3 520.8,181.3 522.4,181.3 524.0,181.3 525.6,181.4 527.2,181.4 528.8,181.4 530.4,181.4 532.0,181.4 533.6,181.4 535.2,181.4 536.8,181.4 538.4,181.5 540.0,181.5 541.6,181.5 543.2,181.4 544.8,181.4 546.4,181.4 548.0,181.4 549.6,181.4 551.2,181.4 552.8,181.4 554.4,181.4 556.0,181.3 557.6,181.3 559.2,181.3 560.8,181.3 562.4,181.2 564.0,181.2 565.6,181.2 567.2,181.1 568.8,181.1 570.4,181.0 572.0,181.0 573.6,180.9 575.2,180.9 576.8,180.8 578.4,180.8 580.0,180.7 581.6,180.7 583.2,180.6 584.8,180.5 586.4,180.4 588.0,180.4 589.6,180.3 591.2,180.2 592.8,180.1 594.4,180.0 596.0,179.9 597.6,179.8 599.2,179.7 600.8,179.6 602.4,179.5 604.0,179.4 605.6,179.3 607.2,179.2 608.8,179.0 610.4,178.9 612.0,178.8 613.6,178.6 615.2,178.5 616.8,178.3 618.4,178.1 620.0,178.0 621.6,177.8 623.2,177.6 624.8,177.4 626.4,177.2 628.0,177.0 629.6,176.8 631.2,176.6 632.8,176.3 634.4,176.1 636.0,175.8 637.6,175.5 639.2,175.3 640.8,175.0 642.4,174.7 644.0,174.3 645.6,174.0 647.2,173.6 648.8,173.2 650.4,172.8 652.0,172.4 653.6,172.0 655.2,171.5 656.8,171.0 658.4,170.5 660.0,169.9 661.6,169.3 663.2,168.7 664.8,168.0 666.4,167.2 668.0,166.4 669.6,165.6 671.2,164.6 672.8,163.6 674.4,162.4 676.0,161.2 677.6,159.8 679.2,158.3 680.8,156.5 682.4,154.6 684.0,152.3 685.6,149.6 687.2,146.5 688.8,142.7 690.4,137.9 692.0,131.8 693.6,123.5 695.2,111.3 696.8,90.7 698.4,44.2" fill="none" stroke="#1d4ed8" stroke-width="1.6"/> <text x="380.0" y="217" text-anchor="middle" font-size="10">-1</text> <text x="460.0" y="217" text-anchor="middle" font-size="10">-0.5</text> <text x="540.0" y="217" text-anchor="middle" font-size="10">0</text> <text x="620.0" y="217" text-anchor="middle" font-size="10">0.5</text> <text x="700.0" y="217" text-anchor="middle" font-size="10">1</text>
+</svg>
+<figcaption>
+图 27.2　a_p/(2√p) 的直方图（纵轴是密度，p&lt;20000）。左：非 CM 曲线 11a，蓝线是半圆律 (2/π)√(1−x²)。右：CM 曲线 y²=x³−x，0 附近的柱（顶端数字是被截断的高度）装着惰性素数的那一半，蓝线是另一半的密度 1/(2π√(1−x²))
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch27-st"><div class="wcap">交互演示：Sato–Tate：把 X 拉大，看 a_p/(2√p) 的直方图怎样贴近理论曲线。非 CM（11a、Δ）贴近半圆律，CM（y²=x³−x）是 0 处的一根高柱加两端翘起的反正弦形<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>半圆律在 Langlands 纲领里的位置值得一提：它的证明要用到 <span class="math inline">\(\rho_{E,\ell}\)</span> 的所有对称幂 <span class="math inline">\(\operatorname{Sym}^n\rho_{E,\ell}\)</span> 的 <span class="math inline">\(L\)</span> 函数在 <span class="math inline">\(\operatorname{Re}s\ge1\)</span> 上的性质，而这来自把 <span class="math inline">\(\operatorname{Sym}^n\)</span> 搬到自守一侧（“潜在自守性”），是 27.6 节函子性的一个实例【标准】。</p>
+<h2 id="s27-14">27.4 字典的精确形式：Hecke 多项式 = Frobenius 的特征多项式</h2>
+<h3 id="s27-15">不分歧处的数据：Satake 参数</h3>
+<p>上一节的三个例子有共同的骨架。自守一侧的对象（用表示论的语言叫<strong>自守表示</strong> <span class="math inline">\(\pi\)</span>，第 24 章的 Hecke 本征形式生成的表示就是例子）在几乎所有素数 <span class="math inline">\(p\)</span> 处是“不分歧的”（spherical，即在 <span class="math inline">\(p\)</span> 处没有水平），那里它的全部信息是 Hecke 算子的本征值，可以打包成一个 <span class="math inline">\(n\)</span> 次多项式 <span class="math display">\[P_p(X)=(X-\alpha_{1,p})\cdots(X-\alpha_{n,p}),\]</span> 叫 <strong>Hecke 多项式</strong>；无序的根组 <span class="math inline">\(\{\alpha_{i,p}\}\)</span>（等价地 <span class="math inline">\(GL_n(\C)\)</span> 中一个半单共轭类）叫 <strong>Satake 参数</strong>【标准】。局部 <span class="math inline">\(L\)</span> 因子是 <span class="math inline">\(\prod_i(1-\alpha_{i,p}p^{-s})^{-1}\)</span>。对 <span class="math inline">\(GL_2\)</span>：<span class="math inline">\(\Delta\)</span> 的 <span class="math inline">\(P_p=X^2-\tau(p)X+p^{11}\)</span>，11a 的 <span class="math inline">\(P_p=X^2-a_pX+p\)</span>。</p>
+<p>例如 <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(p=2\)</span>：<span class="math inline">\(X^2+24X+2048\)</span> 的判别式 <span class="math inline">\(576-8192=-7616&lt;0\)</span>，两根 <span class="math inline">\(-12\pm i\sqrt{1904}\)</span> 共轭，绝对值的平方 <span class="math inline">\(144+1904=2048=2^{11}\)</span>。这就是 <span class="math inline">\(p=2\)</span> 处的 Ramanujan–Deligne 等式 <span class="math inline">\(|\alpha|=p^{11/2}\)</span>。</p>
+<p><strong>两个数怎么装下一整列系数。</strong> 说“<span class="math inline">\(\pi_p\)</span> 的全部信息就是 Satake 参数”，可以亲手验证。把局部 <span class="math inline">\(L\)</span> 因子按 <span class="math inline">\(X=p^{-s}\)</span> 展开成几何级数之积： <span class="math display">\[\frac1{(1-\alpha X)(1-\beta X)}=\sum_{k\ge0}h_k X^k,\qquad h_k=\alpha^k+\alpha^{k-1}\beta+\cdots+\beta^k .\]</span> 它是 <span class="math inline">\(L\)</span> 函数里所有 <span class="math inline">\(p^k\)</span> 项的系数 <span class="math inline">\(c(p^k)\)</span>。所以只要知道 <span class="math inline">\(\alpha,\beta\)</span> 两个数，<span class="math inline">\(c(p),c(p^2),c(p^3),\dots\)</span> 全部确定。以 11a 在 <span class="math inline">\(p=2\)</span> 为例，<span class="math inline">\(X^2+2X+2\)</span> 的根是 <span class="math inline">\(\alpha,\beta=-1\pm i\)</span>：</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(9\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(h_k(-1+i,-1-i)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-4\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(-8\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(-32\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span> 中 <span class="math inline">\(q^{2^k}\)</span> 的系数</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-4\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(-8\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(-32\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（python 展开到 <span class="math inline">\(q^{600}\)</span> 核对。）这里还藏着一个规律：<span class="math inline">\((-1+i)^2=-2i\)</span>，所以 <span class="math inline">\(\alpha^8=\beta^8=16\)</span>，于是 <span class="math inline">\(h_{k+8}=16h_k\)</span>，表中 <span class="math inline">\(c(256)=16c(1)\)</span>、<span class="math inline">\(c(512)=16c(2)\)</span> 正是如此。从递推 <span class="math inline">\(h_{k+1}=a_p h_k-p\,h_{k-1}\)</span>（习题 5 用过）看不出这件事，从“两个根”看却一目了然：这就是把 Hecke 本征值打包成 Satake 参数的好处。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（Satake 参数的两种归一化）</span></div>
+<p>文献里 Satake 参数有两种写法，混用是常见的困惑来源。上面用的是<strong>算术归一化</strong>：<span class="math inline">\(\alpha\beta=p^{k-1}\)</span>，<span class="math inline">\(|\alpha|=p^{(k-1)/2}\)</span>，好处是 <span class="math inline">\(\alpha+\beta=c(p)\)</span> 是整数。另一种是<strong>酉归一化</strong>：除以 <span class="math inline">\(p^{(k-1)/2}\)</span>，令 <span class="math inline">\(\alpha&#39;=\alpha/p^{(k-1)/2}\)</span>，这时 Ramanujan–Deligne 等价于“<span class="math inline">\(\alpha&#39;,\beta&#39;\)</span> 落在单位圆上”，写成 <span class="math inline">\(e^{\pm i\theta_p}\)</span>，<span class="math inline">\(\theta_p\)</span> 正是 27.3 节 Sato–Tate 里的角。11a 在 <span class="math inline">\(p=2\)</span>：<span class="math inline">\(\alpha&#39;=(-1+i)/\sqrt2=e^{3\pi i/4}\)</span>，<span class="math inline">\(\cos\frac{3\pi}4=-0.7071=a_2/(2\sqrt2)\)</span>。表示论文献（局部 Langlands、迹公式）多用酉归一化，算术文献（Galois 表示）多用算术归一化，两者差一个 <span class="math inline">\(|\cdot|^{(k-1)/2}\)</span> 的扭。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么 Hecke 算子会“认识” Frobenius）</span></div>
+<p>两者都是“只看素数 <span class="math inline">\(p\)</span> 处”的操作。第 23 章 23.6 节的 <span class="math inline">\(T_p\)</span> 把一个格换成它的 <span class="math inline">\(p+1\)</span> 个指数为 <span class="math inline">\(p\)</span> 的子格再求平均；而在椭圆曲线上，指数为 <span class="math inline">\(p\)</span> 的子格对应 <span class="math inline">\(p+1\)</span> 个 <span class="math inline">\(p\)</span> 阶子群，模 <span class="math inline">\(p\)</span> 约化以后，其中一个是 Frobenius 映射的核，其余 <span class="math inline">\(p\)</span> 个与 Frobenius 的“转置”有关。Eichler–Shimura 同余关系（27.7 节）把这句直观话变成了等式“<span class="math inline">\(T_p=\operatorname{Frob}+\operatorname{Frob}\)</span> 的转置”，于是 <span class="math inline">\(T_p\)</span> 的本征值等于 <span class="math inline">\(\operatorname{Frob}_p\)</span> 的迹【标准】。</p>
+</div>
+<h3 id="s27-16">猜想与已知情形</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Langlands 互反猜想（GL_n，粗略形式））</span></div>
+<p>【标准】设 <span class="math inline">\(\pi\)</span> 是 <span class="math inline">\(GL_n(\mathbb A_\Q)\)</span> 的一个“代数的”尖自守表示。对每个素数 <span class="math inline">\(\ell\)</span>（和一个同构 <span class="math inline">\(\iota:\C\cong\overline\Q_\ell\)</span>），应存在连续的半单表示 <span class="math inline">\(\rho_{\pi,\ell}:\operatorname{Gal}(\overline\Q/\Q)\to GL_n(\overline\Q_\ell)\)</span>，使得对几乎所有 <span class="math inline">\(p\)</span>：<span class="math inline">\(\rho_{\pi,\ell}\)</span> 在 <span class="math inline">\(p\)</span> 处不分歧，且 <span class="math display">\[\det\big(X-\rho_{\pi,\ell}(\operatorname{Frob}_p)\big)=\iota\,P_p(X).\]</span> 反过来（Fontaine–Mazur 猜想），“几何的”不可约 <span class="math inline">\(\ell\)</span> 进表示都应当这样来自某个 <span class="math inline">\(\pi\)</span>。</p>
+</div>
+<p>已知的情形（都是【标准】）：<span class="math inline">\(n=1\)</span> 是类域论；<span class="math inline">\(n=2\)</span>、<span class="math inline">\(\pi\)</span> 来自权 <span class="math inline">\(k\ge2\)</span> 的全纯 Hecke 本征形式时，<span class="math inline">\(\rho_{\pi,\ell}\)</span> 由 Eichler–Shimura（<span class="math inline">\(k=2\)</span>）和 Deligne（<span class="math inline">\(k\ge2\)</span>）构造，<span class="math inline">\(k=1\)</span> 由 Deligne–Serre 构造；在 CM 域上，对<strong>共轭自对偶</strong>的正则代数尖表示，Galois 表示由 Clozel、Kottwitz、Harris–Taylor、Shin、Chenevier–Harris 等人构造。在标准文献里，酉群上的 Hecke 本征形式经过 base change 到 <span class="math inline">\(GL_n\)</span> 正好落进最后这一类【标准】。GRH 证明需要的是定号酉群上本征形式的 Galois 表示，<code>grh-lean</code> 证明了它们是共轭自对偶的（本节末尾的 <code>isConjSelfDual_of_attached</code>）【代码】；所以证明用到的正是“共轭自对偶”这一类的类比，但 <code>Lib</code> 并不经过 <span class="math inline">\(GL_n\)</span> 上的这些定理，而是自己构造一个弱化版本（下文与 27.7 节）【推断】。</p>
+<p>两侧各有一个“由几乎所有 <span class="math inline">\(p\)</span> 处的数据决定”的定理，字典才说得通：</p>
+<ul>
+<li>Galois 一侧：半单表示由 <span class="math inline">\(\operatorname{tr}\rho(\operatorname{Frob}_p)\)</span>（<span class="math inline">\(p\)</span> 取遍一个密度为 <span class="math inline">\(1\)</span> 的集合）决定。理由是 Chebotarev（第 20 章 20.7 节）说 Frobenius 元在 Galois 群中稠密，再加上“半单表示由迹决定”（Brauer–Nesbitt）【标准】。</li>
+<li>自守一侧：<span class="math inline">\(GL_n\)</span> 的尖表示由几乎所有 <span class="math inline">\(p\)</span> 处的 <span class="math inline">\(\pi_p\)</span> 决定（强重数一定理，Jacquet–Shalika、Piatetski-Shapiro）【标准】。</li>
+</ul>
+<div class="box warn"><div class="bl">注意<span class="bt">（三个常见误解）</span></div>
+<ol type="1">
+<li>“对应”只要求<strong>几乎所有</strong> <span class="math inline">\(p\)</span> 处匹配，坏素数（11a 的 <span class="math inline">\(11\)</span>、<span class="math inline">\(y^2=x^3-x\)</span> 的 <span class="math inline">\(2\)</span>、<span class="math inline">\(\rho_{\pi,\ell}\)</span> 的 <span class="math inline">\(\ell\)</span>）要另行处理（27.5、27.8 节）。</li>
+<li>一个 <span class="math inline">\(\pi\)</span> 对应的不是一个表示，而是<strong>一族</strong>：每个 <span class="math inline">\(\ell\)</span> 一个 <span class="math inline">\(\rho_{\pi,\ell}\)</span>。它们的矩阵系数活在不同的 <span class="math inline">\(\ell\)</span> 进域里，彼此没法直接比较，但 Frobenius 的特征多项式都是同一个整系数（或代数整数系数）多项式 <span class="math inline">\(P_p\)</span>。这叫“相容系”（compatible system）【标准】。</li>
+<li>Galois 表示不是 Galois 群本身。<span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 太大，没法“写出来”；表示是用矩阵去“拍它的照片”，而 Langlands 说这些照片恰好可以从模形式里读出来。</li>
+</ol>
+</div>
+<h3 id="s27-17">grh-lean 的弱化版本</h3>
+<p>GUIDE 第 30 行原文的例子正好在这里【代码】：<code>Lib</code> 中的 Galois 表示<strong>只对大多数 Frobenius 元匹配 Hecke 多项式</strong>（“for most Frobenii only, up to each η &gt; 0”，<code>GaloisRep.Attached</code>），<strong>局部多项式只“消灭”而不必是特征多项式</strong>（“local polynomials only kill and need not be characteristic”），并且<strong>不构造 Weil–Deligne 表示</strong>。“消灭”的意思是 <span class="math inline">\(P(\rho(g))=0\)</span>，比“<span class="math inline">\(P\)</span> 等于特征多项式”弱。</p>
+<p>为什么弱化版够用？上面的“由几乎所有 <span class="math inline">\(p\)</span> 决定”给了提示：只要匹配的 Frobenius 足够稠密，连续性就能把关系推到所有群元上。第 26 章 26.3 节的注已经引过一个具体例子【代码】：<code>New/Congruences/GaloisRepresentations/AttachedRepresentations</code> 中的 <code>New.Selmer.isConjSelfDual_of_attached</code>（附着于 Hecke 本征形式的 <span class="math inline">\(n\)</span> 维表示满足 <span class="math inline">\(\operatorname{tr}r(g^c)=\chi(g)^{n-1}\operatorname{tr}r(g^{-1})\)</span>，<span class="math inline">\(\chi\)</span> 是逆分圆特征）先在大多数 Frobenius 上得到关系，再沿滤子 <code>New.mostFrobeniiAt</code> 推到每个 <span class="math inline">\(g\)</span>。这正是“稠密 + 连续”的论证。</p>
+<h2 id="s27-18">27.5 局部 Langlands：一句话版</h2>
+<p>把目光从“整体”（<span class="math inline">\(\Q\)</span>）收缩到一个素数 <span class="math inline">\(p\)</span>（局部域 <span class="math inline">\(\Q_p\)</span>，第 21 章），字典仍然存在：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（GL_n 的局部 Langlands 对应（Harris–Taylor，Henniart））</span></div>
+<p>【标准】设 <span class="math inline">\(F\)</span> 是 <span class="math inline">\(\Q_p\)</span> 的有限扩张。<span class="math inline">\(GL_n(F)\)</span> 的不可约光滑表示，与 <span class="math inline">\(F\)</span> 的 Weil 群 <span class="math inline">\(W_F\)</span> 的 <span class="math inline">\(n\)</span> 维 Frobenius 半单 Weil–Deligne 表示之间，有唯一的一一对应，它保持（成对的）<span class="math inline">\(L\)</span> 因子与 <span class="math inline">\(\varepsilon\)</span> 因子。</p>
+</div>
+<p><strong>一个具体的 <span class="math inline">\(n=1\)</span> 例子。</strong> 取 27.2 节模 <span class="math inline">\(5\)</span> 的特征 <span class="math inline">\(\chi\)</span>（<span class="math inline">\(\chi(2)=i\)</span>），看它在各个 <span class="math inline">\(\Q_p\)</span> 处的“局部分量”。<span class="math inline">\(\Q_p^\times=p^{\Z}\times\Z_p^\times\)</span>【标准】，所以 <span class="math inline">\(\Q_p^\times\)</span> 的一个特征由两样东西决定：一致化元 <span class="math inline">\(p\)</span> 的值，和在单位 <span class="math inline">\(\Z_p^\times\)</span> 上的限制。</p>
+<ul>
+<li><span class="math inline">\(p\ne5\)</span>：局部分量在 <span class="math inline">\(\Z_p^\times\)</span> 上平凡（<strong>不分歧</strong>），在 <span class="math inline">\(p\)</span> 上取 <span class="math inline">\(\chi(p)\)</span>；Galois 一侧，惯性群作用平凡，<span class="math inline">\(\operatorname{Frob}_p\)</span> 作用为 <span class="math inline">\(\chi(p)\)</span>。例如 <span class="math inline">\(p=2\)</span> 处是“<span class="math inline">\(2\mapsto i\)</span>”。</li>
+<li><span class="math inline">\(p=5\)</span>：局部分量在 <span class="math inline">\(\Z_5^\times\)</span> 上是 <span class="math inline">\(u\mapsto\chi(u\bmod5)^{-1}\)</span>（<strong>分歧</strong>，导子 <span class="math inline">\(5\)</span>）；Galois 一侧，<span class="math inline">\(5\)</span> 在 <span class="math inline">\(\Q(\zeta_5)\)</span> 中完全分歧，惯性群就是整个 <span class="math inline">\((\Z/5)^\times\)</span>，<span class="math inline">\(\rho_\chi\)</span> 在惯性上非平凡。（逆从哪里来：记 <span class="math inline">\(\omega=\prod_v\omega_v\)</span> 为对应的 idele 类特征，它在主 idele 上等于 <span class="math inline">\(1\)</span>。取 <span class="math inline">\(x=2\)</span>：<span class="math inline">\(2\)</span> 在 <span class="math inline">\(p\ne2,5\)</span> 处是单位、那里不分歧，贡献 <span class="math inline">\(1\)</span>；<span class="math inline">\(\omega_\infty(2)=1\)</span>（<span class="math inline">\(2&gt;0\)</span>）；于是 <span class="math inline">\(1=\omega_2(2)\,\omega_5(2)=i\cdot\omega_5(2)\)</span>，<span class="math inline">\(\omega_5(2)=-i=\chi(2)^{-1}\)</span>。）</li>
+</ul>
+<p>所以一个整体对象的“局部分量”在几乎所有 <span class="math inline">\(p\)</span> 处只是一个数（Satake 参数），只在有限个坏素数处带有真正的分歧信息；局部 Langlands 就是为这些坏素数处准备的字典。</p>
+<p><span class="math inline">\(n=1\)</span> 时它就是<strong>局部类域论</strong>：<span class="math inline">\(GL_1(F)=F^\times\)</span> 的特征 <span class="math inline">\(\leftrightarrow\)</span> <span class="math inline">\(W_F\)</span> 的一维表示，来自同构 <span class="math inline">\(W_F^{\mathrm{ab}}\cong F^\times\)</span>，其中一致化元对应 Frobenius【标准】。最容易看懂的是不分歧的部分：不分歧的 <span class="math inline">\(\pi_p\)</span> 由 Satake 参数 <span class="math inline">\(\{\alpha_i\}\)</span> 决定，它对应的 Galois 侧对象就是“惯性群平凡、Frobenius 作用为 <span class="math inline">\(\operatorname{diag}(\alpha_1,\dots,\alpha_n)\)</span>”的表示。整体字典要求在每个 <span class="math inline">\(p\)</span> 处，<span class="math inline">\(\pi\)</span> 的局部分量 <span class="math inline">\(\pi_p\)</span> 与 <span class="math inline">\(\rho_{\pi,\ell}\)</span> 在 <span class="math inline">\(\Q_p\)</span> 的分解群上的限制在局部字典下对应，这叫<strong>局部–整体相容性</strong>（local-global compatibility）【标准】。</p>
+<p><code>grh-lean</code> 里的说法【代码】：<code>GaloisRep.sphericalCompat_std</code> 在 GUIDE 中是“本征形式的 Galois 表示”这一理论的入口定理名；在 <code>AttachedRepresentations</code> 的证明里，它被用在“形式是 spherical 的位”（注释原文：“Elsewhere the form is spherical, and local-global compatibility <code>sphericalCompat_std</code> applies”）。结合 GUIDE 说的“不构造 Weil–Deligne 表示”和类域论总览的“不用 Weil 群”，<code>Lib</code> 中的局部字典只覆盖证明用到的那几类位（不分歧的位、带“标签”的选定位、<span class="math inline">\(\ell\)</span> 上方的位），而不是完整的局部 Langlands【推断】。视频第十章 4:25:32 的标题是“局部字典、类域论与对偶”。</p>
+<h2 id="s27-19">27.6 函子性：base change、诱导与 theta 对应</h2>
+<h3 id="s27-20">原理</h3>
+<p>Langlands 的第二个大猜想是<strong>函子性</strong>（functoriality）。在 Galois 一侧它几乎是平凡的：若 <span class="math inline">\(\rho\)</span> 是一个 <span class="math inline">\(n\)</span> 维表示，<span class="math inline">\(r:GL_n\to GL_m\)</span> 是一个代数群的同态，则 <span class="math inline">\(r\circ\rho\)</span> 是一个 <span class="math inline">\(m\)</span> 维表示；Frobenius 的特征值由 <span class="math inline">\(\{\alpha_i\}\)</span> 变成 <span class="math inline">\(r\)</span> 作用后的特征值。函子性猜想说，自守一侧也应当有相应的操作：每个“<span class="math inline">\(L\)</span> 群”之间的同态 <span class="math inline">\({}^LH\to{}^LG\)</span> 应当把 <span class="math inline">\(H\)</span> 上的自守表示“转移”到 <span class="math inline">\(G\)</span> 上，不分歧处的 Satake 参数按同样的规则变化【标准】。（<span class="math inline">\({}^LG\)</span> 是 <span class="math inline">\(G\)</span> 的 Langlands 对偶群加上一个 Galois 群的作用；对 <span class="math inline">\(GL_n\)</span> 就是 <span class="math inline">\(GL_n(\C)\)</span>。）</p>
+<p>难点全在自守一侧：<span class="math inline">\(r\circ\rho\)</span> 写下来就有，可是没有直接的办法从一个模形式“写出”另一个群上的自守形式。下面是几个已知的实例，每个都配一个具体例子。</p>
+<h3 id="s27-21">例一：base change 与限制</h3>
+<p>设 <span class="math inline">\(E/\Q\)</span> 是数域的扩张。Galois 一侧最简单的操作是<strong>限制</strong>：把 <span class="math inline">\(\rho\)</span> 限制到子群 <span class="math inline">\(\operatorname{Gal}(\overline\Q/E)\)</span> 上。自守一侧对应的是 <strong>base change</strong>：<span class="math inline">\(GL_n(\mathbb A_\Q)\)</span> 的表示 <span class="math inline">\(\pi\)</span> 变成 <span class="math inline">\(GL_n(\mathbb A_E)\)</span> 的表示 <span class="math inline">\(\pi_E\)</span>。<span class="math inline">\(n=1\)</span> 时，Dirichlet 特征 <span class="math inline">\(\chi\)</span> 的 base change 是 <span class="math inline">\(\chi\circ N_{E/\Q}\)</span>。</p>
+<p><strong>具体例子。</strong> <span class="math inline">\(\chi_{-4}\)</span> 对应 <span class="math inline">\(\Q(i)/\Q\)</span> 本身，限制到 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> 上当然是平凡的。自守一侧：对 <span class="math inline">\(\Z[i]\)</span> 中与 <span class="math inline">\(2\)</span> 互素的理想 <span class="math inline">\(\mathfrak a\)</span>，<span class="math inline">\(\chi_{-4}(N\mathfrak a)=1\)</span>，因为分裂素理想的范数是 <span class="math inline">\(p\equiv1\pmod4\)</span>，惰性素理想的范数是 <span class="math inline">\(p^2\equiv1\pmod 4\)</span>。两侧一致：base change 把 <span class="math inline">\(\chi_{-4}\)</span> 变成平凡特征。</p>
+<p><strong>一个二维的、能数点验证的例子。</strong> 把 11a 看成 <span class="math inline">\(\Q(i)\)</span> 上的曲线。Galois 一侧，<span class="math inline">\(\rho_{E,\ell}\)</span> 限制到 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span> 上；<span class="math inline">\(\Q(i)\)</span> 的素理想 <span class="math inline">\(\mathfrak p\)</span> 处的 Frobenius 是什么？若 <span class="math inline">\(p\equiv1\pmod4\)</span> 分裂，<span class="math inline">\(\mathfrak p\)</span> 的剩余域仍是 <span class="math inline">\(\F_p\)</span>，<span class="math inline">\(\operatorname{Frob}_{\mathfrak p}=\operatorname{Frob}_p\)</span>，迹仍是 <span class="math inline">\(a_p\)</span>；若 <span class="math inline">\(p\equiv3\pmod4\)</span> 惰性，剩余域是 <span class="math inline">\(p^2\)</span> 元域 <span class="math inline">\(\F_{p^2}\)</span>，<span class="math inline">\(\operatorname{Frob}_{\mathfrak p}=\operatorname{Frob}_p^2\)</span>，特征值从 <span class="math inline">\(\alpha,\beta\)</span> 变成 <span class="math inline">\(\alpha^2,\beta^2\)</span>，迹是 <span class="math display">\[\alpha^2+\beta^2=(\alpha+\beta)^2-2\alpha\beta=a_p^2-2p .\]</span> 这给出一个预言：<span class="math inline">\(\#E(\F_{p^2})=p^2+1-(a_p^2-2p)\)</span>。在 <span class="math inline">\(\F_{p^2}\)</span> 里直接数解（python 枚举）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>惰性 <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(19\)</span></th>
+<th><span class="math inline">\(23\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td>预言 <span class="math inline">\(p^2+1-(a_p^2-2p)\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(60\)</span></td>
+<td><span class="math inline">\(400\)</span></td>
+<td><span class="math inline">\(575\)</span></td>
+</tr>
+<tr class="odd">
+<td>在 <span class="math inline">\(\F_{p^2}\)</span> 中数出的 <span class="math inline">\(\#E\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(60\)</span></td>
+<td><span class="math inline">\(400\)</span></td>
+<td><span class="math inline">\(575\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>自守一侧，base change 的 Satake 参数在分裂处是“复制一份”，在惰性处是“平方”，规则和 Galois 一侧一模一样。再把 <span class="math inline">\(p\ne2,11\)</span> 处的局部因子乘起来：惰性处 <span class="math inline">\(1-(a_p^2-2p)X^2+p^2X^4=(1-a_pX+pX^2)(1+a_pX+pX^2)\)</span>（<span class="math inline">\(X=p^{-s}\)</span>），分裂处两个相同因子之积；而 <span class="math inline">\(\chi_{-4}(p)\)</span> 在分裂处为 <span class="math inline">\(1\)</span>、惰性处为 <span class="math inline">\(-1\)</span>，所以 <span class="math display">\[L(E/\Q(i),s)=L(E,s)\,L(E\otimes\chi_{-4},s),\]</span> 其中 <span class="math inline">\(E\otimes\chi_{-4}\)</span> 的 <span class="math inline">\(a_p\)</span> 是 <span class="math inline">\(\chi_{-4}(p)a_p\)</span>。这与 27.2 节的 <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span> 是同一个形状：先限制再诱导，等于乘上 <span class="math inline">\(\mathbf 1\oplus\chi_{-4}\)</span>【标准】。</p>
+<p><code>grh-lean</code> 里的 base change【代码】：<code>Lib/ClassField/Avatar/HeckeBaseChange</code> 的文件头说，CM 域 <span class="math inline">\(E\)</span> 上 <span class="math inline">\(U(1)(\mathbb A)\)</span> 的、在有理点上平凡的特征 <span class="math inline">\(\nu\)</span>，经 base change 变成 <span class="math inline">\(E\)</span> 的 Hecke 特征 <span class="math inline">\(x\mapsto\nu(x/\bar x)\)</span>，并证明（<code>New.AutChar.HasWeight.L_ne_zero</code>）权 <span class="math inline">\(e\ne0\)</span> 时去掉 <span class="math inline">\(S\cup\bar S\)</span> 处因子的 <span class="math inline">\(L\)</span> 函数在实数 <span class="math inline">\(s\ge1\)</span> 不为零。证明里的“扭”（twist）正是 <span class="math inline">\(U(1)\)</span> 的自守特征（GUIDE 术语表：“automorphic character of U(1) of weight 0 (anticyclotomic)”）【代码】。<code>CONTENTS.md</code> 还有 <code>Lib/GaloisRep/BaseChange</code>（“Cyclic base change for definite unitary groups”），其中 <code>PrimeDegreeTransfer</code> 的标题是“Base change in prime degree for definite U(n): a weak base change eigenform”【代码】。</p>
+<h3 id="s27-22">例二：自守诱导</h3>
+<p>与限制相反的操作是<strong>诱导</strong>：<span class="math inline">\(\operatorname{Gal}(\overline\Q/E)\)</span> 的 <span class="math inline">\(m\)</span> 维表示诱导成 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 的 <span class="math inline">\(m[E:\Q]\)</span> 维表示。自守一侧叫<strong>自守诱导</strong>。27.2、27.3 节已经有了两个例子：</p>
+<ul>
+<li><span class="math inline">\(\Q(i)\)</span> 上的平凡特征诱导成 <span class="math inline">\(\mathbf 1\oplus\chi_{-4}\)</span>，<span class="math inline">\(L\)</span> 函数等式是 <span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span>。自守一侧对应的是二次型 <span class="math inline">\(x^2+y^2\)</span> 的 theta 级数 <span class="math inline">\(\theta(\tau)^2=\sum r_2(n)q^n\)</span>（第 23 章），它的系数 <span class="math inline">\(r_2(n)=4\sum_{d\mid n}\chi_{-4}(d)\)</span>。</li>
+<li><span class="math inline">\(\Q(i)\)</span> 上的 Hecke 特征 <span class="math inline">\(\psi\)</span> 诱导成二维表示，自守一侧是 theta 级数 <span class="math inline">\(\sum\psi(\mathfrak a)q^{N\mathfrak a}=\eta(4\tau)^2\eta(8\tau)^2\)</span>。</li>
+</ul>
+<p>这两个例子都是“把二次域上的对象用 theta 级数搬到 <span class="math inline">\(\Q\)</span> 上的模形式”，这是 theta 对应最古老的形态。</p>
+<h3 id="s27-23">例三：对称幂</h3>
+<p><span class="math inline">\(r=\operatorname{Sym}^n:GL_2\to GL_{n+1}\)</span>。Galois 一侧 <span class="math inline">\(\operatorname{Sym}^n\rho_{E,\ell}\)</span> 的 Frobenius 特征值是 <span class="math inline">\(\alpha^n,\alpha^{n-1}\beta,\dots,\beta^n\)</span>。例如 11a 在 <span class="math inline">\(p=2\)</span>：<span class="math inline">\(\alpha,\beta=-1\pm i\)</span>，<span class="math inline">\(\operatorname{Sym}^2\)</span> 的特征值是 <span class="math inline">\(\alpha^2=-2i\)</span>、<span class="math inline">\(\alpha\beta=2\)</span>、<span class="math inline">\(\beta^2=2i\)</span>，迹为 <span class="math inline">\(2=a_2^2-2\)</span>。自守一侧需要一个 <span class="math inline">\(GL_3\)</span> 上的自守表示，其 <span class="math inline">\(2\)</span> 处的 Hecke 多项式恰为 <span class="math inline">\((X+2i)(X-2)(X-2i)\)</span>。<span class="math inline">\(\operatorname{Sym}^2\)</span> 的自守性是 Gelbart–Jacquet（1978），一般 <span class="math inline">\(n\)</span> 的“潜在自守性”导出 Sato–Tate（27.3 节）【标准】。</p>
+<h3 id="s27-24">例四：theta 对应作为函子性</h3>
+<p>第 25 章的 theta 对应把一个酉群 <span class="math inline">\(U(V)\)</span> 上的形式搬到另一个酉群 <span class="math inline">\(U(W)\)</span> 上（两者组成“对偶对”，用 Weil 表示作核）。它是函子性的一个实例：不分歧处，lift 的 Satake 参数由原形式的参数再添上一串由维数差决定的“填充”参数组成（Rallis、Kudla 等）【标准】。GUIDE 的术语表把这串东西叫 <strong>string</strong>，第二个意思是“a lift 的表示中，逆分圆特征的连续幂之和”（“the sum of consecutive powers of the inverse cyclotomic character in the representation of a lift”）【代码】。翻译成本章的语言：theta lift 的 Galois 表示 <span class="math inline">\(\approx\)</span> 原形式的 Galois 表示 <span class="math inline">\(\oplus\)</span> 一串 <span class="math inline">\(\chi_\ell^{-j},\chi_\ell^{-j-1},\dots\)</span>（<span class="math inline">\(\chi_\ell\)</span> 是 <span class="math inline">\(\ell\)</span> 进分圆特征，<span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>）【推断】。这种“已知的一维块”正是 Ribet 方法（第 26 章）想看到的结构。</p>
+<h3 id="s27-25">迹公式：证明函子性的主要工具</h3>
+<p>很多函子性实例（<span class="math inline">\(GL_2\)</span> 的循环 base change，Arthur–Clozel 的 <span class="math inline">\(GL_n\)</span> 循环 base change，以及 Jacquet–Langlands 对应）是通过<strong>比较两个群的迹公式</strong>证明的：一个算子在两个群的自守形式空间上的迹，几何一侧逐项相等，于是谱一侧（自守表示的重数）也相等【标准】。</p>
+<p><code>grh-lean</code> 用的是简单迹公式【代码】：<code>Lib/Adelic/TraceFormula/TraceComparison</code> 证明 <code>New.trace_comparison</code>：<span class="math inline">\(E\)</span> 含 <span class="math inline">\(5040\)</span> 次单位根、有偶数个无穷位、<span class="math inline">\(n\ge2\)</span>、参数有大间隙时，在适当的测试函数下，形式空间上的迹“既不依赖于空间，也不依赖于它的符号”。文件头列出的参考是 Labesse（2011）、Arthur–Clozel（1989）、Flicker–Kazhdan 等，并说明这里没有截断、没有内窥（endoscopy）。GUIDE 的术语表说：<span class="math inline">\(W_j\)</span> 与 <span class="math inline">\(Y_0\)</span> 只在实位的符号上不同，分裂位上的每个 Hecke 本征系在两者的 good forms 中重数相同（<code>D.finrank_goodForms_inf_eigenPart_eq</code>）【代码】。GUIDE 没有直接写这条重数相等是由 <code>trace_comparison</code> 推出的；但两者说的都是“只在实位符号上不同的空间”，所以我们认为这正是迹公式在证明里的用途【推断】。两个“只在无穷处不同”的酉群之间的这种转移，与 Jacquet–Langlands 对应（<span class="math inline">\(GL_2\)</span> 与四元数代数的乘法群之间）是同一类现象【推断】。视频 3:18:39 的标题是“数形式：迹公式与重数比较”。</p>
+<h2 id="s27-26">27.7 从自守形式造 Galois 表示：流水线</h2>
+<p>27.4 节的“已知情形”是怎样证明的？标准路线分四步【标准】：</p>
+<ol type="1">
+<li><strong>形式 <span class="math inline">\(\to\)</span> 上同调。</strong> 权 <span class="math inline">\(k\)</span> 的模形式对应 <span class="math inline">\(\Gamma_0(N)\)</span>（或局部对称空间）的上同调类（Eichler–Shimura 同构：<span class="math inline">\(S_k\oplus\overline{S_k}\oplus(\text{Eisenstein})\cong H^1(\Gamma,\operatorname{Sym}^{k-2}\C^2)\)</span>）。</li>
+<li><strong>上同调 <span class="math inline">\(\to\)</span> 代数簇的平展上同调。</strong> 当局部对称空间是一个 <strong>Shimura 簇</strong>（模曲线是最简单的，还有某些酉群 <span class="math inline">\(U(n-1,1)\)</span> 的 Shimura 簇）时，它是定义在数域上的代数簇，于是它的 <span class="math inline">\(\ell\)</span> 进平展上同调上同时有 Hecke 算子与 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 的作用，两者交换。</li>
+<li><strong>切出本征部分。</strong> 取 Hecke 本征值等于 <span class="math inline">\(f\)</span> 的那一块，得到一个 Galois 表示 <span class="math inline">\(\rho_f\)</span>。</li>
+<li><strong>同余关系。</strong> Eichler–Shimura 同余关系：模 <span class="math inline">\(p\)</span> 约化后，Hecke 算子 <span class="math inline">\(T_p\)</span> 等于“Frobenius 加上它的转置”，由此推出 <span class="math inline">\(\rho_f(\operatorname{Frob}_p)\)</span> 满足 Hecke 多项式。</li>
+</ol>
+<p>对 <span class="math inline">\(\Delta\)</span>（权 <span class="math inline">\(12\)</span>），第 2 步要用的系数 <span class="math inline">\(\operatorname{Sym}^{10}\)</span> 不是常数，Deligne 的办法是改用 <strong>Kuga–Sato 簇</strong>（万有椭圆曲线的 <span class="math inline">\(10\)</span> 重纤维积，<span class="math inline">\(11\)</span> 维），在它的 <span class="math inline">\(H^{11}\)</span> 里找 <span class="math inline">\(\rho_{\Delta,\ell}\)</span>；Ramanujan 猜想则由他对 Weil 猜想的证明得到【标准】。</p>
+<p>GRH 证明的形式活在<strong>定号</strong>酉群上（第 24 章），定号酉群的“Shimura 簇”是有限点集，没有上同调可用。标准文献的办法是 base change 到 <span class="math inline">\(GL_n\)</span> 再借用别的酉群的 Shimura 簇【标准】。<code>grh-lean</code> 的 <code>CONTENTS.md</code> 显示 <code>Lib</code> 走的是一条自己的路，从目录标题可以读出这些部件【代码】：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>Lib</code> 中的目录或文件</th>
+<th><code>CONTENTS.md</code> 的标题</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Lib/Shimura</code></td>
+<td>Moduli of abelian varieties</td>
+</tr>
+<tr class="even">
+<td><code>Lib/Shimura/HeckeTower</code></td>
+<td>Hecke operators on a tower of Kuga–Sato varieties</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/Shimura/CongruenceRelation/EichlerShimura</code></td>
+<td>The congruence relation and the trivial action of inertia on ℓ-adic cohomology</td>
+</tr>
+<tr class="even">
+<td><code>Lib/Shimura/Eigenspace</code></td>
+<td>Eigenquotients for Hecke eigensystems and the Galois representations they cut out</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Main</code></td>
+<td>Galois representations for definite unitary eigenforms</td>
+</tr>
+<tr class="even">
+<td><code>Lib/GaloisRep/Main/OddRank</code></td>
+<td>Attached Galois representations in odd rank and their descent along weak base change</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Main/AllRanks</code></td>
+<td>Isotypic spaces of eigenforms and attached Galois representations in every positive rank</td>
+</tr>
+<tr class="even">
+<td><code>Lib/GaloisRep/WeightCongruence</code></td>
+<td>ℓ-adic models of algebraic forms and congruences that change the weight</td>
+</tr>
+<tr class="odd">
+<td><code>Lib/GaloisRep/Pseudocharacter/Pseudorepresentations</code></td>
+<td>Spanning criteria, limits of traces and pseudorepresentations</td>
+</tr>
+</tbody>
+</table>
+<p>标题里的“Kuga–Sato”“congruence relation”“Eigenquotients”正好对应上面流水线的第 2–4 步；“congruences that change the weight”“limits of traces and pseudorepresentations”提示 <code>Lib</code> 用同余与迹的极限，从能直接造出的表示过渡到一般的本征形式【推断】（用同余和迹的极限过渡、再用伪表示把迹拼回表示，是文献中的常用思路，伪表示由 Wiles 和 Taylor 引入【标准】）。具体怎样拼接，超出本书范围。视频第十章 4:27:48“自守形式的 Galois 表示与两处弱化”、4:30:19“上同调、Shimura 簇与造法流水线”讲的就是这一段。</p>
+<h2 id="s27-27">27.8 p 进 Hodge 理论：在 ℓ 本身处看 Galois 表示</h2>
+<h3 id="s27-28">问题：在 <span class="math inline">\(p=\ell\)</span> 处 Frobenius 不再有意义</h3>
+<p>前面所有陈述都说“<span class="math inline">\(p\ne\ell\)</span>”。这不是偷懒：<span class="math inline">\(\ell\)</span> 进表示在 <span class="math inline">\(\ell\)</span> 处几乎总是分歧的。最简单的例子是 <strong><span class="math inline">\(\ell\)</span> 进分圆特征</strong> <span class="math inline">\(\chi_\ell\)</span>：<span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q)\)</span> 作用在 <span class="math inline">\(\ell^k\)</span> 次单位根上，<span class="math inline">\(\sigma(\zeta)=\zeta^{\chi_\ell(\sigma)}\)</span>，<span class="math inline">\(\chi_\ell(\sigma)\in\Z_\ell^\times\)</span>。对 <span class="math inline">\(p\ne\ell\)</span>，<span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>（第 20 章“<span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>”对每个 <span class="math inline">\(\ell^k\)</span> 取极限）；但 <span class="math inline">\(\ell\)</span> 在 <span class="math inline">\(\Q(\zeta_{\ell^k})\)</span> 中完全分歧，<span class="math inline">\(\chi_\ell\)</span> 在 <span class="math inline">\(\ell\)</span> 处的惯性群上非平凡。所有的 <span class="math inline">\(\rho_{E,\ell}\)</span>、<span class="math inline">\(\rho_{\Delta,\ell}\)</span> 的行列式都是 <span class="math inline">\(\chi_\ell\)</span> 的幂（<span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span>，<span class="math inline">\(\det\rho_{\Delta,\ell}=\chi_\ell^{11}\)</span>），所以它们在 <span class="math inline">\(\ell\)</span> 处都分歧【标准】。</p>
+<p>对 <span class="math inline">\(p\ne\ell\)</span>，有一个漂亮的判别法（Néron–Ogg–Shafarevich）【标准】：<span class="math inline">\(E\)</span> 在 <span class="math inline">\(p\)</span> 处好约化 <span class="math inline">\(\iff\)</span> <span class="math inline">\(\rho_{E,\ell}\)</span> 在 <span class="math inline">\(p\)</span> 处不分歧。到了 <span class="math inline">\(p=\ell\)</span>，右边永远不成立，需要一个替代品。</p>
+<h3 id="s27-29">替代品：crystalline</h3>
+<p>Fontaine 的答案是 <strong>crystalline</strong>（晶体的）表示：用一个“周期环” <span class="math inline">\(B_{\mathrm{cris}}\)</span> 从 <span class="math inline">\(\rho|_{\operatorname{Gal}(\overline\Q_\ell/\Q_\ell)}\)</span> 造出一个带 Frobenius 算子 <span class="math inline">\(\varphi\)</span> 的向量空间 <span class="math inline">\(D_{\mathrm{cris}}(\rho)\)</span>；维数达到最大时叫 crystalline【标准】。直觉的对照表：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(p\ne\ell\)</span></th>
+<th><span class="math inline">\(p=\ell\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“好”的条件</td>
+<td>不分歧（惯性平凡）</td>
+<td>crystalline</td>
+</tr>
+<tr class="even">
+<td>椭圆曲线好约化 <span class="math inline">\(\iff\)</span></td>
+<td><span class="math inline">\(\rho_{E,\ell}\)</span> 在 <span class="math inline">\(p\)</span> 不分歧</td>
+<td><span class="math inline">\(\rho_{E,\ell}\)</span> 在 <span class="math inline">\(\ell\)</span> crystalline</td>
+</tr>
+<tr class="odd">
+<td>读出 <span class="math inline">\(a_p\)</span></td>
+<td><span class="math inline">\(\det(X-\rho(\operatorname{Frob}_p))=X^2-a_pX+p\)</span></td>
+<td><span class="math inline">\(\det(X-\varphi\mid D_{\mathrm{cris}})=X^2-a_\ell X+\ell\)</span></td>
+</tr>
+<tr class="even">
+<td>额外的离散数据</td>
+<td>无</td>
+<td>Hodge–Tate 权（<span class="math inline">\(E\)</span>：<span class="math inline">\(\{0,1\}\)</span>；<span class="math inline">\(\Delta\)</span>：<span class="math inline">\(\{0,11\}\)</span>；<span class="math inline">\(\chi_\ell\)</span>：<span class="math inline">\(\{1\}\)</span>，按某种符号约定）</td>
+</tr>
+</tbody>
+</table>
+<p>所以“crystalline 是好约化的 <span class="math inline">\(p\)</span> 进类比”：在 <span class="math inline">\(\ell\)</span> 本身处，Frobenius 不能从 Galois 群里取，就从 <span class="math inline">\(D_{\mathrm{cris}}\)</span> 上取，而且得到同一个多项式（对椭圆曲线这是 Fontaine、Faltings 等人的比较定理的推论）【标准】。Hodge–Tate 权记录了“分歧得多厉害”，模形式的权 <span class="math inline">\(k\)</span> 对应 Hodge–Tate 权 <span class="math inline">\(\{0,k-1\}\)</span>【标准】。Fontaine–Mazur 猜想里“几何的”表示，就是几乎处处不分歧、在 <span class="math inline">\(\ell\)</span> 处 de Rham（比 crystalline 稍弱）的表示【标准】。</p>
+<p><strong>一个能手算的例子：Frobenius 特征值的 <span class="math inline">\(\ell\)</span> 进大小。</strong> 上表最后两行之间有一个看得见的联系。<span class="math inline">\(\varphi\)</span> 的特征多项式就是 Hecke 多项式，系数是整数，所以可以问它的两根在 <span class="math inline">\(\ell\)</span> 进绝对值下有多大（第 21 章）。记 <span class="math inline">\(v=v_\ell\)</span> 为 <span class="math inline">\(\ell\)</span> 进赋值。</p>
+<ul>
+<li>11a，<span class="math inline">\(\ell=5\)</span>：<span class="math inline">\(X^2-X+5\)</span>。模 <span class="math inline">\(5\)</span> 它是 <span class="math inline">\(X(X-1)\)</span>，有单根 <span class="math inline">\(1\)</span>，由 Hensel 引理（第 21 章）提升成 <span class="math inline">\(\Z_5\)</span> 中的根 <span class="math inline">\(u\equiv1\pmod5\)</span>。逐位求出 <span class="math inline">\(u\equiv21\pmod{25}\)</span>、<span class="math inline">\(u\equiv96\pmod{125}\)</span>，<span class="math inline">\(5\)</span> 进展开 <span class="math inline">\(u=1+4\cdot5+3\cdot5^2+2\cdot5^3+4\cdot5^4+\cdots\)</span>（python 算到 <span class="math inline">\(5^8\)</span>）。另一根是 <span class="math inline">\(5/u\)</span>。两根的赋值是 <span class="math inline">\(0\)</span> 和 <span class="math inline">\(1\)</span>。</li>
+<li>11a，<span class="math inline">\(\ell=2\)</span>：<span class="math inline">\(X^2+2X+2\)</span>，两根 <span class="math inline">\(-1\pm i\)</span>，范数 <span class="math inline">\(2\)</span>，赋值都是 <span class="math inline">\(\frac12\)</span>。</li>
+</ul>
+<p>一般地，对 <span class="math inline">\(X^2-aX+b\)</span>，若 <span class="math inline">\(v(a)&lt;\frac12v(b)\)</span>，两根的赋值是 <span class="math inline">\(v(a)\)</span> 与 <span class="math inline">\(v(b)-v(a)\)</span>；否则两个都是 <span class="math inline">\(\frac12v(b)\)</span>（用强三角不等式即可证明，习题 10）。<span class="math inline">\(\Delta\)</span> 的 <span class="math inline">\(X^2-\tau(\ell)X+\ell^{11}\)</span>（python）：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\ell\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+<th><span class="math inline">\(\cdots\)</span></th>
+<th><span class="math inline">\(2411\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(v_\ell(\tau(\ell))\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td>两根的赋值（斜率）</td>
+<td><span class="math inline">\(3,8\)</span></td>
+<td><span class="math inline">\(2,9\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+<td><span class="math inline">\(0,11\)</span></td>
+<td><span class="math inline">\(0,11\)</span></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td><span class="math inline">\(1,10\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(\tau(2411)\)</span> 确实被 <span class="math inline">\(2411\)</span> 整除；<span class="math inline">\(11\le\ell\le23\)</span> 都是 <span class="math inline">\(0,11\)</span>。）规律是：<strong>斜率总落在 Hodge–Tate 权的范围 <span class="math inline">\([0,k-1]\)</span> 里，且两个斜率之和等于两个权之和 <span class="math inline">\(k-1\)</span>。</strong> 这是 Mazur 不等式（Fontaine “弱容许”条件的最简单情形）：<span class="math inline">\(\varphi\)</span> 的“Newton 多边形”在“Hodge 多边形”之上，端点相同【标准】。斜率恰为 <span class="math inline">\(\{0,k-1\}\)</span>（即 <span class="math inline">\(\ell\nmid a_\ell\)</span>）的情形叫<strong>普通</strong>（ordinary），这时有一个 <span class="math inline">\(\ell\)</span> 进单位根 <span class="math inline">\(u\)</span>，像上面的 <span class="math inline">\(u\equiv96\pmod{125}\)</span>。Galois 表示在 <span class="math inline">\(\ell\)</span> 处的形状由此大不相同：普通时 <span class="math inline">\(\rho|_{\operatorname{Gal}(\overline\Q_\ell/\Q_\ell)}\)</span> 是上三角的，不普通时不是【标准】。所以“<span class="math inline">\(p\)</span> 进 Hodge 理论”最朴素的一面就是：<strong>在 <span class="math inline">\(\ell\)</span> 处，Galois 表示的信息变成了 Hecke 多项式两根的 <span class="math inline">\(\ell\)</span> 进大小，以及这些大小与权的关系。</strong></p>
+<h3 id="s27-30">在 GRH 证明里</h3>
+<p><code>grh-lean</code> 把 Hodge–Tate 权叫 <strong>跳</strong>（jumps）。前面引用过的 <code>AttachedRepresentations</code> 证明，在每个位上要验证的“局部条款”就是 <code>IsFiniteTypeAt</code>、<code>HasJumpsAt</code> 这类条件【代码】；<code>SelmerHypotheses</code> 的文件头定义的 <code>New.Selmer.IsConjSelfDualOfLevel</code> 要求表示在集合 <span class="math inline">\(S\)</span> 之外的位以及 <span class="math inline">\(\ell p_0p_1\)</span> 上方的位有给定的跳、是 finite type 的，并在其中与 <span class="math inline">\(p_0p_1\)</span> 互素的位（包括 <span class="math inline">\(\ell\)</span> 上方的位）有好约化（has good reduction）【代码】。<code>CONTENTS.md</code> 的 <code>Lib/PadicHodge</code>（“p-adic Hodge theory”）下有 <code>Crystalline</code>（“Crystalline representations and Hodge–Tate jumps”）、<code>Kisin</code>（“Charts, period matrices and Kisin modules”）、<code>Limit</code>（“Limits of crystalline and Galois representations”）、<code>PeriodRings</code>（“Fontaine’s period rings A_inf, A, B and B_dR”）；<code>New/Congruences/LocalLoss/Basic</code> 的标题是“Local loss above ℓ: main summand weights, b-places, crystalline relations and crystalline colength”【代码】。</p>
+<p>为什么 GRH 证明要关心 <span class="math inline">\(\ell\)</span> 处？第 26 章 26.9 节提到，Selmer 群在 <span class="math inline">\(\ell\)</span> 上方的局部条件是“crystalline 的扩张类”（Bloch–Kato 的标准做法），定理 C 要求对所有 <span class="math inline">\(\ell\)</span> 求和“局部损失”（视频 4:14:01“局部损失：对所有 ℓ 求和”），于是 <span class="math inline">\(\ell\)</span> 上方的 crystalline 条件逐个 <span class="math inline">\(\ell\)</span> 都要算清楚【推断】。视频 4:32:39 的标题是“p 进比较、p 进 Hodge 理论与 Kisin 模”。</p>
+<h2 id="s27-31">27.9 GRH 证明用到的背景定理清单</h2>
+<p>GUIDE 第 30 行原文（【代码】）先说：“<code>Lib</code> 证明了若干标准理论的一部分，常常是够用的较弱形式，并有自己的定义。”然后列出八个理论，每个的总览写在含有所列定理的文件头里；<code>CONTENTS.md</code> 第 5 行列出这八个总览文件。下表按 GUIDE 的顺序排列；定理名照抄 GUIDE（GUIDE 约定省略前缀 <code>New.</code>），“说明”一列只写 ref 中有原文根据的内容。GUIDE 和 <code>CONTENTS.md</code> 都没有逐条写出“哪个定理在哪个文件”，所以“总览文件”一列是我们配对的结果，可靠程度不同：第一行有原文为证（ref 中 <code>ArtinReciprocity</code> 的文件头确实含 <code>New.artin_reciprocity</code>）；<code>woods_hole</code>、<code>shaOdd</code>、<code>isCrystalline…Frob…</code>、<code>trace_limit</code>、<code>frame_theorem</code> 五行，定理名就是文件名的翻版，几乎没有疑问；“本征形式的 Galois 表示”与“Shimura 簇”两行只是按命名空间（<code>GaloisRep.</code>、<code>Variety.</code>）和主题配对，标【推断】。</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>理论</th>
+<th>入口定理（GUIDE）</th>
+<th>总览文件（CONTENTS 第 5 行）</th>
+<th>说明（ref 中的原文根据）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>类域论与对偶</td>
+<td><code>artin_reciprocity</code></td>
+<td><code>Lib/ClassField/Global/ArtinReciprocity</code></td>
+<td>只用有限 idele、无 Weil 群；局部 Tate 对偶与 Greenberg–Wiles 只有上循环不等式；Hecke <span class="math inline">\(L\)</span> 函数只对整数无穷型、实数 <span class="math inline">\(s\)</span>（文件头）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\ell\)</span> 进与 Hodge 上同调</td>
+<td><code>Variety.ellAdicCohom.woods_hole</code></td>
+<td><code>Lib/Cohomology/WoodsHole</code></td>
+<td>标题：“Woods Hole (half of Atiyah–Bott): maps killed under λ_h on Hodge classes are h-null”，即 Atiyah–Bott 不动点公式的一半（Woods Hole 不动点定理）</td>
+</tr>
+<tr class="odd">
+<td>分圆域上的奇类</td>
+<td><code>exists_length_shaOdd_le</code></td>
+<td><code>Lib/Cyclotomic/OddSha</code></td>
+<td>标题：Ш 的奇部分的一个模型的一致上界；术语表：odd class 是在复共轭下为奇的上循环类</td>
+</tr>
+<tr class="even">
+<td>本征形式的 Galois 表示</td>
+<td><code>GaloisRep.sphericalCompat_std</code></td>
+<td><code>Lib/GaloisRep/Main/AllRanks</code>【推断】</td>
+<td>只对大多数 Frobenius 匹配 Hecke 多项式（<code>GaloisRep.Attached</code>）；局部多项式只消灭；不构造 Weil–Deligne 表示（GUIDE）</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p\)</span> 进比较</td>
+<td><code>Variety.ellAdicCohom.isCrystalline_and_linearFrob_rel</code></td>
+<td><code>Lib/PadicComparison/CrystallineFrobenius</code></td>
+<td>标题：带图册的真概形的 <span class="math inline">\(p\)</span> 进上同调是 crystalline 的，以及 Frobenius 同余</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\)</span> 进 Hodge 理论</td>
+<td><code>GaloisRep.local_clauses_of_trace_limit</code></td>
+<td><code>Lib/PadicHodge/Limit/TraceLimit</code></td>
+<td>标题：分母有界的 Hodge–Tate 跳，以及迹的极限处的局部条件</td>
+</tr>
+<tr class="odd">
+<td>Kisin 模</td>
+<td><code>Lift.KummerChart.JumpLattice.frame_theorem</code></td>
+<td><code>Lib/PadicHodge/Kisin/FrameTheorem</code></td>
+<td>标题：Kisin 模的框架定理，及其在正规化 Galois 元下的稳定性</td>
+</tr>
+<tr class="even">
+<td>Shimura 簇</td>
+<td><code>Variety.Model.exists_galois_rep</code></td>
+<td><code>Lib/Shimura/Eigenspace</code>【推断】</td>
+<td>标题：Hecke 本征系的本征商及其切出的 Galois 表示</td>
+</tr>
+</tbody>
+</table>
+<p>GUIDE 接着列出“其他输入”【代码】：</p>
+<ul>
+<li>Siegel–Weil 公式与 Rallis 公式：<code>Lib/SiegelWeil</code>（<code>CONTENTS.md</code>：“Siegel–Weil and Rallis formulas”；其中 <code>RallisInner/SharpData</code> 是“Rallis’ inner product formula for sharp data and injectivity of the theta lift”）。第 25 章 25.5 节讲 Siegel–Weil 与 Rallis 内积公式（含 grh-lean 的 sharp 数据版本），第 28 章讲它们怎样进入定理 C。</li>
+<li>简单迹公式：<code>Lib/Adelic/TraceFormula</code>（主结果 <code>New.trace_comparison</code>，27.6 节）；我们认为它用于定理 B 的重数比较【推断】。</li>
+<li>Chowla–Selberg 公式：<code>Lib/CM/ChowlaSelberg</code>（第 19 章 19.10 节）。</li>
+<li>等差数列中的素数：<code>Lib/Analytic/PrimeNumberTheorem</code>（第 13 章）。</li>
+<li><span class="math inline">\(d\)</span> 的选取（由 Pólya–Vinogradov 得到的零点密度计数）：<code>Lib/Analytic/QuadraticTwist</code>（第 12 章 12.10 节、第 14 章）。</li>
+</ul>
+<p>对照视频第十章的时间轴（只列标题）：4:19:17“前九章用到的背景定理”；4:20:46“Langlands 纲领：两种语言的字典”（本章 27.1–27.4 节）；4:25:32“局部字典、类域论与对偶”（27.2、27.5 节）；4:27:48“自守形式的 Galois 表示与两处弱化”（27.4、27.7 节）；4:30:19“上同调、Shimura 簇与造法流水线”（27.7 节）；4:32:39“p 进比较、p 进 Hodge 理论与 Kisin 模”（27.8 节）；4:34:39“Siegel–Weil、Rallis 与简单迹公式”；4:36:21“Chowla–Selberg、素数定理与零点密度”；4:39:01“奇类的界、Weil 表示与 GL_n 的表示”；4:41:55“书架总览与三条公理”。序章 30:49 的标题也提到“形式化验证、三条公理与现状”；GUIDE 第 7 行说，要信任结果，应读 <code>Statements.lean</code>、<code>Main.lean</code> 的五个陈述和 <code>#print axioms</code> 给出的公理清单【代码】。这三条公理具体是什么、意味着什么，留到第 29 章的阅读指南。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（“弱化”不是“不严格”）</span></div>
+<p>表中的“弱化版本”指的是<strong>陈述比教科书弱</strong>，不是证明有漏洞：<code>Lib</code> 里每个弱化陈述都在 Lean 中完整证明了，只是只证到 GRH 证明够用为止。例如“只对大多数 Frobenius 匹配”是一个精确定义的条件（<code>GaloisRep.Attached</code>、滤子 <code>mostFrobenii</code>）。读 <code>grh-lean</code> 时，看到一个熟悉的名字（“Galois 表示”“crystalline”“类域论”），要先查它的定义，别默认它就是教科书里的那个最强版本。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章与证明的接口）</span></div>
+<ul>
+<li>【代码】定理 C 的同余部分（<code>New/Congruences</code>）用到 Galois 表示（<code>GaloisRepresentations</code>）、Ribet 的一阶同余（<code>FirstOrder</code>）、Selmer 群（<code>Selmer</code>）、<span class="math inline">\(\ell\)</span> 上方的局部损失（<code>LocalLoss</code>）和“大权下 crystalline 扩张类的提升”（<code>Lifting</code>，GUIDE 说这个文件夹是 <span class="math inline">\(p\)</span> 进 Hodge 理论）。这些标题见 GUIDE 的目录表。</li>
+<li>【代码】<code>D.finrank_goodForms_inf_eigenPart_eq</code>：<span class="math inline">\(W_j\)</span> 与 <span class="math inline">\(Y_0\)</span> 上 Hecke 本征系的重数相同（GUIDE 术语表）；【推断】它由简单迹公式 <code>New.trace_comparison</code> 得到（27.6 节）。</li>
+<li>【推断】一句话概括：证明在自守一侧（定号酉群上的代数模形式，第 24 章）做构造和计数，在 Galois 一侧（附着的 <span class="math inline">\(\ell\)</span> 进表示，第 26 章）做可除性的估计；本章的字典就是两侧之间的桥。第 28 章会把这些输入装配成主不等式，第 29 章回放全证明。</li>
+</ul>
+</div>
+<h2 id="s27-32">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>Langlands 字典：自守表示 <span class="math inline">\(\leftrightarrow\)</span> Galois 表示；Hecke 多项式（Satake 参数）<span class="math inline">\(\leftrightarrow\)</span> <span class="math inline">\(\operatorname{Frob}_p\)</span> 的特征多项式；两边 <span class="math inline">\(L\)</span> 函数相等。两侧各有“由几乎所有 <span class="math inline">\(p\)</span> 决定”的定理（Chebotarev + Brauer–Nesbitt；强重数一）。</li>
+<li><span class="math inline">\(GL_1\)</span> 是类域论：<span class="math inline">\(\operatorname{Frob}_p\mapsto p\bmod n\)</span>；Dirichlet 特征 = <span class="math inline">\(\Q\)</span> 上有限阶 Hecke 特征 = 一维 Galois 表示。不平凡的例子：<span class="math inline">\(\zeta_{\Q(i)}=\zeta\cdot L(\cdot,\chi_{-4})\)</span>，即 <span class="math inline">\(r_2(n)/4=\sum_{d\mid n}\chi_{-4}(d)\)</span>。CM 域上有带无穷型的代数 Hecke 特征，如 <span class="math inline">\(\psi(\mathfrak a)=\alpha\)</span>，<span class="math inline">\(\alpha\equiv1\pmod{2+2i}\)</span>。</li>
+<li><span class="math inline">\(GL_2\)</span>：<span class="math inline">\(\Delta\)</span> 的 <span class="math inline">\(\rho_{\Delta,\ell}\)</span> 有迹 <span class="math inline">\(\tau(p)\)</span>、行列式 <span class="math inline">\(p^{11}\)</span>，<span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>，模 <span class="math inline">\(691\)</span> 可约。椭圆曲线 <span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span>，<span class="math inline">\(|a_p|\le2\sqrt p\)</span>；11a 的 <span class="math inline">\(a_p\)</span> = <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span> 的系数；<span class="math inline">\(y^2=x^3-x\)</span> 的 <span class="math inline">\(a_p=2a\)</span>（<span class="math inline">\(p=a^2+b^2\)</span>，<span class="math inline">\(a+b\equiv1\bmod 4\)</span>），<span class="math inline">\(=\psi(\mathfrak p)+\psi(\bar{\mathfrak p})\)</span>。模性定理。Sato–Tate：非 CM 半圆律，CM 一半为 <span class="math inline">\(0\)</span>、一半反正弦。</li>
+<li>局部 Langlands：<span class="math inline">\(GL_n(F)\)</span> 的表示 <span class="math inline">\(\leftrightarrow\)</span> <span class="math inline">\(n\)</span> 维 Weil–Deligne 表示；<span class="math inline">\(n=1\)</span> 是局部类域论；不分歧处就是 Satake 参数 = Frobenius 特征值。两个 Satake 参数决定全部 <span class="math inline">\(c(p^k)=\alpha^k+\alpha^{k-1}\beta+\cdots+\beta^k\)</span>；注意算术归一化与酉归一化之别。</li>
+<li>函子性：限制 <span class="math inline">\(\leftrightarrow\)</span> base change（<span class="math inline">\(\chi_{-4}\)</span> 在 <span class="math inline">\(\Q(i)\)</span> 上变平凡；<code>grh-lean</code> 中 <span class="math inline">\(U(1)\)</span> 特征 <span class="math inline">\(\nu\mapsto\nu(x/\bar x)\)</span>）；11a 换到 <span class="math inline">\(\Q(i)\)</span> 上时惰性处 Frobenius 平方，<span class="math inline">\(\#E(\F_{p^2})=p^2+1-(a_p^2-2p)\)</span>；诱导 <span class="math inline">\(\leftrightarrow\)</span> theta 级数；<span class="math inline">\(\operatorname{Sym}^n\)</span> 与 Sato–Tate；theta 对应添上一串分圆特征（string）。迹公式比较是主要工具（<code>New.trace_comparison</code>）。</li>
+<li>造 Galois 表示：形式 <span class="math inline">\(\to\)</span> 上同调 <span class="math inline">\(\to\)</span> Shimura 簇的平展上同调 <span class="math inline">\(\to\)</span> 切本征部分 <span class="math inline">\(\to\)</span> Eichler–Shimura 同余关系。<span class="math inline">\(p\)</span> 进 Hodge：在 <span class="math inline">\(\ell\)</span> 处用 crystalline 代替不分歧，用 <span class="math inline">\(D_{\mathrm{cris}}\)</span> 上的 <span class="math inline">\(\varphi\)</span> 代替 Frobenius，Hodge–Tate 权（“跳”）记录权；Hecke 多项式两根的 <span class="math inline">\(\ell\)</span> 进赋值（斜率）落在 <span class="math inline">\([0,k-1]\)</span> 内、和为 <span class="math inline">\(k-1\)</span>，<span class="math inline">\(\ell\nmid a_\ell\)</span> 时为普通。</li>
+<li><code>Lib</code> 证明的是标准理论的弱化版本：八个理论的入口 <code>artin_reciprocity</code>、<code>woods_hole</code>、<code>exists_length_shaOdd_le</code>、<code>sphericalCompat_std</code>、<code>isCrystalline_and_linearFrob_rel</code>、<code>local_clauses_of_trace_limit</code>、<code>frame_theorem</code>、<code>exists_galois_rep</code>，加上 Siegel–Weil/Rallis、简单迹公式、Chowla–Selberg、素数定理、零点密度。</li>
+</ul>
+</div>
+<h2 id="s27-33">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用 <span class="math inline">\(a(n)=\sum_{d\mid n}\chi_{-4}(d)\)</span> 求 <span class="math inline">\(\Z[i]\)</span> 中范数为 <span class="math inline">\(65\)</span> 和 <span class="math inline">\(21\)</span> 的理想个数，再直接数 <span class="math inline">\(65\)</span>、<span class="math inline">\(21\)</span> 写成两个平方和的方法数 <span class="math inline">\(r_2\)</span> 验证。</li>
+<li>对 <span class="math inline">\(p=13\)</span> 直接计算 <span class="math inline">\(y^2=x^3-x\)</span> 的 <span class="math inline">\(a_{13}=-\sum_{x}\left(\frac{x^3-x}{13}\right)\)</span>（模 <span class="math inline">\(13\)</span> 的平方剩余是 <span class="math inline">\(1,3,4,9,10,12\)</span>），再用 <span class="math inline">\(13=a^2+b^2\)</span>、<span class="math inline">\(a+b\equiv1\pmod4\)</span> 的规则验证 <span class="math inline">\(a_{13}=2a\)</span>。</li>
+<li>证明：<span class="math inline">\(\Z[i]\)</span> 中与 <span class="math inline">\(2\)</span> 互素的理想 <span class="math inline">\(\mathfrak a\)</span> 都满足 <span class="math inline">\(N(\mathfrak a)\equiv1\pmod4\)</span>。由此说明 <span class="math inline">\(\chi_{-4}\)</span> 在 <span class="math inline">\(\Q(i)\)</span> 上的 base change 是平凡特征，并用 Galois 一侧的“限制”解释同一件事。</li>
+<li>11a 的 <span class="math inline">\(a_p\)</span> 满足 <span class="math inline">\(a_p\equiv1+p\pmod5\)</span>（<span class="math inline">\(p\ne11\)</span>）。用 27.3 节的表对 <span class="math inline">\(p=2,3,5,7,13\)</span> 验证，并说明它与“<span class="math inline">\(\#E(\F_p)\)</span> 是 <span class="math inline">\(5\)</span> 的倍数”等价。</li>
+<li><ol type="a">
+<li>写出 11a 在 <span class="math inline">\(p=2\)</span> 处的 Hecke 多项式 <span class="math inline">\(X^2-a_2X+2\)</span>，求两根并验证它们的绝对值是 <span class="math inline">\(\sqrt2\)</span>。(b) 用 Hecke 关系 <span class="math inline">\(c(p^2)=c(p)^2-p\)</span>、<span class="math inline">\(c(p^3)=c(p)c(p^2)-p\,c(p)\)</span> 求 <span class="math inline">\(c(4)\)</span>、<span class="math inline">\(c(8)\)</span>，与 <span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span> 的展开对照。</li>
+</ol></li>
+<li>设 <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(p=2\)</span> 的 Satake 参数为 <span class="math inline">\(\alpha,\beta\)</span>（<span class="math inline">\(X^2+24X+2048\)</span> 的两根）。求 <span class="math inline">\(\alpha^2+\beta^2\)</span> 和 <span class="math inline">\(\tau(4)=\alpha^2+\alpha\beta+\beta^2\)</span>，并用 <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}\)</span> 验证。</li>
+<li>★ 证明：对任何奇素数 <span class="math inline">\(p\equiv3\pmod4\)</span> 和任何奇的多项式 <span class="math inline">\(f\)</span>（<span class="math inline">\(f(-x)=-f(x)\)</span>），<span class="math inline">\(\sum_{x\bmod p}\left(\frac{f(x)}p\right)=0\)</span>。说明这为什么解释了 CM 曲线 <span class="math inline">\(y^2=x^3-x\)</span> 的 Sato–Tate 直方图中 <span class="math inline">\(0\)</span> 处的那根高柱。对 <span class="math inline">\(y^2=x^3-x+1\)</span>（<span class="math inline">\(f\)</span> 不是奇函数）同样的论证为什么失效？</li>
+<li>★ <span class="math inline">\(\ell\)</span> 进分圆特征 <span class="math inline">\(\chi_\ell\)</span> 满足 <span class="math inline">\(\chi_\ell(\operatorname{Frob}_p)=p\)</span>（<span class="math inline">\(p\ne\ell\)</span>）。(a) 证明 <span class="math inline">\(L(s,\chi_\ell):=\prod_{p\ne\ell}(1-\chi_\ell(\operatorname{Frob}_p)p^{-s})^{-1}\)</span> 等于 <span class="math inline">\(\zeta(s-1)\)</span> 去掉 <span class="math inline">\(\ell\)</span> 处的欧拉因子。(b) 说明 <span class="math inline">\(\det\rho_{E,\ell}=\chi_\ell\)</span> 与“Hecke 多项式的常数项是 <span class="math inline">\(p\)</span>”是同一件事。</li>
+<li>★ 在 27.2 节的演示里取 <span class="math inline">\(n=8\)</span>。(a) <span class="math inline">\((\Z/8)^\times\)</span> 有几个特征？哪几个是实的？分别对应 <span class="math inline">\(\Q(\zeta_8)\)</span> 的哪个二次子域？(b) 用 Chebotarev 解释：为什么 <span class="math inline">\(p\le X\)</span> 中 <span class="math inline">\(p\equiv3\pmod8\)</span> 的比例趋于 <span class="math inline">\(\frac14\)</span>。</li>
+<li>★ (a) 设 <span class="math inline">\(r_1,r_2\)</span> 是 <span class="math inline">\(X^2-aX+b\)</span> 的两根（在某个含 <span class="math inline">\(\Q_\ell\)</span> 的域里），<span class="math inline">\(v(a)&lt;\frac12v(b)\)</span>。用 <span class="math inline">\(r_1+r_2=a\)</span>、<span class="math inline">\(r_1r_2=b\)</span> 和强三角不等式证明：两根的赋值是 <span class="math inline">\(v(a)\)</span> 与 <span class="math inline">\(v(b)-v(a)\)</span>。由此求 <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\ell=3\)</span> 处 <span class="math inline">\(X^2-252X+3^{11}\)</span> 两根的 <span class="math inline">\(3\)</span> 进赋值。(b) 求 <span class="math inline">\(X^2-X+5\)</span> 在 <span class="math inline">\(\Z_5\)</span> 中满足 <span class="math inline">\(u\equiv1\pmod5\)</span> 的根 <span class="math inline">\(u\)</span> 模 <span class="math inline">\(25\)</span> 的值，并验证 <span class="math inline">\(u^2-u+5\equiv0\pmod{25}\)</span>。</li>
+</ol>
+</div>
+<h2 id="s27-34">习题提示与答案</h2>
+<ol type="1">
+<li><p><span class="math inline">\(65=5\cdot13\)</span>，因子 <span class="math inline">\(1,5,13,65\)</span> 都 <span class="math inline">\(\equiv1\pmod4\)</span>，<span class="math inline">\(a(65)=4\)</span>；<span class="math inline">\(r_2(65)=16\)</span>：<span class="math inline">\(65=1^2+8^2=4^2+7^2\)</span>，每种有 <span class="math inline">\(8\)</span> 个符号与顺序的变化，<span class="math inline">\(16/4=4\)</span>。<span class="math inline">\(21=3\cdot7\)</span>，因子 <span class="math inline">\(1,3,7,21\)</span> 的 <span class="math inline">\(\chi_{-4}\)</span> 值为 <span class="math inline">\(1,-1,-1,1\)</span>，和为 <span class="math inline">\(0\)</span>；<span class="math inline">\(21\)</span> 确实不是两个平方之和（<span class="math inline">\(21-0,21-1,21-4,21-9,21-16\)</span> 都不是平方数）。</p></li>
+<li><p>对 <span class="math inline">\(x=0,\dots,12\)</span>，<span class="math inline">\(x^3-x\bmod13\)</span> 依次为 <span class="math inline">\(0,0,6,11,8,3,2,11,10,5,2,7,0\)</span>，Legendre 符号为 <span class="math inline">\(0,0,-1,-1,-1,1,-1,-1,1,-1,-1,-1,0\)</span>，和为 <span class="math inline">\(-6\)</span>，所以 <span class="math inline">\(a_{13}=6\)</span>。<span class="math inline">\(13=3^2+2^2\)</span>，<span class="math inline">\(b=2\)</span>，<span class="math inline">\(a=\pm3\)</span>，<span class="math inline">\(a+b\equiv1\pmod 4\)</span> 要求 <span class="math inline">\(a=3\)</span>，<span class="math inline">\(2a=6\)</span>。一致。</p></li>
+<li><p>素理想的范数是 <span class="math inline">\(p\equiv1\pmod 4\)</span>（分裂）或 <span class="math inline">\(p^2\)</span>（<span class="math inline">\(p\equiv3\)</span> 惰性，<span class="math inline">\(p^2\equiv1\)</span>）；范数可乘，所以奇理想的范数 <span class="math inline">\(\equiv1\pmod4\)</span>，<span class="math inline">\(\chi_{-4}(N\mathfrak a)=1\)</span>。Galois 一侧：<span class="math inline">\(\chi_{-4}\)</span> 是 <span class="math inline">\(\operatorname{Gal}(\Q(i)/\Q)\)</span> 的符号特征，限制到 <span class="math inline">\(\operatorname{Gal}(\overline\Q/\Q(i))\)</span>（它在 <span class="math inline">\(\Q(i)\)</span> 上作用平凡）当然是平凡的。</p></li>
+<li><p><span class="math inline">\(p=2\)</span>：<span class="math inline">\(1+2=3\)</span>，<span class="math inline">\(a_2=-2\equiv3\)</span>。<span class="math inline">\(p=3\)</span>：<span class="math inline">\(4\)</span>，<span class="math inline">\(-1\equiv4\)</span>。<span class="math inline">\(p=5\)</span>：<span class="math inline">\(6\equiv1\)</span>，<span class="math inline">\(a_5=1\)</span>。<span class="math inline">\(p=7\)</span>：<span class="math inline">\(8\equiv3\)</span>，<span class="math inline">\(-2\equiv3\)</span>。<span class="math inline">\(p=13\)</span>：<span class="math inline">\(14\equiv4\)</span>，<span class="math inline">\(a_{13}=4\)</span>。等价性：<span class="math inline">\(\#E(\F_p)=p+1-a_p\equiv0\iff a_p\equiv p+1\pmod 5\)</span>。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(X^2+2X+2\)</span>，根 <span class="math inline">\(-1\pm i\)</span>，绝对值 <span class="math inline">\(\sqrt2\)</span>。(b) <span class="math inline">\(c(4)=(-2)^2-2=2\)</span>，<span class="math inline">\(c(8)=c(2)c(4)-2c(2)=-4+4=0\)</span>。展开式 <span class="math inline">\(q-2q^2-q^3+2q^4+q^5+2q^6-2q^7+0\cdot q^8+\cdots\)</span> 中 <span class="math inline">\(q^4\)</span>、<span class="math inline">\(q^8\)</span> 的系数正是 <span class="math inline">\(2\)</span>、<span class="math inline">\(0\)</span>。</li>
+</ol></li>
+<li><p><span class="math inline">\(\alpha+\beta=-24\)</span>，<span class="math inline">\(\alpha\beta=2048\)</span>。<span class="math inline">\(\alpha^2+\beta^2=576-4096=-3520\)</span>，<span class="math inline">\(\tau(4)=-3520+2048=-1472\)</span>；<span class="math inline">\(\tau(2)^2-2^{11}=576-2048=-1472\)</span>。一致。（<span class="math inline">\(\Delta=q-24q^2+252q^3-1472q^4+\cdots\)</span>。）</p></li>
+<li><p><span class="math inline">\(x\mapsto-x\)</span> 是 <span class="math inline">\(\F_p\)</span> 的双射，<span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>，所以和 <span class="math inline">\(S\)</span> 满足 <span class="math inline">\(S=-S\)</span>，<span class="math inline">\(S=0\)</span>。于是 <span class="math inline">\(p\equiv3\pmod4\)</span> 的素数（占一半，Dirichlet 定理）都有 <span class="math inline">\(a_p=0\)</span>，<span class="math inline">\(x_p=0\)</span>，堆在 <span class="math inline">\(0\)</span> 处。对 <span class="math inline">\(x^3-x+1\)</span>，<span class="math inline">\(f(-x)=-x^3+x+1\ne-f(x)\)</span>，配对抵消不成立；这条曲线没有复乘，<span class="math inline">\(a_p=0\)</span> 很少见（python：<span class="math inline">\(p&lt;20000\)</span> 中只有约 <span class="math inline">\(1\%\)</span>）。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(\prod_{p\ne\ell}(1-p\cdot p^{-s})^{-1}=\prod_{p\ne\ell}(1-p^{-(s-1)})^{-1}=(1-\ell^{1-s})\zeta(s-1)\)</span>。(b) Hecke 多项式 <span class="math inline">\(X^2-a_pX+p\)</span> 的常数项是 <span class="math inline">\(\rho_{E,\ell}(\operatorname{Frob}_p)\)</span> 的行列式，所以它对所有好的 <span class="math inline">\(p\)</span> 等于 <span class="math inline">\(p=\chi_\ell(\operatorname{Frob}_p)\)</span>；由 Chebotarev，Frobenius 稠密，两个连续特征 <span class="math inline">\(\det\rho_{E,\ell}\)</span> 与 <span class="math inline">\(\chi_\ell\)</span> 在稠密集上相等，从而相等。</li>
+</ol></li>
+<li><ol type="a">
+<li><span class="math inline">\((\Z/8)^\times=\{1,3,5,7\}\cong(\Z/2)^2\)</span>，<span class="math inline">\(4\)</span> 个特征，全是实的（取值 <span class="math inline">\(\pm1\)</span>）。除主特征外，三个非主特征的核分别是 <span class="math inline">\(\{1,3\}\)</span>、<span class="math inline">\(\{1,5\}\)</span>、<span class="math inline">\(\{1,7\}\)</span>，对应二次子域 <span class="math inline">\(\Q(\sqrt{-2})\)</span>、<span class="math inline">\(\Q(i)\)</span>、<span class="math inline">\(\Q(\sqrt2)\)</span>（即 <span class="math inline">\(\chi_{-8},\chi_{-4},\chi_8\)</span>）。(b) <span class="math inline">\(\operatorname{Frob}_p=\sigma_p\)</span>，<span class="math inline">\(p\equiv3\)</span> 即 <span class="math inline">\(\operatorname{Frob}_p=\sigma_3\)</span>；Chebotarev 说每个元素的密度是 <span class="math inline">\(1/|G|=1/4\)</span>。</li>
+</ol></li>
+<li><ol type="a">
+<li>不妨设 <span class="math inline">\(v(r_1)\le v(r_2)\)</span>。若 <span class="math inline">\(v(r_1)=v(r_2)\)</span>，则 <span class="math inline">\(v(b)=2v(r_1)\)</span>，而 <span class="math inline">\(v(a)=v(r_1+r_2)\ge v(r_1)=\frac12v(b)\)</span>，与假设矛盾；所以 <span class="math inline">\(v(r_1)&lt;v(r_2)\)</span>，强三角不等式取等号：<span class="math inline">\(v(a)=v(r_1)\)</span>，于是 <span class="math inline">\(v(r_2)=v(b)-v(a)\)</span>。<span class="math inline">\(\ell=3\)</span>：<span class="math inline">\(252=2^2\cdot3^2\cdot7\)</span>，<span class="math inline">\(v(a)=2&lt;\frac{11}2\)</span>，两根的赋值是 <span class="math inline">\(2\)</span> 与 <span class="math inline">\(9\)</span>。(b) 写 <span class="math inline">\(u=1+5t\)</span>：<span class="math inline">\(u^2-u+5=5t+25t^2+5\equiv5(t+1)\pmod{25}\)</span>，所以 <span class="math inline">\(t\equiv-1\equiv4\)</span>，<span class="math inline">\(u\equiv21\pmod{25}\)</span>；<span class="math inline">\(21^2-21+5=425=17\cdot25\)</span>。</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch26.html">← 第 26 章 Galois 表示、Ribet 方法与 Selmer 群</a><span></span><a href="ch28.html">第 28 章 主不等式与定理 A、B、C →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch27.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 战术模式：读懂证明状态 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="cur" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 4 章</div><h1>战术模式：读懂证明状态</h1></div><nav class="ltoc"><a href="#s4-1">4.1 by 与证明状态</a><a href="#s4-2">4.2 intro 与 apply：从目标倒着推</a><a href="#s4-3">4.3 rfl 与 rw：等式改写</a><a href="#s4-4">4.4 have 与 show：中间结论</a><a href="#s4-5">4.5 读报错</a><a href="#s4-6">4.6 让 Lean 帮你找引理：exact?</a><a href="#s4-7">4.7 战术速查（第一批）</a><a href="#s4-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>知道 <code>by</code> 打开战术模式，会读“证明状态”：假设在上，目标在 <code>⊢</code> 之后。</li>
+<li>掌握最基本的战术：<code>intro</code>、<code>exact</code>、<code>apply</code>、<code>rfl</code>、<code>rw</code>、<code>have</code>、<code>show</code>。</li>
+<li>会处理多个目标：小圆点 <code>·</code>。会读 Lean 的报错信息。</li>
+<li>会用 <code>exact?</code> 让 Lean 帮你找引理。</li>
+<li>前置：第 3 章。</li>
+</ul>
+</div>
+<p>上一章我们直接写出证明项：<code>mul_pos ha hb</code>、<code>fun hp ↦ hqr (hpq hp)</code>。这种写法对短证明很优雅，但证明一长就难以下手，也很难读。<code>grh-lean</code> 里几乎所有证明都以 <code>:= by</code> 开头，后面是一行一行的<strong>战术</strong>（tactic）。战术是给 Lean 的指令，告诉它“下一步怎么做”，Lean 根据指令在背后把证明项拼出来。</p>
+<p>这一章要学会的最重要的一件事，不是任何一个具体的战术，而是<strong>读证明状态</strong>。</p>
+<h2 id="s4-1">4.1 by 与证明状态</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hp%0A%20%20exact%20hq" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">constructor</span></span><span class="ln hs" data-l="3">  <span class="t">exact</span> hp</span><span class="ln hs" data-l="4">  <span class="t">exact</span> hq</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;P Q : Prop\nhp : P\nhq : Q\n⊢ P ∧ Q&quot;, &quot;2&quot;: &quot;case left\nP Q : Prop\nhp : P\nhq : Q\n⊢ P\n\ncase right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q&quot;, &quot;3&quot;: &quot;case right\nP Q : Prop\nhp : P\nhq : Q\n⊢ Q&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by</code></td><td><pre>P Q : Prop
+hp : P
+hq : Q
+⊢ P ∧ Q</pre></td></tr><tr><td><code>constructor</code></td><td><pre>case left
+P Q : Prop
+hp : P
+hq : Q
+⊢ P
+
+case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></td></tr><tr><td><code>exact hp</code></td><td><pre>case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></td></tr><tr><td><code>exact hq</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>在网页版里点代码的每一行，下面会显示执行完这一行之后的<strong>证明状态</strong>（proof state）；点 <code>:= by</code> 那一行，显示的是开始时的状态。纸面版把每一行的状态排成了表格。在编辑器里，你把光标放在哪一行，Infoview 面板就显示哪里的状态。</p>
+<p>开始时的状态是：</p>
+<div class="lb"><div class="lbh"><span class="lbt">示意，不是完整的 Lean 文件</span></div><pre class="lc"><code><span class="ln" data-l="1">P Q : <span class="k">Prop</span></span><span class="ln" data-l="2">hp : P</span><span class="ln" data-l="3">hq : Q</span><span class="ln" data-l="4">⊢ P ∧ Q</span></code></pre></div>
+<p>读法：<code>⊢</code>（读作 turnstile，输入 <code>\|-</code>）上面是<strong>手头的东西</strong>：变量和假设，每行一个，格式是“名字 : 类型”；<code>⊢</code> 后面是<strong>目标</strong>（goal），也就是还要证明的命题。</p>
+<ul>
+<li><code>constructor</code> 把目标 <code>P ∧ Q</code> 拆成两个目标：<code>P</code> 和 <code>Q</code>。状态里出现了两个目标，每个都有自己的一份假设。Lean 用 <code>case left</code>、<code>case right</code> 标出它们。战术总是作用在<strong>第一个</strong>目标上。</li>
+<li><code>exact hp</code> 说：“第一个目标正好就是 <code>hp</code>”。第一个目标被关闭，剩下一个。</li>
+<li><code>exact hq</code> 关闭最后一个目标。状态变为“没有目标”，证明完成。</li>
+</ul>
+<p>一段战术证明，就是一步步把目标变小、变简单，直到一个不剩。</p>
+<h2 id="s4-2">4.2 intro 与 apply：从目标倒着推</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%3A%20%28P%20%E2%86%92%20Q%29%20%E2%86%92%20%28Q%20%E2%86%92%20R%29%20%E2%86%92%20P%20%E2%86%92%20R%20%3A%3D%20by%0A%20%20intro%20hpq%20hqr%20hp%0A%20%20apply%20hqr%0A%20%20apply%20hpq%0A%20%20exact%20hp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) : (P → Q) → (Q → R) → P → R := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">intro</span> hpq hqr hp</span><span class="ln hs" data-l="3">  <span class="t">apply</span> hqr</span><span class="ln hs" data-l="4">  <span class="t">apply</span> hpq</span><span class="ln hs" data-l="5">  <span class="t">exact</span> hp</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;P Q R : Prop\n⊢ (P → Q) → (Q → R) → P → R&quot;, &quot;2&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ R&quot;, &quot;3&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ Q&quot;, &quot;4&quot;: &quot;P Q R : Prop\nhpq : P → Q\nhqr : Q → R\nhp : P\n⊢ P&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by</code></td><td><pre>P Q R : Prop
+⊢ (P → Q) → (Q → R) → P → R</pre></td></tr><tr><td><code>intro hpq hqr hp</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ R</pre></td></tr><tr><td><code>apply hqr</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ Q</pre></td></tr><tr><td><code>apply hpq</code></td><td><pre>P Q R : Prop
+hpq : P → Q
+hqr : Q → R
+hp : P
+⊢ P</pre></td></tr><tr><td><code>exact hp</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><strong><code>intro</code></strong>：目标是 <code>A → B</code> 时，<code>intro h</code> 把 <code>A</code> 作为假设 <code>h</code> 放进手头，目标变为 <code>B</code>。目标是 <code>∀ x, …</code> 时，<code>intro x</code> 引入一个任意的 <code>x</code>。数学里的“假设……”“任取……”就是 <code>intro</code>。一次可以引入好几个。</p>
+<p><strong><code>apply</code></strong>：目标是 <code>R</code>，手头有 <code>hqr : Q → R</code>。<code>apply hqr</code> 的意思是：“只要证出 <code>Q</code>，就能用 <code>hqr</code> 得到 <code>R</code>”，于是目标从 <code>R</code> 变成 <code>Q</code>。这是<strong>倒着推理</strong>：从要证的结论出发，找一个“能推出它的东西”，把目标换成那个东西的前提。数学里的“要证 <span class="math inline">\(R\)</span>，只需证 <span class="math inline">\(Q\)</span>”就是 <code>apply</code>。</p>
+<p><strong><code>exact</code></strong>：目标正好是某个已有东西的类型时，用 <code>exact</code> 一锤定音。<code>exact</code> 后面可以是任何证明项，比如 <code>exact hpq hp</code>、<code>exact mul_pos ha hb</code>，所以上面最后三行也可以写成一行 <code>exact hqr (hpq hp)</code>。</p>
+<p><code>apply</code> 也可以用 Mathlib 的引理：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2B%20a%20%3A%3D%20by%0A%20%20apply%20add_pos%0A%20%20%C2%B7%20apply%20mul_pos%0A%20%20%20%20%C2%B7%20exact%20ha%0A%20%20%20%20%C2%B7%20exact%20hb%0A%20%20%C2%B7%20exact%20ha" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b + a := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">apply</span> add_pos</span><span class="ln hs" data-l="3">  · <span class="t">apply</span> mul_pos</span><span class="ln hs" data-l="4">    · <span class="t">exact</span> ha</span><span class="ln hs" data-l="5">    · <span class="t">exact</span> hb</span><span class="ln hs" data-l="6">  · <span class="t">exact</span> ha</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a * b + a&quot;, &quot;2&quot;: &quot;case hbc\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a * b\n\ncase ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a&quot;, &quot;3&quot;: &quot;case hbc.ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a\n\ncase hb\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; b&quot;, &quot;4&quot;: &quot;case hb\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; b&quot;, &quot;5&quot;: &quot;case ha\na b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b : ℝ) (ha : 0 &lt; a) (hb : 0 &lt; b) : 0 &lt; a * b + a := by</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a * b + a</pre></td></tr><tr><td><code>apply add_pos</code></td><td><pre>case hbc
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a * b
+
+case ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a</pre></td></tr><tr><td><code>· apply mul_pos</code></td><td><pre>case hbc.ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a
+
+case hb
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; b</pre></td></tr><tr><td><code>· exact ha</code></td><td><pre>case hb
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; b</pre></td></tr><tr><td><code>· exact hb</code></td><td><pre>case ha
+a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a</pre></td></tr><tr><td><code>· exact ha</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><code>add_pos : 0 &lt; a → 0 &lt; b → 0 &lt; a + b</code>。<code>apply add_pos</code> 后出现两个目标：<code>0 &lt; a * b</code> 和 <code>0 &lt; a</code>。<strong>小圆点 <code>·</code></strong>（输入 <code>\.</code>）把证明分成几个分支，每个 <code>·</code> 后面缩进的部分专门处理一个目标，处理完必须关闭它。这让证明的结构一目了然，<code>grh-lean</code> 里到处都是。</p>
+<h2 id="s4-3">4.3 rfl 与 rw：等式改写</h2>
+<p><code>rfl</code> 作为战术，和上一章的 <code>rfl</code> 项一样，证明“两边按定义相等”的等式。</p>
+<p><code>rw</code>（rewrite，改写）是用得最多的战术之一。手头有等式 <code>h : a = b</code>，<code>rw [h]</code> 把目标里所有的 <code>a</code> 换成 <code>b</code>：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h1%20%3A%20a%20%3D%20b%20%2B%20c%29%20%28h2%20%3A%20b%20%3D%202%20%2A%20c%29%20%3A%20a%20%3D%203%20%2A%20c%20%3A%3D%20by%0A%20%20rw%20%5Bh1%5D%0A%20%20rw%20%5Bh2%5D%0A%20%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b c : ℕ) (h1 : a = b + c) (h2 : b = <span class="n">2</span> * c) : a = <span class="n">3</span> * c := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h1]</span><span class="ln hs" data-l="3">  <span class="t">rw</span> [h2]</span><span class="ln hs" data-l="4">  <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ a = 3 * c&quot;, &quot;2&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ b + c = 3 * c&quot;, &quot;3&quot;: &quot;a b c : ℕ\nh1 : a = b + c\nh2 : b = 2 * c\n⊢ 2 * c + c = 3 * c&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b c : ℕ) (h1 : a = b + c) (h2 : b = 2 * c) : a = 3 * c := by</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ a = 3 * c</pre></td></tr><tr><td><code>rw [h1]</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ b + c = 3 * c</pre></td></tr><tr><td><code>rw [h2]</code></td><td><pre>a b c : ℕ
+h1 : a = b + c
+h2 : b = 2 * c
+⊢ 2 * c + c = 3 * c</pre></td></tr><tr><td><code>ring</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<ul>
+<li><code>rw [h1]</code>：目标 <code>a = 3 * c</code> 中的 <code>a</code> 换成 <code>b + c</code>。</li>
+<li><code>rw [h2]</code>：把 <code>b</code> 换成 <code>2 * c</code>。目标变为 <code>2 * c + c = 3 * c</code>。</li>
+<li><code>ring</code>：自动证明交换环里的恒等式（第 6 章细讲）。</li>
+</ul>
+<p><code>rw</code> 有几个变体，读 <code>grh-lean</code> 时都会遇到：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rw [h]</code></td>
+<td>用 <code>h : a = b</code> 把目标中的 <code>a</code> 换成 <code>b</code></td>
+</tr>
+<tr class="even">
+<td><code>rw [← h]</code></td>
+<td>反方向：把 <code>b</code> 换成 <code>a</code>（<code>←</code> 输入 <code>\l</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>rw [h1, h2, h3]</code></td>
+<td>依次改写</td>
+</tr>
+<tr class="even">
+<td><code>rw [h] at h'</code></td>
+<td>改写假设 <code>h'</code> 而不是目标</td>
+</tr>
+<tr class="odd">
+<td><code>rw [mul_comm]</code></td>
+<td>用 Mathlib 引理改写：<code>mul_comm a b : a * b = b * a</code></td>
+</tr>
+<tr class="even">
+<td><code>rw [mul_comm x y]</code></td>
+<td>指定引理的参数，只改写 <code>x * y</code></td>
+</tr>
+<tr class="odd">
+<td><code>rwa [h] at h'</code></td>
+<td>改写后用 <code>exact h'</code> 收尾（rw + assumption）</td>
+</tr>
+</tbody>
+</table>
+<p><code>rw</code> 改写完会自动尝试 <code>rfl</code>，所以很多时候改写完目标就直接关闭了。另外，<code>rw</code> 也能用“当且仅当” <code>P ↔︎ Q</code> 改写：把命题 <code>P</code> 换成 <code>Q</code>。</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28h%20%3A%20x%20%3D%202%20%2A%20y%29%20%28hy%20%3A%20y%20%3D%203%29%20%3A%20x%20%2A%20y%20%3D%2018%20%3A%3D%20by%0A%20%20rw%20%5Bh%2C%20hy%5D%0A%20%20norm_num" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x y : ℝ) (h : x = <span class="n">2</span> * y) (hy : y = <span class="n">3</span>) : x * y = <span class="n">18</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h, hy]</span><span class="ln hs" data-l="3">  <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ x * y = 18&quot;, &quot;2&quot;: &quot;x y : ℝ\nh : x = 2 * y\nhy : y = 3\n⊢ 2 * 3 * 3 = 18&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (x y : ℝ) (h : x = 2 * y) (hy : y = 3) : x * y = 18 := by</code></td><td><pre>x y : ℝ
+h : x = 2 * y
+hy : y = 3
+⊢ x * y = 18</pre></td></tr><tr><td><code>rw [h, hy]</code></td><td><pre>x y : ℝ
+h : x = 2 * y
+hy : y = 3
+⊢ 2 * 3 * 3 = 18</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%2B%20b%20%3D%205%29%20%28h%27%20%3A%20b%20%3D%202%29%20%3A%20a%20%3D%203%20%3A%3D%20by%0A%20%20rw%20%5Bh%27%5D%20at%20h%0A%20%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a + b = <span class="n">5</span>) (h&#x27; : b = <span class="n">2</span>) : a = <span class="n">3</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">rw</span> [h&#x27;] <span class="k">at</span> h</span><span class="ln hs" data-l="3">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nh : a + b = 5\nh&#x27; : b = 2\n⊢ a = 3&quot;, &quot;2&quot;: &quot;a b : ℝ\nh : a + 2 = 5\nh&#x27; : b = 2\n⊢ a = 3&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b : ℝ) (h : a + b = 5) (h&#x27; : b = 2) : a = 3 := by</code></td><td><pre>a b : ℝ
+h : a + b = 5
+h&#x27; : b = 2
+⊢ a = 3</pre></td></tr><tr><td><code>rw [h&#x27;] at h</code></td><td><pre>a b : ℝ
+h : a + 2 = 5
+h&#x27; : b = 2
+⊢ a = 3</pre></td></tr><tr><td><code>linarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>第二个例子在假设上改写：<code>h : a + b = 5</code> 变成了 <code>h : a + 2 = 5</code>，然后 <code>linarith</code> 解出 <span class="math inline">\(a=3\)</span>。</p>
+<h2 id="s4-4">4.4 have 与 show：中间结论</h2>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%5E%202%20%2B%20a%20%2A%20b%20%3A%3D%20by%0A%20%20have%20h1%20%3A%200%20%3C%20a%20%5E%202%20%3A%3D%20by%20positivity%0A%20%20have%20h2%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0A%20%20show%200%20%3C%20a%20%5E%202%20%2B%20a%20%2A%20b%0A%20%20exact%20add_pos%20h1%20h2" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a ^ <span class="n">2</span> + a * b := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="k">have</span> h1 : <span class="n">0</span> &lt; a ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln hs" data-l="3">  <span class="k">have</span> h2 : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln hs" data-l="4">  <span class="k">show</span> <span class="n">0</span> &lt; a ^ <span class="n">2</span> + a * b</span><span class="ln hs" data-l="5">  <span class="t">exact</span> add_pos h1 h2</span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;2&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;3&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\nh2 : 0 &lt; a * b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;4&quot;: &quot;a b : ℝ\nha : 0 &lt; a\nhb : 0 &lt; b\nh1 : 0 &lt; a ^ 2\nh2 : 0 &lt; a * b\n⊢ 0 &lt; a ^ 2 + a * b&quot;, &quot;5&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b : ℝ) (ha : 0 &lt; a) (hb : 0 &lt; b) : 0 &lt; a ^ 2 + a * b := by</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>have h1 : 0 &lt; a ^ 2 := by positivity</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>have h2 : 0 &lt; a * b := mul_pos ha hb</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+h2 : 0 &lt; a * b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>show 0 &lt; a ^ 2 + a * b</code></td><td><pre>a b : ℝ
+ha : 0 &lt; a
+hb : 0 &lt; b
+h1 : 0 &lt; a ^ 2
+h2 : 0 &lt; a * b
+⊢ 0 &lt; a ^ 2 + a * b</pre></td></tr><tr><td><code>exact add_pos h1 h2</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><strong><code>have 名字 : 命题 := 证明</code></strong>：先证一个中间结论，加到手头的假设里。证明可以是一个项（如 <code>mul_pos ha hb</code>），也可以是 <code>by</code> 开头的一小段战术。数学里的“先证明一个断言”“由……得”都是 <code>have</code>。<code>grh-lean</code> 的证明有大半行数是 <code>have</code>，它们的名字（<code>h_bound</code>、<code>hd₀_cop</code>、<code>h_induced</code>）就是证明的提纲。</p>
+<p><strong><code>show 命题</code></strong>：声明“现在的目标是这个”。它不改变什么（Lean 会检查你写的和真实目标是否一致），只是让读的人看清楚目标。它也可以把目标换成一个定义相等的写法。</p>
+<p><code>have</code> 也可以带参数，相当于证明一个局部的小引理。<code>grh</code> 里就有：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">have</span> h_bound (d : Nat.Primes) (hd : (d : ℕ) ≡ d₀ [MOD <span class="n">18480</span> * q]) :</span><span class="ln" data-l="2">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d (<span class="n">18480</span> * q) x ≤ x ^ (β - <span class="n">1</span>) := <span class="k">by</span></span></code></pre></div>
+<p>这是在证明内部建立了一个“对每个素数 <span class="math inline">\(d\)</span>，若 <span class="math inline">\(d\equiv d_0\)</span>，则……”的结论，之后像用定理一样用它。</p>
+<h2 id="s4-5">4.5 读报错</h2>
+<p>写错了，Lean 会在出错的地方画红色波浪线，并在 Infoview 里显示报错。学会读报错和学会读状态一样重要。看三个最常见的错误。</p>
+<p><strong>类型不对。</strong> 用 <code>exact</code> 给了一个类型不符的东西：</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hq%0A%20%20exact%20hp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  <span class="t">exact</span> hq</span><span class="ln" data-l="4">  <span class="t">exact</span> hp</span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 3 行 ▸ Type mismatch
+  hq
+has type
+  Q
+but is expected to have type
+  P</pre></div></div>
+<p>报错说：<code>hq</code> 的类型是 <code>Q</code>，但期望的类型是 <code>P</code>。（Lean 的报错里 <code>type mismatch</code> 是类型不匹配，<code>but is expected to have type</code> 是“但这里期望的类型是”。）</p>
+<p><strong>还有目标没证完。</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20by%0A%20%20constructor%0A%20%20exact%20hp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  <span class="t">exact</span> hp</span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 1 行 ▸ unsolved goals
+case right
+P Q : Prop
+hp : P
+hq : Q
+⊢ Q</pre></div></div>
+<p>报错 <code>unsolved goals</code>（还有没证完的目标），并把剩下的目标列出来。</p>
+<p><strong>改写找不到要改的东西。</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20c%20%2B%201%20%3D%20c%20%2B%201%20%2B%200%20%3A%3D%20by%0A%20%20rw%20%5Bh%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℕ) (h : a = b) : c + <span class="n">1</span> = c + <span class="n">1</span> + <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [h]</span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 2 行 ▸ Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  a
+in the target expression
+  c + 1 = c + 1 + 0
+
+a b c : ℕ
+h : a = b
+⊢ c + 1 = c + 1 + 0</pre></div></div>
+<p><code>rw [h]</code> 要在目标里找 <code>a</code>，可是目标里没有 <code>a</code>。报错说“没找到这个模式的实例”（<code>did not find instance of the pattern</code>），并显示它要找的是 <code>a</code>。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（报错只看第一条）</span></div>
+<p>一个错误常常会引发一连串后续错误。修代码时，先看最上面那一条报错，修好再看下一条。</p>
+</div>
+<h2 id="s4-6">4.6 让 Lean 帮你找引理：exact?</h2>
+<p>Mathlib 有几十万条引理，不可能都记住。当目标看起来“应该是某条现成的引理”时，写 <code>exact?</code>，Lean 会在库里搜索能一步关闭目标的引理：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28hab%20%3A%20a%20%E2%89%A4%20b%29%20%28c%20%3A%20%E2%84%9D%29%20%3A%20a%20%2B%20c%20%E2%89%A4%20b%20%2B%20c%20%3A%3D%20by%0A%20%20exact%3F" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (hab : a ≤ b) (c : ℝ) : a + c ≤ b + c := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ Try this:
+  [apply] exact add_le_add_left hab c</pre></div></div>
+<p>输出 <code>Try this: exact …</code> 告诉你找到的引理。在编辑器里，点一下这条建议，它就会替换掉 <code>exact?</code>。类似的还有 <code>apply?</code>（找能 <code>apply</code> 的引理）和 <code>rw?</code>（找能改写的引理）。<code>exact?</code> 可能要几秒钟，找不到时会说找不到。写完证明后应该把 <code>exact?</code> 换成它给出的结果，因为每次重新搜索很慢。</p>
+<h2 id="s4-7">4.7 战术速查（第一批）</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>战术</th>
+<th>目标或假设长什么样</th>
+<th>作用</th>
+<th>数学里的说法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intro h</code></td>
+<td>目标 <code>A → B</code> 或 <code>∀ x, …</code></td>
+<td>引入假设或变量</td>
+<td>假设 <span class="math inline">\(A\)</span>；任取 <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="even">
+<td><code>exact e</code></td>
+<td>目标恰为 <code>e</code> 的类型</td>
+<td>关闭目标</td>
+<td>这正是……</td>
+</tr>
+<tr class="odd">
+<td><code>apply f</code></td>
+<td>目标是 <code>f</code> 的结论</td>
+<td>目标换成 <code>f</code> 的前提</td>
+<td>要证……只需证……</td>
+</tr>
+<tr class="even">
+<td><code>constructor</code></td>
+<td>目标 <code>A ∧ B</code>、<code>A ↔︎ B</code></td>
+<td>拆成两个目标</td>
+<td>分别证明</td>
+</tr>
+<tr class="odd">
+<td><code>rfl</code></td>
+<td>目标 <code>a = a</code>（定义相等）</td>
+<td>关闭目标</td>
+<td>显然相等</td>
+</tr>
+<tr class="even">
+<td><code>rw [h]</code></td>
+<td><code>h : a = b</code> 或 <code>h : P ↔︎ Q</code></td>
+<td>把 <code>a</code> 换成 <code>b</code></td>
+<td>代入</td>
+</tr>
+<tr class="odd">
+<td><code>have h : P := …</code></td>
+<td>任何时候</td>
+<td>添加中间结论</td>
+<td>先证明……；由……得</td>
+</tr>
+<tr class="even">
+<td><code>show P</code></td>
+<td>目标与 <code>P</code> 一致</td>
+<td>写明目标</td>
+<td>现在要证明……</td>
+</tr>
+<tr class="odd">
+<td><code>exact?</code></td>
+<td>任何目标</td>
+<td>搜索 Mathlib</td>
+<td>由某条已知定理</td>
+</tr>
+<tr class="even">
+<td><code>·</code></td>
+<td>多个目标</td>
+<td>专心处理一个目标</td>
+<td>情形一、情形二</td>
+</tr>
+</tbody>
+</table>
+<div class="box quiz"><div class="bl">小测验</div>
+<p>状态是 <code>h : x = 3 ⊢ x + x = 6</code>，执行 <code>rw [h]</code> 后会怎样？</p>
+<ol type="1">
+<li>目标变为 <code>3 + 3 = 6</code>，还需要别的战术</li>
+<li>目标变为 <code>3 + 3 = 6</code>，并被 <code>rw</code> 自动用 <code>rfl</code> 关闭</li>
+<li>报错，因为 <code>h</code> 方向反了</li>
+<li>只有第一个 <code>x</code> 被替换</li>
+</ol>
+<p>答案：2。<code>rw</code> 替换所有出现的 <code>x</code>，改写完会自动试 <code>rfl</code>；如果 <code>x</code> 是自然数，<code>3 + 3 = 6</code> 按定义计算成立，目标关闭。（若 <code>x</code> 是实数，实数加法不能直接计算，<code>rfl</code> 可能失败，就要再用 <code>norm_num</code>。）</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>by</code> 进入战术模式。证明状态：<code>⊢</code> 上方是手头的假设，<code>⊢</code> 后是目标；可能有多个目标，战术作用于第一个。</li>
+<li><code>intro</code> 引入假设，<code>apply</code> 倒推，<code>exact</code> 收尾，<code>constructor</code> 拆开“且”。</li>
+<li><code>rw [h]</code> 用等式或等价改写，<code>←</code> 反向，<code>at h'</code> 改写假设。</li>
+<li><code>have</code> 建中间结论，<code>show</code> 写明目标，<code>·</code> 分支处理多个目标。</li>
+<li>读报错：<code>type mismatch</code>、<code>unsolved goals</code>、<code>did not find instance</code>；先看第一条。</li>
+<li><code>exact?</code> 在 Mathlib 中搜索引理。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用战术证明 <code>example (P Q : Prop) (h : P ∧ Q) : Q ∧ P</code>。（提示：<code>constructor</code>，然后 <code>exact h.2</code> 和 <code>exact h.1</code>。）</li>
+<li>用 <code>intro</code> 和 <code>exact</code> 证明 <code>example (P Q : Prop) : P → Q → P</code>。</li>
+<li>用 <code>rw</code> 证明 <code>example (a b c : ℕ) (h1 : a = b) (h2 : b = c) : a = c</code>。</li>
+<li>用 <code>apply</code> 证明 <code>example (P Q R S : Prop) (h1 : P → Q) (h2 : Q → R) (h3 : R → S) (hp : P) : S</code>，并在每一步后想清楚目标是什么。</li>
+<li>用 <code>have</code> 分两步证明：若实数 <span class="math inline">\(x\)</span> 满足 <span class="math inline">\(2x+1=7\)</span>，则 <span class="math inline">\(x^2=9\)</span>。（提示：先 <code>have hx : x = 3 := by linarith</code>，再 <code>rw [hx]</code> 并 <code>norm_num</code>。）</li>
+<li>下面的证明能通过吗？先预测，再运行。 <code>example (a b : ℝ) (h : a = b) : b + 1 = a + 1 := by rw [h]</code></li>
+<li>★ 用 <code>exact?</code> 找出“若 <span class="math inline">\(0\le a\)</span> 且 <span class="math inline">\(b\le c\)</span>，则 <span class="math inline">\(a\cdot b\le a\cdot c\)</span>”（实数）的引理名字。</li>
+</ol>
+</div>
+<h2 id="s4-8">习题提示与答案</h2>
+<p><strong>1–4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%29%20%3A%20Q%20%E2%88%A7%20P%20%3A%3D%20by%0A%20%20constructor%0A%20%20%C2%B7%20exact%20h.2%0A%20%20%C2%B7%20exact%20h.1%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20P%20%3A%3D%20by%0A%20%20intro%20hp%20hq%0A%20%20exact%20hp%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%95%29%20%28h1%20%3A%20a%20%3D%20b%29%20%28h2%20%3A%20b%20%3D%20c%29%20%3A%20a%20%3D%20c%20%3A%3D%20by%0A%20%20rw%20%5Bh1%2C%20h2%5D%0A%0Aexample%20%28P%20Q%20R%20S%20%3A%20Prop%29%20%28h1%20%3A%20P%20%E2%86%92%20Q%29%20%28h2%20%3A%20Q%20%E2%86%92%20R%29%20%28h3%20%3A%20R%20%E2%86%92%20S%29%20%28hp%20%3A%20P%29%20%3A%20S%20%3A%3D%20by%0A%20%20apply%20h3%0A%20%20apply%20h2%0A%20%20apply%20h1%0A%20%20exact%20hp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (h : P ∧ Q) : Q ∧ P := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">constructor</span></span><span class="ln" data-l="3">  · <span class="t">exact</span> h.<span class="n">2</span></span><span class="ln" data-l="4">  · <span class="t">exact</span> h.<span class="n">1</span></span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">example</span> (P Q : <span class="k">Prop</span>) : P → Q → P := <span class="k">by</span></span><span class="ln" data-l="7">  <span class="t">intro</span> hp hq</span><span class="ln" data-l="8">  <span class="t">exact</span> hp</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="k">example</span> (a b c : ℕ) (h1 : a = b) (h2 : b = c) : a = c := <span class="k">by</span></span><span class="ln" data-l="11">  <span class="t">rw</span> [h1, h2]</span><span class="ln" data-l="12"> </span><span class="ln" data-l="13"><span class="k">example</span> (P Q R S : <span class="k">Prop</span>) (h1 : P → Q) (h2 : Q → R) (h3 : R → S) (hp : P) : S := <span class="k">by</span></span><span class="ln" data-l="14">  <span class="t">apply</span> h3</span><span class="ln" data-l="15">  <span class="t">apply</span> h2</span><span class="ln" data-l="16">  <span class="t">apply</span> h1</span><span class="ln" data-l="17">  <span class="t">exact</span> hp</span></code></pre></div>
+<p>第 3 题，<code>rw [h1, h2]</code> 后目标变成 <code>c = c</code>，被 <code>rw</code> 自动用 <code>rfl</code> 关闭。第 4 题的目标依次是 <code>S</code>、<code>R</code>、<code>Q</code>、<code>P</code>。</p>
+<p><strong>5.</strong></p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28h%20%3A%202%20%2A%20x%20%2B%201%20%3D%207%29%20%3A%20x%20%5E%202%20%3D%209%20%3A%3D%20by%0A%20%20have%20hx%20%3A%20x%20%3D%203%20%3A%3D%20by%20linarith%0A%20%20rw%20%5Bhx%5D%0A%20%20norm_num" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) (h : <span class="n">2</span> * x + <span class="n">1</span> = <span class="n">7</span>) : x ^ <span class="n">2</span> = <span class="n">9</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="k">have</span> hx : x = <span class="n">3</span> := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln hs" data-l="3">  <span class="t">rw</span> [hx]</span><span class="ln hs" data-l="4">  <span class="t">norm_num</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\n⊢ x ^ 2 = 9&quot;, &quot;2&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ x ^ 2 = 9&quot;, &quot;3&quot;: &quot;x : ℝ\nh : 2 * x + 1 = 7\nhx : x = 3\n⊢ 3 ^ 2 = 9&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (x : ℝ) (h : 2 * x + 1 = 7) : x ^ 2 = 9 := by</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+⊢ x ^ 2 = 9</pre></td></tr><tr><td><code>have hx : x = 3 := by linarith</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+hx : x = 3
+⊢ x ^ 2 = 9</pre></td></tr><tr><td><code>rw [hx]</code></td><td><pre>x : ℝ
+h : 2 * x + 1 = 7
+hx : x = 3
+⊢ 3 ^ 2 = 9</pre></td></tr><tr><td><code>norm_num</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><strong>6.</strong> 能通过。很多人以为 <code>rw [h]</code> 只会改写左边，或者以为方向反了，其实：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20b%20%2B%201%20%3D%20a%20%2B%201%20%3A%3D%20by%0A%20%20rw%20%5Bh%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a = b) : b + <span class="n">1</span> = a + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [h]</span></code></pre></div>
+<p><code>rw [h]</code> 把目标里所有的 <code>a</code> 换成 <code>b</code>，目标变成 <code>b + 1 = b + 1</code>，然后 <code>rw</code> 自动用 <code>rfl</code> 关闭了它。这道题是个小陷阱：先运行，再下结论。下面这个版本才真的错了：</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20b%20%2B%201%20%3D%20a%20%2B%201%20%3A%3D%20by%0A%20%20rw%20%5B%E2%86%90%20h%5D%0A%20%20rw%20%5Bh%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a = b) : b + <span class="n">1</span> = a + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">rw</span> [← h]</span><span class="ln" data-l="3">  <span class="t">rw</span> [h]</span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 3 行 ▸ No goals to be solved</pre></div></div>
+<p><code>rw [← h]</code> 把 <code>b</code> 换成 <code>a</code>，目标变成 <code>a + 1 = a + 1</code> 并被关闭；第二行 <code>rw [h]</code> 时已经没有目标了，Lean 报错 <code>no goals</code>。</p>
+<p><strong>7.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%E2%89%A4%20a%29%20%28hbc%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%2A%20b%20%E2%89%A4%20a%20%2A%20c%20%3A%3D%20by%0A%20%20exact%3F" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (ha : <span class="n">0</span> ≤ a) (hbc : b ≤ c) : a * b ≤ a * c := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ Try this:
+  [apply] exact PosMulMono.mul_le_mul_of_nonneg_left ha hbc</pre></div></div>
+<p>找到的就是“左乘非负数保持 ≤”的引理。第 9 章会讲怎么从这个名字反推它的意思。</p>
+<div class="pn"><a href="ch03.html">← 第 3 章 命题即类型：证明就是一个程序</a><span></span><a href="ch05.html">第 5 章 逻辑联结词的战术：且、或、非、存在 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

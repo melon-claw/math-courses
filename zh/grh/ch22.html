@@ -1,0 +1,910 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 22 章 上半平面与模形式：Eisenstein 级数、Δ 与 691 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="cur" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 22 章</div><h1>上半平面与模形式：Eisenstein 级数、Δ 与 691</h1></div><nav class="ltoc"><a href="#s22-1">22.1 上半平面与分式线性变换</a><a href="#s22-5">22.2 生成元与基本域</a><a href="#s22-8">22.3 格与权 k 函数</a><a href="#s22-13">22.4 模形式：定义与 q 展开</a><a href="#s22-17">22.5 Eisenstein 级数及其 q 展开</a><a href="#s22-21">22.6 尖形式与判别式 Δ</a><a href="#s22-26">22.7 valence 公式、维数公式与 E₄、E₆ 生成</a><a href="#s22-31">22.8 691：Ramanujan 同余</a><a href="#s22-36">22.9 同余子群与带特征的模形式</a><a href="#s22-37">小结</a><a href="#s22-38">习题</a><a href="#s22-39">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>认识上半平面 <span class="math inline">\(\mathbb H\)</span> 与群 <span class="math inline">\(SL_2(\Z)\)</span> 在它上面的分式线性作用；证明 <span class="math inline">\(SL_2(\Z)\)</span> 由 <span class="math inline">\(S\)</span>、<span class="math inline">\(T\)</span> 两个矩阵生成，证明每个点都能被“拉回”基本域 <span class="math inline">\(\mathcal F\)</span>，并会手算这个约化过程。</li>
+<li>理解格的齐次函数与“权 <span class="math inline">\(k\)</span> 函数”是一回事；掌握模形式、尖形式与 <span class="math inline">\(q\)</span> 展开的定义。</li>
+<li>由 <span class="math inline">\(\pi\cot\pi z\)</span> 的部分分式推出 Lipschitz 公式，进而证明 Eisenstein 级数的 <span class="math inline">\(q\)</span> 展开 <span class="math inline">\(E_k=1-\frac{2k}{B_k}\sum\sigma_{k-1}(n)q^n\)</span>。</li>
+<li>认识判别式 <span class="math inline">\(\Delta=(E_4^3-E_6^2)/1728=q\prod(1-q^n)^{24}\)</span> 与 Ramanujan 的 <span class="math inline">\(\tau(n)\)</span>；会用“<span class="math inline">\(M_{12}\)</span> 是 2 维的”这一条事实，初等地推出 Ramanujan 同余 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span>，并说清 691 从哪里来。</li>
+<li>知道 valence 公式、维数公式与“<span class="math inline">\(M_k\)</span> 由 <span class="math inline">\(E_4,E_6\)</span> 生成”的陈述和思路；知道同余子群 <span class="math inline">\(\Gamma_0(N)\)</span> 与带特征的模形式长什么样。</li>
+</ol>
+<p>前置：第 9 章（全纯函数、Laurent 展开、Liouville 定理、Weierstrass 一致收敛定理、辐角原理）；第 10 章（theta 变换公式、Bernoulli 数与 <span class="math inline">\(\zeta(2k)\)</span>）；第 6 章（群）；第 5 章（约数、积性函数）；第 16 章（格、换基、余体积）；第 19 章 19.8 节（约化二次型与基本区域）只作对照。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 证明的主角是 theta 函数（视频第三章 1:29:02“格的 theta 函数与复乘（CM）”）。theta 函数之所以有用，是因为它们在一个很大的对称群下按固定的规律变换：它们是<strong>模形式</strong>（modular form），或者更一般的自守形式（automorphic form）。本章讲这类对象里最古老、最具体的一族：上半平面上关于 <span class="math inline">\(SL_2(\Z)\)</span> 的模形式。证明里真正操作的对象是第 24 章的“定号酉群上的代数模形式”，它们抽象得多，但很多想法在这里已经能看得清清楚楚：变换规律把函数压缩成有限维空间里的向量（维数公式）；有限维意味着不同来源的两个形式之间必有线性关系；而系数是整数时，这种线性关系会变成<strong>同余</strong>。本章最后的例子 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span> 就是视频第九章 3:53:18“Delta、691 与同余”讲的那个原型，证明的定理 C（第 26、28 章）用的正是这种“Eisenstein 级数与尖形式同余”的思路的远亲。另外，<code>grh-lean</code> 的 <code>Lib/CM/Sigma/Basic</code> 文件直接用到了本章的 <span class="math inline">\(E_4\)</span>、<span class="math inline">\(E_6\)</span>、<span class="math inline">\(\Delta\)</span>（22.5、22.7 节的 link 盒子）。</p>
+<h2 id="s22-1">22.1 上半平面与分式线性变换</h2>
+<h3 id="s22-2">舞台</h3>
+<p><strong>上半平面</strong>（upper half-plane）是 <span class="math display">\[\mathbb H=\{\tau\in\C:\ \Im\tau&gt;0\}.\]</span> 习惯上用希腊字母 <span class="math inline">\(\tau\)</span>（tau）表示它的点，写 <span class="math inline">\(\tau=x+iy\)</span>，<span class="math inline">\(y&gt;0\)</span>。第 4 章的表格里提过，它是本章的舞台。</p>
+<p>对实矩阵 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\)</span>，定义<strong>分式线性变换</strong>（fractional linear transformation，也叫 Möbius 变换） <span class="math display">\[\gamma\tau=\frac{a\tau+b}{c\tau+d}.\]</span> 我们主要关心 <span class="math inline">\(SL_2(\R)\)</span>，即行列式 <span class="math inline">\(ad-bc=1\)</span> 的实矩阵；更关心其中的 <span class="math inline">\(SL_2(\Z)\)</span>，即四个元素都是整数、行列式为 <span class="math inline">\(1\)</span> 的矩阵。<span class="math inline">\(SL_2(\Z)\)</span> 在矩阵乘法下是群（第 6 章）：两个行列式为 <span class="math inline">\(1\)</span> 的整数矩阵之积仍是，逆矩阵 <span class="math inline">\(\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</span> 也是。它有时也叫<strong>模群</strong>（modular group），记作 <span class="math inline">\(\Gamma\)</span> 或 <span class="math inline">\(\Gamma(1)\)</span>。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（虚部公式）</span></div>
+<p>设 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in SL_2(\R)\)</span>，<span class="math inline">\(\tau\in\mathbb H\)</span>。则 <span class="math inline">\(c\tau+d\neq0\)</span>，并且 <span class="math display">\[\Im(\gamma\tau)=\frac{\Im\tau}{|c\tau+d|^2}.\]</span> 特别地 <span class="math inline">\(\gamma\tau\in\mathbb H\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(c\ne0\)</span>，<span class="math inline">\(c\tau+d\)</span> 的虚部是 <span class="math inline">\(c\,\Im\tau\neq0\)</span>；若 <span class="math inline">\(c=0\)</span>，则 <span class="math inline">\(ad=1\)</span>，<span class="math inline">\(d\ne0\)</span>。总之 <span class="math inline">\(c\tau+d\ne0\)</span>。分子分母同乘 <span class="math inline">\(\overline{c\tau+d}=c\bar\tau+d\)</span>： <span class="math display">\[\gamma\tau=\frac{(a\tau+b)(c\bar\tau+d)}{|c\tau+d|^2}=\frac{ac|\tau|^2+ad\tau+bc\bar\tau+bd}{|c\tau+d|^2}.\]</span> 分子中 <span class="math inline">\(ac|\tau|^2\)</span> 与 <span class="math inline">\(bd\)</span> 是实数，<span class="math inline">\(ad\tau+bc\bar\tau\)</span> 的虚部是 <span class="math inline">\((ad-bc)\Im\tau=\Im\tau\)</span>。</p>
+</div>
+<h3 id="s22-3">用向量看：一个关键的恒等式</h3>
+<p>把 <span class="math inline">\(\tau\)</span> 写成列向量 <span class="math inline">\(\binom{\tau}{1}\)</span>，矩阵乘法给出 <span class="math display">\[\gamma\binom{\tau}{1}=\binom{a\tau+b}{c\tau+d}=(c\tau+d)\binom{\gamma\tau}{1}.\tag{22.1}\]</span> 也就是说，“<span class="math inline">\(\gamma\)</span> 作用在 <span class="math inline">\(\tau\)</span> 上”就是“矩阵乘向量，再把第二个分量缩放成 <span class="math inline">\(1\)</span>”。记 <span class="math inline">\(j(\gamma,\tau)=c\tau+d\)</span>，叫<strong>自守因子</strong>（automorphy factor）。对两个矩阵 <span class="math inline">\(\gamma,\gamma&#39;\)</span> 用两次 (22.1)： <span class="math display">\[\gamma\gamma&#39;\binom{\tau}{1}=\gamma\Big(j(\gamma&#39;,\tau)\binom{\gamma&#39;\tau}{1}\Big)=j(\gamma&#39;,\tau)\,j(\gamma,\gamma&#39;\tau)\binom{\gamma(\gamma&#39;\tau)}{1}.\]</span> 与 (22.1) 对 <span class="math inline">\(\gamma\gamma&#39;\)</span> 的形式比较第二个分量和第一个分量，得到两件事： <span class="math display">\[(\gamma\gamma&#39;)\tau=\gamma(\gamma&#39;\tau),\qquad j(\gamma\gamma&#39;,\tau)=j(\gamma,\gamma&#39;\tau)\,j(\gamma&#39;,\tau).\tag{22.2}\]</span> 第一式说这是一个<strong>群作用</strong>（group action）：先作用 <span class="math inline">\(\gamma&#39;\)</span> 再作用 <span class="math inline">\(\gamma\)</span>，等于作用乘积 <span class="math inline">\(\gamma\gamma&#39;\)</span>。第二式叫<strong>上链条件</strong>（cocycle condition），22.4 节会用它说明“只要对生成元检验变换律就够了”。</p>
+<p>另外，<span class="math inline">\(\gamma\)</span> 与 <span class="math inline">\(-\gamma\)</span> 给出同一个变换（分子分母同时变号）。所以真正作用在 <span class="math inline">\(\mathbb H\)</span> 上的是商群 <span class="math inline">\(PSL_2(\Z)=SL_2(\Z)/\{\pm I\}\)</span>。</p>
+<h3 id="s22-4">两个生成元</h3>
+<p>本章最重要的两个矩阵是 <span class="math display">\[T=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}:\ \tau\mapsto\tau+1,\qquad S=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}:\ \tau\mapsto-\frac1\tau.\]</span> <span class="math inline">\(T\)</span> 是向右平移 <span class="math inline">\(1\)</span>；<span class="math inline">\(T^n=\begin{pmatrix}1&amp;n\\0&amp;1\end{pmatrix}\)</span> 平移 <span class="math inline">\(n\)</span>。<span class="math inline">\(S\)</span> 把 <span class="math inline">\(\tau=re^{i\theta}\)</span> 送到 <span class="math inline">\(-\frac1re^{-i\theta}=\frac1re^{i(\pi-\theta)}\)</span>：模长取倒数，再关于虚轴反射。单位圆 <span class="math inline">\(|\tau|=1\)</span> 被 <span class="math inline">\(S\)</span> 映到自己（只是左右翻转），圆内部与外部互换。<span class="math inline">\(S^2=-I\)</span>，作为变换 <span class="math inline">\(S^2\)</span> 是恒等；<span class="math inline">\((ST)^3=-I\)</span> 也可以直接乘出来验证。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（一个点的轨道）</span></div>
+<p>取 <span class="math inline">\(\tau=0.3+0.1i\)</span>。<span class="math inline">\(|\tau|^2=0.1&lt;1\)</span>，用 <span class="math inline">\(S\)</span>：<span class="math inline">\(S\tau=-\frac{1}{0.3+0.1i}=-\frac{0.3-0.1i}{0.1}=-3+i\)</span>，虚部从 <span class="math inline">\(0.1\)</span> 跳到了 <span class="math inline">\(1\)</span>（符合虚部公式：<span class="math inline">\(0.1/|\tau|^2=1\)</span>）。再用 <span class="math inline">\(T^3\)</span>：<span class="math inline">\(-3+i\mapsto i\)</span>。所以 <span class="math inline">\(T^3S\)</span> 把 <span class="math inline">\(0.3+0.1i\)</span> 送到 <span class="math inline">\(i\)</span>。验证：<span class="math inline">\(T^3S=\begin{pmatrix}1&amp;3\\0&amp;1\end{pmatrix}\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}=\begin{pmatrix}3&amp;-1\\1&amp;0\end{pmatrix}\)</span>，而 <span class="math inline">\(\frac{3(0.3+0.1i)-1}{0.3+0.1i}=\frac{-0.1+0.3i}{0.3+0.1i}=i\)</span>。</p>
+</div>
+<h2 id="s22-5">22.2 生成元与基本域</h2>
+<h3 id="s22-6">SL₂(ℤ) 由 S 和 T 生成</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（生成元定理）</span></div>
+<p><span class="math inline">\(SL_2(\Z)\)</span> 中每个矩阵都可以写成 <span class="math inline">\(S\)</span>、<span class="math inline">\(T\)</span>、<span class="math inline">\(T^{-1}\)</span> 的乘积。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(G\)</span> 为 <span class="math inline">\(S,T\)</span> 生成的子群。注意 <span class="math inline">\(-I=S^2\in G\)</span>。对 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in SL_2(\Z)\)</span> 的左下角 <span class="math inline">\(|c|\)</span> 归纳。</p>
+<p>若 <span class="math inline">\(c=0\)</span>：<span class="math inline">\(ad=1\)</span>，<span class="math inline">\(a=d=\pm1\)</span>，<span class="math inline">\(\gamma=\pm\begin{pmatrix}1&amp;\pm b\\0&amp;1\end{pmatrix}=\pm T^{\pm b}\in G\)</span>。</p>
+<p>若 <span class="math inline">\(c\ne0\)</span>：直接计算 <span class="math display">\[T^n\gamma=\begin{pmatrix}a+nc&amp;b+nd\\c&amp;d\end{pmatrix},\qquad S\gamma=\begin{pmatrix}-c&amp;-d\\a&amp;b\end{pmatrix}.\]</span> 由带余除法（第 5 章 5.1 节）取整数 <span class="math inline">\(n\)</span> 使 <span class="math inline">\(|a+nc|&lt;|c|\)</span>。于是 <span class="math inline">\(ST^n\gamma\)</span> 的左下角是 <span class="math inline">\(a+nc\)</span>，绝对值比 <span class="math inline">\(|c|\)</span> 小。由归纳假设 <span class="math inline">\(ST^n\gamma\in G\)</span>，所以 <span class="math inline">\(\gamma=T^{-n}S^{-1}(ST^n\gamma)\in G\)</span>。</p>
+</div>
+<p>这个证明就是对 <span class="math inline">\((a,c)\)</span> 做欧几里得算法（第 5 章 5.2 节）：<span class="math inline">\(T^n\)</span> 是“减去 <span class="math inline">\(c\)</span> 的倍数”，<span class="math inline">\(S\)</span> 是“交换位置”。</p>
+<h3 id="s22-7">基本域</h3>
+<p>一个<strong>基本域</strong>（fundamental domain）是 <span class="math inline">\(\mathbb H\)</span> 的一块区域，使得每条轨道 <span class="math inline">\(\{\gamma\tau:\gamma\in SL_2(\Z)\}\)</span> 都和它相交，并且（除了边界）只相交一次。标准的选择是 <span class="math display">\[\mathcal F=\Big\{\tau\in\mathbb H:\ |\Re\tau|\le\tfrac12,\ |\tau|\ge1\Big\}.\]</span> 它是一条宽为 <span class="math inline">\(1\)</span> 的竖直带子，底部被单位圆挖掉一块，有三个“角”：<span class="math inline">\(\rho=e^{2\pi i/3}=-\frac12+\frac{\sqrt3}2i\)</span>，<span class="math inline">\(\rho+1=e^{\pi i/3}\)</span>，以及向上无限延伸的“尖点”<span class="math inline">\(i\infty\)</span>。第 19 章 19.8 节已经见过它：正定二次型 <span class="math inline">\((a,b,c)\)</span> 是约化型，恰好是说它对应的点 <span class="math inline">\(\tau_f=\frac{-b+\sqrt d}{2a}\)</span> 落在 <span class="math inline">\(\mathcal F\)</span> 中。那里的约化算法，在这里就是下面的定理。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（基本域定理）</span></div>
+<p><strong>(a)</strong> 对每个 <span class="math inline">\(\tau\in\mathbb H\)</span>，存在 <span class="math inline">\(\gamma\in SL_2(\Z)\)</span> 使 <span class="math inline">\(\gamma\tau\in\mathcal F\)</span>。</p>
+<p><strong>(b)</strong> 若 <span class="math inline">\(\tau\)</span> 与 <span class="math inline">\(\gamma\tau\)</span> 都在 <span class="math inline">\(\mathcal F\)</span> 中且 <span class="math inline">\(\gamma\ne\pm I\)</span>，则 <span class="math inline">\(\tau\)</span> 在 <span class="math inline">\(\mathcal F\)</span> 的边界上：要么 <span class="math inline">\(\Re\tau=\pm\frac12\)</span> 且 <span class="math inline">\(\gamma\tau=\tau\mp1\)</span>，要么 <span class="math inline">\(|\tau|=1\)</span>。特别地，<span class="math inline">\(\mathcal F\)</span> 的内点两两不等价。</p>
+<p><strong>(c)</strong>【标准】<span class="math inline">\(\mathcal F\)</span> 中点的稳定化子 <span class="math inline">\(\{\gamma:\gamma\tau=\tau\}\)</span> 除 <span class="math inline">\(\pm I\)</span> 外都是平凡的，只有三个例外：<span class="math inline">\(\tau=i\)</span>（多出 <span class="math inline">\(\pm S\)</span>，共 4 个元素），<span class="math inline">\(\tau=\rho\)</span>（多出 <span class="math inline">\(\pm ST\)</span>、<span class="math inline">\(\pm(ST)^2\)</span>，共 6 个），<span class="math inline">\(\tau=\rho+1\)</span>（多出 <span class="math inline">\(\pm TS\)</span>、<span class="math inline">\(\pm(TS)^2\)</span>，共 6 个）。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（(a) 的证明：约化算法）</span></div>
+<p>反复做两步：(1) 用 <span class="math inline">\(T^n\)</span> 把实部平移到 <span class="math inline">\([-\frac12,\frac12]\)</span> 里（<span class="math inline">\(n\)</span> 取最接近 <span class="math inline">\(-\Re\tau\)</span> 的整数）；(2) 若此时 <span class="math inline">\(|\tau|&lt;1\)</span>，用 <span class="math inline">\(S\)</span>；否则 <span class="math inline">\(\tau\in\mathcal F\)</span>，停止。</p>
+<p>平移不改变虚部，而在 <span class="math inline">\(|\tau|&lt;1\)</span> 时 <span class="math inline">\(\Im(S\tau)=\Im\tau/|\tau|^2&gt;\Im\tau\)</span>。所以每做一次 <span class="math inline">\(S\)</span>，虚部严格变大。为什么不会无穷无尽地做下去？因为轨道上的虚部只有有限个值比 <span class="math inline">\(\Im\tau\)</span> 大：<span class="math inline">\(\Im(\gamma\tau)=\Im\tau/|c\tau+d|^2\ge\Im\tau\)</span> 要求 <span class="math inline">\(|c\tau+d|\le1\)</span>，而满足这一条的整数对 <span class="math inline">\((c,d)\)</span> 只有有限个，它们是格 <span class="math inline">\(\Z\tau+\Z\)</span> 落在单位圆盘里的点（第 16 章 16.1 节，格是离散的）。严格递增的数列只能取有限个值，所以算法必然停止。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（(b) 的证明）</span></div>
+<p>设 <span class="math inline">\(\tau,\gamma\tau\in\mathcal F\)</span>。必要时交换两者（用 <span class="math inline">\(\gamma^{-1}\)</span> 代替 <span class="math inline">\(\gamma\)</span>），可设 <span class="math inline">\(\Im(\gamma\tau)\ge\Im\tau\)</span>，即 <span class="math inline">\(|c\tau+d|\le1\)</span>。由于 <span class="math inline">\(\tau\in\mathcal F\)</span> 推出 <span class="math inline">\(\Im\tau\ge\frac{\sqrt3}2\)</span>， <span class="math display">\[|c|\cdot\tfrac{\sqrt3}2\le|c|\Im\tau=|\Im(c\tau+d)|\le|c\tau+d|\le1,\]</span> 所以 <span class="math inline">\(|c|\le1\)</span>。</p>
+<ul>
+<li><span class="math inline">\(c=0\)</span>：<span class="math inline">\(\gamma=\pm T^b\)</span>，是平移 <span class="math inline">\(b\)</span>。两个点都在宽为 <span class="math inline">\(1\)</span> 的带子里，所以 <span class="math inline">\(b=0\)</span>（<span class="math inline">\(\gamma=\pm I\)</span>），或 <span class="math inline">\(b=\pm1\)</span> 且两点分别在左右两条竖边上。</li>
+<li><span class="math inline">\(c=\pm1\)</span>：用 <span class="math inline">\(-\gamma\)</span> 代替 <span class="math inline">\(\gamma\)</span> 可设 <span class="math inline">\(c=1\)</span>，于是 <span class="math inline">\(|\tau+d|\le1\)</span>。对 <span class="math inline">\(\tau\in\mathcal F\)</span>，<span class="math inline">\(|\tau+d|^2=|\tau|^2+2d\Re\tau+d^2\ge1-|d|+d^2\)</span>，当 <span class="math inline">\(|d|\ge2\)</span> 时大于 <span class="math inline">\(1\)</span>；所以 <span class="math inline">\(d\in\{0,\pm1\}\)</span>。<span class="math inline">\(d=0\)</span> 时 <span class="math inline">\(|\tau|\le1\)</span>，结合 <span class="math inline">\(|\tau|\ge1\)</span> 得 <span class="math inline">\(|\tau|=1\)</span>。<span class="math inline">\(d=\pm1\)</span> 时 <span class="math inline">\(|\tau\pm1|\le1\)</span> 与 <span class="math inline">\(\tau\in\mathcal F\)</span> 同时成立只能是 <span class="math inline">\(\tau=\rho\)</span> 或 <span class="math inline">\(\rho+1\)</span>，也在单位圆上。</li>
+</ul>
+<p>开头可能交换过 <span class="math inline">\(\tau\)</span> 与 <span class="math inline">\(\gamma\tau\)</span>，所以还要说明另一个点也在边界上。<span class="math inline">\(c=0\)</span> 的情形本来就是对称的。<span class="math inline">\(c=1\)</span>、<span class="math inline">\(d=0\)</span> 时 <span class="math inline">\(\gamma\tau=a-\frac1\tau=a-\bar\tau\)</span>（因为 <span class="math inline">\(|\tau|=1\)</span>），<span class="math inline">\(-\bar\tau\)</span> 也在单位圆上且 <span class="math inline">\(|\Re(-\bar\tau)|\le\frac12\)</span>；<span class="math inline">\(a-\bar\tau\in\mathcal F\)</span> 迫使 <span class="math inline">\(a=0\)</span>，或 <span class="math inline">\(a=\pm1\)</span> 且 <span class="math inline">\(\tau\in\{\rho,\rho+1\}\)</span>，两种情况都有 <span class="math inline">\(|\gamma\tau|=1\)</span>。<span class="math inline">\(c=1\)</span>、<span class="math inline">\(d=\pm1\)</span> 时直接算出 <span class="math inline">\(\gamma\tau\in\{\rho,\rho+1\}\)</span>（例如 <span class="math inline">\(d=1\)</span>、<span class="math inline">\(\tau=\rho\)</span> 时 <span class="math inline">\(\gamma\tau=a-\frac1{\rho+1}=a+\rho\)</span>）。所以无论是否交换过，<span class="math inline">\(\tau\)</span> 与 <span class="math inline">\(\gamma\tau\)</span> 都在边界上。</p>
+</div>
+<p><strong>(c)</strong> 的详细讨论是在 (b) 的基础上再分情况，见 Serre《数论教程》第七章【标准】。三个例外点 <span class="math inline">\(i,\rho,\rho+1\)</span> 在 22.7 节的 valence 公式里会以 <span class="math inline">\(\frac12\)</span>、<span class="math inline">\(\frac13\)</span> 的权重出现。<span class="math inline">\(\rho\)</span> 与 <span class="math inline">\(\rho+1\)</span> 由 <span class="math inline">\(T\)</span> 联系，是同一个轨道。</p>
+<figure>
+<svg viewBox="0 0 669 273" font-family="sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs><defs><clipPath id="c22a"><rect x="30" y="15" width="624" height="228"/></clipPath></defs><g clip-path="url(#c22a)"><polygon points="162.0,-460.9 162.0,139.1 169.4,135.1 177.0,131.7 184.9,128.9 193.0,126.6 201.2,124.8 209.5,123.7 217.8,123.1 226.2,123.1 234.5,123.7 242.8,124.8 251.0,126.6 259.1,128.9 267.0,131.7 274.6,135.1 282.0,139.1 282.0,-460.9" fill="#fde7d3" stroke="none"/><polyline points="76,238 76,240 75,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="76,238 78,240 78,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="75,241 77,241 78,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="368,238 365,238 363,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="368,238 366,240 366,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="363,240 365,241 366,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="81,240 79,238 76,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="81,240 79,241 78,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="369,241 368,240 368,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="369,241 367,241 366,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="368,238 371,240 372,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="369,241 371,241 372,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="321,240 322,241 322,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="70,235 69,238 68,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="70,235 71,239 72,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="68,240 71,241 72,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="419,228 416,233 415,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="419,228 421,235 422,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="415,238 420,238 422,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,208 515,214 509,220 505,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,208 522,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="505,228 513,229 520,235 522,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="374,235 371,236 368,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="374,235 373,239 372,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="123,240 122,240 120,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="123,240 122,241 122,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="324,241 322,240 321,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="76,238 73,236 70,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="76,238 73,240 72,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="430,235 425,230 419,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="430,235 424,237 422,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="539,228 535,220 529,214 522,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="539,228 531,229 524,235 522,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="29,238 28,233 25,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="29,238 24,238 22,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="376,240 375,238 374,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="376,240 373,241 372,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="75,241 73,241 72,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="374,235 380,237 382,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="376,240 380,240 382,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="123,240 125,241 126,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="316,238 316,240 315,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="316,238 318,240 318,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="315,241 317,241 318,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,139 642,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,139 649,144 656,148 662,154 668,160 674,166 679,172 684,179 688,187 692,194 695,202 697,210 699,218 701,226 702,235 702,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,208 650,205 658,203 666,203 674,205 682,208 689,213 694,219 699,227 701,235 702,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="59,228 56,233 55,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="59,228 61,235 62,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="55,238 60,238 62,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="385,228 379,230 374,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="385,228 383,235 382,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="128,238 125,238 123,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="128,238 126,240 126,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="321,240 319,238 316,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="321,240 319,241 318,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="762,139 755,135 747,132 739,129 731,127 723,125 715,124 706,123 698,123 689,124 681,125 673,127 665,129 657,132 649,135 642,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="70,235 65,230 59,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="70,235 64,237 62,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="389,238 388,233 385,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="389,238 384,238 382,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="129,241 128,240 128,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="129,241 127,241 126,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="68,240 64,240 62,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,208 530,205 538,203 546,203 554,205 562,208 569,213 574,219 579,227 581,235 582,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="539,228 545,223 553,219 562,219 570,222 576,227 581,235 582,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="25,228 33,229 40,235 42,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="29,238 37,236 42,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="385,228 393,229 400,235 402,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="389,238 397,236 402,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="128,238 131,240 132,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="129,241 131,241 132,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="310,235 309,238 308,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="310,235 311,239 312,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="308,240 311,241 312,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,139 522,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,139 529,144 536,148 542,154 548,160 554,166 559,172 564,179 568,187 572,194 575,202 577,210 579,218 581,226 582,235 582,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,208 35,214 29,220 25,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,208 42,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="149,238 148,239 147,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="149,238 150,240 150,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="147,241 149,241 150,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="295,238 293,239 291,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="295,238 294,240 294,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="291,240 293,241 294,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,208 395,214 389,220 385,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,208 402,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="134,235 131,236 128,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="134,235 133,239 132,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="316,238 313,236 310,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="316,238 313,240 312,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,139 635,135 627,132 619,129 611,127 603,125 595,124 586,123 578,123 569,124 561,125 553,127 545,129 537,132 529,135 522,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,139 635,144 628,148 622,154 616,160 610,166 605,172 600,179 596,187 592,194 589,202 587,210 585,218 583,226 582,235 582,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="59,228 55,220 49,214 42,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="59,228 51,229 44,235 42,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="153,240 151,239 149,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="153,240 151,241 150,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="297,241 296,239 295,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="297,241 295,241 294,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="419,228 415,220 409,214 402,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="419,228 411,229 404,235 402,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="136,240 135,238 134,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="136,240 133,241 132,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="315,241 313,241 312,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,208 634,205 626,203 618,203 610,205 602,208 595,213 590,219 585,227 583,235 582,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="55,238 47,236 42,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="415,238 407,236 402,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="419,228 425,223 433,219 442,219 450,222 456,227 461,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="430,235 436,228 444,226 453,228 460,234 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="295,238 300,238 302,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="297,241 300,240 302,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,208 410,205 418,203 426,203 434,205 442,208 449,213 454,219 459,227 461,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="134,235 140,237 142,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="136,240 140,240 142,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="269,238 268,239 267,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="269,238 270,240 270,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="267,241 269,241 270,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="299,228 296,233 295,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="299,228 301,235 302,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,139 402,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,139 409,144 416,148 422,154 428,160 434,166 439,172 444,179 448,187 452,194 455,202 457,210 459,218 461,226 462,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,139 35,135 27,132 19,129 11,127 3,125 -5,124 -14,123 -22,123 -31,124 -39,125 -47,127 -55,129 -63,132 -71,135 -78,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,139 35,144 28,148 22,154 16,160 10,166 5,172 0,179 -4,187 -8,194 -11,202 -13,210 -15,218 -17,226 -18,235 -18,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="145,228 139,230 134,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="145,228 143,235 142,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="175,238 173,239 171,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="175,238 174,240 174,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="171,240 173,241 174,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="273,240 271,239 269,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="273,240 271,241 270,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="310,235 305,230 299,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="310,235 304,237 302,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,139 515,135 507,132 499,129 491,127 483,125 475,124 466,123 458,123 449,124 441,125 433,127 425,129 417,132 409,135 402,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,139 515,144 508,148 502,154 496,160 490,166 485,172 480,179 476,187 472,194 469,202 467,210 465,218 463,226 462,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,208 42,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,208 34,205 26,203 18,203 10,205 2,208 -5,213 -10,219 -15,227 -17,235 -18,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="149,238 148,233 145,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="149,238 144,238 142,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="177,241 176,239 175,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="177,241 175,241 174,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="308,240 304,240 302,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,208 514,205 506,203 498,203 490,205 482,208 475,213 470,219 465,227 463,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="147,241 144,240 142,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="505,228 499,223 491,219 482,219 474,222 468,227 463,235 462,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="76,238 82,231 91,230 99,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="81,240 88,233 97,234 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="321,240 328,233 337,234 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="324,241 330,234 338,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="70,235 76,228 84,226 93,228 100,234 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="316,238 322,231 331,230 339,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="642,139 642,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="59,228 65,223 73,219 82,219 90,222 96,227 101,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="310,235 316,228 324,226 333,228 340,234 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="522,139 522,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,208 50,205 58,203 66,203 74,205 82,208 89,213 94,219 99,227 101,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="149,238 157,236 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="153,240 158,238 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="269,238 277,236 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="273,240 278,238 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="299,228 305,223 313,219 322,219 330,222 336,227 341,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,139 402,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,139 49,144 56,148 62,154 68,160 74,166 79,172 84,179 88,187 92,194 95,202 97,210 99,218 101,226 102,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="145,228 153,229 160,235 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="175,238 180,238 182,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="177,241 180,240 182,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="243,240 245,241 246,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="248,238 248,240 249,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="248,238 251,240 252,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="249,241 251,241 252,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="254,235 255,238 256,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="254,235 260,237 262,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="256,240 260,240 262,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="265,228 268,233 269,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="265,228 273,229 280,235 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,208 289,214 295,220 299,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,208 290,205 298,203 306,203 314,205 322,208 329,213 334,219 339,227 341,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,139 289,135 297,132 305,129 313,127 321,125 329,124 338,123 346,123 355,124 363,125 371,127 379,129 387,132 395,135 402,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,139 282,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,139 155,135 147,132 139,129 131,127 123,125 115,124 106,123 98,123 89,124 81,125 73,127 65,129 57,132 49,135 42,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,139 155,144 148,148 142,154 136,160 130,166 125,172 120,179 116,187 112,194 109,202 107,210 105,218 103,226 102,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,208 155,214 149,220 145,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,208 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="179,228 176,233 175,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="179,228 181,235 182,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="190,235 189,238 188,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="190,235 191,239 192,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="188,240 191,241 192,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="196,238 196,240 195,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="196,238 198,240 198,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="195,241 197,241 198,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="201,240 202,241 202,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="243,240 242,240 240,241" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="243,240 242,241 242,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="248,238 245,238 243,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="248,238 246,240 246,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="254,235 251,236 248,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="254,235 253,239 252,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="265,228 259,230 254,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="265,228 263,235 262,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,208 275,214 269,220 265,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,208 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,139 282,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,139 289,144 296,148 302,154 308,160 314,166 319,172 324,179 328,187 332,194 335,202 337,210 339,218 341,226 342,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,139 169,135 177,132 185,129 193,127 201,125 209,124 218,123 226,123 235,124 243,125 251,127 259,129 267,132 275,135 282,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,139 162,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,208 162,139" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,208 154,205 146,203 138,203 130,205 122,208 115,213 110,219 105,227 103,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="179,228 175,220 169,214 162,208" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="179,228 171,229 164,235 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="190,235 185,230 179,228" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="190,235 184,237 182,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="196,238 193,236 190,235" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="196,238 193,240 192,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="201,240 199,238 196,238" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="201,240 199,241 198,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="204,241 202,240 201,240" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="249,241 247,241 246,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="256,240 253,241 252,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="269,238 264,238 262,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="299,228 291,229 284,235 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,139 395,144 388,148 382,154 376,160 370,166 365,172 360,179 356,187 352,194 349,202 347,210 345,218 343,226 342,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="42,139 42,-5757" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="145,228 139,223 131,219 122,219 114,222 108,227 103,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="175,238 167,236 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="188,240 184,240 182,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="195,241 193,241 192,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="267,241 264,240 262,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="295,238 287,236 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="402,208 394,205 386,203 378,203 370,205 362,208 355,213 350,219 345,227 343,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="134,235 128,228 120,226 111,228 104,234 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="171,240 166,238 162,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="291,240 286,238 282,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="385,228 379,223 371,219 362,219 354,222 348,227 343,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="128,238 122,231 113,230 105,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="374,235 368,228 360,226 351,228 344,234 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="123,240 116,233 107,234 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="368,238 362,231 353,230 345,235 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="120,241 114,234 106,235 102,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="363,240 356,233 347,234 342,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="240,241 234,234 226,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="243,240 236,233 227,234 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="248,238 242,231 233,230 225,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="254,235 248,228 240,226 231,228 224,234 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="265,228 259,223 251,219 242,219 234,222 228,227 223,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,208 274,205 266,203 258,203 250,205 242,208 235,213 230,219 225,227 223,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="282,139 275,144 268,148 262,154 256,160 250,166 245,172 240,179 236,187 232,194 229,202 227,210 225,218 223,226 222,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,139 169,144 176,148 182,154 188,160 194,166 199,172 204,179 208,187 212,194 215,202 217,210 219,218 221,226 222,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="162,208 170,205 178,203 186,203 194,205 202,208 209,213 214,219 219,227 221,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="179,228 185,223 193,219 202,219 210,222 216,227 221,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="190,235 196,228 204,226 213,228 220,234 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="196,238 202,231 211,230 219,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="201,240 208,233 217,234 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/><polyline points="204,241 210,234 218,235 222,243" fill="none" stroke="#9aa0a6" stroke-width="0.8"/></g><line x1="30" y1="243.0" x2="654" y2="243.0" stroke="#1f2328"/><line x1="102.0" y1="243.0" x2="102.0" y2="247.0" stroke="#1f2328"/><text x="102.0" y="259.0" font-size="11" text-anchor="middle">−1</text><line x1="222.0" y1="243.0" x2="222.0" y2="247.0" stroke="#1f2328"/><text x="222.0" y="259.0" font-size="11" text-anchor="middle">0</text><line x1="342.0" y1="243.0" x2="342.0" y2="247.0" stroke="#1f2328"/><text x="342.0" y="259.0" font-size="11" text-anchor="middle">1</text><line x1="462.0" y1="243.0" x2="462.0" y2="247.0" stroke="#1f2328"/><text x="462.0" y="259.0" font-size="11" text-anchor="middle">2</text><line x1="582.0" y1="243.0" x2="582.0" y2="247.0" stroke="#1f2328"/><text x="582.0" y="259.0" font-size="11" text-anchor="middle">3</text><text x="162.0" y="259.0" font-size="10" text-anchor="middle" fill="#666">−½</text><text x="282.0" y="259.0" font-size="10" text-anchor="middle" fill="#666">½</text><text x="236.4" y="108.6" font-size="15" text-anchor="middle" fill="#8a3b12" font-weight="bold">𝓕</text><circle cx="222.0" cy="123.0" r="2.8" fill="#8a3b12"/><text x="230.0" y="118.0" font-size="11" fill="#8a3b12">i</text><circle cx="162.0" cy="139.1" r="2.8" fill="#8a3b12"/><text x="148.0" y="134.1" font-size="11" fill="#8a3b12">ρ</text><circle cx="282.0" cy="139.1" r="2.8" fill="#8a3b12"/><text x="288.0" y="134.1" font-size="11" fill="#8a3b12">ρ+1</text><line x1="546.0" y1="237.0" x2="186.0" y2="237.0" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar)"/><text x="370.0" y="233.0" font-size="11" fill="#1d4ed8">T⁻³</text><line x1="186.0" y1="237.0" x2="611.2" y2="178.1" stroke="#2f8f46" stroke-width="1.6" marker-end="url(#ar)"/><text x="402.6" y="203.6" font-size="11" fill="#2f8f46">S</text><line x1="611.2" y1="178.1" x2="251.2" y2="178.1" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar)"/><text x="435.2" y="174.1" font-size="11" fill="#1d4ed8">T⁻³</text><line x1="251.2" y1="178.1" x2="138.9" y2="58.4" stroke="#2f8f46" stroke-width="1.6" marker-end="url(#ar)"/><text x="199.1" y="114.3" font-size="11" fill="#2f8f46">S</text><line x1="138.9" y1="58.4" x2="258.9" y2="58.4" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar)"/><text x="202.9" y="54.4" font-size="11" fill="#1d4ed8">T</text><circle cx="546.0" cy="237.0" r="3.2" fill="#1f2328"/><text x="551.0" y="250.0" font-size="10.5">τ₀</text><circle cx="186.0" cy="237.0" r="3.2" fill="#1f2328"/><text x="191.0" y="250.0" font-size="10.5">τ₁</text><circle cx="611.2" cy="178.1" r="3.2" fill="#1f2328"/><text x="616.2" y="191.1" font-size="10.5">τ₂</text><circle cx="251.2" cy="178.1" r="3.2" fill="#1f2328"/><text x="256.2" y="191.1" font-size="10.5">τ₃</text><circle cx="138.9" cy="58.4" r="3.2" fill="#1f2328"/><text x="143.9" y="71.4" font-size="10.5">τ₄</text><circle cx="258.9" cy="58.4" r="3.2" fill="#1f2328"/><text x="263.9" y="71.4" font-size="10.5">τ₅</text>
+</svg>
+<figcaption>
+图 22.1　基本域 𝓕（橙色）和它在 SL₂(ℤ) 中许多元素下的像（灰线围成的三角形，每一块都是某个 γ𝓕）。越靠近实轴，三角形越小，它们在实轴上的每个有理点处无限堆积。黑点是从 τ₀ = 2.7 + 0.05i 出发的约化过程：蓝箭头是平移，绿箭头是 S，五步之后到达 τ₅ ≈ 0.308 + 1.538i ∈ 𝓕
+</figcaption>
+</figure>
+<p>图 22.1 中的约化步骤可以逐步验算：<span class="math inline">\(\tau_0=2.7+0.05i\xrightarrow{T^{-3}}-0.3+0.05i\xrightarrow{S}3.2432+0.5405i\xrightarrow{T^{-3}}0.2432+0.5405i\xrightarrow{S}-0.6923+1.5385i\xrightarrow{T}0.3077+1.5385i\)</span>。虚部依次是 <span class="math inline">\(0.05\to0.5405\to1.5385\)</span>，每次 <span class="math inline">\(S\)</span> 都跳一大步。</p>
+<div class="widget" data-wid="ch22-reduce"><div class="wcap">交互演示：把点拉回基本域：拖动 τ₀，看约化算法每一步的平移与 S，以及合起来的矩阵 γ；浅蓝三角形是 τ₀ 所在的那一块 γ⁻¹𝓕<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>拖动时请注意两件事。第一，<span class="math inline">\(\tau_0\)</span> 越靠近实轴，需要的步数越多，但从不会无限多。第二，当 <span class="math inline">\(\tau_0\)</span> 跨过一条灰线时，矩阵 <span class="math inline">\(\gamma\)</span> 会突然换一个；灰线正是 (b) 中说的“边界上的等价”被搬到别处的样子。</p>
+<h2 id="s22-8">22.3 格与权 k 函数</h2>
+<h3 id="s22-9">格的形状由 τ 决定</h3>
+<p>第 16 章研究过 <span class="math inline">\(\R^n\)</span> 中的格。把平面看成 <span class="math inline">\(\C\)</span>，一个<strong>格</strong>（lattice）是 <span class="math inline">\(\Lambda=\Z\omega_1+\Z\omega_2\)</span>，其中 <span class="math inline">\(\omega_1,\omega_2\in\C\)</span> 在 <span class="math inline">\(\R\)</span> 上线性无关（即 <span class="math inline">\(\omega_1/\omega_2\notin\R\)</span>）。交换次序可以让 <span class="math inline">\(\Im(\omega_1/\omega_2)&gt;0\)</span>，这时称 <span class="math inline">\((\omega_1,\omega_2)\)</span> 是<strong>正定向</strong>的基。令 <span class="math inline">\(\tau=\omega_1/\omega_2\in\mathbb H\)</span>，则 <span class="math display">\[\Lambda=\omega_2(\Z\tau+\Z).\]</span> 乘以非零复数 <span class="math inline">\(\omega_2^{-1}\)</span> 是旋转加缩放，不改变格的“形状”。所以<strong>每个格的形状由上半平面中的一个点 <span class="math inline">\(\tau\)</span> 描述</strong>。</p>
+<p>但 <span class="math inline">\(\tau\)</span> 不唯一：同一个格有很多组基（第 16 章 16.2 节）。另一组基 <span class="math inline">\((\omega_1&#39;,\omega_2&#39;)=(a\omega_1+b\omega_2,\ c\omega_1+d\omega_2)\)</span>，其中 <span class="math inline">\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in GL_2(\Z)\)</span>；它仍然正定向当且仅当行列式为 <span class="math inline">\(+1\)</span>（行列式为 <span class="math inline">\(-1\)</span> 的换基是镜面反射，会把 <span class="math inline">\(\Im(\omega_1/\omega_2)\)</span> 变号；这与第 19 章 19.8 节说“只能用行列式为 <span class="math inline">\(+1\)</span> 的矩阵”是同一件事）。新的比值是 <span class="math display">\[\tau&#39;=\frac{\omega_1&#39;}{\omega_2&#39;}=\frac{a\omega_1+b\omega_2}{c\omega_1+d\omega_2}=\frac{a\tau+b}{c\tau+d}=\gamma\tau.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（格的形状与 SL₂(ℤ) 轨道）</span></div>
+<p>两个格 <span class="math inline">\(\Z\tau+\Z\)</span> 与 <span class="math inline">\(\Z\tau&#39;+\Z\)</span>（<span class="math inline">\(\tau,\tau&#39;\in\mathbb H\)</span>）相差一个非零复数倍，当且仅当 <span class="math inline">\(\tau&#39;=\gamma\tau\)</span> 对某个 <span class="math inline">\(\gamma\in SL_2(\Z)\)</span> 成立。因此“格的形状”与 <span class="math inline">\(SL_2(\Z)\backslash\mathbb H\)</span>（<span class="math inline">\(\mathbb H\)</span> 中的轨道）一一对应，而基本域 <span class="math inline">\(\mathcal F\)</span> 给每种形状挑出了一个代表。</p>
+</div>
+<p>（证明就是上面两段：若 <span class="math inline">\(\Z\tau&#39;+\Z=\lambda(\Z\tau+\Z)\)</span>，则 <span class="math inline">\((\tau&#39;,1)\)</span> 与 <span class="math inline">\((\lambda\tau,\lambda)\)</span> 是同一个格的两组正定向基，差一个 <span class="math inline">\(SL_2(\Z)\)</span> 矩阵；反之亦然。）</p>
+<figure>
+<svg viewBox="0 0 560 270" font-family="sans-serif">
+<polygon points="110.0,230.0 180.0,230.0 204.5,167.0 134.5,167.0" fill="rgba(194,98,12,0.18)" stroke="#c2620c" stroke-width="1.6"/><polygon points="110.0,230.0 204.5,167.0 323.5,41.0 229.0,104.0" fill="rgba(29,78,216,0.12)" stroke="#1d4ed8" stroke-width="1.6"/><circle cx="40.0" cy="230.0" r="3" fill="#1f2328"/><circle cx="110.0" cy="230.0" r="3" fill="#1f2328"/><circle cx="180.0" cy="230.0" r="3" fill="#1f2328"/><circle cx="250.0" cy="230.0" r="3" fill="#1f2328"/><circle cx="320.0" cy="230.0" r="3" fill="#1f2328"/><circle cx="64.5" cy="167.0" r="3" fill="#1f2328"/><circle cx="134.5" cy="167.0" r="3" fill="#1f2328"/><circle cx="204.5" cy="167.0" r="3" fill="#1f2328"/><circle cx="274.5" cy="167.0" r="3" fill="#1f2328"/><circle cx="344.5" cy="167.0" r="3" fill="#1f2328"/><circle cx="19.0" cy="104.0" r="3" fill="#1f2328"/><circle cx="89.0" cy="104.0" r="3" fill="#1f2328"/><circle cx="159.0" cy="104.0" r="3" fill="#1f2328"/><circle cx="229.0" cy="104.0" r="3" fill="#1f2328"/><circle cx="299.0" cy="104.0" r="3" fill="#1f2328"/><circle cx="43.5" cy="41.0" r="3" fill="#1f2328"/><circle cx="113.5" cy="41.0" r="3" fill="#1f2328"/><circle cx="183.5" cy="41.0" r="3" fill="#1f2328"/><circle cx="253.5" cy="41.0" r="3" fill="#1f2328"/><circle cx="323.5" cy="41.0" r="3" fill="#1f2328"/><text x="98.0" y="244.0" font-size="12" fill="#1f2328">0</text><text x="182.0" y="245.0" font-size="12" fill="#c2620c">1</text><text x="120.5" y="163.0" font-size="12" fill="#c2620c">τ</text><text x="210.5" y="171.0" font-size="12" fill="#1d4ed8">τ+1</text><text x="191.0" y="100.0" font-size="12" fill="#1d4ed8">2τ+1</text><text x="385" y="40" font-size="12.5" fill="#c2620c">基 (τ, 1)：比值 τ</text><text x="385" y="60" font-size="12.5" fill="#1d4ed8">基 (2τ+1, τ+1)：比值</text><text x="385" y="80" font-size="12.5" fill="#1d4ed8">(2τ+1)/(τ+1) = γτ，γ = (2 1; 1 1)</text><text x="385" y="104" font-size="12.5" fill="#1f2328">两个平行四边形面积都是 Im τ</text>
+</svg>
+<figcaption>
+图 22.2　同一个格的两组基。橙色平行四边形由 τ 和 1 张成，蓝色由 2τ+1 和 τ+1 张成；换基矩阵 (2 1; 1 1) 的行列式为 1，面积（余体积）不变
+</figcaption>
+</figure>
+<h3 id="s22-10">齐次函数就是权 k 函数</h3>
+<p>设 <span class="math inline">\(F\)</span> 是定义在“所有格”上的复值函数，并且是 <strong><span class="math inline">\(-k\)</span> 次齐次</strong>的： <span class="math display">\[F(\lambda\Lambda)=\lambda^{-k}F(\Lambda)\qquad(\lambda\in\C^\times).\]</span> 令 <span class="math inline">\(f(\tau)=F(\Z\tau+\Z)\)</span>。因为 <span class="math inline">\(\Z(a\tau+b)+\Z(c\tau+d)=\Z\tau+\Z\)</span>（换基）， <span class="math display">\[f(\gamma\tau)=F\Big(\Z\tfrac{a\tau+b}{c\tau+d}+\Z\Big)=F\Big((c\tau+d)^{-1}\big(\Z(a\tau+b)+\Z(c\tau+d)\big)\Big)=(c\tau+d)^kF(\Z\tau+\Z).\]</span> 即 <span class="math display">\[f(\gamma\tau)=(c\tau+d)^k f(\tau)\qquad(\gamma\in SL_2(\Z)).\tag{22.3}\]</span> 反过来，满足 (22.3) 的 <span class="math inline">\(f\)</span> 通过 <span class="math inline">\(F(\Z\omega_1+\Z\omega_2)=\omega_2^{-k}f(\omega_1/\omega_2)\)</span> 定义了一个 <span class="math inline">\(-k\)</span> 次齐次的格函数（(22.3) 正好保证结果与基的选取无关）。所以：</p>
+<blockquote>
+<p><strong>格上的 <span class="math inline">\(-k\)</span> 次齐次函数 = 上半平面上满足 (22.3) 的函数。</strong></p>
+</blockquote>
+<p>满足 (22.3) 的函数叫<strong>权 <span class="math inline">\(k\)</span></strong>（weight <span class="math inline">\(k\)</span>）的。<span class="math inline">\(k\)</span> 告诉我们缩放格时函数怎样变。</p>
+<h3 id="s22-11">最自然的例子：格点的负 k 次幂和</h3>
+<p>对整数 <span class="math inline">\(k\ge3\)</span>，令 <span class="math display">\[G_k(\Lambda)=\sum_{\omega\in\Lambda,\ \omega\ne0}\frac1{\omega^k}.\]</span> 它显然是 <span class="math inline">\(-k\)</span> 次齐次的：<span class="math inline">\(\lambda\Lambda\)</span> 的非零点是 <span class="math inline">\(\lambda\omega\)</span>。对应的权 <span class="math inline">\(k\)</span> 函数是 <span class="math display">\[G_k(\tau)=\sum_{(m,n)\ne(0,0)}\frac{1}{(m\tau+n)^k}.\]</span> 这叫<strong>Eisenstein 级数</strong>（Eisenstein series）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（收敛性）</span></div>
+<p>对 <span class="math inline">\(k\ge3\)</span>，<span class="math inline">\(G_k(\tau)\)</span> 的级数绝对收敛，并且在每个区域 <span class="math inline">\(\{|\Re\tau|\le A,\ \Im\tau\ge\delta\}\)</span>（<span class="math inline">\(A,\delta&gt;0\)</span>）上一致收敛。因此 <span class="math inline">\(G_k\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上全纯。<span class="math inline">\(k\)</span> 为奇数时 <span class="math inline">\(G_k\equiv0\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>函数 <span class="math inline">\((x,y)\mapsto|x\tau+y|\)</span> 在正方形边界 <span class="math inline">\(\max(|x|,|y|)=1\)</span> 上连续且处处为正（<span class="math inline">\(\tau\notin\R\)</span>），所以有正的最小值 <span class="math inline">\(c(\tau)\)</span>；由齐次性，<span class="math inline">\(|m\tau+n|\ge c(\tau)\max(|m|,|n|)\)</span>。满足 <span class="math inline">\(\max(|m|,|n|)=N\)</span> 的整数对恰有 <span class="math inline">\(8N\)</span> 个（正方形边界上的格点）。于是 <span class="math display">\[\sum_{(m,n)\ne0}\frac{1}{|m\tau+n|^k}\le\sum_{N=1}^\infty\frac{8N}{c(\tau)^kN^k}=\frac{8}{c(\tau)^k}\zeta(k-1)&lt;\infty\qquad(k\ge3).\]</span> 在区域 <span class="math inline">\(\{|\Re\tau|\le A,\Im\tau\ge\delta\}\)</span> 上，可以证明 <span class="math inline">\(c(\tau)\)</span> 有一个与 <span class="math inline">\(\tau\)</span> 无关的正下界（习题 3），于是 Weierstrass 判别法（第 9 章 9.4 节）给出一致收敛，再由“全纯函数的一致极限全纯”得 <span class="math inline">\(G_k\)</span> 全纯。<span class="math inline">\(k\)</span> 奇数时，<span class="math inline">\((m,n)\)</span> 与 <span class="math inline">\((-m,-n)\)</span> 两项相消。</p>
+</div>
+<p>于是对偶数 <span class="math inline">\(k\ge4\)</span>，<span class="math inline">\(G_k(\gamma\tau)=(c\tau+d)^kG_k(\tau)\)</span>。这是从格的角度“免费”得到的变换律，不需要任何计算。</p>
+<h3 id="s22-12">复乘的格：一个零点的初等证明</h3>
+<p>格的观点还能立刻告诉我们 <span class="math inline">\(G_k\)</span> 的一些零点。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（G₄(ρ) = 0，G₆(i) = 0）</span></div>
+<p><span class="math inline">\(G_6(i)=0\)</span>，<span class="math inline">\(G_4(\rho)=0\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>格 <span class="math inline">\(\Lambda_i=\Z i+\Z\)</span> 满足 <span class="math inline">\(i\Lambda_i=\Lambda_i\)</span>（乘以 <span class="math inline">\(i\)</span> 只是旋转 <span class="math inline">\(90^\circ\)</span>，把 <span class="math inline">\(\Z[i]\)</span> 映到自己）。由齐次性 <span class="math display">\[G_6(\Lambda_i)=G_6(i\Lambda_i)=i^{-6}G_6(\Lambda_i)=-G_6(\Lambda_i),\]</span> 所以 <span class="math inline">\(G_6(i)=G_6(\Lambda_i)=0\)</span>。同样，<span class="math inline">\(\Lambda_\rho=\Z\rho+\Z\)</span> 满足 <span class="math inline">\(\rho\Lambda_\rho=\Lambda_\rho\)</span>（因为 <span class="math inline">\(\rho^2=-1-\rho\in\Lambda_\rho\)</span>），所以 <span class="math inline">\(G_4(\Lambda_\rho)=\rho^{-4}G_4(\Lambda_\rho)=\rho^{-1}G_4(\Lambda_\rho)\)</span>。<span class="math inline">\(\rho\ne1\)</span>，故 <span class="math inline">\(G_4(\rho)=0\)</span>。</p>
+</div>
+<p><span class="math inline">\(\Z[i]\)</span> 与 <span class="math inline">\(\Z[\rho]\)</span> 是第 19 章的二次域整数环；“格被乘以一个非实数的代数整数保持”叫做<strong>复乘</strong>（complex multiplication，CM）。证明研究的 theta 函数正是在这类 CM 点取值（视频第三章 1:29:02）。数值上 <span class="math inline">\(E_4(i)=1.4557629\ldots\)</span>，<span class="math inline">\(E_6(\rho)=2.8815411\ldots\)</span>（<span class="math inline">\(E_k\)</span> 的定义在 22.5 节），都不为零。</p>
+<h2 id="s22-13">22.4 模形式：定义与 q 展开</h2>
+<h3 id="s22-14">定义</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（模形式）</span></div>
+<p>设 <span class="math inline">\(k\)</span> 是整数。一个 <strong>权 <span class="math inline">\(k\)</span> 的模形式</strong>（modular form of weight <span class="math inline">\(k\)</span>，对 <span class="math inline">\(SL_2(\Z)\)</span>）是函数 <span class="math inline">\(f:\mathbb H\to\C\)</span>，满足</p>
+<ol type="1">
+<li><span class="math inline">\(f\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上全纯；</li>
+<li>对一切 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in SL_2(\Z)\)</span>，<span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span>；</li>
+<li><span class="math inline">\(f\)</span> <strong>在 <span class="math inline">\(\infty\)</span> 处全纯</strong>：当 <span class="math inline">\(\Im\tau\to\infty\)</span> 时 <span class="math inline">\(f(\tau)\)</span> 有界（等价的说法见下面的 <span class="math inline">\(q\)</span> 展开）。</li>
+</ol>
+<p>全体权 <span class="math inline">\(k\)</span> 的模形式记作 <span class="math inline">\(M_k\)</span>。若进一步 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(\infty\)</span> 处取值为 <span class="math inline">\(0\)</span>（<span class="math inline">\(q\)</span> 展开的常数项为 <span class="math inline">\(0\)</span>），就叫<strong>尖形式</strong>（cusp form），全体记作 <span class="math inline">\(S_k\)</span>。</p>
+</div>
+<p>几点立即可得的观察：</p>
+<ul>
+<li><strong><span class="math inline">\(M_k\)</span> 是复向量空间</strong>，<span class="math inline">\(S_k\)</span> 是子空间；<span class="math inline">\(f\in M_k\)</span>、<span class="math inline">\(g\in M_l\)</span> 时 <span class="math inline">\(fg\in M_{k+l}\)</span>。</li>
+<li><strong>奇数权为零</strong>：取 <span class="math inline">\(\gamma=-I\)</span>，条件 2 说 <span class="math inline">\(f(\tau)=(-1)^kf(\tau)\)</span>，<span class="math inline">\(k\)</span> 奇时 <span class="math inline">\(f=0\)</span>。所以下面 <span class="math inline">\(k\)</span> 都是偶数。</li>
+<li><strong>只需检验生成元</strong>：常用记号 <span class="math inline">\((f|_k\gamma)(\tau)=j(\gamma,\tau)^{-k}f(\gamma\tau)\)</span>（<code>grh-lean</code> 与 Mathlib 写作 <code>f ∣[k] γ</code>，叫 slash 作用）。由上链条件 (22.2)， <span class="math display">\[f|_k(\gamma\gamma&#39;)=(f|_k\gamma)|_k\gamma&#39;.\]</span> （展开：右边在 <span class="math inline">\(\tau\)</span> 处是 <span class="math inline">\(j(\gamma&#39;,\tau)^{-k}j(\gamma,\gamma&#39;\tau)^{-k}f(\gamma\gamma&#39;\tau)=j(\gamma\gamma&#39;,\tau)^{-k}f(\gamma\gamma&#39;\tau)\)</span>。）所以若 <span class="math inline">\(f|_kS=f\)</span> 且 <span class="math inline">\(f|_kT=f\)</span>，则对 <span class="math inline">\(S,T\)</span> 的任意乘积都成立，由生成元定理对整个 <span class="math inline">\(SL_2(\Z)\)</span> 成立。条件 2 等价于两条： <span class="math display">\[f(\tau+1)=f(\tau),\qquad f(-1/\tau)=\tau^kf(\tau).\]</span></li>
+</ul>
+<p>“只需检验生成元”这句话第一次读时容易一带而过。下面拿一个具体矩阵，不用上链条件，纯手工走一遍，看看它到底在说什么。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（手算一次：γ = (2 1; 1 1)）</span></div>
+<p>取图 22.2 里的换基矩阵 <span class="math inline">\(\gamma=\begin{pmatrix}2&amp;1\\1&amp;1\end{pmatrix}\)</span>。先看它怎样移动点： <span class="math display">\[\gamma\tau=\frac{2\tau+1}{\tau+1}=2-\frac{1}{\tau+1}.\]</span> 从右往左读，这是“先加 <span class="math inline">\(1\)</span>（<span class="math inline">\(T\)</span>），再取 <span class="math inline">\(-1/\cdot\)</span>（<span class="math inline">\(S\)</span>），再加 <span class="math inline">\(2\)</span>（<span class="math inline">\(T^2\)</span>）”，所以 <span class="math inline">\(\gamma=\pm T^2ST\)</span>。直接相乘：<span class="math inline">\(ST=\begin{pmatrix}0&amp;-1\\1&amp;1\end{pmatrix}\)</span>，<span class="math inline">\(T^2ST=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}\begin{pmatrix}0&amp;-1\\1&amp;1\end{pmatrix}=\begin{pmatrix}2&amp;1\\1&amp;1\end{pmatrix}\)</span>，连符号都对。</p>
+<p>现在假设 <span class="math inline">\(f\)</span> 只满足上面两条：周期 <span class="math inline">\(1\)</span>，以及 <span class="math inline">\(f(-1/w)=w^kf(w)\)</span>。一层一层地剥： <span class="math display">\[f(\gamma\tau)=f\Big(2-\frac1{\tau+1}\Big)=f\Big(-\frac1{\tau+1}\Big)=(\tau+1)^kf(\tau+1)=(\tau+1)^kf(\tau).\]</span> 第一个等号用两次周期性；第二个用 <span class="math inline">\(S\)</span> 律，其中的变量是 <span class="math inline">\(w=\tau+1\)</span>；第三个再用一次周期性。<span class="math inline">\(\gamma\)</span> 的下行是 <span class="math inline">\((c,d)=(1,1)\)</span>，<span class="math inline">\(c\tau+d=\tau+1\)</span>，所以结果恰好是条件 2 要求的 <span class="math inline">\((c\tau+d)^kf(\tau)\)</span>。</p>
+<p>数值核对：取 <span class="math inline">\(f=E_4\)</span>（22.5 节），<span class="math inline">\(\tau=0.3+0.9i\)</span>，则 <span class="math inline">\(\gamma\tau=1.48+0.36i\)</span>，<span class="math inline">\(E_4(\gamma\tau)\)</span> 与 <span class="math inline">\((\tau+1)^4E_4(\tau)\)</span> 都约等于 <span class="math inline">\(-6.60697-0.72027i\)</span>。</p>
+<p>上链条件 (22.2) 做的，就是把这种“逐层剥”变成一般的证明：每剥掉一个生成元，就乘上一个自守因子，所有因子乘起来恰好是 <span class="math inline">\(j(\gamma,\tau)^k\)</span>。习题 11 请你对一个带负号的例子做同样的事。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（slash 的两个易错点）</span></div>
+<ul>
+<li><strong>次序。</strong> <span class="math inline">\(f|_k(\gamma\gamma&#39;)=(f|_k\gamma)|_k\gamma&#39;\)</span> 是先用 <span class="math inline">\(\gamma\)</span> 再用 <span class="math inline">\(\gamma&#39;\)</span>；而 (22.2) 里的 <span class="math inline">\((\gamma\gamma&#39;)\tau=\gamma(\gamma&#39;\tau)\)</span> 是先用 <span class="math inline">\(\gamma&#39;\)</span> 再用 <span class="math inline">\(\gamma\)</span>。方向相反不是笔误。看 <span class="math inline">\(k=0\)</span> 的情形就明白了：<span class="math inline">\(f|_0\gamma=f\circ\gamma\)</span>，而复合函数满足 <span class="math inline">\((f\circ\gamma)\circ\gamma&#39;=f\circ(\gamma\gamma&#39;)\)</span>，作用在函数上的顺序天然与作用在点上的顺序相反。</li>
+<li><strong>指数的正负。</strong> slash 的定义里是 <span class="math inline">\(j(\gamma,\tau)^{-k}\)</span>，变换律里是 <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^{+k}f(\tau)\)</span>，两者说的是同一件事（<span class="math inline">\(f|_k\gamma=f\)</span>）。拿不准时用 Eisenstein 级数核对：<span class="math inline">\(G_k(-1/\tau)=\sum\big(\frac{-m}{\tau}+n\big)^{-k}=\tau^k\sum(n\tau-m)^{-k}=\tau^kG_k(\tau)\)</span>，因子是 <span class="math inline">\(\tau^{+k}\)</span>。</li>
+</ul>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（几个容易混淆的地方）</span></div>
+<ul>
+<li><strong>模形式不是“不变函数”。</strong> <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span> 里的因子 <span class="math inline">\((c\tau+d)^k\)</span> 不能丢：<span class="math inline">\(k\ne0\)</span> 时 <span class="math inline">\(f\)</span> 在一条轨道上的值并不相同，只是按固定规律变化。真正不变的是 22.6 节的 <span class="math inline">\(|f(\tau)|(\Im\tau)^{k/2}\)</span>。</li>
+<li><strong>条件 3 不是多余的。</strong> 去掉“在 <span class="math inline">\(\infty\)</span> 处全纯”，空间就变成无穷维的（例如 22.4 节注里的 <span class="math inline">\(j\)</span> 的所有多项式都满足条件 1、2，权为 <span class="math inline">\(0\)</span>）。22.7 节的有限维性完全依赖这一条。</li>
+<li><strong>记号撞车。</strong> 本章的 <span class="math inline">\(q=e^{2\pi i\tau}\)</span> 是一个复数，不是素数幂，也不是 GRH 证明里的模数 <span class="math inline">\(q_0\)</span>；<span class="math inline">\(\tau(n)\)</span> 是 Ramanujan 函数，<span class="math inline">\(\tau\)</span> 是上半平面的点；<code>grh-lean</code>（沿用 Mathlib）把 <span class="math inline">\(\Delta\)</span> 叫 <code>discriminant</code>，这与二次域的判别式 <span class="math inline">\(d_K\)</span>（第 19 章）无关，只是“三次多项式的判别式”那个意义。</li>
+</ul>
+</div>
+<h3 id="s22-15">q 展开</h3>
+<p>条件 2 对 <span class="math inline">\(\gamma=T\)</span> 说 <span class="math inline">\(f\)</span> 以 <span class="math inline">\(1\)</span> 为周期。令 <span class="math display">\[q=e^{2\pi i\tau},\qquad |q|=e^{-2\pi\Im\tau}&lt;1.\]</span> <span class="math inline">\(\tau\mapsto q\)</span> 把带子 <span class="math inline">\(0\le\Re\tau&lt;1\)</span> 一一映到去心单位圆盘 <span class="math inline">\(0&lt;|q|&lt;1\)</span>；<span class="math inline">\(\Im\tau\to\infty\)</span> 对应 <span class="math inline">\(q\to0\)</span>。周期函数 <span class="math inline">\(f\)</span> 于是可以写成 <span class="math inline">\(f(\tau)=\tilde f(q)\)</span>，<span class="math inline">\(\tilde f\)</span> 在去心圆盘上全纯（局部地 <span class="math inline">\(\tau=\frac{\ln q}{2\pi i}\)</span>，对数的不同分支只差整数，不影响 <span class="math inline">\(f\)</span> 的值）。由 Laurent 展开（第 9 章 9.5 节）， <span class="math display">\[f(\tau)=\sum_{n\in\Z}a_nq^n,\qquad a_n=\int_0^1f(x+iy)\,e^{-2\pi in(x+iy)}\,dx\quad(\text{对任意 }y&gt;0).\]</span> 后一个公式是把 Laurent 系数的围道积分取在圆 <span class="math inline">\(|q|=e^{-2\pi y}\)</span> 上。“<span class="math inline">\(f\)</span> 在 <span class="math inline">\(\infty\)</span> 处有界”等价于“<span class="math inline">\(n&lt;0\)</span> 的系数全为零”（Riemann 可去奇点定理【标准】），这时 <span class="math display">\[f(\tau)=\sum_{n\ge0}a_nq^n=a_0+a_1q+a_2q^2+\cdots,\]</span> 叫 <span class="math inline">\(f\)</span> 的 <strong><span class="math inline">\(q\)</span> 展开</strong>（<span class="math inline">\(q\)</span>-expansion），<span class="math inline">\(a_0=f(i\infty)\)</span> 是 <span class="math inline">\(f\)</span> 在尖点的值。尖形式就是 <span class="math inline">\(a_0=0\)</span>。数论里的模形式之所以迷人，是因为很多重要的 <span class="math inline">\(q\)</span> 展开系数 <span class="math inline">\(a_n\)</span> 是整数，并且编码着算术信息。</p>
+<p><strong>在基本域里，<span class="math inline">\(q\)</span> 非常小。</strong> 对 <span class="math inline">\(\tau\in\mathcal F\)</span> 有 <span class="math inline">\(\Im\tau\ge\frac{\sqrt3}2\)</span>，所以 <span class="math inline">\(|q|\le e^{-\pi\sqrt3}\approx0.00433\)</span>，<span class="math inline">\(q\)</span> 的每一次幂都比前一次小两百多倍，系数虽然在长，却远远追不上。例如 <span class="math inline">\(\tau=i\)</span> 时 <span class="math inline">\(q=e^{-2\pi}\approx0.0018674\)</span>，用 22.5 节 <span class="math inline">\(E_4\)</span> 的展开： <span class="math display">\[E_4(i)=1+240q+2160q^2+6720q^3+\cdots\approx1+0.448186+0.007533+0.000044+\cdots.\]</span> 只取到 <span class="math inline">\(q\)</span> 项得 <span class="math inline">\(1.44819\)</span>，取到 <span class="math inline">\(q^2\)</span> 项得 <span class="math inline">\(1.45572\)</span>，取到 <span class="math inline">\(q^3\)</span> 项得 <span class="math inline">\(1.4557627\)</span>，与 22.3 节末尾的 <span class="math inline">\(E_4(i)=1.4557629\ldots\)</span> 只差 <span class="math inline">\(2\times10^{-7}\)</span>。约化算法能把任何点搬进 <span class="math inline">\(\mathcal F\)</span>，变换律再把值搬回来，所以 <span class="math inline">\(q\)</span> 展开的寥寥几项就能高精度地算出模形式在任何点的值。这是数值计算模形式的标准做法。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（q 展开的两个前提）</span></div>
+<ul>
+<li><strong>周期必须恰好是 <span class="math inline">\(1\)</span>。</strong> 下面的 <span class="math inline">\(\vartheta\)</span> 只有周期 <span class="math inline">\(2\)</span>，所以它是 <span class="math inline">\(e^{\pi i\tau}=q^{1/2}\)</span> 的级数 <span class="math inline">\(\sum q^{n^2/2}\)</span>，不是 <span class="math inline">\(q\)</span> 的幂级数。22.9 节把它换成 <span class="math inline">\(\vartheta(2\tau)=\sum q^{n^2}\)</span>，就是为了重新得到周期 <span class="math inline">\(1\)</span>。</li>
+<li><strong>有周期不等于在 <span class="math inline">\(\infty\)</span> 处全纯。</strong> <span class="math inline">\(q^{-1}=e^{-2\pi i\tau}\)</span> 以 <span class="math inline">\(1\)</span> 为周期、在 <span class="math inline">\(\mathbb H\)</span> 上全纯，但 <span class="math inline">\(|q^{-1}|=e^{2\pi\Im\tau}\)</span> 向上无界，它的 <span class="math inline">\(q\)</span> 展开有负幂项。条件 3 排除的正是这种情形；下面注里的 <span class="math inline">\(j\)</span> 不变量就以 <span class="math inline">\(q^{-1}\)</span> 开头，所以不是模形式。</li>
+</ul>
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（模函数与 j 不变量）</span></div>
+<p>权 <span class="math inline">\(0\)</span> 的“模形式”是在轨道上取常值的函数。22.7 节会证明全纯的、在 <span class="math inline">\(\infty\)</span> 处有界的权 <span class="math inline">\(0\)</span> 模形式只有常数；允许 <span class="math inline">\(\infty\)</span> 处有极点，就得到著名的 <strong><span class="math inline">\(j\)</span> 不变量</strong> <span class="math inline">\(j=E_4^3/\Delta=q^{-1}+744+196884q+21493760q^2+\cdots\)</span>【标准】，它把格的形状一一对应到复数。</p>
+</div>
+<h3 id="s22-16">theta 函数：一个“差一点”的例子</h3>
+<p>第 10 章 10.5 节的 theta 函数 <span class="math inline">\(\theta(t)=\sum_ne^{-\pi n^2t}\)</span> 可以推广到上半平面： <span class="math display">\[\vartheta(\tau)=\sum_{n\in\Z}e^{\pi in^2\tau}\qquad(\tau\in\mathbb H).\]</span> <span class="math inline">\(\tau=it\)</span> 时就是 <span class="math inline">\(\theta(t)\)</span>。第 10 章的变换公式 <span class="math inline">\(\theta(1/t)=\sqrt t\,\theta(t)\)</span> 写成 <span class="math inline">\(\vartheta(-1/\tau)=\sqrt{\tau/i}\,\vartheta(\tau)\)</span>，在虚轴上成立；两边都是 <span class="math inline">\(\mathbb H\)</span> 上的全纯函数（<span class="math inline">\(\sqrt{\tau/i}\)</span> 取正实轴上为正的分支），由恒等定理（第 9 章 9.5 节）在整个 <span class="math inline">\(\mathbb H\)</span> 上成立。另外 <span class="math inline">\(\vartheta(\tau+2)=\vartheta(\tau)\)</span>，但 <span class="math inline">\(\vartheta(\tau+1)\ne\vartheta(\tau)\)</span>。所以 <span class="math inline">\(\vartheta\)</span> 像一个“权 <span class="math inline">\(\frac12\)</span>”的模形式，只是它的对称群是 <span class="math inline">\(S\)</span> 与 <span class="math inline">\(T^2\)</span> 生成的较小的群，而且自守因子带一个平方根。这类对象要用 22.9 节的同余子群来安放；第 23 章会系统地讲 theta 级数。</p>
+<h2 id="s22-17">22.5 Eisenstein 级数及其 q 展开</h2>
+<h3 id="s22-18">Gₖ 是模形式</h3>
+<p>对偶数 <span class="math inline">\(k\ge4\)</span>，22.3 节已经证明 <span class="math inline">\(G_k\)</span> 全纯并满足权 <span class="math inline">\(k\)</span> 的变换律。下面算出它的 <span class="math inline">\(q\)</span> 展开，顺便证明它在 <span class="math inline">\(\infty\)</span> 处全纯，所以 <span class="math inline">\(G_k\in M_k\)</span>。</p>
+<h3 id="s22-19">第一步：余切的部分分式与 Lipschitz 公式</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（余切的部分分式【标准】）</span></div>
+<p>对 <span class="math inline">\(z\in\C\setminus\Z\)</span>， <span class="math display">\[\pi\cot\pi z=\frac1z+\sum_{n=1}^\infty\Big(\frac1{z+n}+\frac1{z-n}\Big).\]</span></p>
+</div>
+<p><strong>证明思路。</strong>右边的级数通项是 <span class="math inline">\(\frac{2z}{z^2-n^2}\)</span>，在远离整数的地方局部一致收敛，所以右边全纯（第 9 章 Weierstrass 定理）；它和左边一样在每个整数处有留数为 <span class="math inline">\(1\)</span> 的一阶极点（第 9 章 9.5 节算过 <span class="math inline">\(\pi\cot\pi z\)</span> 的留数），两边都以 <span class="math inline">\(1\)</span> 为周期、都是奇函数。所以差 <span class="math inline">\(h(z)\)</span> 是以 <span class="math inline">\(1\)</span> 为周期的整函数。再估计一下可以证明 <span class="math inline">\(h\)</span> 有界（关键是 <span class="math inline">\(\Im z\to\pm\infty\)</span> 时两边都趋于 <span class="math inline">\(\mp\pi i\)</span>），由 Liouville 定理（第 9 章 9.4 节）<span class="math inline">\(h\)</span> 是常数，又因为是奇函数，<span class="math inline">\(h=0\)</span>。细节见 Stein–Shakarchi《Complex Analysis》第 5 章。</p>
+<p>现在设 <span class="math inline">\(\tau\in\mathbb H\)</span>，<span class="math inline">\(q=e^{2\pi i\tau}\)</span>。用欧拉公式，<span class="math inline">\(\cot w=i\frac{e^{iw}+e^{-iw}}{e^{iw}-e^{-iw}}=i\frac{e^{2iw}+1}{e^{2iw}-1}\)</span>，取 <span class="math inline">\(w=\pi\tau\)</span>，<span class="math inline">\(e^{2iw}=q\)</span>： <span class="math display">\[\pi\cot\pi\tau=\pi i\,\frac{q+1}{q-1}=-\pi i\,\frac{1+q}{1-q}=-\pi i\Big(1+2\sum_{r=1}^\infty q^r\Big).\]</span> （最后一步用几何级数 <span class="math inline">\(\frac1{1-q}=\sum q^r\)</span>，<span class="math inline">\(|q|&lt;1\)</span>。）于是 <span class="math display">\[\frac1\tau+\sum_{n=1}^\infty\Big(\frac1{\tau+n}+\frac1{\tau-n}\Big)=-\pi i-2\pi i\sum_{r=1}^\infty q^r.\]</span> 两边对 <span class="math inline">\(\tau\)</span> 求 <span class="math inline">\(k-1\)</span> 次导数（<span class="math inline">\(k\ge2\)</span>）。左边 <span class="math inline">\(\frac{1}{\tau+n}\)</span> 的 <span class="math inline">\(k-1\)</span> 阶导数是 <span class="math inline">\((-1)^{k-1}(k-1)!\,(\tau+n)^{-k}\)</span>；右边 <span class="math inline">\(q^r=e^{2\pi ir\tau}\)</span> 的 <span class="math inline">\(k-1\)</span> 阶导数是 <span class="math inline">\((2\pi ir)^{k-1}q^r\)</span>。逐项求导是合法的（第 9 章：一致收敛的全纯函数级数可以逐项求导）。</p>
+<p>把这一步的符号账算清楚。左边的 <span class="math inline">\(\frac1\tau\)</span> 与各项 <span class="math inline">\(\frac1{\tau+n}+\frac1{\tau-n}\)</span> 合起来正好是对一切 <span class="math inline">\(n\in\Z\)</span> 的项；右边的常数 <span class="math inline">\(-\pi i\)</span> 求导后消失。于是 <span class="math display">\[(-1)^{k-1}(k-1)!\sum_{n\in\Z}\frac1{(\tau+n)^k}=-2\pi i\sum_{r=1}^\infty(2\pi ir)^{k-1}q^r.\]</span> 两边除以 <span class="math inline">\((-1)^{k-1}(k-1)!\)</span>，右边的常数变成 <span class="math display">\[\frac{-2\pi i\,(2\pi i)^{k-1}}{(-1)^{k-1}(k-1)!}=\frac{(-1)^k(2\pi i)^k}{(k-1)!}=\frac{(-2\pi i)^k}{(k-1)!}.\]</span> （<span class="math inline">\(k=1\)</span> 时左边的级数要把 <span class="math inline">\(n\)</span> 与 <span class="math inline">\(-n\)</span> 配对才收敛，这正是部分分式写成配对形式的原因；<span class="math inline">\(k\ge2\)</span> 时 <span class="math inline">\(\sum|\tau+n|^{-k}\)</span> 收敛，配不配对都一样。）整理得</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Lipschitz 公式）</span></div>
+<p>对整数 <span class="math inline">\(k\ge2\)</span> 和 <span class="math inline">\(\tau\in\mathbb H\)</span>， <span class="math display">\[\sum_{n\in\Z}\frac{1}{(\tau+n)^k}=\frac{(-2\pi i)^k}{(k-1)!}\sum_{r=1}^\infty r^{k-1}q^r.\]</span></p>
+</div>
+<p>数值检验：<span class="math inline">\(k=4\)</span>，<span class="math inline">\(\tau=0.2+0.8i\)</span>，两边都等于 <span class="math inline">\(0.4527102+1.6723528i\)</span>。</p>
+<p>先看一眼这个公式为什么“长得对”。左边是格 <span class="math inline">\(\Z\tau+\Z\)</span> 中 <span class="math inline">\(m=1\)</span> 那一行的点 <span class="math inline">\(\tau+n\)</span> 的负 <span class="math inline">\(k\)</span> 次幂和。它对 <span class="math inline">\(\tau\)</span> 以 <span class="math inline">\(1\)</span> 为周期（把 <span class="math inline">\(\tau\)</span> 换成 <span class="math inline">\(\tau+1\)</span> 只是把 <span class="math inline">\(n\)</span> 重新编号），所以按 22.4 节的道理必然是 <span class="math inline">\(q\)</span> 的级数；当 <span class="math inline">\(\Im\tau\to\infty\)</span> 时每一项都趋于 <span class="math inline">\(0\)</span>，所以这个级数没有常数项，也没有负幂项。Lipschitz 公式的内容是把系数 <span class="math inline">\(\frac{(-2\pi i)^k}{(k-1)!}r^{k-1}\)</span> 具体算了出来。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（两个手算检验）</span></div>
+<p><strong><span class="math inline">\(k=2\)</span>：左边有闭式。</strong> 对 <span class="math inline">\(\pi\cot\pi\tau\)</span> 求一次导得 <span class="math inline">\(-\pi^2/\sin^2\pi\tau\)</span>，所以由部分分式，<span class="math inline">\(\sum_{n}(\tau+n)^{-2}=\pi^2/\sin^2\pi\tau\)</span>。另一方面 <span class="math inline">\(\sin\pi\tau=\frac{e^{i\pi\tau}-e^{-i\pi\tau}}{2i}\)</span>，平方得 <span class="math display">\[\sin^2\pi\tau=-\frac{q-2+q^{-1}}{4}=-\frac{(1-q)^2}{4q},\qquad\text{所以}\qquad\frac{\pi^2}{\sin^2\pi\tau}=-4\pi^2\frac{q}{(1-q)^2}=-4\pi^2\sum_{r\ge1}rq^r.\]</span> 最后一步是把几何级数 <span class="math inline">\(\frac1{1-q}=\sum q^r\)</span> 求导再乘 <span class="math inline">\(q\)</span>。而 Lipschitz 公式在 <span class="math inline">\(k=2\)</span> 时的右边是 <span class="math inline">\(\frac{(-2\pi i)^2}{1!}\sum rq^r=-4\pi^2\sum rq^r\)</span>，完全一致。</p>
+<p><strong><span class="math inline">\(k=4\)</span>，<span class="math inline">\(\tau=i\)</span>：看抵消有多厉害。</strong> 左边 <span class="math inline">\(n=0\)</span> 的项是 <span class="math inline">\(i^{-4}=1\)</span>；<span class="math inline">\(n=\pm1\)</span> 的两项各是 <span class="math inline">\((i\pm1)^{-4}=-\frac14\)</span>（因为 <span class="math inline">\((1+i)^2=2i\)</span>，<span class="math inline">\((1+i)^4=-4\)</span>）。按 <span class="math inline">\(|n|\le N\)</span> 截断的部分和依次是 <span class="math inline">\(1,\ 0.5,\ 0.4776,\ 0.4832,\dots\)</span>，最后收敛到 <span class="math inline">\(0.4923752\)</span>。右边是 <span class="math inline">\(\frac{(2\pi)^4}{6}\sum r^3e^{-2\pi r}\)</span>，只取 <span class="math inline">\(r=1\)</span> 一项就是 <span class="math inline">\(259.758\times0.0018674\approx0.48508\)</span>，再加几项就到 <span class="math inline">\(0.4923752\)</span>。左边要靠无穷多项正负相消才得到的数，右边几乎一项就给出来了：这就是 <span class="math inline">\(q\)</span> 展开在 <span class="math inline">\(\Im\tau\)</span> 不太小时的威力。</p>
+</div>
+<h3 id="s22-20">第二步：q 展开</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Eisenstein 级数的 q 展开）</span></div>
+<p>对偶数 <span class="math inline">\(k\ge4\)</span>， <span class="math display">\[G_k(\tau)=2\zeta(k)+\frac{2(2\pi i)^k}{(k-1)!}\sum_{n=1}^\infty\sigma_{k-1}(n)q^n,\qquad \sigma_{k-1}(n)=\sum_{d\mid n}d^{k-1}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把 <span class="math inline">\(G_k(\tau)=\sum_{(m,n)\ne(0,0)}(m\tau+n)^{-k}\)</span> 按 <span class="math inline">\(m\)</span> 分组（绝对收敛，可以任意重排，第 2 章）。<span class="math inline">\(m=0\)</span> 的项是 <span class="math inline">\(\sum_{n\ne0}n^{-k}=2\zeta(k)\)</span>。<span class="math inline">\(m\)</span> 与 <span class="math inline">\(-m\)</span> 的两组相等（<span class="math inline">\(k\)</span> 偶，<span class="math inline">\((-m\tau-n)^{-k}=(m\tau+n)^{-k}\)</span>，且 <span class="math inline">\(n\)</span> 跑遍 <span class="math inline">\(\Z\)</span> 时 <span class="math inline">\(-n\)</span> 也跑遍 <span class="math inline">\(\Z\)</span>）。所以 <span class="math display">\[G_k(\tau)=2\zeta(k)+2\sum_{m=1}^\infty\sum_{n\in\Z}\frac1{(m\tau+n)^k}.\]</span> 对每个 <span class="math inline">\(m\ge1\)</span>，<span class="math inline">\(m\tau\in\mathbb H\)</span>，用 Lipschitz 公式（把 <span class="math inline">\(\tau\)</span> 换成 <span class="math inline">\(m\tau\)</span>，<span class="math inline">\(q\)</span> 换成 <span class="math inline">\(q^m\)</span>），并注意 <span class="math inline">\(k\)</span> 偶时 <span class="math inline">\((-2\pi i)^k=(2\pi i)^k\)</span>： <span class="math display">\[G_k(\tau)=2\zeta(k)+\frac{2(2\pi i)^k}{(k-1)!}\sum_{m=1}^\infty\sum_{r=1}^\infty r^{k-1}q^{mr}.\]</span> 双重级数绝对收敛。按 <span class="math inline">\(N=mr\)</span> 合并：固定 <span class="math inline">\(N\)</span>，<span class="math inline">\(r\)</span> 跑遍 <span class="math inline">\(N\)</span> 的约数，<span class="math inline">\(\sum_{r\mid N}r^{k-1}=\sigma_{k-1}(N)\)</span>。</p>
+</div>
+<p>除以常数项 <span class="math inline">\(2\zeta(k)\)</span>，得到常数项为 <span class="math inline">\(1\)</span> 的<strong>归一化 Eisenstein 级数</strong> <span class="math inline">\(E_k=G_k/(2\zeta(k))\)</span>。第 10 章 10.7 节给出 <span class="math inline">\(\zeta(k)=\frac{(-1)^{k/2+1}B_k(2\pi)^k}{2\,k!}\)</span>；因为 <span class="math inline">\((2\pi i)^k=(-1)^{k/2}(2\pi)^k\)</span>，这可以写成 <span class="math inline">\(\zeta(k)=-\frac{(2\pi i)^kB_k}{2\,k!}\)</span>。代入： <span class="math display">\[\frac{2(2\pi i)^k}{(k-1)!}\cdot\frac{1}{2\zeta(k)}=\frac{2(2\pi i)^k}{(k-1)!}\cdot\frac{-k!}{(2\pi i)^kB_k}=-\frac{2k}{B_k}.\]</span></p>
+<div class="box cor"><div class="bl">推论<span class="bt">（归一化 Eisenstein 级数）</span></div>
+<p><span class="math display">\[E_k(\tau)=1-\frac{2k}{B_k}\sum_{n=1}^\infty\sigma_{k-1}(n)q^n\qquad(k\ge4\text{ 为偶数}).\]</span></p>
+</div>
+<p>第 10 章定义的 Bernoulli 数 <span class="math inline">\(B_k\)</span>（由 <span class="math inline">\(\frac{x}{e^x-1}=\sum B_n\frac{x^n}{n!}\)</span> 给出）在这里出现在系数里。具体的值：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(B_k\)</span></th>
+<th><span class="math inline">\(-2k/B_k\)</span></th>
+<th><span class="math inline">\(E_k\)</span> 的开头</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-\frac1{30}\)</span></td>
+<td><span class="math inline">\(240\)</span></td>
+<td><span class="math inline">\(1+240q+2160q^2+6720q^3+\cdots\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(\frac1{42}\)</span></td>
+<td><span class="math inline">\(-504\)</span></td>
+<td><span class="math inline">\(1-504q-16632q^2-122976q^3-\cdots\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(-\frac1{30}\)</span></td>
+<td><span class="math inline">\(480\)</span></td>
+<td><span class="math inline">\(1+480q+61920q^2+1050240q^3+\cdots\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(\frac5{66}\)</span></td>
+<td><span class="math inline">\(-264\)</span></td>
+<td><span class="math inline">\(1-264q-135432q^2-5196576q^3-\cdots\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(-\frac{691}{2730}\)</span></td>
+<td><span class="math inline">\(\frac{65520}{691}\)</span></td>
+<td><span class="math inline">\(1+\frac{65520}{691}\big(q+2049q^2+177148q^3+\cdots\big)\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(\frac76\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(1-24q-196632q^2-38263776q^3-\cdots\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>例如 <span class="math inline">\(E_4\)</span> 的 <span class="math inline">\(q^2\)</span> 系数是 <span class="math inline">\(240\,\sigma_3(2)=240\cdot(1+8)=2160\)</span>。请注意 <span class="math inline">\(k=12\)</span> 这一行：分母上冒出了 <strong>691</strong>，它来自 <span class="math inline">\(B_{12}\)</span> 的分子。<span class="math inline">\(k\le10\)</span> 和 <span class="math inline">\(k=14\)</span> 时，<span class="math inline">\(-2k/B_k\)</span> 都是整数，<span class="math inline">\(E_k\)</span> 的系数全是整数；<span class="math inline">\(k=12\)</span> 时不是。22.8 节的全部故事就从这一格开始。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（数值检验变换律）</span></div>
+<p>取 <span class="math inline">\(\tau=0.3+0.9i\)</span>，则 <span class="math inline">\(-1/\tau=-\frac13+i\)</span>。用 <span class="math inline">\(E_4\)</span> 的 <span class="math inline">\(q\)</span> 展开前 200 项计算： <span class="math display">\[E_4(\tau)\approx0.7192152+0.7832641i,\qquad E_4(-1/\tau)\approx0.7721842-0.3816174i,\]</span> 而 <span class="math inline">\(\tau^4E_4(\tau)\approx0.7721842-0.3816174i\)</span>，与 <span class="math inline">\(E_4(-1/\tau)\)</span> 一致到所有显示的位数。注意 <span class="math inline">\(q\)</span> 展开本身只“看得见”平移对称 <span class="math inline">\(\tau\mapsto\tau+1\)</span>（它是 <span class="math inline">\(q\)</span> 的幂级数），<span class="math inline">\(S\)</span> 对称完全藏在系数 <span class="math inline">\(240\sigma_3(n)\)</span> 的精巧结构里：随便改动一个系数，这个等式就会失败。</p>
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（k = 2 呢？）</span></div>
+<p><span class="math inline">\(k=2\)</span> 时 <span class="math inline">\(\sum(m\tau+n)^{-2}\)</span> 不绝对收敛，上面的论证失效。仍然可以定义 <span class="math inline">\(E_2=1-24\sum\sigma_1(n)q^n\)</span>（就是公式在 <span class="math inline">\(k=2\)</span>、<span class="math inline">\(B_2=\frac16\)</span> 时的样子），但它<strong>不是</strong>模形式：<span class="math inline">\(E_2(-1/\tau)=\tau^2E_2(\tau)+\frac{12\tau}{2\pi i}\)</span>【标准】。数值验证：<span class="math inline">\(\tau=0.13+0.7i\)</span> 时两边都约等于 <span class="math inline">\(1.000168+0.004089i\)</span>，而少了修正项的 <span class="math inline">\(\tau^2E_2(\tau)\)</span> 约为 <span class="math inline">\(-0.337+0.252i\)</span>。<span class="math inline">\(E_2\)</span> 在 22.9 节还会出现。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 里的 Eisenstein 级数）</span></div>
+<ul>
+<li>【代码】<code>Lib/CM/Sigma/Basic</code> 处理格的 Weierstrass 理论。其中 <code>New.exists_lattice_eq_mul_tau</code> 说每个格都是 <span class="math inline">\(a(\Z\tau+\Z)\)</span>，<span class="math inline">\(a\ne0\)</span>，<span class="math inline">\(\tau\in\mathbb H\)</span>，且基本平行四边形面积为 <span class="math inline">\(|a|^2\Im\tau\)</span>（即 22.3 节的“格的形状由 <span class="math inline">\(\tau\)</span> 决定”）；<code>New.G_eq_riemannZeta_mul_eisenstein</code> 说对 <span class="math inline">\(k\ge3\)</span>，格的负 <span class="math inline">\(k\)</span> 次幂和是 <span class="math inline">\(2\zeta(k)E_k(\tau)/a^k\)</span>，正是本节的 <span class="math inline">\(G_k=2\zeta(k)E_k\)</span> 加上 22.3 节的齐次性。</li>
+<li>【代码】同一文件的 <code>New.g₂_eq_eisenstein</code>、<code>New.g₃_eq_eisenstein</code> 给出格不变量 <span class="math inline">\(g_2=60G_4=\frac{(2\pi/a)^4}{12}E_4(\tau)\)</span>、<span class="math inline">\(g_3=140G_6=\frac{(2\pi/a)^6}{216}E_6(\tau)\)</span>。验算 <span class="math inline">\(a=1\)</span> 的情形：<span class="math inline">\(60\cdot2\zeta(4)=120\cdot\frac{\pi^4}{90}=\frac43\pi^4=\frac{(2\pi)^4}{12}\)</span>；<span class="math inline">\(140\cdot2\zeta(6)=280\cdot\frac{\pi^6}{945}=\frac{8}{27}\pi^6=\frac{(2\pi)^6}{216}\)</span>。文件里还专门证明了 <span class="math inline">\(\zeta(6)=\pi^6/945\)</span>（<code>New.riemannZeta_six_eq</code>），用的正是 Bernoulli 数 <span class="math inline">\(B_6=\frac1{42}\)</span>。</li>
+<li>【推断】这些格不变量用来写出 CM 格的 Weierstrass 方程 <span class="math inline">\(y^2=4x^3-g_2x-g_3\)</span>，进而得到证明里研究的 theta 函数（<code>Lib/CM/Sigma/ThetaSections</code>；这两个文件的逐条解读见第 23 章 23.8 节）。所以本章的 Eisenstein 级数是证明“工具箱”里实实在在的一件工具，不只是背景。</li>
+</ul>
+</div>
+<h2 id="s22-21">22.6 尖形式与判别式 Δ</h2>
+<h3 id="s22-22">构造</h3>
+<p><span class="math inline">\(E_4^3\)</span> 与 <span class="math inline">\(E_6^2\)</span> 都在 <span class="math inline">\(M_{12}\)</span> 里，常数项都是 <span class="math inline">\(1\)</span>。它们的差常数项为 <span class="math inline">\(0\)</span>，是尖形式。算 <span class="math inline">\(q\)</span> 系数： <span class="math display">\[E_4^3=1+720q+179280q^2+\cdots,\qquad E_6^2=1-1008q+220752q^2+\cdots,\]</span> 差的 <span class="math inline">\(q\)</span> 系数是 <span class="math inline">\(720+1008=1728=12^3\)</span>。于是定义</p>
+<div class="box def"><div class="bl">定义<span class="bt">（判别式）</span></div>
+<p><span class="math display">\[\Delta(\tau)=\frac{E_4(\tau)^3-E_6(\tau)^2}{1728}=\sum_{n\ge1}\tau(n)q^n=q-24q^2+252q^3-1472q^4+\cdots\in S_{12}.\]</span> 系数 <span class="math inline">\(\tau(n)\)</span> 叫 <strong>Ramanujan <span class="math inline">\(\tau\)</span> 函数</strong>（与上半平面的点 <span class="math inline">\(\tau\)</span> 撞了名字，好在从上下文总能分清）。</p>
+</div>
+<p>名字“判别式”来自格的理论：<span class="math inline">\(g_2^3-27g_3^2\)</span> 是三次多项式 <span class="math inline">\(4x^3-g_2x-g_3\)</span> 的判别式（差一个常数），而由上节的公式，<span class="math inline">\(g_2^3-27g_3^2=(2\pi)^{12}\big(\frac{E_4^3}{1728}-\frac{27E_6^2}{216^2}\big)=(2\pi)^{12}\Delta\)</span>，因为 <span class="math inline">\(216^2=27\cdot1728\)</span>。</p>
+<h3 id="s22-23">τ(n) 是整数：一个初等证明</h3>
+<p><span class="math inline">\(E_4^3-E_6^2\)</span> 的系数是整数，但除以 <span class="math inline">\(1728\)</span> 之后还是整数吗？</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Δ 的系数是整数）</span></div>
+<p>对一切 <span class="math inline">\(n\ge1\)</span>，<span class="math inline">\(\tau(n)\in\Z\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(A=\sum\sigma_3(n)q^n\)</span>，<span class="math inline">\(B=\sum\sigma_5(n)q^n\)</span>，它们的系数是整数，<span class="math inline">\(E_4=1+240A\)</span>，<span class="math inline">\(E_6=1-504B\)</span>。展开： <span class="math display">\[E_4^3-E_6^2=720A+172800A^2+13824000A^3+1008B-254016B^2.\]</span> 用 <span class="math inline">\(172800=1728\cdot100\)</span>，<span class="math inline">\(13824000=1728\cdot8000\)</span>，<span class="math inline">\(254016=1728\cdot147\)</span>，<span class="math inline">\(720=1728\cdot\frac5{12}\)</span>，<span class="math inline">\(1008=1728\cdot\frac7{12}\)</span>： <span class="math display">\[\Delta=\frac{5A+7B}{12}+100A^2+8000A^3-147B^2.\]</span> 只需证明 <span class="math inline">\(5A+7B\)</span> 的每个系数被 <span class="math inline">\(12\)</span> 整除，而 <span class="math inline">\(5\sigma_3(n)+7\sigma_5(n)=\sum_{d\mid n}(5d^3+7d^5)\)</span>，所以只需证明对每个整数 <span class="math inline">\(d\)</span>，<span class="math inline">\(12\mid d^3(5+7d^2)\)</span>。</p>
+<ul>
+<li>模 <span class="math inline">\(3\)</span>：<span class="math inline">\(d^3\equiv d\)</span>（费马小定理，第 6 章），<span class="math inline">\(5+7d^2\equiv2+d^2\)</span>，乘积 <span class="math inline">\(\equiv d(d^2+2)=d(d^2-1)+3d\equiv(d-1)d(d+1)\equiv0\)</span>。</li>
+<li>模 <span class="math inline">\(4\)</span>：<span class="math inline">\(d\)</span> 偶时 <span class="math inline">\(8\mid d^3\)</span>；<span class="math inline">\(d\)</span> 奇时 <span class="math inline">\(d^2\equiv1\pmod 8\)</span>，<span class="math inline">\(5+7d^2\equiv12\equiv0\pmod 4\)</span>。</li>
+</ul>
+</div>
+<h3 id="s22-24">乘积公式</h3>
+<p><span class="math inline">\(\Delta\)</span> 还有一个完全不同的、漂亮得多的写法。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Jacobi 乘积公式【标准】）</span></div>
+<p><span class="math display">\[\Delta(\tau)=q\prod_{n=1}^\infty(1-q^n)^{24}.\]</span></p>
+</div>
+<p>证明有好几种【标准】：一种是先证明 Dedekind <span class="math inline">\(\eta\)</span> 函数 <span class="math inline">\(\eta(\tau)=q^{1/24}\prod(1-q^n)\)</span> 满足 <span class="math inline">\(\eta(-1/\tau)=\sqrt{\tau/i}\,\eta(\tau)\)</span>，于是 <span class="math inline">\(\eta^{24}\)</span> 是权 <span class="math inline">\(12\)</span> 的尖形式，再用 22.7 节的“<span class="math inline">\(S_{12}\)</span> 是一维的”得出它与 <span class="math inline">\(\Delta\)</span> 成比例（比较 <span class="math inline">\(q\)</span> 系数，比例是 <span class="math inline">\(1\)</span>）；另一种直接对 <span class="math inline">\(\ln\prod(1-q^n)^{24}\)</span> 求导，把它和 <span class="math inline">\(E_2\)</span> 联系起来（Serre《数论教程》第七章）。我们用计算机核对了两边前 40 个系数完全相同（演示 2 也会实时核对）。</p>
+<p>乘积公式立刻告诉我们：<strong><span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上没有零点</strong>。因为 <span class="math inline">\(|q|&lt;1\)</span>，<span class="math inline">\(\sum|q|^n&lt;\infty\)</span>，无穷乘积 <span class="math inline">\(\prod(1-q^n)\)</span> 收敛且不为零（第 8 章），<span class="math inline">\(q\ne0\)</span> 也不为零。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(-1472\)</span></td>
+<td><span class="math inline">\(4830\)</span></td>
+<td><span class="math inline">\(-6048\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td><span class="math inline">\(84480\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n\)</span></td>
+<td><span class="math inline">\(9\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(13\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(16\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\)</span></td>
+<td><span class="math inline">\(-113643\)</span></td>
+<td><span class="math inline">\(-115920\)</span></td>
+<td><span class="math inline">\(534612\)</span></td>
+<td><span class="math inline">\(-370944\)</span></td>
+<td><span class="math inline">\(-577738\)</span></td>
+<td><span class="math inline">\(401856\)</span></td>
+<td><span class="math inline">\(1217160\)</span></td>
+<td><span class="math inline">\(987136\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Ramanujan 在 1916 年观察到这张表的三个规律【标准】：</p>
+<ol type="1">
+<li><strong>积性</strong>：<span class="math inline">\(\gcd(m,n)=1\)</span> 时 <span class="math inline">\(\tau(mn)=\tau(m)\tau(n)\)</span>。例：<span class="math inline">\(\tau(6)=\tau(2)\tau(3)=-24\cdot252=-6048\)</span>。</li>
+<li><strong>素数幂递推</strong>：<span class="math inline">\(\tau(p^{r+1})=\tau(p)\tau(p^r)-p^{11}\tau(p^{r-1})\)</span>。例：<span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}=576-2048=-1472\)</span>；<span class="math inline">\(\tau(9)=252^2-3^{11}=63504-177147=-113643\)</span>。</li>
+<li><strong>大小</strong>：<span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>。例：<span class="math inline">\(|\tau(2)|/(2\cdot2^{5.5})\approx0.27\)</span>，<span class="math inline">\(|\tau(11)|/(2\cdot11^{5.5})\approx0.50\)</span>。</li>
+</ol>
+<p>前两条由 Mordell 在 1917 年证明，方法后来被 Hecke 系统化为 <strong>Hecke 算子</strong>，这是第 23 章 23.6 节的内容。第三条是 Deligne 在 1974 年作为 Weil 猜想的推论证明的。</p>
+<h3 id="s22-25">一个看得见的不变量</h3>
+<p><span class="math inline">\(\Delta\)</span> 不是函数意义下的“不变”：<span class="math inline">\(\Delta(\gamma\tau)=(c\tau+d)^{12}\Delta(\tau)\)</span>。但把虚部公式配上去： <span class="math display">\[|\Delta(\gamma\tau)|\,\Im(\gamma\tau)^6=|c\tau+d|^{12}|\Delta(\tau)|\cdot\frac{(\Im\tau)^6}{|c\tau+d|^{12}}=|\Delta(\tau)|\,(\Im\tau)^6.\]</span> 所以 <strong><span class="math inline">\(h(\tau)=|\Delta(\tau)|(\Im\tau)^6\)</span> 是真正在轨道上取常值的函数</strong>。一般地，对 <span class="math inline">\(f\in M_k\)</span>，<span class="math inline">\(|f(\tau)|(\Im\tau)^{k/2}\)</span> 都是不变的。取 <span class="math inline">\(\tau=0.1+1.2i\)</span> 和它的几个像：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\gamma\)</span></th>
+<th><span class="math inline">\(\gamma\tau\)</span></th>
+<th><span class="math inline">\(|\Delta(\gamma\tau)|\)</span></th>
+<th><span class="math inline">\(\Im(\gamma\tau)^6\)</span></th>
+<th>乘积</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(I\)</span></td>
+<td><span class="math inline">\(0.1+1.2i\)</span></td>
+<td><span class="math inline">\(5.2603\times10^{-4}\)</span></td>
+<td><span class="math inline">\(2.9860\)</span></td>
+<td><span class="math inline">\(0.0015707\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(S\)</span></td>
+<td><span class="math inline">\(-0.0690+0.8276i\)</span></td>
+<td><span class="math inline">\(4.8890\times10^{-3}\)</span></td>
+<td><span class="math inline">\(0.32128\)</span></td>
+<td><span class="math inline">\(0.0015707\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(STS\)</span></td>
+<td><span class="math inline">\(-0.6+0.5333i\)</span></td>
+<td><span class="math inline">\(6.8251\times10^{-2}\)</span></td>
+<td><span class="math inline">\(0.023014\)</span></td>
+<td><span class="math inline">\(0.0015707\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(ST^2\)</span></td>
+<td><span class="math inline">\(-0.3590+0.2051i\)</span></td>
+<td><span class="math inline">\(21.084\)</span></td>
+<td><span class="math inline">\(7.4499\times10^{-5}\)</span></td>
+<td><span class="math inline">\(0.0015707\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(|\Delta|\)</span> 本身跨越了五个数量级，乘积却纹丝不动。</p>
+<div class="widget" data-wid="ch22-delta"><div class="wcap">交互演示：|Δ(τ)|·Im(τ)⁶ 的模不变性：热图上每一块三角形里的图案都相同；点击任一点，表格列出它在几个模变换下的像与数值<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>在演示里切换到“只画 <span class="math inline">\(|\Delta(\tau)|\)</span>”，图案就不再逐块重复：越靠近实轴，<span class="math inline">\(|\Delta|\)</span> 越大（它要“抵消”<span class="math inline">\(\Im^6\)</span> 的衰减）。<span class="math inline">\(h\)</span> 在 <span class="math inline">\(\mathcal F\)</span> 上连续，向尖点走时 <span class="math inline">\(h\approx e^{-2\pi y}y^6\to0\)</span>，所以 <span class="math inline">\(h\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上有界并能取到最大值。这种“乘上 <span class="math inline">\(\Im\tau\)</span> 的幂变成不变量”的技巧，后面会以 Petersson 内积的形式反复出现（第 23 章 23.7 节；视频第七章 3:12:46 提到 Petersson 公式）。</p>
+<h2 id="s22-26">22.7 valence 公式、维数公式与 E₄、E₆ 生成</h2>
+<h3 id="s22-27">valence 公式</h3>
+<p>对 <span class="math inline">\(f\in M_k\)</span>、<span class="math inline">\(f\ne0\)</span> 和 <span class="math inline">\(p\in\mathbb H\)</span>，记 <span class="math inline">\(v_p(f)\)</span> 为 <span class="math inline">\(f\)</span> 在 <span class="math inline">\(p\)</span> 处零点的阶；<span class="math inline">\(v_\infty(f)\)</span> 为 <span class="math inline">\(q\)</span> 展开中第一个非零系数的下标。由变换律，<span class="math inline">\(v_p(f)\)</span> 只依赖于 <span class="math inline">\(p\)</span> 所在的轨道。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（valence 公式【标准】）</span></div>
+<p>设 <span class="math inline">\(f\in M_k\)</span>，<span class="math inline">\(f\ne0\)</span>。则 <span class="math display">\[v_\infty(f)+\frac12v_i(f)+\frac13v_\rho(f)+\sum_{p}v_p(f)=\frac{k}{12},\]</span> 其中最后的和对 <span class="math inline">\(SL_2(\Z)\backslash\mathbb H\)</span> 中除 <span class="math inline">\(i\)</span>、<span class="math inline">\(\rho\)</span> 两个轨道之外的轨道求和（只有有限项非零）。</p>
+</div>
+<p><strong>证明思路。</strong>沿 <span class="math inline">\(\mathcal F\)</span> 的边界（在高度 <span class="math inline">\(Y\)</span> 处截断，并在 <span class="math inline">\(i,\rho,\rho+1\)</span> 处绕小圆弧避开）积分 <span class="math inline">\(\frac{1}{2\pi i}\frac{f&#39;}{f}\)</span>。由辐角原理（第 9 章 9.5 节），结果是围道内零点的个数。另一方面逐段计算：两条竖边被 <span class="math inline">\(T\)</span> 互相对应，积分抵消；顶边上 <span class="math inline">\(f=\sum a_nq^n\)</span>，积分给出 <span class="math inline">\(-v_\infty(f)\)</span>；单位圆上的左右两段被 <span class="math inline">\(S\)</span> 互相对应，由 <span class="math inline">\(f(-1/\tau)=\tau^kf(\tau)\)</span> 得 <span class="math inline">\(\frac{d}{d\tau}\ln f(S\tau)=\frac k\tau+\frac{f&#39;}{f}(\tau)\)</span>，两段合起来贡献 <span class="math inline">\(\frac{k}{12}\)</span>。（符号要小心：记左段为从 <span class="math inline">\(\rho\)</span> 到 <span class="math inline">\(i\)</span> 的弧 <span class="math inline">\(A\)</span>，<span class="math inline">\(S\)</span> 把 <span class="math inline">\(A\)</span> 映成右段的反向，所以两段之和等于 <span class="math inline">\(-\frac{k}{2\pi i}\int_A\frac{d\tau}{\tau}\)</span>；围道逆时针绕 <span class="math inline">\(\mathcal F\)</span> 时 <span class="math inline">\(A\)</span> 是沿单位圆顺时针走、圆心角为 <span class="math inline">\(\frac\pi6\)</span> 的弧，<span class="math inline">\(\int_A\frac{d\tau}\tau=-\frac{\pi i}{6}\)</span>，于是两段之和是 <span class="math inline">\(-\frac{k}{2\pi i}\cdot\big(-\frac{\pi i}6\big)=+\frac{k}{12}\)</span>。）绕 <span class="math inline">\(i\)</span> 的小弧是半圆，贡献 <span class="math inline">\(-\frac12v_i\)</span>；绕 <span class="math inline">\(\rho\)</span> 和 <span class="math inline">\(\rho+1\)</span> 的小弧各是 <span class="math inline">\(\frac16\)</span> 个圆，合起来贡献 <span class="math inline">\(-\frac13v_\rho\)</span>。整理就是上面的公式。完整推导见 Serre《数论教程》第七章第 3 节。</p>
+<p>公式里的 <span class="math inline">\(\frac12\)</span>、<span class="math inline">\(\frac13\)</span> 正是 <span class="math inline">\(i\)</span>、<span class="math inline">\(\rho\)</span> 处稳定化子比别处大 <span class="math inline">\(2\)</span> 倍、<span class="math inline">\(3\)</span> 倍（基本域定理 (c)）的反映。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（½ 与 ⅓：基本域只“分到”零点周围的一部分）</span></div>
+<p>把围道上的小圆弧想成“量角器”。<span class="math inline">\(\mathcal F\)</span> 内部的一般点 <span class="math inline">\(p\)</span>，周围整个小圆盘都在 <span class="math inline">\(\mathcal F\)</span> 里，零点被完整地数一次。</p>
+<ul>
+<li><strong>在 <span class="math inline">\(i\)</span> 处</strong>，单位圆水平地穿过 <span class="math inline">\(i\)</span>，<span class="math inline">\(\mathcal F\)</span>（<span class="math inline">\(|\tau|\ge1\)</span> 那一侧）只占小圆盘的上半个；下半个属于 <span class="math inline">\(S\mathcal F\)</span>。围道绕 <span class="math inline">\(i\)</span> 走的是半圆，所以 <span class="math inline">\(i\)</span> 处的零点只被数了 <span class="math inline">\(\frac12\)</span>。</li>
+<li><strong>在 <span class="math inline">\(\rho\)</span> 处</strong>，竖线 <span class="math inline">\(\Re\tau=-\frac12\)</span> 与单位圆的夹角是 <span class="math inline">\(60^\circ\)</span>：单位圆在 <span class="math inline">\(\rho=e^{2\pi i/3}\)</span> 处朝 <span class="math inline">\(i\)</span> 方向的切向量是 <span class="math inline">\((\sin120^\circ,-\cos120^\circ)=(\frac{\sqrt3}2,\frac12)\)</span>，它与竖直向上的 <span class="math inline">\((0,1)\)</span> 夹角的余弦是 <span class="math inline">\(\frac12\)</span>。所以 <span class="math inline">\(\mathcal F\)</span> 只占 <span class="math inline">\(\rho\)</span> 周围小圆盘的 <span class="math inline">\(\frac{60^\circ}{360^\circ}=\frac16\)</span>；<span class="math inline">\(\rho+1\)</span> 处同样是 <span class="math inline">\(\frac16\)</span>。<span class="math inline">\(\rho\)</span> 与 <span class="math inline">\(\rho+1\)</span> 在同一条轨道上，零点的阶相同，合起来是 <span class="math inline">\(\frac16+\frac16=\frac13\)</span>。</li>
+</ul>
+<p>反过来说，<span class="math inline">\(i\)</span> 周围的一圈恰好拼着 <span class="math inline">\(\mathcal F\)</span> 的 <span class="math inline">\(2\)</span> 个像，<span class="math inline">\(\rho\)</span> 周围的一圈拼着 <span class="math inline">\(6\)</span> 个像（图 22.1 的灰线在 <span class="math inline">\(\rho\)</span> 处汇聚成 <span class="math inline">\(6\)</span> 个角）。“只分到一部分”与基本域定理 (c) 里稳定化子变大，是同一件事的两种说法。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（给 valence 公式对账）</span></div>
+<p>用已经认识的形式逐一核对“左边 <span class="math inline">\(=\frac k{12}\)</span>”：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(f\)</span></th>
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(\frac k{12}\)</span></th>
+<th>零点</th>
+<th>左边</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(E_4\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(\frac13\)</span></td>
+<td><span class="math inline">\(\rho\)</span> 处一阶</td>
+<td><span class="math inline">\(\frac13\cdot1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(E_6\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(\frac12\)</span></td>
+<td><span class="math inline">\(i\)</span> 处一阶</td>
+<td><span class="math inline">\(\frac12\cdot1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(E_{10}=E_4E_6\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(\frac56\)</span></td>
+<td><span class="math inline">\(i\)</span>、<span class="math inline">\(\rho\)</span> 处各一阶</td>
+<td><span class="math inline">\(\frac12+\frac13\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(E_4^3\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\rho\)</span> 处三阶</td>
+<td><span class="math inline">\(\frac13\cdot3\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(E_6^2\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span> 处二阶</td>
+<td><span class="math inline">\(\frac12\cdot2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>只在 <span class="math inline">\(\infty\)</span> 处一阶</td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(E_{12}\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>一个一般点处一阶</td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>最后一行值得多看一眼。由 (22.4)（22.8 节），<span class="math inline">\(691E_{12}(i)=441E_4(i)^3\ne0\)</span>，<span class="math inline">\(691E_{12}(\rho)=250E_6(\rho)^2\ne0\)</span>，又 <span class="math inline">\(E_{12}(i\infty)=1\)</span>，所以 valence 公式迫使 <span class="math inline">\(E_{12}\)</span> 在 <span class="math inline">\(\mathcal F\)</span> 里恰有一个一阶零点，而且不在 <span class="math inline">\(i\)</span>、<span class="math inline">\(\rho\)</span>。它在哪里？在单位圆上 <span class="math inline">\(\tau=e^{i\theta}\)</span> 时 <span class="math inline">\(-1/\tau=-\bar\tau\)</span>，而 <span class="math inline">\(E_{12}\)</span> 的系数是实数，所以 <span class="math inline">\(E_{12}(-\bar\tau)=\overline{E_{12}(\tau)}\)</span>；与变换律 <span class="math inline">\(E_{12}(-1/\tau)=\tau^{12}E_{12}(\tau)\)</span> 合起来可知 <span class="math inline">\(\tau^6E_{12}(\tau)\)</span> 是实数。数值上它在 <span class="math inline">\(\theta=90^\circ\)</span>（<span class="math inline">\(\tau=i\)</span>）处约为 <span class="math inline">\(-1.969\)</span>，在 <span class="math inline">\(\theta=120^\circ\)</span>（<span class="math inline">\(\tau=\rho\)</span>）处约为 <span class="math inline">\(3.004\)</span>，变了号，所以由介值定理，零点就在两者之间的弧上：<span class="math inline">\(\theta\approx104.557^\circ\)</span>，<span class="math inline">\(\tau\approx-0.25133+0.96790i\)</span>。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（用 valence 公式时的两个常见错误）</span></div>
+<ul>
+<li><strong>按轨道数，不按点数。</strong> <span class="math inline">\(\rho\)</span> 与 <span class="math inline">\(\rho+1\)</span> 是同一条轨道，<span class="math inline">\(v_\rho\)</span> 只出现一次；把 <span class="math inline">\(E_4\)</span> 在 <span class="math inline">\(\rho\)</span> 和 <span class="math inline">\(\rho+1\)</span> 的零点各算 <span class="math inline">\(\frac13\)</span>，就会得到错误的 <span class="math inline">\(\frac23\)</span>。同样，<span class="math inline">\(\mathcal F\)</span> 左右两条竖边上相差 <span class="math inline">\(1\)</span> 的点只算一次。</li>
+<li><strong>别忘了尖点。</strong> <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上没有任何零点，看起来左边是 <span class="math inline">\(0\)</span>；但它的 <span class="math inline">\(q\)</span> 展开从 <span class="math inline">\(q^1\)</span> 开始，<span class="math inline">\(v_\infty(\Delta)=1\)</span>，左边恰好是 <span class="math inline">\(1=\frac{12}{12}\)</span>。尖点处的零点和 <span class="math inline">\(\mathbb H\)</span> 内的零点地位完全相同。</li>
+</ul>
+</div>
+<h3 id="s22-28">推论</h3>
+<p>把 <span class="math inline">\(k/12\)</span> 写成 <span class="math inline">\(n_\infty+\frac{n_i}2+\frac{n_\rho}3+n\)</span>（各项为非负整数）的方式非常有限，由此得到一连串推论：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（小权的模形式）</span></div>
+<ol type="1">
+<li><span class="math inline">\(k&lt;0\)</span> 或 <span class="math inline">\(k=2\)</span> 时 <span class="math inline">\(M_k=0\)</span>。</li>
+<li><span class="math inline">\(M_0=\C\)</span>（只有常数）。</li>
+<li><span class="math inline">\(k=4,6,8,10,14\)</span> 时 <span class="math inline">\(M_k\)</span> 是一维的，分别由 <span class="math inline">\(E_4,E_6,E_8,E_{10},E_{14}\)</span> 张成；<span class="math inline">\(E_4\)</span> 只在 <span class="math inline">\(\rho\)</span> 的轨道上有一个一阶零点，<span class="math inline">\(E_6\)</span> 只在 <span class="math inline">\(i\)</span> 的轨道上有一个一阶零点。</li>
+<li><span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上没有零点，在 <span class="math inline">\(\infty\)</span> 处有一阶零点。</li>
+<li>对偶数 <span class="math inline">\(k\)</span>，乘以 <span class="math inline">\(\Delta\)</span> 是同构 <span class="math inline">\(M_{k-12}\xrightarrow{\ \sim\ }S_k\)</span>。</li>
+<li>对偶数 <span class="math inline">\(k\ge4\)</span>，<span class="math inline">\(M_k=\C E_k\oplus S_k\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><span class="math inline">\(k&lt;0\)</span> 时右边为负，不可能。<span class="math inline">\(k=2\)</span> 时要 <span class="math inline">\(6n_\infty+3n_i+2n_\rho+6n=1\)</span>，非负整数无解。</li>
+<li>设 <span class="math inline">\(f\in M_0\)</span>。<span class="math inline">\(f-f(i\infty)\in M_0\)</span> 在 <span class="math inline">\(\infty\)</span> 处为零，若不恒为零则左边 <span class="math inline">\(\ge1&gt;0\)</span>，矛盾。所以 <span class="math inline">\(f\)</span> 是常数。</li>
+<li><span class="math inline">\(k=4\)</span>：<span class="math inline">\(\frac13=\frac{n_\rho}{3}\)</span> 是唯一写法，所以每个非零 <span class="math inline">\(f\in M_4\)</span> 恰在 <span class="math inline">\(\rho\)</span> 处有一阶零点、别处无零点。若 <span class="math inline">\(f,g\in M_4\)</span> 非零，则 <span class="math inline">\(f-\frac{a_0(f)}{a_0(g)}g\)</span>（<span class="math inline">\(a_0(g)\neq0\)</span>，因为 <span class="math inline">\(g\)</span> 在 <span class="math inline">\(\infty\)</span> 不为零）是 <span class="math inline">\(M_4\)</span> 中在 <span class="math inline">\(\infty\)</span> 处为零的元素，只能是 <span class="math inline">\(0\)</span>。所以 <span class="math inline">\(\dim M_4\le1\)</span>，而 <span class="math inline">\(E_4\in M_4\)</span>。其余同理：<span class="math inline">\(k=6\)</span> 时 <span class="math inline">\(\frac12=\frac{n_i}{2}\)</span>；<span class="math inline">\(k=8\)</span> 时 <span class="math inline">\(\frac23=\frac{2n_\rho}{3}\)</span>；<span class="math inline">\(k=10\)</span> 时 <span class="math inline">\(\frac56=\frac12+\frac13\)</span>；<span class="math inline">\(k=14\)</span> 时 <span class="math inline">\(\frac76=\frac12+\frac23\)</span>。每种情况都没有 <span class="math inline">\(n_\infty\ge1\)</span> 的写法，同样的论证给出一维。（<span class="math inline">\(E_4(\rho)=0\)</span> 与 <span class="math inline">\(E_6(i)=0\)</span> 我们在 22.3 节已经用格的对称性直接看到了。）</li>
+<li><span class="math inline">\(v_\infty(\Delta)=1=\frac{12}{12}\)</span>，其余各项只能为零。（与乘积公式一致。）</li>
+<li>若 <span class="math inline">\(f\in S_k\)</span>，<span class="math inline">\(f/\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上全纯（<span class="math inline">\(\Delta\)</span> 无零点），满足权 <span class="math inline">\(k-12\)</span> 的变换律，并且在 <span class="math inline">\(\infty\)</span> 处 <span class="math inline">\(\frac{a_1q+a_2q^2+\cdots}{q-24q^2+\cdots}=\frac{a_1+a_2q+\cdots}{1-24q+\cdots}\)</span> 全纯。所以 <span class="math inline">\(f/\Delta\in M_{k-12}\)</span>。反之 <span class="math inline">\(g\in M_{k-12}\)</span> 时 <span class="math inline">\(g\Delta\in S_k\)</span>。</li>
+<li>对 <span class="math inline">\(f\in M_k\)</span>，<span class="math inline">\(f-a_0(f)E_k\in S_k\)</span>；而 <span class="math inline">\(E_k\notin S_k\)</span>。</li>
+</ol>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么是有限维）</span></div>
+<p>valence 公式说：一个非零的权 <span class="math inline">\(k\)</span> 模形式，在一个基本域里（按 <span class="math inline">\(\frac12,\frac13\)</span> 的权重计数，并算上尖点）恰好有 <span class="math inline">\(\frac{k}{12}\)</span> 个零点。这像多项式：次数不超过 <span class="math inline">\(n\)</span> 的多项式最多有 <span class="math inline">\(n\)</span> 个根，所以由 <span class="math inline">\(n+1\)</span> 个值决定，构成 <span class="math inline">\(n+1\)</span> 维空间。模形式的“次数”就是 <span class="math inline">\(\frac k{12}\)</span>。变换律把函数限制在一个基本域上，在 <span class="math inline">\(\infty\)</span> 处全纯又防止了在尖点“偷偷”藏极点，两者合起来，自由度只剩有限个。第 24 章的定号酉群上，基本域干脆变成有限个点，有限维就更一目了然了。</p>
+</div>
+<h3 id="s22-29">维数公式</h3>
+<p>由推论 5、6，偶数 <span class="math inline">\(k\ge4\)</span> 时 <span class="math inline">\(\dim M_k=1+\dim S_k=1+\dim M_{k-12}\)</span>。从 <span class="math inline">\(k=0,2,4,\dots,10\)</span> 的值 <span class="math inline">\(1,0,1,1,1,1\)</span> 出发（并且 <span class="math inline">\(k&lt;0\)</span> 时为 <span class="math inline">\(0\)</span>）递推：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（维数公式）</span></div>
+<p>对偶数 <span class="math inline">\(k\ge0\)</span>， <span class="math display">\[\dim M_k=\begin{cases}\lfloor k/12\rfloor, &amp; k\equiv2\pmod{12},\\ \lfloor k/12\rfloor+1, &amp; \text{其他情形},\end{cases}\qquad \dim S_k=\dim M_k-1\quad(k\ge4).\]</span></p>
+</div>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+<col style="width: 6%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(0\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(12\)</span></th>
+<th><span class="math inline">\(14\)</span></th>
+<th><span class="math inline">\(16\)</span></th>
+<th><span class="math inline">\(18\)</span></th>
+<th><span class="math inline">\(20\)</span></th>
+<th><span class="math inline">\(22\)</span></th>
+<th><span class="math inline">\(24\)</span></th>
+<th><span class="math inline">\(26\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\dim M_k\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\dim S_k\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>粗略地说，<span class="math inline">\(\dim M_k\approx k/12\)</span>：权每增加 <span class="math inline">\(12\)</span>，就多一维。“权 <span class="math inline">\(k\)</span> 的模形式由前 <span class="math inline">\(\lfloor k/12\rfloor+1\)</span> 个系数唯一决定”（Sturm 界的最简单情形【标准】），正是 valence 公式的直接推论：若 <span class="math inline">\(f\in M_k\)</span> 的前这么多个系数都是零，则 <span class="math inline">\(v_\infty(f)&gt;k/12\)</span>，只能 <span class="math inline">\(f=0\)</span>。</p>
+<h3 id="s22-30">Mₖ 由 E₄、E₆ 生成</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（生成定理）</span></div>
+<p>对偶数 <span class="math inline">\(k\ge0\)</span>，单项式 <span class="math inline">\(E_4^aE_6^b\)</span>（<span class="math inline">\(a,b\ge0\)</span>，<span class="math inline">\(4a+6b=k\)</span>）构成 <span class="math inline">\(M_k\)</span> 的一组基。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（证明梗概）</span></div>
+<p><strong>张成</strong>：对 <span class="math inline">\(k\)</span> 归纳。<span class="math inline">\(k\ge4\)</span> 时总能找到 <span class="math inline">\(4a+6b=k\)</span>（<span class="math inline">\(k\equiv0\pmod4\)</span> 取 <span class="math inline">\(b=0\)</span>，否则取 <span class="math inline">\(b=1\)</span>），<span class="math inline">\(g=E_4^aE_6^b\)</span> 常数项为 <span class="math inline">\(1\)</span>，由推论 6、5，<span class="math inline">\(M_k=\C g\oplus\Delta M_{k-12}\)</span>。而 <span class="math inline">\(\Delta=(E_4^3-E_6^2)/1728\)</span> 本身是 <span class="math inline">\(E_4,E_6\)</span> 的多项式，<span class="math inline">\(M_{k-12}\)</span> 由归纳假设也是。<strong>无关</strong>：满足 <span class="math inline">\(4a+6b=k\)</span> 的 <span class="math inline">\((a,b)\)</span> 的个数恰好等于维数公式给出的 <span class="math inline">\(\dim M_k\)</span>（习题 7），张成组的个数等于维数，就是基（第 15 章）。</p>
+</div>
+<p>一维空间带来恒等式。<span class="math inline">\(E_4^2\)</span> 与 <span class="math inline">\(E_8\)</span> 都在一维的 <span class="math inline">\(M_8\)</span> 里，常数项都是 <span class="math inline">\(1\)</span>，所以 <span class="math inline">\(E_4^2=E_8\)</span>。比较 <span class="math inline">\(q^n\)</span> 的系数（<span class="math inline">\(E_4^2=1+480A+57600A^2\)</span>，<span class="math inline">\(E_8=1+480\sum\sigma_7(n)q^n\)</span>）： <span class="math display">\[\sigma_7(n)=\sigma_3(n)+120\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n-m).\]</span> <span class="math inline">\(n=2\)</span>：<span class="math inline">\(\sigma_7(2)=129\)</span>，右边 <span class="math inline">\(9+120\cdot1\cdot1=129\)</span>。<span class="math inline">\(n=3\)</span>：<span class="math inline">\(\sigma_7(3)=2188\)</span>，右边 <span class="math inline">\(28+120(1\cdot9+9\cdot1)=2188\)</span>。这是一个关于约数和的纯初等恒等式，可是不借助模形式，直接证明它要麻烦得多。同样，<span class="math inline">\(E_4E_6=E_{10}\)</span> 给出 <span class="math inline">\(11\sigma_9(n)=21\sigma_5(n)-10\sigma_3(n)+5040\sum_{m=1}^{n-1}\sigma_3(m)\sigma_5(n-m)\)</span>。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 里的“负权模形式为零”）</span></div>
+<ul>
+<li>【代码】<code>Lib/CM/Sigma/Basic</code> 的引理 <code>New.exists_eq_zero_of_weight_twelve_of_tendsto_one</code>：权 <span class="math inline">\(12\)</span> 的模形式 <span class="math inline">\(g\)</span> 若在尖点趋于 <span class="math inline">\(1\)</span>，则 <span class="math inline">\(g\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 中有零点。证明注释写的是“否则 <span class="math inline">\(g^{-1}\)</span> 是权 <span class="math inline">\(-12\)</span> 的模形式，因而为零，矛盾”，正是本节推论 1（<span class="math inline">\(k&lt;0\)</span> 时 <span class="math inline">\(M_k=0\)</span>）。</li>
+<li>【代码】它被用来证明 <code>New.exists_lattice_of_g₂_g₃</code>：对满足 <span class="math inline">\(a^3-27b^2\ne0\)</span> 的任意复数 <span class="math inline">\(a,b\)</span>，存在格使 <span class="math inline">\(g_2=a\)</span>、<span class="math inline">\(g_3=b\)</span>（复数域上椭圆曲线的单值化）。做法是对 <span class="math inline">\(g=E_4^3-c\Delta\)</span>（<span class="math inline">\(c=\frac{(12a)^3}{a^3-27b^2}\)</span>）找零点 <span class="math inline">\(\tau\)</span>，再把 <span class="math inline">\(\Z\tau+\Z\)</span> 适当缩放。文件头列的文献是 Silverman 的椭圆曲线教材和 Weil 的书，单值化这一条另注出自 Sutherland 的讲义（MIT 18.783）。</li>
+<li>【代码】同一文件的 <code>New.weierstrass_disc_ne_zero</code>：任何格都有 <span class="math inline">\(g_2^3-27g_3^2\ne0\)</span>。它的证明两行：先用 <code>New.g₂_pow_three_sub_g₃_sq_eq_discriminant</code> 把 <span class="math inline">\(g_2^3-27g_3^2\)</span> 写成 <span class="math inline">\((2\pi/a)^{12}\Delta(\tau)\)</span>（22.6 节开头的那个计算），再用 Mathlib 的 <code>discriminant_ne_zero</code>，即“<span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上没有零点”。</li>
+<li>【代码】注意：<code>Lib/CM/Sigma/Basic</code> 开头导入的 <code>Lib/Shimura/ComplexTheta/DimensionFormula</code>，CONTENTS.md 的说明是“复环面上的 theta 函数：维数公式、基点、乘子”。那里的“维数公式”说的是复环面上 theta 函数空间的维数（第 23 章 23.8 节的“截面空间是 <span class="math inline">\(m\)</span> 维的”），不是本节 <span class="math inline">\(M_k\)</span> 的维数公式。</li>
+</ul>
+</div>
+<h2 id="s22-31">22.8 691：Ramanujan 同余</h2>
+<h3 id="s22-32">M₁₂ 里的一个线性关系</h3>
+<p>现在 <span class="math inline">\(M_{12}\)</span> 是二维的，里面有三个我们熟悉的元素：<span class="math inline">\(E_4^3\)</span>、<span class="math inline">\(E_6^2\)</span>、<span class="math inline">\(E_{12}\)</span>。三个向量躺在二维空间里，必然线性相关。设 <span class="math display">\[E_{12}=\alpha E_4^3+\beta E_6^2.\]</span> 比较常数项：<span class="math inline">\(\alpha+\beta=1\)</span>。比较 <span class="math inline">\(q\)</span> 系数：<span class="math inline">\(720\alpha-1008\beta=\frac{65520}{691}\)</span>。解得 <span class="math display">\[\alpha=\frac{441}{691},\qquad\beta=\frac{250}{691},\qquad\text{即}\qquad 691\,E_{12}=441\,E_4^3+250\,E_6^2.\tag{22.4}\]</span> （验算：<span class="math inline">\(720\cdot441-1008\cdot250=317520-252000=65520\)</span>。）因为 <span class="math inline">\(E_4^3\)</span>、<span class="math inline">\(E_6^2\)</span> 的 <span class="math inline">\(q\)</span> 系数 <span class="math inline">\(720\ne-1008\)</span>，它们线性无关，构成 <span class="math inline">\(M_{12}\)</span> 的基，所以 (22.4) 中<strong>每一个</strong>系数都相等，而不仅仅是我们用来解方程的前两个。这正是“有限维”的威力：比较两个系数，就得到无穷多个恒等式。</p>
+<h3 id="s22-33">推出同余</h3>
+<p>把 <span class="math inline">\(E_6^2=E_4^3-1728\Delta\)</span> 代入 (22.4)： <span class="math display">\[691\,E_{12}=691\,E_4^3-250\cdot1728\,\Delta=691\,E_4^3-432000\,\Delta.\]</span> 比较 <span class="math inline">\(q^n\)</span>（<span class="math inline">\(n\ge1\)</span>）的系数，左边是 <span class="math inline">\(691\cdot\frac{65520}{691}\sigma_{11}(n)=65520\,\sigma_{11}(n)\)</span>： <span class="math display">\[65520\,\sigma_{11}(n)=691\,c_n-432000\,\tau(n),\]</span> 其中 <span class="math inline">\(c_n\)</span> 是 <span class="math inline">\(E_4^3\)</span> 的 <span class="math inline">\(q^n\)</span> 系数，是整数。两边模 <span class="math inline">\(691\)</span>：<span class="math inline">\(65520=691\cdot94+566\)</span>，<span class="math inline">\(432000=691\cdot625+125\)</span>，所以 <span class="math display">\[566\,\sigma_{11}(n)\equiv-125\,\tau(n)\equiv566\,\tau(n)\pmod{691}.\]</span> <span class="math inline">\(691\)</span> 是素数，<span class="math inline">\(566\)</span> 模 <span class="math inline">\(691\)</span> 可逆（第 5 章 5.7 节），两边约去：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Ramanujan 同余）</span></div>
+<p>对一切 <span class="math inline">\(n\ge1\)</span>， <span class="math display">\[\tau(n)\equiv\sigma_{11}(n)\pmod{691}.\]</span> 特别地，对素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(\tau(p)\equiv1+p^{11}\pmod{691}\)</span>。</p>
+</div>
+<p>整个证明只用了：<span class="math inline">\(E_4,E_6,E_{12}\)</span> 的 <span class="math inline">\(q\)</span> 展开（22.5 节），<span class="math inline">\(\Delta\)</span> 的定义，以及 <span class="math inline">\(\dim M_{12}=2\)</span>（22.7 节）。验算前几项：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(\tau(n)\)</span></th>
+<th><span class="math inline">\(\sigma_{11}(n)\)</span></th>
+<th><span class="math inline">\((\sigma_{11}(n)-\tau(n))/691\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-24\)</span></td>
+<td><span class="math inline">\(2049\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(252\)</span></td>
+<td><span class="math inline">\(177148\)</span></td>
+<td><span class="math inline">\(256\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-1472\)</span></td>
+<td><span class="math inline">\(4196353\)</span></td>
+<td><span class="math inline">\(6075\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(4830\)</span></td>
+<td><span class="math inline">\(48828126\)</span></td>
+<td><span class="math inline">\(70656\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(-6048\)</span></td>
+<td><span class="math inline">\(362976252\)</span></td>
+<td><span class="math inline">\(525300\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td><span class="math inline">\(1977326744\)</span></td>
+<td><span class="math inline">\(2861568\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s22-34">691 到底从哪里来</h3>
+<p>上面的推导里，691 是作为 <span class="math inline">\(E_{12}\)</span> 系数的分母进来的，而它又来自 <span class="math inline">\(B_{12}=-\frac{691}{2730}\)</span> 的分子。换一个归一化看得更清楚。把 <span class="math inline">\(G_{12}\)</span> 除以 <span class="math inline">\(\frac{2(2\pi i)^{12}}{11!}\)</span> 而不是除以常数项，得到首个非常数系数为 <span class="math inline">\(1\)</span> 的级数 <span class="math display">\[\tilde G_{12}=-\frac{B_{12}}{24}+\sum_{n\ge1}\sigma_{11}(n)q^n=\frac{691}{65520}+q+2049q^2+\cdots.\]</span> 它的常数项 <span class="math inline">\(-\frac{B_{12}}{24}=\frac12\zeta(-11)\)</span>（第 10 章 10.7 节）<strong>被 691 整除</strong>（分母 65520 与 691 互素）。所以“模 691 看”，<span class="math inline">\(\tilde G_{12}\)</span> 的常数项消失了，它“看起来像”一个尖形式，而且系数 <span class="math inline">\(\sigma_{11}(n)\)</span> 都是整数。可是 <span class="math inline">\(S_{12}\)</span> 是一维的，唯一首项为 <span class="math inline">\(q\)</span> 的尖形式是 <span class="math inline">\(\Delta\)</span>。于是 <span class="math inline">\(\tilde G_{12}\)</span> 与 <span class="math inline">\(\Delta\)</span> 模 691 必须一致。这就是同余的本质：</p>
+<blockquote>
+<p><strong>ζ 在负整数处的值（Bernoulli 数）的分子里有素数 <span class="math inline">\(p\)</span> <span class="math inline">\(\Longrightarrow\)</span> Eisenstein 级数模 <span class="math inline">\(p\)</span> 是尖形式 <span class="math inline">\(\Longrightarrow\)</span> 它与一个真正的尖形式模 <span class="math inline">\(p\)</span> 同余。</strong></p>
+</blockquote>
+<p>这个推理不依赖 <span class="math inline">\(k=12\)</span>。只要 <span class="math inline">\(\dim S_k=1\)</span>（<span class="math inline">\(k=12,16,18,20,22,26\)</span>），上面的论证可以逐字重复：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Eisenstein 同余（一维情形））</span></div>
+<p>设 <span class="math inline">\(k\in\{12,16,18,20,22,26\}\)</span>，<span class="math inline">\(f_k=\Delta E_{k-12}\)</span>（当 <span class="math inline">\(k=12\)</span> 时 <span class="math inline">\(f_{12}=\Delta\)</span>）是 <span class="math inline">\(S_k\)</span> 中首项为 <span class="math inline">\(q\)</span> 的那个形式，<span class="math inline">\(p\)</span> 是奇素数且整除 <span class="math inline">\(B_k/k\)</span> 的（既约）分子。则对一切 <span class="math inline">\(n\ge1\)</span>，<span class="math inline">\(a_n(f_k)\equiv\sigma_{k-1}(n)\pmod p\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(c_0=-\frac{B_k}{2k}\)</span>，<span class="math inline">\(\tilde G_k=c_0+\sum\sigma_{k-1}(n)q^n\in M_k\)</span>。取 <span class="math inline">\(g=E_4^aE_6^b\)</span>（<span class="math inline">\(4a+6b=k\)</span>），它的系数是整数，常数项为 <span class="math inline">\(1\)</span>。<span class="math inline">\(\tilde G_k-c_0g\)</span> 是尖形式，所以等于 <span class="math inline">\(\lambda f_k\)</span>；比较 <span class="math inline">\(q\)</span> 系数得 <span class="math inline">\(\lambda=1-c_0g_1\)</span>。于是对 <span class="math inline">\(n\ge1\)</span>： <span class="math display">\[\sigma_{k-1}(n)-c_0g_n=(1-c_0g_1)\,a_n(f_k).\]</span> <span class="math inline">\(c_0\)</span> 是分子被 <span class="math inline">\(p\)</span> 整除、分母与 <span class="math inline">\(p\)</span> 互素的有理数，<span class="math inline">\(g_n\)</span>、<span class="math inline">\(a_n(f_k)\)</span> 是整数（<span class="math inline">\(f_k\)</span> 是 <span class="math inline">\(\Delta\)</span> 与整系数级数之积），两边模 <span class="math inline">\(p\)</span> 即得 <span class="math inline">\(\sigma_{k-1}(n)\equiv a_n(f_k)\)</span>。</p>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(B_k\)</span></th>
+<th><span class="math inline">\(B_k/k\)</span> 分子的素因子</th>
+<th><span class="math inline">\(f_k\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(-\frac{691}{2730}\)</span></td>
+<td><span class="math inline">\(691\)</span></td>
+<td><span class="math inline">\(\Delta\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(-\frac{3617}{510}\)</span></td>
+<td><span class="math inline">\(3617\)</span></td>
+<td><span class="math inline">\(\Delta E_4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(18\)</span></td>
+<td><span class="math inline">\(\frac{43867}{798}\)</span></td>
+<td><span class="math inline">\(43867\)</span></td>
+<td><span class="math inline">\(\Delta E_6\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(-\frac{174611}{330}\)</span></td>
+<td><span class="math inline">\(283,\ 617\)</span></td>
+<td><span class="math inline">\(\Delta E_8\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(22\)</span></td>
+<td><span class="math inline">\(\frac{854513}{138}\)</span></td>
+<td><span class="math inline">\(131,\ 593\)</span></td>
+<td><span class="math inline">\(\Delta E_{10}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(26\)</span></td>
+<td><span class="math inline">\(\frac{8553103}{6}\)</span></td>
+<td><span class="math inline">\(657931\)</span></td>
+<td><span class="math inline">\(\Delta E_{14}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(k=22\)</span> 时 <span class="math inline">\(854513=11\cdot131\cdot593\)</span>，除以 <span class="math inline">\(k=22\)</span> 后 <span class="math inline">\(11\)</span> 被约掉，所以只剩 <span class="math inline">\(131\)</span> 与 <span class="math inline">\(593\)</span>；同样 <span class="math inline">\(k=26\)</span> 时 <span class="math inline">\(8553103=13\cdot657931\)</span>，<span class="math inline">\(13\)</span> 被 <span class="math inline">\(k=26\)</span> 约掉。表中这些素数都用 python 验证过是素数，也逐一核对了 <span class="math inline">\(n\le44\)</span> 的同余。）这些素数叫<strong>非正则素数</strong>（irregular prime）的例子：<span class="math inline">\(p\)</span> 叫非正则的，如果它整除某个 <span class="math inline">\(B_k\)</span>（<span class="math inline">\(2\le k\le p-3\)</span>，<span class="math inline">\(k\)</span> 偶）的分子【标准】。691 就是一个非正则素数（<span class="math inline">\(691\mid B_{12}\)</span>）。</p>
+<div class="widget" data-wid="ch22-qexp"><div class="wcap">交互演示：q 展开计算器：Δ 由 (E₄³ − E₆²)/1728 与乘积公式两种方式算出并互相核对；选权 k，逐项检验尖形式系数与 σₖ₋₁(n) 的同余，也可以换一个模数 m 看同余是否失败<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>演示里把模数换成 <span class="math inline">\(13\)</span> 或 <span class="math inline">\(7\)</span>，同余立刻失败：<span class="math inline">\(691\)</span> 不是随便哪个素数都行，它是被 <span class="math inline">\(B_{12}\)</span> 挑出来的。（<span class="math inline">\(\tau\)</span> 还满足模 <span class="math inline">\(2^{11}\)</span>、<span class="math inline">\(3^6\)</span>、<span class="math inline">\(5^3\)</span>、<span class="math inline">\(7\)</span>、<span class="math inline">\(23\)</span> 等的其他同余，例如 <span class="math inline">\(\tau(n)\equiv n\sigma_3(n)\pmod 7\)</span>【标准】，来源各不相同，这里不讲。）</p>
+<h3 id="s22-35">从同余到 Galois 表示：预告</h3>
+<p>Ramanujan 同余说 <span class="math inline">\(\tau(p)\equiv1+p^{11}\pmod{691}\)</span> 对一切素数 <span class="math inline">\(p\)</span> 成立。第 26 章会讲它的 Galois 表示解释：<span class="math inline">\(\Delta\)</span> 有一个 2 维的 <span class="math inline">\(\ell\)</span> 进 Galois 表示，Frobenius 的迹是 <span class="math inline">\(\tau(p)\)</span>（26.3 节）；691 的同余恰好是说这个表示模 691 约化后的半单化是“平凡特征 <span class="math inline">\(\oplus\)</span> 分圆特征的 11 次方”（26.4 节）；Ribet 由此在合适的格里得到上三角但不对角的约化，造出分圆域的非分歧扩张，证明 Herbrand 定理的逆命题（26.7、26.8 节）【标准】。Ribet 1976 年的原始论文用的是 <span class="math inline">\(\Gamma_1(p)\)</span> 上权 <span class="math inline">\(2\)</span>、带特征的尖形式，而不是 <span class="math inline">\(\Delta\)</span>；<span class="math inline">\(\Delta\)</span> 与 691 只是同一现象最容易看清的例子。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（691 与 GRH 证明的定理 C）</span></div>
+<ul>
+<li>视频第九章 3:51:09“定理 C（下）：同余、Galois 表示与 Selmer 群”在交代路线（3:51:46）之后，从 3:53:18“Delta、691 与同余”讲起，随后是 3:57:35“Galois 表示”、4:00:35“Ribet 方法：同余给出上三角”、4:02:17“类群与 Herbrand–Ribet 定理”。本节的内容就是 3:53:18 那一段的数学；后几段是第 26 章的内容。</li>
+<li>【代码】<code>grh-lean</code> 有专门的 Ribet 方法文件：<code>New/Congruences/FirstOrder/RibetMethod</code>（文件头：“Amitsur’s formula and Ribet’s method for matrices over an algebra”，主结果 <code>New.Selmer.exists_ribet_polynomial</code>）与 <code>New/Congruences/FirstOrder/RibetLemma</code>（“Ribet’s method to first order over a discrete valuation ring”，注释说结果被应用到 Galois 表示，见 <code>New.Selmer.ribet_columns</code>）。GUIDE.md 把 <code>New/Congruences</code> 一栏称为“Lower bound: congruences”。</li>
+<li>【代码】证明里被同余的对象不是本章 <span class="math inline">\(SL_2(\Z)\)</span> 上的模形式，而是定号酉群上的<strong>代数模形式</strong>：<code>Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms</code> 的文件头写明其内容是“algebraic modular forms on definite unitary groups”，来源是 B. Gross 1999 年的论文 <em>Algebraic modular forms</em>；GUIDE.md 的术语表把“source form”定义为 <span class="math inline">\(U(X_0)\)</span> 上的代数模形式。第 24 章讲这些对象。</li>
+<li>【代码】GUIDE.md 第 1 节特别说明，<code>Lib</code> 证明的往往是标准理论的弱化版本，例如 Galois 表示只对“大多数 Frobenius”与 Hecke 多项式匹配（<code>GaloisRep.Attached</code>）。所以上面“Galois 表示的迹是 <span class="math inline">\(\tau(p)\)</span>”这种干净的陈述在证明里是以弱化形式出现的。</li>
+<li>【推断】本节的模式：“Eisenstein 级数 ≡ 尖形式（mod <span class="math inline">\(p\)</span>）<span class="math inline">\(\Rightarrow\)</span> 表示约化后可约 <span class="math inline">\(\Rightarrow\)</span> Ribet 造出非平凡的扩张类”，在证明里被搬到酉群上，用来控制定理 C 所需的 Selmer 群（视频 4:06:23“Selmer 群、扭与辅助素数”）。具体怎样对应，以第 26、28 章为准。</li>
+</ul>
+</div>
+<h2 id="s22-36">22.9 同余子群与带特征的模形式</h2>
+<p><span class="math inline">\(SL_2(\Z)\)</span> 太大了，很多自然的函数（比如 22.4 节的 <span class="math inline">\(\vartheta\)</span>）只对它的一个子群有对称性。最常用的子群是</p>
+<p><span class="math display">\[\Gamma_0(N)=\Big\{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in SL_2(\Z):\ c\equiv0\pmod N\Big\}.\]</span></p>
+<p>它是子群：两个左下角被 <span class="math inline">\(N\)</span> 整除的矩阵相乘，左下角 <span class="math inline">\(ca&#39;+dc&#39;\)</span> 仍被 <span class="math inline">\(N\)</span> 整除；逆矩阵的左下角是 <span class="math inline">\(-c\)</span>。<span class="math inline">\(N\)</span> 叫<strong>水平</strong>（level）。<span class="math inline">\(\Gamma_0(N)\)</span> 在 <span class="math inline">\(SL_2(\Z)\)</span> 中的指数（第 6 章 6.4 节的陪集个数）是 <span class="math display">\[[SL_2(\Z):\Gamma_0(N)]=N\prod_{p\mid N}\Big(1+\frac1p\Big).\]</span> 这是标准结果【标准】。 <span class="math inline">\(N=p\)</span> 为素数时可以直接数：陪集 <span class="math inline">\(\Gamma_0(p)\gamma\)</span> 由 <span class="math inline">\(\gamma\)</span> 的下行 <span class="math inline">\((c:d)\)</span> 模 <span class="math inline">\(p\)</span> 的比例决定，这样的比例有 <span class="math inline">\(p+1\)</span> 个（<span class="math inline">\((0:1)\)</span> 和 <span class="math inline">\((1:d)\)</span>，<span class="math inline">\(d=0,\dots,p-1\)</span>）。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(N\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th><span class="math inline">\(12\)</span></th>
+<th><span class="math inline">\(13\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>指数</td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(24\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\Gamma_0(N)\)</span> 的基本域是 <span class="math inline">\(\mathcal F\)</span> 的若干个像拼起来的（个数等于指数，除去 <span class="math inline">\(\pm I\)</span> 的影响），它碰到实轴的地方不止一处，所以有不止一个<strong>尖点</strong>（cusp）：例如 <span class="math inline">\(\Gamma_0(p)\)</span> 有两个尖点 <span class="math inline">\(\infty\)</span> 和 <span class="math inline">\(0\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（带特征的模形式）</span></div>
+<p>设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(N\)</span> 的 Dirichlet 特征（第 12、13 章）。权 <span class="math inline">\(k\)</span>、水平 <span class="math inline">\(N\)</span>、特征 <span class="math inline">\(\chi\)</span> 的模形式是 <span class="math inline">\(\mathbb H\)</span> 上的全纯函数 <span class="math inline">\(f\)</span>，满足 <span class="math display">\[f(\gamma\tau)=\chi(d)\,(c\tau+d)^kf(\tau)\qquad\Big(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\Gamma_0(N)\Big),\]</span> 并且在<strong>每个</strong>尖点处全纯（把尖点用 <span class="math inline">\(SL_2(\Z)\)</span> 的元素移到 <span class="math inline">\(\infty\)</span> 后，<span class="math inline">\(q\)</span> 展开没有负幂项）。全体记作 <span class="math inline">\(M_k(\Gamma_0(N),\chi)\)</span>，<span class="math inline">\(\chi\)</span> 平凡时写 <span class="math inline">\(M_k(\Gamma_0(N))\)</span>。</p>
+</div>
+<p>取 <span class="math inline">\(\gamma=-I\)</span> 得 <span class="math inline">\(f=\chi(-1)(-1)^kf\)</span>，所以非零空间要求 <span class="math inline">\(\chi(-1)=(-1)^k\)</span>。这与第 10 章 10.7 节、第 13 章 13.1 与 13.5 节里特征的奇偶性 <span class="math inline">\(\chi(-1)=(-1)^a\)</span>（<span class="math inline">\(a=0,1\)</span>）是同一个现象。valence 公式和维数公式都有水平 <span class="math inline">\(N\)</span> 的版本，空间仍然是有限维的，维数大约是 <span class="math inline">\(\frac{k}{12}\cdot[SL_2(\Z):\Gamma_0(N)]\)</span>【标准】。</p>
+<p>几个例子（全部【标准】，第 23 章会证明其中与 theta 有关的部分）：</p>
+<ol type="1">
+<li><strong><span class="math inline">\(E_2\)</span> 的修正</strong>：<span class="math inline">\(E_2(\tau)-2E_2(2\tau)=-1-24q-24q^2-96q^3-24q^4-\cdots\in M_2(\Gamma_0(2))\)</span>。<span class="math inline">\(E_2\)</span> 本身不是模形式，但 22.5 节那个修正项 <span class="math inline">\(\frac{12\tau}{2\pi i}\)</span> 在这个组合里抵消了。数值验证：<span class="math inline">\(\tau=0.13+0.7i\)</span>，<span class="math inline">\(\gamma=\begin{pmatrix}1&amp;0\\2&amp;1\end{pmatrix}\in\Gamma_0(2)\)</span>，两边都等于 <span class="math inline">\(1.2198360-4.1580649i\)</span>。</li>
+<li><strong>平方和</strong>：令 <span class="math inline">\(\theta(\tau)=\sum_{n\in\Z}q^{n^2}\)</span>（即 22.4 节的 <span class="math inline">\(\vartheta(2\tau)\)</span>）。则 <span class="math inline">\(\theta^4\in M_2(\Gamma_0(4))\)</span>，<span class="math inline">\(\theta^2\in M_1(\Gamma_0(4),\chi_{-4})\)</span>，其中 <span class="math inline">\(\chi_{-4}(n)=\left(\frac{-4}{n}\right)\)</span>。<span class="math inline">\(\theta^2\)</span> 的 <span class="math inline">\(q^n\)</span> 系数是 <span class="math inline">\(r_2(n)\)</span>，即 <span class="math inline">\(n\)</span> 表为两个平方数之和的方法数：<span class="math inline">\(\theta^2=1+4q+4q^2+4q^4+8q^5+4q^8+4q^9+8q^{10}+8q^{13}+\cdots\)</span>。比如 <span class="math inline">\(r_2(5)=8\)</span>：<span class="math inline">\(5=(\pm1)^2+(\pm2)^2=(\pm2)^2+(\pm1)^2\)</span>。</li>
+<li><strong>二次域的 theta 级数</strong>：对第 7、19 章的 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>（<span class="math inline">\(d\equiv3\pmod4\)</span> 为素数），<span class="math inline">\(\theta_K(\tau)=\sum_{x,y\in\Z}q^{x^2+xy+\frac{d+1}4y^2}\)</span> 属于 <span class="math inline">\(M_1(\Gamma_0(d),\chi_K)\)</span>。贯穿全书的二次特征 <span class="math inline">\(\chi_K\)</span> 在这里作为模形式的“特征”出现。</li>
+<li><strong>一个水平 11 的尖形式</strong>：<span class="math inline">\(f=q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2=q-2q^2-q^3+2q^4+q^5+2q^6-2q^7-2q^9-2q^{10}+q^{11}+\cdots\in S_2(\Gamma_0(11))\)</span>。它的系数有惊人的算术意义：对素数 <span class="math inline">\(p\ne11\)</span>，<span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span>，其中 <span class="math inline">\(E\)</span> 是椭圆曲线 <span class="math inline">\(y^2+y=x^3-x^2-10x-20\)</span>，<span class="math inline">\(\#E(\F_p)\)</span> 是它模 <span class="math inline">\(p\)</span> 的点数（含无穷远点）。这是“模性定理”（Wiles 等）的一个例子；第 27 章 27.3 节有逐个素数的对照表，并把它放进 Langlands 纲领的大图景。</li>
+</ol>
+<p>最后预告第 23 章 23.6 节：在每个 <span class="math inline">\(M_k(\Gamma_0(N),\chi)\)</span> 上有一族互相交换的线性算子 <strong>Hecke 算子</strong> <span class="math inline">\(T_p\)</span>，<span class="math inline">\(\Delta\)</span> 是所有 <span class="math inline">\(T_p\)</span> 的公共特征向量，特征值恰好是 <span class="math inline">\(\tau(p)\)</span>。Ramanujan 观察到的积性与递推就是这件事的推论。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章在证明中的位置）</span></div>
+<ul>
+<li>【推断】视频第五章 2:18:10“theta 级数、模形式与 Eisenstein 级数”从标题看把本章三样东西放在一起讲；典型的联系是 Siegel–Weil 公式“theta 级数的平均是 Eisenstein 级数”（视频 2:33:41 提到 Siegel–Weil）。最简单的例子：第 16 章的 <span class="math inline">\(E_8\)</span> 格的 theta 级数 <span class="math inline">\(\sum_{v\in E_8}q^{|v|^2/2}\)</span> 属于一维的 <span class="math inline">\(M_4\)</span>，常数项为 <span class="math inline">\(1\)</span>，所以等于 <span class="math inline">\(E_4=1+240q+\cdots\)</span>；<span class="math inline">\(240\)</span> 正是 <span class="math inline">\(E_8\)</span> 中最短向量的个数【标准】。第 23 章细讲。</li>
+<li>【代码】GUIDE.md 的术语表里，源形式（source form）是 <span class="math inline">\(U(X_0)\)</span> 上权为 <span class="math inline">\((a,0,\dots,0)\)</span> 的代数模形式，带有指定的水平（<code>D.levelX</code>）。本章的“权”和“水平 <span class="math inline">\(\Gamma_0(N)\)</span>”是这些概念在 <span class="math inline">\(SL_2\)</span> 上的原型；第 24 章说明酉群版本里它们各变成了什么。</li>
+<li>【推断】本章“有限维 ⇒ 线性关系 ⇒ 整系数时变成同余”的推理，加上“变换律 ⇒ 函数由有限多个数据决定”，是视频 2:22:44“定号空间：自守形式变成有限表格”的平行版本：定号酉群上，变换律把自守形式变成有限集合上的函数（第 24 章）。</li>
+</ul>
+</div>
+<h2 id="s22-37">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><span class="math inline">\(SL_2(\Z)\)</span> 通过 <span class="math inline">\(\tau\mapsto\frac{a\tau+b}{c\tau+d}\)</span> 作用在上半平面上，<span class="math inline">\(\Im(\gamma\tau)=\Im\tau/|c\tau+d|^2\)</span>；它由 <span class="math inline">\(S:\tau\mapsto-1/\tau\)</span> 与 <span class="math inline">\(T:\tau\mapsto\tau+1\)</span> 生成；约化算法把每个点拉回基本域 <span class="math inline">\(\mathcal F=\{|\Re\tau|\le\frac12,|\tau|\ge1\}\)</span>。</li>
+<li>格的形状 ↔︎ <span class="math inline">\(SL_2(\Z)\)</span> 轨道；格上 <span class="math inline">\(-k\)</span> 次齐次函数 ↔︎ 满足 <span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span> 的权 <span class="math inline">\(k\)</span> 函数。CM 格的对称性给出 <span class="math inline">\(G_4(\rho)=G_6(i)=0\)</span>。</li>
+<li>模形式：全纯、权 <span class="math inline">\(k\)</span> 变换律、在 <span class="math inline">\(\infty\)</span> 处全纯；周期性给出 <span class="math inline">\(q\)</span> 展开 <span class="math inline">\(\sum_{n\ge0}a_nq^n\)</span>；尖形式是 <span class="math inline">\(a_0=0\)</span>。</li>
+<li>Lipschitz 公式给出 <span class="math inline">\(E_k=1-\frac{2k}{B_k}\sum\sigma_{k-1}(n)q^n\)</span>；<span class="math inline">\(E_4=1+240\sum\sigma_3q^n\)</span>，<span class="math inline">\(E_6=1-504\sum\sigma_5q^n\)</span>，<span class="math inline">\(E_{12}\)</span> 的系数分母上有 691。</li>
+<li><span class="math inline">\(\Delta=(E_4^3-E_6^2)/1728=q\prod(1-q^n)^{24}=\sum\tau(n)q^n\)</span>，系数是整数，在 <span class="math inline">\(\mathbb H\)</span> 上无零点；<span class="math inline">\(|\Delta(\tau)|(\Im\tau)^6\)</span> 是不变量。</li>
+<li>valence 公式 ⇒ <span class="math inline">\(M_k\)</span> 有限维，<span class="math inline">\(\dim M_k\approx k/12\)</span>，由 <span class="math inline">\(E_4,E_6\)</span> 生成，<span class="math inline">\(S_k=\Delta M_{k-12}\)</span>。</li>
+<li><span class="math inline">\(\dim M_{12}=2\)</span> ⇒ <span class="math inline">\(691E_{12}=441E_4^3+250E_6^2\)</span> ⇒ <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span>。本质：<span class="math inline">\(p\mid B_k\)</span> 的分子 ⇒ Eisenstein 级数模 <span class="math inline">\(p\)</span> 是尖形式 ⇒ 与尖形式同余。这是 Ribet 方法（第 26 章）的原型。</li>
+<li>同余子群 <span class="math inline">\(\Gamma_0(N)\)</span>、带特征 <span class="math inline">\(\chi\)</span> 的模形式；theta 级数是其中的例子（第 23 章）。</li>
+</ul>
+</div>
+<h2 id="s22-38">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用约化算法把 <span class="math inline">\(\tau=-0.4+0.2i\)</span> 拉回基本域，写出每一步和合起来的矩阵 <span class="math inline">\(\gamma\)</span>，并直接验算 <span class="math inline">\(\gamma\tau\)</span>。</li>
+<li>证明 <span class="math inline">\(SL_2(\Z)\)</span> 中满足 <span class="math inline">\(\gamma i=i\)</span> 的元素恰好是 <span class="math inline">\(\pm I,\pm S\)</span>。（提示：<span class="math inline">\(\frac{ai+b}{ci+d}=i\)</span> 化为实部、虚部两个方程。）</li>
+<li>★ 证明 22.3 节收敛性命题中的 <span class="math inline">\(c(\tau)\)</span> 在区域 <span class="math inline">\(\{|\Re\tau|\le A,\ \Im\tau\ge\delta\}\)</span> 上有正的下界。（提示：<span class="math inline">\(|x\tau+y|^2=(xu+y)^2+x^2v^2\)</span>，其中 <span class="math inline">\(\tau=u+iv\)</span>；分 <span class="math inline">\(|x|\ge\epsilon\)</span> 与 <span class="math inline">\(|x|&lt;\epsilon\)</span> 讨论。）</li>
+<li>用格的对称性证明：<span class="math inline">\(k\equiv2\pmod4\)</span> 时 <span class="math inline">\(G_k(i)=0\)</span>；<span class="math inline">\(3\nmid k\)</span> 时 <span class="math inline">\(G_k(\rho)=0\)</span>。由此说明 <span class="math inline">\(E_6\)</span>、<span class="math inline">\(E_{10}\)</span>、<span class="math inline">\(E_{14}\)</span> 在 <span class="math inline">\(i\)</span> 处为零，<span class="math inline">\(E_4\)</span>、<span class="math inline">\(E_8\)</span>、<span class="math inline">\(E_{10}\)</span>、<span class="math inline">\(E_{14}\)</span> 在 <span class="math inline">\(\rho\)</span> 处为零。这与 22.7 节推论 3 中 valence 公式的写法（例如 <span class="math inline">\(\frac56=\frac12+\frac13\)</span>）一致吗？</li>
+<li>用 <span class="math inline">\(E_4^2=E_8\)</span> 验算 <span class="math inline">\(n=4\)</span> 的恒等式 <span class="math inline">\(\sigma_7(4)=\sigma_3(4)+120\sum_{m=1}^{3}\sigma_3(m)\sigma_3(4-m)\)</span>。再用 <span class="math inline">\(E_4E_6=E_{10}\)</span> 验算 <span class="math inline">\(n=2\)</span> 的恒等式。</li>
+<li>利用 22.6 节的 Ramanujan 递推与积性，由 <span class="math inline">\(\tau(2)=-24\)</span>、<span class="math inline">\(\tau(3)=252\)</span>、<span class="math inline">\(\tau(5)=4830\)</span> 算出 <span class="math inline">\(\tau(8)\)</span>、<span class="math inline">\(\tau(10)\)</span>、<span class="math inline">\(\tau(12)\)</span>，与表格对照。</li>
+<li><strong>(a)</strong> 列出 <span class="math inline">\(k=24\)</span> 与 <span class="math inline">\(k=26\)</span> 时所有满足 <span class="math inline">\(4a+6b=k\)</span> 的 <span class="math inline">\((a,b)\)</span>，与维数公式对照。(b) ★ 证明对一切偶数 <span class="math inline">\(k\ge0\)</span>，满足 <span class="math inline">\(4a+6b=k\)</span> 的非负整数解个数等于维数公式给出的 <span class="math inline">\(\dim M_k\)</span>。</li>
+<li>仿照 22.8 节，对 <span class="math inline">\(k=16\)</span> 直接推导：设 <span class="math inline">\(E_{16}=\alpha E_4^4+\beta\,\Delta E_4\)</span>，用 <span class="math inline">\(E_{16}=1+\frac{16320}{3617}\sum\sigma_{15}(n)q^n\)</span>、<span class="math inline">\(E_4^4=1+960q+\cdots\)</span>、<span class="math inline">\(\Delta E_4=q+216q^2+\cdots\)</span> 解出 <span class="math inline">\(\alpha,\beta\)</span>，并推出 <span class="math inline">\(a_n(\Delta E_4)\equiv\sigma_{15}(n)\pmod{3617}\)</span>。用 <span class="math inline">\(n=2\)</span> 验算。</li>
+<li>证明 <span class="math inline">\(|E_4(\tau)|^3(\Im\tau)^6\)</span> 与 <span class="math inline">\(|E_6(\tau)|^2(\Im\tau)^6\)</span> 都是 <span class="math inline">\(SL_2(\Z)\)</span> 不变的，并说明为什么它们的差一般<strong>不是</strong> <span class="math inline">\(1728\,|\Delta(\tau)|(\Im\tau)^6\)</span>。</li>
+<li>★ 设 <span class="math inline">\(p\)</span> 是素数。证明 <span class="math inline">\(\Gamma_0(p)\)</span> 在 <span class="math inline">\(SL_2(\Z)\)</span> 中的指数是 <span class="math inline">\(p+1\)</span>：说明 <span class="math inline">\(\Gamma_0(p)\gamma=\Gamma_0(p)\gamma&#39;\)</span> 当且仅当 <span class="math inline">\(\gamma,\gamma&#39;\)</span> 的下行 <span class="math inline">\((c,d)\)</span>、<span class="math inline">\((c&#39;,d&#39;)\)</span> 模 <span class="math inline">\(p\)</span> 成比例，再数比例的个数。</li>
+<li>设 <span class="math inline">\(f\)</span> 只满足 <span class="math inline">\(f(\tau+1)=f(\tau)\)</span> 与 <span class="math inline">\(f(-1/\tau)=\tau^kf(\tau)\)</span>，<span class="math inline">\(k\)</span> 为偶数。(a) 验证 <span class="math inline">\(\gamma=\begin{pmatrix}1&amp;0\\2&amp;1\end{pmatrix}\)</span>（22.9 节例 1 用到的 <span class="math inline">\(\Gamma_0(2)\)</span> 中的矩阵）满足 <span class="math inline">\(\gamma\tau=-1\big/\big(-\frac1\tau-2\big)\)</span>，并由此写出 <span class="math inline">\(\gamma=-ST^{-2}S\)</span>。(b) 仿照 22.4 节“手算一次”的例子，一层一层剥出 <span class="math inline">\(f(\gamma\tau)=(2\tau+1)^kf(\tau)\)</span>。负号 <span class="math inline">\(-I\)</span> 在哪一步被“<span class="math inline">\(k\)</span> 是偶数”吸收了？</li>
+<li>★ 设 <span class="math inline">\(c\)</span> 是任意复数，<span class="math inline">\(g=E_4^3-c\Delta\in M_{12}\)</span>。(a) 用 valence 公式证明：<span class="math inline">\(g\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 中的零点恰好落在一条轨道上，并且只有三种可能：<span class="math inline">\(i\)</span> 处二阶零点，<span class="math inline">\(\rho\)</span> 处三阶零点，或者某个其他点处的一阶零点。(b) <span class="math inline">\(c=0\)</span> 与 <span class="math inline">\(c=1728\)</span> 时分别是哪种情形？(c) 由此说明 <span class="math inline">\(j=E_4^3/\Delta\)</span> 在 <span class="math inline">\(SL_2(\Z)\backslash\mathbb H\)</span> 上取每个复数值恰好一次。（这正是 22.7 节 link 盒子里 <code>New.exists_lattice_of_g₂_g₃</code> 所用的“找零点”的来历。）</li>
+</ol>
+</div>
+<h2 id="s22-39">习题提示与答案</h2>
+<ol type="1">
+<li><p><span class="math inline">\(|\tau|^2=0.2&lt;1\)</span>，用 <span class="math inline">\(S\)</span>：<span class="math inline">\(S\tau=-\frac1{-0.4+0.2i}=\frac{0.4+0.2i}{0.2}=2+i\)</span>。再用 <span class="math inline">\(T^{-2}\)</span>：<span class="math inline">\(2+i\mapsto i\in\mathcal F\)</span>。<span class="math inline">\(\gamma=T^{-2}S=\begin{pmatrix}1&amp;-2\\0&amp;1\end{pmatrix}\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}=\begin{pmatrix}-2&amp;-1\\1&amp;0\end{pmatrix}\)</span>；验算 <span class="math inline">\(\frac{-2(-0.4+0.2i)-1}{-0.4+0.2i}=\frac{-0.2-0.4i}{-0.4+0.2i}=i\)</span>（交叉相乘：<span class="math inline">\(i(-0.4+0.2i)=-0.2-0.4i\)</span>）。</p></li>
+<li><p><span class="math inline">\(ai+b=i(ci+d)=-c+di\)</span>，所以 <span class="math inline">\(b=-c\)</span>，<span class="math inline">\(a=d\)</span>；行列式 <span class="math inline">\(a^2+c^2=1\)</span>，<span class="math inline">\((a,c)\in\{(\pm1,0),(0,\pm1)\}\)</span>，即 <span class="math inline">\(\pm I\)</span>、<span class="math inline">\(\pm S\)</span>。</p></li>
+<li><p>设 <span class="math inline">\(\tau=u+iv\)</span>，<span class="math inline">\(|u|\le A\)</span>，<span class="math inline">\(v\ge\delta\)</span>，<span class="math inline">\(\max(|x|,|y|)=1\)</span>。若 <span class="math inline">\(|x|\ge\epsilon\)</span>，则 <span class="math inline">\(|x\tau+y|\ge|x|v\ge\epsilon\delta\)</span>。若 <span class="math inline">\(|x|&lt;\epsilon\)</span>，则 <span class="math inline">\(|y|=1\)</span>（因为 <span class="math inline">\(\max=1\)</span>，取 <span class="math inline">\(\epsilon&lt;1\)</span>），<span class="math inline">\(|xu+y|\ge1-\epsilon A\)</span>。取 <span class="math inline">\(\epsilon=\frac1{2A+2}\)</span>，两种情况都有 <span class="math inline">\(|x\tau+y|\ge\min(\epsilon\delta,\frac12)&gt;0\)</span>。</p></li>
+<li><p><span class="math inline">\(G_k(\Lambda_i)=i^{-k}G_k(\Lambda_i)\)</span>，<span class="math inline">\(k\equiv2\pmod4\)</span> 时 <span class="math inline">\(i^{-k}=-1\)</span>；<span class="math inline">\(G_k(\Lambda_\rho)=\rho^{-k}G_k(\Lambda_\rho)\)</span>，<span class="math inline">\(3\nmid k\)</span> 时 <span class="math inline">\(\rho^{-k}\ne1\)</span>。<span class="math inline">\(E_6\)</span>（<span class="math inline">\(6\equiv2\)</span>）、<span class="math inline">\(E_{10}\)</span>、<span class="math inline">\(E_{14}\)</span> 在 <span class="math inline">\(i\)</span> 为零；<span class="math inline">\(E_4,E_8,E_{10},E_{14}\)</span>（<span class="math inline">\(3\nmid k\)</span>）在 <span class="math inline">\(\rho\)</span> 为零。一致：valence 公式对 <span class="math inline">\(k=10\)</span> 只允许 <span class="math inline">\(\frac56=\frac12v_i+\frac13v_\rho\)</span> 且 <span class="math inline">\(v_i=v_\rho=1\)</span>，正说明 <span class="math inline">\(E_{10}\)</span> 恰在 <span class="math inline">\(i\)</span> 和 <span class="math inline">\(\rho\)</span> 处各有一阶零点；<span class="math inline">\(k=14\)</span>：<span class="math inline">\(\frac76=\frac12+\frac23\)</span>，即 <span class="math inline">\(v_i=1,v_\rho=2\)</span>；<span class="math inline">\(k=8\)</span>：<span class="math inline">\(v_\rho=2\)</span>。</p></li>
+<li><p><span class="math inline">\(\sigma_3(1),\sigma_3(2),\sigma_3(3),\sigma_3(4)=1,9,28,73\)</span>；右边 <span class="math inline">\(73+120(1\cdot28+9\cdot9+28\cdot1)=73+120\cdot137=16513\)</span>；<span class="math inline">\(\sigma_7(4)=1+128+16384=16513\)</span>。第二个：<span class="math inline">\(11\sigma_9(2)=11\cdot513=5643\)</span>；右边 <span class="math inline">\(21\cdot33-10\cdot9+5040\cdot1\cdot1=693-90+5040=5643\)</span>。</p></li>
+<li><p><span class="math inline">\(\tau(8)=\tau(2)\tau(4)-2^{11}\tau(2)=(-24)(-1472)-2048(-24)=35328+49152=84480\)</span>。<span class="math inline">\(\tau(10)=\tau(2)\tau(5)=-24\cdot4830=-115920\)</span>。<span class="math inline">\(\tau(12)=\tau(4)\tau(3)=-1472\cdot252=-370944\)</span>。都与表格一致。</p></li>
+<li><p><strong>(a)</strong> <span class="math inline">\(k=24\)</span>：<span class="math inline">\((6,0),(3,2),(0,4)\)</span>，3 个，<span class="math inline">\(\dim M_{24}=3\)</span>。<span class="math inline">\(k=26\)</span>：<span class="math inline">\((5,1),(2,3)\)</span>，2 个，<span class="math inline">\(\dim M_{26}=2\)</span>。(b) 记解数为 <span class="math inline">\(N(k)\)</span>。给定 <span class="math inline">\(b\)</span>，<span class="math inline">\(a=(k-6b)/4\)</span> 是非负整数当且仅当 <span class="math inline">\(6b\le k\)</span> 且 <span class="math inline">\(4\mid k-6b\)</span>，后者即 <span class="math inline">\(b\equiv k/2\pmod 2\)</span>。所以 <span class="math inline">\(N(k)\)</span> 是区间 <span class="math inline">\([0,k/6]\)</span> 中与 <span class="math inline">\(k/2\)</span> 同奇偶的整数个数。<span class="math inline">\(k\)</span> 增加 <span class="math inline">\(12\)</span> 时，区间右端增加 <span class="math inline">\(2\)</span>，奇偶条件不变（<span class="math inline">\(k/2\)</span> 增加 <span class="math inline">\(6\)</span>），恰好多出一个 <span class="math inline">\(b\)</span>：<span class="math inline">\(N(k+12)=N(k)+1\)</span>。再核对初值 <span class="math inline">\(N(0),N(2),\dots,N(10)=1,0,1,1,1,1\)</span>，与维数公式的递推完全相同。</p></li>
+<li><p>常数项：<span class="math inline">\(\alpha=1\)</span>。<span class="math inline">\(q\)</span> 系数：<span class="math inline">\(960+\beta=\frac{16320}{3617}\)</span>，<span class="math inline">\(\beta=\frac{16320-3472320}{3617}=-\frac{3456000}{3617}\)</span>。所以 <span class="math inline">\(3617E_{16}=3617E_4^4-3456000\,\Delta E_4\)</span>，<span class="math inline">\(q^n\)</span> 系数：<span class="math inline">\(16320\,\sigma_{15}(n)=3617e_n-3456000\,a_n(\Delta E_4)\)</span>。模 <span class="math inline">\(3617\)</span>：<span class="math inline">\(16320\equiv16320-4\cdot3617=1852\)</span>，<span class="math inline">\(-3456000\equiv1852\)</span>（<span class="math inline">\(3456000=955\cdot3617+1765\)</span>，<span class="math inline">\(-1765\equiv1852\)</span>）。约去可逆的 <span class="math inline">\(1852\)</span> 得同余。<span class="math inline">\(n=2\)</span>：<span class="math inline">\(a_2=216\)</span>，<span class="math inline">\(\sigma_{15}(2)=32769\)</span>，<span class="math inline">\(32769-216=32553=9\cdot3617\)</span>。</p></li>
+<li><p>与正文对 <span class="math inline">\(\Delta\)</span> 的推导相同：<span class="math inline">\(|E_4(\gamma\tau)|^3=|c\tau+d|^{12}|E_4(\tau)|^3\)</span>，<span class="math inline">\(|E_6(\gamma\tau)|^2=|c\tau+d|^{12}|E_6(\tau)|^2\)</span>，乘上 <span class="math inline">\((\Im\gamma\tau)^6=(\Im\tau)^6/|c\tau+d|^{12}\)</span> 后因子抵消。但 <span class="math inline">\(1728|\Delta|=|E_4^3-E_6^2|\)</span>，而复数的模不满足 <span class="math inline">\(|z-w|=|z|-|w|\)</span>（除非 <span class="math inline">\(z,w\)</span> 辐角相同），所以 <span class="math inline">\(|E_4|^3-|E_6|^2\)</span> 一般不等于 <span class="math inline">\(1728|\Delta|\)</span>。例如 <span class="math inline">\(\tau=\rho\)</span> 时 <span class="math inline">\(E_4=0\)</span>，左边是 <span class="math inline">\(-|E_6(\rho)|^2&lt;0\)</span>，右边是正数。</p></li>
+<li><p><span class="math inline">\(\Gamma_0(p)\gamma=\Gamma_0(p)\gamma&#39;\)</span> 当且仅当 <span class="math inline">\(\gamma&#39;\gamma^{-1}\in\Gamma_0(p)\)</span>。设 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\)</span>，<span class="math inline">\(\gamma&#39;=\begin{pmatrix}a&#39;&amp;b&#39;\\c&#39;&amp;d&#39;\end{pmatrix}\)</span>，<span class="math inline">\(\gamma^{-1}=\begin{pmatrix}d&amp;-b\\-c&amp;a\end{pmatrix}\)</span>，乘积的左下角是 <span class="math inline">\(c&#39;d-d&#39;c\)</span>。所以条件是 <span class="math inline">\(c&#39;d\equiv cd&#39;\pmod p\)</span>，即下行模 <span class="math inline">\(p\)</span> 成比例（下行模 <span class="math inline">\(p\)</span> 不全为零，因为 <span class="math inline">\(\gcd(c,d)=1\)</span>）。<span class="math inline">\(\F_p^2\)</span> 中非零向量的比例类（射影直线 <span class="math inline">\(\mathbb P^1(\F_p)\)</span> 的点）有 <span class="math inline">\(\frac{p^2-1}{p-1}=p+1\)</span> 个，而每个比例类都由某个 <span class="math inline">\(SL_2(\Z)\)</span> 矩阵的下行实现（<span class="math inline">\((0:1)\)</span> 由 <span class="math inline">\(I\)</span>，<span class="math inline">\((1:d)\)</span> 由 <span class="math inline">\(\begin{pmatrix}0&amp;-1\\1&amp;d\end{pmatrix}\)</span>）。故指数为 <span class="math inline">\(p+1\)</span>。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(-\frac1\tau-2=-\frac{2\tau+1}{\tau}\)</span>，所以 <span class="math inline">\(-1\big/\big(-\frac1\tau-2\big)=\frac{\tau}{2\tau+1}=\gamma\tau\)</span>。从右往左读是 <span class="math inline">\(S\)</span>、<span class="math inline">\(T^{-2}\)</span>、<span class="math inline">\(S\)</span>。相乘：<span class="math inline">\(T^{-2}S=\begin{pmatrix}1&amp;-2\\0&amp;1\end{pmatrix}\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}=\begin{pmatrix}-2&amp;-1\\1&amp;0\end{pmatrix}\)</span>，<span class="math inline">\(ST^{-2}S=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}\begin{pmatrix}-2&amp;-1\\1&amp;0\end{pmatrix}=\begin{pmatrix}-1&amp;0\\-2&amp;-1\end{pmatrix}=-\gamma\)</span>。(b) 令 <span class="math inline">\(w=-\frac1\tau-2\)</span>。<span class="math inline">\(f(\gamma\tau)=f(-1/w)=w^kf(w)=w^kf(-1/\tau)=w^k\tau^kf(\tau)=(w\tau)^kf(\tau)\)</span>，而 <span class="math inline">\(w\tau=-1-2\tau\)</span>，所以 <span class="math inline">\(f(\gamma\tau)=(-1)^k(2\tau+1)^kf(\tau)=(2\tau+1)^kf(\tau)\)</span>。负号出现在 <span class="math inline">\(w\tau=-(2\tau+1)\)</span> 这一步，正是 <span class="math inline">\(\gamma=-ST^{-2}S\)</span> 里的那个 <span class="math inline">\(-I\)</span>；<span class="math inline">\(k\)</span> 偶时 <span class="math inline">\((-1)^k=1\)</span> 把它吸收了。数值核对：<span class="math inline">\(f=E_4\)</span>，<span class="math inline">\(\tau=0.3+0.9i\)</span> 时两边都约等于 <span class="math inline">\(-17.3935-31.2587i\)</span>。</li>
+</ol></li>
+<li><ol type="a">
+<li><span class="math inline">\(g\)</span> 的常数项是 <span class="math inline">\(1-0=1\)</span>（<span class="math inline">\(\Delta\)</span> 是尖形式），所以 <span class="math inline">\(v_\infty(g)=0\)</span>，<span class="math inline">\(g\neq0\)</span>，valence 公式化为 <span class="math inline">\(\frac12v_i+\frac13v_\rho+\sum v_p=1\)</span>。两边乘 <span class="math inline">\(6\)</span>：<span class="math inline">\(3v_i+2v_\rho+6\sum v_p=6\)</span>，非负整数解只有 <span class="math inline">\((v_i,v_\rho,\sum v_p)=(2,0,0),(0,3,0),(0,0,1)\)</span>，最后一种情形 <span class="math inline">\(\sum v_p=1\)</span> 意味着恰有一条一般轨道上有一阶零点。(b) <span class="math inline">\(c=0\)</span>：<span class="math inline">\(g=E_4^3\)</span>，<span class="math inline">\(\rho\)</span> 处三阶。<span class="math inline">\(c=1728\)</span>：<span class="math inline">\(g=E_4^3-1728\Delta=E_6^2\)</span>，<span class="math inline">\(i\)</span> 处二阶。(c) <span class="math inline">\(\Delta\)</span> 在 <span class="math inline">\(\mathbb H\)</span> 上无零点，所以 <span class="math inline">\(j(\tau)=c\)</span> 当且仅当 <span class="math inline">\(g(\tau)=0\)</span>；由 (a)，对每个 <span class="math inline">\(c\)</span> 这样的 <span class="math inline">\(\tau\)</span> 恰好构成一条轨道。（特别地 <span class="math inline">\(j(\rho)=0\)</span>，<span class="math inline">\(j(i)=1728\)</span>。）</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch21.html">← 第 21 章 p 进数、绝对值与乘积公式</a><span></span><a href="ch23.html">第 23 章 theta 函数、二次型与 Hecke 算子 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch22.js"></script><script>GRHW.mountAll()</script></body></html>

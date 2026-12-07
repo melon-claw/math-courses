@@ -1,0 +1,858 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 28 章 主不等式与定理 A、B、C · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="cur" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 28 章</div><h1>主不等式与定理 A、B、C</h1></div><nav class="ltoc"><a href="#s28-1">28.1 全局地图</a><a href="#s28-2">28.2 数据与参数</a><a href="#s28-6">28.3 素数和怎样变成可除性</a><a href="#s28-13">28.4 扭格与乘积公式的夹逼</a><a href="#s28-14">28.5 定理 A：短形式</a><a href="#s28-21">28.6 定理 B：形式够多</a><a href="#s28-24">28.7 定理 C：整形式必然长</a><a href="#s28-27">28.8 主不等式：逐句对照</a><a href="#s28-32">28.9 从主不等式到单侧上界：二分之一从哪里来</a><a href="#s28-37">小结</a><a href="#s28-38">习题</a><a href="#s28-39">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>拿到一张全局地图：素数和怎样一步步变成可除性、扭格、乘积公式的夹逼、主不等式，最后变成第 14 章需要的单侧上界；每一步对应本书哪一章、<code>grh-lean</code> 的哪个定理。</li>
+<li>认识证明的全部参数 <span class="math inline">\(q_0,d,E,m,r,k,t,x,x_1,b,a,M,N,\dots\)</span>：各自的作用、大小量级，以及它们之间的五条尺度不等式。</li>
+<li>看懂“素数和变成可除性”的具体记账：Legendre 公式的变形 <code>localPrimeSum</code>，惰性素数与 Frobenius 伙伴位，以及在 a-place 上求和为什么恰好得到余项 <span class="math inline">\(R_{q_0}(x)\)</span>。</li>
+<li>能准确说出定理 A、B、C 的 Lean 陈述，知道每个定理的证明骨架和它用到的前面各章的内容。</li>
+<li>逐行读懂 <code>star_inequality</code> 的证明，并亲手验证“主量相消”与“指数 <span class="math inline">\(\frac12\)</span> 来自除以 <span class="math inline">\(m\)</span>”的算术。</li>
+</ol>
+<p>前置：第 5 章 5.9 节（Legendre 公式）；第 7 章 7.10 节（权 <span class="math inline">\(\Lambda(1-\chi_K)\)</span>）；第 14 章（单侧判据与 <code>OneSidedBound</code>）；第 16 章 16.10 节（扭格、<code>IndexLe</code>、<code>CovolumeLe</code>）；第 20 章 20.9–20.10 节（<span class="math inline">\(E=K(\zeta)\)</span>、a/b-place、惰性 Frobenius）；第 21 章 21.7–21.9 节（阶乘的代价、高度与乘积公式）；第 23 章 23.8 节（CM theta 与 jet）；第 24 章 24.9–24.10 节（源/目标形式、gauge）；第 25 章 25.7–25.8 节（seesaw、交换恒等式）；第 26 章 26.10 节（正则扭族）。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 第 14 章已经把 GRH 归结为一个不等式：对 <span class="math inline">\(18480\mid q_0\)</span>、素数 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> 和 <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span>，充分大的整数 <span class="math inline">\(x\)</span> 满足 <span class="math display">\[R_{q_0}(x)\le\big(64\varphi(q_0)+3\big)\,x^{-1/2+6\varepsilon}.\]</span> 第 14 章 14.5 节还说了这个不等式是从“主不等式” <code>star_inequality</code> 除以 <span class="math inline">\(m\,a\,\#\Phi_b\)</span> 得来的，但没有说主不等式本身从哪里来。第 15–27 章分头准备了零件：格与指数、Hermite 型、代数数论、<span class="math inline">\(p\)</span> 进数、模形式、theta 对应、Galois 表示。这一章把零件装起来。我们的角色是诚实的导游：凡是初等的（记账恒等式、参数之间的算术、主不等式的组装）都给完整推导；定理 A、B、C 的深层证明不可能在这里完整给出，我们给精确陈述、证明骨架，并指出每一块在本书哪一章、代码哪个文件。这一章不做“从 <code>grh</code> 倒推到每个输入”的全证明回放，也不讲仓库的阅读路线，那是第 29 章的事。</p>
+<h2 id="s28-1">28.1 全局地图</h2>
+<p>先把整条链摆在一张图上。图中每个方框是一个数学对象或一个定理，方框里写了本章哪一节讲它、前面哪几章准备了它、代码里叫什么。</p>
+<figure>
+<svg viewBox="0 0 720 400" font-family="sans-serif">
+<defs><marker id="m28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs><rect x="10" y="20" width="160" height="64" rx="8" fill="#fdf6ef" stroke="#c2620c" stroke-width="1.4"/><text x="90.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#c2620c">① 素数和</text><text x="90.0" y="57" font-size="10" text-anchor="middle" fill="#1f2328">rem = Σ_Φa (s_fin − s_main)</text><text x="90.0" y="74" font-size="9.5" text-anchor="middle" fill="#555">28.3 · 第 7、14 章 · PrimeSums</text><rect x="190" y="20" width="160" height="64" rx="8" fill="#fdf6ef" stroke="#c2620c" stroke-width="1.4"/><text x="270.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#c2620c">② 可除性</text><text x="270.0" y="57" font-size="11" text-anchor="middle" fill="#1f2328">复合 lift 被 p^gain(p) 整除</text><text x="270.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.3 · 第 5、20、21 章</text><rect x="370" y="20" width="160" height="64" rx="8" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.4"/><text x="450.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">③ 扭格</text><text x="450.0" y="57" font-size="11" text-anchor="middle" fill="#1f2328">targetLattice</text><text x="450.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.4 · 第 16、24 章</text><rect x="550" y="20" width="160" height="64" rx="8" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.4"/><text x="630.0" y="39" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">④ 乘积公式夹逼</text><text x="630.0" y="57" font-size="10" text-anchor="middle" fill="#1f2328">covolume_add_index_nonneg</text><text x="630.0" y="74" font-size="10.5" text-anchor="middle" fill="#555">28.4 · 第 16、21 章</text><rect x="190" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="270.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">定理 A：短，指数小</text><text x="270.0" y="197" font-size="10" text-anchor="middle" fill="#1f2328">span_short_integral…</text><text x="270.0" y="214" font-size="9.5" text-anchor="middle" fill="#555">indexLe_normalized… · 28.5</text><rect x="370" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="450.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">定理 B：形式够多</text><text x="450.0" y="197" font-size="11" text-anchor="middle" fill="#1f2328">enough_forms</text><text x="450.0" y="214" font-size="10.5" text-anchor="middle" fill="#555">28.6 · 第 24、25 章</text><rect x="550" y="160" width="160" height="64" rx="8" fill="#f2f8f3" stroke="#2f8f46" stroke-width="1.4"/><text x="630.0" y="179" font-size="13" font-weight="bold" text-anchor="middle" fill="#2f8f46">定理 C：整形式必然长</text><text x="630.0" y="197" font-size="11" text-anchor="middle" fill="#1f2328">integral_forms_long</text><text x="630.0" y="214" font-size="10.5" text-anchor="middle" fill="#555">28.7 · 第 25、26 章</text><rect x="370" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="450.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑤ 主不等式</text><text x="450.0" y="337" font-size="11" text-anchor="middle" fill="#1f2328">m·rem ≤ f·a·ln⁵ b</text><text x="450.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">28.8 · star_inequality</text><rect x="190" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="270.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑥ 单侧上界</text><text x="270.0" y="337" font-size="10" text-anchor="middle" fill="#1f2328">R(x) ≤ (64φ(q₀)+3)x^(−1/2+6ε)</text><text x="270.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">28.9 · OneSidedBound</text><rect x="10" y="300" width="160" height="64" rx="8" fill="#fff7e0" stroke="#8a3b12" stroke-width="1.4"/><text x="90.0" y="319" font-size="13" font-weight="bold" text-anchor="middle" fill="#8a3b12">⑦ 单侧判据 ⇒ grh</text><text x="90.0" y="337" font-size="11" text-anchor="middle" fill="#1f2328">Re s &gt; 1/2 无零点</text><text x="90.0" y="354" font-size="10.5" text-anchor="middle" fill="#555">第 14 章 · Criterion</text><line x1="170" y1="52" x2="188" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="350" y1="52" x2="368" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="530" y1="52" x2="548" y2="52" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="270" y1="84" x2="270" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="276" y="125" font-size="11" text-anchor="start" fill="#8a3b12">gain(p)、err(p)</text><line x1="630" y1="84" x2="630" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="636" y="125" font-size="11" text-anchor="start" fill="#8a3b12">高度相加 ≥ 0</text><line x1="450" y1="84" x2="450" y2="158" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="456" y="125" font-size="11" text-anchor="start" fill="#8a3b12">目标形式的整性</text><line x1="290" y1="224" x2="400" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="320" y="270" font-size="11" text-anchor="end" fill="#8a3b12">上界 V</text><line x1="450" y1="224" x2="450" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="456" y="270" font-size="11" text-anchor="start" fill="#8a3b12">n ≥ d/2，δ 小</text><line x1="610" y1="224" x2="500" y2="298" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="585" y="270" font-size="11" text-anchor="start" fill="#8a3b12">下界</text><line x1="370" y1="332" x2="352" y2="332" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><line x1="190" y1="332" x2="172" y2="332" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m28)"/><text x="361" y="392" font-size="11" text-anchor="middle" fill="#8a3b12">÷ m·a·#Φb</text><text x="181" y="392" font-size="11" text-anchor="middle" fill="#8a3b12">Landau</text><line x1="90" y1="84" x2="250" y2="298" stroke="#c2620c" stroke-width="1.6" marker-end="url(#m28)" stroke-dasharray="5 4"/><text x="100" y="150" font-size="11" text-anchor="start" fill="#c2620c">totalRemainder_eq</text>
+</svg>
+<figcaption>
+图 28.1　全章地图。上排：素数和经 Legendre 公式与惰性素数处的同余变成可除性，可除性在扭格里变成“整”，乘积公式把整与大小夹在一起。中排：三个定理。下排：主不等式除以 m 得到单侧上界，再由第 14 章的判据得到 grh。虚线：素数和的余项 rem 用 R_q₀ 写出，在第 ⑥ 步再换回来
+</figcaption>
+</figure>
+<p>用一句话串起来：<strong>把余项 <span class="math inline">\(R_{q_0}(x)\)</span> 写成 theta 函数的高阶导数（jet）必须满足的可除性，可除性让一族向量在扭格里是“整”的；整的向量不可能都短（乘积公式），而定理 A、B 恰好造出了足够多又短又整的向量，于是余项不能太大。</strong></p>
+<p>下表逐个箭头列出依据（本章所有 Lean 名字都在 grh-lean 仓库的原文中核对过）：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>箭头</th>
+<th>数学内容</th>
+<th>本书</th>
+<th>代码（文件 · 定理）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>①→⑥（虚线）</td>
+<td>余项 rem 用 <span class="math inline">\(R_{q_0}(x)\)</span>、<span class="math inline">\(R_{q_0}(x_1)\)</span>、<span class="math inline">\(R_1(x_1)\)</span> 写出</td>
+<td>28.3</td>
+<td><code>PrimeSums</code> · <code>totalRemainder_eq</code> 【代码】</td>
+</tr>
+<tr class="even">
+<td>①→②</td>
+<td>素数和的每个素数部分变成对 <span class="math inline">\(p\)</span> 的可除性要求 gain<span class="math inline">\((p)\)</span></td>
+<td>28.3、28.5</td>
+<td><code>ShortColumns</code> · <code>localPrimeSum</code>、<code>gain</code>；<code>ArchimedeanSize</code> · <code>two_mul_sum_gain_mul_log</code> 【代码】</td>
+</tr>
+<tr class="odd">
+<td>②→A</td>
+<td>复合 lift 在每个素数处的可除性</td>
+<td>28.5</td>
+<td><code>LocalDivisibility</code> · <code>exists_err_gaugeLe_compositeLift</code> 【代码】</td>
+</tr>
+<tr class="even">
+<td>②→③</td>
+<td>可除性 = 目标形式的 lift 在 <span class="math inline">\(\iota\)</span> 处为整</td>
+<td>28.4</td>
+<td><code>IntegralTargetForms</code> · <code>targetLattice</code>、<code>mem_integralVectors_targetLattice</code> 【代码】</td>
+</tr>
+<tr class="odd">
+<td>③→④</td>
+<td>每个素数一副眼镜的乘积公式</td>
+<td>28.4、第 16 章</td>
+<td><code>TwistedLattice</code> · <code>covolume_add_index_nonneg</code> 【代码】</td>
+</tr>
+<tr class="even">
+<td>④→C</td>
+<td>加上链行列式的高度估计，得到下界</td>
+<td>28.7</td>
+<td><code>LongForms</code> · <code>integral_forms_long</code> 【代码】</td>
+</tr>
+<tr class="odd">
+<td>A、B、C→⑤</td>
+<td>上界与下界夹逼，主量相消</td>
+<td>28.8</td>
+<td><code>MainInequality</code> · <code>star_inequality</code> 【代码】</td>
+</tr>
+<tr class="even">
+<td>⑤→⑥</td>
+<td>除以 <span class="math inline">\(m\,a\,\#\Phi_b\)</span>，代入尺度</td>
+<td>28.9、第 14 章</td>
+<td><code>OneSidedBound</code> · <code>Data.primeRemainder_le</code>、<code>eventually_primeRemainder_natCast_le</code> 【代码】</td>
+</tr>
+<tr class="odd">
+<td>⑥→⑦</td>
+<td>Landau 型单侧判据</td>
+<td>第 14 章</td>
+<td><code>Criterion</code> · <code>LFunction_ne_zero_of_primeRemainder_le</code>；<code>OneSidedBound</code> · <code>grh</code> 【代码】</td>
+</tr>
+</tbody>
+</table>
+<p><code>INDEX.md</code> 的第一张表“The last step”列的正是这条链的后半段：定理 A（<code>D.span_short_integralRamified_eq_top</code>、<code>D.indexLe_normalizedPoincare</code>）、定理 B（<code>D.enough_forms</code>）、<code>TwistedLattice.covolume_add_index_nonneg</code>、定理 C（<code>D.integral_forms_long</code>）、<code>star_inequality</code>、第二截断点处的素数定理 <code>eventually_abs_primeRemainder_le</code>、单侧上界 <code>eventually_primeRemainder_le_rpow</code>、判据和 <code>grh</code>【代码】。视频第四章（1:50:18 起）是这张图的口头版：1:51:49 乘积公式，1:54:10 Gram 行列式与指数，1:57:19 扭曲格，2:00:35 源形式与目标形式，2:02:09 主量与余项，2:03:47 定理 A、B、C，2:05:59 夹逼，2:09:03 主不等式，2:11:24 “二分之一从哪里来”。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（一条直觉线）</span></div>
+<p>整数版本的道理第 21 章讲过：一个非零有理数不能处处都小，<span class="math inline">\(|N|_\infty\prod_p|N|_p=1\)</span>。如果 <span class="math inline">\(N\)</span> 被很多素数的高次幂整除（<span class="math inline">\(p\)</span> 进很小），它的绝对值就必须很大。证明把“被很多素数整除”的程度做成一个素数和，把“绝对值的上界”做成一个可以计算的大小，两边一比，就得到素数和的一个<strong>上界</strong>。这正是证明只能给出单侧上界的原因：可除性永远只往一个方向推。28.3 节先用一个只需要第 5 章知识的玩具把这件事完整做一遍。</p>
+</div>
+<p><strong>怎样读这一章。</strong> 本章是一张总账，不是新理论。读的时候建议分两遍。第一遍只看每节的陈述、方框公式和表格：28.2 节记住哪些量是 <span class="math inline">\(x\)</span> 的多项式、哪些是双重指数；28.3 节记住 <span class="math inline">\(\mathrm{rem}\)</span> 的方框公式；28.5–28.7 节记住三个定理各自的一行结论；28.8 节看主量怎样消掉；28.9 节看 <span class="math inline">\(\frac12\)</span> 怎样出来。第二遍再按每节末尾指向的前面章节，把骨架里的每一步补成你已经学过的东西。凡是标【代码】的句子，都可以在 grh-lean 仓库的原文里找到对应的定理名；标【推断】的是我们的解读，遇到分歧时以代码为准。</p>
+<h2 id="s28-2">28.2 数据与参数</h2>
+<h3 id="s28-3">固定的参数</h3>
+<p><code>Parameters</code> 只有两个数【代码】：<span class="math inline">\(q_0\)</span> 是 <span class="math inline">\(18480=16\cdot3\cdot5\cdot7\cdot11\)</span> 的倍数，<span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>。由此 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，<span class="math inline">\(d\equiv7\pmod8\)</span>，<span class="math inline">\(q_0\)</span> 的素因子都在 <span class="math inline">\(K\)</span> 中分裂（第 7 章 7.10 节、第 20 章 20.9 节）。最小的例子是 <span class="math inline">\(q_0=18480\)</span>、<span class="math inline">\(d=9239\)</span>（python 验证 <span class="math inline">\(9239\)</span> 是素数），这时 <span class="math inline">\(\varphi(q_0)=3840\)</span>，主结论里的常数 <span class="math inline">\(64\varphi(q_0)+3=245763\)</span>。</p>
+<h3 id="s28-4">随 x 增长的数据</h3>
+<p><code>Data P</code> 收集了所有随 <span class="math inline">\(x\)</span> 增长的对象（<code>AdmissibleData</code> 文件头：“the objects that grow with the length <span class="math inline">\(x\)</span> of the prime sum”）【代码】。GUIDE 第 3 节和 <code>Sizes</code> 文件头的表格给出它们的大小。我们把两张表合并，并加上“作用”一栏（作用一栏的说法来自 GUIDE 术语表与各文件头，个别地方的意译标【推断】）：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字母</th>
+<th>Lean</th>
+<th>作用</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x\)</span></td>
+<td><code>D.x</code></td>
+<td>素数和的长度，要上界 <span class="math inline">\(R_{q_0}(x)\)</span> 的点</td>
+<td>自由变量，<span class="math inline">\(x\to\infty\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m\)</span></td>
+<td><code>D.m</code></td>
+<td>lift 的次数，<span class="math inline">\(2\)</span> 的幂</td>
+<td><span class="math inline">\([\sqrt x,2\sqrt x]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(r,k\)</span></td>
+<td><code>D.r</code>, <code>D.k</code></td>
+<td>秩，<span class="math inline">\(r\)</span> 是 <span class="math inline">\(3\)</span> 的幂，<span class="math inline">\(k=r+1-m\)</span> 是源空间 <span class="math inline">\(X_0\)</span> 的秩</td>
+<td><span class="math inline">\(r\in[x^5,3x^5]\)</span>，<span class="math inline">\(k\in[r/2,r]\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t\)</span></td>
+<td><code>D.t</code></td>
+<td>每次 lift 秩增加 <span class="math inline">\(t+1\)</span>：<span class="math inline">\(n_j=k+j(t+1)\)</span></td>
+<td><span class="math inline">\(5r\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(s\)</span></td>
+<td><code>D.towerExp</code></td>
+<td><span class="math inline">\(2^s=m^{22}\)</span>，<span class="math inline">\(q_1/q_0\)</span> 中 <span class="math inline">\(2\)</span> 的指数</td>
+<td><span class="math inline">\(\le32\ln x\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(T\)</span></td>
+<td><code>towerDeg s</code></td>
+<td>a-place 的个数，<span class="math inline">\(T=q_1/q_0\)</span></td>
+<td><span class="math inline">\([x^{11},x^{11}(\ln b)^{1/5}]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f\)</span></td>
+<td><code>D.f</code></td>
+<td><span class="math inline">\(E\)</span> 的无穷位个数，<span class="math inline">\(f=T\varphi(q_0)\)</span></td>
+<td><span class="math inline">\(x^{11}\le f\le x^{12}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta\)</span></td>
+<td><code>D.gap</code></td>
+<td>相邻两次 lift 的权之差</td>
+<td><span class="math inline">\(2r^8\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x_1\)</span></td>
+<td><code>D.x₁</code></td>
+<td>第二截断点：<span class="math inline">\(\ge x_1\)</span> 的素数不再计入</td>
+<td><span class="math inline">\(x^{10^6}\le x_1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td><code>D.b</code></td>
+<td>b-place 上的权</td>
+<td><span class="math inline">\(x_1^{10^6}\le b\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td><code>D.a</code></td>
+<td>a-place 上求导的阶，<span class="math inline">\(a=xb\)</span></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\kappa(\tau)\)</span></td>
+<td><code>D.weight</code></td>
+<td>位 <span class="math inline">\(\tau\)</span> 的权：b-place 上是 <span class="math inline">\(b=a/x\)</span>，其余是 <span class="math inline">\(a/x_1\)</span></td>
+<td><span class="math inline">\([a/x_1,b]\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(M\)</span></td>
+<td><code>D.M</code></td>
+<td>主水平 <span class="math inline">\(p_0p_1\)</span></td>
+<td><span class="math inline">\([b^{20},b^{22}]\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N\)</span></td>
+<td><code>D.N</code></td>
+<td>水平，一个素数</td>
+<td><span class="math inline">\(\ln N\in[m\ln b,30m\ln b]\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>errorUnit</code></td>
+<td><code>D.errorUnit</code></td>
+<td>误差的单位 <span class="math inline">\(f\,a\,\ln^3b\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>（代码和 GUIDE 写 log，本书统一写 ln，都是自然对数。）表中按 GUIDE 的说法，<span class="math inline">\(\ln b,\ x,\ x_1,\ b,\ M,\ N\)</span> 依次增大【代码】。</p>
+<p>还有一个数 <span class="math inline">\(\Omega=\exp\big(\gamma-\operatorname{Re}\frac{L&#39;}{L}(1,\chi_K)\big)\cdot\frac{2\pi}{\mathrm{rd}_E}\)</span>（<code>P.bigOmega</code>），<span class="math inline">\(\mathrm{rd}_E\)</span> 是 <span class="math inline">\(E\)</span> 的根判别式（<code>D.rootDisc</code>）【代码】。它是 Chowla–Selberg 公式给出的“周期”的大小（视频 1:36:58），在 28.3 节的 <span class="math inline">\(s_\infty\)</span> 里出场。</p>
+<h3 id="s28-5">五条尺度不等式</h3>
+<p>参数之间的全部比较都归结为 <code>D.scale_inequalities</code> 的五条（<code>Magnitudes</code>）【代码】： <span class="math display">\[10^{12}\,C\le\ln\ln b,\qquad(\ln b)^{100}\le x,\qquad x^{10^6}\le x_1,\qquad x_1^{10^6}\le b,\qquad(\ln x_1)^6\le\ln b,\]</span> 其中 <span class="math inline">\(C\)</span> 是 <code>P.constantBound</code>，一个只依赖 <span class="math inline">\(q_0,d\)</span> 的常数。GUIDE 第 3 节说：<code>D.le_of_hasLogBound</code> 把形如 <span class="math inline">\(F\le G\)</span> 的不等式化成“<span class="math inline">\(F\)</span> 的对数上界 <span class="math inline">\(\le\)</span> <span class="math inline">\(G\)</span> 的对数下界”，这是一个关于 <span class="math inline">\(\ln x,\ln x_1,\ln b,\ln\ln b,\ln\ln x_1,C\)</span> 的<strong>线性</strong>问题，交给 <code>grind</code> 判定【代码】。主不等式证明里那些“误差比主项小”的步骤（例如 <code>h_err</code>、<code>h_half</code>）都是这样一行解决的。</p>
+<p><code>eventually_exists_data</code> 告诉我们数据怎样取【代码】：对 <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span>，取 <span class="math inline">\(x_1=\lfloor\exp(x^{\varepsilon/6})\rfloor\)</span>，<span class="math inline">\(b\)</span> 是超过 <span class="math inline">\(\exp(x^{\varepsilon})\)</span> 的最小的 <span class="math inline">\(q_1x_1\)</span> 的倍数，<span class="math inline">\(m\)</span> 是不小于 <span class="math inline">\(\sqrt x\)</span> 的最小的 <span class="math inline">\(2\)</span> 的幂，<span class="math inline">\(r\)</span> 是不小于 <span class="math inline">\(x^5\)</span> 的最小的 <span class="math inline">\(3\)</span> 的幂。于是 <span class="math inline">\(\ln x_1\approx x^{\varepsilon/6}\)</span>，<span class="math inline">\(\ln b\in[x^\varepsilon,x^\varepsilon+1]\)</span>。</p>
+<p>把这些代进五条不等式，可以看出 <span class="math inline">\(x\)</span> 必须大到什么程度（以下算术是本书的，记 <span class="math inline">\(L=\ln x\)</span>）：</p>
+<ul>
+<li>第二条 <span class="math inline">\((\ln b)^{100}\le x\)</span>：<span class="math inline">\(100\,\varepsilon L\lesssim L\)</span>，这正是 <span class="math inline">\(\varepsilon&lt;\frac1{100}\)</span> 的来历之一。</li>
+<li>第五条 <span class="math inline">\((\ln x_1)^6\le\ln b\)</span>：<span class="math inline">\((x^{\varepsilon/6})^6=x^\varepsilon\le\ln b\)</span>，恰好卡住，这就是 <span class="math inline">\(x_1\)</span> 取 <span class="math inline">\(\exp(x^{\varepsilon/6})\)</span> 中“6”的来历【推断】。</li>
+<li>第三、四条：<span class="math inline">\(10^6L\le x^{\varepsilon/6}\)</span> 和 <span class="math inline">\(10^6x^{\varepsilon/6}\le x^\varepsilon\)</span>，对大的 <span class="math inline">\(x\)</span> 自动成立。</li>
+<li>第一条最苛刻：<span class="math inline">\(\ln\ln b\approx\varepsilon L\ge10^{12}C\)</span>。按 <code>constantBound</code> 的定义，<span class="math inline">\(C\)</span> 是若干项之和，其中含 <span class="math inline">\(q_0+(2d+6)\ge18480+18484=36964\)</span>【代码】。所以 <span class="math inline">\(\ln x\)</span> 至少要有 <span class="math inline">\(10^{12}\cdot36964/\varepsilon\)</span> 那么大，<span class="math inline">\(x\)</span> 是一个十进制下有上亿亿位的数。</li>
+</ul>
+<p>这不是缺点：判据只要求“对充分大的 <span class="math inline">\(x\)</span>”成立。但它提醒我们，证明里的数都只在对数的对数的尺度上才看得清。下面的演示就在这个尺度上工作。</p>
+<div class="widget" data-wid="ch28-params"><div class="wcap">交互演示：参数量级：选 ε 和 ln x，看每个参数的对数（或对数的对数）相对 ln x 有多大，以及五条尺度不等式是否成立<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>纸面读者可以看下表，它是演示在 <span class="math inline">\(\varepsilon=0.009\)</span>、<span class="math inline">\(\ln x=10^{20}\)</span> 时的输出（都只保留到量级）：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>量</th>
+<th>尺度</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(m\)</span></td>
+<td><span class="math inline">\(\ln m\approx\frac12\ln x\)</span></td>
+<td><span class="math inline">\(5\times10^{19}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r,k,t\)</span></td>
+<td><span class="math inline">\(\ln r\approx5\ln x\)</span></td>
+<td><span class="math inline">\(5\times10^{20}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f,T\)</span></td>
+<td><span class="math inline">\(\ln f\approx11\ln x\)</span></td>
+<td><span class="math inline">\(1.1\times10^{21}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Delta\)</span></td>
+<td><span class="math inline">\(\ln\Delta\approx40\ln x\)</span></td>
+<td><span class="math inline">\(4\times10^{21}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(x_1\)</span></td>
+<td><span class="math inline">\(\ln\ln x_1\approx\frac{\varepsilon}6\ln x\)</span></td>
+<td><span class="math inline">\(1.5\times10^{17}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b,a,M\)</span></td>
+<td><span class="math inline">\(\ln\ln b\approx\varepsilon\ln x\)</span></td>
+<td><span class="math inline">\(9\times10^{17}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(N\)</span></td>
+<td><span class="math inline">\(\ln\ln N\approx(\frac12+\varepsilon)\ln x\)</span></td>
+<td><span class="math inline">\(5.09\times10^{19}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>前一半（<span class="math inline">\(m,r,k,t,f,\Delta\)</span>）是 <span class="math inline">\(x\)</span> 的<strong>多项式</strong>，后一半（<span class="math inline">\(x_1,b,a,M,N\)</span>）是 <span class="math inline">\(x\)</span> 的<strong>双重指数</strong>。证明的所有误差项都是 <span class="math inline">\(f\,a\)</span> 乘上 <span class="math inline">\(\ln b\)</span> 的幂，或者 <span class="math inline">\(x\)</span> 的固定次幂，而主量（28.3 节）至少是 <span class="math inline">\(x^4f\,a\)</span>（<code>le_mainAmount</code>）【代码】。这种“多项式对双重指数”的悬殊，是证明里那么多粗糙估计都能过关的原因。</p>
+<h2 id="s28-6">28.3 素数和怎样变成可除性</h2>
+<h3 id="s28-7">一个可以完整做完的玩具</h3>
+<p>先用一个只需要第 5 章的例子，把“大小对可除性给出素数和的上界”完整走一遍。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Chebyshev 上界（玩具版）【标准】）</span></div>
+<p>对正整数 <span class="math inline">\(n\)</span>，<span class="math inline">\(\displaystyle\sum_{n&lt;p\le2n}\ln p\le\ln\binom{2n}n\le2n\ln2\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>可除性。</strong> 每个满足 <span class="math inline">\(n&lt;p\le2n\)</span> 的素数整除 <span class="math inline">\(\binom{2n}n=\frac{(2n)!}{(n!)^2}\)</span>：它在分子里出现一次，在分母里不出现。更一般地，Legendre 公式（第 5 章 5.9 节）给出 <span class="math display">\[v_p\binom{2n}n=\sum_{k\ge1}\Big(\Big\lfloor\frac{2n}{p^k}\Big\rfloor-2\Big\lfloor\frac n{p^k}\Big\rfloor\Big),\]</span> 每一项是 <span class="math inline">\(0\)</span> 或 <span class="math inline">\(1\)</span>（第 5 章习题 10(a)）。</p>
+<p><strong>大小。</strong> <span class="math inline">\(\binom{2n}n\le\sum_j\binom{2n}j=4^n\)</span>。</p>
+<p><strong>夹逼。</strong> 由算术基本定理（也就是乘积公式 <span class="math inline">\(|N|_\infty\prod_p|N|_p=1\)</span> 取对数）， <span class="math display">\[\ln\binom{2n}n=\sum_pv_p\binom{2n}n\ln p\ \ge\sum_{n&lt;p\le2n}\ln p .\]</span> 与大小的上界合起来即得。</p>
+</div>
+<p>三件事值得记住，它们在真正的证明里一一重现：</p>
+<ol type="1">
+<li><strong>素数和是从可除性里读出来的。</strong> <span class="math inline">\(\sum_{n&lt;p\le2n}\ln p\)</span> 是“保证的可除性”的对数。Legendre 公式把 <span class="math inline">\(v_p\)</span> 写成 <span class="math inline">\(\lfloor\cdot\rfloor\)</span> 的和，这正是一个对素数幂的和。</li>
+<li><strong>大小只给上界。</strong> 我们得到的是素数和的<strong>上界</strong>。可除性是“至少被这么多整除”，所以只能推出“素数不能太多”。这是第 14 章强调的“单侧”在算术里的根源。</li>
+<li><strong>夹逼用的是乘积公式。</strong> <span class="math inline">\(\ln|N|=\sum_pv_p(N)\ln p\)</span> 就是 <span class="math inline">\(\ln|N|_\infty+\sum_p\ln|N|_p=0\)</span>（第 21 章 21.4 节）。</li>
+</ol>
+<figure>
+<svg viewBox="0 0 700 290" font-family="sans-serif">
+<line x1="50" y1="200" x2="690" y2="200" stroke="#1f2328"/><line x1="46" y1="200" x2="50" y2="200" stroke="#1f2328"/><text x="42" y="204" font-size="11" text-anchor="end">0</text><line x1="46" y1="160" x2="50" y2="160" stroke="#1f2328"/><text x="42" y="164" font-size="11" text-anchor="end">1</text><line x1="46" y1="120" x2="50" y2="120" stroke="#1f2328"/><text x="42" y="124" font-size="11" text-anchor="end">2</text><line x1="46" y1="80" x2="50" y2="80" stroke="#1f2328"/><text x="42" y="84" font-size="11" text-anchor="end">3</text><line x1="46" y1="40" x2="50" y2="40" stroke="#1f2328"/><text x="42" y="44" font-size="11" text-anchor="end">4</text><text x="20" y="28" font-size="11">v_p·ln p</text><rect x="52.0" y="89.1" width="33.1" height="110.9" fill="#1d4ed8"/><text x="68.5" y="214" font-size="10" text-anchor="middle">2</text><rect x="89.1" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="105.6" y="214" font-size="10" text-anchor="middle">3</text><rect x="126.1" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="142.6" y="214" font-size="10" text-anchor="middle">5</text><rect x="163.2" y="122.2" width="33.1" height="77.8" fill="#1d4ed8"/><text x="179.7" y="214" font-size="10" text-anchor="middle">7</text><rect x="200.2" y="104.1" width="33.1" height="95.9" fill="#1d4ed8"/><text x="216.8" y="214" font-size="10" text-anchor="middle">11</text><rect x="237.3" y="198" width="33.1" height="2" fill="#1d4ed8"/><text x="253.8" y="214" font-size="10" text-anchor="middle">13</text><rect x="274.4" y="86.7" width="33.1" height="113.3" fill="#1d4ed8"/><text x="290.9" y="214" font-size="10" text-anchor="middle">17</text><rect x="311.4" y="82.2" width="33.1" height="117.8" fill="#1d4ed8"/><text x="327.9" y="214" font-size="10" text-anchor="middle">19</text><rect x="348.5" y="198" width="33.1" height="2" fill="#bbbbbb"/><text x="365.0" y="214" font-size="10" text-anchor="middle">23</text><rect x="385.5" y="198" width="33.1" height="2" fill="#bbbbbb"/><text x="402.1" y="214" font-size="10" text-anchor="middle">29</text><rect x="422.6" y="62.6" width="33.1" height="137.4" fill="#c2620c"/><text x="439.1" y="214" font-size="10" text-anchor="middle">31</text><rect x="459.6" y="55.6" width="33.1" height="144.4" fill="#c2620c"/><text x="476.2" y="214" font-size="10" text-anchor="middle">37</text><rect x="496.7" y="51.5" width="33.1" height="148.5" fill="#c2620c"/><text x="513.2" y="214" font-size="10" text-anchor="middle">41</text><rect x="533.8" y="49.6" width="33.1" height="150.4" fill="#c2620c"/><text x="550.3" y="214" font-size="10" text-anchor="middle">43</text><rect x="570.8" y="46.0" width="33.1" height="154.0" fill="#c2620c"/><text x="587.4" y="214" font-size="10" text-anchor="middle">47</text><rect x="607.9" y="41.2" width="33.1" height="158.8" fill="#c2620c"/><text x="624.4" y="214" font-size="10" text-anchor="middle">53</text><rect x="644.9" y="36.9" width="33.1" height="163.1" fill="#c2620c"/><text x="661.5" y="214" font-size="10" text-anchor="middle">59</text><text x="60" y="234" font-size="12" fill="#1f2328">ln C(60,30) = Σ v_p ln p = 39.31 ≤ 60 ln 2 = 41.59；橙色部分之和 θ(60) − θ(30) = 26.42</text><rect x="100" y="10" width="12" height="12" fill="#c2620c"/><text x="118" y="20" font-size="11">30 &lt; p ≤ 60：必然整除</text><rect x="100" y="28" width="12" height="12" fill="#bbbbbb"/><text x="118" y="38" font-size="11">20 &lt; p ≤ 30：必然不整除</text><rect x="100" y="46" width="12" height="12" fill="#1d4ed8"/><text x="118" y="56" font-size="11">p ≤ 20：p^v ≤ 60</text>
+</svg>
+<figcaption>
+图 28.2　C(60,30) 的素因子分解（Legendre 公式逐个算出 v_p）。大小上界 4³⁰ 压住了全部素因子，特别压住了 (30,60] 中素数的乘积，这就是 Chebyshev 上界
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch28-binom"><div class="wcap">交互演示：玩具版的大小对可除性：拖动 n，看 C(2n,n) 的每个素因子 p^v（Legendre 公式），以及 θ(2n)−θ(n) ≤ ln C(2n,n) ≤ 2n ln 2<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>（这个上界本身第 5 章习题 10(c) 已经做过，这里换成“大小对可除性”的语言重讲一遍。）python 验算：<span class="math inline">\(n=30\)</span> 时 <span class="math inline">\(\ln\binom{60}{30}=39.31\)</span>，<span class="math inline">\(60\ln2=41.59\)</span>，<span class="math inline">\(\theta(60)-\theta(30)=26.42\)</span>；<span class="math inline">\(n=100\)</span> 时三个数是 <span class="math inline">\(135.75\)</span>、<span class="math inline">\(138.63\)</span>、<span class="math inline">\(104.84\)</span>。演示里还能看到一个附带的现象：<span class="math inline">\(\frac{2n}3&lt;p\le n\)</span> 的素数（<span class="math inline">\(n\ge3\)</span>）<strong>从不</strong>整除 <span class="math inline">\(\binom{2n}n\)</span>，因为 <span class="math inline">\(\lfloor2n/p\rfloor-2\lfloor n/p\rfloor=2-2=0\)</span>，而 <span class="math inline">\(p^2&gt;2n\)</span>。</p>
+<p>真正的证明把 <span class="math inline">\(\binom{2n}n\)</span> 换成 theta 函数在 CM 点的一个高阶 Taylor 系数（jet），把 <span class="math inline">\(4^n\)</span> 换成 Chowla–Selberg 公式控制的复大小，把“素数在 <span class="math inline">\((n,2n]\)</span> 中”换成“素数在 <span class="math inline">\(K\)</span> 中惰性”。下面逐项对照。</p>
+<h3 id="s28-8">导数的大小：<span class="math inline">\(s_\infty\)</span></h3>
+<p>第 23 章 23.8 节说过，证明里的 <span class="math inline">\(\theta\)</span> 是 CM 椭圆曲线的 theta 函数，变量 <span class="math inline">\(z\in\C\)</span>，关心的是 <span class="math inline">\(z=0\)</span> 处的 Taylor 系数；GUIDE 术语表把 <span class="math inline">\(P(\partial)F(0)\)</span> 叫作 jet（<code>jet</code>、<code>schurJet</code>）【代码】。<span class="math inline">\(j\)</span> 阶导数 <span class="math inline">\(=j!\times\)</span>（第 <span class="math inline">\(j\)</span> 个 Taylor 系数）。GUIDE 的 size 条目【代码】： <span class="math display">\[s_\infty(j)=\ln j!+j\ln\frac M\Omega\]</span> 是对一个 <span class="math inline">\(j\)</span> 阶导数收取的大小（<code>D.jetSize</code>）。其中 <span class="math inline">\(\ln j!\)</span> 来自阶乘，<span class="math inline">\(j\ln(M/\Omega)\)</span> 来自缩放与周期（Chowla–Selberg，视频 1:36:58）。<code>jetSize_mem_Icc</code> 说对 <span class="math inline">\(y\le a\)</span>，<span class="math inline">\(20y\ln b\le s_\infty(y)\le25y\ln b\)</span>【代码】：阶乘那一项 <span class="math inline">\(\ln y!\le y\cdot2\ln b\)</span> 反而是小头，大头是 <span class="math inline">\(y\ln(M/\Omega)\in[20y\ln b,23y\ln b]\)</span>。</p>
+<p>第 21 章 21.7 节已经从 <span class="math inline">\(j!\)</span> 的乘积公式解释过 <span class="math inline">\(\ln j!\)</span> 的意思：<span class="math inline">\(\ln j!=\sum_pv_p(j!)\ln p\)</span>，因子 <span class="math inline">\(j!\)</span> 在无穷位上的“大”与在有限位上的“小”恰好抵消。所以 <span class="math inline">\(\ln j!\)</span> 这一笔大小，可以用对等量的可除性去抵；问题是我们能<strong>保证</strong>多少可除性。</p>
+<h3 id="s28-9">保证的可除性：Legendre 公式的变形</h3>
+<p><code>ShortColumns</code> 定义了在素数 <span class="math inline">\(p\)</span> 处、对位 <span class="math inline">\(\sigma\)</span> 处阶为 <span class="math inline">\(y\)</span> 的导数“要求的指数”【代码】：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（局部素数和 localPrimeSum【代码】）</span></div>
+<p><span class="math display">\[s_p(y,\sigma)=v(\pi_p)\sum_{e\in I_p}\Big(\frac y{p^e}-w\big(u(-p^e)\,\sigma\big)\Big)_+ ,\]</span> 其中 <span class="math inline">\((t)_+=\max(t,0)\)</span>；<span class="math inline">\(v(\pi_p)\)</span> 在 <span class="math inline">\(p=d\)</span> 时是 <span class="math inline">\(\frac12\)</span>，否则是 <span class="math inline">\(1\)</span>；指数集 <span class="math inline">\(I_p\)</span>（<code>positivePartnerExponents</code>）在 <span class="math inline">\(p\)</span> 惰性时是全体<strong>奇数</strong>，<span class="math inline">\(p=d\)</span> 时是全体 <span class="math inline">\(e\ge1\)</span>，<span class="math inline">\(p\)</span> 分裂时是<strong>空集</strong>；<span class="math inline">\(w\)</span> 是权 <code>D.weight</code>；<span class="math inline">\(u(\nu)\)</span> 是名为 <span class="math inline">\(\nu\)</span> 的无穷位（<code>placeOfInt</code>），乘法是无穷位群 <span class="math inline">\((\Z/q_1\Z)^\times\)</span> 里的乘法（第 20 章 20.9 节）。</p>
+</div>
+<p>拿它和 Legendre 公式 <span class="math inline">\(v_p(y!)=\sum_{e\ge1}\lfloor y/p^e\rfloor\)</span> 比，差别有三处：</p>
+<ul>
+<li><strong>取整换成正部减阈值。</strong> <span class="math inline">\(\lfloor y/p^e\rfloor\)</span> 换成 <span class="math inline">\((y/p^e-w)_+\)</span>。阈值 <span class="math inline">\(w\)</span> 是另一个位 <span class="math inline">\(u(-p^e)\sigma\)</span> 上的权，即那个位上可用的导数阶数。</li>
+<li><strong>只有奇数 <span class="math inline">\(e\)</span>。</strong> 对惰性素数只数奇数次幂。</li>
+<li><strong>分裂素数完全不出现。</strong></li>
+</ul>
+<p>后两处正是第 7 章 7.10 节的表格：<span class="math inline">\(\Lambda(p^e)\big(1-\chi_K(p^e)\big)\)</span> 对惰性 <span class="math inline">\(p\)</span> 的奇数 <span class="math inline">\(e\)</span> 是 <span class="math inline">\(2\ln p\)</span>，偶数 <span class="math inline">\(e\)</span> 是 <span class="math inline">\(0\)</span>；对 <span class="math inline">\(p=d\)</span> 是 <span class="math inline">\(\ln d\)</span>；对分裂 <span class="math inline">\(p\)</span> 是 <span class="math inline">\(0\)</span>。所以 <span class="math display">\[2\ln p\cdot v(\pi_p)\cdot\mathbf 1_{e\in I_p}=\Lambda(p^e)\big(1-\chi_K(p^e)\big)\qquad(\text{对一切素数幂 }p^e),\]</span> （<span class="math inline">\(p=d\)</span> 时 <span class="math inline">\(2\cdot\frac12\ln d=\ln d\)</span>。）把 <span class="math inline">\(s_p\)</span> 乘上 <span class="math inline">\(2\ln p\)</span> 再对 <span class="math inline">\(p\)</span> 求和，得到的正是 GUIDE 里的素数和【代码】： <span class="math display">\[s_{\mathrm{fin}}(y,\sigma)=\sum_{1\le\nu\le a}\Lambda(\nu)\big(1-\chi_K(\nu)\big)\Big(\frac y\nu-\kappa(-\nu\sigma)\Big)_+=\sum_p2\ln p\cdot s_p(y,\sigma).\]</span> （代码里这是 <code>primeSum_eq_sum_localPrimeSum</code>，在 <code>two_mul_sum_gain_mul_log</code> 的证明中使用；求和实际只跑 <span class="math inline">\(p&lt;x_1\)</span>，因为 <span class="math inline">\(\nu&gt;x_1\)</span> 时 <span class="math inline">\(y/\nu\le a/x_1\le\kappa\)</span>，正部为零，见 <code>lambdaKResidueClass_mul_posPart_le_ite</code>。）GUIDE 的说法是：局部素数和是“素数和在 <span class="math inline">\(p\)</span> 处的部分除以 <span class="math inline">\(2\ln p\)</span>”【代码】。</p>
+<p><strong>这就是第 7 章那个权的来历。</strong> 视频 1:34:27 的标题是“加起来：第二章那个权的来历”。第 7 章 7.10 节承诺过要解释为什么权 <span class="math inline">\(1-\chi_K\)</span> 只住在惰性素数上：答案是，jet 的保证可除性只在不分裂的素数处存在（<span class="math inline">\(I_p\)</span> 对分裂素数是空集），并且只在奇数次幂处存在；把这些可除性的对数加起来，系数恰好是 <span class="math inline">\(\Lambda(\nu)(1-\chi_K(\nu))\)</span>【代码：上面的恒等式；“可除性只在不分裂处存在”的数学来源见下】。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（一个数值例子）</span></div>
+<p>取 <span class="math inline">\(p=3\)</span>（对 <span class="math inline">\(d=7\)</span> 是惰性素数）、<span class="math inline">\(y=1000\)</span>、阈值恒为 <span class="math inline">\(w=10\)</span>。Legendre 公式给 <span class="math inline">\(v_3(1000!)=333+111+37+12+4+1=498\)</span>。局部素数和只数奇数次幂并减阈值： <span class="math display">\[\Big(\tfrac{1000}3-10\Big)+\Big(\tfrac{1000}{27}-10\Big)+\Big(\tfrac{1000}{243}-10\Big)_+=323.33+27.04+0=350.37 .\]</span> 不减阈值时奇数次幂之和是 <span class="math inline">\(1000\cdot\frac{3}{3^2-1}=375\)</span>（python 验算）。</p>
+</div>
+<h3 id="s28-10">惰性素数、Frobenius 与伙伴位</h3>
+<p>阈值里的位 <span class="math inline">\(u(-p^e)\sigma\)</span> 从哪里来？第 20 章 20.10 节算过：惰性素数 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(E\)</span> 中的 Frobenius 是 <span class="math inline">\(\operatorname{Frob}_p=c\circ\sigma_{-p}\)</span>，奇数 <span class="math inline">\(e\)</span> 时 <span class="math inline">\(\operatorname{Frob}_p^e=c\circ\sigma_{-p^e}\)</span>；<code>PrimeDecomposition</code> 的 <code>natCast_dvd_pow_sub_galOfPlaceInt_star</code> 说，对 <span class="math inline">\(E\)</span> 的一切整数 <span class="math inline">\(y\)</span>，<span class="math inline">\(y^{p^e}\equiv\tau(\bar y)\pmod p\)</span>，<span class="math inline">\(\tau\)</span> 是名为 <span class="math inline">\(-p^e\)</span> 的位对应的自同构【代码】。所以名为 <span class="math inline">\(-p^e\)</span> 的位，是 Frobenius 的 <span class="math inline">\(e\)</span> 次幂去掉复共轭之后剩下的那部分。<span class="math inline">\(u(-p^e)\sigma\)</span> 就是 <span class="math inline">\(\sigma\)</span> 在这个 Frobenius 作用下的“伙伴”。代码给 <span class="math inline">\(I_p\)</span> 起的名字 <code>positivePartnerExponents</code>（正的伙伴指数）和视频 1:43:23“Frobenius、伙伴位与探测位”、2:47:49“伙伴位、碰撞与例外素数”的标题对得上。</p>
+<p>函数层面的同余在 <code>New/Derivatives/FormalGroup/FrobeniusCongruence</code>（第 20 章 20.10 节、第 21 章 21.7 节读过它的文件头）【代码】：对不分裂的 <span class="math inline">\(p\)</span>，<span class="math inline">\(\theta(\pi_pz)/\theta(z)^{q_p}\)</span> 在 <span class="math inline">\(\mathcal O[[y]]\)</span> 中模 <span class="math inline">\(\pi_p\)</span> 余 <span class="math inline">\(1\)</span>（惰性时 <span class="math inline">\(\pi_p=p\)</span>、<span class="math inline">\(q_p=p^2\)</span>）。我们的读法【推断】：这条同余把 <span class="math inline">\(\theta\)</span> 在 <span class="math inline">\(\sigma\)</span> 处的 Taylor 系数和它在伙伴位处的 Taylor 系数绑在一起，阶为 <span class="math inline">\(y\)</span> 的系数中有“<span class="math inline">\(y/p^e\)</span> 那么多”的部分被这样绑住；伙伴位上本来就只求了 <span class="math inline">\(w\)</span> 阶导数，所以真正多出来的可除性是 <span class="math inline">\((y/p^e-w)_+\)</span>。分裂素数的 Frobenius 在 <span class="math inline">\(K\)</span> 上平凡，没有这种“<span class="math inline">\(x\)</span> 与 <span class="math inline">\(\bar x\)</span> 绑在一起”的同余（第 20 章 20.10 节），所以 <span class="math inline">\(I_p=\varnothing\)</span>。代码中具体的可除性定理在 <code>New/Derivatives/Divisibility</code>（GUIDE 第 1 节的目录表：“Derivatives that count primes”）【代码】，本书没有逐行读它。</p>
+<h3 id="s28-11">在 a-place 上求和：余项 <span class="math inline">\(R_{q_0}\)</span> 出现了</h3>
+<p>现在做本节最漂亮的一步计算，它完全是初等的。对 a-place <span class="math inline">\(\tau\)</span>（模 <span class="math inline">\(q_0\)</span> 余 <span class="math inline">\(1\)</span> 的位）取 <span class="math inline">\(y=a\)</span>： <span class="math display">\[s_{\mathrm{fin}}(a,\tau)=\sum_{\nu\le a}\Lambda_K(\nu)\Big(\frac a\nu-\kappa(-\nu\tau)\Big)_+,\qquad\Lambda_K(\nu)=\Lambda(\nu)\big(1-\chi_K(\nu)\big).\]</span> 权 <span class="math inline">\(\kappa(-\nu\tau)\)</span> 只取两个值：若 <span class="math inline">\(-\nu\tau\)</span> 是 b-place，它是 <span class="math inline">\(b=a/x\)</span>；否则是 <span class="math inline">\(a/x_1\)</span>。</p>
+<p><strong>关键观察（<code>mem_aPlaces_iff_of_mul_mem_bPlaces</code>）【代码】。</strong> b-place 都 <span class="math inline">\(\equiv-1\pmod{q_0}\)</span>。若 <span class="math inline">\(-\nu\tau\)</span> 是 b-place，则 <span class="math inline">\((-\nu)\cdot\tau\equiv-1\)</span>，所以 <span class="math inline">\(\tau\equiv1\)</span>（<span class="math inline">\(\tau\)</span> 是 a-place）当且仅当 <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>。再由 <code>card_filter_mem_bPlaces</code>：当 <span class="math inline">\(\tau\)</span> 跑遍 a-place，<span class="math inline">\(-\nu\tau\)</span> 落在 b-place 中的次数，<span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span> 时恰为 <span class="math inline">\(\#\Phi_b\)</span>，否则为 <span class="math inline">\(0\)</span>【代码】。</p>
+<p>于是对所有 a-place 求和，每个 <span class="math inline">\(\nu\)</span> 的贡献是（<code>sum_aPlaces_lambdaKResidueClass_mul_posPart</code>） <span class="math display">\[\#\Phi_a\cdot\Lambda_K(\nu)\Big(\frac a\nu-\frac a{x_1}\Big)_++\#\Phi_b\cdot\mathbf 1_{\nu\equiv1\,(q_0)}\Lambda_K(\nu)\Big[\Big(\frac a\nu-\frac ax\Big)_+-\Big(\frac a\nu-\frac a{x_1}\Big)_+\Big].\]</span> 最后用一个直接从 <span class="math inline">\(R_q\)</span> 的定义（第 14 章 14.3 节）得到的恒等式（<code>sum_lambdaKResidueClass_mul_posPart</code>）：对 <span class="math inline">\(0&lt;z\le A\)</span>， <span class="math display">\[\sum_{\substack{n\le A\\ n\equiv1\,(q)}}\Lambda_K(n)\Big(\frac An-\frac Az\Big)_+=A\Big(R_q(z)+\frac{\ln z}{\varphi(q)}+c_q\Big),\]</span> （因为 <span class="math inline">\(n\le z\)</span> 时 <span class="math inline">\((\frac An-\frac Az)_+=A(\frac1n-\frac1z)\)</span>，<span class="math inline">\(n&gt;z\)</span> 时为 <span class="math inline">\(0\)</span>。）三次代入（<span class="math inline">\(q=1,z=x_1\)</span>；<span class="math inline">\(q=q_0,z=x\)</span>；<span class="math inline">\(q=q_0,z=x_1\)</span>），得到 <code>sum_aPlaces_primeSum</code>【代码】： <span class="math display">\[\sum_{\tau\in\Phi_a}s_{\mathrm{fin}}(a,\tau)=a\Big(\#\Phi_b\big(R_{q_0}(x)-R_{q_0}(x_1)\big)+\#\Phi_aR_1(x_1)\Big)+a\Big(\#\Phi_a(\ln x_1+c_1)+\#\Phi_b\frac{\ln(x/x_1)}{\varphi(q_0)}\Big).\]</span> 第二个括号是<strong>主项</strong>，与余项无关。代码把它写成 <span class="math inline">\(\#\Phi_a\cdot s_{\mathrm{main}}\)</span>，其中期望值 <span class="math display">\[s_{\mathrm{main}}=a\Big(\ln a-\frac1f\sum_\tau\ln\kappa(\tau)+c_1\Big)\qquad(\texttt{D.mainPrimeSum})\]</span> （<code>card_aPlaces_mul_mainPrimeSum</code>；验证只需 <span class="math inline">\(\sum_\tau\ln\kappa(\tau)=f(\ln a-\ln x_1)-\#\Phi_b\ln(x/x_1)\)</span> 和 <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span>，见习题 6）【代码】。定义<strong>总余项</strong> <span class="math display">\[\mathrm{rem}=\sum_{\tau\in\Phi_a}\big(s_{\mathrm{fin}}(a,\tau)-s_{\mathrm{main}}\big)\qquad(\texttt{D.totalRemainder}),\]</span> 就得到 <code>totalRemainder_eq</code>【代码】： <span class="math display">\[\boxed{\ \mathrm{rem}=a\Big(\#\Phi_b\big(R_{q_0}(x)-R_{q_0}(x_1)\big)+\#\Phi_a\,R_1(x_1)\Big).\ }\]</span></p>
+<div class="box rem"><div class="bl">注<span class="bt">（回答第 14 章留下的问题）</span></div>
+<p>第 14 章 14.6 节推测“判据里的余类 <span class="math inline">\(n\equiv1\pmod{q_0}\)</span>”与“后半程的 a-place 余 <span class="math inline">\(1\)</span>”是同一个选择的两面。上面的计算说明了确切的关系：a-place <span class="math inline">\(\equiv1\)</span>、b-place <span class="math inline">\(\equiv-1\)</span>，两者之比 <span class="math inline">\(-\nu\equiv-1\)</span> 恰好筛出 <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>；而 <span class="math inline">\(R_q\)</span> 定义里的平滑权 <span class="math inline">\(\frac1n-\frac1x\)</span> 来自正部 <span class="math inline">\((\frac a\nu-\frac ax)_+=a(\frac1\nu-\frac1x)_+\)</span>，截断点 <span class="math inline">\(x\)</span> 就是 b-place 的权 <span class="math inline">\(b=a/x\)</span> 里的那个 <span class="math inline">\(x\)</span>。</p>
+</div>
+<h3 id="s28-12">主量与期望值</h3>
+<p>剩下两个量是 <code>PrimeSums</code> 定义的【代码】：</p>
+<ul>
+<li><strong>方向量</strong> <code>directionAmount</code> <span class="math inline">\(=\sum_\tau\big(s_\infty(\kappa(\tau))-s_{\mathrm{fin}}(\kappa(\tau),\tau)\big)\)</span>，对全部 <span class="math inline">\(f\)</span> 个位求和。GUIDE 的 idle direction 条目：一次 lift 大约还在 <span class="math inline">\(k\)</span> 个方向上求导，每个方向收取“大小上界减去保证的可除性”【代码】。</li>
+<li><strong>主量</strong> <code>mainAmount</code> <span class="math inline">\(=m\cdot k\cdot\)</span> directionAmount：<span class="math inline">\(m\)</span> 次 lift，每次约 <span class="math inline">\(k\)</span> 个方向。</li>
+</ul>
+<p><code>jetSize_sub_primeSum_mem_Icc</code> 说每个位上的差 <span class="math inline">\(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa,\tau)\in[\kappa\ln b,25\kappa\ln b]\)</span>（大小远大于可除性），由此 <code>le_mainAmount</code>：主量 <span class="math inline">\(\ge x^4f\,a\)</span>，特别地非负（<code>mainAmount_nonneg</code>）【代码】。主量巨大，但它会在 28.8 节被精确地消掉。</p>
+<p><strong>常数 <span class="math inline">\(c_1\)</span> 的相消。</strong> <code>jetSize_sub_mainPrimeSum_le</code> 的证明注释写出 <span class="math inline">\(\ln\Omega=-1-c_1+\ln(2\pi/\mathrm{rd}_E)\)</span>，即 <span class="math inline">\(\ln\frac M\Omega=1+c_1+\ln\frac{M\,\mathrm{rd}_E}{2\pi}\)</span>【代码】。所以周期 <span class="math inline">\(\Omega\)</span> 里的 <span class="math inline">\(L&#39;/L(1,\chi_K)\)</span> 与期望值 <span class="math inline">\(s_{\mathrm{main}}\)</span> 里的 <span class="math inline">\(c_1\)</span> 抵消。这是 <code>MainInequality</code> 文件头“What cancels”清单中的第三条【代码】。Chowla–Selberg 公式（视频 1:36:58）在这里的作用，就是让 jet 的复大小的“主项”与素数和的“主项”严丝合缝；视频 1:46:11 的标题“一条长导数上的素数和：只剩余项”说的也是这件事。</p>
+<h2 id="s28-13">28.4 扭格与乘积公式的夹逼</h2>
+<p>第 16 章 16.10 节已经讲透了扭格（<code>TwistedLattice</code>）、指数（<code>IndexLe</code>）、余体积（<code>CovolumeLe</code>）和主定理 <code>covolume_add_index_nonneg</code>；第 21 章 21.9 节讲了高度 <code>HeightLe</code> 和 <code>HeightLe.nonneg_of_one</code>。这里只回顾，并说明在证明里它们装的是什么。</p>
+<p><strong>目标形式是一个扭格。</strong> <code>IntegralTargetForms</code> 把目标形式 <code>D.targetForms</code>（<span class="math inline">\(Y_0\)</span> 上的好形式，第 24 章 24.9 节）做成扭格 <code>D.targetLattice</code>【代码】：扭是 <span class="math inline">\(m\)</span> 重扭 <span class="math inline">\(\vartheta\)</span>（<code>MFoldTwist</code>：它的前 <span class="math inline">\(m\)</span> 个幂在模 <span class="math inline">\(Q\)</span> 的每个位处仍然分歧，GUIDE 的 twist 条目），映射是 lift 链 <span class="math inline">\(\Theta_\vartheta\)</span>（<code>D.Θ</code>，从 <span class="math inline">\(Y_0\)</span> 到 <span class="math inline">\(Y_m\)</span>），<span class="math inline">\(\vartheta\)</span> 在素数 <span class="math inline">\(l\)</span> 处允许当且仅当它的模的范数与 <span class="math inline">\(l\)</span> 互素。由 <code>mem_integralVectors_targetLattice</code>：</p>
+<blockquote>
+<p>目标形式 <span class="math inline">\(y\)</span> 在 <span class="math inline">\(\iota\mid l\)</span> 处为整，当且仅当对每个模与 <span class="math inline">\(l\)</span> 互素的 <span class="math inline">\(m\)</span> 重扭 <span class="math inline">\(\vartheta\)</span>，<span class="math inline">\(\Theta_\vartheta y\)</span> 在 <span class="math inline">\(\iota\)</span> 处为整（gauge <span class="math inline">\(\le1\)</span>，第 24 章 24.10 节）。</p>
+</blockquote>
+<p>目标形式本身没有明显的整结构，文件头说：“a target form is called integral if its lifts are”【代码】。另外 <code>normSqAt_targetLattice</code>：余体积用的长度就是未扭 lift <span class="math inline">\(\Theta_1y\)</span> 的长度；<code>volume_targetLattice</code>：扭 <span class="math inline">\(\vartheta\)</span> 处的体积是链行列式 <span class="math inline">\(Z(\vartheta)=\det(\Theta_\vartheta^*\Theta_\vartheta)\)</span>；<code>injective_lift_targetLattice</code>：每个 <span class="math inline">\(\Theta_\vartheta\)</span> 是单射【代码】。</p>
+<p><strong>一个二维的夹逼玩具【标准】。</strong> 第 15 章 15.13 节的最小模型说过“可除性逼迫体积变大”，并把“怎样分摊到定理 A、C”留到本章。我们换一个子格的说法重做一遍，然后正式分摊。取子格 <span class="math display">\[L_5=\{(u,v)\in\mathbb Z^2:\ u\equiv2v\pmod5\},\]</span> 它在 <span class="math inline">\(\mathbb Z^2\)</span> 里的指数是 <span class="math inline">\(5\)</span>。<span class="math inline">\(L_5\)</span> 里的向量满足一个“模 <span class="math inline">\(5\)</span> 的同余”，这就是玩具版的可除性。任取 <span class="math inline">\(L_5\)</span> 里两个线性无关的向量 <span class="math inline">\(y_1,y_2\)</span>，它们的行列式 <span class="math inline">\(\det(y_1,y_2)\)</span> 是 <span class="math inline">\(5\)</span> 的非零倍数（<span class="math inline">\(y_1,y_2\)</span> 生成 <span class="math inline">\(L_5\)</span> 的一个子格，指数乘起来），于是 Gram 行列式 <span class="math inline">\(\det(y_1,y_2)^2\ge25\)</span>。另一方面 Hadamard 不等式（第 15 章 15.12 节）给出 <span class="math inline">\(\det(y_1,y_2)^2\le|y_1|^2|y_2|^2\)</span>。合起来 <span class="math display">\[\ln|y_1|^2+\ln|y_2|^2\ \ge\ 2\ln5\approx3.22 .\]</span> 比如 <span class="math inline">\(y_1=(2,1)\)</span>、<span class="math inline">\(y_2=(-1,2)\)</span> 都在 <span class="math inline">\(L_5\)</span> 里（<span class="math inline">\(2-2\cdot1=0\)</span>，<span class="math inline">\(-1-2\cdot2=-5\)</span>），<span class="math inline">\(\det=5\)</span>，<span class="math inline">\(|y_1|^2=|y_2|^2=5\)</span>，不等式取等号；换成 <span class="math inline">\(y_2=(3,4)\)</span>（<span class="math inline">\(3-8=-5\)</span>），<span class="math inline">\(\det=5\)</span> 不变，而 <span class="math inline">\(\ln5+\ln25\approx4.83\)</span>，严格大于 <span class="math inline">\(3.22\)</span>。没有同余条件时，<span class="math inline">\(\mathbb Z^2\)</span> 的两个整向量只能保证 <span class="math inline">\(\ln|y_1|^2+\ln|y_2|^2\ge0\)</span>；同余条件把下界抬高了 <span class="math inline">\(2\ln5\)</span>。</p>
+<p>这个玩具里已经有了全部三个角色：</p>
+<ul>
+<li><strong>“整”</strong> 是 Gram 行列式为非零整数，也就是乘积公式：非零整数的绝对值至少是 <span class="math inline">\(1\)</span>（第 5 章 5.4 节的算术基本定理，第 21 章的乘积公式）。</li>
+<li><strong>“可除性”</strong> 是额外的同余，它让 Gram 行列式被素数的幂整除，从而把下界从 <span class="math inline">\(0\)</span> 抬高到 <span class="math inline">\(\sum v_p\ln p\)</span>。在真实证明里，这一块就是“被迫的长度”，即主量；定理 C 把它算出来。</li>
+<li><strong>“短”</strong> 是 Hadamard 的上界：如果有人告诉我们 <span class="math inline">\(|y_1|^2|y_2|^2\)</span> 很小，就与下界矛盾。在真实证明里，定理 A 说 lift 的长度至多是主量减去 <span class="math inline">\(m\cdot\mathrm{rem}\)</span> 再加误差。</li>
+</ul>
+<p>所以真实证明的逻辑和玩具完全一样：同一个数（主量）既出现在可除性给出的下界里，也出现在长度的上界里；两者一比，剩下的只有 <span class="math inline">\(m\cdot\mathrm{rem}\)</span> 和误差。玩具与真实情形的差别在于三处。第一，向量不在 <span class="math inline">\(\mathbb Z^n\)</span> 里，而在一个数域上的向量空间里，“整”要在每个素位分别说，于是需要扭格和“换眼镜”（扭 <span class="math inline">\(\vartheta\)</span>）。第二，向量不一定恰好张成全空间，需要补基，于是有 <span class="math inline">\(n&#39;\)</span> 和 <span class="math inline">\(b_{\text{short}},b_{\text{denom}}\)</span> 两项。第三，可除性不是单个素数 <span class="math inline">\(5\)</span>，而是 <span class="math inline">\(x\)</span> 以下所有素数的 Legendre 和，它的总量要和主量逐项对账，这正是 28.3 节的工作。</p>
+<p><strong>夹逼的形状。</strong> 回忆第 16 章的主定理：若 <span class="math inline">\(y_1,\dots,y_n\)</span> 与补上的 <span class="math inline">\(z_1,\dots,z_{n&#39;}\)</span> 组成一组基，<span class="math inline">\(y\)</span> 的余体积 <span class="math inline">\(\le c\)</span>、指数 <span class="math inline">\(\le\delta\)</span>，补上的向量短（<span class="math inline">\(b_{\text{short}}\)</span>）、分母可控（<span class="math inline">\(b_{\text{denom}}\)</span>），换眼镜的代价 <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span> 的高度 <span class="math inline">\(\le b_{\text{volume}}\)</span>，则 <span class="math display">\[c+2\delta+n&#39;(b_{\text{short}}+b_{\text{denom}})+b_{\text{volume}}\ge0 .\]</span> 在证明里，三个定理分工如下【代码：<code>MainInequality</code> 文件头】：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>给出什么</th>
+<th>怎样给</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>定理 A</td>
+<td>一族整形式，lift 很短（<span class="math inline">\(\Rightarrow\)</span> 余体积 <span class="math inline">\(c\)</span> 小）且指数 <span class="math inline">\(\delta\)</span> 小</td>
+<td>seesaw + 可除性 + 归一化</td>
+</tr>
+<tr class="even">
+<td>定理 B</td>
+<td>这族形式足够多：<span class="math inline">\(n\ge(1-4/b^2)\dim\)</span></td>
+<td>二阶矩、紧框架、贪心</td>
+</tr>
+<tr class="odd">
+<td>定理 C</td>
+<td><span class="math inline">\(c+2\delta\ge\dim\cdot(\text{主量}-\text{误差})\)</span></td>
+<td>上面的不等式 + 链行列式的高度</td>
+</tr>
+</tbody>
+</table>
+<p>文件头的一句话总结：“Up to errors, <span class="math inline">\(\text{mainAmount}\le(V+2\delta)/\dim\le\text{mainAmount}-(n/\dim)\,m\,\text{rem}\)</span>, where the lower bound is Theorem C. The main amount cancels.”【代码】中间的量 <span class="math inline">\((V+2\delta)/\dim\)</span> 被夹在两个几乎相同的数之间，差别只有 <span class="math inline">\((n/\dim)\,m\,\text{rem}\)</span> 和误差，于是 <span class="math inline">\(m\,\text{rem}\)</span> 不能太大。</p>
+<h2 id="s28-14">28.5 定理 A：短形式</h2>
+<h3 id="s28-15">陈述</h3>
+<p><code>ShortAndEnough</code> 先定义归一化的 Poincaré 映射（GUIDE 的 normalisation 条目）【代码】： <span class="math display">\[s\mathfrak p=\texttt{D.normalizedPoincare }s=c_B\,c_{ss}^{-1}\,\#\bar G\cdot e_0\,s\,\mathcal P ,\]</span> 它把分歧源形式（<code>D.ramifiedSourceForms</code>，第 24 章 24.9 节）送到目标形式。这里 <span class="math inline">\(\mathcal P\)</span> 是 Poincaré 映射，<span class="math inline">\(s\)</span> 属于有限群 <span class="math inline">\(\bar G\)</span>=<code>D.chosenGL</code>，<span class="math inline">\(e_0\)</span> 是到好形式的投影，<span class="math inline">\(c_{ss}\)</span>=<code>D.seesawConst</code> 是 seesaw 常数（第 25 章 25.7 节），<span class="math inline">\(c_B\)</span>=<code>D.invGainFactor</code> <span class="math inline">\(=\prod_ll^{-g_l}\)</span>，<span class="math inline">\(g_l=\lfloor\mathrm{gain}_l-\mathrm{err}_l\rfloor\)</span>（下面解释）。<code>integralRamified</code> 是在每个 <span class="math inline">\(\iota\)</span> 处都整的分歧源形式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（定理 A (a)：span_short_integralRamified_eq_top【代码】）</span></div>
+<pre><code>theorem span_short_integralRamified_eq_top :
+    span ℂ {φ ∈ D.integralRamified | ∀ (s : D.chosenGL) (σ : ℂ ≃+* ℂ),
+      (D.Θ 1 (D.normalizedPoincare s φ)).normSqAt σ ≤
+        exp (D.mainAmount - D.m * D.totalRemainder + D.f * D.a * D.logB ^ 4)} = ⊤</code></pre>
+<p>即：满足“对一切 <span class="math inline">\(s\in\bar G\)</span> 和 <span class="math inline">\(\C\)</span> 的一切自同构 <span class="math inline">\(\sigma\)</span>，<span class="math inline">\(\|\Theta_1\,s\mathfrak p\,\varphi\|_\sigma^2\le\exp(\text{主量}-m\,\text{rem}+f\,a\ln^4b)\)</span>”的整分歧源形式 <span class="math inline">\(\varphi\)</span> 张成整个源空间。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（定理 A (b)：indexLe_normalizedPoincare【代码】）</span></div>
+<p>对平移的有限集 <span class="math inline">\(t\subseteq\bar G\)</span>，形如 <span class="math inline">\(s\mathfrak p\,\varphi\)</span>（<span class="math inline">\(s\in t\)</span>，<span class="math inline">\(\varphi\)</span> 整）的目标形式组成的有限族 <span class="math inline">\(y\)</span>，在目标格中的指数至多 <span class="math inline">\(\#t\cdot\dim(\text{src})\cdot2f\,a\ln^3b\)</span>： <code>D.targetLattice.IndexLe y (#t * finrank ℂ D.ramifiedSourceForms * (2 * D.errorUnit))</code>。</p>
+</div>
+<p>注意 (a) 的界里同时出现了<strong>主量</strong>和<strong>余项</strong>：短的程度恰好是“主量减去 <span class="math inline">\(m\)</span> 倍余项”，误差只有 <span class="math inline">\(f\,a\ln^4b\)</span>。证明分三步（视频第六章 2:41:59“定理 A 的位置与本章三步”）。</p>
+<h3 id="s28-16">第 0 步：seesaw 把下链换成上链</h3>
+<p><code>exists_lowerChain_poincare_eq</code>（来自 <code>seesaw_identity</code>，第 25 章 25.7 节）【代码】：对每个扭 <span class="math inline">\(\vartheta\)</span> 有链数据 <span class="math inline">\(\Psi\)</span>，使 <span class="math display">\[\texttt{lowerChain}_\vartheta\big(c_{ss}^{-1}\mathcal P\varphi\big)=\texttt{compositeLift}_\vartheta(\Psi,\varphi)\qquad(\text{一切分歧 }\varphi).\]</span> 左边是我们关心的（目标形式的 lift），右边是定号空间 <span class="math inline">\(X_0\to\dots\to X_m\)</span> 上的有限和，大小与可除性都可以在右边逐项算。</p>
+<h3 id="s28-17">第 1 步：复合 lift 的大小</h3>
+<p><code>weylNormSq_compositeLift_le</code>【代码】：若 <span class="math inline">\(\sigma\varphi\)</span> 的值的平方长度 <span class="math inline">\(\le e^B\)</span>，则复合 lift 的值的平方长度 <span class="math display">\[\le\exp\Big(B+\text{主量}-m\,\text{rem}+2\sum_{p}\mathrm{gain}_p\ln p+f\,a\ln^3b\Big),\]</span> 求和跑遍 <span class="math inline">\(x_1\)</span> 以下不分裂的素数（<code>smallNonsplitPrimes</code>）。这个指数是这样凑出来的（视频 2:43:18“复合 lift 与链的大小”）：</p>
+<ol type="1">
+<li><strong>每个核的大小。</strong> <code>sqrt_weylNormSq_jetMap_le</code>：第 <span class="math inline">\(j\)</span> 次 lift 的 theta 核把长度至多放大 <span class="math inline">\(\exp(x^{50}+\frac12\texttt{rowSizeSum }j)\)</span>，<code>rowSizeSum</code> 是 <span class="math inline">\(s_\infty\)</span> 在权的 Young 图各行长度上的和【代码】。所以“<span class="math inline">\(j\)</span> 阶导数收取 <span class="math inline">\(s_\infty(j)\)</span>”在这里是逐行兑现的。</li>
+<li><strong>链的主项。</strong> <span class="math inline">\(m\)</span> 个核合起来，主项是 <code>chainSize</code> <span class="math inline">\(=m\big(\#\Phi_a\,s_\infty(a)+k\sum_\tau s_\infty(\kappa(\tau))\big)\)</span>：每次 lift 在每个 a-place 有一行长 <span class="math inline">\(a\)</span>，另有约 <span class="math inline">\(k\)</span> 行，长为各位的权【代码】。</li>
+<li><strong>限制到 <span class="math inline">\(Y_m\)</span> 省下 <span class="math inline">\(\#\Phi_a\,a\ln N\)</span>。</strong> 复合 lift 最后乘上 <span class="math inline">\(\bar\pi_N\)</span> 的共轭的幂再限制到 <span class="math inline">\(Y_m\)</span>（GUIDE 的 composite lift 条目），在 <code>weylNormSq_restrictedChain_le</code> 的证明里表现为因子 <span class="math inline">\(N^{-(\#\Phi_aa-fm\Delta/2)}\)</span>【代码】。</li>
+<li><strong>水平补偿超额。</strong> 长行的大小 <span class="math inline">\(s_\infty(a)\)</span> 比期望值 <span class="math inline">\(s_{\mathrm{main}}\)</span> 多出约 <span class="math inline">\(a\ln\frac{\bar\kappa M\mathrm{rd}_E}{2\pi}\)</span>（<code>jetSize_sub_mainPrimeSum_le</code>，<span class="math inline">\(\bar\kappa\)</span> 是权的几何平均）；<span class="math inline">\(N\)</span> 正是选来抵这笔账的：<code>mul_jetSize_sub_mainPrimeSum_sub_le</code> 说 <span class="math inline">\(m(s_\infty(a)-s_{\mathrm{main}})-a\ln N\le32a\ln b\)</span>【代码】。这是“What cancels”清单的第四条。</li>
+<li><strong>记账恒等式。</strong> <code>mainAmount_sub_add_two_mul_sum_gain</code>【代码】： <span class="math display">\[\text{主量}-m\,\text{rem}+2\sum_p\mathrm{gain}_p\ln p=m\,\#\Phi_a\,s_{\mathrm{main}}+mk\sum_\tau s_\infty(\kappa(\tau)).\]</span> 它只是把定义展开：主量 <span class="math inline">\(=mk\sum(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa))\)</span>，<span class="math inline">\(m\,\text{rem}=m\sum_{\Phi_a}(s_{\mathrm{fin}}(a)-s_{\mathrm{main}})\)</span>，而 <span class="math inline">\(2\sum\mathrm{gain}_p\ln p=m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+mk\sum_\tau s_{\mathrm{fin}}(\kappa(\tau))\)</span>（<code>two_mul_sum_gain_mul_log</code>），所有 <span class="math inline">\(s_{\mathrm{fin}}\)</span> 两两抵消（习题 7）。</li>
+</ol>
+<p>把 2–5 合起来就是 <code>chainSize_sub_le</code>：链的大小减去限制省下的部分 <span class="math inline">\(\le\)</span> 主量 <span class="math inline">\(-m\,\)</span>rem <span class="math inline">\(+2\sum\mathrm{gain}_p\ln p+32f\,a\ln b\)</span>【代码】。</p>
+<h3 id="s28-18">第 2 步：要求的可除性 gain(p)</h3>
+<p>每个素数处要求复合 lift 被整除的指数是（<code>ShortColumns</code>）【代码】 <span class="math display">\[\mathrm{gain}(p)=m\Big(\sum_{\tau\in\Phi_a}s_p(a,\tau)+k\,F(p)\Big),\qquad F(p)=\sum_\sigma s_p(\kappa(\sigma),\sigma),\]</span> 与第 1 步的链结构一一对应：<span class="math inline">\(m\)</span> 次 lift，每次在 a-place 上一行长 <span class="math inline">\(a\)</span>，另有 <span class="math inline">\(k\)</span> 行长 <span class="math inline">\(\kappa(\sigma)\)</span>。代码证明的是（<code>exists_err_gaugeLe_compositeLift</code>，视频 2:45:35“要求的可除性：增益 gain(p)”）【代码】：</p>
+<blockquote>
+<p>存在实数 <span class="math inline">\(\mathrm{err}(p)\ge0\)</span>：(b) 若 <span class="math inline">\(p\ne N\)</span> 且 <span class="math inline">\(p\)</span> 分裂或 <span class="math inline">\(p\ge x_1\)</span>，则 <span class="math inline">\(\mathrm{err}(p)=0\)</span>；(c) 任何有限和 <span class="math inline">\(\sum\mathrm{err}(p)\ln p\le f\,a\ln^3b\)</span>；(d) 对每个素数 <span class="math inline">\(p\)</span> 和每个 <span class="math inline">\(\iota_p:\C\to\C_p\)</span>，整分歧源形式中有一个余长度整除 <span class="math inline">\(p^j\)</span>（<span class="math inline">\(j\le\mathrm{err}(p)\cdot\dim\)</span>，<span class="math inline">\(\dim\)</span> 是全部源形式的维数）的子模 <span class="math inline">\(S\)</span>，<span class="math inline">\(S\)</span> 中每个形式的复合 lift 在 <span class="math inline">\(p\)</span> 处的赋值至少是 <span class="math inline">\(\mathrm{gain}(p)-\mathrm{err}(p)\)</span>，对一切模与 <span class="math inline">\(p\)</span> 互素的扭和一切链数据成立。</p>
+</blockquote>
+<p>证明分四种情况（<code>exists_colengthDvd_gaugeLe_compositeLift</code> 的注释）【代码】：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>情况</th>
+<th>结论</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p\ne N\)</span>，分裂或 <span class="math inline">\(p\ge x_1\)</span></td>
+<td>lift 保持整性（gain <span class="math inline">\(=0\)</span>）</td>
+<td>无</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;x_1\)</span> 不分裂，非例外</td>
+<td>赋值 <span class="math inline">\(\ge\)</span> gain <span class="math inline">\(-\)</span> loss <span class="math inline">\(-m\cdot\)</span>（碰撞和）</td>
+<td>碰撞由 loss 支付</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;x_1\)</span> 例外</td>
+<td>在 Hecke 算子的像上恢复可除性</td>
+<td>余长度 <span class="math inline">\(\le\)</span> loss <span class="math inline">\(\cdot\dim\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p=N\)</span></td>
+<td><span class="math inline">\(N\)</span> 进赋值另算</td>
+<td><span class="math inline">\(2mfb\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>其中 loss<span class="math inline">\((p)=f\,a\ln^2b/p\)</span>（<span class="math inline">\(p\equiv\pm1\pmod m\)</span> 时再乘 <span class="math inline">\(m\)</span>）。<strong>碰撞</strong>（<code>IsCollision</code>）是指 <span class="math inline">\(\tau\)</span> 和它的伙伴 <span class="math inline">\(u(-p^e)\tau\)</span> 都是 a-place（视频 2:47:49“伙伴位、碰撞与例外素数”）：<code>LocalDivisibility</code> 文件头说：“At an inert prime p pairing two a-places, each lift may lose divisibility”，即这时单次 lift 可能丢失可除性【代码】；把它想成“同一个素数的可除性被两个 a-place 同时认领”是我们的比喻【推断】。<strong>例外素数</strong>（<code>IsExceptional</code>）：<span class="math inline">\(\chi_K(p)=-1\)</span>，<span class="math inline">\(p\not\equiv\pm1\pmod m\)</span>，且 <span class="math inline">\(-p\)</span> 在 <span class="math inline">\((\Z/q_0\Z)^\times\)</span> 中的阶 <span class="math inline">\(o_0\)</span> 是奇数并且 <span class="math inline">\(\le\lceil\log_pm\rceil\)</span>【代码】。</p>
+<h3 id="s28-19">第 3 步：Hecke 算子与初等因子</h3>
+<p>例外素数处，碰撞太多，loss 付不起。文件头的说法【代码】：在这样的 <span class="math inline">\(p\)</span> 处，链在“<span class="math inline">\(p\)</span> 上方伸缩过的 Hecke 算子（每次 lift 用一次）的像”上重新得到预期的 <span class="math inline">\(p\)</span> 的幂，至多差一次 lift 的损失；这个像加上所有源形式的一个 <span class="math inline">\(p\)</span> 幂倍之后，余长度很小。精确的说法是 <code>IsMarked.isOntoUpToColength_prod_scaledHeckeOperator_pow</code>：选一个“满标记”<span class="math inline">\(\Lambda\)</span>（每对由 a-place 诱导的共轭素理想中取一个，GUIDE 的 marked 条目），对应的伸缩 Hecke 算子之积的 <span class="math inline">\(m\)</span> 次幂保持整源形式，并且模 <span class="math inline">\(p^{j_p}\)</span> 意义下“满到差一个小余长度”，<span class="math inline">\(j_p=\lceil2mfa/p\rceil\)</span>。它的证明在 <code>New/UpperBound/ElementaryDivisors</code>（GUIDE 目录表：“Elementary divisors of a Hecke operator”）【代码】；INDEX 的表格列出这个文件夹里有 Gauss 滤过、Stepanov 计数与根引理（<code>RootLemma</code>）等文件，具体怎样调用本书没有逐行核对。视频 2:51:12“Hecke 算子与初等因子”、2:55:11“水平 N 与逐素数的可除性定理”讲的是这一步。</p>
+<h3 id="s28-20">第 4 步：除掉保证的可除性</h3>
+<p>现在把可除性“除掉”（视频 2:56:19）。<span class="math inline">\(c_B=\prod_ll^{-g_l}\)</span> 是一个正有理数，乘上它：</p>
+<ul>
+<li><strong>整性。</strong> 在 <span class="math inline">\(S\)</span> 上复合 lift 的赋值 <span class="math inline">\(\ge\mathrm{gain}_l-\mathrm{err}_l\ge g_l\)</span>，乘以 <span class="math inline">\(l^{-g_l}\)</span> 后仍是整的（<code>normalizedPoincare_mem_integralVectors</code>）【代码】。代价是在素数 <span class="math inline">\(l\)</span> 处余长度的指数 <span class="math inline">\(j\le\mathrm{err}(l)\dim(\text{全部源形式})\le2\,\mathrm{err}(l)\dim(\text{src})\)</span>（分歧形式至少占一半，<code>finrank_sourceForm_le_two_mul</code>），对 <span class="math inline">\(l\)</span> 求和（乘 <span class="math inline">\(\ln l\)</span>）不超过 <span class="math inline">\(2f\,a\ln^3b\cdot\dim(\text{src})\)</span>。这就是 (b) 中每个平移的指数（<code>indexLe_of_mem_image_normalizedPoincare</code>），再对 <span class="math inline">\(t\)</span> 中的平移相加（<code>TwistedLattice.indexLe_card_mul</code>）【代码】。</li>
+<li><strong>大小。</strong> 平方长度乘上 <span class="math inline">\(\exp(2\ln c_B)\)</span>（<code>normSqAt_normalizedPoincare</code>），而 <code>log_invGainFactor_le</code> 给出 <span class="math display">\[\ln c_B\le-\sum_l\mathrm{gain}_l\ln l+f\,a\ln^3b+b\]</span> （取整损失 <span class="math inline">\(\sum_l\ln l\le b\)</span>，<code>sum_log_smallNonsplitPrimes_union_le</code>）【代码】。</li>
+</ul>
+<p>于是第 1 步里的 <span class="math inline">\(+2\sum\mathrm{gain}_p\ln p\)</span> 被 <span class="math inline">\(2\ln c_B\)</span> 里的 <span class="math inline">\(-2\sum\mathrm{gain}_l\ln l\)</span> <strong>精确消掉</strong>。这是“What cancels”的第二条：“The gains <span class="math inline">\(\sum\mathrm{gain}_l\ln l\)</span> in the size of the chain, against <span class="math inline">\(\log c_B\)</span>”【代码】。剩下的指数是主量 <span class="math inline">\(-m\,\)</span>rem 加上 <span class="math inline">\(x^{99}+4f\,a\ln^3b+2b\)</span>（<span class="math inline">\(x^{99}\)</span> 来自从 <span class="math inline">\(z\)</span> 换到 <span class="math inline">\(\#\bar G\,e_0\,s\,z\)</span>，<code>normSqAt_goodProjTranslate_le</code>），而 <code>h_error</code> 用一行 <code>le_of_hasLogBound</code> 说明这些 <span class="math inline">\(\le f\,a\ln^4b\)</span>【代码】。定理 A (a) 证毕。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（定理 A 在说什么）</span></div>
+<p>把 <span class="math inline">\(\varphi\)</span> 的 lift 想成第 28.3 节玩具里的 <span class="math inline">\(\binom{2n}n\)</span>：它的大小由 <span class="math inline">\(s_\infty\)</span> 控制，它被 <span class="math inline">\(\prod p^{\mathrm{gain}(p)}\)</span> 整除。除掉这个保证的因子之后，剩下的数既是整的，大小又只有“<span class="math inline">\(\exp(\text{大小}-\text{可除性})\)</span>”。玩具里这一步是 <span class="math inline">\(\binom{2n}n\big/\prod_{n&lt;p\le2n}p\)</span>，仍是整数，大小 <span class="math inline">\(\le4^n/\prod p\)</span>。视频 2:59:21 的标题“定理 A 的结论：短，而且指标小”就是这个意思。</p>
+</div>
+<h2 id="s28-21">28.6 定理 B：形式够多</h2>
+<h3 id="s28-22">陈述</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（定理 B：enough_forms【代码】）</span></div>
+<pre><code>theorem enough_forms :
+    0 &lt; D.targetDim ∧
+    ∃ t : Finset D.chosenGL,
+      #t * finrank ℂ D.ramifiedSourceForms ≤ 5 * D.targetDim * log (1 + 2 * D.b ^ 2) ∧
+      (1 - 4 / D.b ^ 2) * D.targetDim ≤ finrank ℂ ↥(⨆ s ∈ t, (D.normalizedPoincare s).range)</code></pre>
+<p>即：目标的维数 <span class="math inline">\(d_T\ge1\)</span>，并且有一组平移 <span class="math inline">\(t\subseteq\bar G\)</span>，个数满足 <span class="math inline">\(\#t\cdot\dim(\text{src})\le5d_T\ln(1+2b^2)\)</span>，而这些平移的像 <span class="math inline">\(s\mathfrak p(\text{src})\)</span> 合起来至少张成 <span class="math inline">\((1-4/b^2)d_T\)</span> 维。</p>
+</div>
+<p>为什么需要它（视频 3:02:44“为什么光有定理 A 还不够”）：定理 A 只说 <span class="math inline">\(\mathfrak p\)</span> 的像里有很多短的整形式，但像可能只占目标的一小部分。夹逼要求族的成员数 <span class="math inline">\(n\)</span> 与 <span class="math inline">\(d_T\)</span> 可比（28.8 节要用 <span class="math inline">\(n\ge d_T/2\)</span>），否则余体积的上界和定理 C 的下界比不起来。</p>
+<h3 id="s28-23">证明骨架</h3>
+<p><strong>(i) 一个平移就能铺开一半。</strong> <code>isSpread_goodPoincare</code>【代码】：对目标形式的任一子空间 <span class="math inline">\(F\)</span>（占维数的比例 <span class="math inline">\(\alpha\)</span>），某个平移 <span class="math inline">\(\#\bar G\,e_0\,s\,\mathcal P\)</span> 下 <span class="math inline">\(F\)</span> 的原像维数至多 <span class="math inline">\(\frac{1+\alpha+3\varepsilon_0}2D_X\)</span>，<span class="math inline">\(\varepsilon_0=b^{-2}/8\)</span>，<span class="math inline">\(D_X\)</span> 是源空间的维数。它由 <code>isSpread_of_second_moment</code> 从两个假设推出：</p>
+<ul>
+<li><strong>近等距</strong>（<code>isNearIsometry_e₀_comp_scaledPoincare</code>）：<span class="math inline">\(\|e_0P\,\mathrm{pr}_U\|^2\ge\dim U-5b^{-4}D_X\)</span>，<span class="math inline">\(\|\cdot\|\)</span> 是 Hilbert–Schmidt 范数。“坏类型”很少（<code>bad_types_rare</code>：<span class="math inline">\(1-e_{p_i}\)</span> 在单位元处的系数 <span class="math inline">\(\le b^{-8}/2\)</span>），所以投影到好形式几乎不损失。好形式由 primitive 多项式标号刻画（第 24 章 24.9 节，视频 3:22:12）。</li>
+<li><strong>二阶矩</strong>（<code>sum_hilbertSchmidtNorm_scaledPoincare_sq_le</code>）：<span class="math inline">\(\sum_{s\in\bar G}\|P^*sP\|^2\le(1+9b^{-4})\frac{D_X^2}{\deg\cdot\mathrm{mass}_r}\)</span>，配合目标维数的上界 <code>targetDim_le_card_mul_besselDegree_mul_mass</code>：<span class="math inline">\(d_T\le\#\bar G\cdot\deg\cdot\mathrm{mass}_r\)</span>【代码】。</li>
+</ul>
+<p>二阶矩小的意思是：平均来说不同的平移 <span class="math inline">\(sP\)</span> 与 <span class="math inline">\(P\)</span> 几乎正交，这些平移像一个<strong>紧框架</strong>（tight frame）那样均匀地铺满目标（视频 3:04:22“秩不够用：紧框架与有效秩”，3:07:31“一个群的平移与谱平坦”）。二阶矩的计算是 Petersson 型公式、Kloosterman 和与 Bessel 函数（视频 3:12:46、3:16:05；代码在 <code>New/Spanning</code> 的 <code>Unfolding</code>、<code>MainTerm</code>、<code>Bessel</code>、<code>RemainingTerms</code> 各文件夹，GUIDE 目录表）【代码】。</p>
+<p><strong>(ii) 在定号空间上数维数。</strong> 目标在不定空间 <span class="math inline">\(Y_0\)</span> 上，维数不好数。GUIDE 第 2 节：<span class="math inline">\(W_j\)</span> 与 <span class="math inline">\(Y_0\)</span> 只在实位处的符号不同，在 <span class="math inline">\(M\)</span> 之外的分裂位处的 Hecke 算子的每个本征系，在两边的好形式里重数相同（<code>D.finrank_goodForms_inf_eigenPart_eq</code>）【代码】。于是 <span class="math inline">\(d_T\)</span> 可以在定号的 <span class="math inline">\(W_m\)</span> 上数（<code>targetDim_eq_finrank_goodForms_spaceW</code>），那里形式就是有限表格，维数 = 类数 × 权的维数（第 24 章 24.4 节）。重数相等来自迹公式的比较（视频 3:18:39“数形式：迹公式与重数比较”；<code>Lib/Adelic/TraceFormula</code>）【代码】。</p>
+<p><strong>(iii) 贪心。</strong> 一次挑一个平移（视频 3:24:34）。下面是不追踪常数的初等版本（常数的精确追踪见代码 <code>exists_few_le_finrank_iSup_range</code>）【推断：简化】。设已挑的平移张成的空间 <span class="math inline">\(F\)</span> 占比例 <span class="math inline">\(\alpha\)</span>，缺口 <span class="math inline">\(u=1-\alpha\)</span>。由 (i)，可以再挑一个 <span class="math inline">\(s\)</span>，使 <span class="math inline">\(s\mathfrak p(\text{src})\)</span> 模 <span class="math inline">\(F\)</span> 的秩至少是 <span class="math inline">\(D_X-\frac{1+\alpha}2D_X=\frac u2D_X\)</span>（暂时忽略 <span class="math inline">\(3\varepsilon_0\)</span>）。于是新的缺口 <span class="math display">\[u&#39;\le u-\frac{uD_X}{2d_T}=u\Big(1-\frac{D_X}{2d_T}\Big),\qquad u_j\le\Big(1-\frac{D_X}{2d_T}\Big)^j\le e^{-jD_X/(2d_T)} .\]</span> 要让缺口降到 <span class="math inline">\(\eta\)</span>，挑 <span class="math inline">\(j\approx\frac{2d_T}{D_X}\ln\frac1\eta\)</span> 个平移就够，即 <span class="math inline">\(\#t\cdot D_X\approx2d_T\ln\frac1\eta\)</span>。取 <span class="math inline">\(\eta\approx b^{-2}\)</span> 就得到定理 B 的形状 <span class="math inline">\(\#t\cdot D_X\lesssim5d_T\ln(1+2b^2)\)</span>。代码的版本还要处理 <span class="math inline">\(3\varepsilon_0\)</span>（所以缺口只能降到 <span class="math inline">\(16\varepsilon_0=2/b^2\)</span>），以及从全部源形式换到分歧源形式时每个平移至多损失 <span class="math inline">\(\frac f{N-1}D_X\)</span> 维（<code>f_div_N_sub_one_le</code>：<span class="math inline">\(\frac f{N-1}\le b^{-8}\)</span>），总共再损失 <span class="math inline">\(\frac2{b^2}d_T\)</span>，合计 <span class="math inline">\(\frac4{b^2}\)</span>【代码】。</p>
+<p>视频 3:26:17“定理 B 的结论，回到主不等式”。</p>
+<h2 id="s28-24">28.7 定理 C：整形式必然长</h2>
+<h3 id="s28-25">陈述</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（定理 C：integral_forms_long【代码】）</span></div>
+<pre><code>theorem integral_forms_long {n : ℕ} {y : Fin n → D.targetForms} {δ c : ℝ}
+    (hy : LinearIndependent ℂ y) (hn : (1 - 4 / D.b ^ 2) * D.targetDim ≤ n)
+    (hδ : D.targetLattice.IndexLe y δ) (hc : D.targetLattice.CovolumeLe y c) :
+    D.targetDim * (D.mainAmount - 3 * (D.f * D.a * D.logB ^ 4)) ≤ c + 2 * δ</code></pre>
+<p>即：<span class="math inline">\(n\ge(1-4/b^2)d\)</span> 个线性无关的目标形式，指数 <span class="math inline">\(\le\delta\)</span>、余体积 <span class="math inline">\(\le c\)</span>，则 <span class="math inline">\(c+2\delta\ge d\,(\text{主量}-3f\,a\ln^4b)\)</span>，<span class="math inline">\(d\)</span>=<code>D.targetDim</code>。</p>
+</div>
+<p>这是“整的形式必然长”的定量版（视频 3:29:16“定理 C 的陈述与作用”）：一族向量如果是整的（指数小），它们的 Gram 行列式就不能小，下界里<strong>又出现了主量</strong>。上界（定理 A）里主量是“允许的长度”，下界（定理 C）里主量是“被迫的长度”，两者是同一个数，这才有 28.8 节的相消。</p>
+<h3 id="s28-26">证明骨架</h3>
+<p><code>LongForms</code> 文件头：下界由 <code>covolume_add_index_nonneg</code> 加四个输入得到，“auxiliary forms that complete a family to a basis, a family of twists <span class="math inline">\(\xi_\iota\)</span>, the injectivity of the lifts <span class="math inline">\(\Theta_\xi\)</span>, and the height of <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span>”【代码】。逐个看。</p>
+<p><strong>(1) 辅助形式补基。</strong> <code>exists_span_isAuxiliaryForm_eq_top</code>：存在整数 <span class="math inline">\(e\)</span> 和非零数 <span class="math inline">\(\gamma(\vartheta)\)</span>（<span class="math inline">\(\gamma(1)=1\)</span>），使“辅助形式”张成全部目标形式；辅助形式 <span class="math inline">\(y\)</span> 满足：<span class="math inline">\(\gamma(\vartheta)\Theta_\vartheta y\)</span> 在不整除模的素数处为整，且 <span class="math inline">\(\Theta_1y\)</span> 的每个共轭的平方长度 <span class="math inline">\(\le\exp(2x_1^2b^2)\)</span>【代码】。用它们把 <span class="math inline">\(y_1,\dots,y_n\)</span> 补成基，补上 <span class="math inline">\(n&#39;\le\frac4{b^2}d\)</span> 个。补基的代价 <code>mul_completion_cost_le</code>：<span class="math inline">\(n&#39;(2x_1^2b^2+b)\le d\,b\)</span>，因为 <span class="math inline">\(b^{-2}\)</span> 抵掉了代价里的 <span class="math inline">\(b^2\)</span>【代码】（视频 3:48:48“补基与合账”）。</p>
+<p><strong>(2) 每个素数一个扭。</strong> <code>exists_hasSmallRatios_heightLe_liftDeterminant_div</code>：存在一族 <span class="math inline">\(m\)</span> 重扭 <span class="math inline">\(\xi_\iota\)</span>，每个 <span class="math inline">\(\iota\)</span> 一个，“小比值”（模的范数与 <span class="math inline">\(\iota\)</span> 的素数互素，<span class="math inline">\(L\)</span> 值的逆比的高度 <span class="math inline">\(\le x_1\)</span>），并且对 <span class="math inline">\(1\le j\le m\)</span>，单次 lift 的行列式比 <span class="math inline">\(Z_j(1)/Z_j(\xi_\iota^j)\)</span> 的高度至多 <span class="math display">\[d\Big(\frac{f\,a\ln^4b}m-k\cdot\texttt{directionAmount}\Big)\]</span> 【代码】。证明是“任何正则族都行”（<code>exists_isRegularFamily</code>），而正则族的存在是第 26 章 26.10 节讲的：分母小（Selmer 群小 <span class="math inline">\(\Rightarrow\)</span> 同余浅）、<span class="math inline">\(L\)</span> 值比可控（视频第九章 3:51:09 起，4:06:23、4:08:46、4:14:01）。这里出现了 <strong><span class="math inline">\(-k\cdot\)</span>directionAmount</strong>：GUIDE 的 idle direction 条目说每个方向收取的“大小减可除性”由 <code>D.heightLe_liftDeterminant_ratio</code> 偿还【代码】（视频 3:34:46“可除性一栏的账：欠下的主量”，3:41:14“L 值比怎样偿还 lift 的代价”）。</p>
+<p><strong>(3) 链行列式拆成单次 lift。</strong> <code>exists_chainDeterminant_one_div_eq</code>【代码】： <span class="math display">\[\frac{Z(1)}{Z(\vartheta)}=\Big(\mathrm{Nm}\,Q(\vartheta)^{e/2}\prod_{0&lt;i&lt;j\le m}\texttt{quotientRatio}(i,j,\vartheta)\Big)^{-d}\prod_{j=1}^m\frac{Z_j(1)}{Z_j(\vartheta^j)},\]</span> 每个 <code>quotientRatio</code> 是 <span class="math inline">\(t\)</span> 个 Hecke <span class="math inline">\(L\)</span> 值之比（视频 3:37:18“链行列式与分解公式”，3:39:36“Hecke L 值与 Rallis 内积公式”）。</p>
+<p><strong>(4) 高度相加。</strong> <code>heightLe_chainDeterminant_one_div</code>：<span class="math inline">\(m\)</span> 个单次 lift 的高度相加，因为 <span class="math inline">\(m\cdot k\cdot\)</span>directionAmount = 主量，得到 <span class="math display">\[\sum_{j=1}^md\Big(\frac{f\,a\ln^4b}m-k\cdot\text{dirAmt}\Big)=d\,(f\,a\ln^4b-\text{主量});\]</span> 标量部分至多 <span class="math inline">\(m^2t\)</span> 个 <span class="math inline">\(L\)</span> 值逆比，每个代价 <span class="math inline">\(x_1\)</span>，合计 <span class="math inline">\(m^2tx_1\le b\)</span>。所以 <span class="math inline">\(Z(1)/Z(\xi_\iota)\)</span> 的高度 <span class="math inline">\(\le d\,(b+f\,a\ln^4b-\text{主量})\)</span>【代码】。同样，<span class="math inline">\(|\gamma(\xi_\iota)|^{-2}\)</span> 是 <span class="math inline">\(\mathrm{Nm}\,Q\)</span> 的幂乘 <span class="math inline">\(2m^2t\)</span> 个 <span class="math inline">\(L\)</span> 值逆比（<code>turnRatio</code>，与交换恒等式的 <span class="math inline">\(m^2\)</span> 次翻转有关，第 25 章 25.8 节；视频 3:43:46），高度 <span class="math inline">\(\le b\)</span>【代码】。</p>
+<p><strong>(5) 合账。</strong> 代入 <code>covolume_add_index_nonneg</code>（<span class="math inline">\(b_{\text{short}}=2x_1^2b^2\)</span>，<span class="math inline">\(b_{\text{denom}}=b\)</span>，<span class="math inline">\(b_{\text{volume}}=d(b+f\,a\ln^4b-\text{主量})\)</span>）： <span class="math display">\[0\le c+2\delta+n&#39;(2x_1^2b^2+b)+d\,(b+f\,a\ln^4b-\text{主量}).\]</span> 用 (1) 的 <span class="math inline">\(n&#39;(\cdots)\le db\)</span> 和 <span class="math inline">\(b\le f\,a\ln^4b\)</span>： <span class="math display">\[c+2\delta\ge d\,\text{主量}-d\,f\,a\ln^4b-2db\ge d\,(\text{主量}-3f\,a\ln^4b).\]</span> 这就是定理 C（习题 10）。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（弱化之处）</span></div>
+<p>GUIDE 第 1 节提醒，<code>Lib</code> 证明的是标准理论的弱化版本：例如 Galois 表示只对大多数 Frobenius 与 Hecke 多项式匹配（<code>GaloisRep.Attached</code>），局部多项式只“杀掉”而不必是特征多项式，没有构造 Weil–Deligne 表示；GUIDE 的原话是这些弱化版本“suffices here”【代码】。交换恒等式里的常数 <span class="math inline">\(\kappa\)</span> 没有算出、也没有证明非零（GUIDE 的 square 条目，第 25 章 25.8 节）【代码】。至于正则族的存在（<code>New/Congruences</code>）具体用到哪些弱化版本，以及它们够用是不是因为定理 C 只需要高度的<strong>上界</strong>，是我们的理解【推断】。</p>
+</div>
+<h2 id="s28-27">28.8 主不等式：逐句对照</h2>
+<p>现在一切就位。<code>star_inequality</code> 的陈述【代码】：</p>
+<pre><code>theorem star_inequality {P : Parameters} (D : Data P) :
+    D.m * D.totalRemainder ≤ D.f * D.a * D.logB ^ 5</code></pre>
+<p>即 <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span>。下表把证明的每一段与数学对照（左列是代码里的名字，右列是数学）：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>代码</th>
+<th>数学</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>D.enough_forms</code> 给出 <code>t</code>, <code>ht_card</code>, <code>h_fill</code></td>
+<td>定理 B：<span class="math inline">\(\#t\cdot\dim\text{src}\le5d\ln(1+2b^2)\)</span>，像张成 <span class="math inline">\(\ge(1-4/b^2)d\)</span> 维</td>
+</tr>
+<tr class="even">
+<td><code>loss := f * a * logB ^ 4</code></td>
+<td>误差单位 <span class="math inline">\(\ell=f\,a\ln^4b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>logNormSq := mainAmount - m * totalRemainder + loss</code></td>
+<td>定理 A 的长度界 <span class="math inline">\(H-m\,\mathrm{rem}+\ell\)</span>，<span class="math inline">\(H\)</span> 记主量</td>
+</tr>
+<tr class="even">
+<td><code>indexPerDim := 10 * log (1 + 2 * b ^ 2) * errorUnit</code></td>
+<td>每维的指数</td>
+</tr>
+<tr class="odd">
+<td><code>short</code>, <code>h_span := D.span_short_integralRamified_eq_top</code></td>
+<td>定理 A (a)：短的整形式张成源</td>
+</tr>
+<tr class="even">
+<td><code>obtain ⟨n, y, h_indep, h_many, hy⟩</code></td>
+<td>在 <span class="math inline">\(\bigcup_{g\in t}g\mathfrak p(\text{short})\)</span> 里取像空间的一组基 <span class="math inline">\(y_1,\dots,y_n\)</span>，<span class="math inline">\(n\ge(1-4/b^2)d\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_cov</code></td>
+<td>Hadamard：每个 <span class="math inline">\(y_i\)</span> 的平方长度 <span class="math inline">\(\le e^{H-m\mathrm{rem}+\ell}\)</span>，所以余体积 <span class="math inline">\(\le n(H-m\,\mathrm{rem}+\ell)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_index</code></td>
+<td>定理 A (b)：<span class="math inline">\(\delta\le\#t\cdot\dim\text{src}\cdot2\,\texttt{errorUnit}\le5d\ln(1+2b^2)\cdot2\,\texttt{errorUnit}=d\cdot\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_long := integral_forms_long …</code></td>
+<td>定理 C：<span class="math inline">\(d(H-3\ell)\le n(H-m\,\mathrm{rem}+\ell)+2d\cdot\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_main</code></td>
+<td><span class="math inline">\(n\le d\)</span>、<span class="math inline">\(H+\ell\ge0\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n(H+\ell)\le d(H+\ell)\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_both</code></td>
+<td>相消：<span class="math inline">\(n\cdot m\,\mathrm{rem}\le d\cdot\mathrm{err}\)</span>，<span class="math inline">\(\mathrm{err}=4\ell+2\,\texttt{indexPerDim}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h_half</code></td>
+<td><span class="math inline">\(4/b^2\le\frac12\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(d\le2n\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h_err</code></td>
+<td><span class="math inline">\(\lvert2\,\mathrm{err}\rvert\le f\,a\ln^5b\)</span></td>
+</tr>
+<tr class="even">
+<td>最后的 <code>calc</code></td>
+<td><span class="math inline">\(n\cdot m\,\mathrm{rem}\le d\lvert\mathrm{err}\rvert\le2n\lvert\mathrm{err}\rvert\le n\,f\,a\ln^5b\)</span>，两边除以 <span class="math inline">\(n&gt;0\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s28-28">相消这一步</h3>
+<p><code>h_both</code> 是整章的高潮，我们把 <code>linarith</code> 做的事写出来。把定理 C 与 <code>h_main</code> 相加： <span class="math display">\[\begin{aligned}
+dH-3d\ell&amp;\le n(H+\ell)-n\,m\,\mathrm{rem}+2d\cdot\texttt{iPD}\\
+&amp;\le d(H+\ell)-n\,m\,\mathrm{rem}+2d\cdot\texttt{iPD}.
+\end{aligned}\]</span> 两边的 <span class="math inline">\(dH\)</span> <strong>消掉</strong>，移项得 <span class="math display">\[n\cdot m\,\mathrm{rem}\le d\,(4\ell+2\cdot\texttt{iPD})=d\cdot\mathrm{err}.\]</span> 注意相消用到了两个条件：<span class="math inline">\(n\le d\)</span>（<span class="math inline">\(n\)</span> 个线性无关的目标形式）和 <span class="math inline">\(H+\ell\ge0\)</span>（<code>mainAmount_nonneg</code>）。主量 <span class="math inline">\(H\)</span> 至少是 <span class="math inline">\(x^4f\,a\)</span>，比误差 <span class="math inline">\(\ell=f\,a\ln^4b\approx f\,a\,x^{4\varepsilon}\)</span> 大得多；如果没有精确相消，任何“误差比主量小”的论证都无从谈起。代码注释：“as <code>mainAmount + loss ≥ 0</code> and <code>n ≤ targetDim</code>, the terms <code>targetDim · mainAmount</code> cancel”【代码】。</p>
+<div class="widget" data-wid="ch28-cancel"><div class="wcap">交互演示：主量相消：拖动主量 H、比例 n/d，看上界与下界夹出的 m·rem 的允许范围；H 越大，夹逼只会更紧，所以最后的界与 H 无关<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>纸面读者可以用下表代替演示（单位：每维 <span class="math inline">\(\ell\)</span>；<span class="math inline">\(\texttt{iPD}\approx20\ell\)</span>，因为 <span class="math inline">\(\ln(1+2b^2)\approx2\ln b\)</span>【推断：近似】）。由定理 C 与 A 精确地推出 <span class="math inline">\(n\cdot m\,\mathrm{rem}\le(n-d)H+(n+3d)\ell+2d\cdot\texttt{iPD}\)</span>，代码只保留与 <span class="math inline">\(H\)</span> 无关的界 <span class="math inline">\(d\cdot\mathrm{err}=44d\ell\)</span>：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n/d\)</span></th>
+<th><span class="math inline">\(H\)</span></th>
+<th>精确推出的 <span class="math inline">\(m\,\mathrm{rem}/\ell\)</span> 上界</th>
+<th>代码的界 <span class="math inline">\((d/n)\cdot44\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td>任意</td>
+<td><span class="math inline">\(44\)</span></td>
+<td><span class="math inline">\(44\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.75\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(58.3\)</span></td>
+<td><span class="math inline">\(58.7\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0.75\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+<td><span class="math inline">\(25.0\)</span></td>
+<td><span class="math inline">\(58.7\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.5\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(87\)</span></td>
+<td><span class="math inline">\(88\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0.5\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+<td><span class="math inline">\(-13\)</span>（矛盾）</td>
+<td><span class="math inline">\(88\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（表中“精确”一列算的是 <span class="math inline">\(\big((n-d)H+(n+3d)+40d\big)/n\)</span>；<span class="math inline">\(H=0\)</span> 时它比代码的界小 <span class="math inline">\((d-n)/n\)</span>，差别来自 <span class="math inline">\(n\ell\)</span> 与 <span class="math inline">\(d\ell\)</span>：代码在 <code>h_main</code> 里先把 <span class="math inline">\(n\ell\)</span> 放大成 <span class="math inline">\(d\ell\)</span>。）<span class="math inline">\(H\)</span> 巨大时“精确”一列变成负数，意思是：在 <span class="math inline">\(n&lt;d\)</span> 时，定理 C 的下界会比定理 A、B 的上界还大，除非 rem 是负的。注意 <span class="math inline">\(n/d=0.75\)</span>、<span class="math inline">\(0.5\)</span> 两行不满足定理 C 的前提 <span class="math inline">\(n\ge(1-4/b^2)d\)</span>，只是把同一个不等式当作纯算术来看 <span class="math inline">\(H\)</span> 的作用。真实情形 <span class="math inline">\(n\ge(1-4/b^2)d\)</span> 非常接近 <span class="math inline">\(d\)</span>，<span class="math inline">\((n-d)H\le0\)</span>，代码在 <code>h_main</code> 里直接丢掉它（连同 <span class="math inline">\((n-d)\ell\)</span>）。</p>
+<h3 id="s28-29">如果某一环弱一点</h3>
+<p>读懂一个证明的好办法，是问“哪一环可以放松、哪一环不能”。下面只做算术，不涉及代码之外的数学断言【推断：对证明结构的分析】。</p>
+<ul>
+<li><strong>定理 B 弱一点。</strong> 在 <code>star_inequality</code> 这一步里，族的大小只在 <code>h_half</code> 用到：假如定理 C 在 <span class="math inline">\(n\ge d/10\)</span> 时也成立，<code>h_half</code> 就变成 <span class="math inline">\(d\le10n\)</span>，最后得到 <span class="math inline">\(m\,\mathrm{rem}\le10\,|\mathrm{err}|\)</span>，只多一个常数，被 <span class="math inline">\(\ln b\)</span> 的一个幂轻松吸收；相消用的是 <span class="math inline">\(n\le d\)</span>，也不受影响。真正不能放松的是定理 C 自己的前提 <span class="math inline">\(n\ge(1-4/b^2)d\)</span>：补基的代价是 <span class="math inline">\(n&#39;\cdot(2x_1^2b^2+b)\)</span>，<span class="math inline">\(n&#39;\)</span> 一旦和 <span class="math inline">\(d\)</span> 同阶，这一项约为 <span class="math inline">\(d\,x_1^2b^2\)</span> 的常数倍；而误差单位 <span class="math inline">\(f\,a\ln^4b\)</span> 里 <span class="math inline">\(a=xb\)</span>、<span class="math inline">\(f\approx x^{11}\varphi(q_0)\)</span>，只是 <span class="math inline">\(b\)</span> 乘 <span class="math inline">\(x\)</span> 的一个多项式，比 <span class="math inline">\(b^2\)</span> 小得多（<span class="math inline">\(b\)</span> 是双重指数量级）。于是相消之后剩下的不再是 <span class="math inline">\(f\,a\ln^5b\)</span>，而是 <span class="math inline">\(x_1^2b^2\)</span> 量级，除以 <span class="math inline">\(a\,\#\Phi_b\)</span> 之后仍然大得没有意义。所以 B 的“几乎全部”是为 C 服务的。</li>
+<li><strong>定理 A 的误差大一点。</strong> 若长度界里的误差从 <span class="math inline">\(\ell=f\,a\ln^4b\)</span> 变成 <span class="math inline">\(f\,a\ln^{10}b\)</span>，最终是 <span class="math inline">\(R_{q_0}(x)\lesssim\varphi(q_0)\ln^{12}b/m\)</span>，指数变成 <span class="math inline">\(-\frac12+12\varepsilon\)</span>，结论不变，因为 <span class="math inline">\(\varepsilon\)</span> 本来就任意小。只要误差是 <span class="math inline">\(f\,a\)</span> 乘上 <span class="math inline">\(\ln b\)</span> 的<strong>固定</strong>次幂，就无关紧要。</li>
+<li><strong>主量差一点。</strong> 如果上界里的主量和下界里的主量不是同一个数，而是差了 <span class="math inline">\(\eta\cdot\)</span>主量，那么相消后会剩下至少 <span class="math inline">\(d\,\eta\,x^4f\,a\)</span> 量级的项（<code>le_mainAmount</code> 只给主量的下界 <span class="math inline">\(x^4f\,a\)</span>）；除以 <span class="math inline">\(m\,a\,\#\Phi_b\)</span> 后它约为 <span class="math inline">\(\eta\,x^{4}\varphi(q_0)\ln b/\sqrt x\)</span>，除非 <span class="math inline">\(\eta\)</span> 小于 <span class="math inline">\(x^{-7/2}\)</span> 左右，否则得到的界比 <span class="math inline">\(1\)</span> 还大，什么都推不出。这就是为什么 28.3 节要把主量和素数和的主项逐项对账，28.5 节要让 gain 精确相消，而不能只做“量级正确”的估计。</li>
+<li><strong><span class="math inline">\(m\)</span> 小一点。</strong> 见 28.9 节：<span class="math inline">\(m\)</span> 是唯一把余项摊薄的因子。</li>
+</ul>
+<p>一句话：误差可以粗到 <span class="math inline">\(\ln b\)</span> 的任意固定次幂，常数可以随便丢，但主量必须一分不差。</p>
+<h3 id="s28-30">误差表</h3>
+<p><code>MainInequality</code> 文件头的误差表（每维）【代码】：</p>
+<table>
+<thead>
+<tr class="header">
+<th>来源</th>
+<th>在哪里</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>size</td>
+<td>定理 A (a)</td>
+<td><span class="math inline">\(f\,a\ln^4b\)</span></td>
+</tr>
+<tr class="even">
+<td>index</td>
+<td>定理 A (b)、B</td>
+<td><span class="math inline">\(20\ln(1+2b^2)\cdot f\,a\ln^3b\)</span></td>
+</tr>
+<tr class="odd">
+<td>covolume</td>
+<td>定理 C</td>
+<td><span class="math inline">\(3f\,a\ln^4b\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>指数出现两次（<span class="math inline">\(2\delta\)</span>），表中是加倍后的量；<span class="math inline">\(4\ell+2\,\texttt{iPD}\)</span> 正是这三行之和。族有 <span class="math inline">\(n\ge d/2\)</span> 个成员，所以 <span class="math inline">\(m\,\mathrm{rem}\)</span> 至多是和的两倍，即 <span class="math inline">\(\le8f\,a\ln^4b+40\ln(1+2b^2)f\,a\ln^3b\approx88f\,a\ln^4b\le f\,a\ln^5b\)</span>（需要 <span class="math inline">\(\ln b\ge88\)</span> 左右，由尺度不等式保证）。</p>
+<h3 id="s28-31">什么消掉了，在哪里消掉</h3>
+<p>文件头的“What cancels, and where”清单一共六条【代码】，本章都已遇到：</p>
+<ol type="1">
+<li>主量，在上下界之间：<code>star_inequality</code> 的比较步（本节）。</li>
+<li>链的大小里的 <span class="math inline">\(\sum\mathrm{gain}_l\ln l\)</span>，对 <span class="math inline">\(\ln c_B\)</span>：<code>span_short_integralRamified_eq_top</code>（28.5 节第 4 步）。</li>
+<li>常数 <span class="math inline">\(c_1\)</span>，在周期 <span class="math inline">\(\Omega\)</span> 与期望值之间：<code>jetSize_sub_mainPrimeSum_le</code>（28.3 节）。</li>
+<li><span class="math inline">\(m\)</span> 次 lift 的超额 <span class="math inline">\(a\ln(\bar\kappa M\mathrm{rd}_E/2\pi)\)</span>，对 <span class="math inline">\(a\ln N\)</span>：<code>mul_jetSize_sub_mainPrimeSum_sub_le</code>（28.5 节第 1 步）。</li>
+<li>素数和的主项 <span class="math inline">\(\ln x\)</span>、<span class="math inline">\(\ln x_1\)</span>、<span class="math inline">\(c_1\)</span>，对期望值：<code>totalRemainder_eq</code>（28.3 节）。</li>
+<li>两个截断点之间一个依赖 <span class="math inline">\(q_0\)</span> 的常数：<code>sum_aPlaces_primeSum</code>（28.3 节，<span class="math inline">\(c_q\)</span> 项）。</li>
+</ol>
+<h2 id="s28-32">28.9 从主不等式到单侧上界：二分之一从哪里来</h2>
+<p>第 14 章 14.5 节已经列出 <code>OneSidedBound</code> 的三步。这里把算术全部摊开，并回答视频 2:11:24 的问题“二分之一从哪里来”。</p>
+<h3 id="s28-33">第一步：除以 <span class="math inline">\(m\,a\,\#\Phi_b\)</span></h3>
+<p>由 28.3 节的方框公式解出 <span class="math inline">\(R_{q_0}(x)\)</span>： <span class="math display">\[R_{q_0}(x)=\frac{\mathrm{rem}}{a\,\#\Phi_b}+R_{q_0}(x_1)-\frac{\#\Phi_a}{\#\Phi_b}R_1(x_1).\]</span> 主不等式给 <span class="math inline">\(\mathrm{rem}\le f\,a\ln^5b/m\)</span>。再用 <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span>（<code>f_eq_card_aPlaces_mul</code>）和 <span class="math inline">\(\#\Phi_a\le\#\Phi_b\ln b\)</span>（b-place 至少有 <span class="math inline">\(T/\ln b\)</span> 个，<code>towerDeg_le_card_bPlaces_mul</code>）【代码】： <span class="math display">\[\frac{\mathrm{rem}}{a\,\#\Phi_b}\le\frac{\#\Phi_a\varphi(q_0)\ln^5b}{m\,\#\Phi_b}\le\frac{\varphi(q_0)\ln^6b}m .\]</span> 这就是 <code>Data.primeRemainder_le</code>【代码】： <span class="math display">\[R_{q_0}(x)\le\frac{\varphi(q_0)\ln^6b}{m}+|R_{q_0}(x_1)|+\ln b\cdot|R_1(x_1)|.\]</span> <span class="math inline">\(a\)</span> 消掉了，<span class="math inline">\(f\)</span> 换成了 <span class="math inline">\(\varphi(q_0)\)</span>，多出来的一个 <span class="math inline">\(\ln b\)</span> 是 b-place 稀疏的代价。</p>
+<h3 id="s28-34">第二步：代入尺度</h3>
+<p><code>eventually_primeRemainder_natCast_le</code>【代码】取数据使 <span class="math inline">\(\ln b\le2x^\varepsilon\)</span>、<span class="math inline">\(m\ge\sqrt x\)</span>、<span class="math inline">\(\ln x_1\ge x^{\varepsilon/12}\)</span>（<code>eventually_exists_data_scales</code>）。</p>
+<ul>
+<li><strong>第一项：</strong><span class="math inline">\(\varphi(q_0)\frac{(2x^\varepsilon)^6}{\sqrt x}=64\varphi(q_0)\,x^{-1/2+6\varepsilon}\)</span>。这里 <span class="math inline">\(64=2^6\)</span>，<span class="math inline">\(6\varepsilon\)</span> 来自 <span class="math inline">\(\ln^6b\)</span>，<span class="math inline">\(-\frac12\)</span> 来自 <span class="math inline">\(m\ge\sqrt x\)</span>。</li>
+<li><strong>后两项：</strong>素数定理（<code>eventually_abs_primeRemainder_le</code>：<span class="math inline">\(|R_q(y)|\le(\ln y)^{-B}\)</span> 对任意 <span class="math inline">\(B\)</span>）在 <span class="math inline">\(y=x_1\)</span> 处，取 <span class="math inline">\(B\ge24/\varepsilon\)</span>，得 <span class="math inline">\(|R(x_1)|\le(x^{\varepsilon/12})^{-B}\le x^{-2}\)</span>（<code>eventually_abs_primeRemainder_exp_le</code>）【代码】。于是后两项 <span class="math inline">\(\le x^{-2}+2x^\varepsilon x^{-2}\le3x^{-1/2+6\varepsilon}\)</span>。</li>
+</ul>
+<p>合起来：<span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)\,x^{-1/2+6\varepsilon}\)</span>。</p>
+<h3 id="s28-35">二分之一从哪里来</h3>
+<p>把第一项拆开看： <span class="math display">\[\underbrace{\varphi(q_0)}_{\text{常数}}\cdot\underbrace{\ln^6b}_{\le64x^{6\varepsilon}}\cdot\underbrace{\frac1m}_{\le x^{-1/2}} .\]</span> <span class="math inline">\(\ln^6b\)</span> 只贡献任意小的 <span class="math inline">\(x^{6\varepsilon}\)</span>；<strong>所有的节省都来自 <span class="math inline">\(\frac1m\)</span></strong>。主不等式的形状是 <span class="math inline">\(m\cdot\mathrm{rem}\le(\text{与 }m\text{ 无关的误差})\)</span>：主量随 <span class="math inline">\(m\)</span> 线性增长并且被精确消掉，而误差 <span class="math inline">\(f\,a\ln^5b\)</span> 不随 <span class="math inline">\(m\)</span> 增长。所以 lift 做得越多，余项被摊得越薄。如果只做一次 lift（<span class="math inline">\(m=1\)</span>），第一项是 <span class="math inline">\(\varphi(q_0)\ln^6b\approx x^{6\varepsilon}\)</span>，比 <span class="math inline">\(1\)</span> 还大，什么也推不出。证明取 <span class="math inline">\(m\)</span> 为不小于 <span class="math inline">\(\sqrt x\)</span> 的最小的 <span class="math inline">\(2\)</span> 的幂，于是指数恰是 <span class="math inline">\(-\frac12+6\varepsilon\)</span>。GRH 需要的正是“对任意 <span class="math inline">\(\beta&gt;\frac12\)</span>，<span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span>”（第 14 章 14.5 节），取 <span class="math inline">\(6\varepsilon&lt;\beta-\frac12\)</span> 即可。</p>
+<p>为什么 <span class="math inline">\(m\)</span> 取 <span class="math inline">\(\sqrt x\)</span> 而不是更大？参数表里许多量是用 <span class="math inline">\(m\)</span> 定义的：<span class="math inline">\(2^s=m^{22}\)</span> 决定了域 <span class="math inline">\(E\)</span> 的大小，<span class="math inline">\(\ln N\approx m\ln b\)</span>，链的秩 <span class="math inline">\(n_m=k+m(t+1)\)</span>。代码只规定了 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span> 并验证一切误差都可控，没有讨论更大的 <span class="math inline">\(m\)</span> 是否可行。本书不猜测这一点；我们只指出，指数 <span class="math inline">\(\frac12\)</span> 在证明里的<strong>直接</strong>来源就是除以 <span class="math inline">\(m\)</span> 这一步【代码：<code>OneSidedBound</code> 的 <code>h_main</code> 与 GUIDE 第 3 节“the exponent comes from <span class="math inline">\(\log^6b/m\)</span> with <span class="math inline">\(\log b\le2x^\varepsilon\)</span>”】。</p>
+<div class="widget" data-wid="ch28-half"><div class="wcap">交互演示：二分之一的算术：调 ε 和 m 的指数 θ（m ≈ x^θ），看三项各自的 x 指数与最终指数；θ = 1/2 时得到 −1/2 + 6ε<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>上界</th>
+<th><span class="math inline">\(x\)</span> 的指数（<span class="math inline">\(\varepsilon=0.005\)</span>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\varphi(q_0)\ln^6b/m\)</span></td>
+<td><span class="math inline">\(64\varphi(q_0)x^{6\varepsilon}/x^{1/2}\)</span></td>
+<td><span class="math inline">\(-0.47\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lvert R_{q_0}(x_1)\rvert\)</span></td>
+<td><span class="math inline">\(x^{-2}\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\ln b\,\lvert R_1(x_1)\rvert\)</span></td>
+<td><span class="math inline">\(2x^{\varepsilon-2}\)</span></td>
+<td><span class="math inline">\(-1.995\)</span></td>
+</tr>
+<tr class="even">
+<td>合计</td>
+<td><span class="math inline">\((64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span></td>
+<td><span class="math inline">\(-0.47\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s28-36">最后一小段</h3>
+<p>从整数 <span class="math inline">\(x\)</span> 到实数 <span class="math inline">\(y\)</span> 用 <span class="math inline">\(R_q(y)-R_q(\lfloor y\rfloor)\le26/y\)</span>，常数 <span class="math inline">\(64\varphi(q_0)+3\)</span> 吸收进 <span class="math inline">\(y^\delta\)</span>（取 <span class="math inline">\(7\delta\le\varepsilon\)</span>），得到 <code>eventually_primeRemainder_le_rpow</code>：<span class="math inline">\(R_{q_0}(y)\le y^{-1/2+\varepsilon}\)</span>；然后第 14 章的判据给出 <code>grh</code>（第 14 章 14.5 节）【代码】。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章在证明、视频、教程与代码中的位置）</span></div>
+<ul>
+<li>【代码】<code>New/Reduction/PrimeSums</code>（<code>mainAmount</code>、<code>mainPrimeSum</code>、<code>totalRemainder</code>、<code>totalRemainder_eq</code>、<code>sum_aPlaces_primeSum</code>、<code>jetSize_mem_Icc</code>、<code>le_mainAmount</code>）；<code>New/Reduction/IntegralTargetForms</code>（<code>targetLattice</code>）；<code>New/Reduction/ShortAndEnough</code>（定理 A、B）；<code>New/Determinant/Twist/LongForms</code>（定理 C）；<code>New/Reduction/MainInequality</code>（<code>star_inequality</code>）；<code>New/Reduction/OneSidedBound</code>（<code>Data.primeRemainder_le</code>、<code>eventually_primeRemainder_natCast_le</code>、<code>grh</code>）；<code>New/UpperBound/Size/{ShortColumns, ArchimedeanSize}</code>、<code>New/UpperBound/Divisibility/LocalDivisibility</code>、<code>New/Spanning/SecondMoment/SpanningTheorem</code>；参数在 <code>New/Reduction/Data/{AdmissibleData, Magnitudes, Existence, LevelAndTwists, Sizes}</code>。</li>
+<li>视频：第三章 1:25:15–1:46:11（素数和变成可除性，28.3 节）；第四章 1:50:18–2:12:53（本章的总纲）；第六章 2:41:21（定理 A）；第七章 3:02:10（定理 B）；第八、九章 3:28:33、3:51:09（定理 C）。</li>
+<li>GRH 教程第 5 章（单侧判据）是第 14 章的内容；本章的格论语言来自教程第二篇（第 6–13 章），见第 15–17 章。</li>
+<li>【推断】28.3 节对 <code>FrobeniusCongruence</code> 与伙伴位的解读、28.5 节对“碰撞”的解读、28.6 节贪心的简化计数，是我们对代码的理解，读者应以文件原文为准。</li>
+<li>后续：第 29 章自上而下回放整条链（从 <code>grh</code> 倒推到每一个输入），并给出 <code>grh-lean</code> 的阅读路线；本章 28.1 节的地图是它的起点。</li>
+</ul>
+</div>
+<h2 id="s28-37">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>地图</strong>：素数和 <span class="math inline">\(\to\)</span> 可除性（Legendre 公式的变形 + 惰性素数处的同余）<span class="math inline">\(\to\)</span> 扭格里的整性 <span class="math inline">\(\to\)</span> 乘积公式的夹逼 <span class="math inline">\(\to\)</span> 主不等式 <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span> <span class="math inline">\(\to\)</span> <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span> <span class="math inline">\(\to\)</span> 判据 <span class="math inline">\(\to\)</span> <code>grh</code>。</li>
+<li><strong>参数</strong>：<span class="math inline">\(m\approx\sqrt x\)</span>、<span class="math inline">\(r\approx x^5\)</span>、<span class="math inline">\(f\approx x^{11}\)</span> 是多项式量级；<span class="math inline">\(x_1=\exp(x^{\varepsilon/6})\)</span>、<span class="math inline">\(\ln b\approx x^\varepsilon\)</span>、<span class="math inline">\(M\approx b^{21}\)</span>、<span class="math inline">\(\ln N\approx m\ln b\)</span> 是双重指数量级。五条尺度不等式让所有比较变成线性问题。</li>
+<li><strong>素数变成可除性</strong>：<span class="math inline">\(s_{\mathrm{fin}}(y,\sigma)=\sum_p2\ln p\cdot s_p(y,\sigma)\)</span>，<span class="math inline">\(s_p\)</span> 是只数奇数次幂、减去伙伴位阈值的 Legendre 和；分裂素数没有保证的可除性，这就是权 <span class="math inline">\(1-\chi_K\)</span> 的来历。对 a-place 求和，b-place <span class="math inline">\(\equiv-1\)</span> 恰好筛出 <span class="math inline">\(\nu\equiv1\pmod{q_0}\)</span>，得到 <span class="math inline">\(\mathrm{rem}=a(\#\Phi_b(R_{q_0}(x)-R_{q_0}(x_1))+\#\Phi_aR_1(x_1))\)</span>。</li>
+<li><strong>定理 A</strong>：seesaw 把下链换成上链；上链的大小 <span class="math inline">\(\le\)</span> 主量 <span class="math inline">\(-m\,\)</span>rem <span class="math inline">\(+2\sum\mathrm{gain}\ln p+\)</span>误差；可除性 gain<span class="math inline">\((p)\)</span> 在每个素数处成立（例外素数用 Hecke 算子的初等因子）；乘 <span class="math inline">\(c_B\)</span> 除掉可除性，gain 精确相消。</li>
+<li><strong>定理 B</strong>：二阶矩小 + 近等距 <span class="math inline">\(\Rightarrow\)</span> 一个平移铺开一半；贪心挑 <span class="math inline">\(O(\frac{d}{D_X}\ln b)\)</span> 个平移张成几乎全部目标；目标维数在定号空间上数（迹公式比较重数）。</li>
+<li><strong>定理 C</strong>：补基 + 正则扭族 + 链行列式拆成 <span class="math inline">\(L\)</span> 值比与单次 lift + 高度相加；下界 <span class="math inline">\(c+2\delta\ge d(\text{主量}-3f\,a\ln^4b)\)</span>。</li>
+<li><strong>主不等式</strong>：上下界都含 <span class="math inline">\(d\cdot\)</span>主量，靠 <span class="math inline">\(n\le d\)</span> 与主量 <span class="math inline">\(\ge0\)</span> 精确相消。<strong>二分之一</strong>来自除以 <span class="math inline">\(m\ge\sqrt x\)</span>；<span class="math inline">\(\ln^6b\)</span> 只贡献 <span class="math inline">\(x^{6\varepsilon}\)</span>。</li>
+</ul>
+</div>
+<h2 id="s28-38">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用 Legendre 公式计算 <span class="math inline">\(v_3\binom{100}{50}\)</span> 和 <span class="math inline">\(v_7\binom{100}{50}\)</span>，并验证 <span class="math inline">\(3^{v_3}\le100\)</span>。</li>
+<li>（大小下界 + 可除性上界）由 <span class="math inline">\(\binom{2n}n\ge\frac{4^n}{2n+1}\)</span> 和 <span class="math inline">\(p^{v_p(\binom{2n}n)}\le2n\)</span>，证明 <span class="math inline">\(\pi(2n)\ge\dfrac{2n\ln2-\ln(2n+1)}{\ln(2n)}\)</span>。与 28.3 节的玩具比较：这里哪一边给的是上界，哪一边给的是下界？</li>
+<li>取 <span class="math inline">\(d=7\)</span>。对 <span class="math inline">\(\nu=2,3,9,27,7,49,13\)</span> 分别计算 <span class="math inline">\(\Lambda(\nu)(1-\chi_K(\nu))\)</span> 和 <span class="math inline">\(2\ln p\cdot v(\pi_p)\cdot\mathbf 1_{e\in I_p}\)</span>（<span class="math inline">\(\nu=p^e\)</span>），验证两者相等。</li>
+<li>取 <span class="math inline">\(p=5\)</span>（对 <span class="math inline">\(d=7\)</span> 惰性）、<span class="math inline">\(y=2000\)</span>、阈值恒为 <span class="math inline">\(w=20\)</span>，计算 <span class="math inline">\(s_p(y,\sigma)\)</span>，并与 <span class="math inline">\(v_5(2000!)\)</span> 比较。</li>
+<li>从 <span class="math inline">\(R_q(z)=\sum_{n\le z}\lambda(n)(\frac1n-\frac1z)-\frac{\ln z}{\varphi(q)}-c_q\)</span>（<span class="math inline">\(\lambda=\mathbf 1_{n\equiv1\,(q)}\Lambda_K\)</span>）出发，证明：对 <span class="math inline">\(0&lt;z\le A\)</span>，<span class="math inline">\(\sum_{n\le A,\,n\equiv1\,(q)}\Lambda_K(n)(\frac An-\frac Az)_+=A\big(R_q(z)+\frac{\ln z}{\varphi(q)}+c_q\big)\)</span>。</li>
+<li>设 <span class="math inline">\(f=\#\Phi_a\varphi(q_0)\)</span>，权在 <span class="math inline">\(\#\Phi_b\)</span> 个位上是 <span class="math inline">\(a/x\)</span>、其余位上是 <span class="math inline">\(a/x_1\)</span>。证明 <span class="math inline">\(\#\Phi_a\,s_{\mathrm{main}}=a\big(\#\Phi_a(\ln x_1+c_1)+\#\Phi_b\frac{\ln(x/x_1)}{\varphi(q_0)}\big)\)</span>。</li>
+<li>用定义展开，验证记账恒等式 主量 <span class="math inline">\(-m\,\mathrm{rem}+2\sum_p\mathrm{gain}_p\ln p=m\,\#\Phi_a\,s_{\mathrm{main}}+mk\sum_\tau s_\infty(\kappa(\tau))\)</span>（可以把 <span class="math inline">\(2\sum\mathrm{gain}_p\ln p=m\sum_{\Phi_a}s_{\mathrm{fin}}(a,\tau)+mk\sum_\tau s_{\mathrm{fin}}(\kappa(\tau),\tau)\)</span> 当作已知）。</li>
+<li>（相消）设 <span class="math inline">\(d(H-3\ell)\le n(H-m\,\mathrm{rem}+\ell)+2dI\)</span>，<span class="math inline">\(0&lt;n\le d\)</span>。(a) 若 <span class="math inline">\(H+\ell\ge0\)</span>，证明 <span class="math inline">\(n\cdot m\,\mathrm{rem}\le d(4\ell+2I)\)</span>。(b) 举一个 <span class="math inline">\(H+\ell&lt;0\)</span> 的数值例子，说明 (a) 的结论可以不成立。</li>
+<li>（二分之一）假设能取 <span class="math inline">\(m=x^\theta\)</span>，其余不变。<span class="math inline">\(R_{q_0}(x)\)</span> 的上界的指数是多少？<span class="math inline">\(\theta\)</span> 至少要多大，这个上界才趋于 <span class="math inline">\(0\)</span>？如果 <span class="math inline">\(\ln b\)</span> 只能取到 <span class="math inline">\(x^{1/10}\)</span>，结论会怎样？</li>
+<li>★（定理 C 的合账）从 <span class="math inline">\(0\le c+2\delta+n&#39;(2x_1^2b^2+b)+d(b+f\,a\ln^4b-H)\)</span>、<span class="math inline">\(n&#39;(2x_1^2b^2+b)\le db\)</span> 和 <span class="math inline">\(b\le f\,a\ln^4b\)</span> 推出 <span class="math inline">\(c+2\delta\ge d(H-3f\,a\ln^4b)\)</span>。再证明补基代价的不等式：若 <span class="math inline">\(n\ge(1-4/b^2)d\)</span>、<span class="math inline">\(d=n+n&#39;\)</span>、<span class="math inline">\(4(2x_1^2+b^{-1})\le b\)</span>，则 <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le db\)</span>。</li>
+<li>★（贪心）设对任意子空间 <span class="math inline">\(F\)</span>（维数 <span class="math inline">\(\alpha d\)</span>）总有平移 <span class="math inline">\(s\)</span> 使 <span class="math inline">\(s\mathfrak p(\text{src})\)</span> 模 <span class="math inline">\(F\)</span> 的秩 <span class="math inline">\(\ge\frac{1-\alpha}2D_X\)</span>。证明挑 <span class="math inline">\(j\)</span> 个平移后缺口 <span class="math inline">\(u_j\le(1-\frac{D_X}{2d})^j\)</span>，并求使 <span class="math inline">\(u_j\le b^{-2}\)</span> 的 <span class="math inline">\(j\)</span> 的一个上界。</li>
+<li>（二维夹逼玩具）设 <span class="math inline">\(L_5=\{(u,v)\in\mathbb Z^2:u\equiv2v\pmod5\}\)</span>。(a) 证明 <span class="math inline">\((5,0)\)</span> 与 <span class="math inline">\((2,1)\)</span> 是 <span class="math inline">\(L_5\)</span> 的一组基，从而 <span class="math inline">\([\mathbb Z^2:L_5]=5\)</span>。(b) 证明 <span class="math inline">\(L_5\)</span> 中任意两个线性无关向量满足 <span class="math inline">\(|y_1|^2|y_2|^2\ge25\)</span>，并求 <span class="math inline">\(L_5\)</span> 中的最短非零向量。(c) 在这个玩具里，什么扮演“主量”，什么扮演定理 A 的“短”？</li>
+</ol>
+</div>
+<h2 id="s28-39">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(v_3\)</span>：<span class="math inline">\(\lfloor100/3\rfloor-2\lfloor50/3\rfloor=33-32=1\)</span>，<span class="math inline">\(\lfloor100/9\rfloor-2\lfloor50/9\rfloor=11-10=1\)</span>，<span class="math inline">\(\lfloor100/27\rfloor-2\lfloor50/27\rfloor=3-2=1\)</span>，<span class="math inline">\(\lfloor100/81\rfloor-2\lfloor50/81\rfloor=1-0=1\)</span>，合计 <span class="math inline">\(4\)</span>，<span class="math inline">\(3^4=81\le100\)</span>。<span class="math inline">\(v_7\)</span>：<span class="math inline">\(\lfloor100/7\rfloor-2\lfloor50/7\rfloor=14-14=0\)</span>，<span class="math inline">\(\lfloor100/49\rfloor-2\lfloor50/49\rfloor=2-2=0\)</span>，所以 <span class="math inline">\(v_7=0\)</span>（python 分解 <span class="math inline">\(\binom{100}{50}\)</span> 确认 <span class="math inline">\(3^4\,\|\,\binom{100}{50}\)</span>、<span class="math inline">\(7\nmid\binom{100}{50}\)</span>）。</li>
+<li>每个 <span class="math inline">\(p^{v_p}\le2n\)</span>，所以 <span class="math inline">\(\binom{2n}n=\prod_{p\le2n}p^{v_p}\le(2n)^{\pi(2n)}\)</span>；又 <span class="math inline">\(\binom{2n}n\)</span> 是 <span class="math inline">\(2n+1\)</span> 个二项式系数中最大的，<span class="math inline">\(\ge4^n/(2n+1)\)</span>。取对数即得。这里<strong>大小给下界</strong>（<span class="math inline">\(\binom{2n}n\)</span> 很大），<strong>可除性给上界</strong>（每个素数贡献不超过 <span class="math inline">\(2n\)</span>），结论是素数<strong>个数的下界</strong>；28.3 节的玩具正相反：大小给上界，可除性给下界，结论是素数和的上界。GRH 证明是后一种形状。</li>
+<li><span class="math inline">\(\nu=2\)</span>：<span class="math inline">\(2\)</span> 分裂，两边都是 <span class="math inline">\(0\)</span>。<span class="math inline">\(\nu=3\)</span>：<span class="math inline">\(3\)</span> 惰性、<span class="math inline">\(e=1\)</span> 奇，<span class="math inline">\(2\ln3=2.197\)</span>。<span class="math inline">\(\nu=9\)</span>：<span class="math inline">\(e=2\)</span> 偶，<span class="math inline">\(0\)</span>。<span class="math inline">\(\nu=27\)</span>：<span class="math inline">\(2\ln3\)</span>。<span class="math inline">\(\nu=7,49\)</span>：<span class="math inline">\(p=d\)</span>，左边 <span class="math inline">\(\ln7\cdot1=1.946\)</span>，右边 <span class="math inline">\(2\ln7\cdot\frac12\)</span>。<span class="math inline">\(\nu=13\)</span>：<span class="math inline">\(13\)</span> 惰性（<span class="math inline">\(13\equiv6\pmod7\)</span> 是非剩余），<span class="math inline">\(2\ln13=5.130\)</span>。python 核对一致。</li>
+<li>奇数次幂：<span class="math inline">\(2000/5-20=380\)</span>，<span class="math inline">\(2000/125-20=-4\to0\)</span>，所以 <span class="math inline">\(s_5=380\)</span>。<span class="math inline">\(v_5(2000!)=400+80+16+3=499\)</span>。</li>
+<li><span class="math inline">\(n\le z\)</span> 时 <span class="math inline">\((\frac An-\frac Az)_+=A(\frac1n-\frac1z)\)</span>；<span class="math inline">\(z&lt;n\le A\)</span> 时为 <span class="math inline">\(0\)</span>。所以左边 <span class="math inline">\(=A\sum_{n\le z}\lambda(n)(\frac1n-\frac1z)\)</span>，再用 <span class="math inline">\(R_q\)</span> 的定义。</li>
+<li><span class="math inline">\(\sum_\tau\ln\kappa(\tau)=f\ln\frac a{x_1}-\#\Phi_b\ln\frac x{x_1}\)</span>（b-place 上 <span class="math inline">\(\ln\frac ax=\ln\frac a{x_1}-\ln\frac x{x_1}\)</span>）。代入 <span class="math inline">\(s_{\mathrm{main}}=a(\ln a-\frac1f\sum\ln\kappa+c_1)=a(\ln x_1+\frac{\#\Phi_b}f\ln\frac x{x_1}+c_1)\)</span>，乘 <span class="math inline">\(\#\Phi_a\)</span> 并用 <span class="math inline">\(\#\Phi_a/f=1/\varphi(q_0)\)</span>。</li>
+<li>左边 <span class="math inline">\(=mk\sum_\tau(s_\infty(\kappa)-s_{\mathrm{fin}}(\kappa))-m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+m\#\Phi_as_{\mathrm{main}}+m\sum_{\Phi_a}s_{\mathrm{fin}}(a)+mk\sum_\tau s_{\mathrm{fin}}(\kappa)\)</span>，<span class="math inline">\(s_{\mathrm{fin}}\)</span> 两两抵消。</li>
+<li><ol type="a">
+<li>见 28.8 节“相消这一步”。(b) 取 <span class="math inline">\(d=2\)</span>、<span class="math inline">\(n=1\)</span>、<span class="math inline">\(\ell=1\)</span>、<span class="math inline">\(I=0\)</span>、<span class="math inline">\(H=-10\)</span>：条件变成 <span class="math inline">\(-26\le-9-m\,\mathrm{rem}\)</span>，即 <span class="math inline">\(m\,\mathrm{rem}\le17\)</span>，而 (a) 的结论是 <span class="math inline">\(m\,\mathrm{rem}\le8\)</span>。取 <span class="math inline">\(m\,\mathrm{rem}=10\)</span> 满足条件却违反结论。</li>
+</ol></li>
+<li>第一项变成 <span class="math inline">\(64\varphi(q_0)x^{6\varepsilon-\theta}\)</span>，指数 <span class="math inline">\(-\theta+6\varepsilon\)</span>；趋于 <span class="math inline">\(0\)</span> 需要 <span class="math inline">\(\theta&gt;6\varepsilon\)</span>，但要得到 GRH 需要指数 <span class="math inline">\(&lt;-\frac12+\)</span>任意小，即 <span class="math inline">\(\theta\ge\frac12\)</span>。若 <span class="math inline">\(\ln b\approx x^{1/10}\)</span>，第一项是 <span class="math inline">\(x^{6/10-\theta}\)</span>，<span class="math inline">\(\theta=\frac12\)</span> 时反而发散：这说明 <span class="math inline">\(\ln b\)</span> 必须是 <span class="math inline">\(x\)</span> 的任意小次幂（<span class="math inline">\(\varepsilon\to0\)</span>），这正是数据里 <span class="math inline">\(\ln b\approx x^\varepsilon\)</span> 的作用。</li>
+<li>第一部分：<span class="math inline">\(c+2\delta\ge-db-db-d\,f\,a\ln^4b+dH\ge dH-3d\,f\,a\ln^4b\)</span>。第二部分：<span class="math inline">\(n&#39;=d-n\le\frac4{b^2}d\)</span>，所以 <span class="math inline">\(n&#39;(2x_1^2b^2+b)\le\frac4{b^2}d(2x_1^2b^2+b)=d\cdot4(2x_1^2+b^{-1})\le db\)</span>（这是 <code>mul_completion_cost_le</code> 的证明）。</li>
+<li>新缺口 <span class="math inline">\(u&#39;=1-\frac{\dim F+\text{新增秩}}d\le u-\frac{uD_X}{2d}\)</span>，归纳。<span class="math inline">\((1-\frac{D_X}{2d})^j\le e^{-jD_X/(2d)}\le b^{-2}\)</span> 当 <span class="math inline">\(j\ge\frac{4d}{D_X}\ln b\)</span>。于是 <span class="math inline">\(\#t\cdot D_X\approx4d\ln b\approx2d\ln(1+2b^2)\)</span>，与定理 B 的 <span class="math inline">\(5d\ln(1+2b^2)\)</span> 同阶（代码的常数更大，因为它还要处理 <span class="math inline">\(3\varepsilon_0\)</span> 的误差）。</li>
+<li><ol type="a">
+<li><span class="math inline">\((u,v)\in L_5\)</span> 时 <span class="math inline">\(u-2v=5k\)</span>，所以 <span class="math inline">\((u,v)=k(5,0)+v(2,1)\)</span>；两者的行列式是 <span class="math inline">\(5\cdot1-0\cdot2=5\)</span>。(b) 两个线性无关向量的行列式是 <span class="math inline">\(\det\)</span> 基 <span class="math inline">\(=5\)</span> 的非零整数倍，Hadamard 给出 <span class="math inline">\(25\le\det^2\le|y_1|^2|y_2|^2\)</span>。最短非零向量是 <span class="math inline">\(\pm(2,1)\)</span>、<span class="math inline">\(\pm(1,-2)\)</span>，平方长度 <span class="math inline">\(5\)</span>（python 枚举确认）。(c) “主量”是可除性带来的下界 <span class="math inline">\(2\ln5\)</span>（被迫的长度）；“短”是有人声称的 <span class="math inline">\(\ln|y_1|^2+\ln|y_2|^2\)</span> 的上界。若上界小于 <span class="math inline">\(2\ln5\)</span>，就矛盾。</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch27.html">← 第 27 章 Langlands 纲领鸟瞰</a><span></span><a href="ch29.html">第 29 章 全证明回放与 grh-lean 阅读指南 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch28.js"></script><script>GRHW.mountAll()</script></body></html>

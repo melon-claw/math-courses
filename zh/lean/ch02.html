@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 函数与定义：fun、def 与隐式参数 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="cur" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 2 章</div><h1>函数与定义：fun、def 与隐式参数</h1></div><nav class="ltoc"><a href="#s2-1">2.1 匿名函数</a><a href="#s2-2">2.2 用 def 给函数起名字</a><a href="#s2-3">2.3 多个参数：返回函数的函数</a><a href="#s2-4">2.4 隐式参数</a><a href="#s2-5">2.5 递归与模式匹配</a><a href="#s2-6">2.6 局部定义与条件</a><a href="#s2-7">2.7 在 grh-lean 里认出函数</a><a href="#s2-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>会写匿名函数 <code>fun x ↦ …</code>，会把函数作用到参数上。</li>
+<li>会用 <code>def</code> 定义函数，读懂 <code>ℕ → ℕ → ℕ</code> 这种类型，理解“多参数函数就是返回函数的函数”。</li>
+<li>认识三种括号：显式参数 <code>( )</code>、隐式参数 <code>{ }</code>、实例参数 <code>[ ]</code>。</li>
+<li>会用模式匹配定义递归函数。</li>
+<li>前置：第 1 章。</li>
+</ul>
+</div>
+<p><code>grh-lean</code> 的 <code>Main.lean</code> 最后一行是这样的：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> LFunction_eq_zero_re_of_isPrimitive : PrimitiveDirichletLZerosOnLine :=</span><span class="ln" data-l="2">  <span class="k">fun</span> N _ χ _ ↦ LFunction_eq_zero_re N χ</span></code></pre></div>
+<p>这是一个定理，可它的证明却是一个 <code>fun</code>，也就是一个函数。这一章先把函数本身讲清楚；下一章你会明白，为什么一个定理的证明可以是一个函数。</p>
+<h2 id="s2-1">2.1 匿名函数</h2>
+<p>数学里写 <span class="math inline">\(x\mapsto x^2+1\)</span>，Lean 里写 <code>fun x ↦ x ^ 2 + 1</code>。<code>fun</code> 是关键字，<code>↦</code>（输入 <code>\mapsto</code>）也可以写成 <code>=&gt;</code>，两者完全一样。<code>grh-lean</code> 用 <code>↦</code>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28fun%20x%20%E2%86%A6%20x%20%5E%202%20%2B%201%29%205%0A%23check%20fun%20x%20%E2%86%A6%20x%20%5E%202%20%2B%201%0A%23check%20fun%20%28x%20%3A%20%E2%84%9D%29%20%E2%86%A6%20x%20%5E%202%20%2B%201" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="k">fun</span> x ↦ x ^ <span class="n">2</span> + <span class="n">1</span>) <span class="n">5</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">fun</span> x ↦ x ^ <span class="n">2</span> + <span class="n">1</span></span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">fun</span> (x : ℝ) ↦ x ^ <span class="n">2</span> + <span class="n">1</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 26
+第 2 行 ▸ fun x =&gt; x ^ 2 + 1 : ℕ → ℕ
+第 3 行 ▸ fun x =&gt; x ^ 2 + 1 : ℝ → ℝ</pre></div></div>
+<p>两件事值得注意。</p>
+<p><strong>函数作用不用括号。</strong> 把函数 <code>f</code> 作用到 <code>5</code> 上，Lean 写 <code>f 5</code>，而不是 <code>f(5)</code>。括号只用于分组：<code>f (x + 1)</code> 是把 <code>f</code> 作用到 <code>x + 1</code> 上，而 <code>f x + 1</code> 是 <code>(f x) + 1</code>。函数作用比任何运算符结合得都紧。</p>
+<p><strong>箭头 <code>→</code> 是函数的类型。</strong> <code>ℕ → ℕ</code> 是“从自然数到自然数的函数”构成的类型。第二行没有说 <code>x</code> 是什么类型，Lean 就默认它是自然数；第三行标注了 <code>(x : ℝ)</code>，得到的是 <code>ℝ → ℝ</code>。</p>
+<p>还有一种更短的写法：<code>(· ^ 2)</code> 表示 <code>fun x ↦ x ^ 2</code>，中间的圆点 <code>·</code>（输入 <code>\.</code>）代表“参数放在这里”。读 Mathlib 代码时偶尔会遇到。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28%C2%B7%20%5E%202%29%207%0A%23eval%20%28%C2%B7%20%2B%2010%29%207" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (· ^ <span class="n">2</span>) <span class="n">7</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (· + <span class="n">10</span>) <span class="n">7</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 49
+第 2 行 ▸ 17</pre></div></div>
+<h2 id="s2-2">2.2 用 def 给函数起名字</h2>
+<p><code>def</code> 定义一个有名字的东西。下面三种写法定义的是同一个函数：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20square%20%28x%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%20x%20%5E%202%0Adef%20square%27%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%20%3A%3D%20fun%20x%20%E2%86%A6%20x%20%5E%202%0Adef%20square%27%27%20%3A%3D%20fun%20%28x%20%3A%20%E2%84%95%29%20%E2%86%A6%20x%20%5E%202%0A%0A%23eval%20square%2012%0A%23eval%20square%27%2012%0A%23check%20square" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> square (x : ℕ) : ℕ := x ^ <span class="n">2</span></span><span class="ln" data-l="2"><span class="k">def</span> square&#x27; : ℕ → ℕ := <span class="k">fun</span> x ↦ x ^ <span class="n">2</span></span><span class="ln" data-l="3"><span class="k">def</span> square&#x27;&#x27; := <span class="k">fun</span> (x : ℕ) ↦ x ^ <span class="n">2</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#eval</span> square <span class="n">12</span></span><span class="ln" data-l="6"><span class="h">#eval</span> square&#x27; <span class="n">12</span></span><span class="ln" data-l="7"><span class="h">#check</span> square</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 5 行 ▸ 144
+第 6 行 ▸ 144
+第 7 行 ▸ square (x : ℕ) : ℕ</pre></div></div>
+<p>读第一行：<code>def</code> 名字 <code>square</code>，参数 <code>(x : ℕ)</code>，冒号后是<strong>返回值的类型</strong> <code>ℕ</code>，<code>:=</code> 后是定义。这个“名字、参数、冒号、类型、<code>:=</code>、内容”的格式，就是 Lean 里所有声明的格式。下一章你会看到，定理也是一模一样的格式，只不过“类型”换成了命题，“内容”换成了证明。</p>
+<p>名字里可以带撇号 <code>'</code>，<code>square'</code> 读作 square prime，是一个和 <code>square</code> 不同的名字。Mathlib 常用撇号表示“同一结论的变体”。</p>
+<h2 id="s2-3">2.3 多个参数：返回函数的函数</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20add%20%28x%20y%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%20x%20%2B%20y%0A%0A%23check%20add%0A%23check%20add%203%0A%23eval%20add%203%204%0A%23eval%20%28add%203%29%204" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> add (x y : ℕ) : ℕ := x + y</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#check</span> add</span><span class="ln" data-l="4"><span class="h">#check</span> add <span class="n">3</span></span><span class="ln" data-l="5"><span class="h">#eval</span> add <span class="n">3</span> <span class="n">4</span></span><span class="ln" data-l="6"><span class="h">#eval</span> (add <span class="n">3</span>) <span class="n">4</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ add (x y : ℕ) : ℕ
+第 4 行 ▸ add 3 : ℕ → ℕ
+第 5 行 ▸ 7
+第 6 行 ▸ 7</pre></div></div>
+<p><code>add</code> 的类型是 <code>ℕ → ℕ → ℕ</code>。箭头是<strong>右结合</strong>的，这个类型的意思是 <code>ℕ → (ℕ → ℕ)</code>：吃进一个自然数，吐出一个“从自然数到自然数的函数”。所以 <code>add 3</code> 本身就有意义，它是函数 <span class="math inline">\(y\mapsto3+y\)</span>。<code>add 3 4</code> 其实是 <code>(add 3) 4</code>。</p>
+<p>这种看法叫<strong>柯里化</strong>（currying），以逻辑学家 Haskell Curry 命名。它看起来只是个形式上的把戏，但它对读定理非常重要：一个有十个参数的定理，可以只喂给它前三个参数，得到的仍然是一个有意义的东西（剩下七个参数的定理）。<code>grh-lean</code> 里大量这样用。</p>
+<p><code>(x y : ℕ)</code> 是 <code>(x : ℕ) (y : ℕ)</code> 的简写。<code>grh-lean</code> 里常见 <code>{N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ)</code> 这样一长串参数，每一对括号就是一个参数。</p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>def f (a : ℕ) (b : ℤ) (c : ℝ) : ℝ := c</code> 中，<code>f 1</code> 的类型是什么？</p>
+<ol type="1">
+<li><code>ℝ</code></li>
+<li><code>ℤ → ℝ → ℝ</code></li>
+<li><code>ℕ → ℤ → ℝ → ℝ</code></li>
+<li><code>ℤ → ℝ</code></li>
+</ol>
+<p>答案：2。<code>f</code> 的类型是 <code>ℕ → ℤ → ℝ → ℝ</code>，喂进第一个参数后，剩下 <code>ℤ → ℝ → ℝ</code>。</p>
+</div>
+<h2 id="s2-4">2.4 隐式参数</h2>
+<p>看一个“恒等函数”：给它什么，就返回什么。它应该对任何类型都适用：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20myId%20%7B%CE%B1%20%3A%20Type%7D%20%28a%20%3A%20%CE%B1%29%20%3A%20%CE%B1%20%3A%3D%20a%0A%0A%23eval%20myId%205%0A%23eval%20myId%20%22abc%22%0A%23check%20myId%0A%23check%20%40myId%0A%23check%20%40myId%20%E2%84%95" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> myId {α : <span class="k">Type</span>} (a : α) : α := a</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> myId <span class="n">5</span></span><span class="ln" data-l="4"><span class="h">#eval</span> myId <span class="s">&quot;abc&quot;</span></span><span class="ln" data-l="5"><span class="h">#check</span> myId</span><span class="ln" data-l="6"><span class="h">#check</span> @myId</span><span class="ln" data-l="7"><span class="h">#check</span> @myId ℕ</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ 5
+第 4 行 ▸ &quot;abc&quot;
+第 5 行 ▸ myId {α : Type} (a : α) : α
+第 6 行 ▸ @myId : {α : Type} → α → α
+第 7 行 ▸ myId : ℕ → ℕ</pre></div></div>
+<p><code>{α : Type}</code> 用花括号，表示<strong>隐式参数</strong>（implicit argument）：调用时不用写，Lean 根据其他参数自己推断。<code>myId 5</code> 中 <code>5 : ℕ</code>，Lean 就推断 <code>α = ℕ</code>。如果一定要手动给出隐式参数，在函数名前加 <code>@</code>，所有参数就都变成显式的了：<code>@myId ℕ 5</code>。</p>
+<p><code>#check myId</code> 显示的类型里，<code>{α : Type}</code> 后面直接跟着 <code>α → α</code>。这种“后面的类型依赖前面参数的值”的箭头叫<strong>依赖函数类型</strong>（dependent function type）：返回值的类型 <code>α</code> 取决于第一个参数是什么。在数学里我们常说“对每个 <span class="math inline">\(n\)</span>，取一个 <span class="math inline">\(n\)</span> 阶矩阵”，返回值的“种类”依赖于 <span class="math inline">\(n\)</span>，就是这个意思。</p>
+<p><code>grh-lean</code> 里的隐式参数无处不在。例如单侧判据：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">8</span> ∣ q₀) {d₀ : ℕ}</span><span class="ln" data-l="2">    (hd₀_mod : d₀ % <span class="n">8</span> = <span class="n">7</span>) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β)</span></code></pre></div>
+<p><span class="math inline">\(q_0\)</span>、<span class="math inline">\(d_0\)</span>、<span class="math inline">\(\beta\)</span> 都是隐式的，因为后面的假设 <code>hq₀ : 8 ∣ q₀</code>、<code>hd₀_mod : d₀ % 8 = 7</code>、<code>hβ : 1 / 2 &lt; β</code> 里已经提到它们，Lean 从假设就能推断出它们是谁。使用这个定理时只需给出假设，不用重复写 <span class="math inline">\(q_0\)</span>、<span class="math inline">\(d_0\)</span>、<span class="math inline">\(\beta\)</span>。</p>
+<p>还有第三种括号 <code>[ ]</code>，叫<strong>实例参数</strong>（instance argument），例如 <code>[NeZero q₀]</code>。它也是自动填写的，但不是靠“推断”，而是靠在一个数据库里“查找”。第 8 章细讲。这里先记住三种括号的分工：</p>
+<table>
+<thead>
+<tr class="header">
+<th>括号</th>
+<th>名称</th>
+<th>调用时要不要写</th>
+<th>怎么填</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(x : T)</code></td>
+<td>显式参数</td>
+<td>要</td>
+<td>你写</td>
+</tr>
+<tr class="even">
+<td><code>{x : T}</code></td>
+<td>隐式参数</td>
+<td>不要</td>
+<td>Lean 从其他参数的类型推断</td>
+</tr>
+<tr class="odd">
+<td><code>[C x]</code></td>
+<td>实例参数</td>
+<td>不要</td>
+<td>Lean 在实例库里查找</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s2-5">2.5 递归与模式匹配</h2>
+<p>阶乘的定义 <span class="math inline">\(0!=1\)</span>，<span class="math inline">\((n+1)!=(n+1)\cdot n!\)</span>，在 Lean 里几乎原样照写：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fact%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%0A%20%20%7C%200%20%3D%3E%201%0A%20%20%7C%20n%20%2B%201%20%3D%3E%20%28n%20%2B%201%29%20%2A%20fact%20n%0A%0A%23eval%20fact%205%0A%23eval%20fact%2030" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fact : ℕ → ℕ</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="3">  | n + <span class="n">1</span> =&gt; (n + <span class="n">1</span>) * fact n</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#eval</span> fact <span class="n">5</span></span><span class="ln" data-l="6"><span class="h">#eval</span> fact <span class="n">30</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 5 行 ▸ 120
+第 6 行 ▸ 265252859812191058636308480000000</pre></div></div>
+<p>每一行 <code>| 模式 =&gt; 值</code> 是一个分支。Lean 把输入和每个模式比对：输入是 0 就走第一支；输入是某个 <code>n + 1</code> 就走第二支，同时把 <code>n</code> 绑定为“输入减一”。每个自然数要么是 0，要么是某个数加一，所以这两个分支覆盖了所有情形。Lean 会检查覆盖是否完整，还会检查递归是否会终止（这里 <code>fact n</code> 的参数比 <code>n + 1</code> 小，所以会终止）。</p>
+<p>这种定义方式对应的证明方法就是数学归纳法，第 7 章会看到两者是如何配合的。Mathlib 里阶乘叫 <code>Nat.factorial</code>，记号是 <code>n !</code>。</p>
+<h2 id="s2-6">2.6 局部定义与条件</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20collatz%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%0A%20%20if%20n%20%25%202%20%3D%200%20then%20n%20%2F%202%20else%203%20%2A%20n%20%2B%201%0A%0Adef%20hyp%20%28a%20b%20%3A%20%E2%84%95%29%20%3A%20%E2%84%95%20%3A%3D%0A%20%20let%20s%20%3A%3D%20a%20%5E%202%20%2B%20b%20%5E%202%0A%20%20s%20%2B%202%20%2A%20a%20%2A%20b%0A%0A%23eval%20collatz%207%0A%23eval%20collatz%2022%0A%23eval%20hyp%203%204" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> collatz (n : ℕ) : ℕ :=</span><span class="ln" data-l="2">  <span class="k">if</span> n % <span class="n">2</span> = <span class="n">0</span> <span class="k">then</span> n / <span class="n">2</span> <span class="k">else</span> <span class="n">3</span> * n + <span class="n">1</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="k">def</span> hyp (a b : ℕ) : ℕ :=</span><span class="ln" data-l="5">  <span class="k">let</span> s := a ^ <span class="n">2</span> + b ^ <span class="n">2</span></span><span class="ln" data-l="6">  s + <span class="n">2</span> * a * b</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#eval</span> collatz <span class="n">7</span></span><span class="ln" data-l="9"><span class="h">#eval</span> collatz <span class="n">22</span></span><span class="ln" data-l="10"><span class="h">#eval</span> hyp <span class="n">3</span> <span class="n">4</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 8 行 ▸ 22
+第 9 行 ▸ 11
+第 10 行 ▸ 49</pre></div></div>
+<p><code>if … then … else …</code> 是条件表达式，它是一个“值”，不是语句。<code>let s := …</code> 引入一个局部名字，只在下面的表达式里有效。在证明里，<code>let</code> 和 <code>set</code>、<code>have</code> 对应，第 4 章再说。</p>
+<h2 id="s2-7">2.7 在 grh-lean 里认出函数</h2>
+<p>回到本章开头的 <code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code>。现在你已经能读出它的“语法”：这是一个四个参数的匿名函数，参数分别叫 <code>N</code>、<code>_</code>、<code>χ</code>、<code>_</code>，返回 <code>LFunction_eq_zero_re N χ</code>。下划线 <code>_</code> 表示“这个参数我用不着，不起名字”。</p>
+<p>再看几个 <code>grh-lean</code> 里的函数：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">let</span> n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ q₀, analyticOrderNatAt (entireL χ) s</span><span class="ln" data-l="2">  ...</span><span class="ln" data-l="3">  IsPolar (<span class="k">fun</span> v : ℝ ↦ primeRemainder d q₀ v.exp) r</span></code></pre></div>
+<ul>
+<li>第一行用 <code>let</code> 在证明内部定义了一个函数 <span class="math inline">\(n(s)\)</span>：对所有模 <span class="math inline">\(q_0\)</span> 的特征 <span class="math inline">\(\chi\)</span>，把 <code>entireL χ</code> 在 <span class="math inline">\(s\)</span> 处零点的阶数加起来。读法和 <code>def</code> 一模一样：名字 <code>n</code>、参数 <code>(s : ℂ)</code>、返回类型 <code>ℕ</code>、<code>:=</code> 后是定义。</li>
+<li>第二行的 <code>fun v : ℝ ↦ primeRemainder d q₀ v.exp</code> 是函数 <span class="math inline">\(v\mapsto R_{q_0}(e^v)\)</span>：把余项 <span class="math inline">\(R\)</span> 换成对数坐标。<code>v.exp</code> 是 <code>Real.exp v</code>，即 <span class="math inline">\(e^v\)</span>，这种“点记号”第 8 章细讲。为什么要换坐标？因为 Landau 引理是关于 <span class="math inline">\(\int_0^\infty E(v)e^{(1-s)v}\,dv\)</span> 这种积分的，<span class="math inline">\(x=e^v\)</span> 的换元把 Mellin 变换变成了 Laplace 变换。</li>
+</ul>
+<p>看到这里你会发现，读 <code>grh-lean</code> 的“语法”门槛其实不高。难的是每个名字背后的数学，这也是为什么要一边读 Lean 一边读数学书。</p>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>fun x ↦ e</code> 是匿名函数；<code>f x</code> 是函数作用，不用括号；函数作用比运算符结合得紧。</li>
+<li><code>def 名字 (参数) : 类型 := 内容</code> 是声明的统一格式。</li>
+<li><code>A → B → C</code> 即 <code>A → (B → C)</code>：多参数函数就是返回函数的函数（柯里化），可以只喂一部分参数。</li>
+<li>三种括号：<code>( )</code> 显式、<code>{ }</code> 隐式（推断）、<code>[ ]</code> 实例（查找）。<code>@f</code> 把所有参数变为显式。</li>
+<li>用 <code>| 0 =&gt; … | n + 1 =&gt; …</code> 做模式匹配和递归定义。</li>
+<li><code>_</code> 表示不起名字的参数；<code>let</code> 是局部定义。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>定义 <code>cube (x : ℤ) : ℤ</code>，并用 <code>#eval</code> 计算 <code>cube (-3)</code>。</li>
+<li>写出 <code>fun (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)</code> 的类型，并用 <code>#eval</code> 把它作用到 <code>3</code> 和 <code>(· * 2)</code> 上。</li>
+<li>用模式匹配定义斐波那契数列 <code>fib : ℕ → ℕ</code>（<code>fib 0 = 0</code>，<code>fib 1 = 1</code>，<code>fib (n + 2) = fib n + fib (n + 1)</code>），计算 <code>fib 30</code>。</li>
+<li>下面哪些表达式能通过类型检查？<code>add 1</code>，<code>add 1 2 3</code>，<code>add (add 1 2) 3</code>，<code>add "1" 2</code>。（<code>add</code> 是 2.3 节的函数。）</li>
+<li><code>def compose {α β γ : Type} (g : β → γ) (f : α → β) : α → γ := fun x ↦ g (f x)</code> 中哪些参数是隐式的？<code>compose (· + 1) (· * 2)</code> 作用到 5 上得多少？</li>
+<li>★ <code>grh-lean</code> 的 <code>Main.lean</code> 里，<code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code> 的第二个和第四个参数没有起名字。根据 <code>PrimitiveDirichletLZerosOnLine</code> 的定义（第 10 章会细读）<code>∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → …</code>，猜一猜这两个参数分别是什么？为什么用不着？</li>
+</ol>
+</div>
+<h2 id="s2-8">习题提示与答案</h2>
+<p><strong>1.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20cube%20%28x%20%3A%20%E2%84%A4%29%20%3A%20%E2%84%A4%20%3A%3D%20x%20%5E%203%0A%23eval%20cube%20%28-3%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> cube (x : ℤ) : ℤ := x ^ <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> cube (-<span class="n">3</span>)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ -27</pre></div></div>
+<p><strong>2.</strong> 类型是 <code>ℕ → (ℕ → ℕ) → ℕ</code>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20fun%20%28x%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%E2%86%A6%20f%20%28f%20x%29%0A%23eval%20%28fun%20%28x%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%29%20%E2%86%A6%20f%20%28f%20x%29%29%203%20%28%C2%B7%20%2A%202%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="k">fun</span> (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)</span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="k">fun</span> (x : ℕ) (f : ℕ → ℕ) ↦ f (f x)) <span class="n">3</span> (· * <span class="n">2</span>)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ fun x f =&gt; f (f x) : ℕ → (ℕ → ℕ) → ℕ
+第 2 行 ▸ 12</pre></div></div>
+<p><strong>3.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fib%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%95%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%201%20%3D%3E%201%0A%20%20%7C%20n%20%2B%202%20%3D%3E%20fib%20n%20%2B%20fib%20%28n%20%2B%201%29%0A%0A%23eval%20fib%2030" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fib : ℕ → ℕ</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">0</span></span><span class="ln" data-l="3">  | <span class="n">1</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="4">  | n + <span class="n">2</span> =&gt; fib n + fib (n + <span class="n">1</span>)</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="h">#eval</span> fib <span class="n">30</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 6 行 ▸ 832040</pre></div></div>
+<p>这个定义要算很多重复的子问题，<code>fib 30</code> 已经能感觉到慢了一点。它是“正确的定义”，不是“高效的算法”，在 Lean 的数学里我们通常只关心前者。</p>
+<p><strong>4.</strong> <code>add 1</code>（类型 <code>ℕ → ℕ</code>）和 <code>add (add 1 2) 3</code>（值 6）可以。<code>add 1 2 3</code> 不行：<code>add 1 2</code> 是自然数，不能再作用到 3 上。<code>add "1" 2</code> 不行：字符串不是自然数。</p>
+<p><strong>5.</strong> <code>α β γ</code> 是隐式的，由 <code>g</code>、<code>f</code> 的类型推断。<span class="math inline">\(5\cdot2+1=11\)</span>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20compose%20%7B%CE%B1%20%CE%B2%20%CE%B3%20%3A%20Type%7D%20%28g%20%3A%20%CE%B2%20%E2%86%92%20%CE%B3%29%20%28f%20%3A%20%CE%B1%20%E2%86%92%20%CE%B2%29%20%3A%20%CE%B1%20%E2%86%92%20%CE%B3%20%3A%3D%20fun%20x%20%E2%86%A6%20g%20%28f%20x%29%0A%23eval%20compose%20%28%C2%B7%20%2B%201%29%20%28%C2%B7%20%2A%202%29%205" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> compose {α β γ : <span class="k">Type</span>} (g : β → γ) (f : α → β) : α → γ := <span class="k">fun</span> x ↦ g (f x)</span><span class="ln" data-l="2"><span class="h">#eval</span> compose (· + <span class="n">1</span>) (· * <span class="n">2</span>) <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ 11</pre></div></div>
+<p><strong>6.</strong> 第二个参数是 <code>[NeZero N]</code> 的实例，第四个是假设 <code>χ.IsPrimitive</code> 的证明。用不着的原因：GRH 对所有特征都成立（<code>LFunction_eq_zero_re</code>），本原特征只是特例，所以“χ 是本原的”这个假设根本不需要；<code>NeZero N</code> 的实例会被 Lean 自动查找后传给 <code>LFunction_eq_zero_re</code>，不用手写。</p>
+<div class="pn"><a href="ch01.html">← 第 1 章 第一次见面：表达式、类型与 #eval</a><span></span><a href="ch03.html">第 3 章 命题即类型：证明就是一个程序 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

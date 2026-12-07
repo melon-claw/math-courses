@@ -1,0 +1,40 @@
+Error: Invariant NeverMidnight is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+hr = 1
+
+State 2: <HCnxt>
+hr = 2
+
+State 3: <HCnxt>
+hr = 3
+
+State 4: <HCnxt>
+hr = 4
+
+State 5: <HCnxt>
+hr = 5
+
+State 6: <HCnxt>
+hr = 6
+
+State 7: <HCnxt>
+hr = 7
+
+State 8: <HCnxt>
+hr = 8
+
+State 9: <HCnxt>
+hr = 9
+
+State 10: <HCnxt>
+hr = 10
+
+State 11: <HCnxt>
+hr = 11
+
+State 12: <HCnxt>
+hr = 12
+
+12 states generated, 12 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 12.

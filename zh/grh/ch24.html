@@ -1,0 +1,602 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 24 章 定号酉群上的代数模形式 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="cur" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 24 章</div><h1>定号酉群上的代数模形式</h1></div><nav class="ltoc"><a href="#s24-1">24.1 格的分类：亏格与类</a><a href="#s24-4">24.2 用 adele 重新描述亏格</a><a href="#s24-7">24.3 Gross 的定义：代数模形式就是有限表格</a><a href="#s24-10">24.4 Level 与 mass</a><a href="#s24-15">24.5 Hecke 算子：p-邻居</a><a href="#s24-21">24.6 Hecke 本征形式</a><a href="#s24-27">24.7 Petersson 内积：有限和</a><a href="#s24-28">24.8 权：U(n) 的不可约表示</a><a href="#s24-31">24.9 源形式与目标形式</a><a href="#s24-34">24.10 整形式与 p 进 gauge</a><a href="#s24-38">小结</a><a href="#s24-39">习题</a><a href="#s24-40">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>理解“亏格”（genus）与“类”（class）：局部处处同构的格，整体上可能分成好几个同构类；定号时类只有有限个，每类的对称群也有限。会用 <span class="math inline">\(E_8\)</span>、<span class="math inline">\(E_8\oplus E_8\)</span>、<span class="math inline">\(D_{16}^+\)</span>、<span class="math inline">\(\Z^{12}\)</span> 等例子说话。</li>
+<li>会用初等语言读 <span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)/K\)</span>：有限 adele 就是“每个素数一个 <span class="math inline">\(\Z_p\)</span> 坐标”，这个双陪集就是亏格里的类的集合；读懂 Gross 的<strong>代数模形式</strong>定义，并证明它就是一张有限表格：<span class="math inline">\(M(V,K)\cong\bigoplus_i V^{\Gamma_i}\)</span>。</li>
+<li>掌握 level、mass <span class="math inline">\(\sum 1/|\operatorname{Aut}L_i|\)</span> 与质量公式，能用质量公式验证 <span class="math inline">\(E_8\)</span> 只有一类、秩 <span class="math inline">\(16\)</span> 恰有两类。</li>
+<li>把 Hecke 算子理解为“<span class="math inline">\(p\)</span>-邻居计数矩阵”，亲手读懂一个算出来的例子：秩 <span class="math inline">\(16\)</span> 偶幺模格的 <span class="math inline">\(T_2=\begin{pmatrix}14670&amp;18225\\12870&amp;20025\end{pmatrix}\)</span>，本征值 <span class="math inline">\(32895\)</span> 与 <span class="math inline">\(1800\)</span>，以及其中出现的 <span class="math inline">\(691\)</span>；证明 Hecke 算子对加权内积自伴，因而本征形式张成全空间。</li>
+<li>知道权（weight）是 <span class="math inline">\(U(n)\)</span> 的不可约表示，<span class="math inline">\((a,0,\dots,0)\)</span> 是 <span class="math inline">\(a\)</span> 次对称幂；能逐字读懂 GUIDE 里 source form 的定义，并理解“整形式”与 <span class="math inline">\(p\)</span> 进 gauge 为什么是证明里“可除性”的落脚点。</li>
+</ol>
+<p>前置：第 6 章（群、陪集与 Lagrange 定理 6.4 节）；第 16 章（格、Gram 行列式、指数、幺模格 16.8 节、Minkowski 16.9 节）；第 17 章（Hermite 型、<span class="math inline">\(U(n)\)</span>、谱定理 17.3 节、整酉群有限 17.8 节、双曲平面 17.9 节、Hermite 空间 17.10 节）；第 20 章（CM 域 <span class="math inline">\(E=K(\zeta)\)</span>、无穷位、a-place 20.9 节）；第 21 章（<span class="math inline">\(\Z_p\)</span>、<span class="math inline">\(p\)</span> 进绝对值、adele 一瞥 21.10 节）；第 23 章（Hecke 算子、theta 级数）。</p>
+</div>
+<p><strong>为什么 GRH 需要这些。</strong> 视频第五章有一节叫 2:22:44“定号空间：自守形式变成有限表格”，本章就是把这句话讲清楚。GUIDE 的术语表说，证明里的<strong>源形式</strong>（source form）是“algebraic modular form on <span class="math inline">\(U(X_0)\)</span>”，即定号酉群 <span class="math inline">\(U(X_0)\)</span> 上的代数模形式【代码】。之后的 theta lift（第 25 章）在这种空间之间搬运形式，视频 2:32:03“lift 变成有限和，核变成 Taylor 系数”说的“有限和”，正是因为形式只是有限个类上的一张表。定理 B（形式够多）要数这些空间的维数、比较 Hecke 本征系统的重数；定理 C（整形式必然长）要谈形式的“整性”，即形式取值的 <span class="math inline">\(p\)</span> 进大小，<code>grh-lean</code> 用 <code>weylGauge</code> 与 <code>GaugeLe</code> 度量它【代码】。这三件事（有限表格、Hecke 算子、整性）就是本章的三条主线。</p>
+<p>全章的例子大多来自整数上的正定二次型（正交群），而不是证明里真正用的 CM 域上的 Hermite 型（酉群）。理由很简单：正交群的例子能完全手算或用几行 python 算出来，而 Gross 的定义对两者一视同仁，只要求群在实数点是紧的。每到关键处，我们都会说明酉群版本在 <code>grh-lean</code> 里长什么样。</p>
+<h2 id="s24-1">24.1 格的分类：亏格与类</h2>
+<h3 id="s24-2">同构与同一个亏格</h3>
+<p>第 16 章说过，格 <span class="math inline">\(L\subset\R^n\)</span> 由一组基的 Gram 矩阵 <span class="math inline">\(G\)</span> 描述；换基 <span class="math inline">\(G\mapsto A^{\mathsf T}GA\)</span>（<span class="math inline">\(A\in GL_n(\Z)\)</span>）不改变格。两个格叫<strong>同构</strong>（isometric），如果有一个保持内积的线性映射把一个映成另一个；用 Gram 矩阵说，就是存在 <span class="math inline">\(A\in GL_n(\Z)\)</span> 使 <span class="math inline">\(G&#39;=A^{\mathsf T}GA\)</span>。同构的格组成一个<strong>类</strong>（class）。同构的格有相同的 Gram 行列式、相同的最短向量个数、相同的对称群。</p>
+<p>判断两个格是否同构往往很难。一个容易得多的问题是：它们<strong>局部</strong>是否同构？</p>
+<div class="box def"><div class="bl">定义<span class="bt">（亏格）</span></div>
+<p>两个正定整格 <span class="math inline">\(L,L&#39;\)</span> 属于同一个<strong>亏格</strong>（genus），如果对每个素数 <span class="math inline">\(p\)</span>，存在一个矩阵 <span class="math inline">\(A_p\)</span>，元素和逆矩阵的元素都在 <span class="math inline">\(\Z_p\)</span>（第 21 章的 <span class="math inline">\(p\)</span> 进整数）中，使 <span class="math inline">\(G&#39;=A_p^{\mathsf T}GA_p\)</span>。也就是说，若允许分母里出现除 <span class="math inline">\(p\)</span> 以外的任何素数，两个 Gram 矩阵就可以互相变换。</p>
+</div>
+<p>同构的格当然在同一亏格里（取 <span class="math inline">\(A_p=A\)</span>）。反过来不对，这正是本章的起点。直观上，“在 <span class="math inline">\(\Z_p\)</span> 上等价”只看得见所有“模 <span class="math inline">\(p^k\)</span>”的信息；把所有素数的局部信息拼在一起，仍然拼不出整体。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（同一亏格，不同的类）</span></div>
+<p>下面三族都是同一亏格内的全部类【标准】：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>亏格</th>
+<th>类</th>
+<th><span class="math inline">\(\lvert\operatorname{Aut}\rvert\)</span></th>
+<th>区分它们的一个不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>秩 <span class="math inline">\(8\)</span> 偶幺模</td>
+<td><span class="math inline">\(E_8\)</span></td>
+<td><span class="math inline">\(696729600\)</span></td>
+<td>只有一类</td>
+</tr>
+<tr class="even">
+<td>秩 <span class="math inline">\(16\)</span> 偶幺模</td>
+<td><span class="math inline">\(E_8\oplus E_8\)</span></td>
+<td><span class="math inline">\(2\cdot 696729600^2\)</span></td>
+<td>根系有两个分支</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><span class="math inline">\(D_{16}^+\)</span></td>
+<td><span class="math inline">\(2^{15}\cdot 16!\)</span></td>
+<td>根系连通</td>
+</tr>
+<tr class="even">
+<td>秩 <span class="math inline">\(12\)</span> 奇幺模（<span class="math inline">\(\Z^{12}\)</span> 所在）</td>
+<td><span class="math inline">\(\Z^{12}\)</span></td>
+<td><span class="math inline">\(2^{12}\cdot 12!\)</span></td>
+<td><span class="math inline">\(24\)</span> 个范数 <span class="math inline">\(1\)</span> 向量</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><span class="math inline">\(E_8\oplus\Z^4\)</span></td>
+<td><span class="math inline">\(696729600\cdot 2^4\cdot 4!\)</span></td>
+<td><span class="math inline">\(8\)</span> 个</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><span class="math inline">\(D_{12}^+\)</span></td>
+<td><span class="math inline">\(2^{11}\cdot 12!\)</span></td>
+<td><span class="math inline">\(0\)</span> 个</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>这里用到的格：</p>
+<ul>
+<li><span class="math inline">\(D_n=\{x\in\Z^n:\ x_1+\dots+x_n\text{ 为偶数}\}\)</span>。</li>
+<li><span class="math inline">\(D_n^+=D_n\cup\big(D_n+(\tfrac12,\dots,\tfrac12)\big)\)</span>，<span class="math inline">\(n\)</span> 为偶数。<span class="math inline">\((\tfrac12,\dots,\tfrac12)\)</span> 的范数是 <span class="math inline">\(n/4\)</span>，所以 <span class="math inline">\(D_{16}^+\)</span> 是偶格，<span class="math inline">\(D_{12}^+\)</span> 是奇格（范数 <span class="math inline">\(3\)</span>）。</li>
+<li><span class="math inline">\(E_8=D_8^+\)</span>。它的 <span class="math inline">\(240\)</span> 个<strong>根</strong>（范数 <span class="math inline">\(2\)</span> 的向量）是 <span class="math inline">\(112\)</span> 个 <span class="math inline">\(\pm e_i\pm e_j\)</span> 加上 <span class="math inline">\(128\)</span> 个各坐标为 <span class="math inline">\(\pm\frac12\)</span>、负号个数为偶数的向量（习题 1）。第 16 章 16.8 节已经介绍过它。</li>
+</ul>
+<p>“范数”指 <span class="math inline">\(x\cdot x\)</span>。三个奇幺模格的范数 <span class="math inline">\(1\)</span> 向量个数不同（<span class="math inline">\(\Z^{12}\)</span> 有 <span class="math inline">\(\pm e_i\)</span> 共 <span class="math inline">\(24\)</span> 个，<span class="math inline">\(E_8\oplus\Z^4\)</span> 只有 <span class="math inline">\(\Z^4\)</span> 里的 <span class="math inline">\(8\)</span> 个，<span class="math inline">\(D_{12}^+\)</span> 里没有），所以两两不同构。<span class="math inline">\(E_8\oplus E_8\)</span> 与 <span class="math inline">\(D_{16}^+\)</span> 更难分辨：它们都有 <span class="math inline">\(480\)</span> 个根（<span class="math inline">\(E_8\oplus E_8\)</span>：<span class="math inline">\(240+240\)</span>；<span class="math inline">\(D_{16}\)</span>：<span class="math inline">\(\pm e_i\pm e_j\)</span> 共 <span class="math inline">\(4\binom{16}2=480\)</span>，而 <span class="math inline">\(D_{16}+(\frac12,\dots,\frac12)\)</span> 中最短的向量范数是 <span class="math inline">\(4\)</span>），theta 级数甚至完全相同【标准】（第 23 章 23.4 节）。区分它们要看根之间的“连接方式”：把两个不正交的根连一条边，<span class="math inline">\(E_8\oplus E_8\)</span> 的根分成两个互不相连的块，<span class="math inline">\(D_{16}\)</span> 的根连成一片。</p>
+<p>偶幺模格的维数必须是 <span class="math inline">\(8\)</span> 的倍数【标准】。秩 <span class="math inline">\(8\)</span> 只有 <span class="math inline">\(E_8\)</span>（Mordell），秩 <span class="math inline">\(16\)</span> 恰有上面两个（Witt），秩 <span class="math inline">\(24\)</span> 恰有 <span class="math inline">\(24\)</span> 个（Niemeier，其中一个是 Leech 格）【标准】。第 19 章的二元型里也有同样的现象：判别式 <span class="math inline">\(-56\)</span> 的主亏格里有 <span class="math inline">\(x^2+14y^2\)</span> 和 <span class="math inline">\(2x^2+7y^2\)</span> 两类【标准】。</p>
+<h3 id="s24-3">定号时为什么只有有限个类</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（定号格的有限性）</span></div>
+<p>固定秩 <span class="math inline">\(n\)</span> 和 Gram 行列式 <span class="math inline">\(D\)</span>，正定整格的同构类只有有限个；每个格的对称群 <span class="math inline">\(\operatorname{Aut}(L)\)</span> 是有限群【标准】。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（思路。）对称群有限就是第 17 章 17.8 节的论证：保持长度的整矩阵，每一列都被关在一个有界的球里。类的有限性用“约化”：可以在每个类里挑一组“短”基，使 Gram 矩阵的对角元 <span class="math inline">\(\le c_n D\)</span>、非对角元的绝对值不超过对角元的一半（Hermite–Minkowski 约化，第 16 章 16.9 节 Minkowski 定理的推广）。这样的整数矩阵只有有限多个。第 19 章 19.8 节对二元型做的“约化型只有有限个”正是 <span class="math inline">\(n=2\)</span> 的情形。</p>
+</div>
+<p><code>grh-lean</code> 里对应的是 <code>Lib/Adelic/Reduction/DefiniteClassSums</code>。它的文件头说：Mahler 判据“follows from short bases, whose Gram matrices take finitely many values”，由此对定号空间得到“finiteness of classes”；实例 <code>New.Space.hasFiniteType_of_isLevel</code> 的说明是“finitely many double cosets <span class="math inline">\(\Gamma_f\backslash G_f/K\)</span>, the stabilisers <span class="math inline">\(\Gamma_f\cap gKg^{-1}\)</span> are finite”，并注明这是“A special case of Borel’s finiteness of class numbers”【代码】。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（不定时完全不同）</span></div>
+<p>不定型的类数也有限，但 <span class="math inline">\(\operatorname{Aut}(L)\)</span> 通常是无限群（17.8 节的例子；秩 <span class="math inline">\(\ge3\)</span> 时总是如此），后面“有限个类、每类一个有限群”的图像就失效了，形式变成某个流形上的函数，需要真正的分析。这就是视频强调“定号”的原因。GUIDE 里的 <span class="math inline">\(Y_0\)</span> 含有双曲平面（第 17 章 17.9 节），不是定号的，它上面的目标形式就不是有限表格（24.10 节）。</p>
+</div>
+<h2 id="s24-4">24.2 用 adele 重新描述亏格</h2>
+<p>这一节只做一件事：把“亏格里的类”写成 <span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)/K\)</span>。这个记号在 <code>grh-lean</code> 里无处不在，但它背后的想法是初等的。</p>
+<h3 id="s24-5">一个格就是一族局部格</h3>
+<p>第 21 章 21.10 节说过：<strong>有限 adele</strong> 就是一族 <span class="math inline">\((a_2,a_3,a_5,\dots)\)</span>，<span class="math inline">\(a_p\in\Q_p\)</span>，并且除有限多个 <span class="math inline">\(p\)</span> 外 <span class="math inline">\(a_p\in\Z_p\)</span>。可以把它想成“每个素数一个 <span class="math inline">\(p\)</span> 进坐标”。</p>
+<p>格也可以这样拆。设 <span class="math inline">\(L\subset\Q^n\)</span> 是一个格（<span class="math inline">\(\Z\)</span>-基恰好也是 <span class="math inline">\(\Q^n\)</span> 的基）。对每个素数 <span class="math inline">\(p\)</span>，令 <span class="math inline">\(L_p=L\otimes\Z_p\)</span>，即 <span class="math inline">\(L\)</span> 的基张成的 <span class="math inline">\(\Z_p\)</span>-模，它是 <span class="math inline">\(\Q_p^n\)</span> 里的一个“局部格”。例如 <span class="math inline">\(L=\Z^{n-1}\oplus\frac13\Z\)</span> 时，<span class="math inline">\(L_p=\Z_p^n\)</span> 对 <span class="math inline">\(p\ne3\)</span> 成立（因为 <span class="math inline">\(\frac13\in\Z_p^\times\)</span>），只有 <span class="math inline">\(L_3\)</span> 与 <span class="math inline">\(\Z_3^n\)</span> 不同。一般地：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（局部–整体对应【标准】）</span></div>
+<p><span class="math inline">\(L\mapsto(L_p)_p\)</span> 是 <span class="math inline">\(\Q^n\)</span> 中的格与满足“几乎所有 <span class="math inline">\(p\)</span> 处 <span class="math inline">\(L_p=\Z_p^n\)</span>”的局部格族之间的一一对应，逆映射是 <span class="math inline">\(L=\{x\in\Q^n:\ x\in L_p\text{ 对一切 }p\}\)</span>。</p>
+</div>
+<p>（证明的要点：一个有理向量是否属于 <span class="math inline">\(L\)</span>，只取决于它在每个素数处的“分母”，而这正是 <span class="math inline">\(L_p\)</span> 记录的信息。）</p>
+<h3 id="s24-6">群作用与双陪集</h3>
+<p>设 <span class="math inline">\(V=\Q^n\)</span> 带一个正定二次型，<span class="math inline">\(G=O(V)\)</span> 是它的正交群。<strong>有限 adele 点</strong> <span class="math inline">\(G(\mathbb A_f)\)</span> 是一族 <span class="math inline">\(g=(g_p)_p\)</span>，<span class="math inline">\(g_p\in O(V\otimes\Q_p)\)</span>，并且几乎所有 <span class="math inline">\(g_p\)</span> 保持 <span class="math inline">\(\Z_p^n\)</span>。它作用在格上：<span class="math inline">\(g\cdot L\)</span> 是局部分量为 <span class="math inline">\(g_pL_p\)</span> 的那个格。由亏格的定义：</p>
+<ul>
+<li><span class="math inline">\(G(\mathbb A_f)\)</span> 作用在 <span class="math inline">\(L\)</span> 上，得到的恰好是 <span class="math inline">\(L\)</span> 所在亏格里的全部格【标准】（同一亏格的正定格总能放进同一个有理空间 <span class="math inline">\(V\)</span>，这要用到 Hasse–Minkowski 定理）。</li>
+<li><span class="math inline">\(L\)</span> 的稳定子是 <span class="math inline">\(K=\prod_p O(L_p)\)</span>，一个紧开子群。于是 <strong>亏格 <span class="math inline">\(\leftrightarrow G(\mathbb A_f)/K\)</span></strong>。</li>
+<li>两个格同构，当且仅当它们差一个<strong>有理</strong>等距 <span class="math inline">\(\gamma\in G(\Q)=O(V)\)</span>。于是 <strong>类的集合 <span class="math inline">\(\leftrightarrow G(\Q)\backslash G(\mathbb A_f)/K\)</span></strong>。</li>
+<li>双陪集 <span class="math inline">\(G(\Q)\,g\,K\)</span> 的“稳定子” <span class="math inline">\(\Gamma_g=G(\Q)\cap gKg^{-1}\)</span> 恰好是格 <span class="math inline">\(gL\)</span> 的对称群 <span class="math inline">\(\operatorname{Aut}(gL)\)</span>。</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>格的语言</th>
+<th>adele 的语言</th>
+<th><code>grh-lean</code>（酉群版）【代码】</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>标准格 <span class="math inline">\(L\)</span></td>
+<td><span class="math inline">\(K=\prod_pO(L_p)\)</span></td>
+<td><code>New.stdLevel</code>：“the stabiliser of the standard lattice <span class="math inline">\(\hat O^n\)</span>”</td>
+</tr>
+<tr class="even">
+<td>亏格</td>
+<td><span class="math inline">\(G(\mathbb A_f)/K\)</span></td>
+<td><code>New.Gf</code>：有限 adele 酉群 <span class="math inline">\(G_f\)</span></td>
+</tr>
+<tr class="odd">
+<td>类的集合</td>
+<td><span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)/K\)</span></td>
+<td><code>New.DoubleCosets</code>，“the set <span class="math inline">\(\Gamma\backslash G/K\)</span> of double cosets”</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\operatorname{Aut}(L_i)\)</span></td>
+<td><span class="math inline">\(\Gamma\cap g_iKg_i^{-1}\)</span></td>
+<td><code>New.classAut</code>：“the subgroup <span class="math inline">\(\Gamma\cap gKg^{-1}\)</span>”</td>
+</tr>
+<tr class="odd">
+<td>类数 <span class="math inline">\(h\)</span></td>
+<td>双陪集个数</td>
+<td><code>New.HasFiniteType</code> 保证有限</td>
+</tr>
+</tbody>
+</table>
+<p>酉群版本把 <span class="math inline">\(\Q\)</span> 换成 CM 域 <span class="math inline">\(E\)</span>（第 20 章），把二次型换成 Hermite 型，把 <span class="math inline">\(\Z_p\)</span> 换成 <span class="math inline">\(E\)</span> 在各有限位处的整数环；<span class="math inline">\(\hat O\)</span> 是“所有有限位处都整”的有限 adele。第 17 章 17.10 节已经介绍了 <code>New.Space</code>（Hermite 空间连同一个 adele 点）和它附带的格 <code>Space.baseLattice</code>。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么要绕这一圈）</span></div>
+<p>直接说“亏格里的格”不是很好吗？adele 语言的好处在第 24.5 节会看到：Hecke 算子只改变一个素数处的局部格，用 adele 写就是“只在 <span class="math inline">\(p\)</span> 分量上乘一个矩阵”；不同素数的 Hecke 算子各管各的，自然交换。第 21 章 21.10 节的 <code>.link</code> 盒子说的“把所有素数处的局部条件一次性写进 adele 里”，就是这个意思。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（只在一个素数处不同，未必在同一个亏格）</span></div>
+<p><span class="math inline">\(E_8\)</span> 和 <span class="math inline">\(\Z^8\)</span> 只在 <span class="math inline">\(p=2\)</span> 处不同：<span class="math inline">\(2\Z^8\subset D_8\subset E_8\subset\frac12\Z^8\)</span>，而 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(\frac12\)</span> 在 <span class="math inline">\(\Z_p\)</span>（<span class="math inline">\(p\)</span> 奇）中都可逆，所以 <span class="math inline">\((E_8)_p=\Z_p^8\)</span> 对一切奇素数 <span class="math inline">\(p\)</span> 成立。两者的交 <span class="math inline">\(D_8\)</span> 在两边的指数都是 <span class="math inline">\(2\)</span>，所以按“指数”的说法 <span class="math inline">\(E_8\)</span> 是 <span class="math inline">\(\Z^8\)</span> 的 <span class="math inline">\(2\)</span>-邻居。但它们<strong>不在同一个亏格</strong>里：<span class="math inline">\(\Z^8\)</span> 有范数 <span class="math inline">\(1\)</span> 的向量，是奇格；<span class="math inline">\(E_8\)</span> 是偶格。奇偶性在 <span class="math inline">\(\Z_2\)</span> 上就看得出来（<span class="math inline">\(x\cdot x\)</span> 对 <span class="math inline">\(x\in(E_8)_2\)</span> 总在 <span class="math inline">\(2\Z_2\)</span> 里），所以 <span class="math inline">\((E_8)_2\)</span> 与 <span class="math inline">\(\Z_2^8\)</span> 不等距。换句话说，<span class="math inline">\(E_8\)</span> 可以写成 <span class="math inline">\(g\cdot\Z^8\)</span>，<span class="math inline">\(g\)</span> 只在 <span class="math inline">\(2\)</span> 处不平凡，但 <span class="math inline">\(g_2\)</span> 不是 <span class="math inline">\(\Q_2^8\)</span> 的<strong>等距</strong>。adele 群 <span class="math inline">\(G(\mathbb A_f)\)</span> 由等距组成，它只在一个亏格内部移动格。24.5 节的 Hecke 算子都是这种“亏格内部的移动”。</p>
+</div>
+<h2 id="s24-7">24.3 Gross 的定义：代数模形式就是有限表格</h2>
+<h3 id="s24-8">定义</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（代数模形式（Gross））</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是 <span class="math inline">\(\Q\)</span>（或数域 <span class="math inline">\(F\)</span>）上的约化群，<span class="math inline">\(G(\R)\)</span> 是<strong>紧</strong>群；<span class="math inline">\(V\)</span> 是 <span class="math inline">\(G\)</span> 的一个有限维复表示（<strong>权</strong>）；<span class="math inline">\(K\subset G(\mathbb A_f)\)</span> 是紧开子群（<strong>level</strong>）。<strong>代数模形式</strong>是函数 <span class="math inline">\(f:G(\mathbb A_f)\to V\)</span>，满足 <span class="math display">\[f(\gamma\,g\,k)=\gamma\cdot f(g)\qquad(\gamma\in G(\Q),\ k\in K).\]</span> 它们组成的向量空间记作 <span class="math inline">\(M(V,K)\)</span>【标准】。</p>
+</div>
+<p>来源是 B. Gross 的论文 <em>Algebraic modular forms</em>（Israel J. Math. 113, 1999），<code>grh-lean</code> 的文件 <code>Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms</code> 在“Relation to the literature”里引用的正是它【代码】。该文件的定义 <code>New.Space.forms</code> 写道：“Algebraic modular forms of weight κ on a definite space V: functions f on <span class="math inline">\(G_f\)</span> with open right stabiliser and <span class="math inline">\(f(\gamma g)=\rho_\kappa(\gamma)f(g)\)</span> for rational γ”【代码】。“open right stabiliser”就是“存在某个 level <span class="math inline">\(K\)</span> 使 <span class="math inline">\(f(gk)=f(g)\)</span>”；固定 level 的形式是 <code>New.levelSpace</code>（“the vectors on which K acts through a character χ”，本章只用平凡的 <span class="math inline">\(\chi\)</span>）【代码】。</p>
+<p><span class="math inline">\(G(\R)\)</span> 紧这个条件去哪儿了？一般的自守形式是 <span class="math inline">\(G(\mathbb A)=G(\R)\times G(\mathbb A_f)\)</span> 上的函数，在实数分量上要满足微分方程、增长条件等。<span class="math inline">\(G(\R)\)</span> 紧时，实数分量上的函数只剩“按某个有限维表示变换”这一个信息，被压缩进了值域 <span class="math inline">\(V\)</span>。<code>grh-lean</code> 的文件 <code>Lib/Adelic/AutomorphicForms/AutomorphicAsAlgebraic</code> 把这句话做成了定理：在标准定号空间上，从代数形式 <span class="math inline">\(\varphi\)</span> 得到 <span class="math inline">\(G\)</span> 上的函数 <span class="math inline">\(\varphi^\natural(x,g)=\langle v^+,\rho(x^{-1})\varphi(g)\rangle\)</span>，反方向用对紧群 <span class="math inline">\(G_\infty\)</span> 的积分 <span class="math inline">\(y^\flat(g)=d\int y(x,g)\rho(x)v^+\,dx\)</span>，两者互逆（<code>New.Space.toAlgForm</code>，“by Schur orthogonality”）【代码】。</p>
+<p>对照一下非紧的情形会更清楚。若把 <span class="math inline">\(G\)</span> 换成 <span class="math inline">\(SL_2\)</span>（<span class="math inline">\(G(\R)=SL_2(\R)\)</span> 不紧），同样的双陪集 <span class="math inline">\(G(\Q)\backslash G(\mathbb A)/K_\infty K\)</span>（<span class="math inline">\(K_\infty=SO(2)\)</span>，<span class="math inline">\(K=\prod_pSL_2(\Z_p)\)</span>）就是 <span class="math inline">\(SL_2(\Z)\backslash\mathbb H\)</span>，第 22 章的模曲线：一个无穷集合，上面的形式要用全纯性和增长条件来约束【标准】。<span class="math inline">\(G(\R)\)</span> 紧时，<span class="math inline">\(G(\R)/K_\infty\)</span> 只剩一个点，双陪集就变成有限集，“模形式”变成有限表格。Gross 起名“代数模形式”，就是因为此时它们完全是代数的对象：不需要微分方程，也不需要收敛性。</p>
+<h3 id="s24-9">有限表格定理</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（代数模形式 = 有限表格）</span></div>
+<p>设 <span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)/K=\{G(\Q)g_iK\}_{i=1}^h\)</span>，<span class="math inline">\(\Gamma_i=G(\Q)\cap g_iKg_i^{-1}\)</span>。则 <span class="math display">\[M(V,K)\ \xrightarrow{\ \sim\ }\ \bigoplus_{i=1}^h V^{\Gamma_i},\qquad f\mapsto\big(f(g_1),\dots,f(g_h)\big),\]</span> 其中 <span class="math inline">\(V^{\Gamma_i}=\{v\in V:\gamma v=v\ \forall\gamma\in\Gamma_i\}\)</span>。特别地 <span class="math inline">\(\dim M(V,K)=\sum_i\dim V^{\Gamma_i}\)</span>；<span class="math inline">\(V\)</span> 平凡时 <span class="math inline">\(\dim M=h\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>值落在不变子空间里。</strong> 设 <span class="math inline">\(\gamma\in\Gamma_i\)</span>，则 <span class="math inline">\(g_i^{-1}\gamma g_i=k\in K\)</span>，即 <span class="math inline">\(\gamma g_i=g_ik\)</span>。于是 <span class="math inline">\(\gamma\cdot f(g_i)=f(\gamma g_i)=f(g_ik)=f(g_i)\)</span>。</p>
+<p><strong>单射。</strong> 每个 <span class="math inline">\(g\)</span> 都能写成 <span class="math inline">\(g=\gamma g_ik\)</span>，于是 <span class="math inline">\(f(g)=\gamma\cdot f(g_i)\)</span> 由 <span class="math inline">\(f(g_i)\)</span> 决定。</p>
+<p><strong>满射。</strong> 给定 <span class="math inline">\(v_i\in V^{\Gamma_i}\)</span>，定义 <span class="math inline">\(f(\gamma g_ik)=\gamma v_i\)</span>。要验证良定：若 <span class="math inline">\(\gamma g_ik=\gamma&#39; g_ik&#39;\)</span>，则 <span class="math inline">\(\gamma&#39;^{-1}\gamma=g_ik&#39;k^{-1}g_i^{-1}\in\Gamma_i\)</span>，所以 <span class="math inline">\(\gamma v_i=\gamma&#39;(\gamma&#39;^{-1}\gamma)v_i=\gamma&#39; v_i\)</span>。它显然满足变换律。</p>
+</div>
+<p>当所有 <span class="math inline">\(\Gamma_i\)</span> 都平凡时，维数是 <span class="math inline">\(h\cdot\dim V\)</span>。<code>grh-lean</code> 的 <code>New.finrank_levelSpace_smoothFormRep</code> 正是这句话：若所有 <code>classAut</code> 平凡，“the space … has dimension the number of double cosets times the dimension of <span class="math inline">\(W\)</span>”；文件把这样的 level 叫作“free”【代码】。一般情形下 <code>New.Space.finite_formTranslation_levelSpace</code> 证明了 <span class="math inline">\(M(V,K)\)</span> 是有限维的【代码】。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（平凡权：真的是一张表）</span></div>
+<p>秩 <span class="math inline">\(16\)</span> 偶幺模亏格，level 取 <span class="math inline">\(E_8\oplus E_8\)</span> 的稳定子 <span class="math inline">\(K=\prod_pO(L_p)\)</span>，平凡权 <span class="math inline">\(V=\C\)</span>。一个形式就是两个数： <span class="math display">\[f=\big(f(E_8\oplus E_8),\ f(D_{16}^+)\big)\in\C^2 .\]</span> 秩 <span class="math inline">\(12\)</span> 奇幺模亏格上的形式是 <span class="math inline">\(\C^3\)</span> 中的一个向量。仅此而已。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（非平凡权：只有一类的亏格上也有有趣的形式）</span></div>
+<p>取 <span class="math inline">\(E_8\)</span> 的亏格（只有一类，<span class="math inline">\(\Gamma=W(E_8)\)</span>，即 <span class="math inline">\(\operatorname{Aut}E_8\)</span>，阶 <span class="math inline">\(696729600\)</span>），权 <span class="math inline">\(V\)</span> 取 <span class="math inline">\(8\)</span> 元 <span class="math inline">\(a\)</span> 次<strong>调和多项式</strong>（满足 <span class="math inline">\(\Delta P=\sum\partial_i^2P=0\)</span>）组成的 <span class="math inline">\(O(8)\)</span> 表示。由有限表格定理，<span class="math inline">\(\dim M(V,K)\)</span> 等于 <span class="math inline">\(W(E_8)\)</span>-不变调和多项式的维数。<span class="math inline">\(W(E_8)\)</span> 的不变多项式环由次数 <span class="math inline">\(2,8,12,14,18,20,24,30\)</span> 的生成元生成【标准】，次数 <span class="math inline">\(2\)</span> 的那个就是 <span class="math inline">\(|x|^2\)</span>，所以不变的调和多项式在 <span class="math inline">\(a=2,4,6\)</span> 时没有，在 <span class="math inline">\(a=8\)</span> 时恰有一维。具体地， <span class="math display">\[P(x)=\sum_{r\text{ 为根}}(r\cdot x)^8-30\,|x|^8 .\]</span> （<span class="math inline">\(\sum_r(r\cdot x)^8\)</span> 是不变的；减去它在球面上的平均值 <span class="math inline">\(240\cdot2^4\cdot\frac1{128}|x|^8=30|x|^8\)</span>，这里 <span class="math inline">\(\frac1{128}=\frac{1\cdot3\cdot5\cdot7}{8\cdot10\cdot12\cdot14}\)</span> 是 <span class="math inline">\(u_1^8\)</span> 在 <span class="math inline">\(S^7\)</span> 上的平均。）</p>
+<p>这个一维空间与第 22 章的 <span class="math inline">\(\Delta\)</span> 有关：<span class="math inline">\(\sum_{x\in E_8}P(x)\,q^{x\cdot x/2}\)</span> 是权 <span class="math inline">\(4+8=12\)</span> 的尖形式，所以是 <span class="math inline">\(\Delta\)</span> 的倍数【标准】。用 python 对 <span class="math inline">\(E_8\)</span> 中范数 <span class="math inline">\(2,4,6,8\)</span> 的向量求和，得到 <span class="math display">\[\sum_{x\cdot x=2m}P(x)=34560,\ -829440,\ 8709120,\ -50872320\quad(m=1,2,3,4),\]</span> 恰好是 <span class="math inline">\(34560\cdot\big(\tau(1),\tau(2),\tau(3),\tau(4)\big)=34560\cdot(1,-24,252,-1472)\)</span>。把定号群上的形式送到模形式的这类映射，是第 25 章 theta 对应的雏形。</p>
+</div>
+<h2 id="s24-10">24.4 Level 与 mass</h2>
+<h3 id="s24-11">Level 越小，类越多</h3>
+<p><code>grh-lean</code> 里，标准 level 是 <span class="math inline">\(K_0\)</span>=<code>New.stdLevel</code>，一般的 level 是 <span class="math inline">\(K_0\)</span> 的开子群（<code>New.IsLevel</code>），它在 <span class="math inline">\(K_0\)</span> 中的指数记作 <code>stdLevelIndex</code>【代码】。用格的语言，缩小 level 就是给格附加额外的结构。例如“principal level at <span class="math inline">\(p\)</span>”是 <span class="math inline">\(K_0\)</span> 中模 <span class="math inline">\(p\)</span> 同余于单位矩阵的元素组成的子群【标准】，相当于给每个格再选定一组“模 <span class="math inline">\(p\)</span> 的基”，等距必须保持这组基。附加的结构越多，能保持它的对称越少，类就越多，稳定子 <span class="math inline">\(\Gamma_i\)</span> 越小。level 足够小时所有 <span class="math inline">\(\Gamma_i\)</span> 都平凡（上一节的“free”）。</p>
+<h3 id="s24-12">质量</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（质量（mass））</span></div>
+<p><span class="math display">\[\operatorname{mass}(K)=\sum_{i=1}^h\frac{1}{|\Gamma_i|}=\sum_{\text{类}}\frac1{|\operatorname{Aut}(L_i)|}.\]</span></p>
+</div>
+<p><code>grh-lean</code> 的 <code>Lib/Adelic/Unitary/Defs</code> 定义了 <code>New.mass l</code>：“the sum of <span class="math inline">\(1/\#(\Gamma\cap gK_0g^{-1})\)</span> over the classes <span class="math inline">\(\Gamma gK_0\)</span> in <span class="math inline">\(G_f\)</span>”，其中 <span class="math inline">\(\Gamma\)</span> 是标准 Hermite 空间的有理酉群（第 17 章 17.8 节已引用）【代码】。更一般的加权类和是 <code>New.classSum</code>：对每个类取代表元 <span class="math inline">\(g_c\)</span>，求 <span class="math inline">\(f(g_c)/\#(\Gamma\cap g_cKg_c^{-1})\)</span> 之和【代码】。</p>
+<p>为什么要用 <span class="math inline">\(1/|\Gamma_i|\)</span> 加权？因为这样的和在改变 level 时规律最简单：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（质量与 level）</span></div>
+<p>若 <span class="math inline">\(K\subseteq K_0\)</span> 是指数有限的开子群，则 <span class="math inline">\(\operatorname{mass}(K)=[K_0:K]\cdot\operatorname{mass}(K_0)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>看自然映射 <span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)/K\to G(\Q)\backslash G(\mathbb A_f)/K_0\)</span>。固定一个 <span class="math inline">\(K_0\)</span>-类 <span class="math inline">\(G(\Q)gK_0\)</span>，令 <span class="math inline">\(\Gamma_g=G(\Q)\cap gK_0g^{-1}\)</span>。落在它上方的 <span class="math inline">\(K\)</span>-类，与 <span class="math inline">\(\Gamma_g\)</span> 在集合 <span class="math inline">\(gK_0/K\)</span>（有 <span class="math inline">\([K_0:K]\)</span> 个元素）上的左乘作用的轨道一一对应；点 <span class="math inline">\(gkK\)</span> 的稳定子是 <span class="math inline">\(G(\Q)\cap (gk)K(gk)^{-1}\)</span>，正是那个 <span class="math inline">\(K\)</span>-类的 <span class="math inline">\(\Gamma\)</span>。由轨道–稳定子定理（轨道上的点 <span class="math inline">\(\gamma x\)</span> 与陪集 <span class="math inline">\(\gamma\,\mathrm{Stab}(x)\)</span> 一一对应，再用第 6 章 6.4 节的 Lagrange 定理），对每条轨道 <span class="math inline">\(\mathcal O\)</span> 有 <span class="math inline">\(|\mathcal O|=|\Gamma_g|/|\mathrm{Stab}|\)</span>，所以 <span class="math display">\[\sum_{\text{轨道}}\frac1{|\mathrm{Stab}|}=\sum_{\text{轨道}}\frac{|\mathcal O|}{|\Gamma_g|}=\frac{[K_0:K]}{|\Gamma_g|}.\]</span> 对所有 <span class="math inline">\(K_0\)</span>-类求和即得。</p>
+</div>
+<p>所以 <span class="math inline">\(\operatorname{mass}(K)/[K_0:K]\)</span> 与 level 无关，它是“<span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)\)</span> 的体积”（取 <span class="math inline">\(\operatorname{vol}K_0=1\)</span>）。<code>grh-lean</code> 的 <code>New.classIntegral</code> 就是这样归一化的“integral over <span class="math inline">\(\Gamma\backslash G_f\)</span> normalised by vol <span class="math inline">\(K_0=1\)</span>”；<code>DefiniteClassSums</code> 的文件头说，<span class="math inline">\(\Gamma\backslash G\)</span> 上的积分等于 <span class="math inline">\([K_0:K]^{-1}\)</span> 乘以 level <span class="math inline">\(K\)</span> 上的类和【代码】，与上面的定理一致。</p>
+<h3 id="s24-13">维数 = 指数 × 质量 × 权的维数</h3>
+<p>把 24.3 节的有限表格定理与上面的定理合起来，就得到一个精确的维数公式：</p>
+<div class="box cor"><div class="bl">推论<span class="bt">（自由 level 上的维数）</span></div>
+<p>若 level <span class="math inline">\(K\subseteq K_0\)</span> 自由（所有 <span class="math inline">\(\Gamma\cap gKg^{-1}\)</span> 平凡），则 <span class="math display">\[\dim M(V,K)=h_K\cdot\dim V=[K_0:K]\cdot\operatorname{mass}(K_0)\cdot\dim V .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>所有 <span class="math inline">\(\Gamma_i\)</span> 平凡时，<span class="math inline">\(V^{\Gamma_i}=V\)</span>，且 <span class="math inline">\(\operatorname{mass}(K)=\sum_i1=h_K\)</span>；再用 <span class="math inline">\(\operatorname{mass}(K)=[K_0:K]\operatorname{mass}(K_0)\)</span>。</p>
+</div>
+<p>什么样的 level 是自由的？一个常用的事实是：<span class="math inline">\(p\ge3\)</span> 时，<span class="math inline">\(GL_n(\Z_p)\)</span> 中模 <span class="math inline">\(p\)</span> 同余于 <span class="math inline">\(1\)</span> 的有限阶元素只有单位矩阵【标准】。<span class="math inline">\(\Gamma_i\)</span> 是有限群，所以 <span class="math inline">\(p\ge3\)</span> 处的 principal level 总是自由的。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（E₈ 在 principal level 3 处有多少类）</span></div>
+<p><span class="math inline">\(K(3)\)</span> 是 <span class="math inline">\(K_0\)</span> 中在 <span class="math inline">\(3\)</span> 处模 <span class="math inline">\(3\)</span> 同余于 <span class="math inline">\(1\)</span> 的元素，<span class="math inline">\([K_0:K(3)]\)</span> 等于有限正交群 <span class="math inline">\(O_8^+(\F_3)\)</span> 的阶 <span class="math inline">\(2\cdot3^{12}(3^4-1)(3^2-1)(3^4-1)(3^6-1)=39617438515200\)</span>【标准】。<span class="math inline">\(E_8\)</span> 的亏格只有一类，质量 <span class="math inline">\(\frac1{696729600}\)</span>，所以 <span class="math display">\[h_{K(3)}=\frac{39617438515200}{696729600}=56862 .\]</span> 这个比值必须是整数，算出来确实是。用格的语言，<span class="math inline">\(K(3)\)</span> 的类就是“格 <span class="math inline">\(L\)</span> 连同 <span class="math inline">\(L/3L\)</span> 的一个保持二次型的标架”的同构类；<span class="math inline">\(W(E_8)\)</span> 自由地作用在 <span class="math inline">\(|O_8^+(\F_3)|\)</span> 个标架上，轨道数就是 <span class="math inline">\(56862\)</span>。同样地，秩 <span class="math inline">\(16\)</span> 的质量乘以 <span class="math inline">\(|O_{16}^+(\F_3)|\)</span>、秩 <span class="math inline">\(12\)</span> 奇幺模亏格的质量乘以 <span class="math inline">\(|O_{12}^+(\F_3)|\)</span> 也都是整数（我们用 python 核对过），分子里的 <span class="math inline">\(691\)</span> 和 <span class="math inline">\(31\)</span> 都被有限正交群的阶“消化”掉了。</p>
+</div>
+<p><code>New/Reduction/ShortAndEnough</code> 的文件头把源形式空间的维数记作 <span class="math inline">\(D_X\)</span>（“whose dimension is written <span class="math inline">\(D_X\)</span>”）【代码】。定理 B 的计数，说到底就是这类“维数 = 类的个数 × 每类的贡献”的估计【推断】。</p>
+<h3 id="s24-14">质量公式</h3>
+<p>质量有一个漂亮的闭式。对秩 <span class="math inline">\(n\equiv0\pmod8\)</span> 的偶幺模格，Minkowski–Siegel 质量公式说（第 23 章 23.5 节已陈述）【标准】 <span class="math display">\[\sum_{\text{类}}\frac{1}{|\operatorname{Aut}L_i|}=\frac{|B_{n/2}|}{n}\prod_{j=1}^{n/2-1}\frac{|B_{2j}|}{4j},\]</span> <span class="math inline">\(B_k\)</span> 是 Bernoulli 数（<span class="math inline">\(B_2=\frac16,B_4=-\frac1{30},B_6=\frac1{42},B_8=-\frac1{30},B_{10}=\frac5{66},B_{12}=-\frac{691}{2730},\dots\)</span>）。这个公式的证明远超本书，但<strong>验证</strong>它只需要分数运算：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>公式右边</th>
+<th>已知的类</th>
+<th><span class="math inline">\(\sum 1/\lvert\operatorname{Aut}\rvert\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(8\)</span></td>
+<td><span class="math inline">\(\dfrac1{696729600}\)</span></td>
+<td><span class="math inline">\(E_8\)</span></td>
+<td><span class="math inline">\(\dfrac1{696729600}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(16\)</span></td>
+<td><span class="math inline">\(\dfrac{691}{277667181515243520000}\)</span></td>
+<td><span class="math inline">\(E_8\oplus E_8\)</span>，<span class="math inline">\(D_{16}^+\)</span></td>
+<td><span class="math inline">\(\dfrac1{2\cdot696729600^2}+\dfrac1{2^{15}\cdot16!}\)</span>，相等</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(24\)</span></td>
+<td><span class="math inline">\(\approx7.937\times10^{-15}\)</span></td>
+<td><span class="math inline">\(24\)</span> 个 Niemeier 格</td>
+<td>Leech 格一项 <span class="math inline">\(1/|\mathrm{Co}_0|\)</span> 只占约 <span class="math inline">\(1.5\times10^{-5}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(32\)</span></td>
+<td><span class="math inline">\(\approx4.03\times10^{7}\)</span></td>
+<td>不知道全部</td>
+<td>至少 <span class="math inline">\(8\times10^7\)</span> 个类（习题 7）</td>
+</tr>
+</tbody>
+</table>
+<p>这张表的读法很有意思。<span class="math inline">\(n=8\)</span> 时，<span class="math inline">\(E_8\)</span> 一项已经用完了全部质量，所以<strong>亏格里没有别的类</strong>；<span class="math inline">\(n=16\)</span> 时，两项之和恰好等于公式，所以<strong>恰有两类</strong>。质量公式是“数类”的有力工具：每找到一个类，就从总质量里减去它的份额，减到零就找全了。<span class="math inline">\(n=16\)</span> 的分子里出现了 <span class="math inline">\(B_{12}\)</span> 带来的 <span class="math inline">\(691\)</span>，第 22 章的老朋友。24.10 节会看到它不是巧合。</p>
+<div class="widget" data-wid="ch24-mass"><div class="wcap">交互演示：质量公式计算器：选秩 n，逐项展开 Bernoulli 乘积（精确分数），与已知类的 1/|Aut| 之和比较<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s24-15">24.5 Hecke 算子：p-邻居</h2>
+<h3 id="s24-16">邻居的定义与构造</h3>
+<p>第 23 章 23.6 节讲了模形式上的 Hecke 算子 <span class="math inline">\(T_p\)</span>。在定号群上，它有一个非常具体的样子。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（p-邻居）</span></div>
+<p>设 <span class="math inline">\(L,L&#39;\)</span> 是同一亏格里的幺模格，<span class="math inline">\(p\)</span> 是素数。若 <span class="math inline">\(L\cap L&#39;\)</span> 在 <span class="math inline">\(L\)</span> 和 <span class="math inline">\(L&#39;\)</span> 中的指数都是 <span class="math inline">\(p\)</span>，称 <span class="math inline">\(L&#39;\)</span> 是 <span class="math inline">\(L\)</span> 的 <strong><span class="math inline">\(p\)</span>-邻居</strong>（<span class="math inline">\(p\)</span>-neighbour，Kneser）。</p>
+</div>
+<p>构造方法：取 <span class="math inline">\(v\in L\setminus pL\)</span>，满足 <span class="math inline">\(v\cdot v\equiv0\pmod{p^2}\)</span>（<span class="math inline">\(p=2\)</span> 且 <span class="math inline">\(L\)</span> 为偶格时要求 <span class="math inline">\(\equiv0\pmod 8\)</span>）。令 <span class="math display">\[L_v=\{x\in L:\ x\cdot v\equiv0\pmod p\},\qquad L&#39;=L_v+\Z\cdot\tfrac{v}{p}.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（邻居是幺模的）</span></div>
+<p>如上构造的 <span class="math inline">\(L&#39;\)</span> 是幺模整格（<span class="math inline">\(p=2\)</span> 时还是偶格），并且是 <span class="math inline">\(L\)</span> 的 <span class="math inline">\(p\)</span>-邻居。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(L\)</span> 幺模，<span class="math inline">\(v\notin pL\)</span>，所以 <span class="math inline">\(x\mapsto x\cdot v\bmod p\)</span> 是 <span class="math inline">\(L\)</span> 到 <span class="math inline">\(\Z/p\)</span> 的满射（否则 <span class="math inline">\(v/p\in L^*=L\)</span>），<span class="math inline">\(L_v\)</span> 是它的核，指数为 <span class="math inline">\(p\)</span>。由第 16 章，指数 <span class="math inline">\(p\)</span> 的子格的 Gram 行列式乘以 <span class="math inline">\(p^2\)</span>，所以 <span class="math inline">\(\det L_v=p^2\)</span>。<span class="math inline">\(v\in L_v\)</span>（因为 <span class="math inline">\(v\cdot v\equiv0\)</span>）而 <span class="math inline">\(v/p\notin L_v\)</span>，所以 <span class="math inline">\(L&#39;\supset L_v\)</span> 的指数是 <span class="math inline">\(p\)</span>，<span class="math inline">\(\det L&#39;=p^2/p^2=1\)</span>。整性：对 <span class="math inline">\(x\in L_v\)</span>，<span class="math inline">\(\frac vp\cdot x=\frac{x\cdot v}p\in\Z\)</span>；<span class="math inline">\(\frac vp\cdot\frac vp=\frac{v\cdot v}{p^2}\in\Z\)</span>（<span class="math inline">\(p=2\)</span> 时是偶数）。最后 <span class="math inline">\(L\cap L&#39;=L_v\)</span>（<span class="math inline">\(L&#39;\)</span> 中不在 <span class="math inline">\(L_v\)</span> 里的元素都有分母 <span class="math inline">\(p\)</span>），在两边的指数都是 <span class="math inline">\(p\)</span>。</p>
+</div>
+<p>邻居只取决于直线 <span class="math inline">\(\langle v\bmod p\rangle\subset L/pL\)</span>，而且每个 <span class="math inline">\(p\)</span>-邻居都这样得到【标准】。（<span class="math inline">\(p\)</span> 奇时的理由：<span class="math inline">\(L_v\)</span> 只取决于这条直线；若 <span class="math inline">\(v,v&#39;\)</span> 都满足条件且 <span class="math inline">\(v&#39;\equiv cv\pmod{pL}\)</span>，<span class="math inline">\(c\not\equiv0\)</span>，写 <span class="math inline">\(v&#39;=cv+pw\)</span>，由 <span class="math inline">\(v&#39;\cdot v&#39;\equiv c^2v\cdot v\equiv0\pmod{p^2}\)</span> 推出 <span class="math inline">\(2c\,(v\cdot w)\equiv0\pmod p\)</span>，即 <span class="math inline">\(w\in L_v\)</span>，于是 <span class="math inline">\(\frac{v&#39;}p\equiv c\frac vp\pmod{L_v}\)</span>，两个 <span class="math inline">\(L&#39;\)</span> 相同。反过来，给定邻居 <span class="math inline">\(L&#39;\)</span>，<span class="math inline">\(L\cap L&#39;\)</span> 是 <span class="math inline">\(L\)</span> 中指数 <span class="math inline">\(p\)</span> 的子格，它是某个 <span class="math inline">\(L_v\)</span>；<span class="math inline">\(L&#39;\)</span> 中任取一个不在 <span class="math inline">\(L\cap L&#39;\)</span> 里的元素 <span class="math inline">\(y\)</span>，<span class="math inline">\(v=py\)</span> 就是所求的向量。）所以<strong><span class="math inline">\(p\)</span>-邻居的个数 = <span class="math inline">\(L/pL\)</span> 中迷向直线（<span class="math inline">\(v\cdot v\equiv0\)</span> 的直线）的个数</strong>，对秩 <span class="math inline">\(16\)</span>、<span class="math inline">\(p=2\)</span>（用 <span class="math inline">\(\frac{v\cdot v}2\bmod2\)</span>）是 <span class="math inline">\((2^7+1)(2^8-1)=32895\)</span>，对秩 <span class="math inline">\(12\)</span>、<span class="math inline">\(p=3\)</span> 是 <span class="math inline">\(\frac{(3^6-1)(3^5+1)}{2}=88816\)</span>；两个数我们都用程序穷举核对过。</p>
+<h3 id="s24-17">Hecke 矩阵</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（Hecke 算子 $T_p$）</span></div>
+<p>对亏格上的函数 <span class="math inline">\(f\)</span>（平凡权的代数模形式），令 <span class="math display">\[(T_pf)(L)=\sum_{L&#39;\text{ 是 }L\text{ 的 }p\text{-邻居}}f(L&#39;).\]</span></p>
+</div>
+<p>同构把邻居映成邻居，所以右边只依赖 <span class="math inline">\(L\)</span> 的类，<span class="math inline">\(T_pf\)</span> 仍是形式。在类 <span class="math inline">\(L_1,\dots,L_h\)</span> 上，<span class="math inline">\(T_p\)</span> 是一个 <span class="math inline">\(h\times h\)</span> 的非负整数矩阵 <span class="math display">\[T_{ij}=\#\{L_i\text{ 的 }p\text{-邻居中同构于 }L_j\text{ 的}\},\qquad (T_pf)_i=\sum_jT_{ij}f_j .\]</span> 每一行的和都是邻居总数。</p>
+<p>adele 语言里，“改变 <span class="math inline">\(p\)</span> 处的局部格”就是在 <span class="math inline">\(g\)</span> 的 <span class="math inline">\(p\)</span> 分量上乘一个矩阵：<span class="math inline">\(T_pf(g)=\sum_hf(gh)\)</span>，<span class="math inline">\(h\)</span> 跑遍某个双陪集 <span class="math inline">\(KxK\)</span> 中的左陪集 <span class="math inline">\(hK\)</span> 的代表元。<code>grh-lean</code> 的 <code>New.heckeFun</code> 定义为“the operator <span class="math inline">\(\sum f(g)\pi(g)\)</span>, summed over chosen representatives <span class="math inline">\(g\)</span> of <span class="math inline">\(G/K\)</span>”，<code>New.heckeCoset</code> 是双陪集 <span class="math inline">\(KgK\)</span> 的特征函数给出的算子，并证明了结果与代表元的选择无关（<code>New.heckeFun_eq_sum</code>）、两个算子的合成是卷积（<code>New.heckeFun_heckeFun</code>）【代码】。</p>
+<h3 id="s24-18">手算一个：<span class="math inline">\(\Z^4\)</span> 的 <span class="math inline">\(3\)</span>-邻居</h3>
+<p>取 <span class="math inline">\(L=\Z^4\)</span>，<span class="math inline">\(p=3\)</span>。<span class="math inline">\(\F_3^4\)</span> 中满足 <span class="math inline">\(v_1^2+\dots+v_4^2\equiv0\pmod3\)</span> 的非零向量必须恰有 <span class="math inline">\(3\)</span> 个非零坐标（每个非零坐标贡献 <span class="math inline">\(1\)</span>），共 <span class="math inline">\(\binom43\cdot2^3=32\)</span> 个，组成 <span class="math inline">\(16\)</span> 条直线：<span class="math inline">\(\Z^4\)</span> 有 <span class="math inline">\(16\)</span> 个 <span class="math inline">\(3\)</span>-邻居。取 <span class="math inline">\(v\equiv(1,1,1,0)\)</span>。<span class="math inline">\((1,1,1,0)\)</span> 的范数是 <span class="math inline">\(3\)</span>，不被 <span class="math inline">\(9\)</span> 整除；换代表元 <span class="math inline">\(v=(1,-2,-2,0)\)</span>，范数 <span class="math inline">\(9\)</span>。于是 <span class="math display">\[L_v=\{x:\ x_1-2x_2-2x_3\equiv0\}=\{x:\ x_1+x_2+x_3\equiv0\pmod 3\},\qquad L&#39;=L_v+\Z\cdot\tfrac13(1,-2,-2,0).\]</span> <span class="math inline">\(L&#39;\)</span> 长什么样？<span class="math inline">\(w_1=\frac13(1,-2,-2,0)\in L&#39;\)</span>，<span class="math inline">\(w_2=\frac13(-2,1,-2,0)=w_1+(-1,1,0,0)\in L&#39;\)</span>，同理 <span class="math inline">\(w_3=\frac13(-2,-2,1,0)\in L&#39;\)</span>，再加上 <span class="math inline">\(w_4=e_4\in L_v\)</span>。直接算：<span class="math inline">\(w_i\cdot w_i=1\)</span>，<span class="math inline">\(w_1\cdot w_2=\frac{-2-2+4}9=0\)</span>，其余内积也为 <span class="math inline">\(0\)</span>。四个两两正交的单位向量张成一个 Gram 行列式为 <span class="math inline">\(1\)</span> 的子格，而 <span class="math inline">\(L&#39;\)</span> 本身的 Gram 行列式也是 <span class="math inline">\(1\)</span>，指数只能是 <span class="math inline">\(1\)</span>，所以 <span class="math inline">\(L&#39;=\Z w_1\oplus\dots\oplus\Z w_4\cong\Z^4\)</span>。<span class="math inline">\(\Z^4\)</span> 的亏格只有一类【标准】，所以 <span class="math inline">\(16\)</span> 个邻居都同构于 <span class="math inline">\(\Z^4\)</span>，<span class="math inline">\(T_3\)</span> 就是 <span class="math inline">\(1\times1\)</span> 矩阵 <span class="math inline">\((16)\)</span>。</p>
+<h3 id="s24-19">例一：秩 16，p = 2</h3>
+<p>先看 <span class="math inline">\(E_8\oplus E_8\)</span> 的邻居。<span class="math inline">\(v=(v_1,v_2)\)</span>，<span class="math inline">\(v_i\in E_8/2E_8\)</span>。<span class="math inline">\(E_8/2E_8\)</span> 有 <span class="math inline">\(256\)</span> 个元素：<span class="math inline">\(0\)</span>；<span class="math inline">\(120\)</span> 个“根类”（每类恰含一对 <span class="math inline">\(\pm r\)</span>，<span class="math inline">\(\frac{v\cdot v}2\)</span> 为奇）；<span class="math inline">\(135\)</span> 个“迷向类”（每类恰含 <span class="math inline">\(16\)</span> 个范数 <span class="math inline">\(4\)</span> 的向量，<span class="math inline">\(\frac{v\cdot v}2\)</span> 为偶）。这些数我们用程序对 <span class="math inline">\(E_8\)</span> 的 <span class="math inline">\(240\)</span> 个根和 <span class="math inline">\(2160\)</span> 个范数 <span class="math inline">\(4\)</span> 向量分类核对过。<span class="math inline">\(v\)</span> 迷向要求 <span class="math inline">\(\frac{v_1\cdot v_1+v_2\cdot v_2}{2}\)</span> 为偶数，所以 <span class="math inline">\(v\)</span> 的类型只有三种：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\((v_1,v_2)\)</span> 的类型</th>
+<th>个数</th>
+<th>邻居（程序判定）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>一个迷向类、一个为 <span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(2\times135=270\)</span></td>
+<td><span class="math inline">\(E_8\oplus E_8\)</span></td>
+</tr>
+<tr class="even">
+<td>两个根类</td>
+<td><span class="math inline">\(120\times120=14400\)</span></td>
+<td><span class="math inline">\(E_8\oplus E_8\)</span></td>
+</tr>
+<tr class="odd">
+<td>两个迷向类</td>
+<td><span class="math inline">\(135\times135=18225\)</span></td>
+<td><span class="math inline">\(D_{16}^+\)</span></td>
+</tr>
+<tr class="even">
+<td>合计</td>
+<td><span class="math inline">\(32895\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\operatorname{Aut}(E_8\oplus E_8)\)</span> 在每种类型上可迁，所以每种类型只需判定一个代表。判定方法是 24.1 节说的根系分支数：按构造写出 <span class="math inline">\(L&#39;\)</span> 的 <span class="math inline">\(480\)</span> 个根，看它们连成一块还是两块。第一行也可以不用程序：<span class="math inline">\(v_2=0\)</span> 时 <span class="math inline">\(L&#39;=E_8&#39;\oplus E_8\)</span>，其中 <span class="math inline">\(E_8&#39;\)</span> 是 <span class="math inline">\(E_8\)</span> 的邻居，仍是秩 <span class="math inline">\(8\)</span> 偶幺模格，只能是 <span class="math inline">\(E_8\)</span>。</p>
+<p>于是第一行是 <span class="math inline">\((14670,\ 18225)\)</span>。第二行<strong>不用再数</strong>：下一节的对称恒等式 <span class="math inline">\(T_{12}\,|\operatorname{Aut}L_2|=T_{21}\,|\operatorname{Aut}L_1|\)</span> 给出 <span class="math display">\[T_{21}=18225\cdot\frac{2^{15}\cdot16!}{2\cdot696729600^2}=12870,\qquad T_{22}=32895-12870=20025 .\]</span> 算出来恰好是整数，这本身就是一个不平凡的检验。（作为独立核对，我们也用程序直接穷举了 <span class="math inline">\(D_{16}^+\)</span> 的全部 <span class="math inline">\(32895\)</span> 个 <span class="math inline">\(2\)</span>-邻居，按根系是否连通分类，得到的正是 <span class="math inline">\(12870\)</span> 与 <span class="math inline">\(20025\)</span>。）</p>
+<p><span class="math display">\[T_2=\begin{pmatrix}14670&amp;18225\\12870&amp;20025\end{pmatrix}\qquad\text{（行、列顺序：}E_8\oplus E_8,\ D_{16}^+\text{）}\]</span></p>
+<figure>
+<svg viewBox="0 0 640 230" font-family="sans-serif">
+<defs><marker id="ah24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker></defs><circle cx="190" cy="125" r="46" fill="#fde7d6" stroke="#8a3b12" stroke-width="2"/><text x="190" y="121" font-size="15" text-anchor="middle" fill="#1f2328">E₈⊕E₈</text><text x="190" y="140" font-size="11" text-anchor="middle" fill="#555">|Aut| = 2·696729600²</text><circle cx="450" cy="125" r="46" fill="#dbe6fd" stroke="#1d4ed8" stroke-width="2"/><text x="450" y="121" font-size="15" text-anchor="middle" fill="#1f2328">D₁₆⁺</text><text x="450" y="140" font-size="11" text-anchor="middle" fill="#555">|Aut| = 2¹⁵·16!</text><path d="M232,105 Q320,60 408,105" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ah24)"/><text x="320" y="68" font-size="14" text-anchor="middle" fill="#8a3b12">18225</text><path d="M408,147 Q320,192 232,147" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ah24)"/><text x="320" y="196" font-size="14" text-anchor="middle" fill="#1d4ed8">12870</text><path d="M152,98 C90,40 60,170 148,148" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ah24)"/><text x="58" y="128" font-size="14" text-anchor="middle" fill="#8a3b12">14670</text><path d="M488,98 C550,40 580,170 492,148" fill="none" stroke="#1f2328" stroke-width="1.6" marker-end="url(#ah24)"/><text x="590" y="128" font-size="14" text-anchor="middle" fill="#1d4ed8">20025</text><text x="320" y="20" font-size="12" text-anchor="middle" fill="#555">每个格恰有 32895 个 2-邻居；箭头上的数是同构于箭头终点的邻居个数</text>
+</svg>
+<figcaption>
+图 24.1　秩 16 偶幺模亏格的 2-邻居图。18225 与 12870 之比恰好等于 |Aut(E₈⊕E₈)| 与 |Aut(D₁₆⁺)| 之比（24.6 节）。
+</figcaption>
+</figure>
+<h3 id="s24-20">例二：秩 12，p = 3</h3>
+<p><span class="math inline">\(\Z^{12}\)</span> 所在的亏格有三类。对每个格穷举 <span class="math inline">\(L/3L\)</span> 中全部 <span class="math inline">\(88816\)</span> 条迷向直线，构造邻居，数它的范数 <span class="math inline">\(1\)</span> 向量（<span class="math inline">\(24,8,0\)</span> 分别对应三类），得到（行、列顺序 <span class="math inline">\(\Z^{12},\ E_8\oplus\Z^4,\ D_{12}^+\)</span>）： <span class="math display">\[T_3=\begin{pmatrix}30448&amp;56320&amp;2048\\7680&amp;65776&amp;15360\\1024&amp;56320&amp;31472\end{pmatrix}.\]</span> 每行和都是 <span class="math inline">\(88816\)</span>。三对非对角元之比 <span class="math inline">\(56320/7680=22/3\)</span>、<span class="math inline">\(2048/1024=2\)</span>、<span class="math inline">\(15360/56320=3/11\)</span> 恰好是对应对称群阶数之比，与下一节的恒等式吻合。</p>
+<div class="widget" data-wid="ch24-neighbors"><div class="wcap">交互演示：p-邻居图与 Hecke 矩阵：选一个亏格，点击某个类，看它的邻居按同构类如何分布；下方核对对称恒等式 T_ij·|Aut L_j| = T_ji·|Aut L_i|<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s24-21">24.6 Hecke 本征形式</h2>
+<h3 id="s24-22">对称恒等式</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke 矩阵的对称性）</span></div>
+<p>记 <span class="math inline">\(a_i=|\operatorname{Aut}L_i|\)</span>。则对一切 <span class="math inline">\(i,j\)</span>，<span class="math inline">\(T_{ij}\,a_j=T_{ji}\,a_i\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（完全初等的计数。）令 <span class="math inline">\(P_{ij}\)</span> 为所有对 <span class="math inline">\((L&#39;,\varphi)\)</span> 的集合，其中 <span class="math inline">\(L&#39;\)</span> 是 <span class="math inline">\(L_i\)</span> 的 <span class="math inline">\(p\)</span>-邻居，<span class="math inline">\(\varphi:V\to V\)</span> 是有理等距且 <span class="math inline">\(\varphi(L_j)=L&#39;\)</span>。同构于 <span class="math inline">\(L_j\)</span> 的邻居有 <span class="math inline">\(T_{ij}\)</span> 个，每个这样的 <span class="math inline">\(L&#39;\)</span> 恰有 <span class="math inline">\(a_j\)</span> 个 <span class="math inline">\(\varphi\)</span>（两个之间差一个 <span class="math inline">\(\operatorname{Aut}L_j\)</span> 的元素），所以 <span class="math inline">\(|P_{ij}|=T_{ij}a_j\)</span>。（格之间的等距唯一地延拓成 <span class="math inline">\(V\)</span> 的等距，因为格的基也是 <span class="math inline">\(V\)</span> 的基。）</p>
+<p>定义 <span class="math inline">\(P_{ij}\to P_{ji}\)</span>：<span class="math inline">\((L&#39;,\varphi)\mapsto(\varphi^{-1}(L_i),\ \varphi^{-1})\)</span>。因为 <span class="math inline">\(\varphi^{-1}\)</span> 保持指数，而 <span class="math inline">\(L_i\)</span> 是 <span class="math inline">\(L&#39;=\varphi(L_j)\)</span> 的邻居（邻居关系是对称的），所以 <span class="math inline">\(\varphi^{-1}(L_i)\)</span> 是 <span class="math inline">\(L_j\)</span> 的邻居，且 <span class="math inline">\(\varphi^{-1}\)</span> 把 <span class="math inline">\(L_i\)</span> 映成它。反方向同样定义，两个映射互逆。于是 <span class="math inline">\(T_{ij}a_j=|P_{ij}|=|P_{ji}|=T_{ji}a_i\)</span>。</p>
+</div>
+<p>验算：<span class="math inline">\(18225\cdot 2^{15}\cdot16!=12870\cdot 2\cdot696729600^2\)</span>，两边都等于 <span class="math inline">\(12495023168185958400000\approx1.25\times10^{22}\)</span>（习题 2）。</p>
+<h3 id="s24-23">加权内积与自伴</h3>
+<p>定义形式之间的内积 <span class="math display">\[\langle f,g\rangle=\sum_{i=1}^h\frac{\overline{f_i}\,g_i}{a_i}.\]</span> 由对称恒等式，<span class="math inline">\(T_{ij}/a_i=T_{ji}/a_j\)</span>，于是 <span class="math display">\[\langle f,T_pg\rangle=\sum_{i,j}\frac{\overline{f_i}\,T_{ij}g_j}{a_i}=\sum_{i,j}\frac{\overline{T_{ji}f_i}\,g_j}{a_j}=\langle T_pf,g\rangle .\]</span> <strong><span class="math inline">\(T_p\)</span> 对这个内积自伴。</strong>由谱定理（第 17 章 17.3 节，对加权内积，用 <span class="math inline">\(\operatorname{diag}(a_i^{-1/2})\)</span> 换成标准内积即可），<span class="math inline">\(T_p\)</span> 的本征值都是实数，并且有一组正交的本征向量基。</p>
+<p>不同素数的 <span class="math inline">\(T_p,T_q\)</span> 交换【标准】。理由如下。<span class="math inline">\((T_pT_qf)(L)=\sum_{L&#39;}(T_qf)(L&#39;)=\sum_{L&#39;}\sum_{L&#39;&#39;}f(L&#39;&#39;)\)</span>，<span class="math inline">\(L&#39;\)</span> 跑遍 <span class="math inline">\(L\)</span> 的 <span class="math inline">\(p\)</span>-邻居，<span class="math inline">\(L&#39;&#39;\)</span> 跑遍 <span class="math inline">\(L&#39;\)</span> 的 <span class="math inline">\(q\)</span>-邻居；也就是对所有“先 <span class="math inline">\(p\)</span> 后 <span class="math inline">\(q\)</span>”的两步路径 <span class="math inline">\(L\to L&#39;\to L&#39;&#39;\)</span> 求和。由 24.2 节的局部–整体对应，<span class="math inline">\(p\)</span>-邻居只改变 <span class="math inline">\(p\)</span> 处的局部格（<span class="math inline">\(L_v\)</span> 与 <span class="math inline">\(L\)</span> 的指数 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Z_\ell\)</span>（<span class="math inline">\(\ell\ne p\)</span>）里可逆），<span class="math inline">\(q\)</span>-邻居只改变 <span class="math inline">\(q\)</span> 处的。所以 <span class="math inline">\(L&#39;&#39;\)</span> 在 <span class="math inline">\(p\)</span> 处等于 <span class="math inline">\(L&#39;_p\)</span>，在 <span class="math inline">\(q\)</span> 处是新的 <span class="math inline">\(L&#39;&#39;_q\)</span>，在别处等于 <span class="math inline">\(L\)</span>。令 <span class="math inline">\(M\)</span> 是“<span class="math inline">\(q\)</span> 处取 <span class="math inline">\(L&#39;&#39;_q\)</span>、别处取 <span class="math inline">\(L\)</span>”的格，则 <span class="math inline">\(L\to M\to L&#39;&#39;\)</span> 是一条先 <span class="math inline">\(q\)</span> 后 <span class="math inline">\(p\)</span> 的路径，终点相同；反过来也一样。这是两种路径之间的一一对应，所以 <span class="math inline">\(T_pT_q=T_qT_p\)</span>。adele 语言里这更显然：两个算子分别在 <span class="math inline">\(g\)</span> 的 <span class="math inline">\(p\)</span> 分量和 <span class="math inline">\(q\)</span> 分量上右乘，自然交换。一族两两交换的自伴算子可以同时对角化（17.3 节谱定理的推论），所以：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke 本征形式张成）</span></div>
+<p><span class="math inline">\(M(\C,K)\)</span> 有一组基，由对所有 <span class="math inline">\(T_p\)</span> 同时是本征向量的形式组成（<strong>Hecke 本征形式</strong>），且彼此对 <span class="math inline">\(\langle\ ,\ \rangle\)</span> 正交。</p>
+</div>
+<p><code>grh-lean</code> 里，这是 <code>New.le_span_isSphericalOff</code>：一个有限维、Hecke 稳定的形式空间“is spanned by its elements f with IsSphericalOff S f P”，即在 <span class="math inline">\(S\)</span> 之外每个分裂位处都有 Hecke 多项式的本征形式；证明注释写着“Right translation is unitary for an inner product B, so the spectral theorem applies”，内积来自 <code>New.Space.exists_isUnitary_formTranslation</code>【代码】。</p>
+<h3 id="s24-24">一个概率解释：在邻居图上随机游走</h3>
+<p>对称恒等式还有一个初等而生动的读法。在亏格的类上做随机游走：每一步从当前的格出发，等可能地走到它的 <span class="math inline">\(N\)</span> 个 <span class="math inline">\(p\)</span>-邻居之一。从 <span class="math inline">\(L_i\)</span> 走到 <span class="math inline">\(L_j\)</span> 的概率是 <span class="math inline">\(Q_{ij}=T_{ij}/N\)</span>（与上面证明里的集合 <span class="math inline">\(P_{ij}\)</span> 无关）。令 <span class="math inline">\(\pi_i=\dfrac{1/a_i}{\operatorname{mass}}\)</span>，则恒等式 <span class="math inline">\(T_{ij}a_j=T_{ji}a_i\)</span> 正是 <span class="math display">\[\pi_iQ_{ij}=\pi_jQ_{ji}\qquad\text{（细致平衡）},\]</span> 所以 <span class="math inline">\(\pi\)</span> 是这个随机游走的平稳分布：<strong>走很多步之后，停在 <span class="math inline">\(L_i\)</span> 的概率与 <span class="math inline">\(1/|\operatorname{Aut}L_i|\)</span> 成正比</strong>。秩 <span class="math inline">\(16\)</span> 时 <span class="math inline">\(\pi=(0.4139,\ 0.5861)\)</span>：对称较少的 <span class="math inline">\(D_{16}^+\)</span> 反而更常见。验算：<span class="math inline">\(\pi_1Q_{12}=0.4139\times\frac{18225}{32895}\approx0.2293\)</span>，<span class="math inline">\(\pi_2Q_{21}=0.5861\times\frac{12870}{32895}\approx0.2293\)</span>。这就是 Siegel 的观点：“随机”取亏格里的一个格，取到 <span class="math inline">\(L_i\)</span> 的概率是 <span class="math inline">\(\frac{1/|\operatorname{Aut}L_i|}{\operatorname{mass}}\)</span>【标准】。随机游走收敛的快慢由第二大本征值与最大本征值之比决定，这里是 <span class="math inline">\(1800/32895\approx0.055\)</span>，几步之后分布就几乎平稳了（演示 ch24-table 里 <span class="math inline">\(k\)</span> 的滑块显示的正是这件事）。</p>
+<h3 id="s24-25">两个例子的本征形式</h3>
+<table>
+<thead>
+<tr class="header">
+<th>亏格</th>
+<th>本征值</th>
+<th>本征向量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>秩 16，<span class="math inline">\(T_2\)</span></td>
+<td><span class="math inline">\(32895\)</span></td>
+<td><span class="math inline">\((1,1)\)</span></td>
+<td>常函数，本征值 = 邻居总数</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><span class="math inline">\(1800\)</span></td>
+<td><span class="math inline">\((405,-286)\)</span></td>
+<td>与 <span class="math inline">\((1,1)\)</span> 正交</td>
+</tr>
+<tr class="odd">
+<td>秩 12，<span class="math inline">\(T_3\)</span></td>
+<td><span class="math inline">\(88816\)</span></td>
+<td><span class="math inline">\((1,1,1)\)</span></td>
+<td>常函数</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><span class="math inline">\(29424\)</span></td>
+<td><span class="math inline">\((-2,0,1)\)</span></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><span class="math inline">\(9456\)</span></td>
+<td><span class="math inline">\((22,-9,22)\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>验算正交性：<span class="math inline">\(\frac{405}{2\cdot696729600^2}-\frac{286}{2^{15}\cdot16!}=0\)</span>，等价于 <span class="math inline">\(405\cdot2^{15}\cdot16!=286\cdot2\cdot696729600^2\)</span>。常函数总是本征向量，本征值是邻居总数，它是“Eisenstein 部分”的类比；与常函数正交的那些本征形式是“尖形式”的类比【推断】。</p>
+<div class="widget" data-wid="ch24-table"><div class="wcap">交互演示：有限表格上的 Hecke 作用：拖动各类上的取值，看 T_p f、按本征形式的分解、反复作用 T_p 后的走向，以及本征向量模 691（或 31）的样子<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s24-26">在酉群上：分裂素数处的 Hecke 算子</h3>
+<p>证明里用的 Hecke 算子都在<strong>分裂</strong>的有限位 <span class="math inline">\(w\)</span> 处（<span class="math inline">\(w\ne\bar w\)</span>）。<code>New.heckeSplit</code> 是“the Hecke operator <span class="math inline">\(T_{w,i}\)</span> at a split place <span class="math inline">\(w\)</span>, of the double coset of <span class="math inline">\(\operatorname{diag}(\varpi 1_i,1)\)</span>”，<code>New.hasHeckePolyAt_iff</code> 说一个形式在 <span class="math inline">\(w\)</span> 处有 Hecke 多项式，当且仅当它在 <span class="math inline">\(w\)</span> 处是 spherical 的且是所有 <span class="math inline">\(T_{w,j}\)</span> 的本征向量，多项式为 <span class="math inline">\(P=\sum_{j\le N}(-1)^jq_w^{j(j-1)/2}t_jX^{N-j}\)</span>，<span class="math inline">\(t_j\)</span> 是本征值【代码】。<span class="math inline">\(N=2\)</span> 时它是 <span class="math inline">\(X^2-t_1X+q_wt_2\)</span>，形状与第 22、23 章里 <span class="math inline">\(GL_2\)</span> 的 Hecke 多项式 <span class="math inline">\(X^2-a_pX+p^{k-1}\)</span> 一样：一次项系数是“邻居计数”的本征值，常数项来自 <span class="math inline">\(T_{w,2}\)</span>（整体乘以 <span class="math inline">\(\varpi\)</span>，在格上相当于把局部格整体缩放）【推断】。</p>
+<p>为什么偏爱分裂位？在分裂素数处，酉群的局部群就是 <span class="math inline">\(GL_n\)</span>【标准】：Hermite 格在 <span class="math inline">\(w,\bar w\)</span> 两处的局部格互为对偶，改变一边就决定了另一边，于是“酉群的 <span class="math inline">\(p\)</span>-邻居”就是“改变 <span class="math inline">\(w\)</span> 处的一个 <span class="math inline">\(GL_n\)</span> 格”。<span class="math inline">\(T_{w,1}\)</span> 对应把局部格换成它的指数为 <span class="math inline">\(q\)</span> 的子格（商为 <span class="math inline">\(\F_q\)</span>；取子格还是超格只差一个约定），这样的格有 <span class="math inline">\(\frac{q^n-1}{q-1}\)</span> 个（<span class="math inline">\(\F_q^n\)</span> 中超平面的个数）【标准】。<code>New/Spanning/Multiplicities/HeckeEigensystems</code> 把这些算子组成一个交换代数，并把形式空间分解成本征系统的直和（<code>New.Data.eigenPart</code>、<code>New.Data.iSup_eigenPart_eq_top</code>）【代码】；GUIDE 第 2 节说，在 <span class="math inline">\(M\)</span> 之外的分裂位处，每个本征系统在 <span class="math inline">\(W_j\)</span> 与 <span class="math inline">\(Y_0\)</span> 的好形式中重数相同（<code>D.finrank_goodForms_inf_eigenPart_eq</code>）【代码】，这是定理 B 的一步（视频 3:18:39“数形式：迹公式与重数比较”）。</p>
+<h2 id="s24-27">24.7 Petersson 内积：有限和</h2>
+<p>上一节的 <span class="math inline">\(\langle f,g\rangle=\sum\overline{f_i}g_i/a_i\)</span> 就是这里的 <strong>Petersson 内积</strong>。一般的权 <span class="math inline">\(V\)</span> 上，取一个 <span class="math inline">\(G(\R)\)</span>-不变的正定 Hermite 内积 <span class="math inline">\((\ ,\ )_V\)</span>（<span class="math inline">\(G(\R)\)</span> 紧，对 Haar 测度平均即可得到【标准】），定义 <span class="math display">\[\langle f,f&#39;\rangle=\sum_{i=1}^h\frac{1}{|\Gamma_i|}\big(f(g_i),f&#39;(g_i)\big)_V .\]</span> 它与代表元的选择无关：<span class="math inline">\((f(\gamma g_ik),f&#39;(\gamma g_ik))_V=(\gamma f(g_i),\gamma f&#39;(g_i))_V=(f(g_i),f&#39;(g_i))_V\)</span>。权 <span class="math inline">\(1/|\Gamma_i|\)</span> 让它与 level 相容（24.4 节），并且就是“在 <span class="math inline">\(G(\Q)\backslash G(\mathbb A_f)\)</span> 上积分”。平凡权时 <span class="math inline">\(\langle1,1\rangle=\operatorname{mass}\)</span>。</p>
+<p>举个数值例子。秩 <span class="math inline">\(16\)</span> 时取 <span class="math inline">\(f=(1,0)\)</span>，即只在 <span class="math inline">\(E_8\oplus E_8\)</span> 上取 <span class="math inline">\(1\)</span> 的“<span class="math inline">\(\delta\)</span> 形式”（<code>grh-lean</code> 里叫 <code>New.deltaForm</code>：“the form supported on one double coset, made from a vector”【代码】）。它按本征形式分解为 <span class="math inline">\(f=\frac{286}{691}\mathbf1+\frac1{691}u\)</span>。各本征形式两两正交，所以 <span class="math inline">\(\langle f,f\rangle=\big(\frac{286}{691}\big)^2\langle\mathbf1,\mathbf1\rangle+\big(\frac1{691}\big)^2\langle u,u\rangle\)</span>。代入 <span class="math inline">\(\langle\mathbf1,\mathbf1\rangle=\frac1{a_1}+\frac1{a_2}\)</span>，<span class="math inline">\(\langle u,u\rangle=\frac{405^2}{a_1}+\frac{286^2}{a_2}\)</span>，并用 <span class="math inline">\(405a_2=286a_1\)</span> 化简，右边恰好等于 <span class="math inline">\(\frac1{a_1}=\langle f,f\rangle\)</span>（习题 9）。</p>
+<p><code>grh-lean</code>【代码】：</p>
+<ul>
+<li><code>New.smoothPairing</code>：“the pairing <span class="math inline">\((\varphi,\varphi&#39;)\mapsto\int B(\varphi(g),\varphi&#39;(g))\,dg\)</span> of forms on the definite space V, over <span class="math inline">\(\Gamma\backslash G_f\)</span> with vol <span class="math inline">\(K_0=1\)</span>”，<code>smoothPairing_formTranslation</code> 说它在右平移下不变。</li>
+<li><code>New.Space.classSum_gramForm_eq_mul_petersson</code>：类和（每类权 <span class="math inline">\(1/\#(\Gamma\cap gKg^{-1})\)</span>）<span class="math inline">\(\sum\langle\varphi(g),\varphi&#39;(g)\rangle\)</span> 等于 <span class="math inline">\([K_0:K]\)</span> 乘以权的维数乘以 <span class="math inline">\(G(\mathbb A)\)</span> 上函数 <span class="math inline">\(F_\varphi,F_{\varphi&#39;}\)</span> 的 Petersson 内积 <span class="math inline">\(\int_{\Gamma\backslash G}\overline{F_\varphi}F_{\varphi&#39;}\)</span>。这把“有限和”与“真正的积分”连在了一起。</li>
+</ul>
+<h2 id="s24-28">24.8 权：U(n) 的不可约表示</h2>
+<h3 id="s24-29">最高权的直觉</h3>
+<p>源形式的值域不是 <span class="math inline">\(\C\)</span>，而是 <span class="math inline">\(U(n)\)</span> 的一个表示。紧群 <span class="math inline">\(U(n)\)</span> 的不可约表示由<strong>最高权</strong>（highest weight）<span class="math inline">\(\lambda=(\lambda_1\ge\lambda_2\ge\dots\ge\lambda_n)\)</span>，<span class="math inline">\(\lambda_i\in\Z\)</span>，一一标记【标准】。直观上：让对角矩阵 <span class="math inline">\(t=\operatorname{diag}(t_1,\dots,t_n)\)</span>（<span class="math inline">\(|t_i|=1\)</span>）作用，表示空间分解成 <span class="math inline">\(t\)</span> 的“本征方向”，每个方向上 <span class="math inline">\(t\)</span> 乘以 <span class="math inline">\(t_1^{\mu_1}\cdots t_n^{\mu_n}\)</span>；按字典序最大的指数 <span class="math inline">\(\mu\)</span> 就是最高权。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（对称幂：(a, 0, …, 0)）</span></div>
+<p><span class="math inline">\(U(n)\)</span> 作用在 <span class="math inline">\(n\)</span> 个变量 <span class="math inline">\(x_1,\dots,x_n\)</span> 的 <span class="math inline">\(a\)</span> 次齐次多项式上，记作 <span class="math inline">\(\operatorname{Sym}^a\)</span>。单项式 <span class="math inline">\(x_1^{\alpha_1}\cdots x_n^{\alpha_n}\)</span> 在 <span class="math inline">\(t\)</span> 下乘以 <span class="math inline">\(t_1^{\alpha_1}\cdots t_n^{\alpha_n}\)</span>，指数最大的是 <span class="math inline">\(x_1^a\)</span>，所以最高权是 <span class="math inline">\((a,0,\dots,0)\)</span>。维数是 <span class="math inline">\(a\)</span> 次单项式的个数，即把 <span class="math inline">\(a\)</span> 个球放进 <span class="math inline">\(n\)</span> 个盒子的方法数 <span class="math display">\[\dim\operatorname{Sym}^a=\binom{a+n-1}{n-1}.\]</span> <span class="math inline">\(n=2\)</span> 时是 <span class="math inline">\(a+1\)</span>：<span class="math inline">\(x^a,x^{a-1}y,\dots,y^a\)</span>。</p>
+<p>具体写一个：<span class="math inline">\(g=\begin{pmatrix}\alpha&amp;\beta\\\gamma&amp;\delta\end{pmatrix}\in U(2)\)</span> 作用在变量上，<span class="math inline">\(x\mapsto\alpha x+\gamma y\)</span>，<span class="math inline">\(y\mapsto\beta x+\delta y\)</span>（即 <span class="math inline">\((x,y)\mapsto(x,y)g\)</span>）。于是 <span class="math inline">\(\operatorname{Sym}^2\)</span> 的基 <span class="math inline">\(x^2,xy,y^2\)</span> 变成 <span class="math display">\[x^2\mapsto\alpha^2x^2+2\alpha\gamma\,xy+\gamma^2y^2,\quad xy\mapsto\alpha\beta\,x^2+(\alpha\delta+\beta\gamma)\,xy+\gamma\delta\,y^2,\quad y^2\mapsto\beta^2x^2+2\beta\delta\,xy+\delta^2y^2,\]</span> 一个 <span class="math inline">\(3\times3\)</span> 矩阵，元素是 <span class="math inline">\(g\)</span> 的元素的二次多项式。<span class="math inline">\(g=\operatorname{diag}(t_1,t_2)\)</span> 时它是 <span class="math inline">\(\operatorname{diag}(t_1^2,t_1t_2,t_2^2)\)</span>，三个权 <span class="math inline">\((2,0),(1,1),(0,2)\)</span>，最高的是 <span class="math inline">\((2,0)\)</span>。“权”这个名字就来自这些指数。</p>
+</div>
+<p>一般维数由 Weyl 维数公式 <span class="math inline">\(\dim V_\lambda=\prod_{i&lt;j}\frac{\lambda_i-\lambda_j+j-i}{j-i}\)</span> 给出【标准】；对 <span class="math inline">\(\lambda=(a,0,\dots,0)\)</span> 只有 <span class="math inline">\(i=1\)</span> 的因子不为 <span class="math inline">\(1\)</span>，乘起来正是 <span class="math inline">\(\prod_{j=2}^n\frac{a+j-1}{j-1}=\binom{a+n-1}{n-1}\)</span>。再乘上 <span class="math inline">\(\det^e\)</span> 会把最高权整体平移 <span class="math inline">\(e\)</span>。</p>
+<h3 id="s24-30">grh-lean 的记法</h3>
+<p><code>SmoothAlgebraicForms</code> 的文件头说：权 <span class="math inline">\((\kappa,e)\)</span> 在每个无穷位 <span class="math inline">\(\tau\)</span> 处记录“the number <span class="math inline">\(\kappa\,\tau\,h\)</span> of columns of height <span class="math inline">\(h\)</span> of a Young diagram and the power <span class="math inline">\(e\,\tau\)</span> of the determinant”；引理 <code>New.IsHCParam.lowestKType_eq</code> 说位置 <span class="math inline">\(p\)</span>（从 <span class="math inline">\(0\)</span> 数起）处的最高权分量是 <span class="math inline">\(e_w+\sum_{p&lt;h&lt;|n|}\kappa_w(h)\)</span>【代码】。于是 <span class="math inline">\((a,0,\dots,0)\)</span> 对应“只有一行、长 <span class="math inline">\(a\)</span> 的 Young 图”，即 <span class="math inline">\(\kappa(1)=a\)</span>，其余 <span class="math inline">\(\kappa(h)=0\)</span>，<span class="math inline">\(e=0\)</span>：位置 <span class="math inline">\(0\)</span> 处是 <span class="math inline">\(\kappa(1)+\kappa(2)+\dots=a\)</span>，位置 <span class="math inline">\(p\ge1\)</span> 处是 <span class="math inline">\(0\)</span>。文件还用“两倍的 Harish-Chandra 参数” <code>hcParameter</code> <span class="math inline">\(=2\mu_p+N-1-2p\)</span>【代码】；对 <span class="math inline">\((a,0,\dots,0)\)</span> 它是 <span class="math inline">\((2a+N-1,\ N-3,\ N-5,\ \dots,\ -(N-1))\)</span>，各项互不相同且奇偶相同。</p>
+<p>再看一个不是对称幂的例子。<span class="math inline">\(\lambda=(3,1,0)\)</span> 的 Young 图第一行 <span class="math inline">\(3\)</span> 格、第二行 <span class="math inline">\(1\)</span> 格，按列看是一列高 <span class="math inline">\(2\)</span>、两列高 <span class="math inline">\(1\)</span>：<span class="math inline">\(\kappa(2)=1\)</span>，<span class="math inline">\(\kappa(1)=2\)</span>。公式给出位置 <span class="math inline">\(0\)</span>：<span class="math inline">\(\kappa(1)+\kappa(2)=3\)</span>；位置 <span class="math inline">\(1\)</span>：<span class="math inline">\(\kappa(2)=1\)</span>；位置 <span class="math inline">\(2\)</span>：<span class="math inline">\(0\)</span>。正好还原 <span class="math inline">\((3,1,0)\)</span>。用列来记权的好处是，“每加一列高 <span class="math inline">\(h\)</span> 的格子”对应乘上一个 <span class="math inline">\(h\)</span> 阶子式（行列式），这与 <code>New.IsHCParam.gramForm_conjWeylRep_eq_dsCoeff</code> 证明里出现的 <code>weightMinors</code>（权的子式之积）相呼应【推断】。</p>
+<p>两点细节。第一，<code>New.Space.weightRep</code> 的说明写着“A component acts through its entrywise conjugate, which for signs all 1 is its inverse transpose”【代码】，所以 <code>grh-lean</code> 里的权 <span class="math inline">\((a,0,\dots,0)\)</span> 严格说是对偶表示的对称幂；这只是约定，不影响本章的讨论【推断】。第二，<span class="math inline">\(E\)</span> 有很多无穷位（第 20 章 20.9 节），<span class="math inline">\(G(\R)\)</span> 是每个无穷位一个 <span class="math inline">\(U(n)\)</span> 的乘积（<code>New.GInf</code>：“one copy of the complex unitary group … for each infinite place of E”）【代码】，所以权是一族最高权，每个无穷位一个。</p>
+<h2 id="s24-31">24.9 源形式与目标形式</h2>
+<p>现在可以逐字读 GUIDE 术语表里的两个条目了【代码】：</p>
+<blockquote>
+<p><strong>source form</strong>（<code>D.SourceForm</code>, <code>D.ramifiedSourceForms</code>）：algebraic modular form on <span class="math inline">\(U(X_0)\)</span>, of weight <span class="math inline">\((a,0,\dots,0)\)</span> at the a-places and <span class="math inline">\(0\)</span> elsewhere, of level principal at the chosen places with last row <span class="math inline">\(\equiv(0,\dots,0,1)\)</span> mod <span class="math inline">\(\pi_N\)</span> (<code>D.levelX</code>); ramified if its mean under the scalings at each prime dividing <code>D.piN</code> is <span class="math inline">\(0\)</span>.</p>
+</blockquote>
+<p>逐个词解释：</p>
+<ul>
+<li><strong>algebraic modular form on <span class="math inline">\(U(X_0)\)</span></strong>：<span class="math inline">\(X_0\)</span> 是 <span class="math inline">\(E\)</span> 上的定号 Hermite 空间（GUIDE：<span class="math inline">\(X_j\)</span> 定号），<span class="math inline">\(U(X_0)\)</span> 在每个无穷位处是紧的 <span class="math inline">\(U(n)\)</span>，正是 Gross 的设定。源形式就是本章的有限表格。</li>
+<li><strong>weight <span class="math inline">\((a,0,\dots,0)\)</span> at the a-places and <span class="math inline">\(0\)</span> elsewhere</strong>：在 a-place（第 20 章 20.9 节）处值域是 24.8 节的对称幂，别处是平凡表示。GUIDE 第 3 节说 <span class="math inline">\(a=x\cdot b\)</span> 是“the order of the derivative at the a-places”【代码】：权的次数 <span class="math inline">\(a\)</span> 与 theta 函数求导的阶数相同。为什么相同（大致说，theta 核里乘了 <span class="math inline">\(a\)</span> 次多项式，取 Taylor 系数就是对它配对），是第 25 章的内容【推断】。</li>
+<li><strong>level principal at the chosen places</strong>：chosen place 是“prime dividing <code>D.piM</code>, half of those above <span class="math inline">\(M=p_0p_1\)</span>”【代码】；在这些位处 level 是主同余子群（24.4 节），同样的 level 用在 <span class="math inline">\(Y_0\)</span> 上时，形式空间上有一个有限群 <code>D.chosenGL</code>（GUIDE 记作 <span class="math inline">\(\bar G\)</span>；<code>ShortAndEnough</code> 文件头：“the finite group Ḡ acting on the forms on Y₀”）的作用【代码】；GUIDE 说好形式（good form）是“image of the sum of the idempotents of good families of labels”，label 命名的是 Green 的 <span class="math inline">\(GL_r\)</span> 特征【代码】（视频 3:22:12“good forms 与 primitive 多项式”）。</li>
+<li><strong>last row <span class="math inline">\(\equiv(0,\dots,0,1)\)</span> mod <span class="math inline">\(\pi_N\)</span></strong>：在 <span class="math inline">\(N\)</span> 处还要求矩阵的最后一行模 <span class="math inline">\(\pi_N\)</span> 同余于 <span class="math inline">\((0,\dots,0,1)\)</span>。这类似于模形式里 <span class="math inline">\(\Gamma_1(N)\)</span> 的条件【推断】。</li>
+<li><strong>ramified</strong>：在 <span class="math inline">\(\pi_N\)</span> 处“伸缩”平均为零的形式。粗略地说，它们在 <span class="math inline">\(N\)</span> 处“真正带有 level”，而不是从更大的 level 继承来的【推断】。<code>New/Reduction/ShortAndEnough</code> 证明了分歧源形式至少占全部源形式维数的一半：“finrank ℂ D.SourceForm ≤ 2 * finrank ℂ D.ramifiedSourceForms”【代码】。</li>
+</ul>
+<p>把这些合起来，源形式就是这样一张表：行是 <span class="math inline">\(X_0\)</span> 上带 level 结构的 Hermite 格的类，每个格子里填一个向量，属于各个 a-place 处 <span class="math inline">\(\operatorname{Sym}^a\)</span> 的张量积（并且对该类的有限对称群不变）。GUIDE 第 2、3 节说 <span class="math inline">\(X_0\)</span> 的秩是 <span class="math inline">\(n_0=k\)</span>，<span class="math inline">\(k\in[r/2,r]\)</span>，<span class="math inline">\(r\in[x^5,3x^5]\)</span>，而 <span class="math inline">\(a=x\cdot b\)</span>，a-place 有 <span class="math inline">\(T\in[x^{11},x^{11}(\log b)^{1/5}]\)</span> 个【代码】。每个 a-place 处 <span class="math inline">\(\dim\operatorname{Sym}^a(\C^k)=\binom{a+k-1}{k-1}\)</span>，这是一个天文数字；所以这张表的“列”极多，源形式的空间极大【推断】。定理 A、B 正是在这个巨大的空间里挑出又短又多的整形式。</p>
+<blockquote>
+<p><strong>target form</strong>（<code>D.targetForms</code>）：good form on <span class="math inline">\(U(Y_0)\)</span>: parameter <code>D.targetParameter</code> at infinity, level principal at the chosen places only, so no level at <span class="math inline">\(N\)</span> or at the twist (<code>D.principalForms</code>).</p>
+</blockquote>
+<p>注意 <span class="math inline">\(Y_0\)</span> 是 <span class="math inline">\(X_0\)</span> 加上若干双曲平面和一条范数 <span class="math inline">\(-N\)</span> 的直线（GUIDE 第 3 节）【代码】。双曲平面的符号差是 <span class="math inline">\((1,1)\)</span>（第 17 章 17.9 节），范数为 <span class="math inline">\(-N\)</span> 的直线本身就是负的，所以 <span class="math inline">\(Y_0\)</span> <strong>不是</strong>定号的，目标形式不是有限表格，而是真正的自守形式，在无穷处由一个 Harish-Chandra 参数（离散序列）刻画。从源形式到目标形式靠 Poincaré 级数（视频 2:26:16“源形式与 Poincaré 级数”）。但是链 <span class="math inline">\(Y_0\to Y_1\to\dots\to Y_m\)</span> 的终点 <span class="math inline">\(Y_m\subset X_m\)</span> 又是定号的（GUIDE：“<span class="math inline">\(Y_m\subset X_m\)</span> is definite”）【代码】，复合 lift 落在 <span class="math inline">\(Y_m\)</span> 上，于是又回到了有限表格，下一节的整性就在那里度量。</p>
+<h3 id="s24-32">细读一：最后一行的条件与“伸缩”</h3>
+<p>上面的“last row”一词值得放慢读。<code>New.Data.mem_levelX</code> 把它写成：<span class="math inline">\(k\)</span> 属于 level <code>D.levelX</code> 当且仅当 <span class="math inline">\(k\)</span> 属于 chosen place 处的主同余子群 <code>D.chosenLevel</code>，并且在每个整除 <span class="math inline">\(\pi_N\)</span> 的素位 <span class="math inline">\(w\)</span> 处，<span class="math inline">\(k_w-1\)</span> 的最后一行模 <span class="math inline">\(w\)</span> 为零【代码】。<span class="math inline">\(w\)</span> 的剩余域恰有 <span class="math inline">\(N\)</span> 个元素【代码】，所以把 <span class="math inline">\(k_w\)</span> 模 <span class="math inline">\(w\)</span> 约化后，条件就是 <span class="math inline">\(GL_n(\F_N)\)</span> 里的一句话：<strong>最后一行等于 <span class="math inline">\((0,\dots,0,1)\)</span></strong>（这里用到分裂位处局部群是 <span class="math inline">\(GL_n\)</span>，见 24.6 节）。</p>
+<p>先用最小的例子数一数：<span class="math inline">\(n=2\)</span>，<span class="math inline">\(N=5\)</span>。<span class="math inline">\(GL_2(\F_5)\)</span> 有 <span class="math inline">\((5^2-1)(5^2-5)=480\)</span> 个元素（第一行任取非零向量，第二行不与它成比例）。最后一行是 <span class="math inline">\((0,1)\)</span> 的矩阵形如 <span class="math inline">\(\begin{pmatrix}a&amp;b\\0&amp;1\end{pmatrix}\)</span>，<span class="math inline">\(a\ne0\)</span>，共 <span class="math inline">\(4\cdot5=20\)</span> 个。它们组成子群 <span class="math inline">\(H\)</span>：最后一行就是行向量 <span class="math inline">\((0,1)\)</span> 乘矩阵，<span class="math inline">\((0,1)kk&#39;=(0,1)k&#39;=(0,1)\)</span>。指数是 <span class="math inline">\(480/20=24=5^2-1\)</span>。这不是巧合：<span class="math inline">\(k\mapsto(0,\dots,0,1)\,k\)</span> 把 <span class="math inline">\(GL_n(\F_N)\)</span> 映满全部 <span class="math inline">\(N^n-1\)</span> 个非零行向量，两个矩阵最后一行相同当且仅当它们落在 <span class="math inline">\(H\)</span> 的同一个陪集里，所以指数总是 <span class="math inline">\(N^n-1\)</span>（<span class="math inline">\(n=3\)</span> 时是 <span class="math inline">\(1488000/12000=124\)</span>）。由此，在每个 <span class="math inline">\(w\mid\pi_N\)</span> 处，这个条件让 level 缩小约 <span class="math inline">\(N^n\)</span> 倍【推断】。</p>
+<p>第 22 章 22.9 节的 <span class="math inline">\(\Gamma_0(N)\)</span> 只要求下行 <span class="math inline">\((c,d)\equiv(0,*)\)</span>；再要求 <span class="math inline">\(d\equiv1\)</span>，就得到 <span class="math inline">\(\Gamma_1(N)=\{(c,d)\equiv(0,1)\pmod N\}\)</span>【标准】。<span class="math inline">\(2\times2\)</span> 矩阵的“下行”就是最后一行，所以 GUIDE 的条件正是 <span class="math inline">\(\Gamma_1(N)\)</span> 的 <span class="math inline">\(n\)</span> 维版本。</p>
+<p><strong>伸缩。</strong> 数量矩阵 <span class="math inline">\(z\cdot I\)</span>（<span class="math inline">\(z\)</span> 是 <span class="math inline">\(w\)</span> 处的单位）的最后一行是 <span class="math inline">\((0,\dots,0,z)\)</span>，它满足条件当且仅当 <span class="math inline">\(z\equiv1\pmod w\)</span>。<code>grh-lean</code> 在每个 <span class="math inline">\(w\mid\pi_N\)</span> 处选定一个 <span class="math inline">\(z_w\)</span>（<code>New.Data.scalingGenerator</code>）：它在 <span class="math inline">\(w,\bar w\)</span> 以外的分量都是 <span class="math inline">\(1\)</span>，模 <span class="math inline">\(w\)</span> 是 <span class="math inline">\(\F_N^\times\)</span> 的生成元（第 6 章的原根），并证明 <span class="math inline">\(z_w^i\)</span> 的数量矩阵属于 level 当且仅当 <span class="math inline">\((N-1)\mid i\)</span>（<code>scalarFin_scalingGenerator_pow_mem_levelX_iff</code>）【代码】。数量矩阵与一切矩阵交换，所以右平移 <span class="math inline">\((z\varphi)(g)=\varphi(gz)\)</span> 把这个 level 的形式仍映成这个 level 的形式： <span class="math display">\[(z\varphi)(\gamma gk)=\varphi(\gamma gkz)=\varphi(\gamma gzk)=\gamma\cdot\varphi(gz)=\gamma\cdot(z\varphi)(g).\]</span> 于是一个 <span class="math inline">\(N-1\)</span> 阶循环群 <span class="math inline">\(\langle z_w\rangle\)</span> 作用在源形式上（<code>centralRep_scalingGenerator_pow_eq_one</code>：<span class="math inline">\(z_w^{N-1}\)</span> 作用为恒等）【代码】。GUIDE 里的“scalings at each prime dividing <code>D.piN</code>”就是这些 <span class="math inline">\(z_w\)</span> 的幂，“mean 0”就是 <span class="math inline">\(\sum_{i=0}^{N-2}z_w^i\varphi=0\)</span>（<code>ramifiedSourceForms</code> 的定义）【代码】。</p>
+<p>经典情形里，<span class="math inline">\(\Gamma_0(N)/\Gamma_1(N)\cong(\Z/N\Z)^\times\)</span> 同样作用在 <span class="math inline">\(\Gamma_1(N)\)</span> 的模形式上，空间按 <span class="math inline">\((\Z/N\Z)^\times\)</span> 的特征 <span class="math inline">\(\chi\)</span> 分解成 22.9 节的 <span class="math inline">\(M_k(\Gamma_0(N),\chi)\)</span>【标准】。用第 4 章的单位根求和，平均算子 <span class="math inline">\(\frac1{N-1}\sum_iz^i\)</span> 恰好是到“平凡特征分量”的投影，所以“平均为 <span class="math inline">\(0\)</span>”就是“没有平凡特征分量”，即在 <span class="math inline">\(N\)</span> 处的特征处处非平凡。这就是“真正带 level”的意思【推断】。</p>
+<h3 id="s24-33">细读二：分歧源形式为什么至少占一半</h3>
+<p>先看一个玩具。设 <span class="math inline">\(N=5\)</span>，<span class="math inline">\(z\)</span> 作用在 <span class="math inline">\(4\)</span> 个点 <span class="math inline">\(\Z/4\)</span> 上的函数上：<span class="math inline">\((z\varphi)(i)=\varphi(i+1)\)</span>。<span class="math inline">\(\varphi=(1,-1,2,-2)\)</span> 的平均为 <span class="math inline">\(0\)</span>；令 <span class="math inline">\(\psi=(0,-1,0,-2)\)</span>，则 <span class="math display">\[\psi-z\psi=(0-(-1),\ -1-0,\ 0-(-2),\ -2-0)=(1,-1,2,-2)=\varphi .\]</span> 一般地，<strong>平均为 <span class="math inline">\(0\)</span> 的形式恰好是 <span class="math inline">\(1-z\)</span> 的像</strong>（<code>ramifiedSourceForms_eq_range</code> 与 <code>exists_eq_sub_scalingGenerator</code>）【代码】。证明是初等的。一方面 <span class="math inline">\(\sum_{i=0}^{N-2}z^i(1-z)\psi=(1-z^{N-1})\psi=0\)</span>（望远镜求和）。另一方面比较维数：<span class="math inline">\(P=\frac1{N-1}\sum_iz^i\)</span> 满足 <span class="math inline">\(P^2=P\)</span>，它的像恰是 <span class="math inline">\(z\)</span> 的不变向量（<span class="math inline">\(P\varphi\)</span> 不变；不变的 <span class="math inline">\(\varphi\)</span> 有 <span class="math inline">\(P\varphi=\varphi\)</span>），所以 <span class="math inline">\(\dim\ker P=\dim-\dim(\text{不变向量})=\dim-\dim\ker(1-z)=\dim\operatorname{im}(1-z)\)</span>（第 15 章的秩–零化度定理）。像含于核且维数相等，两者相同。</p>
+<p>不分歧的部分有多大？<span class="math inline">\(z_w\)</span> 的不变形式就是在更大的 level <span class="math inline">\(K&#39;=\langle\text{levelX},z_w\rangle\)</span> 上的形式，<span class="math inline">\([K&#39;:\text{levelX}]\ge N-1\)</span>（<code>N_sub_one_le_relIndex_levelX</code>）；两个 level 都是自由的，由 24.4 节的推论，维数之比等于指数，所以 <span class="math inline">\(\dim(\text{不变形式})\le\frac{1}{N-1}\dim(\text{源形式})\)</span>（<code>finrank_ker_one_sub_scalingGenerator_le</code>，证明注释正是这么说的）【代码】。玩具里看得最清楚：若 <span class="math inline">\(z\)</span> 在 <span class="math inline">\(8\)</span> 个类上自由地轮换（两个长 <span class="math inline">\(4\)</span> 的圈），不变函数就是“在每个圈上为常数”的函数，维数 <span class="math inline">\(2=8/4\)</span>，平均为 <span class="math inline">\(0\)</span> 的维数是 <span class="math inline">\(6\)</span>。</p>
+<p>整除 <span class="math inline">\(\pi_N\)</span> 的素位共有 <span class="math inline">\(f\)</span> 个，<span class="math inline">\(f\)</span> 是 <span class="math inline">\(E\)</span> 的无穷位个数（<code>D.piNPlaces</code>；这里的 <span class="math inline">\(f\)</span> 是代码的 <code>D.f</code>，不是形式）【代码】。分歧源形式是 <span class="math inline">\(\prod_w(1-z_w)\)</span> 的像，而 <span class="math inline">\(\dim\ker(AB)\le\dim\ker A+\dim\ker B\)</span>（<span class="math inline">\(B\)</span> 把 <span class="math inline">\(\ker(AB)\)</span> 映进 <span class="math inline">\(\ker A\)</span>，核含于 <span class="math inline">\(\ker B\)</span>），所以丢掉的维数至多 <span class="math inline">\(\frac{f}{N-1}\dim\)</span>： <span class="math display">\[\dim(\text{分歧源形式})\ \ge\ \Big(1-\frac{f}{N-1}\Big)\dim(\text{源形式})\]</span> （<code>le_finrank_ramifiedSourceForms</code>）【代码】。又 <span class="math inline">\(f\le b\)</span>、<span class="math inline">\(N\ge b^9+1\)</span>，所以 <span class="math inline">\(\frac f{N-1}\le b^{-8}\le\frac12\)</span>（<code>f_div_N_sub_one_le</code>）【代码】，这就是前面引用的“至少一半”；实际上几乎全部源形式都是分歧的。玩具验算：两个交换的 <span class="math inline">\(4\)</span> 阶轮换分别作用在 <span class="math inline">\(4\times4\)</span> 表格的行与列上（<span class="math inline">\(16\)</span> 维），各自的不变向量 <span class="math inline">\(4\)</span> 维，<span class="math inline">\((1-z)(1-z&#39;)\)</span> 的像是 <span class="math inline">\(9\)</span> 维，确实 <span class="math inline">\(\ge16-4-4=8\)</span>。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（这里的“分歧”不是第 19 章的分歧素数）</span></div>
+<p>第 19 章说素数 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(K\)</span> 中<strong>分歧</strong>，指 <span class="math inline">\(p\)</span> 整除判别式、<span class="math inline">\(p\mathcal O_K\)</span> 有重复的素理想因子。分歧源形式（ramified source form）说的是形式在 <span class="math inline">\(\pi_N\)</span> 处伸缩平均为 <span class="math inline">\(0\)</span>，与素数在域里怎样分解是两回事。事实上 <span class="math inline">\(N\)</span> 在这里是分裂的一侧：代码证明了 <span class="math inline">\(\bar w\)</span> 不整除 <span class="math inline">\(\pi_N\)</span>（<code>isSplitLevel_piNPlaces.star_notMem</code>）【代码】。同一个英文词在表示论里描述的是“形式在 <span class="math inline">\(N\)</span> 处的局部分量带有非平凡的特征”，读 GUIDE 时不要混淆【推断】。</p>
+</div>
+<h2 id="s24-34">24.10 整形式与 p 进 gauge</h2>
+<h3 id="s24-35">平凡权：值是整数</h3>
+<p>平凡权时，“整形式”就是在每个类上取整数值（或代数整数值）的形式，它们组成 <span class="math inline">\(\C^h\)</span> 中的格 <span class="math inline">\(\Z^h\)</span>。Hecke 矩阵是整数矩阵，所以 <strong><span class="math inline">\(T_p\)</span> 把整形式映成整形式</strong>。这个看似平凡的事实带来同余。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（秩 16 里的 691 同余）</span></div>
+<p>本征形式 <span class="math inline">\(u=(405,-286)\)</span> 与常函数 <span class="math inline">\(\mathbf 1=(1,1)\)</span> 模 <span class="math inline">\(691\)</span> 同余：<span class="math inline">\(u\equiv405\cdot\mathbf 1\pmod{691}\)</span>。因此两个本征值模 <span class="math inline">\(691\)</span> 同余：<span class="math inline">\(1800\equiv32895\pmod{691}\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(405+286=691\)</span>，所以 <span class="math inline">\(-286\equiv405\)</span>。比较 <span class="math inline">\(T_2u=1800u\)</span> 与 <span class="math inline">\(T_2\mathbf 1=32895\cdot\mathbf 1\)</span> 的第一个分量：<span class="math inline">\(1800\cdot405=(T_2u)_1\equiv405\cdot(T_2\mathbf 1)_1=405\cdot32895\pmod{691}\)</span>（<span class="math inline">\(T_2\)</span> 是整数矩阵）。<span class="math inline">\(691\)</span> 是素数且不整除 <span class="math inline">\(405\)</span>，两边约去 <span class="math inline">\(405\)</span>。直接验算：<span class="math inline">\(32895-1800=31095=3^2\cdot5\cdot691\)</span>。</p>
+</div>
+<p>这和第 22 章 22.8 节的 Ramanujan 同余 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span> 是同一类现象：一个“尖形式”与一个“Eisenstein 形式”模 <span class="math inline">\(\ell\)</span> 同余，<span class="math inline">\(\ell\)</span> 来自 Bernoulli 数（这里经由质量公式的分子）【推断】。同样的事在秩 <span class="math inline">\(12\)</span> 的亏格里发生在 <span class="math inline">\(\ell=31\)</span>：质量 <span class="math inline">\(\frac1{2^{12}12!}+\frac1{696729600\cdot384}+\frac1{2^{11}12!}=\frac{31}{5885971660800}\)</span>，而 <span class="math inline">\((22,-9,22)\equiv22\cdot(1,1,1)\pmod{31}\)</span>，<span class="math inline">\(88816-9456=79360=2^9\cdot5\cdot31\)</span>（习题 5）。视频 3:53:18“Delta、691 与同余”和第 26 章讲的 Ribet 方法，用的就是“同余产生 Galois 表示里的上三角结构”这一思想。</p>
+<p>还可以用第 16 章的<strong>指数</strong>来看同一件事。整形式组成格 <span class="math inline">\(\Z^2\)</span>；两个本征形式 <span class="math inline">\(\mathbf1=(1,1)\)</span> 与 <span class="math inline">\(u=(405,-286)\)</span> 张成它的一个子格，指数是 <span class="math display">\[\Big|\det\begin{pmatrix}1&amp;405\\1&amp;-286\end{pmatrix}\Big|=691 .\]</span> 本征形式“拆不开”整形式格：<span class="math inline">\(\Z^2\)</span> 中的整形式写成本征形式的组合时，系数的分母可以是 <span class="math inline">\(691\)</span>，例如 <span class="math inline">\((1,0)=\frac{286}{691}\mathbf1+\frac1{691}u\)</span>。分母里的素数正是发生同余的素数。秩 <span class="math inline">\(12\)</span> 时三个本征向量的行列式是 <span class="math inline">\(93=3\cdot31\)</span>：除了 <span class="math inline">\(31\)</span>，还有 <span class="math inline">\(3\)</span>，对应 <span class="math inline">\((-2,0,1)\equiv(22,-9,22)\equiv(1,0,1)\pmod 3\)</span>，两个“尖形式”彼此同余，相应地 <span class="math inline">\(29424-9456=19968=2^9\cdot3\cdot13\)</span> 被 <span class="math inline">\(3\)</span> 整除。证明里的 <code>ColengthDvd</code>、<code>IndexLe</code> 等概念量的也是“整格与某个子格之间差多少”（第 16 章 16.10 节），这里是它最简单的样子【推断】。</p>
+<h3 id="s24-36">非平凡权：p 进 gauge</h3>
+<p>值在 <span class="math inline">\(V\)</span> 里时，“整”要相对于 <span class="math inline">\(V\)</span> 里的一个格来谈，还要处理一个微妙之处：变换律 <span class="math inline">\(f(\gamma g)=\gamma f(g)\)</span> 里 <span class="math inline">\(\gamma\)</span> 通过<strong>实数点</strong>作用，而整性是 <strong><span class="math inline">\(p\)</span> 进</strong>的性质。一个自然的办法（也正是下面 <code>weylGauge</code> 的做法）是把值搬到 <span class="math inline">\(p\)</span> 进一侧：固定一个域同构（或嵌入）<span class="math inline">\(\iota:\C\to\C_p\)</span>（<code>grh-lean</code> 用类 <code>PadicPlace p</code>、<code>PadicIso ℓ</code> 固定它，GUIDE 第 5 节）【代码】，令 <span class="math display">\[\tilde f(g)=g_p^{-1}\cdot\iota\big(f(g)\big),\]</span> <span class="math inline">\(g_p\)</span> 是 <span class="math inline">\(g\)</span> 在 <span class="math inline">\(p\)</span> 上方的分量，经 <span class="math inline">\(p\)</span> 进嵌入作用在 <span class="math inline">\(V\)</span> 上。由于有理点 <span class="math inline">\(\gamma\)</span> 在实数点和 <span class="math inline">\(p\)</span> 进点上“是同一个矩阵”，<span class="math inline">\(\tilde f(\gamma g)=g_p^{-1}\gamma^{-1}\cdot\gamma\cdot\iota f(g)=\tilde f(g)\)</span>，左边的扭曲被抵消了，于是可以问 <span class="math inline">\(\tilde f\)</span> 的坐标是否在 <span class="math inline">\(\mathcal O_{\C_p}\)</span> 里。再看右边：若 <span class="math inline">\(g=\gamma g_ik\)</span>，同样的计算给出 <span class="math inline">\(\tilde f(g)=k_p^{-1}\tilde f(g_i)\)</span>。<span class="math inline">\(k_p\)</span> 属于 level 的 <span class="math inline">\(p\)</span> 分量，是整矩阵且逆也是整矩阵，作用在 <span class="math inline">\(V\)</span> 的整坐标上不改变“坐标的最大 <span class="math inline">\(p\)</span> 进绝对值”。所以 <strong>gauge 在每个类上是常数</strong>，判断一个形式是否为整，只需检查 <span class="math inline">\(h\)</span> 个代表元处的值：整性也是有限表格上的一个条件。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（一个 Sym² 的 gauge 小算例）</span></div>
+<p>用 24.8 节 <span class="math inline">\(\operatorname{Sym}^2\)</span> 的作用（<span class="math inline">\(g=\begin{pmatrix}\alpha&amp;\beta\\\gamma&amp;\delta\end{pmatrix}\)</span> 把 <span class="math inline">\(x\mapsto\alpha x+\gamma y\)</span>，<span class="math inline">\(y\mapsto\beta x+\delta y\)</span>），取 <span class="math inline">\(p=3\)</span>，看值向量 <span class="math inline">\(\xi=3x^2+3xy+3y^2\)</span>，坐标 <span class="math inline">\((3,3,3)\)</span>。这里忽略 <code>grh-lean</code> 里“通过共轭作用”的约定，只看机制。</p>
+<ul>
+<li><span class="math inline">\(g=1\)</span>：最大的 <span class="math inline">\(3\)</span> 进绝对值是 <span class="math inline">\(|3|_3=\frac13\)</span>。gauge <span class="math inline">\(\frac13\le1\)</span>，而且被 <span class="math inline">\(3\)</span> 整除。</li>
+<li>用整矩阵 <span class="math inline">\(k=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\)</span> 作用：<span class="math inline">\(x\mapsto x\)</span>，<span class="math inline">\(y\mapsto x+y\)</span>，得 <span class="math inline">\(3x^2+3x(x+y)+3(x+y)^2=9x^2+9xy+3y^2\)</span>，坐标 <span class="math inline">\((9,9,3)\)</span>，gauge 仍是 <span class="math inline">\(\frac13\)</span>。原因：<span class="math inline">\(k\)</span> 在基 <span class="math inline">\(x^2,xy,y^2\)</span> 下的矩阵是 <span class="math inline">\(\begin{pmatrix}1&amp;1&amp;1\\0&amp;1&amp;2\\0&amp;0&amp;1\end{pmatrix}\)</span>，整数元素、行列式 <span class="math inline">\(1\)</span>，逆矩阵也是整的，它把 <span class="math inline">\(\Z_3^3\)</span> 映满 <span class="math inline">\(\Z_3^3\)</span>，所以不改变“最大坐标的大小”。</li>
+<li>用 <span class="math inline">\(g=\operatorname{diag}(3,1)\)</span> 换一个“标架”：<span class="math inline">\(g^{-1}=\operatorname{diag}(\frac13,1)\)</span> 把 <span class="math inline">\(x\mapsto\frac x3\)</span>，得 <span class="math inline">\(\frac13x^2+xy+3y^2\)</span>，坐标 <span class="math inline">\((\frac13,1,3)\)</span>，gauge 是 <span class="math inline">\(|\frac13|_3=3&gt;1\)</span>：<strong>不整</strong>。</li>
+</ul>
+<p>同一个向量，在一个点 <span class="math inline">\(g\)</span> 处看是整的（甚至被 <span class="math inline">\(3\)</span> 整除），换一个不属于 level 的 <span class="math inline">\(g\)</span> 就可能不整。这正是 <code>weylGauge</code> 的定义里要先乘 <span class="math inline">\(g^{-1}\)</span> 的原因；而 level 里的元素（如 <span class="math inline">\(k\)</span>）不改变 gauge，所以只需在 <span class="math inline">\(h\)</span> 个代表元处检查。</p>
+</div>
+<p><code>grh-lean</code> 的 <code>New.weylGauge</code> 恰好是这个量的大小：“The gauge of ξ at g: the largest p-adic absolute value of a coordinate of <span class="math inline">\(g^{-1}\cdot\iota(\xi)\)</span>, where <span class="math inline">\(\iota\)</span> maps ℂ to the p-adic field and <span class="math inline">\(g^{-1}\)</span> acts in weight (κ, e)”，并说明“the gauge is the multiplicative form of the least valuation of a coordinate”【代码】。GUIDE 的术语表：</p>
+<blockquote>
+<p><strong>gauge</strong>（<code>weylGauge</code>, <code>GaugeLe</code>）：p-adic norm of the values of a form; integral means gauge ≤ 1.</p>
+</blockquote>
+<p>也就是说，<strong>一个形式是整的，当且仅当在每个有限 adele 点 <span class="math inline">\(g\)</span> 处 <span class="math inline">\(\|\tilde f(g)\|_p\le1\)</span></strong>；gauge <span class="math inline">\(\le p^{-k}\)</span> 就是“被 <span class="math inline">\(p^k\)</span> 整除”。CONTENTS.md 列出了专门的文件 <code>Lib/Adelic/AutomorphicForms/PAdicGauge</code>：“The p-adic gauge of algebraic forms, class sums, and integral forms of a level”【代码】（本书手头没有它的原文，不引用其中的具体定理）。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（“整”本身很便宜，要和“短”一起看）</span></div>
+<p>初学者容易以为“整形式”是很强的条件。其实，若一个形式在有限表格上的值都是代数数，乘上一个适当的非零整数就能变成整的：比如在两个类上取值 <span class="math inline">\((\frac12,\frac13)\)</span> 的平凡权形式，乘以 <span class="math inline">\(6\)</span> 得 <span class="math inline">\((3,2)\)</span>。代价是长度变大，平方长度从 <span class="math inline">\(\frac14+\frac19=\frac{13}{36}\)</span> 变成 <span class="math inline">\(13\)</span>，恰好乘了 <span class="math inline">\(36\)</span>。所以证明里“整”从不单独出现，而是和“短”成对出现：<code>New.IsShort B φ</code> 要求在每个素数 <span class="math inline">\(p\)</span> 处 gauge <span class="math inline">\(\le1\)</span>（<code>GaugeLe 1 1 φ</code>），并且每个值在 <span class="math inline">\(\operatorname{Aut}(\C)\)</span> 下的<strong>所有共轭</strong>的平方范数都不超过 <span class="math inline">\(B\)</span>【代码】（<code>New/UpperBound/Size/ShortColumns</code>）。乘以整数 <span class="math inline">\(M\)</span> 能换来整性，却要付出 <span class="math inline">\(M^2\)</span> 倍的长度；第 21 章的乘积公式说这笔账在所有位上加起来不能“两头都赚”，定理 C“整形式必然长”就是这句话的精确版本【推断】。</p>
+</div>
+<h3 id="s24-37">在证明中的位置</h3>
+<p>在代码里，“可除性”都是用 gauge 表述的【代码】：</p>
+<ul>
+<li><code>New/Reduction/ShortAndEnough</code> 的 <code>integralRamified</code> 是那些对每个 <code>ι : PrimePadicIso</code> 都属于 <code>D.integralSourceForms</code> 的分歧源形式，即“整的源形式”。</li>
+<li>同一文件的 <code>New.Data.exists_colengthDvd_gaugeLe_divisibilityError</code> 说：存在一个 <span class="math inline">\(\mathcal O\)</span>-模 <span class="math inline">\(S\)</span>，整的分歧源形式只差一个行列式整除 <span class="math inline">\(l^j\)</span> 的矩阵就落进 <span class="math inline">\(S\)</span>，并且对 <span class="math inline">\(\varphi\in S\)</span>，复合 lift 的值“has valuation at least gain − err: the l-adic gauge at g of its value at each finite adelic point g is at most <span class="math inline">\(l^{(\mathrm{err}_l-\mathrm{gain}_l)}\)</span>”，写成 <code>GaugeLe 1 (l ^ (D.divisibilityError l - D.gain l)) (compositeLift ϑ Ψ φ)</code>。</li>
+<li>定理 C 叫 <code>D.integral_forms_long</code>，“integral forms are long”（GUIDE 第 1 节）。</li>
+</ul>
+<p>所以证明的链条是：Legendre 公式与惰性素数处的同余（第 5、20 章）保证复合 lift 在有限表格的每个格子里都被 <span class="math inline">\(l^{\mathrm{gain}_l-\mathrm{err}_l}\)</span> 整除（gauge 小）；第 16 章的指数与第 21 章的乘积公式再把“到处可除”转化为“必然很长”【推断】。这部分的组装是第 28 章的内容。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章在证明中的位置）</span></div>
+<ul>
+<li>视频：2:16:15“二次型、Hermitian 形式与酉群”，2:22:44“定号空间：自守形式变成有限表格”（本章主题），2:26:16“源形式与 Poincaré 级数”（24.9 节），2:32:03“lift 变成有限和”（第 25 章），3:18:39“数形式：迹公式与重数比较”与 3:22:12“good forms 与 primitive 多项式”（24.6、24.9 节），3:53:18“Delta、691 与同余”（24.10 节）。</li>
+<li>【代码】<code>Lib/Adelic/AutomorphicForms/SmoothAlgebraicForms</code>（<code>New.Space.forms</code>、<code>New.AlgForm</code>、<code>New.weylGauge</code>、<code>New.smoothPairing</code>，Gross 1999）；<code>Lib/Adelic/AutomorphicForms/HeckeEigenforms</code>（<code>New.deltaForm</code>、<code>New.freeLevelEquiv</code>、<code>New.finrank_levelSpace_smoothFormRep</code>、<code>New.Space.exists_isUnitary_formTranslation</code>、<code>New.le_span_isSphericalOff</code>）；<code>Lib/Adelic/AutomorphicForms/AutomorphicAsAlgebraic</code>（<code>New.Space.toAlgForm</code>、<code>classSum_gramForm_eq_mul_petersson</code>）；<code>Lib/Adelic/Hecke/Basic</code>（<code>levelSpace</code>、<code>heckeFun</code>、<code>heckeCoset</code>、<code>classAut</code>、<code>classSum</code>）；<code>Lib/Adelic/Unitary/Defs</code>（<code>Gf</code>、<code>stdLevel</code>、<code>mass</code>）；<code>Lib/Adelic/Reduction/DefiniteClassSums</code>（<code>hasFiniteType_of_isLevel</code>）；<code>New/Spanning/Multiplicities/HeckeEigensystems</code>（<code>heckeOperator</code>、<code>eigenPart</code>）；<code>New/UpperBound/Size/ShortColumns</code>（<code>scalingGenerator</code>、<code>ramifiedSourceForms</code>、<code>le_finrank_ramifiedSourceForms</code>、<code>IsShort</code>）。</li>
+<li>【代码】GUIDE 第 30 行提醒：<code>Lib</code> 证明的常是标准理论的弱化版本，“often in a weaker form that suffices here and with its own definitions”。例如有限性只对“forms with an adelic orthonormal frame … at open subgroups of the standard level”证明（<code>hasFiniteType_of_isLevel</code> 的说明），而不是 Borel 定理的一般形式。</li>
+<li>前后章：第 23 章（Hecke 算子、theta 级数）；第 25 章（theta 对应：在这些有限表格之间搬运形式，seesaw）；第 26 章（同余与 Galois 表示、Ribet 方法）；第 28 章（定理 A、B、C 与主不等式：整形式、gauge 与指数如何组装）。</li>
+</ul>
+</div>
+<h2 id="s24-38">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>局部处处同构的格组成<strong>亏格</strong>，亏格分成有限个同构<strong>类</strong>（定号时），每类的对称群有限。例：<span class="math inline">\(E_8\)</span> 一类；秩 <span class="math inline">\(16\)</span> 偶幺模两类（<span class="math inline">\(E_8\oplus E_8\)</span>、<span class="math inline">\(D_{16}^+\)</span>）；<span class="math inline">\(\Z^{12}\)</span> 的亏格三类。</li>
+<li>格 <span class="math inline">\(\leftrightarrow\)</span> 局部格族；亏格 <span class="math inline">\(\leftrightarrow G(\mathbb A_f)/K\)</span>；类 <span class="math inline">\(\leftrightarrow G(\Q)\backslash G(\mathbb A_f)/K\)</span>；<span class="math inline">\(\operatorname{Aut}(L_i)\leftrightarrow\Gamma\cap g_iKg_i^{-1}\)</span>。</li>
+<li>Gross 的代数模形式：<span class="math inline">\(G(\R)\)</span> 紧时，<span class="math inline">\(f(\gamma gk)=\gamma f(g)\)</span> 的函数就是有限表格 <span class="math inline">\(\bigoplus_iV^{\Gamma_i}\)</span>；平凡权时维数是类数。</li>
+<li>质量 <span class="math inline">\(\sum1/|\operatorname{Aut}L_i|\)</span> 随 level 按指数缩放，有 Bernoulli 数的闭式；它能用来证明一张类的清单是完整的。秩 <span class="math inline">\(16\)</span> 的质量分子是 <span class="math inline">\(691\)</span>。</li>
+<li>Hecke 算子 = <span class="math inline">\(p\)</span>-邻居计数矩阵。对称恒等式 <span class="math inline">\(T_{ij}a_j=T_{ji}a_i\)</span> 使它对 Petersson 内积 <span class="math inline">\(\sum\overline{f_i}g_i/a_i\)</span> 自伴，不同 <span class="math inline">\(p\)</span> 交换，于是 Hecke 本征形式张成全空间。例：<span class="math inline">\(T_2=\begin{pmatrix}14670&amp;18225\\12870&amp;20025\end{pmatrix}\)</span>，本征值 <span class="math inline">\(32895,1800\)</span>，模 <span class="math inline">\(691\)</span> 同余。</li>
+<li>权是 <span class="math inline">\(U(n)\)</span> 的不可约表示，由最高权标记；<span class="math inline">\((a,0,\dots,0)\)</span> 是 <span class="math inline">\(\operatorname{Sym}^a\)</span>，维数 <span class="math inline">\(\binom{a+n-1}{n-1}\)</span>。源形式是 <span class="math inline">\(U(X_0)\)</span> 上 a-place 处权 <span class="math inline">\((a,0,\dots,0)\)</span> 的代数模形式。</li>
+<li>源形式的 level 在 <span class="math inline">\(N\)</span> 处是“最后一行 <span class="math inline">\(\equiv(0,\dots,0,1)\)</span>”，即 <span class="math inline">\(\Gamma_1(N)\)</span> 的类比；<span class="math inline">\(N-1\)</span> 阶的伸缩 <span class="math inline">\(z_w\)</span> 作用其上，分歧源形式是伸缩平均为 <span class="math inline">\(0\)</span> 的部分，即 <span class="math inline">\(\prod_w(1-z_w)\)</span> 的像，维数至少占 <span class="math inline">\(1-\frac f{N-1}\)</span>。</li>
+<li>整形式：<span class="math inline">\(p\)</span> 进 gauge <span class="math inline">\(\le1\)</span>；gauge 小就是被 <span class="math inline">\(p\)</span> 的高次幂整除，这是定理 C 中“可除性”的落脚点。</li>
+<li>“整”要和“短”一起看：乘整数能换来整性，但要付出长度。</li>
+</ul>
+</div>
+<h2 id="s24-39">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>验证 <span class="math inline">\(E_8=D_8^+\)</span> 恰有 <span class="math inline">\(240\)</span> 个根：<span class="math inline">\(\pm e_i\pm e_j\)</span> 有多少个？各坐标为 <span class="math inline">\(\pm\frac12\)</span> 的向量中哪些属于 <span class="math inline">\(E_8\)</span>？</li>
+<li>验证对称恒等式：(a) <span class="math inline">\(18225\cdot2^{15}\cdot16!=12870\cdot2\cdot696729600^2\)</span>；(b) 对秩 <span class="math inline">\(12\)</span> 的 <span class="math inline">\(T_3\)</span> 逐对检查 <span class="math inline">\(T_{ij}a_j=T_{ji}a_i\)</span>。</li>
+<li>设亏格只有一类（如 <span class="math inline">\(E_8\)</span>）。证明每个 <span class="math inline">\(T_p\)</span> 在平凡权形式上是数乘，数就是 <span class="math inline">\(p\)</span>-邻居的个数。<span class="math inline">\(E_8\)</span> 的 <span class="math inline">\(2\)</span>-邻居有几个？（提示：<span class="math inline">\(E_8/2E_8\)</span> 的分类。）</li>
+<li><ol type="a">
+<li>写出 <span class="math inline">\(U(3)\)</span> 的表示 <span class="math inline">\(\operatorname{Sym}^2\)</span> 的全部单项式基与它们的权，找出最高权。(b) 用 Weyl 维数公式算 <span class="math inline">\(\lambda=(2,1,0)\)</span> 的维数。(c) 对 <span class="math inline">\(\lambda=(a,0,0)\)</span> 写出 <code>hcParameter</code>（<span class="math inline">\(N=3\)</span>）。</li>
+</ol></li>
+<li>在秩 <span class="math inline">\(12\)</span> 的例子里，验证 <span class="math inline">\((22,-9,22)\)</span> 是 <span class="math inline">\(T_3\)</span> 的本征向量，并仿照 24.10 节的证明推出 <span class="math inline">\(9456\equiv88816\pmod{31}\)</span>。为什么 <span class="math inline">\((-2,0,1)\)</span> 模任何素数都不与 <span class="math inline">\((1,1,1)\)</span> 成比例？</li>
+<li>只假设已经知道 <span class="math inline">\(E_8\oplus E_8\)</span> 在秩 <span class="math inline">\(16\)</span> 偶幺模亏格里。用质量公式算出剩下的质量，并说明：如果亏格里恰好还有一类，它的对称群阶必是 <span class="math inline">\(2^{15}\cdot16!\)</span>。</li>
+<li>★ <span class="math inline">\(-1\)</span> 是每个格的对称，所以每项 <span class="math inline">\(1/|\operatorname{Aut}L_i|\le\frac12\)</span>。由 <span class="math inline">\(n=32\)</span> 的质量 <span class="math inline">\(\approx4.03\times10^7\)</span> 推出秩 <span class="math inline">\(32\)</span> 偶幺模格至少有 <span class="math inline">\(8\times10^7\)</span> 个类。</li>
+<li>★ 设 <span class="math inline">\(L\)</span> 是幺模格，<span class="math inline">\(p\)</span> 是奇素数，<span class="math inline">\(v\in L\setminus pL\)</span> 满足 <span class="math inline">\(v\cdot v\equiv0\pmod p\)</span>。证明可以把 <span class="math inline">\(v\)</span> 换成 <span class="math inline">\(v+pw\)</span>（<span class="math inline">\(w\in L\)</span>）使 <span class="math inline">\(v\cdot v\equiv0\pmod{p^2}\)</span>。</li>
+<li>用 Petersson 内积 <span class="math inline">\(\langle f,g\rangle=\sum\overline{f_i}g_i/a_i\)</span>：(a) 证明 <span class="math inline">\(\langle\mathbf1,\mathbf1\rangle\)</span> 是质量；(b) 验证秩 <span class="math inline">\(12\)</span> 的三个本征向量两两正交；(c) 验证 24.7 节 <span class="math inline">\(f=(1,0)\)</span> 的 Parseval 等式。</li>
+<li>★ 设 <span class="math inline">\(\lambda\)</span> 是 <span class="math inline">\(T_p\)</span> 的一个整数本征值。证明属于 <span class="math inline">\(\lambda\)</span> 的本征向量可以取成分量互素的整数向量（提示：<span class="math inline">\(T_p-\lambda\)</span> 是整数矩阵）。对秩 <span class="math inline">\(16\)</span> 的 <span class="math inline">\(\lambda=1800\)</span> 求出它。</li>
+<li>（24.9 节的玩具）<span class="math inline">\(z\)</span> 作用在 <span class="math inline">\(\Z/4\)</span> 上的函数上：<span class="math inline">\((z\varphi)(i)=\varphi(i+1)\)</span>。(a) 对 <span class="math inline">\(\varphi=(2,0,-1,-1)\)</span> 找 <span class="math inline">\(\psi\)</span> 使 <span class="math inline">\(\varphi=\psi-z\psi\)</span>。(b) 证明：若 <span class="math inline">\(\varphi=\psi-z\psi\)</span>，则 <span class="math inline">\(\varphi\)</span> 的四个值之和为 <span class="math inline">\(0\)</span>；由此说明 <span class="math inline">\((1,0,0,0)\)</span> 不在 <span class="math inline">\(1-z\)</span> 的像里。(c) 若 <span class="math inline">\(z\)</span> 在 <span class="math inline">\(12\)</span> 个类上自由轮换（三个长 <span class="math inline">\(4\)</span> 的圈），不变函数和平均为 <span class="math inline">\(0\)</span> 的函数各有几维？</li>
+<li>★ 设形式 <span class="math inline">\(\varphi\)</span> 是 <span class="math inline">\(B\)</span>-短的（每个值在每个 <span class="math inline">\(p\)</span> 处 gauge <span class="math inline">\(\le1\)</span>，且所有共轭的平方范数 <span class="math inline">\(\le B\)</span>），<span class="math inline">\(k\)</span> 属于标准 level <span class="math inline">\(K_0\)</span>。证明 <span class="math inline">\(\varphi-k\varphi\)</span>（<span class="math inline">\((k\varphi)(g)=\varphi(gk)\)</span>）是 <span class="math inline">\(4B\)</span>-短的；再推出对 <span class="math inline">\(s\)</span> 个这样的 <span class="math inline">\(k_1,\dots,k_s\)</span>，<span class="math inline">\((1-k_1)\cdots(1-k_s)\varphi\)</span> 是 <span class="math inline">\(4^sB\)</span>-短的。（提示：平行四边形恒等式。）</li>
+</ol>
+</div>
+<h2 id="s24-40">习题提示与答案</h2>
+<ol type="1">
+<li><p><span class="math inline">\(\pm e_i\pm e_j\)</span>：<span class="math inline">\(\binom82\cdot4=112\)</span> 个，它们坐标和为偶数，在 <span class="math inline">\(D_8\)</span> 里。<span class="math inline">\((\pm\frac12)^8\)</span> 共 <span class="math inline">\(256\)</span> 个，属于 <span class="math inline">\(D_8+(\frac12,\dots,\frac12)\)</span> 当且仅当它减去 <span class="math inline">\((\frac12,\dots,\frac12)\)</span> 后坐标和为偶数，即负号个数为偶数：<span class="math inline">\(128\)</span> 个。范数都是 <span class="math inline">\(2\)</span>。合计 <span class="math inline">\(240\)</span>。</p></li>
+<li><ol type="a">
+<li>两边都等于 <span class="math inline">\(12495023168185958400000\)</span>（<span class="math inline">\(2^{15}\cdot16!=685597979049984000\)</span>，<span class="math inline">\(2\cdot696729600^2=970864271032320000\)</span>）。(b) <span class="math inline">\(a_1=2^{12}12!\)</span>，<span class="math inline">\(a_2=696729600\cdot384=267544166400\)</span>，<span class="math inline">\(a_3=2^{11}12!\)</span>。<span class="math inline">\(56320\cdot a_2=7680\cdot a_1=15068087451648000\)</span>；<span class="math inline">\(2048\cdot a_3=1024\cdot a_1\)</span>；<span class="math inline">\(15360\cdot a_3=56320\cdot a_2\)</span>。</li>
+</ol></li>
+<li><p><span class="math inline">\(h=1\)</span> 时形式就是一个数 <span class="math inline">\(f_1\)</span>，<span class="math inline">\((T_pf)_1=T_{11}f_1\)</span>，而 <span class="math inline">\(T_{11}\)</span> 是全部邻居数。<span class="math inline">\(E_8\)</span> 的 <span class="math inline">\(2\)</span>-邻居对应 <span class="math inline">\(E_8/2E_8\)</span> 中 <span class="math inline">\(\frac{v\cdot v}{2}\)</span> 为偶数的非零类，即 <span class="math inline">\(135\)</span> 个迷向类，所以 <span class="math inline">\(T_2=135\)</span>。也可用公式 <span class="math inline">\((2^3+1)(2^4-1)=135\)</span>。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(x_1^2,x_2^2,x_3^2,x_1x_2,x_1x_3,x_2x_3\)</span>，权分别为 <span class="math inline">\((2,0,0),(0,2,0),(0,0,2),(1,1,0),(1,0,1),(0,1,1)\)</span>，字典序最大的是 <span class="math inline">\((2,0,0)\)</span>。(b) <span class="math inline">\(\frac{(2-1+1)(2-0+2)(1-0+1)}{1\cdot2\cdot1}=\frac{2\cdot4\cdot2}{2}=8\)</span>。(c) <span class="math inline">\(2\mu_p+N-1-2p\)</span>：<span class="math inline">\((2a+2,\ 0,\ -2)\)</span>。</li>
+</ol></li>
+<li><p>第一行：<span class="math inline">\(30448\cdot22-56320\cdot9+2048\cdot22=208032=9456\cdot22\)</span>，其余两行类似。<span class="math inline">\(-9\equiv22\pmod{31}\)</span>，所以 <span class="math inline">\((22,-9,22)\equiv22\cdot\mathbf1\)</span>；比较 <span class="math inline">\(T_3u=9456u\)</span> 与 <span class="math inline">\(T_3\mathbf1=88816\cdot\mathbf1\)</span> 的第一分量，<span class="math inline">\(9456\cdot22\equiv22\cdot88816\pmod{31}\)</span>，<span class="math inline">\(31\nmid22\)</span>，约去即得（直接验算 <span class="math inline">\(88816-9456=79360=2^9\cdot5\cdot31\)</span>）。若 <span class="math inline">\((-2,0,1)\equiv c(1,1,1)\pmod\ell\)</span>，则 <span class="math inline">\(-2\equiv0\equiv1\pmod\ell\)</span>，于是 <span class="math inline">\(\ell\mid1\)</span>，不可能。</p></li>
+<li><p><span class="math inline">\(\frac{691}{277667181515243520000}-\frac{1}{970864271032320000}=\frac{1}{685597979049984000}=\frac1{2^{15}\cdot16!}\)</span>。若恰有一类 <span class="math inline">\(L\)</span>，则 <span class="math inline">\(1/|\operatorname{Aut}L|\)</span> 等于它。</p></li>
+<li><p><span class="math inline">\(\operatorname{mass}=\sum_i1/a_i\le h/2\)</span>，所以 <span class="math inline">\(h\ge2\operatorname{mass}\approx8.06\times10^7\)</span>。</p></li>
+<li><p><span class="math inline">\((v+pw)\cdot(v+pw)=v\cdot v+2p\,(v\cdot w)+p^2\,w\cdot w\)</span>。写 <span class="math inline">\(v\cdot v=pc\)</span>，要 <span class="math inline">\(c+2(v\cdot w)\equiv0\pmod p\)</span>。因为 <span class="math inline">\(L\)</span> 幺模、<span class="math inline">\(v\notin pL\)</span>，存在 <span class="math inline">\(w\)</span> 使 <span class="math inline">\(v\cdot w\not\equiv0\pmod p\)</span>；把 <span class="math inline">\(w\)</span> 乘以适当的整数 <span class="math inline">\(t\)</span>，使 <span class="math inline">\(2t(v\cdot w)\equiv-c\pmod p\)</span>（<span class="math inline">\(p\)</span> 奇，<span class="math inline">\(2(v\cdot w)\)</span> 可逆）。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(\sum1\cdot1/a_i\)</span> 就是质量。(b) 以 <span class="math inline">\(1/a_1\)</span> 为单位，<span class="math inline">\(a_1/a_2=22/3\)</span>，<span class="math inline">\(a_1/a_3=2\)</span>：<span class="math inline">\(\langle\mathbf1,(-2,0,1)\rangle\propto-2+0+2=0\)</span>；<span class="math inline">\(\langle\mathbf1,(22,-9,22)\rangle\propto22-9\cdot\frac{22}3+22\cdot2=22-66+44=0\)</span>；<span class="math inline">\(\langle(-2,0,1),(22,-9,22)\rangle\propto-44+0+44=0\)</span>。(c) 以 <span class="math inline">\(1/a_1\)</span> 为单位、记 <span class="math inline">\(\rho=a_1/a_2=\frac{405}{286}\)</span>：右边 <span class="math inline">\(=\frac{286^2(1+\rho)+405^2+286^2\rho}{691^2}=\frac{286^2+405^2+2\cdot286\cdot405}{691^2}=\frac{(286+405)^2}{691^2}=1\)</span>。</li>
+</ol></li>
+<li><p><span class="math inline">\((T_p-\lambda)x=0\)</span> 是整系数齐次线性方程组，有非零解，Gauss 消元只用到加减乘除，所以有非零的有理解；乘以分母的公倍数得整数解，再除以各分量的最大公约数。秩 <span class="math inline">\(16\)</span>：<span class="math inline">\((T_2-1800)x=0\)</span> 的第二个方程是 <span class="math inline">\(12870x_1+18225x_2=0\)</span>，<span class="math inline">\(\gcd(12870,18225)=45\)</span>，得 <span class="math inline">\(x=(405,-286)\)</span>，<span class="math inline">\(\gcd(405,286)=1\)</span>。</p></li>
+<li><ol type="a">
+<li>要 <span class="math inline">\(\psi_i-\psi_{i+1}=\varphi_i\)</span>。取 <span class="math inline">\(\psi_0=0\)</span>，依次得 <span class="math inline">\(\psi_1=-2\)</span>，<span class="math inline">\(\psi_2=-2\)</span>，<span class="math inline">\(\psi_3=-1\)</span>，最后一个方程 <span class="math inline">\(\psi_3-\psi_0=-1=\varphi_3\)</span> 也成立。<span class="math inline">\(\psi=(0,-2,-2,-1)\)</span>（加任意常数也行）。(b) <span class="math inline">\(\sum_i(\psi_i-\psi_{i+1})\)</span> 是望远镜和，下标模 <span class="math inline">\(4\)</span> 绕一圈回来，等于 <span class="math inline">\(0\)</span>。<span class="math inline">\((1,0,0,0)\)</span> 的和是 <span class="math inline">\(1\ne0\)</span>。(c) 不变函数在每个圈上为常数，<span class="math inline">\(3\)</span> 维（<span class="math inline">\(=12/4\)</span>）；平均为 <span class="math inline">\(0\)</span> 的是 <span class="math inline">\(1-z\)</span> 的像，<span class="math inline">\(12-3=9\)</span> 维。</li>
+</ol></li>
+<li><p>整性：<span class="math inline">\(k\)</span> 的 <span class="math inline">\(p\)</span> 分量是整矩阵且逆也是整的，所以 <span class="math inline">\((k\varphi)(g)=\varphi(gk)\)</span> 在 <span class="math inline">\(g\)</span> 处的 gauge 等于 <span class="math inline">\(\varphi\)</span> 在 <span class="math inline">\(gk\)</span> 处的 gauge，<span class="math inline">\(\le1\)</span>（<code>grh-lean</code> 里是 <code>weylGauge_mul_of_mem_integralAbove</code>）；坐标都整的向量相减仍是整的。长度：对任何内积范数有平行四边形恒等式 <span class="math inline">\(\|a-b\|^2+\|a+b\|^2=2\|a\|^2+2\|b\|^2\)</span>，所以 <span class="math inline">\(\|a-b\|^2\le2\|a\|^2+2\|b\|^2\le4B\)</span>；取 <span class="math inline">\(a,b\)</span> 为 <span class="math inline">\(\varphi(g),\varphi(gk)\)</span> 的同一个共轭即可。对 <span class="math inline">\(s\)</span> 个因子归纳，每乘一个 <span class="math inline">\((1-k_j)\)</span> 界乘以 <span class="math inline">\(4\)</span>。<code>grh-lean</code> 的 <code>IsShort.sub_translate</code> 与 <code>isShort_ramifyingOp</code>（<span class="math inline">\(\prod_{w\in s}(1-z_w)\)</span> 使界至多乘以 <span class="math inline">\(4^{\#s}\)</span>）正是这两步【代码】，所以短形式经过 24.9 节的 <span class="math inline">\(\prod_w(1-z_w)\)</span> 仍给出短的分歧源形式。</p></li>
+</ol>
+<div class="pn"><a href="ch23.html">← 第 23 章 theta 函数、二次型与 Hecke 算子</a><span></span><a href="ch25.html">第 25 章 theta 对应、Weil 表示与 seesaw →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch24.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 归纳法与有限求和 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="cur" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 7 章</div><h1>归纳法与有限求和</h1></div><nav class="ltoc"><a href="#s7-1">7.1 数学归纳法</a><a href="#s7-2">7.2 有限和</a><a href="#s7-3">7.3 带条件的归纳：Bernoulli 不等式</a><a href="#s7-4">7.4 Finset：有限集</a><a href="#s7-5">7.5 有限和与有限积的常用引理</a><a href="#s7-6">7.6 refine 与 ?_：留空待填</a><a href="#s7-7">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>会用 <code>induction</code> 做数学归纳法，读懂 <code>zero</code> 与 <code>succ</code> 两个分支的状态。</li>
+<li>会写有限和 <code>∑ i ∈ Finset.range n, f i</code> 与有限积 <code>∏</code>，会用 <code>Finset.sum_range_succ</code> 拆出最后一项。</li>
+<li>认识 <code>Finset</code> 的常用操作，以及对整个有限类型求和 <code>∑ χ : DirichletCharacter ℂ q, …</code>。</li>
+<li>会用 <code>refine … ?_</code> 留下待证的空，读懂 <code>grh-lean</code> 中 <code>Finset.prod_ne_zero_iff.2 fun p hp h ↦ ?_</code> 这种写法。</li>
+<li>前置：第 6 章。</li>
+</ul>
+</div>
+<p><code>grh-lean</code> 处理的对象里，有大量的有限和与有限积：对所有模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征求和、对 <span class="math inline">\(n\le x\)</span> 的素数幂求和、对 <span class="math inline">\(M\)</span> 的素因子求积。例如 <code>Lib/Analytic/ZeroSymmetry</code> 中的第一条引理说的是：当 <span class="math inline">\(\operatorname{Re}s\ne0\)</span> 时，有限积 <span class="math inline">\(\prod_{p\mid M}(1-\chi(p)p^{-s})\)</span> 不为零。它的陈述在 Lean 里是：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>Lib/Analytic/ZeroSymmetry.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">lemma</span> New.prod_euler_factor_ne_zero {M : ℕ} {s : ℂ} (h_re : s.re ≠ <span class="n">0</span>) :</span><span class="ln" data-l="2">    ∏ p ∈ M.primeFactors, (<span class="n">1</span> - χ p * (p : ℂ) ^ (-s)) ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln" data-l="3">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span></code></pre></div>
+<p>本章讲有限和与有限积，以及与它们形影不离的数学归纳法。</p>
+<h2 id="s7-1">7.1 数学归纳法</h2>
+<p>第 2 章说过，每个自然数要么是 0，要么是某个 <span class="math inline">\(n\)</span> 的后继 <span class="math inline">\(n+1\)</span>。归纳法正是建立在这个结构上：要证对所有 <span class="math inline">\(n\)</span> 都有 <span class="math inline">\(P(n)\)</span>，只需证 <span class="math inline">\(P(0)\)</span>，以及“若 <span class="math inline">\(P(n)\)</span> 则 <span class="math inline">\(P(n+1)\)</span>”。</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two_pow_ge%20%28n%20%3A%20%E2%84%95%29%20%3A%20n%20%3C%202%20%5E%20n%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20norm_num%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5Bpow_succ%5D%0A%20%20%20%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> two_pow_ge (n : ℕ) : n &lt; <span class="n">2</span> ^ n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">norm_num</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [pow_succ]</span><span class="ln hs" data-l="6">    <span class="t">omega</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;n : ℕ\n⊢ n &lt; 2 ^ n&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nk : ℕ\nih : k &lt; 2 ^ k\n⊢ k + 1 &lt; 2 ^ k * 2&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem two_pow_ge (n : ℕ) : n &lt; 2 ^ n := by</code></td><td><pre>n : ℕ
+⊢ n &lt; 2 ^ n</pre></td></tr><tr><td><code>| zero =&gt; norm_num</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr><tr><td><code>rw [pow_succ]</code></td><td><pre>case succ
+k : ℕ
+ih : k &lt; 2 ^ k
+⊢ k + 1 &lt; 2 ^ k * 2</pre></td></tr><tr><td><code>omega</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<ul>
+<li><code>induction n with</code> 之后有两个分支，各用 <code>| 名字 … =&gt;</code> 开头。</li>
+<li><code>zero</code> 分支：目标是 <code>0 &lt; 2 ^ 0</code>，<code>norm_num</code> 算一下就好。</li>
+<li><code>succ k ih</code> 分支：手头有一个任意的 <code>k</code> 和<strong>归纳假设</strong> <code>ih : k &lt; 2 ^ k</code>，目标是 <code>k + 1 &lt; 2 ^ (k + 1)</code>。<code>pow_succ</code> 把 <span class="math inline">\(2^{k+1}\)</span> 改写成 <span class="math inline">\(2^k\cdot2\)</span>，然后 <code>omega</code> 由 <span class="math inline">\(k&lt;2^k\)</span> 推出 <span class="math inline">\(k+1&lt;2^k\cdot2\)</span>（它把 <span class="math inline">\(2^k\)</span> 当作一个整体）。</li>
+</ul>
+<p>这就是第 3 章那张“欠条”<code>my_hard_theorem</code> 的真正证明。点开网页版看看每一步的状态，特别注意 <code>succ</code> 分支里 <code>ih</code> 出现的时刻。</p>
+<h2 id="s7-2">7.2 有限和</h2>
+<p>Mathlib 的有限和写作 <code>∑ i ∈ s, f i</code>，其中 <code>s</code> 是一个<strong>有限集</strong>（类型是 <code>Finset</code>），<code>f i</code> 是要加的项。最常用的有限集是 <code>Finset.range n</code>，即 <span class="math inline">\(\{0,1,\dots,n-1\}\)</span>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.range%2010%2C%20i%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.range%205%2C%20i%20%5E%202%0A%23eval%20%E2%88%8F%20i%20%E2%88%88%20Finset.range%205%2C%20%28i%20%2B%201%29%0A%23eval%20Finset.range%205" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> ∑ i ∈ Finset.range <span class="n">10</span>, i</span><span class="ln" data-l="2"><span class="h">#eval</span> ∑ i ∈ Finset.range <span class="n">5</span>, i ^ <span class="n">2</span></span><span class="ln" data-l="3"><span class="h">#eval</span> ∏ i ∈ Finset.range <span class="n">5</span>, (i + <span class="n">1</span>)</span><span class="ln" data-l="4"><span class="h">#eval</span> Finset.range <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 45
+第 2 行 ▸ 30
+第 3 行 ▸ 120
+第 4 行 ▸ {0, 1, 2, 3, 4}</pre></div></div>
+<p><code>∑ i ∈ Finset.range n, f i</code> 就是 <span class="math inline">\(\sum_{i=0}^{n-1}f(i)\)</span>。求积用 <code>∏</code>，写法相同。</p>
+<p>和有限和打交道最重要的引理是 <code>Finset.sum_range_succ</code>： <span class="math display">\[\sum_{i=0}^{n}f(i)=\sum_{i=0}^{n-1}f(i)+f(n),\]</span> 也就是“把最后一项拆出来”。它和归纳法配合，能证明几乎所有中学里的求和公式：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20gauss_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%202%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20%28n%20%2B%201%29%2C%20i%20%3D%20n%20%2A%20%28n%20%2B%201%29%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> gauss_sum (n : ℕ) : <span class="n">2</span> * ∑ i ∈ Finset.range (n + <span class="n">1</span>), i = n * (n + <span class="n">1</span>) := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln hs" data-l="6">    <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;n : ℕ\n⊢ 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nk : ℕ\nih : 2 * ∑ i ∈ Finset.range (k + 1), i = k * (k + 1)\n⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem gauss_sum (n : ℕ) : 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1) := by</code></td><td><pre>n : ℕ
+⊢ 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1)</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr><tr><td><code>rw [Finset.sum_range_succ, mul_add, ih]</code></td><td><pre>case succ
+k : ℕ
+ih : 2 * ∑ i ∈ Finset.range (k + 1), i = k * (k + 1)
+⊢ k * (k + 1) + 2 * (k + 1) = (k + 1) * (k + 1 + 1)</pre></td></tr><tr><td><code>ring</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>在 <code>succ</code> 分支里：目标是 <code>2 * ∑ i ∈ range (k + 1 + 1), i = (k + 1) * (k + 1 + 1)</code>。<code>Finset.sum_range_succ</code> 把和拆成 <code>∑ i ∈ range (k + 1), i + (k + 1)</code>；<code>mul_add</code> 把 <code>2 * (A + B)</code> 展开成 <code>2 * A + 2 * B</code>；<code>ih</code> 把 <code>2 * ∑ …</code> 换成 <code>k * (k + 1)</code>；最后 <code>ring</code> 验证 <span class="math inline">\(k(k+1)+2(k+1)=(k+1)(k+2)\)</span>。</p>
+<p>我们写的是 <span class="math inline">\(2\sum i=n(n+1)\)</span> 而不是 <span class="math inline">\(\sum i=\frac{n(n+1)}{2}\)</span>，原因你已经猜到了：自然数除法是取整除法（第 1 章），带着除法证明会多出不少麻烦。和第 1 章的“能用加法就别用减法”一样，这里是“能用乘法就别用除法”。</p>
+<p>再看一个实数上的例子，等比数列求和：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20geom_sum%27%20%28x%20%3A%20%E2%84%9D%29%20%28n%20%3A%20%E2%84%95%29%20%3A%20%28x%20-%201%29%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20x%20%5E%20i%20%3D%20x%20%5E%20n%20-%201%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> geom_sum&#x27; (x : ℝ) (n : ℕ) : (x - <span class="n">1</span>) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln hs" data-l="6">    <span class="t">ring</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nn : ℕ\n⊢ (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nx : ℝ\nk : ℕ\nih : (x - 1) * ∑ i ∈ Finset.range k, x ^ i = x ^ k - 1\n⊢ x ^ k - 1 + (x - 1) * x ^ k = x ^ (k + 1) - 1&quot;, &quot;6&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem geom_sum&#x27; (x : ℝ) (n : ℕ) : (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1 := by</code></td><td><pre>x : ℝ
+n : ℕ
+⊢ (x - 1) * ∑ i ∈ Finset.range n, x ^ i = x ^ n - 1</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr><tr><td><code>rw [Finset.sum_range_succ, mul_add, ih]</code></td><td><pre>case succ
+x : ℝ
+k : ℕ
+ih : (x - 1) * ∑ i ∈ Finset.range k, x ^ i = x ^ k - 1
+⊢ x ^ k - 1 + (x - 1) * x ^ k = x ^ (k + 1) - 1</pre></td></tr><tr><td><code>ring</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>证明和上一个一字不差。这就是形式化的一个好处：同样的证明套路，换个对象照样能用。</p>
+<h2 id="s7-3">7.3 带条件的归纳：Bernoulli 不等式</h2>
+<p>归纳法也常用来证不等式。Bernoulli 不等式：当 <span class="math inline">\(x\ge-1\)</span> 时，<span class="math inline">\((1+x)^n\ge1+nx\)</span>。</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bernoulli%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%20-1%20%E2%89%A4%20x%29%20%28n%20%3A%20%E2%84%95%29%20%3A%201%20%2B%20n%20%2A%20x%20%E2%89%A4%20%281%20%2B%20x%29%20%5E%20n%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5Bpow_succ%5D%0A%20%20%20%20push_cast%0A%20%20%20%20have%20h1%20%3A%200%20%E2%89%A4%201%20%2B%20x%20%3A%3D%20by%20linarith%0A%20%20%20%20have%20h2%20%3A%200%20%E2%89%A4%20%28k%20%3A%20%E2%84%9D%29%20%2A%20x%20%5E%202%20%3A%3D%20by%20positivity%0A%20%20%20%20nlinarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">theorem</span> bernoulli (x : ℝ) (hx : -<span class="n">1</span> ≤ x) (n : ℕ) : <span class="n">1</span> + n * x ≤ (<span class="n">1</span> + x) ^ n := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln hs" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln hs" data-l="5">    <span class="t">rw</span> [pow_succ]</span><span class="ln hs" data-l="6">    <span class="t">push_cast</span></span><span class="ln hs" data-l="7">    <span class="k">have</span> h1 : <span class="n">0</span> ≤ <span class="n">1</span> + x := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln hs" data-l="8">    <span class="k">have</span> h2 : <span class="n">0</span> ≤ (k : ℝ) * x ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln hs" data-l="9">    <span class="t">nlinarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nhx : -1 ≤ x\nn : ℕ\n⊢ 1 + ↑n * x ≤ (1 + x) ^ n&quot;, &quot;3&quot;: &quot;&quot;, &quot;5&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + ↑(k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;6&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;7&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;8&quot;: &quot;case succ\nx : ℝ\nhx : -1 ≤ x\nk : ℕ\nih : 1 + ↑k * x ≤ (1 + x) ^ k\nh1 : 0 ≤ 1 + x\nh2 : 0 ≤ ↑k * x ^ 2\n⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)&quot;, &quot;9&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>theorem bernoulli (x : ℝ) (hx : -1 ≤ x) (n : ℕ) : 1 + n * x ≤ (1 + x) ^ n := by</code></td><td><pre>x : ℝ
+hx : -1 ≤ x
+n : ℕ
+⊢ 1 + ↑n * x ≤ (1 + x) ^ n</pre></td></tr><tr><td><code>| zero =&gt; simp</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr><tr><td><code>rw [pow_succ]</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+⊢ 1 + ↑(k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>push_cast</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>have h1 : 0 ≤ 1 + x := by linarith</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+h1 : 0 ≤ 1 + x
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>have h2 : 0 ≤ (k : ℝ) * x ^ 2 := by positivity</code></td><td><pre>case succ
+x : ℝ
+hx : -1 ≤ x
+k : ℕ
+ih : 1 + ↑k * x ≤ (1 + x) ^ k
+h1 : 0 ≤ 1 + x
+h2 : 0 ≤ ↑k * x ^ 2
+⊢ 1 + (↑k + 1) * x ≤ (1 + x) ^ k * (1 + x)</pre></td></tr><tr><td><code>nlinarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>这里有两个新东西：</p>
+<ul>
+<li><code>n * x</code> 中 <code>n</code> 是自然数、<code>x</code> 是实数，Lean 自动把 <code>n</code> 转换成实数（类型转换，第 8 章细讲）。在 <code>succ</code> 分支里，目标中出现的是 <code>((k + 1 : ℕ) : ℝ)</code>，<code>push_cast</code> 把它整理成 <code>(k : ℝ) + 1</code>。</li>
+<li>最后一步的数学是：<span class="math inline">\((1+x)^{k+1}=(1+x)^k(1+x)\ge(1+kx)(1+x)=1+(k+1)x+kx^2\ge1+(k+1)x\)</span>。第一个“<span class="math inline">\(\ge\)</span>”要用到 <span class="math inline">\(1+x\ge0\)</span>（所以先准备好 <code>h1</code>），第二个要用到 <span class="math inline">\(kx^2\ge0\)</span>（<code>h2</code>）。<code>nlinarith</code> 会把 <code>ih</code> 和 <code>h1</code> 相乘，找到这条推理。</li>
+</ul>
+<h2 id="s7-4">7.4 Finset：有限集</h2>
+<p><code>Finset α</code> 是类型 <code>α</code> 中的有限子集构成的类型。读 <code>grh-lean</code> 常见这些写法：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Finset.range n</code></td>
+<td><span class="math inline">\(\{0,1,\dots,n-1\}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.Icc a b</code></td>
+<td>闭区间 <span class="math inline">\([a,b]\)</span> 中的整数（<code>Ioc</code>、<code>Ico</code>、<code>Ioo</code> 类推）</td>
+</tr>
+<tr class="odd">
+<td><code>{1, 2, 3}</code></td>
+<td>具体列出的有限集</td>
+</tr>
+<tr class="even">
+<td><code>s.filter p</code> 或 <code>{x ∈ s \| p x}</code></td>
+<td><span class="math inline">\(s\)</span> 中满足 <span class="math inline">\(p\)</span> 的元素</td>
+</tr>
+<tr class="odd">
+<td><code>s.card</code> 或 <code>#s</code></td>
+<td><span class="math inline">\(s\)</span> 的元素个数（<code>#s</code> 这个写法要先 <code>open Finset</code>，<code>grh-lean</code> 的文件开头都有）</td>
+</tr>
+<tr class="even">
+<td><code>n.divisors</code>、<code>n.primeFactors</code></td>
+<td><span class="math inline">\(n\)</span> 的全体正因子、全体素因子</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.univ</code></td>
+<td>有限类型的全体元素</td>
+</tr>
+<tr class="even">
+<td><code>∑ x : α, f x</code></td>
+<td>对有限类型 <code>α</code> 的全体元素求和，即 <code>∑ x ∈ Finset.univ, f x</code></td>
+</tr>
+</tbody>
+</table>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28Finset.range%2020%29.filter%20Nat.Prime%0A%23eval%20%2860%20%3A%20%E2%84%95%29.divisors%0A%23eval%20%2860%20%3A%20%E2%84%95%29.primeFactors%0A%23eval%20%28%28Finset.range%20100%29.filter%20Nat.Prime%29.card" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (Finset.range <span class="n">20</span>).filter Nat.Prime</span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">60</span> : ℕ).divisors</span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">60</span> : ℕ).primeFactors</span><span class="ln" data-l="4"><span class="h">#eval</span> ((Finset.range <span class="n">100</span>).filter Nat.Prime).card</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ {2, 3, 5, 7, 11, 13, 17, 19}
+第 2 行 ▸ {1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60}
+第 3 行 ▸ {2, 3, 5}
+第 4 行 ▸ 25</pre></div></div>
+<p>最后一行算出 100 以内的素数个数 <span class="math inline">\(\pi(100)=25\)</span>。</p>
+<p>当类型 <code>α</code> 本身是有限的，可以对它的全体元素求和，不必写出有限集。<code>grh-lean</code> 的单侧判据里就有：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">let</span> n (s : ℂ) : ℕ := ∑ χ : DirichletCharacter ℂ q₀, analyticOrderNatAt (entireL χ) s</span></code></pre></div>
+<p>模 <span class="math inline">\(q_0\)</span> 的 Dirichlet 特征只有有限个（<span class="math inline">\(\varphi(q_0)\)</span> 个），所以 <code>DirichletCharacter ℂ q₀</code> 是有限类型，可以对它求和。<span class="math inline">\(n(s)\)</span> 是所有 <code>entireL χ</code> 在 <span class="math inline">\(s\)</span> 处零点阶数之和。</p>
+<h2 id="s7-5">7.5 有限和与有限积的常用引理</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>引理</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Finset.sum_range_succ</code></td>
+<td><span class="math inline">\(\sum_{i&lt;n+1}f(i)=\sum_{i&lt;n}f(i)+f(n)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_range_zero</code></td>
+<td>空和为 0</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_add_distrib</code></td>
+<td><span class="math inline">\(\sum(f+g)=\sum f+\sum g\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.mul_sum</code></td>
+<td><span class="math inline">\(c\sum f=\sum cf\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_le_sum</code></td>
+<td>逐项 <span class="math inline">\(f\le g\)</span> 则 <span class="math inline">\(\sum f\le\sum g\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_nonneg</code></td>
+<td>逐项非负则和非负</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.sum_eq_zero</code></td>
+<td>逐项为零则和为零</td>
+</tr>
+<tr class="even">
+<td><code>Finset.sum_eq_zero_iff</code></td>
+<td>自然数（等非负量）之和为零当且仅当逐项为零</td>
+</tr>
+<tr class="odd">
+<td><code>Finset.prod_ne_zero_iff</code></td>
+<td>积不为零当且仅当每个因子不为零</td>
+</tr>
+<tr class="even">
+<td><code>Finset.card_le_card</code></td>
+<td>子集的元素个数不超过原集合</td>
+</tr>
+</tbody>
+</table>
+<p>名字里的 <code>sum</code> 换成 <code>prod</code>，往往就得到积的版本（<code>Finset.prod_range_succ</code> 等）。第 9 章会讲这种命名规律。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28f%20g%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28h%20%3A%20%E2%88%80%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%E2%89%A4%20g%20i%29%20%3A%0A%20%20%20%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%E2%89%A4%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20g%20i%20%3A%3D%0A%20%20Finset.sum_le_sum%20h%0A%0A%23check%20%40Finset.sum_eq_zero%0A%23check%20%40Finset.prod_ne_zero_iff" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (n : ℕ) (f g : ℕ → ℝ) (h : ∀ i ∈ Finset.range n, f i ≤ g i) :</span><span class="ln" data-l="2">    ∑ i ∈ Finset.range n, f i ≤ ∑ i ∈ Finset.range n, g i :=</span><span class="ln" data-l="3">  Finset.sum_le_sum h</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#check</span> @Finset.sum_eq_zero</span><span class="ln" data-l="6"><span class="h">#check</span> @Finset.prod_ne_zero_iff</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 5 行 ▸ @Finset.sum_eq_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M] {f : ι → M},
+  (∀ x ∈ s, f x = 0) → ∑ x ∈ s, f x = 0
+第 6 行 ▸ @Finset.prod_ne_zero_iff : ∀ {ι : Type u_1} {M₀ : Type u_2} [inst : CommMonoidWithZero M₀] {f : ι → M₀} {s : Finset ι}
+  [Nontrivial M₀] [NoZeroDivisors M₀], ∏ x ∈ s, f x ≠ 0 ↔ ∀ a ∈ s, f a ≠ 0</pre></div></div>
+<h2 id="s7-6">7.6 refine 与 ?_：留空待填</h2>
+<p><code>exact e</code> 要求 <code>e</code> 一次写完整。有时我们想先写出证明的“外壳”，把里面的某些部分留到之后再证。<code>refine</code> 允许在项里写 <code>?_</code>，每个 <code>?_</code> 变成一个新目标：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28hab%20%3A%20a%20%3C%20b%29%20%3A%20%E2%88%83%20c%2C%20a%20%3C%20c%20%E2%88%A7%20c%20%3C%20b%20%3A%3D%20by%0A%20%20refine%20%E2%9F%A8%28a%20%2B%20b%29%20%2F%202%2C%20%3F_%2C%20%3F_%E2%9F%A9%0A%20%20%C2%B7%20linarith%0A%20%20%C2%B7%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (hab : a &lt; b) : ∃ c, a &lt; c ∧ c &lt; b := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">refine</span> ⟨(a + b) / <span class="n">2</span>, ?_, ?_⟩</span><span class="ln hs" data-l="3">  · <span class="t">linarith</span></span><span class="ln hs" data-l="4">  · <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nhab : a &lt; b\n⊢ ∃ c, a &lt; c ∧ c &lt; b&quot;, &quot;2&quot;: &quot;case refine_1\na b : ℝ\nhab : a &lt; b\n⊢ a &lt; (a + b) / 2\n\ncase refine_2\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;3&quot;: &quot;case refine_2\na b : ℝ\nhab : a &lt; b\n⊢ (a + b) / 2 &lt; b&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b : ℝ) (hab : a &lt; b) : ∃ c, a &lt; c ∧ c &lt; b := by</code></td><td><pre>a b : ℝ
+hab : a &lt; b
+⊢ ∃ c, a &lt; c ∧ c &lt; b</pre></td></tr><tr><td><code>refine ⟨(a + b) / 2, ?_, ?_⟩</code></td><td><pre>case refine_1
+a b : ℝ
+hab : a &lt; b
+⊢ a &lt; (a + b) / 2
+
+case refine_2
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>case refine_2
+a b : ℝ
+hab : a &lt; b
+⊢ (a + b) / 2 &lt; b</pre></td></tr><tr><td><code>· linarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><code>refine ⟨(a + b) / 2, ?_, ?_⟩</code> 给出了见证，把两个不等式留作目标。这和 <code>use (a + b) / 2</code> 加 <code>constructor</code> 效果相同。</p>
+<p>现在来读本章开头那一行：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>Lib/Analytic/ZeroSymmetry.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span></code></pre></div>
+<ul>
+<li><code>Finset.prod_ne_zero_iff : ∏ i ∈ s, f i ≠ 0 ↔︎ ∀ a ∈ s, f a ≠ 0</code>。用 <code>.2</code>（从右推左）：要证积不为零，只需证每个因子不为零。</li>
+<li>需要的论据是 <code>∀ a ∈ s, f a ≠ 0</code>，即对每个 <code>p</code>、每个 <code>p ∈ M.primeFactors</code> 的证明，给出 <code>f p ≠ 0</code> 的证明。而 <code>f p ≠ 0</code> 就是 <code>f p = 0 → False</code>。所以这个论据是一个三参数的函数：<code>fun p hp_mem h_factor ↦ …</code>，其中 <code>hp_mem : p ∈ M.primeFactors</code>，<code>h_factor : 1 - χ p * p ^ (-s) = 0</code>，要返回 <code>False</code>。</li>
+<li>函数体写 <code>?_</code>：留作新目标。于是新的证明状态是：手头有 <code>p</code>、<code>hp_mem</code>、<code>h_factor</code>，目标是 <code>False</code>。</li>
+</ul>
+<p>用数学的话说：“要证积不为零，只需证每个因子不为零。设某个素因子 <span class="math inline">\(p\)</span> 使因子 <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span>，下面推出矛盾。”一行代码，三句话。我们用一个简化版来看看状态：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28s%20%3A%20Finset%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28hf%20%3A%20%E2%88%80%20p%20%E2%88%88%20s%2C%200%20%3C%20f%20p%29%20%3A%20%E2%88%8F%20p%20%E2%88%88%20s%2C%20f%20p%20%E2%89%A0%200%20%3A%3D%20by%0A%20%20refine%20Finset.prod_ne_zero_iff.2%20fun%20p%20hp_mem%20h_factor%20%E2%86%A6%20%3F_%0A%20%20have%20%3A%3D%20hf%20p%20hp_mem%0A%20%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (s : Finset ℕ) (f : ℕ → ℝ) (hf : ∀ p ∈ s, <span class="n">0</span> &lt; f p) : ∏ p ∈ s, f p ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span><span class="ln hs" data-l="3">  <span class="k">have</span> := hf p hp_mem</span><span class="ln hs" data-l="4">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\n⊢ ∏ p ∈ s, f p ≠ 0&quot;, &quot;2&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\n⊢ False&quot;, &quot;3&quot;: &quot;s : Finset ℕ\nf : ℕ → ℝ\nhf : ∀ p ∈ s, 0 &lt; f p\np : ℕ\nhp_mem : p ∈ s\nh_factor : f p = 0\nthis : 0 &lt; f p\n⊢ False&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (s : Finset ℕ) (f : ℕ → ℝ) (hf : ∀ p ∈ s, 0 &lt; f p) : ∏ p ∈ s, f p ≠ 0 := by</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+⊢ ∏ p ∈ s, f p ≠ 0</pre></td></tr><tr><td><code>refine Finset.prod_ne_zero_iff.2 fun p hp_mem h_factor ↦ ?_</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+p : ℕ
+hp_mem : p ∈ s
+h_factor : f p = 0
+⊢ False</pre></td></tr><tr><td><code>have := hf p hp_mem</code></td><td><pre>s : Finset ℕ
+f : ℕ → ℝ
+hf : ∀ p ∈ s, 0 &lt; f p
+p : ℕ
+hp_mem : p ∈ s
+h_factor : f p = 0
+this : 0 &lt; f p
+⊢ False</pre></td></tr><tr><td><code>linarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>剩下那条引理的证明（为什么因子为零会导致 <span class="math inline">\(\operatorname{Re}s=-\operatorname{Re}s\)</span>）用到复数的模，留到第 9 章再读。</p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>Finset.sum_range_succ</code> 把 <code>∑ i ∈ Finset.range (n + 1), f i</code> 改写成什么？</p>
+<ol type="1">
+<li><code>f 0 + ∑ i ∈ Finset.range n, f (i + 1)</code></li>
+<li><code>∑ i ∈ Finset.range n, f i + f n</code></li>
+<li><code>∑ i ∈ Finset.range n, f i + f (n + 1)</code></li>
+<li><code>(n + 1) * f n</code></li>
+</ol>
+<p>答案：2。<code>range (n + 1)</code> 是 <span class="math inline">\(\{0,\dots,n\}\)</span>，拆出的是最后一项 <span class="math inline">\(f(n)\)</span>。选项 1 是另一条引理 <code>Finset.sum_range_succ'</code>（拆出第一项），注意名字末尾的撇号。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>induction n with | zero =&gt; … | succ k ih =&gt; …</code>：两个分支，<code>ih</code> 是归纳假设。</li>
+<li>有限和 <code>∑ i ∈ s, f i</code>、有限积 <code>∏ i ∈ s, f i</code>；<code>Finset.range n</code> 是 <span class="math inline">\(\{0,\dots,n-1\}\)</span>；对有限类型可写 <code>∑ x : α, f x</code>。</li>
+<li><code>Finset.sum_range_succ</code> + 归纳法 + <code>ring</code> 证明大部分求和公式；能用乘法就别用自然数除法。</li>
+<li><code>refine</code> 里的 <code>?_</code> 留下待证的目标；<code>iff.2 fun … ↦ ?_</code> 是“只需证……；设……”的标准写法。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用归纳法证明 <span class="math inline">\(\sum_{i=0}^{n-1}(2i+1)=n^2\)</span>。</li>
+<li>用归纳法证明 <span class="math inline">\(6\sum_{i=0}^{n}i^2=n(n+1)(2n+1)\)</span>。</li>
+<li>用 <code>#eval</code> 计算 <span class="math inline">\(\sum_{i=1}^{100}i^3\)</span>，并验证它等于 <span class="math inline">\(\left(\frac{100\cdot101}{2}\right)^2\)</span>。</li>
+<li>用 <code>Finset.sum_nonneg</code> 证明：若对所有 <span class="math inline">\(i\)</span> 都有 <span class="math inline">\(0\le f(i)\)</span>，则 <span class="math inline">\(0\le\sum_{i&lt;n}f(i)\)</span>（<span class="math inline">\(f:\mathbb N\to\mathbb R\)</span>）。</li>
+<li>用 <code>#eval</code> 求 1000 以内的素数个数。</li>
+<li>★ 用归纳法证明：对 <span class="math inline">\(n\ge1\)</span>，<span class="math inline">\(\prod_{i=1}^{n}\left(1+\frac1i\right)=n+1\)</span>（在 ℚ 中；提示：写成 <code>∏ i ∈ Finset.range n, (1 + 1 / ((i : ℚ) + 1)) = n + 1</code>，对所有 <span class="math inline">\(n\)</span> 都成立，包括 <span class="math inline">\(n=0\)</span>）。</li>
+</ol>
+</div>
+<h2 id="s7-7">习题提示与答案</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20odd_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20%282%20%2A%20i%20%2B%201%29%20%3D%20n%20%5E%202%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20ih%5D%0A%20%20%20%20ring%0A%0Atheorem%20sq_sum%20%28n%20%3A%20%E2%84%95%29%20%3A%206%20%2A%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20%28n%20%2B%201%29%2C%20i%20%5E%202%20%3D%20n%20%2A%20%28n%20%2B%201%29%20%2A%20%282%20%2A%20n%20%2B%201%29%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.sum_range_succ%2C%20mul_add%2C%20ih%5D%0A%20%20%20%20ring%0A%0A%23eval%20%E2%88%91%20i%20%E2%88%88%20Finset.Icc%201%20100%2C%20i%20%5E%203%0A%23eval%20%28100%20%2A%20101%20%2F%202%29%20%5E%202%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28f%20%3A%20%E2%84%95%20%E2%86%92%20%E2%84%9D%29%20%28h%20%3A%20%E2%88%80%20i%2C%200%20%E2%89%A4%20f%20i%29%20%3A%200%20%E2%89%A4%20%E2%88%91%20i%20%E2%88%88%20Finset.range%20n%2C%20f%20i%20%3A%3D%0A%20%20Finset.sum_nonneg%20fun%20i%20_%20%E2%86%A6%20h%20i%0A%0A%23eval%20%28%28Finset.range%201000%29.filter%20Nat.Prime%29.card%0A%0Atheorem%20prod_telescope%20%28n%20%3A%20%E2%84%95%29%20%3A%20%E2%88%8F%20i%20%E2%88%88%20Finset.range%20n%2C%20%281%20%2B%201%20%2F%20%28%28i%20%3A%20%E2%84%9A%29%20%2B%201%29%29%20%3D%20n%20%2B%201%20%3A%3D%20by%0A%20%20induction%20n%20with%0A%20%20%7C%20zero%20%3D%3E%20simp%0A%20%20%7C%20succ%20k%20ih%20%3D%3E%0A%20%20%20%20rw%20%5BFinset.prod_range_succ%2C%20ih%5D%0A%20%20%20%20push_cast%0A%20%20%20%20field_simp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> odd_sum (n : ℕ) : ∑ i ∈ Finset.range n, (<span class="n">2</span> * i + <span class="n">1</span>) = n ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="3">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="4">  | succ k ih =&gt;</span><span class="ln" data-l="5">    <span class="t">rw</span> [Finset.sum_range_succ, ih]</span><span class="ln" data-l="6">    <span class="t">ring</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">theorem</span> sq_sum (n : ℕ) : <span class="n">6</span> * ∑ i ∈ Finset.range (n + <span class="n">1</span>), i ^ <span class="n">2</span> = n * (n + <span class="n">1</span>) * (<span class="n">2</span> * n + <span class="n">1</span>) := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="10">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="11">  | succ k ih =&gt;</span><span class="ln" data-l="12">    <span class="t">rw</span> [Finset.sum_range_succ, mul_add, ih]</span><span class="ln" data-l="13">    <span class="t">ring</span></span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="h">#eval</span> ∑ i ∈ Finset.Icc <span class="n">1</span> <span class="n">100</span>, i ^ <span class="n">3</span></span><span class="ln" data-l="16"><span class="h">#eval</span> (<span class="n">100</span> * <span class="n">101</span> / <span class="n">2</span>) ^ <span class="n">2</span></span><span class="ln" data-l="17"> </span><span class="ln" data-l="18"><span class="k">example</span> (n : ℕ) (f : ℕ → ℝ) (h : ∀ i, <span class="n">0</span> ≤ f i) : <span class="n">0</span> ≤ ∑ i ∈ Finset.range n, f i :=</span><span class="ln" data-l="19">  Finset.sum_nonneg <span class="k">fun</span> i _ ↦ h i</span><span class="ln" data-l="20"> </span><span class="ln" data-l="21"><span class="h">#eval</span> ((Finset.range <span class="n">1000</span>).filter Nat.Prime).card</span><span class="ln" data-l="22"> </span><span class="ln" data-l="23"><span class="k">theorem</span> prod_telescope (n : ℕ) : ∏ i ∈ Finset.range n, (<span class="n">1</span> + <span class="n">1</span> / ((i : ℚ) + <span class="n">1</span>)) = n + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="24">  <span class="t">induction</span> n <span class="k">with</span></span><span class="ln" data-l="25">  | zero =&gt; <span class="t">simp</span></span><span class="ln" data-l="26">  | succ k ih =&gt;</span><span class="ln" data-l="27">    <span class="t">rw</span> [Finset.prod_range_succ, ih]</span><span class="ln" data-l="28">    <span class="t">push_cast</span></span><span class="ln" data-l="29">    <span class="t">field_simp</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 15 行 ▸ 25502500
+第 16 行 ▸ 25502500
+第 21 行 ▸ 168</pre></div></div>
+<p>第 4 题 <code>Finset.sum_nonneg</code> 需要的论据是 <code>∀ i ∈ s, 0 ≤ f i</code>，所以写 <code>fun i _ ↦ h i</code>，第二个参数（<code>i ∈ s</code> 的证明）用不着。第 6 题是一个“望远镜积”：<span class="math inline">\(\prod\frac{i+2}{i+1}\)</span> 逐项相消。</p>
+<div class="pn"><a href="ch06.html">← 第 6 章 计算与不等式：让机器做杂事</a><span></span><a href="ch08.html">第 8 章 类型类、类型转换与结构 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

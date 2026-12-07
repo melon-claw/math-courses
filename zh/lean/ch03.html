@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 章 命题即类型：证明就是一个程序 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="cur" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 3 章</div><h1>命题即类型：证明就是一个程序</h1></div><nav class="ltoc"><a href="#s3-1">3.1 命题也是一种类型</a><a href="#s3-2">3.2 第一个定理</a><a href="#s3-3">3.3 蕴含就是函数</a><a href="#s3-4">3.4 “对所有”就是依赖函数</a><a href="#s3-5">3.5 把 Mathlib 的引理当函数用</a><a href="#s3-6">3.6 “且”与“存在”：匿名构造子</a><a href="#s3-7">3.7 sorry：一张欠条</a><a href="#s3-8">3.8 小结：Curry–Howard 对照表</a><a href="#s3-9">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>理解 Lean 的核心思想：命题是类型，证明是这个类型的元素。</li>
+<li>会用 <code>theorem</code>、<code>example</code> 声明定理，会用 <code>rfl</code> 证明“按定义相等”。</li>
+<li>理解“蕴含就是函数”“对所有就是依赖函数”，会把 Mathlib 的引理当函数用。</li>
+<li>会用 <code>⟨ , ⟩</code> 构造“且”和“存在”的证明；认识 <code>sorry</code> 与 <code>#print axioms</code>。</li>
+<li>前置：第 2 章。</li>
+</ul>
+</div>
+<p><code>grh-lean</code> 的 <code>Main.lean</code> 只有短短几行，第一条定理是：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">/-- **The Riemann Hypothesis**, as stated in Mathlib. -/</span></span><span class="ln" data-l="2"><span class="k">theorem</span> riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh</span></code></pre></div>
+<p>冒号后是命题 <code>RiemannHypothesis</code>（黎曼猜想），<code>:=</code> 后是它的证明：<code>New.zeta_zeros_on_line New.grh</code>。这看起来像一个<strong>函数作用</strong>：把函数 <code>New.zeta_zeros_on_line</code> 作用到参数 <code>New.grh</code> 上。一个定理的证明，怎么会是函数作用呢？这一章就来解释这件事。它是 Lean 最核心的思想，懂了它，后面的一切都顺理成章。</p>
+<h2 id="s3-1">3.1 命题也是一种类型</h2>
+<p>上一章我们看到，<code>Nat.Prime 7</code> 和 <code>2 + 2 = 5</code> 的类型都是 <code>Prop</code>。<code>Prop</code> 是所有命题构成的类型。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%202%20%2B%202%20%3D%204%0A%23check%202%20%2B%202%20%3D%205%0A%23check%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%2B%200%20%3D%20n%0A%23check%20True%0A%23check%20False" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span></span><span class="ln" data-l="3"><span class="h">#check</span> ∀ n : ℕ, n + <span class="n">0</span> = n</span><span class="ln" data-l="4"><span class="h">#check</span> True</span><span class="ln" data-l="5"><span class="h">#check</span> False</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 2 + 2 = 4 : Prop
+第 2 行 ▸ 2 + 2 = 5 : Prop
+第 3 行 ▸ ∀ (n : ℕ), n + 0 = n : Prop
+第 4 行 ▸ True : Prop
+第 5 行 ▸ False : Prop</pre></div></div>
+<p>Lean 的核心想法是：<strong>每个命题本身又是一个类型，这个类型的元素就是这个命题的证明。</strong></p>
+<ul>
+<li>命题 <code>2 + 2 = 4</code> 是一个类型，它有元素（我们马上会构造一个），所以它是真命题。</li>
+<li>命题 <code>2 + 2 = 5</code> 也是一个类型，但它没有元素，没有人能构造出它的证明。</li>
+<li>写 <code>h : P</code>，意思是“<code>h</code> 是命题 <code>P</code> 的一个证明”。在 <code>grh-lean</code> 里你会看到成百上千个 <code>(hβ : 1 / 2 &lt; β)</code> 这样的参数，它们就是“假设 <span class="math inline">\(\frac12&lt;\beta\)</span>，并把这个假设的证明叫做 <code>hβ</code>”。</li>
+</ul>
+<p>这个对应叫 <strong>Curry–Howard 对应</strong>（Curry–Howard correspondence），也常被概括为“命题即类型，证明即程序”（propositions as types, proofs as programs）。</p>
+<h2 id="s3-2">3.2 第一个定理</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20two_add_two%20%3A%202%20%2B%202%20%3D%204%20%3A%3D%20rfl%0A%0A%23check%20two_add_two" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> two_add_two : <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#check</span> two_add_two</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ two_add_two : 2 + 2 = 4</pre></div></div>
+<p>和上一章的 <code>def</code> 比一比：<code>theorem</code> 名字 <code>two_add_two</code>，冒号，类型（这里是一个命题 <code>2 + 2 = 4</code>），<code>:=</code>，内容（这里是一个证明 <code>rfl</code>）。格式完全一样。Lean 检查 <code>rfl</code> 确实是 <code>2 + 2 = 4</code> 这个类型的元素，检查通过，定理就被接受了。</p>
+<p><code>rfl</code> 是 reflexivity（自反性）的缩写，它是“<span class="math inline">\(a=a\)</span>”的证明。为什么它能证明 <code>2 + 2 = 4</code>？因为 Lean 会把两边<strong>按定义展开计算</strong>：<code>2 + 2</code> 按自然数加法的定义算出来就是 <code>4</code>，两边变成同一个东西，于是 <code>rfl</code> 适用。这种“算一算就相等”叫<strong>定义相等</strong>（definitional equality）。</p>
+<p>如果不想给定理起名字，用 <code>example</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%2B%202%20%3D%204%20%3A%3D%20rfl%0Aexample%20%3A%203%20%2A%205%20%3D%2015%20%3A%3D%20rfl" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">4</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">example</span> : <span class="n">3</span> * <span class="n">5</span> = <span class="n">15</span> := <span class="t">rfl</span></span></code></pre></div>
+<p>下面是故意写错的例子，看看 Lean 怎么拒绝一个假命题：</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%2B%202%20%3D%205%20%3A%3D%20rfl" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span> := <span class="t">rfl</span></span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 1 行 ▸ Type mismatch
+  rfl
+has type
+  ?m.16 = ?m.16
+but is expected to have type
+  2 + 2 = 5</pre></div></div>
+<p><code>theorem</code> 与 <code>lemma</code> 在 Mathlib 里是同义词，习惯上重要的结论叫 <code>theorem</code>。<code>grh-lean</code> 两者都用。</p>
+<h2 id="s3-3">3.3 蕴含就是函数</h2>
+<p>“若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span>”在 Lean 里写作 <code>P → Q</code>。注意这和函数类型用的是<strong>同一个箭头</strong>。这不是巧合：</p>
+<blockquote>
+<p>一个“若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span>”的证明，就是一个把“<span class="math inline">\(P\)</span> 的证明”变成“<span class="math inline">\(Q\)</span> 的证明”的函数。</p>
+</blockquote>
+<p>想一想，这确实是“若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span>”的意思：只要你给我 <span class="math inline">\(P\)</span> 的证明，我就能给你 <span class="math inline">\(Q\)</span> 的证明。于是，用“若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span>”和“<span class="math inline">\(P\)</span>”推出“<span class="math inline">\(Q\)</span>”（逻辑学叫<strong>肯定前件</strong>，modus ponens），就是函数作用：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hpq%20%3A%20P%20%E2%86%92%20Q%29%20%3A%20Q%20%3A%3D%20hpq%20hp%0A%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28hpq%20%3A%20P%20%E2%86%92%20Q%29%20%28hqr%20%3A%20Q%20%E2%86%92%20R%29%20%3A%20P%20%E2%86%92%20R%20%3A%3D%0A%20%20fun%20hp%20%E2%86%A6%20hqr%20%28hpq%20hp%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hpq : P → Q) : Q := hpq hp</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (hpq : P → Q) (hqr : Q → R) : P → R :=</span><span class="ln" data-l="4">  <span class="k">fun</span> hp ↦ hqr (hpq hp)</span></code></pre></div>
+<p>第一个例子：<code>hpq</code> 是函数，<code>hp</code> 是参数，<code>hpq hp</code> 就是 <span class="math inline">\(Q\)</span> 的证明。第二个例子证明了蕴含的传递性：要证 <code>P → R</code>，就要造一个函数，它拿到 <code>hp : P</code> 后返回 <code>R</code> 的证明。我们先用 <code>hpq</code> 把 <code>hp</code> 变成 <code>Q</code> 的证明，再用 <code>hqr</code> 把它变成 <code>R</code> 的证明。这正是数学证明“假设 <span class="math inline">\(P\)</span>，则由……得 <span class="math inline">\(Q\)</span>，再由……得 <span class="math inline">\(R\)</span>”的结构。</p>
+<h2 id="s3-4">3.4 “对所有”就是依赖函数</h2>
+<p>“对所有自然数 <span class="math inline">\(n\)</span>，<span class="math inline">\(n+0=n\)</span>”，证明它就是要给出一个函数：对每个 <span class="math inline">\(n\)</span>，返回 <span class="math inline">\(n+0=n\)</span> 的一个证明。返回值的类型 <code>n + 0 = n</code> 依赖于输入 <code>n</code>，这就是上一章说的依赖函数类型。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20add_zero%27%20%3A%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%2B%200%20%3D%20n%20%3A%3D%20fun%20n%20%E2%86%A6%20rfl%0Atheorem%20add_zero%27%27%20%28n%20%3A%20%E2%84%95%29%20%3A%20n%20%2B%200%20%3D%20n%20%3A%3D%20rfl%0A%0A%23check%20add_zero%27%0A%23check%20add_zero%27%27%0A%23check%20add_zero%27%205" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> add_zero&#x27; : ∀ n : ℕ, n + <span class="n">0</span> = n := <span class="k">fun</span> n ↦ <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">theorem</span> add_zero&#x27;&#x27; (n : ℕ) : n + <span class="n">0</span> = n := <span class="t">rfl</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="h">#check</span> add_zero&#x27;</span><span class="ln" data-l="5"><span class="h">#check</span> add_zero&#x27;&#x27;</span><span class="ln" data-l="6"><span class="h">#check</span> add_zero&#x27; <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 4 行 ▸ add_zero&#x27; (n : ℕ) : n + 0 = n
+第 5 行 ▸ add_zero&#x27;&#x27; (n : ℕ) : n + 0 = n
+第 6 行 ▸ add_zero&#x27; 5 : 5 + 0 = 5</pre></div></div>
+<p>两种写法得到的是同一个定理，Lean 把冒号左边的参数 <code>(n : ℕ)</code> 当作冒号右边的 <code>∀ n : ℕ,</code>。这件事对读 <code>grh-lean</code> 至关重要：</p>
+<blockquote>
+<p><strong>冒号左边的参数，就是命题里的“对所有”和“若……”。</strong></p>
+</blockquote>
+<p><code>add_zero' 5</code> 的类型是 <code>5 + 0 = 5</code>：把“对所有 <span class="math inline">\(n\)</span>”的定理作用到具体的 5 上，就得到关于 5 的结论。这叫<strong>特化</strong>（specialization），在证明里一直在用。</p>
+<p>现在可以完全读懂单侧判据的“形状”了：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">8</span> ∣ q₀) {d₀ : ℕ}</span><span class="ln" data-l="2">    (hd₀_mod : d₀ % <span class="n">8</span> = <span class="n">7</span>) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : <span class="n">1</span> / <span class="n">2</span> &lt; β)</span><span class="ln" data-l="3">    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</span><span class="ln" data-l="4">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ x ≤ x ^ (β - <span class="n">1</span>))</span><span class="ln" data-l="5">    (ψ : DirichletCharacter ℂ q₀) {ρ : ℂ} (hρ_ne : ρ ≠ <span class="n">1</span>) (hρ_re : β &lt; ρ.re) :</span><span class="ln" data-l="6">    ψ.LFunction ρ ≠ <span class="n">0</span> := <span class="k">by</span></span></code></pre></div>
+<p>它是一个很长的函数类型：给我 <span class="math inline">\(q_0\)</span>、<span class="math inline">\(q_0\ne0\)</span> 的证据、<span class="math inline">\(8\mid q_0\)</span> 的证明、<span class="math inline">\(d_0\)</span>、<span class="math inline">\(d_0\bmod8=7\)</span> 的证明……、特征 <span class="math inline">\(\psi\)</span>、复数 <span class="math inline">\(\rho\)</span>、<span class="math inline">\(\rho\ne1\)</span> 的证明、<span class="math inline">\(\beta&lt;\operatorname{Re}\rho\)</span> 的证明，我就还你一个 <span class="math inline">\(L(\rho,\psi)\ne0\)</span> 的证明。数学上，它就是“对所有 <span class="math inline">\(q_0,d_0,\beta,\psi,\rho\)</span>，若（一串条件），则 <span class="math inline">\(L(\rho,\psi)\ne0\)</span>”。</p>
+<h2 id="s3-5">3.5 把 Mathlib 的引理当函数用</h2>
+<p>Mathlib 里有几十万条定理，每一条都是一个可以调用的函数。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20add_comm%0A%23check%20mul_pos%0A%23check%20add_comm%20%282%20%3A%20%E2%84%9D%29%203%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2A%20a%20%3A%3D%20mul_pos%20%28mul_pos%20ha%20hb%29%20ha" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> add_comm</span><span class="ln" data-l="2"><span class="h">#check</span> mul_pos</span><span class="ln" data-l="3"><span class="h">#check</span> add_comm (<span class="n">2</span> : ℝ) <span class="n">3</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln" data-l="6"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b * a := mul_pos (mul_pos ha hb) ha</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ add_comm.{u_1} {G : Type u_1} [AddCommMagma G] (a b : G) : a + b = b + a
+第 2 行 ▸ mul_pos.{u_1} {α : Type u_1} [MulZeroClass α] {a b : α} [Preorder α] [PosMulStrictMono α] (ha : 0 &lt; a) (hb : 0 &lt; b) :
+  0 &lt; a * b
+第 3 行 ▸ add_comm 2 3 : 2 + 3 = 3 + 2</pre></div></div>
+<p>读 <code>mul_pos</code> 的类型：对任意（隐式的）类型 <code>α</code> 和其中的 <code>a b</code>，在一堆实例参数 <code>[…]</code> 保证 <code>α</code> 有乘法、有序等结构的前提下，若 <code>0 &lt; a</code> 且 <code>0 &lt; b</code>，则 <code>0 &lt; a * b</code>。实例参数 <code>[…]</code> 那一长串先不用管，第 8 章会讲它们是怎么回事。用的时候，<code>a</code>、<code>b</code> 是隐式参数，Lean 从 <code>ha : 0 &lt; a</code> 推断出来，所以只要写 <code>mul_pos ha hb</code>。第二个例子把 <code>mul_pos</code> 的结果再喂给 <code>mul_pos</code>，就像嵌套调用函数一样。</p>
+<p>现在回到本章开头：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>Main.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> riemannHypothesis : RiemannHypothesis := New.zeta_zeros_on_line New.grh</span></code></pre></div>
+<p><code>New.grh</code> 是 GRH（对所有 Dirichlet 特征，<span class="math inline">\(L\)</span> 函数在 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 无零点）的证明。<code>New.zeta_zeros_on_line</code> 是一条引理，它的类型形如“若 GRH 的半平面形式成立，则 <span class="math inline">\(\zeta\)</span> 的非平凡零点都在临界线上”。把它作用到 <code>New.grh</code> 上，得到的就是 RH 的证明。整个 <code>grh-lean</code> 的努力，最终都汇成这一次函数作用。</p>
+<h2 id="s3-6">3.6 “且”与“存在”：匿名构造子</h2>
+<p>“<span class="math inline">\(P\)</span> 且 <span class="math inline">\(Q\)</span>”写作 <code>P ∧ Q</code>。它的证明是一对东西：一个 <span class="math inline">\(P\)</span> 的证明和一个 <span class="math inline">\(Q\)</span> 的证明。用尖括号 <code>⟨ , ⟩</code>（输入 <code>\&lt;</code> 和 <code>\&gt;</code>）把它们配成一对：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%202%20%3C%203%20%E2%88%A7%203%20%3C%204%20%3A%3D%20%E2%9F%A8by%20decide%2C%20by%20decide%E2%9F%A9%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%29%20%3A%20Q%20%E2%88%A7%20P%20%3A%3D%20%E2%9F%A8h.2%2C%20h.1%E2%9F%A9" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">2</span> &lt; <span class="n">3</span> ∧ <span class="n">3</span> &lt; <span class="n">4</span> := ⟨<span class="k">by</span> <span class="t">decide</span>, <span class="k">by</span> <span class="t">decide</span>⟩</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (h : P ∧ Q) : Q ∧ P := ⟨h.<span class="n">2</span>, h.<span class="n">1</span>⟩</span></code></pre></div>
+<p><code>by decide</code> 是一小段<strong>战术证明</strong>，意思是“请 Lean 直接判定这个命题”，下一章开始系统地讲战术。<code>h.1</code>、<code>h.2</code> 取出一对证明中的第一个和第二个，也可以写 <code>h.left</code>、<code>h.right</code>。</p>
+<p>“存在 <span class="math inline">\(x\)</span> 使得 <span class="math inline">\(P(x)\)</span>”写作 <code>∃ x, P x</code>。它的证明也是一对：一个具体的 <span class="math inline">\(x\)</span>（叫<strong>见证</strong>，witness），加上 <span class="math inline">\(P(x)\)</span> 的证明。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%20n%20%2A%20n%20%3D%2049%20%3A%3D%20%E2%9F%A87%2C%20rfl%E2%9F%A9%0Aexample%20%3A%20%E2%88%83%20n%20%3A%20%E2%84%95%2C%2010%20%3C%20n%20%E2%88%A7%20n.Prime%20%3A%3D%20%E2%9F%A811%2C%20by%20norm_num%2C%20by%20norm_num%E2%9F%A9" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : ∃ n : ℕ, n * n = <span class="n">49</span> := ⟨<span class="n">7</span>, <span class="t">rfl</span>⟩</span><span class="ln" data-l="2"><span class="k">example</span> : ∃ n : ℕ, <span class="n">10</span> &lt; n ∧ n.Prime := ⟨<span class="n">11</span>, <span class="k">by</span> <span class="t">norm_num</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span></code></pre></div>
+<p>第二个例子里，<code>⟨11, by norm_num, by norm_num⟩</code> 是 <code>⟨11, ⟨…, …⟩⟩</code> 的简写：尖括号会自动嵌套。<code>norm_num</code> 是证明数值事实的战术，它能判断 11 是素数。</p>
+<p>这就是第 1 章那一行代码的后半部分：<code>⟨9240 * q - 1, by omega⟩</code> 是“存在 <span class="math inline">\(d_0\)</span> 使得 <span class="math inline">\(d_0+1=9240q\)</span>”的证明，见证是 <code>9240 * q - 1</code>，后面跟着等式的证明。</p>
+<h2 id="s3-7">3.7 sorry：一张欠条</h2>
+<p>写证明时，经常想先搭好框架，细节以后再补。Lean 提供了 <code>sorry</code>：它可以“证明”任何命题。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20my_hard_theorem%20%3A%20%E2%88%80%20n%20%3A%20%E2%84%95%2C%20n%20%3C%202%20%5E%20n%20%3A%3D%20sorry%0A%0Aexample%20%3A%205%20%3C%202%20%5E%205%20%3A%3D%20my_hard_theorem%205%0A%0A%23print%20axioms%20my_hard_theorem" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> my_hard_theorem : ∀ n : ℕ, n &lt; <span class="n">2</span> ^ n := <span class="t">sorry</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">5</span> &lt; <span class="n">2</span> ^ <span class="n">5</span> := my_hard_theorem <span class="n">5</span></span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="h">#print</span> axioms my_hard_theorem</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 5 行 ▸ &#x27;my_hard_theorem&#x27; depends on axioms: [propext, sorryAx]</pre></div><div class="lo warn"><div class="loh">Lean 警告</div><pre>第 1 行 ▸ declaration uses `sorry`</pre></div></div>
+<p>Lean 接受了这段代码，但给出警告“declaration uses ‘sorry’”。更重要的是 <code>#print axioms</code>：它列出一个定理最终依赖的所有<strong>公理</strong>。<code>my_hard_theorem</code> 依赖 <code>sorryAx</code>，即“sorry 公理”，这张欠条会一路传染给所有用到它的定理。</p>
+<p>作为对照，看一个货真价实的定理依赖什么：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20real_mul_pos%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%3A%3D%20mul_pos%20ha%20hb%0A%0A%23print%20axioms%20real_mul_pos" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> real_mul_pos (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b := mul_pos ha hb</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms real_mul_pos</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ &#x27;real_mul_pos&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]</pre></div></div>
+<p>这三条是 Lean 4 和 Mathlib 的标准公理：<code>propext</code>（两个互相蕴含的命题相等）、<code>Classical.choice</code>（选择公理，排中律由它推出）、<code>Quot.sound</code>（商类型的基本性质，函数外延性由它推出）。几乎所有 Mathlib 定理都依赖它们，数学家日常推理用的也正是这些原则。</p>
+<p><code>grh-lean</code> 的 GUIDE 开宗明义：要信任结果，读 <code>Statements.lean</code>、<code>Main.lean</code> 里的五个陈述，以及 <code>#print axioms</code> 给出的公理清单。如果清单里只有这三条标准公理，没有 <code>sorryAx</code>，也没有作者自己加的 <code>axiom</code>，那么证明就是完整的。第 10 章会再回到这一点。</p>
+<h2 id="s3-8">3.8 小结：Curry–Howard 对照表</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>逻辑</th>
+<th>Lean 里的命题</th>
+<th>证明是什么</th>
+<th>怎么造</th>
+<th>怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(P\)</span> 成立</td>
+<td><code>P : Prop</code></td>
+<td><code>h : P</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span></td>
+<td><code>P → Q</code></td>
+<td>函数</td>
+<td><code>fun hp ↦ …</code></td>
+<td><code>h hp</code></td>
+</tr>
+<tr class="odd">
+<td>对所有 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span></td>
+<td><code>∀ x, P x</code></td>
+<td>依赖函数</td>
+<td><code>fun x ↦ …</code></td>
+<td><code>h a</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(P\)</span> 且 <span class="math inline">\(Q\)</span></td>
+<td><code>P ∧ Q</code></td>
+<td>一对证明</td>
+<td><code>⟨hp, hq⟩</code></td>
+<td><code>h.1</code>、<code>h.2</code></td>
+</tr>
+<tr class="odd">
+<td>存在 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(P(x)\)</span></td>
+<td><code>∃ x, P x</code></td>
+<td>见证 + 证明</td>
+<td><code>⟨a, ha⟩</code></td>
+<td>第 5 章 <code>obtain</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a=a\)</span></td>
+<td><code>a = a</code></td>
+<td>自反性</td>
+<td><code>rfl</code></td>
+<td>第 4 章 <code>rw</code></td>
+</tr>
+<tr class="odd">
+<td>真</td>
+<td><code>True</code></td>
+<td>平凡证明</td>
+<td><code>trivial</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>假</td>
+<td><code>False</code></td>
+<td>没有证明</td>
+<td>—</td>
+<td>第 5 章</td>
+</tr>
+</tbody>
+</table>
+<p><code>∨</code>（或）、<code>¬</code>（非）、<code>↔︎</code>（当且仅当）留到第 5 章，用战术讲更自然。</p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>theorem foo (x : ℝ) (hx : 0 &lt; x) : 0 &lt; x ^ 2 := …</code> 已证好。下面哪个是 <code>0 &lt; (3 : ℝ) ^ 2</code> 的证明？（假设 <code>h3 : (0 : ℝ) &lt; 3</code> 已有）</p>
+<ol type="1">
+<li><code>foo h3</code></li>
+<li><code>foo 3 h3</code></li>
+<li><code>foo 3</code></li>
+<li><code>foo (h3 3)</code></li>
+</ol>
+<p>答案：2。<code>foo</code> 的第一个参数是显式的 <code>x</code>，第二个是假设的证明。<code>foo 3</code> 的类型是 <code>0 &lt; 3 → 0 &lt; 3 ^ 2</code>，还缺一个参数。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>命题是类型，证明是该类型的元素；<code>h : P</code> 读作“<code>h</code> 是 <span class="math inline">\(P\)</span> 的证明”。</li>
+<li><code>theorem 名字 (参数) : 命题 := 证明</code>，与 <code>def</code> 格式相同；<code>example</code> 是不起名字的定理。</li>
+<li><code>rfl</code> 证明按定义计算后两边相同的等式。</li>
+<li><code>P → Q</code> 的证明是函数；肯定前件就是函数作用。<code>∀ x, P x</code> 的证明是依赖函数；冒号左边的参数等于“对所有”。</li>
+<li>Mathlib 的引理就是函数，<code>mul_pos ha hb</code> 就是调用。</li>
+<li><code>⟨ , ⟩</code> 构造“且”和“存在”的证明；<code>sorry</code> 是欠条，<code>#print axioms</code> 查出所有欠条与公理。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用 <code>rfl</code> 证明 <code>10 * 10 = 100</code> 和 <code>(5 : ℤ) - 8 = -3</code>。<code>(5 : ℕ) - 8 = 0</code> 能用 <code>rfl</code> 证明吗？</li>
+<li>写出 <code>example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q</code> 的证明。</li>
+<li>写出 <code>example (P Q R : Prop) (h : P → Q → R) (hp : P) (hq : Q) : R</code> 的证明。</li>
+<li>写出 <code>example (P Q R : Prop) (h : P ∧ Q → R) : P → Q → R</code> 的证明（这叫柯里化，和第 2 章的柯里化是同一件事）。</li>
+<li>用 <code>⟨ , ⟩</code> 证明 <code>∃ x : ℕ, x + 3 = 10</code>。</li>
+<li><code>#check le_refl</code> 的类型是什么？用它证明 <code>(7 : ℝ) ≤ 7</code>。</li>
+<li>★ 用 <code>mul_pos</code> 和 <code>add_pos</code> 证明：若 <span class="math inline">\(0&lt;a\)</span>，<span class="math inline">\(0&lt;b\)</span>，则 <span class="math inline">\(0&lt;a\cdot b+a\)</span>（<span class="math inline">\(a,b\)</span> 是实数）。</li>
+<li>★ <code>theorem bad : False := sorry</code> 之后，<code>example : 2 + 2 = 5 := (bad).elim</code> 能通过吗？这说明了为什么 <code>#print axioms</code> 是检查证明的最后一道关口？</li>
+</ol>
+</div>
+<h2 id="s3-9">习题提示与答案</h2>
+<p><strong>1.</strong> 三个都可以用 <code>rfl</code>，因为都能直接算：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%2010%20%2A%2010%20%3D%20100%20%3A%3D%20rfl%0Aexample%20%3A%20%285%20%3A%20%E2%84%A4%29%20-%208%20%3D%20-3%20%3A%3D%20rfl%0Aexample%20%3A%20%285%20%3A%20%E2%84%95%29%20-%208%20%3D%200%20%3A%3D%20rfl" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : <span class="n">10</span> * <span class="n">10</span> = <span class="n">100</span> := <span class="t">rfl</span></span><span class="ln" data-l="2"><span class="k">example</span> : (<span class="n">5</span> : ℤ) - <span class="n">8</span> = -<span class="n">3</span> := <span class="t">rfl</span></span><span class="ln" data-l="3"><span class="k">example</span> : (<span class="n">5</span> : ℕ) - <span class="n">8</span> = <span class="n">0</span> := <span class="t">rfl</span></span></code></pre></div>
+<p>第三个成立，因为自然数减法截断（第 1 章）。</p>
+<p><strong>2–5.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20Q%20%3A%20Prop%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20P%20%E2%88%A7%20Q%20%3A%3D%20%E2%9F%A8hp%2C%20hq%E2%9F%A9%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20R%29%20%28hp%20%3A%20P%29%20%28hq%20%3A%20Q%29%20%3A%20R%20%3A%3D%20h%20hp%20hq%0Aexample%20%28P%20Q%20R%20%3A%20Prop%29%20%28h%20%3A%20P%20%E2%88%A7%20Q%20%E2%86%92%20R%29%20%3A%20P%20%E2%86%92%20Q%20%E2%86%92%20R%20%3A%3D%20fun%20hp%20hq%20%E2%86%A6%20h%20%E2%9F%A8hp%2C%20hq%E2%9F%A9%0Aexample%20%3A%20%E2%88%83%20x%20%3A%20%E2%84%95%2C%20x%20%2B%203%20%3D%2010%20%3A%3D%20%E2%9F%A87%2C%20rfl%E2%9F%A9" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P Q : <span class="k">Prop</span>) (hp : P) (hq : Q) : P ∧ Q := ⟨hp, hq⟩</span><span class="ln" data-l="2"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (h : P → Q → R) (hp : P) (hq : Q) : R := h hp hq</span><span class="ln" data-l="3"><span class="k">example</span> (P Q R : <span class="k">Prop</span>) (h : P ∧ Q → R) : P → Q → R := <span class="k">fun</span> hp hq ↦ h ⟨hp, hq⟩</span><span class="ln" data-l="4"><span class="k">example</span> : ∃ x : ℕ, x + <span class="n">3</span> = <span class="n">10</span> := ⟨<span class="n">7</span>, <span class="t">rfl</span>⟩</span></code></pre></div>
+<p>第 3 题里 <code>h hp hq</code> 是 <code>(h hp) hq</code>：<code>h hp : Q → R</code>，再作用到 <code>hq</code> 上。</p>
+<p><strong>6.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20le_refl%0Aexample%20%3A%20%287%20%3A%20%E2%84%9D%29%20%E2%89%A4%207%20%3A%3D%20le_refl%207" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> le_refl</span><span class="ln" data-l="2"><span class="k">example</span> : (<span class="n">7</span> : ℝ) ≤ <span class="n">7</span> := le_refl <span class="n">7</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ le_refl.{u_1} {α : Type u_1} [Preorder α] (a : α) : a ≤ a</pre></div></div>
+<p><code>le_refl a : a ≤ a</code>。</p>
+<p><strong>7.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%3C%20a%29%20%28hb%20%3A%200%20%3C%20b%29%20%3A%200%20%3C%20a%20%2A%20b%20%2B%20a%20%3A%3D%20add_pos%20%28mul_pos%20ha%20hb%29%20ha" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> &lt; a) (hb : <span class="n">0</span> &lt; b) : <span class="n">0</span> &lt; a * b + a := add_pos (mul_pos ha hb) ha</span></code></pre></div>
+<p><strong>8.</strong> 能通过。<code>False.elim</code> 能从 <code>False</code> 的证明推出任何命题（“从假可以推出一切”）。所以一张 <code>sorry</code> 欠条就能“证明”任何东西，包括错误的命题，而 Lean 只会给一个警告。<code>#print axioms</code> 会在清单里显示 <code>sorryAx</code>，这就是为什么检查一个形式化证明时，必须看公理清单。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20bad%20%3A%20False%20%3A%3D%20sorry%0Aexample%20%3A%202%20%2B%202%20%3D%205%20%3A%3D%20bad.elim" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> bad : False := <span class="t">sorry</span></span><span class="ln" data-l="2"><span class="k">example</span> : <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span> := bad.elim</span></code></pre><div class="lo warn"><div class="loh">Lean 警告</div><pre>第 1 行 ▸ declaration uses `sorry`</pre></div></div>
+<div class="pn"><a href="ch02.html">← 第 2 章 函数与定义：fun、def 与隐式参数</a><span></span><a href="ch04.html">第 4 章 战术模式：读懂证明状态 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

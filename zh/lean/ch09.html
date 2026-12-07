@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 9 章 Mathlib 的说话方式：命名、搜索与“最终成立” · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="cur" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 9 章</div><h1>Mathlib 的说话方式：命名、搜索与“最终成立”</h1></div><nav class="ltoc"><a href="#s9-1">9.1 命名规则</a><a href="#s9-2">9.2 查找引理</a><a href="#s9-3">9.3 “最终成立”：∀ᶠ x in atTop</a><a href="#s9-4">9.4 实数幂与复数幂</a><a href="#s9-5">9.5 读一个完整的证明</a><a href="#s9-6">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>掌握 Mathlib 的命名规则，能从 <code>rpow_le_rpow_of_exponent_le</code> 这样的名字直接读出定理内容。</li>
+<li>会用 <code>exact?</code>、Loogle、文档网站和“转到定义”查找引理。</li>
+<li>理解 <code>∀ᶠ x in atTop, P x</code>（对充分大的 <span class="math inline">\(x\)</span> 成立）和 <code>filter_upwards</code>。</li>
+<li>认识实数幂 <code>x ^ (y : ℝ)</code> 与复数幂 <code>(p : ℂ) ^ s</code>，以及复数的模 <code>‖z‖</code>。</li>
+<li>读懂一个完整的、只依赖 Mathlib 的 <code>grh-lean</code> 证明。</li>
+<li>前置：第 8 章。</li>
+</ul>
+</div>
+<p><code>grh</code> 证明的最后两行是：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">rw</span> [LFunction_changeLevel _ χ h_pole] <span class="k">at</span> h_induced</span><span class="ln" data-l="2">  <span class="t">exact</span> left_ne_zero_of_mul h_induced</span></code></pre></div>
+<p>第一次读的人可能会问：<code>left_ne_zero_of_mul</code> 是什么？去哪儿查？本章教你一个更快的办法：<strong>不用查，读名字就行。</strong> Mathlib 的几十万条引理，名字几乎都是按统一的规则从结论“拼读”出来的。<code>left_ne_zero_of_mul</code> 拆开是 left / ne_zero / of / mul：“由（of）一个乘积（mul）[不为零]，推出左边（left）不为零（ne_zero）”，即 <span class="math display">\[a\cdot b\ne0\implies a\ne0.\]</span> <code>h_induced</code> 说的是 <span class="math inline">\(L(\rho,\chi)\cdot\prod_p(1-\chi(p)p^{-\rho})\ne0\)</span>，所以 <span class="math inline">\(L(\rho,\chi)\ne0\)</span>，证毕。</p>
+<h2 id="s9-1">9.1 命名规则</h2>
+<p><strong>大小写。</strong> Mathlib 的名字有三种写法，看大小写就知道它是什么：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>用于</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>snake_case</code>（小写加下划线）</td>
+<td>定理、引理（命题的证明）</td>
+<td><code>mul_pos</code>、<code>left_ne_zero_of_mul</code>、<code>exists_between</code></td>
+</tr>
+<tr class="even">
+<td><code>UpperCamelCase</code>（大驼峰）</td>
+<td>类型、结构、类型类、取值为命题的定义</td>
+<td><code>Nat.Prime</code>、<code>DirichletCharacter</code>、<code>NeZero</code>、<code>RiemannHypothesis</code></td>
+</tr>
+<tr class="odd">
+<td><code>lowerCamelCase</code>（小驼峰）</td>
+<td>其他定义（函数、数据）</td>
+<td><code>riemannZeta</code>、<code>primeRemainder</code>、<code>natAbs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>定理名拼读结论。</strong> 定理名主要描述<strong>结论</strong>，按结论里符号出现的顺序，把每个符号换成一个单词，用下划线连起来。前提用 <code>of</code> 引出，放在后面：</p>
+<blockquote>
+<p>结论 <code>_of_</code> 前提1 <code>_of_</code> 前提2</p>
+</blockquote>
+<p>比如 <code>le_of_lt</code>：结论 le（<span class="math inline">\(\le\)</span>），前提 lt（<span class="math inline">\(&lt;\)</span>）：<span class="math inline">\(a&lt;b\implies a\le b\)</span>。<code>pos_of_ne_zero</code>：结论 pos（<span class="math inline">\(0&lt;\)</span>），前提 ne_zero（<span class="math inline">\(\ne0\)</span>）：对自然数，<span class="math inline">\(n\ne0\implies0&lt;n\)</span>。</p>
+<p><strong>常用单词表。</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>单词</th>
+<th>意思</th>
+<th>单词</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>add</code> <code>sub</code> <code>mul</code> <code>div</code></td>
+<td><span class="math inline">\(+\)</span> <span class="math inline">\(-\)</span> <span class="math inline">\(\times\)</span> <span class="math inline">\(\div\)</span></td>
+<td><code>neg</code> <code>inv</code></td>
+<td><span class="math inline">\(-a\)</span>、<span class="math inline">\(a^{-1}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>pow</code> <code>sq</code> <code>sqrt</code></td>
+<td>幂、平方、平方根</td>
+<td><code>rpow</code> <code>cpow</code> <code>zpow</code></td>
+<td>实数次幂、复数次幂、整数次幂</td>
+</tr>
+<tr class="odd">
+<td><code>eq</code> <code>ne</code></td>
+<td><span class="math inline">\(=\)</span>、<span class="math inline">\(\ne\)</span></td>
+<td><code>lt</code> <code>le</code> <code>gt</code> <code>ge</code></td>
+<td><span class="math inline">\(&lt;\)</span>、<span class="math inline">\(\le\)</span>、<span class="math inline">\(&gt;\)</span>、<span class="math inline">\(\ge\)</span></td>
+</tr>
+<tr class="even">
+<td><code>zero</code> <code>one</code> <code>two</code></td>
+<td><span class="math inline">\(0\)</span>、<span class="math inline">\(1\)</span>、<span class="math inline">\(2\)</span></td>
+<td><code>pos</code> <code>neg</code></td>
+<td><span class="math inline">\(0&lt;a\)</span>、<span class="math inline">\(a&lt;0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>nonneg</code> <code>nonpos</code></td>
+<td><span class="math inline">\(0\le a\)</span>、<span class="math inline">\(a\le0\)</span></td>
+<td><code>ne_zero</code></td>
+<td><span class="math inline">\(a\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>abs</code> <code>norm</code></td>
+<td><span class="math inline">\(\lvert a\rvert\)</span>、<span class="math inline">\(\lVert a\rVert\)</span></td>
+<td><code>dvd</code></td>
+<td>整除</td>
+</tr>
+<tr class="odd">
+<td><code>mem</code></td>
+<td><span class="math inline">\(\in\)</span></td>
+<td><code>sum</code> <code>prod</code> <code>card</code></td>
+<td><span class="math inline">\(\sum\)</span>、<span class="math inline">\(\prod\)</span>、元素个数</td>
+</tr>
+<tr class="even">
+<td><code>comm</code> <code>assoc</code></td>
+<td>交换律、结合律</td>
+<td><code>cancel</code></td>
+<td>消去</td>
+</tr>
+<tr class="odd">
+<td><code>self</code></td>
+<td>同一个变量出现两次，如 <code>sub_self</code>：<span class="math inline">\(a-a=0\)</span></td>
+<td><code>cast</code> <code>natCast</code></td>
+<td>类型转换</td>
+</tr>
+<tr class="even">
+<td><code>left</code> <code>right</code></td>
+<td>左边、右边（的参数）</td>
+<td><code>iff</code></td>
+<td>结论是“当且仅当”</td>
+</tr>
+<tr class="odd">
+<td><code>mono</code> <code>strictMono</code></td>
+<td>单调、严格单调</td>
+<td><code>inj</code></td>
+<td>单射</td>
+</tr>
+<tr class="even">
+<td><code>exists</code></td>
+<td>存在</td>
+<td><code>eventually</code> <code>tendsto</code></td>
+<td>“最终成立”、趋于（9.3 节）</td>
+</tr>
+<tr class="odd">
+<td><code>succ</code></td>
+<td>后继 <span class="math inline">\(n+1\)</span></td>
+<td><code>floor</code> <code>ceil</code></td>
+<td>取整</td>
+</tr>
+</tbody>
+</table>
+<p><strong>后缀。</strong> <code>'</code>（撇号）表示同一结论的变体，往往是参数顺序或假设形式略有不同。<code>₀</code>（下标零）表示“带零的群”版本，例如 <code>div_mul_cancel₀</code> 是域中（需要 <span class="math inline">\(b\ne0\)</span>）的版本。<code>_left</code>、<code>_right</code> 指明在哪一边操作。<code>_iff</code> 表示结论是一个等价。</p>
+<p>下面是 <code>grh</code> 证明里用到的引理，试着先自己读，再看右边：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>名字</th>
+<th>拆读</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>eq_or_ne</code></td>
+<td>eq / or / ne</td>
+<td><span class="math inline">\(a=b\lor a\ne b\)</span></td>
+</tr>
+<tr class="even">
+<td><code>exists_between</code></td>
+<td>exists / between</td>
+<td><span class="math inline">\(a&lt;b\implies\exists c,\ a&lt;c&lt;b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>sub_pos</code></td>
+<td>sub / pos</td>
+<td><span class="math inline">\(0&lt;a-b\iff b&lt;a\)</span></td>
+</tr>
+<tr class="even">
+<td><code>le_rfl</code></td>
+<td>le / rfl</td>
+<td><span class="math inline">\(a\le a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>dvd_mul_right</code></td>
+<td>dvd / mul / right</td>
+<td><span class="math inline">\(a\mid a\cdot b\)</span></td>
+</tr>
+<tr class="even">
+<td><code>dvd_mul_left</code></td>
+<td>dvd / mul / left</td>
+<td><span class="math inline">\(a\mid b\cdot a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>left_ne_zero_of_mul</code></td>
+<td>left / ne_zero / of / mul</td>
+<td><span class="math inline">\(a\cdot b\ne0\implies a\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Nat.odd_iff</code></td>
+<td>Nat / odd / iff</td>
+<td>自然数 <span class="math inline">\(n\)</span> 是奇数 <span class="math inline">\(\iff n\bmod2=1\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>rpow_le_rpow_of_exponent_le</code></td>
+<td>rpow / le / rpow / of / exponent / le</td>
+<td><span class="math inline">\(1\le x\)</span>，<span class="math inline">\(y\le z\implies x^y\le x^z\)</span></td>
+</tr>
+<tr class="even">
+<td><code>rpow_add</code></td>
+<td>rpow / add</td>
+<td><span class="math inline">\(x&gt;0\implies x^{y+z}=x^y x^z\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>tendsto_rpow_atTop</code></td>
+<td>tendsto / rpow / atTop</td>
+<td><span class="math inline">\(y&gt;0\implies x^y\to\infty\)</span>（<span class="math inline">\(x\to\infty\)</span>）</td>
+</tr>
+</tbody>
+</table>
+<p>用 <code>#check</code> 验证一下我们的猜测：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40eq_or_ne%0A%23check%20%40exists_between%0A%23check%20%40left_ne_zero_of_mul%0A%23check%20%40Real.rpow_le_rpow_of_exponent_le%0A%23check%20%40tendsto_rpow_atTop" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @eq_or_ne</span><span class="ln" data-l="2"><span class="h">#check</span> @<span class="t">exists_between</span></span><span class="ln" data-l="3"><span class="h">#check</span> @left_ne_zero_of_mul</span><span class="ln" data-l="4"><span class="h">#check</span> @Real.rpow_le_rpow_of_exponent_le</span><span class="ln" data-l="5"><span class="h">#check</span> @tendsto_rpow_atTop</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ @eq_or_ne : ∀ {α : Sort u_1} (x y : α), x = y ∨ x ≠ y
+第 2 行 ▸ @exists_between : ∀ {α : Type u_1} [inst : LT α] [DenselyOrdered α] {a₁ a₂ : α}, a₁ &lt; a₂ → ∃ a, a₁ &lt; a ∧ a &lt; a₂
+第 3 行 ▸ @left_ne_zero_of_mul : ∀ {M₀ : Type u_1} [inst : MulZeroClass M₀] {a b : M₀}, a * b ≠ 0 → a ≠ 0
+第 4 行 ▸ @Real.rpow_le_rpow_of_exponent_le : ∀ {x y z : ℝ}, 1 ≤ x → y ≤ z → x ^ y ≤ x ^ z
+第 5 行 ▸ @tendsto_rpow_atTop : ∀ {y : ℝ}, 0 &lt; y → Filter.Tendsto (fun x =&gt; x ^ y) Filter.atTop Filter.atTop</pre></div></div>
+<div class="widget" data-wid="ch09-names"><div class="wcap">交互演示：名字解码器：输入一个 Mathlib 引理名，逐段解释每个单词<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s9-2">9.2 查找引理</h2>
+<p>读代码时遇到不认识的名字，写代码时需要一条“应该存在”的引理，有这样几种办法：</p>
+<ol type="1">
+<li><strong>猜名字。</strong> 按 9.1 节的规则拼出名字，用 <code>#check</code> 试试。猜对的概率比你想象的高。</li>
+<li><strong><code>exact?</code>、<code>apply?</code>、<code>rw?</code>。</strong> 让 Lean 在已加载的库里搜（第 4 章）。</li>
+<li><strong>转到定义。</strong> 在 VS Code 里按住 Ctrl（Mac 上是 Cmd）点击一个名字，跳到它的源代码，那里有完整的陈述和文档注释。把鼠标悬停在名字上，会显示它的类型和文档。</li>
+<li><strong>Mathlib 文档网站。</strong> 在 Mathlib 的在线文档（搜索 “Mathlib docs”）里按名字搜索，每个定义和定理都有一页，带类型、文档和源码链接。</li>
+<li><strong>Loogle。</strong> <a href="https://loogle.lean-lang.org">loogle.lean-lang.org</a> 按“形状”搜：例如输入 <code>Real.rpow, _ ≤ _</code>，找所有关于实数幂且结论是不等式的引理；输入 <code>_ * _ ≠ 0 → _ ≠ 0</code> 找“乘积不为零推出因子不为零”。</li>
+<li><strong>自然语言搜索。</strong> 有几个用自然语言搜 Mathlib 的网站（例如 LeanSearch），输入“product nonzero implies left factor nonzero”这样的英文描述即可。</li>
+</ol>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%2A%20b%20%E2%89%A0%200%29%20%3A%20a%20%E2%89%A0%200%20%3A%3D%20by%20exact%3F" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) (h : a * b ≠ <span class="n">0</span>) : a ≠ <span class="n">0</span> := <span class="k">by</span> <span class="t">exact?</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>Try this:
+  [apply] exact left_ne_zero_of_mul h</pre></div></div>
+<h2 id="s9-3">9.3 “最终成立”：∀ᶠ x in atTop</h2>
+<p><code>grh-lean</code> 的核心陈述里有这样一个符号：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</span><span class="ln" data-l="2">      ∀ᶠ x : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ x ≤ x ^ (β - <span class="n">1</span>))</span></code></pre></div>
+<p><code>∀ᶠ x : ℝ in atTop, P x</code> 读作“对充分大的实数 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span> 成立”，或者“<span class="math inline">\(P(x)\)</span> <strong>最终</strong>（eventually）成立”。它等价于 <span class="math display">\[\exists N,\ \forall x\ge N,\ P(x).\]</span></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28P%20%3A%20%E2%84%9D%20%E2%86%92%20Prop%29%20%3A%20%28%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20P%20x%29%20%E2%86%94%20%E2%88%83%20N%2C%20%E2%88%80%20x%20%E2%89%A5%20N%2C%20P%20x%20%3A%3D%0A%20%20Filter.eventually_atTop" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (P : ℝ → <span class="k">Prop</span>) : (∀ᶠ x <span class="k">in</span> Filter.atTop, P x) ↔ ∃ N, ∀ x ≥ N, P x :=</span><span class="ln" data-l="2">  Filter.eventually_atTop</span></code></pre></div>
+<p>为什么不直接写 <code>∃ N, ∀ x ≥ N, P x</code>？因为 Mathlib 用一个统一的概念<strong>滤子</strong>（filter）来描述“充分大”“充分接近 <span class="math inline">\(a\)</span>”“几乎处处”这些“充分……”的说法。<code>atTop</code> 是“趋于正无穷”的滤子，<code>nhds a</code>（记作 <code>𝓝 a</code>）是“在 <span class="math inline">\(a\)</span> 附近”的滤子。同一套引理对所有这些情形都成立。读代码时只需记住：</p>
+<table>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>读法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>∀ᶠ x in atTop, P x</code></td>
+<td>对充分大的 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x in 𝓝 a, P x</code></td>
+<td>对充分接近 <span class="math inline">\(a\)</span> 的 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>Tendsto f atTop atTop</code></td>
+<td><span class="math inline">\(x\to\infty\)</span> 时 <span class="math inline">\(f(x)\to\infty\)</span></td>
+</tr>
+<tr class="even">
+<td><code>Tendsto f atTop (𝓝 L)</code></td>
+<td><span class="math inline">\(\lim_{x\to\infty}f(x)=L\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>f =O[atTop] g</code></td>
+<td><span class="math inline">\(x\to\infty\)</span> 时 <span class="math inline">\(f=O(g)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>“最终成立”最好用的性质是：<strong>有限个最终成立的命题，可以同时成立</strong>（取最大的那个 <span class="math inline">\(N\)</span>）。战术 <code>filter_upwards</code> 就是干这个的：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28f%20g%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28hf%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%201%29%20%28hg%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20g%20x%20%E2%89%A4%202%29%20%3A%0A%20%20%20%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%2B%20g%20x%20%E2%89%A4%203%20%3A%3D%20by%0A%20%20filter_upwards%20%5Bhf%2C%20hg%5D%20with%20x%20hfx%20hgx%0A%20%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (f g : ℝ → ℝ) (hf : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ <span class="n">1</span>) (hg : ∀ᶠ x <span class="k">in</span> Filter.atTop, g x ≤ <span class="n">2</span>) :</span><span class="ln hs" data-l="2">    ∀ᶠ x <span class="k">in</span> Filter.atTop, f x + g x ≤ <span class="n">3</span> := <span class="k">by</span></span><span class="ln hs" data-l="3">  <span class="t">filter_upwards</span> [hf, hg] <span class="k">with</span> x hfx hgx</span><span class="ln hs" data-l="4">  <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;2&quot;: &quot;f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\n⊢ ∀ᶠ (x : ℝ) in Filter.atTop, f x + g x ≤ 3&quot;, &quot;3&quot;: &quot;f g : ℝ → ℝ\nhf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1\nhg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2\nx : ℝ\nhfx : f x ≤ 1\nhgx : g x ≤ 2\n⊢ f x + g x ≤ 3&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>∀ᶠ x in Filter.atTop, f x + g x ≤ 3 := by</code></td><td><pre>f g : ℝ → ℝ
+hf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1
+hg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2
+⊢ ∀ᶠ (x : ℝ) in Filter.atTop, f x + g x ≤ 3</pre></td></tr><tr><td><code>filter_upwards [hf, hg] with x hfx hgx</code></td><td><pre>f g : ℝ → ℝ
+hf : ∀ᶠ (x : ℝ) in Filter.atTop, f x ≤ 1
+hg : ∀ᶠ (x : ℝ) in Filter.atTop, g x ≤ 2
+x : ℝ
+hfx : f x ≤ 1
+hgx : g x ≤ 2
+⊢ f x + g x ≤ 3</pre></td></tr><tr><td><code>linarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><code>filter_upwards [hf, hg] with x hfx hgx</code> 的意思是：“取一个充分大的 <span class="math inline">\(x\)</span>，使 <code>hf</code> 和 <code>hg</code> 都对它成立，叫它们 <code>hfx</code>、<code>hgx</code>。”之后的目标就是关于这个 <span class="math inline">\(x\)</span> 的普通不等式。数学里的“当 <span class="math inline">\(x\)</span> 充分大时，<span class="math inline">\(f(x)\le1\)</span> 且 <span class="math inline">\(g(x)\le2\)</span>，从而……”就是这一行。</p>
+<p><code>Filter.eventually_ge_atTop a</code> 给出“最终 <span class="math inline">\(x\ge a\)</span>”，这是最常和 <code>filter_upwards</code> 一起用的原料：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20Filter.atTop%2C%20100%20%2A%20x%20%3C%20x%20%5E%202%20%3A%3D%20by%0A%20%20filter_upwards%20%5BFilter.eventually_ge_atTop%20101%5D%20with%20x%20hx%0A%20%20nlinarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> : ∀ᶠ x : ℝ <span class="k">in</span> Filter.atTop, <span class="n">100</span> * x &lt; x ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">filter_upwards</span> [Filter.eventually_ge_atTop <span class="n">101</span>] <span class="k">with</span> x hx</span><span class="ln hs" data-l="3">  <span class="t">nlinarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;⊢ ∀ᶠ (x : ℝ) in Filter.atTop, 100 * x &lt; x ^ 2&quot;, &quot;2&quot;: &quot;x : ℝ\nhx : 101 ≤ x\n⊢ 100 * x &lt; x ^ 2&quot;, &quot;3&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example : ∀ᶠ x : ℝ in Filter.atTop, 100 * x &lt; x ^ 2 := by</code></td><td><pre>⊢ ∀ᶠ (x : ℝ) in Filter.atTop, 100 * x &lt; x ^ 2</pre></td></tr><tr><td><code>filter_upwards [Filter.eventually_ge_atTop 101] with x hx</code></td><td><pre>x : ℝ
+hx : 101 ≤ x
+⊢ 100 * x &lt; x ^ 2</pre></td></tr><tr><td><code>nlinarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>第 6 章的单侧上界证明里正有这样一行：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">filter_upwards</span> [h_floor, h_large, eventually_ge_atTop <span class="n">2</span>] <span class="k">with</span> y hy_floor hy_large hy</span></code></pre></div>
+<p>三个“最终成立”的事实（整数点上的上界、<span class="math inline">\(2C+26\le y^\delta\)</span>、<span class="math inline">\(y\ge2\)</span>）同时成立的 <span class="math inline">\(y\)</span>，后面紧接着就是那条 <code>calc</code> 链。</p>
+<h2 id="s9-4">9.4 实数幂与复数幂</h2>
+<p><code>x ^ n</code> 的意思取决于 <code>n</code> 的类型：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>指数类型</th>
+<th>名字</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x ^ (n : ℕ)</code></td>
+<td>ℕ</td>
+<td><code>Monoid.npow</code></td>
+<td>普通的 <span class="math inline">\(n\)</span> 次方，任何环里都有</td>
+</tr>
+<tr class="even">
+<td><code>x ^ (n : ℤ)</code></td>
+<td>ℤ</td>
+<td><code>zpow</code></td>
+<td>整数次方，需要能取逆</td>
+</tr>
+<tr class="odd">
+<td><code>x ^ (y : ℝ)</code></td>
+<td>ℝ</td>
+<td><code>Real.rpow</code></td>
+<td>实数次幂，<span class="math inline">\(x&gt;0\)</span> 时是 <span class="math inline">\(e^{y\ln x}\)</span></td>
+</tr>
+<tr class="even">
+<td><code>(z : ℂ) ^ (s : ℂ)</code></td>
+<td>ℂ</td>
+<td><code>Complex.cpow</code></td>
+<td>复数次幂，<span class="math inline">\(z\ne0\)</span> 时是 <span class="math inline">\(e^{s\log z}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>所以 <code>x ^ (β - 1)</code>（<span class="math inline">\(\beta\)</span> 是实数）是 <code>Real.rpow</code>，而 <code>x ^ 2</code> 是普通的平方。<code>grh-lean</code> 里写 <code>y ^ (-1 : ℝ)</code> 就是为了明确这是实数次幂，以便和其他 <code>rpow</code> 统一处理。不同种类的幂之间要用引理转换：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%282%20%3A%20%E2%84%9D%29%20%3D%20x%20%5E%202%20%3A%3D%20by%20norm_cast%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%3C%20x%29%20%28a%20b%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28a%20%2B%20b%29%20%3D%20x%20%5E%20a%20%2A%20x%20%5E%20b%20%3A%3D%20Real.rpow_add%20hx%20a%20b%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28-1%20%3A%20%E2%84%9D%29%20%3D%20x%E2%81%BB%C2%B9%20%3A%3D%20Real.rpow_neg_one%20x" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x : ℝ) : x ^ (<span class="n">2</span> : ℝ) = x ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">norm_cast</span></span><span class="ln" data-l="2"><span class="k">example</span> (x : ℝ) (hx : <span class="n">0</span> &lt; x) (a b : ℝ) : x ^ (a + b) = x ^ a * x ^ b := Real.rpow_add hx a b</span><span class="ln" data-l="3"><span class="k">example</span> (x : ℝ) : x ^ (-<span class="n">1</span> : ℝ) = x⁻¹ := Real.rpow_neg_one x</span></code></pre></div>
+<p>实数幂在 <span class="math inline">\(x&lt;0\)</span> 或 <span class="math inline">\(x=0\)</span> 时也有定义（为了函数处处有定义，和 <span class="math inline">\(1/0=0\)</span> 一样是约定），所以关于 <code>rpow</code> 的引理常常要求 <code>0 &lt; x</code> 或 <code>0 ≤ x</code>。</p>
+<p>复数的绝对值在 Mathlib 里写作<strong>范数</strong> <code>‖z‖</code>（双竖线，不是两个整除号；不会输入时，在编辑器里悬停查看输入方法）。<span class="math inline">\(|p^{s}|=p^{\operatorname{Re}s}\)</span>（<span class="math inline">\(p&gt;0\)</span> 实数）在 Mathlib 里叫 <code>Complex.norm_natCast_cpow_of_pos</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Complex.norm_natCast_cpow_of_pos" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Complex.norm_natCast_cpow_of_pos</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>@Complex.norm_natCast_cpow_of_pos : ∀ {n : ℕ}, 0 &lt; n → ∀ (s : ℂ), ‖↑n ^ s‖ = ↑n ^ s.re</pre></div></div>
+<h2 id="s9-5">9.5 读一个完整的证明</h2>
+<p>现在我们有能力读一个完整的 <code>grh-lean</code> 证明了。下面是 <code>Lib/Analytic/ZeroSymmetry</code> 的第一条引理（第 7 章开头见过它的陈述）。它只用到 Mathlib，所以本书把它<strong>原样</strong>放进 Lean 里重新编译了一遍，你可以点每一行看状态：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aopen%20Complex%20DirichletCharacter%20in%0Alemma%20prod_euler_factor_ne_zero%20%7BN%20%3A%20%E2%84%95%7D%20%28%CF%87%20%3A%20DirichletCharacter%20%E2%84%82%20N%29%20%7BM%20%3A%20%E2%84%95%7D%20%7Bs%20%3A%20%E2%84%82%7D%0A%20%20%20%20%28h_re%20%3A%20s.re%20%E2%89%A0%200%29%20%3A%0A%20%20%20%20%E2%88%8F%20p%20%E2%88%88%20M.primeFactors%2C%20%281%20-%20%CF%87%20p%20%2A%20%28p%20%3A%20%E2%84%82%29%20%5E%20%28-s%29%29%20%E2%89%A0%200%20%3A%3D%20by%0A%20%20refine%20Finset.prod_ne_zero_iff.2%20fun%20p%20hp_mem%20h_factor%20%E2%86%A6%20%3F_%0A%20%20have%20hp%20%3A%20p.Prime%20%3A%3D%20Nat.prime_of_mem_primeFactors%20hp_mem%0A%20%20have%20h%CF%87p%20%3A%20%CF%87%20p%20%3D%20%28p%20%3A%20%E2%84%82%29%20%5E%20s%20%3A%3D%20by%0A%20%20%20%20rwa%20%5Bsub_eq_zero%2C%20cpow_neg%2C%20eq_comm%2C%20mul_inv_eq_one%E2%82%80%20%28by%20simp%20%5Bhp.ne_zero%5D%29%5D%20at%20h_factor%0A%20%20have%20h_conj%20%3A%20star%20%28%CF%87%20p%29%20%3D%20%28%CF%87%20p%29%E2%81%BB%C2%B9%20%3A%3D%20by%20rw%20%5B%CF%87.star_apply%27%2C%20%CF%87.inv_apply_eq_inv%27%5D%0A%20%20have%20h_norm%20%3A%20%E2%80%96%CF%87%20p%E2%80%96%20%3D%20%28p%20%3A%20%E2%84%9D%29%20%5E%20s.re%20%3A%3D%20by%20rw%20%5Bh%CF%87p%2C%20norm_natCast_cpow_of_pos%20hp.pos%5D%0A%20%20have%20h_rpow%20%3A%20%28p%20%3A%20%E2%84%9D%29%20%5E%20s.re%20%3D%20%28p%20%3A%20%E2%84%9D%29%20%5E%20%28-s.re%29%20%3A%3D%20by%0A%20%20%20%20rw%20%5BReal.rpow_neg%20p.cast_nonneg%2C%20%E2%86%90%20h_norm%2C%20%E2%86%90%20norm_inv%2C%20%E2%86%90%20h_conj%2C%20norm_star%5D%0A%20%20have%20h_neg%20%3A%20s.re%20%3D%20-s.re%20%3A%3D%0A%20%20%20%20%28Real.rpow_right_inj%20%28mod_cast%20hp.pos%29%20%28mod_cast%20hp.ne_one%29%29.1%20h_rpow%0A%20%20exact%20h_re%20%28self_eq_neg.1%20h_neg%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">open</span> Complex DirichletCharacter <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">lemma</span> prod_euler_factor_ne_zero {N : ℕ} (χ : DirichletCharacter ℂ N) {M : ℕ} {s : ℂ}</span><span class="ln" data-l="3">    (h_re : s.re ≠ <span class="n">0</span>) :</span><span class="ln hs" data-l="4">    ∏ p ∈ M.primeFactors, (<span class="n">1</span> - χ p * (p : ℂ) ^ (-s)) ≠ <span class="n">0</span> := <span class="k">by</span></span><span class="ln hs" data-l="5">  <span class="t">refine</span> Finset.prod_ne_zero_iff.<span class="n">2</span> <span class="k">fun</span> p hp_mem h_factor ↦ ?_</span><span class="ln hs" data-l="6">  <span class="k">have</span> hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem</span><span class="ln" data-l="7">  <span class="k">have</span> hχp : χ p = (p : ℂ) ^ s := <span class="k">by</span></span><span class="ln hs" data-l="8">    <span class="t">rwa</span> [sub_eq_zero, cpow_neg, eq_comm, mul_inv_eq_one₀ (<span class="k">by</span> <span class="t">simp</span> [hp.ne_zero])] <span class="k">at</span> h_factor</span><span class="ln hs" data-l="9">  <span class="k">have</span> h_conj : star (χ p) = (χ p)⁻¹ := <span class="k">by</span> <span class="t">rw</span> [χ.star_apply&#x27;, χ.inv_apply_eq_inv&#x27;]</span><span class="ln hs" data-l="10">  <span class="k">have</span> h_norm : ‖χ p‖ = (p : ℝ) ^ s.re := <span class="k">by</span> <span class="t">rw</span> [hχp, norm_natCast_cpow_of_pos hp.pos]</span><span class="ln" data-l="11">  <span class="k">have</span> h_rpow : (p : ℝ) ^ s.re = (p : ℝ) ^ (-s.re) := <span class="k">by</span></span><span class="ln hs" data-l="12">    <span class="t">rw</span> [Real.rpow_neg p.cast_nonneg, ← h_norm, ← norm_inv, ← h_conj, norm_star]</span><span class="ln" data-l="13">  <span class="k">have</span> h_neg : s.re = -s.re :=</span><span class="ln hs" data-l="14">    (Real.rpow_right_inj (<span class="t">mod_cast</span> hp.pos) (<span class="t">mod_cast</span> hp.ne_one)).<span class="n">1</span> h_rpow</span><span class="ln hs" data-l="15">  <span class="t">exact</span> h_re (self_eq_neg.<span class="n">1</span> h_neg)</span></code></pre><div class="stp" data-steps="{&quot;4&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\n⊢ ∏ p ∈ M.primeFactors, (1 - χ ↑p * ↑p ^ (-s)) ≠ 0&quot;, &quot;5&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\n⊢ False&quot;, &quot;6&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\n⊢ False&quot;, &quot;8&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\n⊢ False&quot;, &quot;9&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\n⊢ False&quot;, &quot;10&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\n⊢ False&quot;, &quot;12&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\n⊢ False&quot;, &quot;14&quot;: &quot;N : ℕ\nχ : DirichletCharacter ℂ N\nM : ℕ\ns : ℂ\nh_re : s.re ≠ 0\np : ℕ\nhp_mem : p ∈ M.primeFactors\nh_factor : 1 - χ ↑p * ↑p ^ (-s) = 0\nhp : Nat.Prime p\nhχp : χ ↑p = ↑p ^ s\nh_conj : star (χ ↑p) = (χ ↑p)⁻¹\nh_norm : ‖χ ↑p‖ = ↑p ^ s.re\nh_rpow : ↑p ^ s.re = ↑p ^ (-s.re)\nh_neg : s.re = -s.re\n⊢ False&quot;, &quot;15&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>∏ p ∈ M.primeFactors, (1 - χ p * (p : ℂ) ^ (-s)) ≠ 0 := by</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+⊢ ∏ p ∈ M.primeFactors, (1 - χ ↑p * ↑p ^ (-s)) ≠ 0</pre></td></tr><tr><td><code>refine Finset.prod_ne_zero_iff.2 fun p hp_mem h_factor ↦ ?_</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+⊢ False</pre></td></tr><tr><td><code>have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+⊢ False</pre></td></tr><tr><td><code>rwa [sub_eq_zero, cpow_neg, eq_comm, mul_inv_eq_one₀ (by simp [hp.ne_zero])] at h_factor</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+⊢ False</pre></td></tr><tr><td><code>have h_conj : star (χ p) = (χ p)⁻¹ := by rw [χ.star_apply&#x27;, χ.inv_apply_eq_inv&#x27;]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+⊢ False</pre></td></tr><tr><td><code>have h_norm : ‖χ p‖ = (p : ℝ) ^ s.re := by rw [hχp, norm_natCast_cpow_of_pos hp.pos]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+⊢ False</pre></td></tr><tr><td><code>rw [Real.rpow_neg p.cast_nonneg, ← h_norm, ← norm_inv, ← h_conj, norm_star]</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+h_rpow : ↑p ^ s.re = ↑p ^ (-s.re)
+⊢ False</pre></td></tr><tr><td><code>(Real.rpow_right_inj (mod_cast hp.pos) (mod_cast hp.ne_one)).1 h_rpow</code></td><td><pre>N : ℕ
+χ : DirichletCharacter ℂ N
+M : ℕ
+s : ℂ
+h_re : s.re ≠ 0
+p : ℕ
+hp_mem : p ∈ M.primeFactors
+h_factor : 1 - χ ↑p * ↑p ^ (-s) = 0
+hp : Nat.Prime p
+hχp : χ ↑p = ↑p ^ s
+h_conj : star (χ ↑p) = (χ ↑p)⁻¹
+h_norm : ‖χ ↑p‖ = ↑p ^ s.re
+h_rpow : ↑p ^ s.re = ↑p ^ (-s.re)
+h_neg : s.re = -s.re
+⊢ False</pre></td></tr><tr><td><code>exact h_re (self_eq_neg.1 h_neg)</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>（和原文相比，我们去掉了命名空间前缀 <code>New.</code>，把文件里 <code>variable</code> 声明的 <code>χ</code> 写进了参数列表，删去了原文的注释。）</p>
+<p>数学上，这条引理说：若 <span class="math inline">\(\operatorname{Re}s\ne0\)</span>，则对 <span class="math inline">\(M\)</span> 的每个素因子 <span class="math inline">\(p\)</span>，<span class="math inline">\(1-\chi(p)p^{-s}\ne0\)</span>。证明是反证：</p>
+<ol type="1">
+<li><code>refine …</code>：设某个素因子 <span class="math inline">\(p\)</span> 使 <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span>，要推出矛盾（目标 <code>False</code>）。</li>
+<li><code>hp</code>：<span class="math inline">\(p\)</span> 是素数（素因子当然是素数，<code>Nat.prime_of_mem_primeFactors</code>）。</li>
+<li><code>hχp</code>：由 <span class="math inline">\(1-\chi(p)p^{-s}=0\)</span> 得 <span class="math inline">\(\chi(p)=p^{s}\)</span>。这一行 <code>rwa</code> 依次用了四条改写：<code>sub_eq_zero</code>（<span class="math inline">\(a-b=0\iff a=b\)</span>）、<code>cpow_neg</code>（<span class="math inline">\(p^{-s}=(p^s)^{-1}\)</span>）、<code>eq_comm</code>（交换等号两边）、<code>mul_inv_eq_one₀</code>（<span class="math inline">\(a\cdot b^{-1}=1\iff a=b\)</span>，需要 <span class="math inline">\(b\ne0\)</span>）。</li>
+<li><code>h_conj</code>：Dirichlet 特征的值是单位根，所以 <span class="math inline">\(\overline{\chi(p)}=\chi(p)^{-1}\)</span>（<code>star</code> 是复共轭）。</li>
+<li><code>h_norm</code>：<span class="math inline">\(|\chi(p)|=|p^{s}|=p^{\operatorname{Re}s}\)</span>。</li>
+<li><code>h_rpow</code>：<span class="math inline">\(p^{\operatorname{Re}s}=p^{-\operatorname{Re}s}\)</span>。理由：<span class="math inline">\(p^{-\operatorname{Re}s}=(p^{\operatorname{Re}s})^{-1}=|\chi(p)|^{-1}=|\chi(p)^{-1}|=|\overline{\chi(p)}|=|\chi(p)|=p^{\operatorname{Re}s}\)</span>。<code>rw</code> 那一串从左往右正是这条等式链（倒着用 <code>h_norm</code>、<code>norm_inv</code>、<code>h_conj</code>，最后 <code>norm_star</code>：<span class="math inline">\(|\bar z|=|z|\)</span>）。</li>
+<li><code>h_neg</code>：<span class="math inline">\(p\ne1\)</span> 且 <span class="math inline">\(p&gt;0\)</span> 时，<span class="math inline">\(x\mapsto p^x\)</span> 是单射（<code>Real.rpow_right_inj</code>），所以 <span class="math inline">\(\operatorname{Re}s=-\operatorname{Re}s\)</span>。</li>
+<li>最后：<span class="math inline">\(a=-a\iff a=0\)</span>（<code>self_eq_neg</code>），所以 <span class="math inline">\(\operatorname{Re}s=0\)</span>，与 <code>h_re</code> 矛盾。</li>
+</ol>
+<p>逐行对照状态读一遍，你会发现每一行都是一句清清楚楚的数学。这就是“读懂 Lean 证明”的全部秘诀：<strong>看状态，读名字，翻译成数学。</strong></p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>Real.rpow_le_rpow_left_iff</code> 最可能说的是什么？</p>
+<ol type="1">
+<li><span class="math inline">\(x^y\le x^z\iff y\le z\)</span>（在适当条件下，例如 <span class="math inline">\(x&gt;1\)</span>）</li>
+<li><span class="math inline">\(x^y\le z^y\iff x\le z\)</span></li>
+<li><span class="math inline">\(x^y\le x\iff y\le1\)</span></li>
+<li><span class="math inline">\(x\le y\implies x^z\le y^z\)</span></li>
+</ol>
+<p>答案：1。rpow_le_rpow 表示比较两个实数幂，left 表示底数（左边那个）相同，iff 表示结论是等价。查一查：它要求 <span class="math inline">\(1&lt;x\)</span>。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>大小写：<code>snake_case</code> 是定理，<code>UpperCamelCase</code> 是类型和命题，<code>lowerCamelCase</code> 是定义。</li>
+<li>定理名拼读结论，前提用 <code>_of_</code> 引出；记住常用单词表，大部分名字一看就懂。</li>
+<li>查找：猜名字 + <code>#check</code>、<code>exact?</code>、转到定义、文档网站、Loogle、自然语言搜索。</li>
+<li><code>∀ᶠ x in atTop, P x</code> 即“对充分大的 <span class="math inline">\(x\)</span> 成立”；<code>filter_upwards [h1, h2] with x h1x h2x</code> 把几个最终成立的事实合在一起。</li>
+<li><code>x ^ (y : ℝ)</code> 是 <code>Real.rpow</code>，<code>(z : ℂ) ^ s</code> 是 <code>Complex.cpow</code>，<code>‖z‖</code> 是复数的模。</li>
+<li>读证明：看状态，读名字，翻译成数学。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>读出下列名字的意思，再用 <code>#check</code> 验证：<code>mul_le_mul_of_nonneg_left</code>、<code>sub_nonneg</code>、<code>abs_sub_comm</code>、<code>Nat.le_of_lt_succ</code>、<code>Finset.card_le_card</code>。</li>
+<li>猜出“<span class="math inline">\(a\le b\)</span> 且 <span class="math inline">\(0&lt;c\)</span> 推出 <span class="math inline">\(a/c\le b/c\)</span>”的名字（提示：div_le_div_of…），用 <code>exact?</code> 验证。</li>
+<li>证明 <code>∀ᶠ x : ℝ in Filter.atTop, 1 / x &lt; 1 / 10</code>。（提示：<code>filter_upwards [Filter.eventually_gt_atTop 10] with x hx</code>，再用 <code>one_div_lt_one_div_of_lt</code> 或 <code>rw [div_lt_div_iff₀ …]</code>，或者试试 <code>exact?</code>。）</li>
+<li>证明：若 <code>∀ᶠ x in atTop, f x ≤ g x</code> 且 <code>∀ᶠ x in atTop, g x ≤ h x</code>，则 <code>∀ᶠ x in atTop, f x ≤ h x</code>。</li>
+<li>用 <code>Real.rpow_natCast</code> 证明 <code>example (x : ℝ) : x ^ ((3 : ℕ) : ℝ) = x ^ 3</code>。</li>
+<li>★ 在 9.5 节的证明中，第 6 步为什么需要 <code>p.cast_nonneg</code>？它的类型是什么？</li>
+</ol>
+</div>
+<h2 id="s9-6">习题提示与答案</h2>
+<p><strong>1.</strong> 依次为：<span class="math inline">\(0\le c\)</span>，<span class="math inline">\(a\le b\implies c\cdot a\le c\cdot b\)</span>；<span class="math inline">\(0\le a-b\iff b\le a\)</span>；<span class="math inline">\(|a-b|=|b-a|\)</span>；<span class="math inline">\(m&lt;n+1\implies m\le n\)</span>；<span class="math inline">\(s\subseteq t\implies\#s\le\#t\)</span>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40mul_le_mul_of_nonneg_left%0A%23check%20%40sub_nonneg%0A%23check%20%40abs_sub_comm%0A%23check%20%40Nat.le_of_lt_succ%0A%23check%20%40Finset.card_le_card" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @mul_le_mul_of_nonneg_left</span><span class="ln" data-l="2"><span class="h">#check</span> @sub_nonneg</span><span class="ln" data-l="3"><span class="h">#check</span> @abs_sub_comm</span><span class="ln" data-l="4"><span class="h">#check</span> @Nat.le_of_lt_succ</span><span class="ln" data-l="5"><span class="h">#check</span> @Finset.card_le_card</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ @mul_le_mul_of_nonneg_left : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [PosMulMono α], b ≤ c → 0 ≤ a → a * b ≤ a * c
+第 2 行 ▸ @sub_nonneg : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LE α] [AddRightMono α] {a b : α}, 0 ≤ a - b ↔ b ≤ a
+第 3 行 ▸ @abs_sub_comm : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] (a b : α), |a - b| = |b - a|
+第 4 行 ▸ @Nat.le_of_lt_succ : ∀ {m n : ℕ}, m &lt; n.succ → m ≤ n
+第 5 行 ▸ @Finset.card_le_card : ∀ {α : Type u_1} {s t : Finset α}, s ⊆ t → s.card ≤ t.card</pre></div></div>
+<p><strong>2–5.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28hc%20%3A%200%20%3C%20c%29%20%3A%20a%20%2F%20c%20%E2%89%A4%20b%20%2F%20c%20%3A%3D%20by%20exact%3F%0A%0Aexample%20%3A%20%E2%88%80%E1%B6%A0%20x%20%3A%20%E2%84%9D%20in%20Filter.atTop%2C%201%20%2F%20x%20%3C%201%20%2F%2010%20%3A%3D%20by%0A%20%20filter_upwards%20%5BFilter.eventually_gt_atTop%2010%5D%20with%20x%20hx%0A%20%20exact%20one_div_lt_one_div_of_lt%20%28by%20norm_num%29%20hx%0A%0Aexample%20%28f%20g%20h%20%3A%20%E2%84%9D%20%E2%86%92%20%E2%84%9D%29%20%28h1%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%20g%20x%29%0A%20%20%20%20%28h2%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20g%20x%20%E2%89%A4%20h%20x%29%20%3A%20%E2%88%80%E1%B6%A0%20x%20in%20Filter.atTop%2C%20f%20x%20%E2%89%A4%20h%20x%20%3A%3D%20by%0A%20%20filter_upwards%20%5Bh1%2C%20h2%5D%20with%20x%20hx1%20hx2%0A%20%20exact%20hx1.trans%20hx2%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20x%20%5E%20%28%283%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20x%20%5E%203%20%3A%3D%20Real.rpow_natCast%20x%203" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (h : a ≤ b) (hc : <span class="n">0</span> &lt; c) : a / c ≤ b / c := <span class="k">by</span> <span class="t">exact?</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : ∀ᶠ x : ℝ <span class="k">in</span> Filter.atTop, <span class="n">1</span> / x &lt; <span class="n">1</span> / <span class="n">10</span> := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="t">filter_upwards</span> [Filter.eventually_gt_atTop <span class="n">10</span>] <span class="k">with</span> x hx</span><span class="ln" data-l="5">  <span class="t">exact</span> one_div_lt_one_div_of_lt (<span class="k">by</span> <span class="t">norm_num</span>) hx</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">example</span> (f g h : ℝ → ℝ) (h1 : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ g x)</span><span class="ln" data-l="8">    (h2 : ∀ᶠ x <span class="k">in</span> Filter.atTop, g x ≤ h x) : ∀ᶠ x <span class="k">in</span> Filter.atTop, f x ≤ h x := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="t">filter_upwards</span> [h1, h2] <span class="k">with</span> x hx1 hx2</span><span class="ln" data-l="10">  <span class="t">exact</span> hx1.<span class="t">trans</span> hx2</span><span class="ln" data-l="11"> </span><span class="ln" data-l="12"><span class="k">example</span> (x : ℝ) : x ^ ((<span class="n">3</span> : ℕ) : ℝ) = x ^ <span class="n">3</span> := Real.rpow_natCast x <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ Try this:
+  [apply] exact (div_le_div_iff_of_pos_right hc).mpr h</pre></div></div>
+<p><strong>6.</strong> <code>Real.rpow_neg</code> 要求底数非负：<span class="math inline">\(x\ge0\implies x^{-y}=(x^y)^{-1}\)</span>。<code>p.cast_nonneg : 0 ≤ (p : ℝ)</code> 说的是“自然数转换成实数后非负”，即 <code>Nat.cast_nonneg p</code>，这里用了点记号。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Real.rpow_neg%0A%23check%20%40Nat.cast_nonneg" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Real.rpow_neg</span><span class="ln" data-l="2"><span class="h">#check</span> @Nat.cast_nonneg</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ @Real.rpow_neg : ∀ {x : ℝ}, 0 ≤ x → ∀ (y : ℝ), x ^ (-y) = (x ^ y)⁻¹
+第 2 行 ▸ @Nat.cast_nonneg : ∀ {α : Type u_1} [inst : Semiring α] [inst_1 : PartialOrder α] [IsOrderedRing α] (n : ℕ), 0 ≤ ↑n</pre></div></div>
+<div class="pn"><a href="ch08.html">← 第 8 章 类型类、类型转换与结构</a><span></span><a href="ch10.html">第 10 章 读陈述：Statements.lean、Main.lean 与公理 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch09.js"></script><script>GRHW.mountAll()</script></body></html>

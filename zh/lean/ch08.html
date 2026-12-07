@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 类型类、类型转换与结构 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="cur" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 8 章</div><h1>类型类、类型转换与结构</h1></div><nav class="ltoc"><a href="#s8-1">8.1 结构：把几样东西打包</a><a href="#s8-2">8.2 点记号</a><a href="#s8-3">8.3 命名空间</a><a href="#s8-4">8.4 类型类：Lean 怎么知道 ℝ 可以相加</a><a href="#s8-5">8.5 命题型的类型类：NeZero 与 Fact</a><a href="#s8-6">8.6 类型转换</a><a href="#s8-9">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>会定义和使用结构（<code>structure</code>），读懂 <code>{ q₀ := q₀, d := d, … }</code> 这种构造。</li>
+<li>掌握点记号：<code>ρ.re</code>、<code>d₀.Coprime q₀</code>、<code>hβ.le</code>、<code>χ.LFunction ρ</code> 分别是什么函数作用。</li>
+<li>理解类型类与实例参数 <code>[ ]</code>：<code>[Field K]</code>、<code>[NeZero N]</code>、<code>[Fact p.Prime]</code> 是什么意思。</li>
+<li>理解类型转换（coercion）<code>(n : ℝ)</code>、<code>↑d</code>，会用 <code>push_cast</code>、<code>exact_mod_cast</code> 处理它们。</li>
+<li>前置：第 7 章。</li>
+</ul>
+</div>
+<p>到这里你已经能写不少证明了。但打开 <code>grh-lean</code> 的任何一个文件，还会看到大量第 2–7 章没讲过的写法：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> eventually_primeRemainder_le_rpow {q₀ : ℕ} [NeZero q₀] (hq₀ : <span class="n">18480</span> ∣ q₀) {d : ℕ}</span><span class="ln" data-l="2">    [hd_prime : Fact d.Prime] (hd : d ≡ q₀ / <span class="n">2</span> - <span class="n">1</span> [MOD q₀]) {ε : ℝ} (hε : <span class="n">0</span> &lt; ε) :</span><span class="ln" data-l="3">    ∀ᶠ y : ℝ <span class="k">in</span> atTop, primeRemainder d q₀ y ≤ y ^ (-<span class="n">1</span> / <span class="n">2</span> + ε) := <span class="k">by</span></span><span class="ln" data-l="4">  <span class="k">let</span> P : Parameters :=</span><span class="ln" data-l="5">    { q₀ := q₀</span><span class="ln" data-l="6">      d := d</span><span class="ln" data-l="7">      dvd_q₀ := hq₀</span><span class="ln" data-l="8">      d_prime := hd_prime.out</span><span class="ln" data-l="9">      q₀_dvd_and_not_dvd := dvd_two_mul_succ_and_not_dvd_succ (NeZero.pos q₀) (<span class="k">by</span> <span class="t">omega</span>) hd }</span></code></pre></div>
+<p><code>[NeZero q₀]</code>、<code>[hd_prime : Fact d.Prime]</code>、<code>hd_prime.out</code>、<code>{ q₀ := q₀ … }</code>。本章把这些都讲清楚。它们背后是 Lean 组织数学结构的三样工具：结构、类型类、类型转换。</p>
+<h2 id="s8-1">8.1 结构：把几样东西打包</h2>
+<p><strong>结构</strong>（structure）把几个带名字的分量打包成一个新类型。最简单的例子是平面上的点：</p>
+<div class="lb"><div class="lbh"><span class="lbt">接前面的代码</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20%E2%84%9D%0A%20%20y%20%3A%20%E2%84%9D%0A%0Adef%20origin%20%3A%20Point%20%3A%3D%20%7B%20x%20%3A%3D%200%2C%20y%20%3A%3D%200%20%7D%0Adef%20p%20%3A%20Point%20%3A%3D%20%E2%9F%A83%2C%204%E2%9F%A9%0A%0A%23check%20p.x%0A%23check%20Point.x%0Aexample%20%3A%20p.x%20%3D%203%20%3A%3D%20rfl" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Point <span class="k">where</span></span><span class="ln" data-l="2">  x : ℝ</span><span class="ln" data-l="3">  y : ℝ</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">def</span> origin : Point := { x := <span class="n">0</span>, y := <span class="n">0</span> }</span><span class="ln" data-l="6"><span class="k">def</span> p : Point := ⟨<span class="n">3</span>, <span class="n">4</span>⟩</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#check</span> p.x</span><span class="ln" data-l="9"><span class="h">#check</span> Point.x</span><span class="ln" data-l="10"><span class="k">example</span> : p.x = <span class="n">3</span> := <span class="t">rfl</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 8 行 ▸ p.x : ℝ
+第 9 行 ▸ Point.x (self : Point) : ℝ</pre></div></div>
+<ul>
+<li><code>structure Point where</code> 后面列出<strong>字段</strong>（field）：<code>x : ℝ</code>、<code>y : ℝ</code>。</li>
+<li>构造一个点有两种写法：花括号 <code>{ x := 0, y := 0 }</code>，逐个写出字段的值；或者尖括号 <code>⟨3, 4⟩</code>，按顺序给出。第 3 章用来构造“且”和“存在”的尖括号，正是这个“匿名构造子”。</li>
+<li><code>p.x</code> 取出 <code>p</code> 的字段 <code>x</code>。<code>Point.x</code> 本身是一个函数 <code>Point → ℝ</code>，叫<strong>投影</strong>（projection）。</li>
+</ul>
+<p>结构的字段可以是<strong>命题</strong>，也就是说一个结构可以同时装着数据和关于数据的证明。这是 Lean 里描述“满足某些条件的对象”的标准方式：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20MyParameters%20where%0A%20%20q%E2%82%80%20%3A%20%E2%84%95%0A%20%20d%20%3A%20%E2%84%95%0A%20%20dvd_q%E2%82%80%20%3A%208%20%E2%88%A3%20q%E2%82%80%0A%20%20d_prime%20%3A%20d.Prime%0A%20%20d_mod%20%3A%20d%20%25%208%20%3D%207%0A%0Adef%20myP%20%3A%20MyParameters%20%3A%3D%0A%20%20%7B%20q%E2%82%80%20%3A%3D%2016%0A%20%20%20%20d%20%3A%3D%207%0A%20%20%20%20dvd_q%E2%82%80%20%3A%3D%20by%20norm_num%0A%20%20%20%20d_prime%20%3A%3D%20by%20norm_num%0A%20%20%20%20d_mod%20%3A%3D%20by%20norm_num%20%7D%0A%0A%23eval%20myP.q%E2%82%80%20%2B%20myP.d%0A%23check%20myP.d_prime" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> MyParameters <span class="k">where</span></span><span class="ln" data-l="2">  q₀ : ℕ</span><span class="ln" data-l="3">  d : ℕ</span><span class="ln" data-l="4">  dvd_q₀ : <span class="n">8</span> ∣ q₀</span><span class="ln" data-l="5">  d_prime : d.Prime</span><span class="ln" data-l="6">  d_mod : d % <span class="n">8</span> = <span class="n">7</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">def</span> myP : MyParameters :=</span><span class="ln" data-l="9">  { q₀ := <span class="n">16</span></span><span class="ln" data-l="10">    d := <span class="n">7</span></span><span class="ln" data-l="11">    dvd_q₀ := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="12">    d_prime := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="13">    d_mod := <span class="k">by</span> <span class="t">norm_num</span> }</span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="h">#eval</span> myP.q₀ + myP.d</span><span class="ln" data-l="16"><span class="h">#check</span> myP.d_prime</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 15 行 ▸ 23
+第 16 行 ▸ myP.d_prime : Nat.Prime myP.d</pre></div></div>
+<p>要造出一个 <code>MyParameters</code>，不仅要给出 <span class="math inline">\(q_0\)</span> 和 <span class="math inline">\(d\)</span>，还必须证明它们满足那三个条件。所以只要手里有一个 <code>P : MyParameters</code>，就自动知道 <code>P.d</code> 是素数（<code>P.d_prime</code>），不用每次都带着一堆假设。花括号里的字段可以一行写一个，此时逗号可以省略。</p>
+<p><code>grh-lean</code> 的 <code>Parameters</code> 就是这样一个结构，它装着 <span class="math inline">\(q_0\)</span>、<span class="math inline">\(d\)</span> 以及“<span class="math inline">\(18480\mid q_0\)</span>”“<span class="math inline">\(d\)</span> 是素数”等条件。本节开头那段代码，就是在用当前的 <span class="math inline">\(q_0\)</span>、<span class="math inline">\(d\)</span> 和已有的假设，现场搭一个 <code>Parameters</code>。数学上它相当于：“令 <span class="math inline">\(P\)</span> 为参数 <span class="math inline">\((q_0,d)\)</span>；条件都已验证：<span class="math inline">\(18480\mid q_0\)</span> 由 <code>hq₀</code>，<span class="math inline">\(d\)</span> 是素数由 <code>hd_prime.out</code>，……”。</p>
+<h2 id="s8-2">8.2 点记号</h2>
+<p><code>p.x</code> 是 <code>Point.x p</code> 的简写。这个规则是一般的：</p>
+<blockquote>
+<p>若 <code>e</code> 的类型是 <code>T …</code>，则 <code>e.f</code> 表示 <code>T.f e</code>，也就是在命名空间 <code>T</code> 里找名叫 <code>f</code> 的函数，把 <code>e</code> 放到它第一个类型为 <code>T</code> 的显式参数的位置上。</p>
+</blockquote>
+<p>这个规则让 Mathlib 和 <code>grh-lean</code> 的代码读起来非常紧凑。下面是一些例子：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th><code>e</code> 的类型</th>
+<th>展开</th>
+<th>数学</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ρ.re</code></td>
+<td><code>ℂ</code>（即 <code>Complex</code>）</td>
+<td><code>Complex.re ρ</code></td>
+<td><span class="math inline">\(\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="even">
+<td><code>v.exp</code></td>
+<td><code>ℝ</code>（即 <code>Real</code>）</td>
+<td><code>Real.exp v</code></td>
+<td><span class="math inline">\(e^v\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>d₀.Coprime q₀</code></td>
+<td><code>ℕ</code>（即 <code>Nat</code>）</td>
+<td><code>Nat.Coprime d₀ q₀</code></td>
+<td><span class="math inline">\(\gcd(d_0,q_0)=1\)</span></td>
+</tr>
+<tr class="even">
+<td><code>(7 : ℕ).Prime</code></td>
+<td><code>ℕ</code></td>
+<td><code>Nat.Prime 7</code></td>
+<td>7 是素数</td>
+</tr>
+<tr class="odd">
+<td><code>χ.LFunction ρ</code></td>
+<td><code>DirichletCharacter ℂ q</code></td>
+<td><code>DirichletCharacter.LFunction χ ρ</code></td>
+<td><span class="math inline">\(L(\rho,\chi)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>hβ.le</code></td>
+<td><code>a &lt; b</code>（即 <code>LT.lt a b</code>）</td>
+<td><code>LT.lt.le hβ</code></td>
+<td>由 <span class="math inline">\(a&lt;b\)</span> 得 <span class="math inline">\(a\le b\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>h.ne'</code></td>
+<td><code>a &lt; b</code></td>
+<td><code>LT.lt.ne' h</code></td>
+<td>由 <span class="math inline">\(a&lt;b\)</span> 得 <span class="math inline">\(b\ne a\)</span></td>
+</tr>
+<tr class="even">
+<td><code>h.symm</code></td>
+<td><code>a = b</code>（即 <code>Eq a b</code>）</td>
+<td><code>Eq.symm h</code></td>
+<td>由 <span class="math inline">\(a=b\)</span> 得 <span class="math inline">\(b=a\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>hd_prime.out</code></td>
+<td><code>Fact d.Prime</code></td>
+<td><code>Fact.out hd_prime</code></td>
+<td>取出 <span class="math inline">\(d\)</span> 是素数这个事实</td>
+</tr>
+</tbody>
+</table>
+<p>最后几行特别值得注意：点记号也适用于<strong>证明</strong>。<code>hβ : 1 / 2 &lt; β</code> 的类型是 <code>LT.lt (1 / 2) β</code>，于是 <code>hβ.le</code> 就去找 <code>LT.lt.le</code>，这是 Mathlib 里“小于推出小于等于”的引理。<code>grh-lean</code> 的证明里到处都是 <code>h.le</code>、<code>h.ne'</code>、<code>h.trans h'</code>（传递性）、<code>h.1</code>、<code>h.2</code>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h1%20%3A%20a%20%3C%20b%29%20%28h2%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%E2%89%A4%20c%20%3A%3D%20h1.le.trans%20h2%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%3C%20b%29%20%3A%20b%20%E2%89%A0%20a%20%3A%3D%20h.ne%27%0Aexample%20%28%CF%81%20%3A%20%E2%84%82%29%20%3A%20%CF%81.re%20%3D%20Complex.re%20%CF%81%20%3A%3D%20rfl%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20n.succ%20%3D%20n%20%2B%201%20%3A%3D%20rfl" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (h1 : a &lt; b) (h2 : b ≤ c) : a ≤ c := h1.le.<span class="t">trans</span> h2</span><span class="ln" data-l="2"><span class="k">example</span> (a b : ℝ) (h : a &lt; b) : b ≠ a := h.ne&#x27;</span><span class="ln" data-l="3"><span class="k">example</span> (ρ : ℂ) : ρ.re = Complex.re ρ := <span class="t">rfl</span></span><span class="ln" data-l="4"><span class="k">example</span> (n : ℕ) : n.succ = n + <span class="n">1</span> := <span class="t">rfl</span></span></code></pre></div>
+<p><code>grh</code> 证明里有一个点记号链：<code>(Nat.odd_iff.2 (by omega)).coprime_two_right</code>。从里往外读：<code>Nat.odd_iff : Odd n ↔︎ n % 2 = 1</code>，<code>.2</code> 从 <code>n % 2 = 1</code>（由 <code>omega</code> 证明）得到 <code>Odd d₀</code>；它的类型是 <code>Odd d₀</code>，所以 <code>.coprime_two_right</code> 去找 <code>Odd.coprime_two_right</code>，得到 <code>d₀.Coprime 2</code>，“奇数与 2 互素”。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Nat.odd_iff%0A%23check%20%40Odd.coprime_two_right%0Aexample%20%28d%E2%82%80%20%3A%20%E2%84%95%29%20%28h%20%3A%20d%E2%82%80%20%25%202%20%3D%201%29%20%3A%20d%E2%82%80.Coprime%202%20%3A%3D%20%28Nat.odd_iff.2%20h%29.coprime_two_right" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Nat.odd_iff</span><span class="ln" data-l="2"><span class="h">#check</span> @Odd.coprime_two_right</span><span class="ln" data-l="3"><span class="k">example</span> (d₀ : ℕ) (h : d₀ % <span class="n">2</span> = <span class="n">1</span>) : d₀.Coprime <span class="n">2</span> := (Nat.odd_iff.<span class="n">2</span> h).coprime_two_right</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ @Nat.odd_iff : ∀ {n : ℕ}, Odd n ↔ n % 2 = 1
+第 2 行 ▸ @Odd.coprime_two_right : ∀ {n : ℕ}, Odd n → n.Coprime 2</pre></div></div>
+<h2 id="s8-3">8.3 命名空间</h2>
+<p><code>namespace X … end X</code> 之间定义的东西，名字自动加上前缀 <code>X.</code>。在命名空间内部可以省略前缀；<code>open X</code> 之后，在外部也可以省略。</p>
+<div class="lb"><div class="lbh"><span class="lbt">接前面的代码</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20%E2%84%9D%0A%20%20y%20%3A%20%E2%84%9D%0A%0Adef%20origin%20%3A%20Point%20%3A%3D%20%7B%20x%20%3A%3D%200%2C%20y%20%3A%3D%200%20%7D%0Adef%20p%20%3A%20Point%20%3A%3D%20%E2%9F%A83%2C%204%E2%9F%A9%0A%0A%23check%20p.x%0A%23check%20Point.x%0Aexample%20%3A%20p.x%20%3D%203%20%3A%3D%20rfl%0Anamespace%20Point%0A%0Adef%20add%20%28p%20q%20%3A%20Point%29%20%3A%20Point%20%3A%3D%20%E2%9F%A8p.x%20%2B%20q.x%2C%20p.y%20%2B%20q.y%E2%9F%A9%0A%0Atheorem%20add_x%20%28p%20q%20%3A%20Point%29%20%3A%20%28add%20p%20q%29.x%20%3D%20p.x%20%2B%20q.x%20%3A%3D%20rfl%0A%0Aend%20Point%0A%0A%23check%20Point.add%0A%23check%20Point.add_x%0Aexample%20%28p%20q%20%3A%20Point%29%20%3A%20%28p.add%20q%29.x%20%3D%20p.x%20%2B%20q.x%20%3A%3D%20Point.add_x%20p%20q" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">namespace</span> Point</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">def</span> add (p q : Point) : Point := ⟨p.x + q.x, p.y + q.y⟩</span><span class="ln" data-l="4"> </span><span class="ln" data-l="5"><span class="k">theorem</span> add_x (p q : Point) : (add p q).x = p.x + q.x := <span class="t">rfl</span></span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">end</span> Point</span><span class="ln" data-l="8"> </span><span class="ln" data-l="9"><span class="h">#check</span> Point.add</span><span class="ln" data-l="10"><span class="h">#check</span> Point.add_x</span><span class="ln" data-l="11"><span class="k">example</span> (p q : Point) : (p.add q).x = p.x + q.x := Point.add_x p q</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 9 行 ▸ Point.add (p q : Point) : Point
+第 10 行 ▸ Point.add_x (p q : Point) : (p.add q).x = p.x + q.x</pre></div></div>
+<p><code>grh-lean</code> 的所有定理都在命名空间 <code>New</code> 里（所以全名是 <code>New.grh</code>、<code>New.LFunction_ne_zero_of_primeRemainder_le</code>），它的 GUIDE 说在讨论时省略这个前缀。文件开头的 <code>open DirichletCharacter Filter Finset Real ZMod</code> 让 <code>DirichletCharacter.LFunction</code> 可以写成 <code>LFunction</code>，<code>Filter.atTop</code> 写成 <code>atTop</code>，<code>Real.exp</code> 写成 <code>exp</code>，等等。读代码时遇到一个找不到的名字，先看看文件开头 <code>open</code> 了哪些命名空间。</p>
+<h2 id="s8-4">8.4 类型类：Lean 怎么知道 ℝ 可以相加</h2>
+<p><code>mul_pos</code> 对实数、有理数、整数都能用。它的类型是什么？</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40mul_pos%0A%23check%20%40add_comm" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @mul_pos</span><span class="ln" data-l="2"><span class="h">#check</span> @add_comm</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ @mul_pos : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulStrictMono α],
+  0 &lt; a → 0 &lt; b → 0 &lt; a * b
+第 2 行 ▸ @add_comm : ∀ {G : Type u_1} [inst : AddCommMagma G] (a b : G), a + b = b + a</pre></div></div>
+<p><code>add_comm</code> 的类型以 <code>{G : Type u_1} [inst : AddCommMagma G]</code> 开头。<code>AddCommMagma G</code> 是一个<strong>类型类</strong>（type class）：它描述“<code>G</code> 上有一个满足交换律的加法”这种<strong>结构</strong>。<code>[inst : AddCommMagma G]</code> 是实例参数，要求“<code>G</code> 上已经登记了这样一个结构”。调用 <code>add_comm (2 : ℝ) 3</code> 时，Lean 推断出 <code>G = ℝ</code>，然后在<strong>实例库</strong>里找“ℝ 上满足交换律的加法”，Mathlib 早已登记了它。</p>
+<p>类型类就是一种特殊的结构，用 <code>class</code> 定义，用 <code>instance</code> 登记实例。我们自己做一个玩具：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aclass%20HasDouble%20%28%CE%B1%20%3A%20Type%29%20where%0A%20%20double%20%3A%20%CE%B1%20%E2%86%92%20%CE%B1%0A%0Ainstance%20%3A%20HasDouble%20%E2%84%95%20where%0A%20%20double%20n%20%3A%3D%202%20%2A%20n%0A%0Ainstance%20%3A%20HasDouble%20String%20where%0A%20%20double%20s%20%3A%3D%20s%20%2B%2B%20s%0A%0A%23eval%20HasDouble.double%2021%0A%23eval%20HasDouble.double%20%22ab%22" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">class</span> HasDouble (α : <span class="k">Type</span>) <span class="k">where</span></span><span class="ln" data-l="2">  double : α → α</span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="k">instance</span> : HasDouble ℕ <span class="k">where</span></span><span class="ln" data-l="5">  double n := <span class="n">2</span> * n</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="k">instance</span> : HasDouble String <span class="k">where</span></span><span class="ln" data-l="8">  double s := s ++ s</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#eval</span> HasDouble.double <span class="n">21</span></span><span class="ln" data-l="11"><span class="h">#eval</span> HasDouble.double <span class="s">&quot;ab&quot;</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 10 行 ▸ 42
+第 11 行 ▸ &quot;abab&quot;</pre></div></div>
+<p>同一个名字 <code>HasDouble.double</code>，作用于自然数时找到第一个实例，作用于字符串时找到第二个。数学里的“群”“环”“域”“有序域”“度量空间”在 Mathlib 里都是类型类，ℝ、ℂ、<code>ZMod p</code> 是它们的实例。一条关于“任意域”的定理，对 ℝ、ℂ、ℚ、<code>ZMod p</code> 都自动可用。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23synth%20Field%20%E2%84%9D%0A%23synth%20Field%20%E2%84%82%0A%23synth%20CommRing%20%E2%84%A4%0Aexample%20%7BK%20%3A%20Type%7D%20%5BField%20K%5D%20%28a%20b%20%3A%20K%29%20%28hb%20%3A%20b%20%E2%89%A0%200%29%20%3A%20a%20%2F%20b%20%2A%20b%20%3D%20a%20%3A%3D%20by%20field_simp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#synth</span> Field ℝ</span><span class="ln" data-l="2"><span class="h">#synth</span> Field ℂ</span><span class="ln" data-l="3"><span class="h">#synth</span> CommRing ℤ</span><span class="ln" data-l="4"><span class="k">example</span> {K : <span class="k">Type</span>} [Field K] (a b : K) (hb : b ≠ <span class="n">0</span>) : a / b * b = a := <span class="k">by</span> <span class="t">field_simp</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ Real.instField
+第 2 行 ▸ Complex.instField
+第 3 行 ▸ Int.instCommRing</pre></div></div>
+<p><code>#synth</code> 查询实例库：“ℝ 是不是域？”它会回答找到的实例名。最后一个例子对<strong>任意</strong>域 <code>K</code> 证明了 <span class="math inline">\(\frac ab\cdot b=a\)</span>。</p>
+<p>读 <code>grh-lean</code> 时，实例参数 <code>[…]</code> 一般可以略读：它们说的是“这里的类型有某某结构”，大部分时候是显然的。真正需要注意的是下面这种<strong>命题型的类型类</strong>。</p>
+<h2 id="s8-5">8.5 命题型的类型类：NeZero 与 Fact</h2>
+<p>有些类型类装的不是运算，而是一个<strong>命题</strong>。最常见的两个：</p>
+<ul>
+<li><code>NeZero n</code>：<code>n ≠ 0</code>。<code>[NeZero N]</code> 就是假设 <span class="math inline">\(N\ne0\)</span>。</li>
+<li><code>Fact P</code>：命题 <code>P</code> 成立。<code>[Fact p.Prime]</code> 就是假设 <span class="math inline">\(p\)</span> 是素数。<code>Fact.out</code> 取出这个命题的证明。</li>
+</ul>
+<p>为什么不直接写成普通假设 <code>(hN : N ≠ 0)</code>？因为有些<strong>定义</strong>需要这个条件才有意义，而 Lean 要能自动找到它。例如：</p>
+<ul>
+<li><code>DirichletCharacter.LFunction</code> 要求模 <span class="math inline">\(N\ne0\)</span>，所以 <code>grh-lean</code> 的陈述里到处是 <code>{N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)</code>；</li>
+<li><code>ZMod p</code> 只有在 <span class="math inline">\(p\)</span> 是素数时才是域，Mathlib 的实例是“若有 <code>Fact p.Prime</code>，则 <code>ZMod p</code> 是域”；<code>grh-lean</code> 的 <code>primeRemainder d q x</code> 里要用 Legendre 符号 <span class="math inline">\((\frac{n}{d})\)</span>，所以要求 <code>[Fact d.Prime]</code>。</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%3A%200%20%3C%20q%20%3A%3D%20NeZero.pos%20q%0Aexample%20%28p%20%3A%20%E2%84%95%29%20%5BFact%20p.Prime%5D%20%3A%20Field%20%28ZMod%20p%29%20%3A%3D%20inferInstance%0Aexample%20%28p%20%3A%20%E2%84%95%29%20%5Bhp%20%3A%20Fact%20p.Prime%5D%20%3A%202%20%E2%89%A4%20p%20%3A%3D%20hp.out.two_le" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (q : ℕ) [NeZero q] : <span class="n">0</span> &lt; q := NeZero.pos q</span><span class="ln" data-l="2"><span class="k">example</span> (p : ℕ) [Fact p.Prime] : Field (ZMod p) := inferInstance</span><span class="ln" data-l="3"><span class="k">example</span> (p : ℕ) [hp : Fact p.Prime] : <span class="n">2</span> ≤ p := hp.out.two_le</span></code></pre></div>
+<p>第一行正是 <code>grh</code> 证明里的 <code>have hq_pos : 0 &lt; q := NeZero.pos q</code>。第二行的 <code>inferInstance</code> 意思是“去实例库里找”。第三行用 <code>hp.out</code> 取出 <code>p.Prime</code>，再用点记号 <code>.two_le</code> 得到 <span class="math inline">\(2\le p\)</span>（<code>Nat.Prime.two_le</code>）。</p>
+<h2 id="s8-6">8.6 类型转换</h2>
+<p>第 1 章说过，ℕ 和 ℝ 是不同的类型。可是数学里我们随时把自然数当实数用：<code>n * x</code>、<span class="math inline">\(\sum_{n\le x}\frac{\Lambda(n)}{n}\)</span>、<span class="math inline">\(x^{\beta-1}\)</span> 和 <span class="math inline">\(q\)</span> 放在一起。Lean 的做法是自动插入<strong>类型转换</strong>（coercion），显示为一个向上的箭头 <code>↑</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%E2%84%9D%20%3A%3D%20n%20%2A%20x%0A%23check%20fun%20%28n%20%3A%20%E2%84%95%29%20%28x%20%3A%20%E2%84%9D%29%20%E2%86%A6%20n%20%2A%20x%0A%23check%20fun%20%28n%20%3A%20%E2%84%95%29%20%E2%86%A6%20%28n%20%3A%20%E2%84%9D%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (n : ℕ) (x : ℝ) : ℝ := n * x</span><span class="ln" data-l="2"><span class="h">#check</span> <span class="k">fun</span> (n : ℕ) (x : ℝ) ↦ n * x</span><span class="ln" data-l="3"><span class="h">#check</span> <span class="k">fun</span> (n : ℕ) ↦ (n : ℝ)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ fun n x =&gt; ↑n * x : ℕ → ℝ → ℝ
+第 3 行 ▸ fun n =&gt; ↑n : ℕ → ℝ</pre></div></div>
+<p><code>(n : ℝ)</code> 是“把 <code>n</code> 看作实数”。在 <code>#check</code> 的输出里，转换显示成 <code>↑n</code>。在 <code>grh-lean</code> 里你会频繁看到 <code>(d : ℕ)</code>（把素数 <code>d : Nat.Primes</code> 看成自然数）、<code>(p : ℂ)</code>、<code>(x : ℝ)</code>、<code>((n : ℤ) : ZMod d)</code> 这种层层转换。</p>
+<p>转换带来一个麻烦：<code>((a + b : ℕ) : ℝ)</code> 和 <code>(a : ℝ) + (b : ℝ)</code> 在数学上相等，但写法不同，需要证明（引理 <code>Nat.cast_add</code>）。Mathlib 提供了专门的战术：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>战术</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>push_cast</code></td>
+<td>把转换往里推：<code>↑(a + b)</code> 变成 <code>↑a + ↑b</code>，<code>↑(a * b)</code> 变成 <code>↑a * ↑b</code></td>
+</tr>
+<tr class="even">
+<td><code>norm_cast</code></td>
+<td>反过来，把转换往外提，尽量消掉</td>
+</tr>
+<tr class="odd">
+<td><code>exact_mod_cast h</code></td>
+<td>“在转换意义下”就是 <code>h</code></td>
+</tr>
+<tr class="even">
+<td><code>zify</code>、<code>qify</code></td>
+<td>把 ℕ 上的目标搬到 ℤ、ℚ 上</td>
+</tr>
+</tbody>
+</table>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%3A%20%28a%20%3A%20%E2%84%9D%29%20%E2%89%A4%20b%20%3A%3D%20by%20exact_mod_cast%20h%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%20%28%28n%20%2B%201%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20n%20%2B%201%20%3A%3D%20by%20push_cast%3B%20ring%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20%28a%20%3A%20%E2%84%9D%29%20%3D%20b%29%20%3A%20a%20%3D%20b%20%3A%3D%20by%20exact_mod_cast%20h" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℕ) (h : a ≤ b) : (a : ℝ) ≤ b := <span class="k">by</span> <span class="t">exact_mod_cast</span> h</span><span class="ln" data-l="2"><span class="k">example</span> (n : ℕ) : ((n + <span class="n">1</span> : ℕ) : ℝ) = n + <span class="n">1</span> := <span class="k">by</span> <span class="t">push_cast</span>; <span class="t">ring</span></span><span class="ln" data-l="3"><span class="k">example</span> (a b : ℕ) (h : (a : ℝ) = b) : a = b := <span class="k">by</span> <span class="t">exact_mod_cast</span> h</span></code></pre></div>
+<div class="box warn"><div class="bl">注意<span class="bt">（减法不能随便推）</span></div>
+<p><code>push_cast</code> 不会把 <code>↑(a - b)</code> 推成 <code>↑a - ↑b</code>，因为自然数减法会截断，两者一般不相等：<span class="math inline">\(a=3\)</span>，<span class="math inline">\(b=5\)</span> 时，左边是 <span class="math inline">\(\uparrow(3-5)=\uparrow0=0\)</span>，右边是 <span class="math inline">\(3-5=-2\)</span>。只有在 <span class="math inline">\(b\le a\)</span> 时才相等（引理 <code>Nat.cast_sub</code>，需要这个假设）。这又是一个“能用加法就别用减法”的理由。</p>
+</div>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%28%283%20-%205%20%3A%20%E2%84%95%29%20%3A%20%E2%84%A4%29%20%3D%200%20%3A%3D%20by%20norm_num%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20b%20%E2%89%A4%20a%29%20%3A%20%28%28a%20-%20b%20%3A%20%E2%84%95%29%20%3A%20%E2%84%A4%29%20%3D%20a%20-%20b%20%3A%3D%20by%20push_cast%20%5Bh%5D%3B%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : ((<span class="n">3</span> - <span class="n">5</span> : ℕ) : ℤ) = <span class="n">0</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="2"><span class="k">example</span> (a b : ℕ) (h : b ≤ a) : ((a - b : ℕ) : ℤ) = a - b := <span class="k">by</span> <span class="t">push_cast</span> [h]; <span class="t">ring</span></span></code></pre></div>
+<h3 id="s8-7">子类型：Nat.Primes</h3>
+<p><code>grh</code> 证明里有 <code>(d : Nat.Primes)</code> 和 <code>(d : ℕ)</code>。<code>Nat.Primes</code> 是“素数构成的类型”，它是一个<strong>子类型</strong>（subtype）：每个元素是一对“自然数 <span class="math inline">\(p\)</span> + <span class="math inline">\(p\)</span> 是素数的证明”。从 <code>Nat.Primes</code> 到 ℕ 的转换就是取出第一个分量。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20seven%20%3A%20Nat.Primes%20%3A%3D%20%E2%9F%A87%2C%20by%20norm_num%E2%9F%A9%0A%23eval%20%28seven%20%3A%20%E2%84%95%29%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%3A%20%28d%20%3A%20%E2%84%95%29.Prime%20%3A%3D%20d.2%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%3A%202%20%E2%89%A4%20%28d%20%3A%20%E2%84%95%29%20%3A%3D%20d.2.two_le" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> seven : Nat.Primes := ⟨<span class="n">7</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span><span class="ln" data-l="2"><span class="h">#eval</span> (seven : ℕ)</span><span class="ln" data-l="3"><span class="k">example</span> (d : Nat.Primes) : (d : ℕ).Prime := d.<span class="n">2</span></span><span class="ln" data-l="4"><span class="k">example</span> (d : Nat.Primes) : <span class="n">2</span> ≤ (d : ℕ) := d.<span class="n">2</span>.two_le</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ 7</pre></div></div>
+<p><code>d.2</code>（也写作 <code>d.prop</code>）就是“<span class="math inline">\(d\)</span> 是素数”的证明。用 <code>Nat.Primes</code> 作参数，相当于把“<span class="math inline">\(d\)</span> 是素数”这个假设打包进了 <span class="math inline">\(d\)</span> 本身。</p>
+<h3 id="s8-8">同余与 ZMod</h3>
+<p><code>ZMod q</code> 是模 <span class="math inline">\(q\)</span> 的剩余类环 <span class="math inline">\(\mathbb Z/q\mathbb Z\)</span>。把自然数转换到 <code>ZMod q</code> 就是取它的剩余类：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%2817%20%3A%20ZMod%205%29%0A%23eval%20%28%2817%20%3A%20%E2%84%95%29%20%3A%20ZMod%205%29%20%3D%20%28%282%20%3A%20%E2%84%95%29%20%3A%20ZMod%205%29%0Aexample%20%3A%20%2817%20%3A%20%E2%84%95%29%20%E2%89%A1%202%20%5BMOD%205%5D%20%3A%3D%20by%20decide%0A%23check%20%40ZMod.natCast_eq_natCast_iff" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">17</span> : ZMod <span class="n">5</span>)</span><span class="ln" data-l="2"><span class="h">#eval</span> ((<span class="n">17</span> : ℕ) : ZMod <span class="n">5</span>) = ((<span class="n">2</span> : ℕ) : ZMod <span class="n">5</span>)</span><span class="ln" data-l="3"><span class="k">example</span> : (<span class="n">17</span> : ℕ) ≡ <span class="n">2</span> [MOD <span class="n">5</span>] := <span class="k">by</span> <span class="t">decide</span></span><span class="ln" data-l="4"><span class="h">#check</span> @ZMod.natCast_eq_natCast_iff</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 2
+第 2 行 ▸ true
+第 4 行 ▸ ZMod.natCast_eq_natCast_iff : ∀ (a b c : ℕ), ↑a = ↑b ↔ a ≡ b [MOD c]</pre></div></div>
+<p>所以 <code>((d : ℕ) : ZMod q₀) = d₀</code> 和 <code>(d : ℕ) ≡ d₀ [MOD q₀]</code> 说的是同一件事，引理 <code>ZMod.natCast_eq_natCast_iff</code> 在两者之间来回切换。单侧判据的证明开头就做了这个切换：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/Zeros/Criterion.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">have</span> h_mod (d : Primes) (hd : ((d : ℕ) : ZMod q₀) = d₀) : (d : ℕ) ≡ d₀ [MOD q₀] :=</span><span class="ln" data-l="2">    (ZMod.natCast_eq_natCast_iff d d₀ q₀).<span class="n">1</span> hd</span></code></pre></div>
+<p>现在你能逐个符号读懂它了：对每个素数 <span class="math inline">\(d\)</span>，若 <span class="math inline">\(d\)</span> 在 <span class="math inline">\(\mathbb Z/q_0\mathbb Z\)</span> 里的像等于 <span class="math inline">\(d_0\)</span> 的像，则 <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>；证明是那条引理的从左推右方向。</p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>hβρ : β &lt; ρ.re</code>。<code>hβρ.le</code> 的类型是什么？</p>
+<ol type="1">
+<li><code>β ≤ ρ.re</code></li>
+<li><code>ρ.re ≤ β</code></li>
+<li><code>β ≠ ρ.re</code></li>
+<li>报错，<code>.le</code> 只能用于数字</li>
+</ol>
+<p>答案：1。<code>hβρ</code> 的类型是 <code>LT.lt β ρ.re</code>，所以 <code>hβρ.le</code> 是 <code>LT.lt.le hβρ</code>，“小于推出小于等于”。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>structure</code> 打包带名字的字段，字段可以是命题；用 <code>{ 字段 := 值 … }</code> 或 <code>⟨…⟩</code> 构造，用 <code>.字段</code> 取出。</li>
+<li>点记号：<code>e.f</code> 即 <code>T.f e</code>（<code>T</code> 是 <code>e</code> 的类型的名字）；对证明同样适用：<code>h.le</code>、<code>h.symm</code>、<code>h.trans</code>。</li>
+<li><code>namespace</code>/<code>open</code> 管理名字前缀；<code>grh-lean</code> 的定理都在 <code>New</code> 里。</li>
+<li>类型类描述结构（加法、域、序），实例参数 <code>[ ]</code> 由 Lean 在实例库里查找；<code>#synth</code> 查询，<code>inferInstance</code> 取用。</li>
+<li><code>[NeZero N]</code> 即 <span class="math inline">\(N\ne0\)</span>，<code>[Fact p.Prime]</code> 即 <span class="math inline">\(p\)</span> 是素数，<code>.out</code> 取出证明。</li>
+<li>类型转换 <code>(n : ℝ)</code> 显示为 <code>↑n</code>；<code>push_cast</code>、<code>norm_cast</code>、<code>exact_mod_cast</code> 处理它；自然数减法的转换需要额外假设。</li>
+<li><code>Nat.Primes</code> 是素数的子类型，<code>d.2</code> 是素性证明；<code>ZMod q</code> 是剩余类环。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>定义结构 <code>Interval</code>，字段为 <code>lo hi : ℝ</code> 和 <code>le : lo ≤ hi</code>，构造区间 <span class="math inline">\([1,2]\)</span>。</li>
+<li>用点记号写出：<code>h : a ≤ b</code>、<code>h' : b ≤ c</code> 推出 <code>a ≤ c</code> 的证明（提示：<code>h.trans h'</code>）。</li>
+<li>用 <code>#synth</code> 查询 <code>LinearOrder ℝ</code> 和 <code>Field ℚ</code> 的实例。</li>
+<li>证明 <code>example (n m : ℕ) : ((n * m : ℕ) : ℝ) = n * m</code>。</li>
+<li>证明 <code>example (q : ℕ) [NeZero q] : 1 ≤ q</code>。</li>
+<li>用 <code>#eval</code> 计算 <code>(2 : ZMod 7) ^ 3</code> 和 <code>(3 : ZMod 7)⁻¹</code>。后者为什么是 5？</li>
+<li>★ 证明 <code>example (d : Nat.Primes) (h : (d : ℕ) % 8 = 7) : (d : ℕ) ≠ 2</code>。</li>
+</ol>
+</div>
+<h2 id="s8-9">习题提示与答案</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Interval%20where%0A%20%20lo%20%3A%20%E2%84%9D%0A%20%20hi%20%3A%20%E2%84%9D%0A%20%20le%20%3A%20lo%20%E2%89%A4%20hi%0A%0Adef%20I12%20%3A%20Interval%20%3A%3D%20%E2%9F%A81%2C%202%2C%20by%20norm_num%E2%9F%A9%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28h%27%20%3A%20b%20%E2%89%A4%20c%29%20%3A%20a%20%E2%89%A4%20c%20%3A%3D%20h.trans%20h%27%0A%0A%23synth%20LinearOrder%20%E2%84%9D%0A%23synth%20Field%20%E2%84%9A%0A%0Aexample%20%28n%20m%20%3A%20%E2%84%95%29%20%3A%20%28%28n%20%2A%20m%20%3A%20%E2%84%95%29%20%3A%20%E2%84%9D%29%20%3D%20n%20%2A%20m%20%3A%3D%20by%20push_cast%3B%20ring%0A%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%5BNeZero%20q%5D%20%3A%201%20%E2%89%A4%20q%20%3A%3D%20NeZero.one_le%0A%0A%23eval%20%282%20%3A%20ZMod%207%29%20%5E%203%0A%23eval%20%283%20%3A%20ZMod%207%29%E2%81%BB%C2%B9%0A%0Aexample%20%28d%20%3A%20Nat.Primes%29%20%28h%20%3A%20%28d%20%3A%20%E2%84%95%29%20%25%208%20%3D%207%29%20%3A%20%28d%20%3A%20%E2%84%95%29%20%E2%89%A0%202%20%3A%3D%20by%0A%20%20intro%20h2%0A%20%20rw%20%5Bh2%5D%20at%20h%0A%20%20norm_num%20at%20h" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Interval <span class="k">where</span></span><span class="ln" data-l="2">  lo : ℝ</span><span class="ln" data-l="3">  hi : ℝ</span><span class="ln" data-l="4">  le : lo ≤ hi</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">def</span> I12 : Interval := ⟨<span class="n">1</span>, <span class="n">2</span>, <span class="k">by</span> <span class="t">norm_num</span>⟩</span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="k">example</span> (a b c : ℝ) (h : a ≤ b) (h&#x27; : b ≤ c) : a ≤ c := h.<span class="t">trans</span> h&#x27;</span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="h">#synth</span> LinearOrder ℝ</span><span class="ln" data-l="11"><span class="h">#synth</span> Field ℚ</span><span class="ln" data-l="12"> </span><span class="ln" data-l="13"><span class="k">example</span> (n m : ℕ) : ((n * m : ℕ) : ℝ) = n * m := <span class="k">by</span> <span class="t">push_cast</span>; <span class="t">ring</span></span><span class="ln" data-l="14"> </span><span class="ln" data-l="15"><span class="k">example</span> (q : ℕ) [NeZero q] : <span class="n">1</span> ≤ q := NeZero.one_le</span><span class="ln" data-l="16"> </span><span class="ln" data-l="17"><span class="h">#eval</span> (<span class="n">2</span> : ZMod <span class="n">7</span>) ^ <span class="n">3</span></span><span class="ln" data-l="18"><span class="h">#eval</span> (<span class="n">3</span> : ZMod <span class="n">7</span>)⁻¹</span><span class="ln" data-l="19"> </span><span class="ln" data-l="20"><span class="k">example</span> (d : Nat.Primes) (h : (d : ℕ) % <span class="n">8</span> = <span class="n">7</span>) : (d : ℕ) ≠ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="21">  <span class="t">intro</span> h2</span><span class="ln" data-l="22">  <span class="t">rw</span> [h2] <span class="k">at</span> h</span><span class="ln" data-l="23">  <span class="t">norm_num</span> <span class="k">at</span> h</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 10 行 ▸ Real.linearOrder
+第 11 行 ▸ Rat.instField
+第 17 行 ▸ 1
+第 18 行 ▸ 5</pre></div></div>
+<p>第 5 题也可以写 <code>NeZero.pos q</code>（得到 <code>0 &lt; q</code>，在 ℕ 里就是 <code>1 ≤ q</code>）。第 6 题：<span class="math inline">\(3\cdot5=15\equiv1\pmod7\)</span>，所以 <span class="math inline">\(3^{-1}=5\)</span>。<span class="math inline">\(2^3=8\equiv1\)</span>。</p>
+<div class="pn"><a href="ch07.html">← 第 7 章 归纳法与有限求和</a><span></span><a href="ch09.html">第 9 章 Mathlib 的说话方式：命名、搜索与“最终成立” →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

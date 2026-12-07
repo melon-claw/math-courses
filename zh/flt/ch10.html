@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章 L 函数与模性定理 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="cur" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 10 章</div><h1>L 函数与模性定理</h1></div><nav class="ltoc"><a href="#s10-1">10.1 椭圆曲线的 L 函数</a><a href="#s10-2">10.2 模形式的 L 函数与 Hecke 的定理</a><a href="#s10-3">10.3 Eichler–Shimura：从模形式到椭圆曲线</a><a href="#s10-4">10.4 模性定理</a><a href="#s10-5">10.5 为什么这是一个“互反律”</a><a href="#s10-6">10.6 模性 ⇒ 费马：预告</a><a href="#s10-7">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>定义椭圆曲线的 <span class="math inline">\(L\)</span> 函数 <span class="math inline">\(L(E,s)\)</span> 和模形式的 <span class="math inline">\(L\)</span> 函数 <span class="math inline">\(L(f,s)\)</span>，看清它们形状完全相同。</li>
+<li>理解 Hecke 的定理：模形式的 <span class="math inline">\(L\)</span> 函数可以解析延拓并满足函数方程，方法与 Riemann 处理 <span class="math inline">\(\zeta\)</span> 相同。</li>
+<li>理解 Eichler–Shimura 构造：从有理系数的权 2 新形式造出椭圆曲线。</li>
+<li>准确陈述<strong>模性定理</strong>的三种等价形式，知道它的历史（谷山、志村、Weil）以及 Wiles（1995）和 BCDT（2001）分别证明了哪一部分。</li>
+<li>看到模性定理是二次互反律的远房后代，以及它为什么能推出费马大定理。</li>
+</ul>
+<p>前置：第 6 章（<span class="math inline">\(a_p\)</span>、导子）、第 9 章（新形式、Hecke 算子）；<span class="math inline">\(\zeta\)</span> 函数与解析延拓（姊妹教程第 8–10 章）。</p>
+</div>
+<p>第 6 章末尾，曲线 <span class="math inline">\(y^2+y=x^3-x^2\)</span> 的 <span class="math inline">\(a_p\)</span> 与一个水平 11 的模形式的系数逐一相同。本章把这个巧合升格为定理：<strong>每一条</strong>有理椭圆曲线都有这样的模形式伙伴。这就是模性定理，费马大定理是它的推论。</p>
+<h2 id="s10-1">10.1 椭圆曲线的 L 函数</h2>
+<p><span class="math inline">\(\zeta(s)=\prod_p(1-p^{-s})^{-1}\)</span> 把“所有素数”打包成一个函数（姊妹教程第 8 章）。同样，可以把一条椭圆曲线在所有素数处的数据 <span class="math inline">\(a_p\)</span> 打包起来。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（L(E, s)）</span></div>
+<p>设 <span class="math inline">\(E/\Q\)</span> 的导子为 <span class="math inline">\(N\)</span>。定义 <span class="math display">\[L(E,s)=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{1-2s}}\ \prod_{p\mid N}\frac1{1-a_pp^{-s}},\]</span> 其中好素数处 <span class="math inline">\(a_p=p+1-\#\tilde E(\F_p)\)</span>，坏素数处 <span class="math inline">\(a_p\in\{1,-1,0\}\)</span>（分裂乘法型、非分裂乘法型、加法型，第 6 章表 6.1）。</p>
+</div>
+<p>展开成 Dirichlet 级数 <span class="math inline">\(L(E,s)=\sum_{n\ge1}a_nn^{-s}\)</span>。由 Hasse 界 <span class="math inline">\(|a_p|\le2\sqrt p\)</span>，可以证明 <span class="math inline">\(|a_n|\le d(n)\sqrt n\)</span>（<span class="math inline">\(d(n)\)</span> 是因子个数），所以级数在 <span class="math inline">\(\Re s&gt;\frac32\)</span> 绝对收敛。</p>
+<p><strong>为什么好素数的因子长这样？</strong> 第 6 章 6.2 节说，<span class="math inline">\(1-a_pT+pT^2=(1-\alpha T)(1-\bar\alpha T)\)</span> 编码了曲线在所有 <span class="math inline">\(\F_{p^k}\)</span> 上的点数。令 <span class="math inline">\(T=p^{-s}\)</span> 就得到这个因子。所以 <span class="math inline">\(L(E,s)\)</span> 是“在所有素数、所有有限域上数点”的全部信息。</p>
+<div class="widget" data-wid="ch10-bsd"><div class="wcap">交互演示：重做 Birch–Swinnerton-Dyer 的实验：秩 0、1、2、3 的曲线的 ∏ #E(F_p)/p 增长速度<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（BSD 猜想的 L 函数表述）</span></div>
+<p>如果 <span class="math inline">\(L(E,s)\)</span> 能延拓到 <span class="math inline">\(s=1\)</span>，形式地代入得到 <span class="math inline">\(\prod_p\frac{1}{1-a_p/p+1/p}=\prod_p\frac{p}{\#\tilde E(\F_p)}\)</span>。第 7 章的 BSD 猜想说：<span class="math inline">\(L(E,s)\)</span> 在 <span class="math inline">\(s=1\)</span> 处零点的阶等于秩 <span class="math inline">\(r\)</span>。但这里有个问题：Euler 乘积在 <span class="math inline">\(\Re s&gt;\frac32\)</span> 才收敛，<span class="math inline">\(s=1\)</span> 在收敛域外面！<strong>没有解析延拓，BSD 猜想连陈述都没法陈述。</strong>而解析延拓恰好是模性定理的推论（10.2 节）。</p>
+</div>
+<h2 id="s10-2">10.2 模形式的 L 函数与 Hecke 的定理</h2>
+<p>设 <span class="math inline">\(f=\sum a_nq^n\in S_2(\Gamma_0(N))\)</span> 是新形式。定义 <span class="math display">\[L(f,s)=\sum_{n\ge1}\frac{a_n}{n^s}=\prod_{p\nmid N}\frac1{1-a_pp^{-s}+p^{1-2s}}\prod_{p\mid N}\frac1{1-a_pp^{-s}}.\]</span> （Euler 乘积来自第 9 章 9.3 节：特征形式的系数积性、满足素数幂递推。）</p>
+<p><strong>与 <span class="math inline">\(L(E,s)\)</span> 形状完全相同。</strong>模性定理就是说，对每个 <span class="math inline">\(E\)</span>，存在 <span class="math inline">\(f\)</span> 使两者相等。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke，1936）</span></div>
+<p>设 <span class="math inline">\(f\in S_2(\Gamma_0(N))\)</span> 是新形式。令 <span class="math display">\[\Lambda(f,s)=N^{s/2}(2\pi)^{-s}\Gamma(s)L(f,s).\]</span> 则 <span class="math inline">\(\Lambda(f,s)\)</span> 可以延拓为整个复平面上的全纯函数，并满足函数方程 <span class="math display">\[\Lambda(f,s)=\varepsilon\,\Lambda(f,2-s),\qquad\varepsilon=\pm1.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（思路（与 Riemann 的 ζ 完全平行））</span></div>
+<p>关键是 <strong>Mellin 变换</strong>（姊妹教程第 11 章）： <span class="math display">\[\int_0^\infty f(iy)\,y^{s-1}\,dy=\sum_na_n\int_0^\infty e^{-2\pi ny}y^{s-1}dy=(2\pi)^{-s}\Gamma(s)L(f,s).\]</span> 新形式还是 <strong>Atkin–Lehner 对合</strong> <span class="math inline">\(W_N:\tau\mapsto-1/(N\tau)\)</span> 的特征向量：<span class="math inline">\(f(-1/(N\tau))=\varepsilon&#39; N\tau^2f(\tau)\)</span>。把积分拆成 <span class="math inline">\(\int_0^{1/\sqrt N}+\int_{1/\sqrt N}^\infty\)</span>，对第一段做 <span class="math inline">\(y\mapsto1/(Ny)\)</span>，两段都变成在 <span class="math inline">\([1/\sqrt N,\infty)\)</span> 上的积分。由于 <span class="math inline">\(f(iy)\)</span> 在 <span class="math inline">\(y\to\infty\)</span> 时指数衰减（尖点形式），这两个积分对所有 <span class="math inline">\(s\)</span> 都收敛，给出延拓和函数方程。这和 Riemann 用 theta 函数 <span class="math inline">\(\theta(-1/\tau)=\sqrt{\tau/i}\,\theta(\tau)\)</span> 证明 <span class="math inline">\(\zeta\)</span> 的函数方程是同一个技巧（姊妹教程第 10 章）。</p>
+</div>
+<p>函数方程的中心是 <span class="math inline">\(s=1\)</span>，正好是 BSD 关心的点。<span class="math inline">\(\varepsilon=-1\)</span> 时，<span class="math inline">\(\Lambda(f,1)=-\Lambda(f,1)\)</span>，迫使 <span class="math inline">\(L(f,1)=0\)</span>，所以“根数” <span class="math inline">\(\varepsilon\)</span> 预言了秩的奇偶性。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（L(E₁₁, 1)）</span></div>
+<p>对 <span class="math inline">\(f_{11}\)</span>，<span class="math inline">\(\varepsilon=+1\)</span>，用函数方程可以写出快速收敛的级数 <span class="math display">\[L(f,1)=2\sum_{n\ge1}\frac{a_n}{n}e^{-2\pi n/\sqrt N}.\]</span> 取 <span class="math inline">\(N=11\)</span>，求和到 <span class="math inline">\(n=400\)</span> 得 <span class="math inline">\(L(f_{11},1)\approx0.2538418609\)</span>。不为零，与“曲线 <span class="math inline">\(y^2+y=x^3-x^2\)</span> 的秩为 0”一致（BSD 猜想在这里已被证明成立）。</p>
+</div>
+<h2 id="s10-3">10.3 Eichler–Shimura：从模形式到椭圆曲线</h2>
+<p>一个方向是“构造性”的：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Eichler 1954，Shimura 1958–1971）</span></div>
+<p>设 <span class="math inline">\(f\in S_2(\Gamma_0(N))\)</span> 是新形式，所有 <span class="math inline">\(a_n\in\Z\)</span>。则存在导子为 <span class="math inline">\(N\)</span> 的椭圆曲线 <span class="math inline">\(E_f/\Q\)</span>，使得对所有素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(a_p(E_f)=a_p(f)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（构造的思路）</span></div>
+<p>考虑积分 <span class="math display">\[\phi(\tau)=2\pi i\int_{i\infty}^{\tau}f(z)\,dz=\sum_{n\ge1}\frac{a_n}{n}q^n.\]</span> 对 <span class="math inline">\(\gamma\in\Gamma_0(N)\)</span>，<span class="math inline">\(\phi(\gamma\tau)-\phi(\tau)=2\pi i\int_{\tau}^{\gamma\tau}f(z)dz\)</span> 与 <span class="math inline">\(\tau\)</span> 无关（因为 <span class="math inline">\(f(z)dz\)</span> 在 <span class="math inline">\(\Gamma_0(N)\)</span> 下不变，第 8 章 8.2 节），记为 <span class="math inline">\(\Pi(\gamma)\)</span>。这些“周期” <span class="math inline">\(\Pi(\gamma)\)</span> 构成 <span class="math inline">\(\C\)</span> 中的一个格 <span class="math inline">\(\Lambda_f\)</span>。于是 <span class="math inline">\(\phi\)</span> 诱导出映射 <span class="math display">\[X_0(N)\longrightarrow\C/\Lambda_f\cong E_f(\C).\]</span> （第 5 章 5.5 节：复椭圆曲线就是 <span class="math inline">\(\C/\Lambda\)</span>。）Shimura 证明这条曲线可以定义在 <span class="math inline">\(\Q\)</span> 上；Eichler–Shimura 同余关系 <span class="math display">\[T_p=\mathrm{Frob}_p+p\,\mathrm{Frob}_p^{-1}\quad(\text{在 }X_0(N)\bmod p\text{ 上})\]</span> 保证 <span class="math inline">\(a_p(E_f)=a_p(f)\)</span>。</p>
+</div>
+<p>所以<strong>有理系数新形式 → 椭圆曲线</strong>这个方向在 1960 年代就清楚了。模性定理是反方向：<strong>每条椭圆曲线都来自这样的新形式</strong>。</p>
+<h2 id="s10-4">10.4 模性定理</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（模性定理（Taniyama–Shimura–Weil 猜想））</span></div>
+<p>设 <span class="math inline">\(E/\Q\)</span> 是导子为 <span class="math inline">\(N\)</span> 的椭圆曲线。以下等价，并且都成立：</p>
+<ol type="1">
+<li><strong>（系数）</strong> 存在权 2、水平 <span class="math inline">\(N\)</span> 的新形式 <span class="math inline">\(f=\sum a_nq^n\)</span>，使对所有素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(a_p(f)=a_p(E)\)</span>。</li>
+<li><strong>（<span class="math inline">\(L\)</span> 函数）</strong> 存在这样的 <span class="math inline">\(f\)</span> 使 <span class="math inline">\(L(E,s)=L(f,s)\)</span>。</li>
+<li><strong>（几何）</strong> 存在非常值的、定义在 <span class="math inline">\(\Q\)</span> 上的映射 <span class="math inline">\(X_0(N)\to E\)</span>（<strong>模参数化</strong>）。</li>
+</ol>
+<p>（第四种等价形式用 Galois 表示表述，见第 12 章：<span class="math inline">\(\rho_{E,\ell}\cong\rho_{f,\ell}\)</span>。）</p>
+</div>
+<ul>
+<li><strong>1955 年</strong>，谷山丰（Yutaka Taniyama）在东京–日光国际代数数论会议上提出了一组问题，其中一个问的是：椭圆曲线的 <span class="math inline">\(L\)</span> 函数是否能由某种自守形式得到？他的表述并不精确（他考虑的是更一般的自守形式）。谷山于 1958 年去世，年仅 31 岁。</li>
+<li><strong>1960 年代</strong>，志村五郎（Goro Shimura）把问题精确化为“每条有理椭圆曲线都是 <span class="math inline">\(X_0(N)\)</span> 的商”，并在讨论中多次提到这一点。</li>
+<li><strong>1967 年</strong>，André Weil 证明了一个“逆定理”：如果 <span class="math inline">\(L(E,s)\)</span> 和它的所有“扭曲”都有好的函数方程，那么 <span class="math inline">\(E\)</span> 是模的；他还准确地预言了 <span class="math inline">\(N\)</span> 就是导子。这让猜想有了可以检验的形式，西方文献长期称之为“Weil 猜想”或“Taniyama–Weil 猜想”。关于命名的争论（Lang 在 1990 年代曾专门整理过信件）这里不展开，今天一般称为模性定理。</li>
+<li><strong>1995 年</strong>，Wiles（以及 Taylor–Wiles）证明了<strong>半稳定</strong>情形：导子无平方因子时定理成立。这已足够推出费马大定理（Frey 曲线半稳定，第 6 章 6.3 节）。</li>
+<li><strong>1999–2001 年</strong>，Breuil、Conrad、Diamond、Taylor（BCDT）完成了全部情形，最困难的是在 3 处有坏约化的曲线。</li>
+</ul>
+<div class="widget" data-wid="ch10-table"><div class="wcap">交互演示：模性定理的实例：八条小导子的曲线和它们的模形式伙伴，逐个素数比较 a_p<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>导子</th>
+<th>曲线</th>
+<th>模形式（η 乘积，<span class="math inline">\(\eta(\tau)=q^{1/24}\prod(1-q^n)\)</span>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11</td>
+<td><span class="math inline">\(y^2+y=x^3-x^2\)</span></td>
+<td><span class="math inline">\(\eta(\tau)^2\eta(11\tau)^2\)</span></td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><span class="math inline">\(y^2+xy+y=x^3+4x-6\)</span></td>
+<td><span class="math inline">\(\eta(\tau)\eta(2\tau)\eta(7\tau)\eta(14\tau)\)</span></td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td><span class="math inline">\(y^2+xy+y=x^3+x^2-10x-10\)</span></td>
+<td><span class="math inline">\(\eta(\tau)\eta(3\tau)\eta(5\tau)\eta(15\tau)\)</span></td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td><span class="math inline">\(y^2=x^3+x^2+4x+4\)</span></td>
+<td><span class="math inline">\(\eta(2\tau)^2\eta(10\tau)^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td><span class="math inline">\(y^2=x^3-x^2-4x+4\)</span></td>
+<td><span class="math inline">\(\eta(2\tau)\eta(4\tau)\eta(6\tau)\eta(12\tau)\)</span></td>
+</tr>
+<tr class="even">
+<td>27</td>
+<td><span class="math inline">\(y^2+y=x^3-7\)</span></td>
+<td><span class="math inline">\(\eta(3\tau)^2\eta(9\tau)^2\)</span></td>
+</tr>
+<tr class="odd">
+<td>32</td>
+<td><span class="math inline">\(y^2=x^3-x\)</span></td>
+<td><span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2\)</span></td>
+</tr>
+<tr class="even">
+<td>36</td>
+<td><span class="math inline">\(y^2=x^3+1\)</span></td>
+<td><span class="math inline">\(\eta(6\tau)^4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 10.1　八个模性的实例。每一行都已用计算机对 <span class="math inline">\(p&lt;80\)</span> 的所有好素数核对 <span class="math inline">\(a_p\)</span> 相等。注意导子 32 的那一行：<strong>它就是费马 <span class="math inline">\(n=4\)</span> 的曲线 <span class="math inline">\(y^2=x^3-x\)</span></strong>（第 2 章）。</p>
+<h2 id="s10-5">10.5 为什么这是一个“互反律”</h2>
+<p>回到第 1 章 1.7 节：圆 <span class="math inline">\(x^2+y^2=1\)</span> 模 <span class="math inline">\(p\)</span> 的点数是 <span class="math inline">\(p-\chi_{-4}(p)\)</span>，而 <span class="math display">\[\chi_{-4}(p)=\begin{cases}1,&amp;p\equiv1\pmod4\\-1,&amp;p\equiv3\pmod4\end{cases}\]</span> 只依赖 <span class="math inline">\(p\)</span> 模 4。“一个多项式方程模 <span class="math inline">\(p\)</span> 的解数，由 <span class="math inline">\(p\)</span> 模某个数决定”，这类命题叫<strong>互反律</strong>。二次互反律就是说 <span class="math inline">\(x^2\equiv a\pmod p\)</span> 是否有解只依赖 <span class="math inline">\(p\)</span> 模 <span class="math inline">\(4a\)</span>。</p>
+<p>对于椭圆曲线，<span class="math inline">\(a_p\)</span> <strong>不</strong>由 <span class="math inline">\(p\)</span> 模任何数决定（第 6 章的 Sato–Tate 分布表明它们“随机”得多）。那 <span class="math inline">\(a_p\)</span> 由什么决定？模性定理的回答：<strong>由一个模形式决定</strong>。<span class="math inline">\(\chi_{-4}\)</span> 是 <span class="math inline">\(\mathrm{GL}_1\)</span> 上的“自守形式”（Dirichlet 特征），模形式是 <span class="math inline">\(\mathrm{GL}_2\)</span> 上的自守形式。这是 <strong>Langlands 纲领</strong>的一个特例：一切“算术对象”（Galois 表示）的 <span class="math inline">\(L\)</span> 函数都应来自“分析对象”（自守表示）。姊妹教程第 27 章有更完整的鸟瞰。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(\mathrm{GL}_1\)</span></th>
+<th><span class="math inline">\(\mathrm{GL}_2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>算术对象</td>
+<td><span class="math inline">\(x^2+y^2=1\)</span>，<span class="math inline">\(\Q(i)\)</span></td>
+<td>椭圆曲线 <span class="math inline">\(E\)</span></td>
+</tr>
+<tr class="even">
+<td>点数误差</td>
+<td><span class="math inline">\(\chi_{-4}(p)=\pm1\)</span></td>
+<td><span class="math inline">\(a_p(E)\)</span>，<span class="math inline">\(\lvert a_p\rvert\le2\sqrt p\)</span></td>
+</tr>
+<tr class="odd">
+<td>分析对象</td>
+<td>Dirichlet 特征 <span class="math inline">\(\chi_{-4}\)</span></td>
+<td>权 2 新形式 <span class="math inline">\(f\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(L\)</span> 函数</td>
+<td><span class="math inline">\(L(s,\chi_{-4})\)</span></td>
+<td><span class="math inline">\(L(f,s)\)</span></td>
+</tr>
+<tr class="odd">
+<td>定理</td>
+<td>二次互反律（Gauss 1796）</td>
+<td>模性定理（Wiles 1995，BCDT 2001）</td>
+</tr>
+</tbody>
+</table>
+<p>表 10.2　模性定理是 <span class="math inline">\(\mathrm{GL}_2\)</span> 的互反律。</p>
+<h2 id="s10-6">10.6 模性 ⇒ 费马：预告</h2>
+<p>到这里，我们已经能看清费马大定理证明的轮廓（细节在第 13–15 章）：</p>
+<ol type="1">
+<li>假设 <span class="math inline">\(a^p+b^p=c^p\)</span>，<span class="math inline">\(p\ge5\)</span>。</li>
+<li>Frey 曲线 <span class="math inline">\(E:y^2=x(x-a^p)(x+b^p)\)</span> 是半稳定的，导子 <span class="math inline">\(N=\operatorname{rad}(abc)\)</span>（第 6 章）。</li>
+<li><strong>Wiles</strong>：半稳定曲线是模的。所以存在水平 <span class="math inline">\(N\)</span> 的权 2 新形式 <span class="math inline">\(f\)</span>，<span class="math inline">\(a_\ell(f)=a_\ell(E)\)</span>。</li>
+<li><strong>Ribet</strong>：因为 Frey 曲线的判别式 <span class="math inline">\(16(abc)^{2p}\)</span> 几乎是完美的 <span class="math inline">\(p\)</span> 次方，它的“模 <span class="math inline">\(p\)</span> 影子”在每个奇素数 <span class="math inline">\(\ell\mid abc\)</span> 处都“看不出坏约化”。于是存在水平 2 的权 2 新形式 <span class="math inline">\(g\)</span> 与 <span class="math inline">\(f\)</span> 模 <span class="math inline">\(p\)</span> 同余。</li>
+<li><strong>第 9 章</strong>：<span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span>，不存在这样的 <span class="math inline">\(g\)</span>。矛盾。</li>
+</ol>
+<p>第 3 步和第 4 步都需要讨论“模 <span class="math inline">\(p\)</span> 同余”和“影子”，准确的语言是 <strong>Galois 表示</strong>。下一篇就来讲它。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】模性定理（半稳定情形）是 Wiles 证明的主要定理；其余部分（Frey、Serre、Ribet）在 1986 年已经完成，Ribet 定理证明后，费马大定理就等价于“半稳定曲线是模的”这一个命题。</li>
+<li>【标准】Hecke 的解析延拓与 Riemann 的 theta 方法相同：姊妹教程第 10 章（theta 函数与函数方程）、第 11 章（Mellin 变换）。GRH 证明里的 theta 函数在 CM 点的值，和这里的 <span class="math inline">\(f(iy)\)</span> 的 Mellin 变换，是同一套工具。</li>
+<li>【标准】<span class="math inline">\(L(f,s)\)</span> 是 GRH 所讨论的 <span class="math inline">\(L\)</span> 函数家族的成员；对它的“广义黎曼猜想”（零点在 <span class="math inline">\(\Re s=1\)</span> 上）同样未被证明。</li>
+<li>【标准】Langlands 纲领：姊妹教程第 27 章。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><span class="math inline">\(L(E,s)=\prod(1-a_pp^{-s}+p^{1-2s})^{-1}\)</span>（好素数），在 <span class="math inline">\(\Re s&gt;\frac32\)</span> 收敛。</li>
+<li>新形式 <span class="math inline">\(f\)</span> 的 <span class="math inline">\(L(f,s)\)</span> 形状相同；Hecke 用 Mellin 变换证明它可以延拓、满足 <span class="math inline">\(\Lambda(s)=\varepsilon\Lambda(2-s)\)</span>。</li>
+<li>Eichler–Shimura：有理新形式 → 导子相同、<span class="math inline">\(a_p\)</span> 相同的椭圆曲线（积分 <span class="math inline">\(\int f\,dz\)</span> 给出 <span class="math inline">\(X_0(N)\to\C/\Lambda\)</span>）。</li>
+<li>模性定理：每条 <span class="math inline">\(E/\Q\)</span> 都有新形式伙伴；三种等价形式（系数、<span class="math inline">\(L\)</span> 函数、模参数化）。Wiles 1995 证明半稳定情形，BCDT 2001 证明全部。</li>
+<li>模性是 <span class="math inline">\(\mathrm{GL}_2\)</span> 的互反律；它推出 <span class="math inline">\(L(E,s)\)</span> 的解析延拓，使 BSD 有意义。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>写出 <span class="math inline">\(L(E_{11},s)\)</span> 的 Euler 乘积中 <span class="math inline">\(p=2,3,11\)</span> 的因子。</li>
+<li>验证 <span class="math inline">\(1-a_pT+pT^2=(1-\alpha T)(1-\bar\alpha T)\)</span> 时，<span class="math inline">\(\sum_ka_{p^k}T^k=\frac1{1-a_pT+pT^2}\)</span> 的系数满足第 9 章的素数幂递推（<span class="math inline">\(k=2\)</span>）。</li>
+<li>证明 <span class="math inline">\(\int_0^\infty e^{-2\pi ny}y^{s-1}dy=(2\pi n)^{-s}\Gamma(s)\)</span>。</li>
+<li>若 <span class="math inline">\(\varepsilon=-1\)</span>，为什么 <span class="math inline">\(L(f,1)=0\)</span>？</li>
+<li>对表 10.1 中导子 32 的曲线 <span class="math inline">\(y^2=x^3-x\)</span>，验证 <span class="math inline">\(\eta(4\tau)^2\eta(8\tau)^2=q\prod(1-q^{4n})^2(1-q^{8n})^2\)</span> 的 <span class="math inline">\(q^5\)</span>、<span class="math inline">\(q^{13}\)</span> 系数分别等于第 6 章算出的 <span class="math inline">\(a_5=-2\)</span>、<span class="math inline">\(a_{13}=6\)</span>。</li>
+<li>为什么表 10.1 中导子 32、36 的 <span class="math inline">\(\eta\)</span> 乘积只有 <span class="math inline">\(q^{n}\)</span>（<span class="math inline">\(n\equiv1\pmod4\)</span> 或 <span class="math inline">\(n\equiv1\pmod6\)</span>）项？这与 CM 有什么关系？</li>
+<li>★ 证明 Weil 的观察：模参数化 <span class="math inline">\(X_0(N)\to E\)</span> 存在时，<span class="math inline">\(E\)</span> 的导子整除 <span class="math inline">\(N\)</span>。（提示：<span class="math inline">\(X_0(N)\)</span> 在不整除 <span class="math inline">\(N\)</span> 的素数处有好约化。）</li>
+<li>★ 查 LMFDB（lmfdb.org）上曲线 11.a3、37.a1、389.a1 的页面，记录它们的秩和 <span class="math inline">\(L(E,1)\)</span> 的值，并与 BSD 猜想比较。</li>
+</ol>
+</div>
+<h2 id="s10-7">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(p=2\)</span>：<span class="math inline">\((1+2\cdot2^{-s}+2^{1-2s})^{-1}\)</span>；<span class="math inline">\(p=3\)</span>：<span class="math inline">\((1+3^{-s}+3^{1-2s})^{-1}\)</span>；<span class="math inline">\(p=11\)</span>（分裂乘法型，<span class="math inline">\(a_{11}=1\)</span>）：<span class="math inline">\((1-11^{-s})^{-1}\)</span>。</li>
+<li>系数满足 <span class="math inline">\(c_k=a_pc_{k-1}-pc_{k-2}\)</span>，正是权 2 的递推 <span class="math inline">\(a_{p^{k}}=a_pa_{p^{k-1}}-pa_{p^{k-2}}\)</span>。</li>
+<li>令 <span class="math inline">\(t=2\pi ny\)</span>，化为 <span class="math inline">\(\Gamma(s)=\int_0^\infty e^{-t}t^{s-1}dt\)</span>。</li>
+<li>函数方程在 <span class="math inline">\(s=1\)</span> 给出 <span class="math inline">\(\Lambda(1)=-\Lambda(1)\)</span>，<span class="math inline">\(\Lambda(1)=0\)</span>，而 <span class="math inline">\(N^{1/2}(2\pi)^{-1}\Gamma(1)\neq0\)</span>。</li>
+<li>由第 10.4 节演示中导子 32 一行可直接读出。</li>
+<li>CM 曲线的 <span class="math inline">\(a_p\)</span> 在一半素数处为 0；<span class="math inline">\(y^2=x^3-x\)</span> 在 <span class="math inline">\(p\equiv3\pmod4\)</span> 时 <span class="math inline">\(a_p=0\)</span>，<span class="math inline">\(y^2=x^3+1\)</span> 在 <span class="math inline">\(p\equiv2\pmod3\)</span> 时 <span class="math inline">\(a_p=0\)</span>；这些 <span class="math inline">\(\eta\)</span> 乘积是 CM theta 级数（姊妹教程第 23 章 23.8 节）。</li>
+<li>好约化可以沿映射推过去：若 <span class="math inline">\(p\nmid N\)</span>，则 <span class="math inline">\(E\)</span> 是 <span class="math inline">\(X_0(N)\)</span> 的 Jacobian 的商，而后者在 <span class="math inline">\(p\)</span> 处好约化，所以 <span class="math inline">\(E\)</span> 在 <span class="math inline">\(p\)</span> 处好约化。</li>
+<li>11.a3：秩 0，<span class="math inline">\(L\approx0.2538\)</span>；37.a1：秩 1，<span class="math inline">\(L(E,1)=0\)</span>；389.a1：秩 2，<span class="math inline">\(L(E,1)=0\)</span> 且 <span class="math inline">\(L&#39;(E,1)=0\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch09.html">← 第 9 章 同余子群、Hecke 算子与新形式</a><span></span><a href="ch11.html">第 11 章 Galois 群、p 进数与 Frobenius →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch10.js"></script><script>GRHW.mountAll()</script></body></html>

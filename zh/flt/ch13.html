@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 章 Frey 曲线、Serre 猜想与 Ribet 定理 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="cur" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 13 章</div><h1>Frey 曲线、Serre 猜想与 Ribet 定理</h1></div><nav class="ltoc"><a href="#s13-1">13.1 一条不该存在的曲线</a><a href="#s13-2">13.2 Frey 曲线的不变量</a><a href="#s13-3">13.3 Tate 曲线：坏约化处为什么“模 p 不坏”</a><a href="#s13-4">13.4 Serre 的配方：水平与权</a><a href="#s13-5">13.5 Ribet 定理</a><a href="#s13-6">13.6 汇总：费马大定理归结为什么</a><a href="#s13-7">13.7 亲眼看一次降水平</a><a href="#s13-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>把第 5 章的 Frey 型曲线算到底：极小判别式 <span class="math inline">\(\Delta_{\min}=2^{-8}(abc)^{2p}\)</span>，导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span>，半稳定。</li>
+<li>用 Tate 曲线理解一个关键现象：在 <span class="math inline">\(\ell\mid abc\)</span> 处 <span class="math inline">\(E\)</span> 是坏的，但 <span class="math inline">\(E[p]\)</span> 在那里却是<strong>非分歧</strong>的，因为 <span class="math inline">\(p\mid v_\ell(\Delta_{\min})\)</span>。</li>
+<li>读懂 Serre 的“水平与权”配方，算出 Frey 曲线的 <span class="math inline">\(N(\bar\rho)=2\)</span>、<span class="math inline">\(k(\bar\rho)=2\)</span>。</li>
+<li>理解 Ribet 定理（降水平）在说什么、Mazur 原理为什么成立，以及它为什么把费马大定理归结为“半稳定曲线是模的”。</li>
+<li>在真实的“近似费马”等式 <span class="math inline">\(13+3^5=2^8\)</span>、<span class="math inline">\(13^2+7^3=2^9\)</span> 上<strong>亲眼看到</strong>降水平：系数确实落到更低水平的曲线上，模 5 同余。</li>
+</ul>
+<p>前置：第 5 章 5.6 节（Frey 型曲线、判别式），第 7 章 7.4 节（Mazur 定理与 <span class="math inline">\(\bar\rho\)</span> 的不可约性），第 9 章（<span class="math inline">\(\Gamma_0(N)\)</span>、亏格、<span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>），第 11–12 章（分歧、Frobenius、<span class="math inline">\(\bar\rho_{E,p}\)</span>）。</p>
+</div>
+<p>第 12 章结尾，费马大定理被切成两半：(A) Frey 曲线是模的；(B) 一旦是模的，就能把水平从 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 一路降到 2。本章讲 (B)，以及它背后那条曲线。</p>
+<h2 id="s13-1">13.1 一条不该存在的曲线</h2>
+<p>想法的源头有好几处。1970 年代，Hellegouarch 研究过费马方程的解对应的椭圆曲线 <span class="math inline">\(y^2=x(x-a^p)(x+b^p)\)</span> 的挠点。1984 年秋，Gerhard Frey 在 Oberwolfach 的一次报告中提出了新的看法：如果 <span class="math inline">\(a^p+b^p=c^p\)</span> 有非平凡解，这条曲线就“太奇怪了”，奇怪到不可能是模的。于是“谷山–志村猜想 ⇒ 费马大定理”。他的论文发表于 1986 年。</p>
+<p>Frey 的论证并不完整。他用到的那一步，Serre 在 1985 年给 Mestre 的信中精确化了，并把缺口拆成两条猜想，其中一条他称为 <strong><span class="math inline">\(\varepsilon\)</span> 猜想</strong>（epsilon conjecture）。1986 年夏天，Ken Ribet 证明了 <span class="math inline">\(\varepsilon\)</span> 猜想。消息传开后，许多数论学家意识到：费马大定理现在<strong>等价于</strong>一个关于椭圆曲线的主流猜想（的一部分）。Wiles 后来回忆，正是在听到 Ribet 的结果那天，他决定投入这个问题。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么“太奇怪”）</span></div>
+<p>导子（第 6 章）衡量曲线“坏”在哪些素数。Frey 曲线的导子是 <span class="math inline">\(\operatorname{rad}(abc)\)</span>，可能很大；但它的判别式几乎是一个完美的 <span class="math inline">\(2p\)</span> 次方。“坏的程度（判别式的指数）都是 <span class="math inline">\(p\)</span> 的倍数”这件事，模 <span class="math inline">\(p\)</span> 看就等于“完全不坏”。于是它的模 <span class="math inline">\(p\)</span> 影子 <span class="math inline">\(\bar\rho_{E,p}\)</span> 只在 2 处坏。而在水平 2 上，根本没有权 2 的尖点形式可以容纳它。</p>
+</div>
+<h2 id="s13-2">13.2 Frey 曲线的不变量</h2>
+<p>设 <span class="math inline">\(p\ge5\)</span> 是素数，<span class="math inline">\(a,b,c\)</span> 是两两互素的非零整数，<span class="math inline">\(a^p+b^p=c^p\)</span>。适当交换、变号，可以假设 <span class="math display">\[a^p\equiv-1\pmod 4,\qquad b\ \text{为偶数}.\]</span> （三数中恰有一个偶数；把偶数那项挪到 <span class="math inline">\(b\)</span> 的位置，奇数中总有一个 <span class="math inline">\(\equiv-1\pmod4\)</span>，必要时整体变号。）记 <span class="math inline">\(A=a^p\)</span>，<span class="math inline">\(B=b^p\)</span>，<span class="math inline">\(C=c^p\)</span>，<strong>Frey 曲线</strong>是 <span class="math display">\[E:\ y^2=x(x-A)(x+B).\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Frey 曲线的基本性质）</span></div>
+<ol type="1">
+<li><span class="math inline">\(\Delta(E)=16A^2B^2C^2=16\,(abc)^{2p}\)</span>。</li>
+<li><span class="math inline">\(c_4(E)=16\,(A^2+AB+B^2)\)</span>。</li>
+<li>在奇素数 <span class="math inline">\(\ell\mid abc\)</span> 处，<span class="math inline">\(E\)</span> 是<strong>乘法型</strong>约化；在 2 处，换元 <span class="math inline">\(x=4X\)</span>、<span class="math inline">\(y=8Y+4X\)</span> 得到一个整系数的极小模型，也是乘法型约化。</li>
+<li>极小判别式 <span class="math inline">\(\Delta_{\min}=2^{-8}(abc)^{2p}\)</span>，导子 <span class="math inline">\(N_E=\operatorname{rad}(abc)=\prod_{\ell\mid abc}\ell\)</span>。<span class="math inline">\(E\)</span> 是<strong>半稳定</strong>的。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（要点）</span></div>
+<ol type="1">
+<li><p>对 <span class="math inline">\(y^2=f(x)\)</span>，<span class="math inline">\(\Delta=16\cdot\operatorname{disc}(f)\)</span>，而三个根 <span class="math inline">\(0,A,-B\)</span> 的差是 <span class="math inline">\(A,B,A+B=C\)</span>，所以 <span class="math inline">\(\operatorname{disc}(f)=(ABC)^2\)</span>。</p></li>
+<li><p>乘法型约化的判据（第 6 章）：<span class="math inline">\(\ell\mid\Delta\)</span> 但 <span class="math inline">\(\ell\nmid c_4\)</span>。若奇素数 <span class="math inline">\(\ell\mid A\)</span>，则 <span class="math inline">\(A^2+AB+B^2\equiv B^2\not\equiv0\)</span>；<span class="math inline">\(\ell\mid B\)</span>、<span class="math inline">\(\ell\mid C\)</span> 同理（<span class="math inline">\(A^2+AB+B^2=C^2-AB\)</span>）。所以 <span class="math inline">\(\ell\nmid c_4\)</span>。在 2 处需要用到 <span class="math inline">\(A\equiv-1\pmod4\)</span> 和 <span class="math inline">\(32\mid B\)</span>（<span class="math inline">\(p\ge5\)</span> 时 <span class="math inline">\(2^5\mid b^p\)</span>），代入换元后系数都是整数，且新的 <span class="math inline">\(c_4\)</span> 是奇数。</p></li>
+<li><p>换元 <span class="math inline">\(x=4X\)</span> 让判别式除以 <span class="math inline">\(4^6=2^{12}\)</span>，所以 <span class="math inline">\(\Delta_{\min}=16(abc)^{2p}/2^{12}=2^{-8}(abc)^{2p}\)</span>。半稳定曲线的导子就是坏素数之积。</p></li>
+</ol>
+</div>
+<p>于是对每个素数 <span class="math inline">\(\ell\mid abc\)</span>： <span class="math display">\[v_\ell(\Delta_{\min})=\begin{cases}2p\,v_\ell(abc), &amp; \ell\ \text{奇},\\ 2p\,v_2(b)-8, &amp; \ell=2.\end{cases}\]</span> 奇素数处的指数是 <span class="math inline">\(p\)</span> 的倍数；2 处的指数<strong>不是</strong>（因为 <span class="math inline">\(p\nmid8\)</span>）。这一行就是整个论证的种子。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（把同样的配方用到真实的等式上）</span></div>
+<p>费马方程无解，但“近似”的等式很多。只要 <span class="math inline">\(A+B=C\)</span> 互素、偶数项被 32 整除，同样的曲线 <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> 仍然半稳定，<span class="math inline">\(v_\ell(\Delta_{\min})=2v_\ell(ABC)\)</span>（<span class="math inline">\(\ell\)</span> 奇），<span class="math inline">\(v_2(\Delta_{\min})=2v_2(ABC)-8\)</span>。</p>
+<ul>
+<li><span class="math inline">\(13+3^5=2^8\)</span>：<span class="math inline">\(v_{13}=2\)</span>，<span class="math inline">\(v_3=10\)</span>，<span class="math inline">\(v_2=16-8=8\)</span>。导子 <span class="math inline">\(2\cdot3\cdot13=78\)</span>。</li>
+<li><span class="math inline">\(13^2+7^3=2^9\)</span>：<span class="math inline">\(v_{13}=4\)</span>，<span class="math inline">\(v_7=6\)</span>，<span class="math inline">\(v_2=18-8=10\)</span>。导子 <span class="math inline">\(2\cdot7\cdot13=182\)</span>。</li>
+<li><span class="math inline">\(139+2^{11}=3^7\)</span>：<span class="math inline">\(v_{139}=2\)</span>，<span class="math inline">\(v_2=14\)</span>，<span class="math inline">\(v_3=14\)</span>。导子 <span class="math inline">\(2\cdot3\cdot139=834\)</span>。</li>
+</ul>
+<p>注意哪些指数恰好是 5 或 7 的倍数，下面马上要用。</p>
+</div>
+<div class="widget" data-wid="ch13-frey"><div class="wcap">交互演示：Frey 曲线计算器：选一个互素等式 A + B = C（偶数项被 32 整除）和素数 p，看每个坏素数处 v_ℓ(Δ_min) 是否被 p 整除、Ribet 能把水平降到多少；对已验证的例子，比较 a_q 与低水平曲线的 a_q 模 p<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s13-3">13.3 Tate 曲线：坏约化处为什么“模 p 不坏”</h2>
+<p>设 <span class="math inline">\(E\)</span> 在素数 <span class="math inline">\(\ell\)</span> 处是乘法型约化。Tate（1959 年的手稿，后来 Roquette 等整理）发现，在 <span class="math inline">\(\ell\)</span> 进数域上，这样的曲线可以写成乘法群模掉一个格： <span class="math display">\[E(\bar\Q_\ell)\ \cong\ \bar\Q_\ell^{\times}/q_E^{\Z}\qquad(\text{可能需要先做一个二次扭转}),\]</span> 其中 <span class="math inline">\(q_E\in\Q_\ell\)</span> 是一个 <span class="math inline">\(\ell\)</span> 进数，满足 <span class="math inline">\(v_\ell(q_E)=v_\ell(\Delta_{\min})\)</span>。这和复数上 <span class="math inline">\(E(\C)\cong\C/(\Z+\Z\tau)\cong\C^\times/q^{\Z}\)</span>（<span class="math inline">\(q=e^{2\pi i\tau}\)</span>，第 5、8 章）是同一个图像：复数上有两个周期，<span class="math inline">\(\ell\)</span> 进上只剩一个“乘法周期” <span class="math inline">\(q_E\)</span>。</p>
+<p>在这个模型里，<span class="math inline">\(p\)</span> 阶点很好写：<span class="math inline">\(u\in\bar\Q_\ell^\times\)</span> 满足 <span class="math inline">\(u^p\in q_E^{\Z}\)</span>。它们由两类生成：</p>
+<ul>
+<li><span class="math inline">\(p\)</span> 次单位根 <span class="math inline">\(\zeta_p\)</span>（满足 <span class="math inline">\(u^p=1\)</span>）；</li>
+<li><span class="math inline">\(q_E\)</span> 的 <span class="math inline">\(p\)</span> 次方根 <span class="math inline">\(q_E^{1/p}\)</span>（满足 <span class="math inline">\(u^p=q_E\)</span>）。</li>
+</ul>
+<p>所以 <span class="math inline">\(E[p]\)</span> 是由 <span class="math inline">\(\zeta_p\)</span> 和 <span class="math inline">\(q_E^{1/p}\)</span> 张成的。取这组基，Galois 群作用的矩阵是 <span class="math display">\[\bar\rho_{E,p}\big|_{G_{\Q_\ell}}\sim\begin{pmatrix}\chi_p&amp;*\\0&amp;1\end{pmatrix},\]</span> 其中 <span class="math inline">\(\chi_p\)</span> 是模 <span class="math inline">\(p\)</span> 分圆特征（第 11 章），右上角的 <span class="math inline">\(*\)</span> 记录 <span class="math inline">\(\sigma\)</span> 如何移动 <span class="math inline">\(q_E^{1/p}\)</span>。</p>
+<p>现在问：设 <span class="math inline">\(\ell\ne p\)</span>，这个表示在 <span class="math inline">\(\ell\)</span> 处分歧吗？</p>
+<ul>
+<li><span class="math inline">\(\chi_p\)</span> 在 <span class="math inline">\(\ell\ne p\)</span> 处非分歧（<span class="math inline">\(\Q(\zeta_p)\)</span> 只在 <span class="math inline">\(p\)</span> 处分歧）。</li>
+<li>写 <span class="math inline">\(q_E=u\cdot\ell^{n}\)</span>，<span class="math inline">\(u\)</span> 是 <span class="math inline">\(\ell\)</span> 进单位，<span class="math inline">\(n=v_\ell(\Delta_{\min})\)</span>。<span class="math inline">\(u^{1/p}\)</span> 生成非分歧扩张（<span class="math inline">\(\ell\ne p\)</span> 时，单位的 <span class="math inline">\(p\)</span> 次方根不引起分歧）；而 <span class="math inline">\(\ell^{n/p}\)</span> 是否“需要开根”取决于 <span class="math inline">\(p\)</span> 是否整除 <span class="math inline">\(n\)</span>。</li>
+</ul>
+<div class="box thm"><div class="bl">定理<span class="bt">（Frey–Serre 的关键观察）</span></div>
+<p>设 <span class="math inline">\(E\)</span> 在 <span class="math inline">\(\ell\ne p\)</span> 处是乘法型约化。则 <span class="math inline">\(\bar\rho_{E,p}\)</span> 在 <span class="math inline">\(\ell\)</span> 处非分歧，当且仅当 <span class="math inline">\(p\mid v_\ell(\Delta_{\min})\)</span>。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（类比）</span></div>
+<p><span class="math inline">\(\Q_\ell(\sqrt[p]{\ell^{7}})\)</span> 是分歧的（要把 <span class="math inline">\(\ell\)</span> 开 <span class="math inline">\(p\)</span> 次方，<span class="math inline">\(p\nmid 7\)</span>），而 <span class="math inline">\(\Q_\ell(\sqrt[p]{\ell^{2p}})=\Q_\ell\)</span> 什么都没加。Frey 曲线在奇素数 <span class="math inline">\(\ell\mid abc\)</span> 处的 <span class="math inline">\(q_E\)</span> 就是后一种：它的赋值 <span class="math inline">\(2p\,v_\ell(abc)\)</span> 是 <span class="math inline">\(p\)</span> 的倍数。</p>
+</div>
+<p>这个判据同时解释了 Frey 曲线的另外两处：</p>
+<ul>
+<li><strong>在 2 处</strong>：<span class="math inline">\(v_2(\Delta_{\min})=2p\,v_2(b)-8\)</span> 不被 <span class="math inline">\(p\)</span> 整除，所以 <span class="math inline">\(\bar\rho\)</span> 在 2 处<strong>分歧</strong>。2 留在水平里。</li>
+<li><strong>在 <span class="math inline">\(p\)</span> 本身</strong>：<span class="math inline">\(\ell=p\)</span> 时“非分歧”不再是合适的概念（<span class="math inline">\(\chi_p\)</span> 本身在 <span class="math inline">\(p\)</span> 处就分歧），取而代之的是 <strong>有限平坦</strong>：<span class="math inline">\(E[p]\)</span> 在 <span class="math inline">\(p\)</span> 处来自一个有限平坦群概形。对乘法型约化，判据同样是 <span class="math inline">\(p\mid v_p(\Delta_{\min})\)</span>；好约化时自动成立。Frey 曲线两种情况都满足。</li>
+</ul>
+<h2 id="s13-4">13.4 Serre 的配方：水平与权</h2>
+<p>Serre 1987 年的论文给每个不可约、奇的 <span class="math inline">\(\bar\rho:G_\Q\to\mathrm{GL}_2(\bar\F_p)\)</span> 指定了一个水平 <span class="math inline">\(N(\bar\rho)\)</span> 和权 <span class="math inline">\(k(\bar\rho)\)</span>（第 12 章 12.6 节）。对来自半稳定椭圆曲线的 <span class="math inline">\(\bar\rho=\bar\rho_{E,p}\)</span>，配方特别简单：</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>量</th>
+<th>定义（半稳定 <span class="math inline">\(E\)</span>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(N(\bar\rho)\)</span></td>
+<td><span class="math inline">\(\prod\ell\)</span>，取遍 <span class="math inline">\(\ell\ne p\)</span> 且 <span class="math inline">\(\ell\mid N_E\)</span>、<span class="math inline">\(p\nmid v_\ell(\Delta_{\min})\)</span> 的素数</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(k(\bar\rho)\)</span></td>
+<td><span class="math inline">\(2\)</span>，若 <span class="math inline">\(p\nmid N_E\)</span> 或 <span class="math inline">\(p\mid v_p(\Delta_{\min})\)</span>；否则 <span class="math inline">\(p+1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>对 Frey 曲线：奇素数全部被去掉，2 保留，<span class="math inline">\(p\)</span> 处有限平坦。所以 <span class="math display">\[N(\bar\rho_{E,p})=2,\qquad k(\bar\rho_{E,p})=2.\]</span></p>
+<p>强 Serre 猜想说 <span class="math inline">\(\bar\rho\)</span> 来自 <span class="math inline">\(S_2(\Gamma_0(2))\)</span> 中的新形式。第 9 章算过 <span class="math inline">\(X_0(2)\)</span> 的亏格为 0，<span class="math inline">\(\dim S_2(\Gamma_0(2))=0\)</span>。一个空空间里不可能有新形式。这就是第 12 章 Serre 论证的全部细节。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（权 p + 1 与“水平 p”）</span></div>
+<p>若 <span class="math inline">\(p\mid N_E\)</span> 但 <span class="math inline">\(p\nmid v_p(\Delta_{\min})\)</span>，Serre 的配方把 <span class="math inline">\(p\)</span> 从水平里拿掉、但把权升到 <span class="math inline">\(p+1\)</span>。在只允许权 2 的语言里，这等于“<span class="math inline">\(p\)</span> 必须留在水平里”。所以如果只看权 2 新形式，实际降到的水平是 <span class="math display">\[N&#39;=\prod_{\ell\mid N_E,\ p\nmid v_\ell(\Delta_{\min})}\ell\qquad(\text{这里 } \ell=p \text{ 也按同一规则}).\]</span> 本章的交互演示按这个规则计算。用它检验了 <span class="math inline">\(C&lt;3000\)</span> 的全部合格等式与 <span class="math inline">\(p=5,7,11,13\)</span>：降下来的水平从来不会落到亏格 0 的 <span class="math inline">\(N\)</span> 上，这正是 Mazur 定理（<span class="math inline">\(\bar\rho\)</span> 不可约）与 Ribet 定理合起来的预言。</p>
+</div>
+<h2 id="s13-5">13.5 Ribet 定理</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（Ribet（1986 年证明，1990 年发表于 Inventiones））</span></div>
+<p>设 <span class="math inline">\(f\)</span> 是权 2、水平 <span class="math inline">\(N\)</span> 的新形式，<span class="math inline">\(\bar\rho=\bar\rho_{f,p}\)</span> 不可约。设素数 <span class="math inline">\(q\,\|\,N\)</span> 且 <span class="math inline">\(\bar\rho\)</span> 在 <span class="math inline">\(q\)</span> 处“没有理由出现”（<span class="math inline">\(q\ne p\)</span> 时：非分歧；<span class="math inline">\(q=p\)</span> 时：有限平坦）。则存在权 2、水平 <span class="math inline">\(N/q\)</span> 的新形式 <span class="math inline">\(g\)</span>，使 <span class="math inline">\(\bar\rho_{g,p}\cong\bar\rho\)</span>。</p>
+</div>
+<p>（定理在技术上有若干分情况的条件，例如 <span class="math inline">\(q\equiv1\pmod p\)</span> 的情形需要额外处理。对 Frey 曲线这些条件都能满足，反复使用可以去掉全部奇素数。我们只讲思路。）</p>
+<p><strong>Mazur 原理（容易的情形）。</strong> 在水平 <span class="math inline">\(N=qM\)</span> 上，一个 <span class="math inline">\(q\)</span>-新形式的 Galois 表示在 <span class="math inline">\(q\)</span> 处的形状与 Tate 曲线相同：<span class="math inline">\(\begin{pmatrix}\chi_p\varepsilon&amp;*\\0&amp;\varepsilon\end{pmatrix}\)</span>，<span class="math inline">\(\varepsilon\)</span> 是非分歧的二次特征，<span class="math inline">\(\varepsilon(\mathrm{Frob}_q)=a_q=\pm1\)</span>。“<span class="math inline">\(\bar\rho\)</span> 在 <span class="math inline">\(q\)</span> 处非分歧”就是说右上角的 <span class="math inline">\(*\)</span> 在惯性群上消失。Mazur 用 <span class="math inline">\(J_0(qM)\)</span> 在 <span class="math inline">\(q\)</span> 处的 Néron 模型（它的“分量群”与“特征群”）证明：当 <span class="math inline">\(q\not\equiv1\pmod p\)</span> 时，这样的 <span class="math inline">\(\bar\rho\)</span> 必然已经出现在来自水平 <span class="math inline">\(M\)</span> 的“<span class="math inline">\(q\)</span>-旧”部分里。这是降水平最初、也最简单的版本，称为 <strong>Mazur 原理</strong>。</p>
+<p>反方向的“升水平”也有简单的判据（Ribet）：水平 <span class="math inline">\(M\)</span> 的 <span class="math inline">\(g\)</span> 在 <span class="math inline">\(q\nmid Mp\)</span> 处满足 <span class="math inline">\(a_q(g)\equiv\pm(1+q)\pmod p\)</span> 时，存在水平 <span class="math inline">\(qM\)</span> 的 <span class="math inline">\(q\)</span>-新形式与它模 <span class="math inline">\(p\)</span> 同余。这和 13.7 节的例子正好对得上：<span class="math inline">\(E_{26}\)</span> 的 <span class="math inline">\(a_3=1\)</span>，而 <span class="math inline">\(1\equiv-(1+3)\pmod 5\)</span>。</p>
+<p><strong>Ribet 的关键创新（困难的情形）。</strong> 当 <span class="math inline">\(q\equiv1\pmod p\)</span> 时，上述论证失效。Ribet 引入了第二种几何：<strong>Shimura 曲线</strong>（四元数代数的单位群作用在上半平面上），并比较三种对象的“坏约化”：</p>
+<ul>
+<li>模曲线 <span class="math inline">\(X_0(qM)\)</span> 在 <span class="math inline">\(q\)</span> 处的约化：两条 <span class="math inline">\(X_0(M)\)</span> 交于超奇异点（Deligne–Rapoport）；</li>
+<li>Shimura 曲线在另一个素数 <span class="math inline">\(r\)</span> 处的约化（Čerednik–Drinfeld）；</li>
+<li>二者的组合数据都由同一个“超奇异点集合上的函数”描述。</li>
+</ul>
+<p>这个“在两种曲线之间搬运同余”的技巧，加上 <strong>Ihara 引理</strong>（退化映射 <span class="math inline">\(J_0(M)^2\to J_0(qM)\)</span> 的核只有 Eisenstein 部分），使 Ribet 能在 <span class="math inline">\(q\equiv1\pmod p\)</span> 时也把 <span class="math inline">\(q\)</span> 去掉。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（一个流传很广的故事）</span></div>
+<p>Ribet 回忆：他在伯克利的一家咖啡馆向 Mazur 讲自己卡在什么地方，Mazur 说“你不是已经做完了吗？只要再加上一点 <span class="math inline">\(\Gamma_0(M)\)</span> 结构就行”。Ribet 回去一看，果然如此。这个故事常被用来说明：关键的想法有时离终点只差一句话，但那一句话要由对的人说出来。</p>
+</div>
+<h2 id="s13-6">13.6 汇总：费马大定理归结为什么</h2>
+<p>假设 <span class="math inline">\(a^p+b^p=c^p\)</span>，<span class="math inline">\(p\ge5\)</span>。Frey 曲线 <span class="math inline">\(E\)</span> 半稳定，导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span>。</p>
+<ol type="1">
+<li><strong>（Mazur，第 7 章）</strong> <span class="math inline">\(\bar\rho_{E,p}\)</span> 不可约。</li>
+<li><strong>（待证：Wiles）</strong> <span class="math inline">\(E\)</span> 是模的：存在权 2、水平 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 的新形式 <span class="math inline">\(f\)</span>，<span class="math inline">\(\rho_{f,p}\cong\rho_{E,p}\)</span>。</li>
+<li><strong>（Ribet，本章）</strong> 逐个去掉 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 中的奇素数（每个都满足 <span class="math inline">\(p\mid v_\ell(\Delta_{\min})\)</span>），得到水平 2 的新形式 <span class="math inline">\(g\)</span>。</li>
+<li><strong>（第 9 章）</strong> <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>，矛盾。</li>
+</ol>
+<p>所以：<strong>半稳定椭圆曲线都是模的 ⇒ 费马大定理（对 <span class="math inline">\(p\ge5\)</span>）</strong>；<span class="math inline">\(n=4\)</span> 和 <span class="math inline">\(p=3\)</span> 由第 2、3 章处理。Wiles 只需要证明半稳定的情形，这也是他论文标题“Modular elliptic curves and Fermat’s Last Theorem”中“半稳定”的来历（第 14 章）。</p>
+<div class="widget" data-wid="ch13-ladder"><div class="wcap">交互演示：降水平的阶梯：从导子出发，一次去掉一个满足 p | v_ℓ(Δ_min) 的素数，每一步显示 X₀(N) 的亏格（= dim S₂(Γ₀(N))）；“假想的费马解”模式下，阶梯落到 N = 2，那里亏格为 0<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s13-7">13.7 亲眼看一次降水平</h2>
+<p>前面的例子 <span class="math inline">\(13+3^5=2^8\)</span> 取 <span class="math inline">\(p=5\)</span>：<span class="math inline">\(v_3(\Delta_{\min})=10\)</span> 被 5 整除，<span class="math inline">\(v_2=8\)</span>、<span class="math inline">\(v_{13}=2\)</span> 不被整除。所以 Ribet 预言：Frey 曲线 <span class="math inline">\(y^2=x(x-13)(x+243)\)</span>（导子 78）的 <span class="math inline">\(\bar\rho_{E,5}\)</span> 来自<strong>水平 26</strong> 的新形式。</p>
+<p>水平 26 上恰好有椭圆曲线，例如 <span class="math display">\[E_{26}:\ y^2+xy+y=x^3-5x-8,\qquad\Delta=-2^3\cdot13^3.\]</span> 逐个比较 <span class="math inline">\(a_q\)</span>（<span class="math inline">\(q\nmid 78\)</span>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(q\)</span></th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+<th>29</th>
+<th>31</th>
+<th>37</th>
+<th>41</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_q\)</span>（Frey，导子 78）</td>
+<td>2</td>
+<td>4</td>
+<td>−4</td>
+<td>2</td>
+<td>−8</td>
+<td>0</td>
+<td>6</td>
+<td>−4</td>
+<td>−2</td>
+<td>−10</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(a_q(E_{26})\)</span></td>
+<td>−3</td>
+<td>−1</td>
+<td>6</td>
+<td>−3</td>
+<td>2</td>
+<td>0</td>
+<td>6</td>
+<td>−4</td>
+<td>−7</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>差</td>
+<td>5</td>
+<td>5</td>
+<td>−10</td>
+<td>5</td>
+<td>−10</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>−10</td>
+</tr>
+</tbody>
+</table>
+<p>同样，<span class="math inline">\(13^2+7^3=2^9\)</span> 取 <span class="math inline">\(p=5\)</span>：<span class="math inline">\(v_2=10\)</span> 被 5 整除，于是水平从 182 降到 91。曲线 <span class="math inline">\(y^2+y=x^3+x\)</span>（<span class="math inline">\(\Delta=-91\)</span>，导子 91）的 <span class="math inline">\(a_q\)</span> 与 Frey 曲线模 5 同余，也对 <span class="math inline">\(q&lt;400\)</span> 全部验证过。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（降到的不一定是有理曲线）</span></div>
+<p><span class="math inline">\(139+2^{11}=3^7\)</span>、<span class="math inline">\(p=7\)</span> 时，水平从 834 降到 139。水平 139 上的有理椭圆曲线 <span class="math inline">\(y^2+xy=x^3+x^2-3x-4\)</span>（<span class="math inline">\(\Delta=-139\)</span>）并<strong>不</strong>与之模 7 同余（直接计算可见），而 <span class="math inline">\(\dim S_2(\Gamma_0(139))=11\)</span>，空间里还有许多系数不是有理数的新形式。Ribet 定理只保证存在一个水平 139 的新形式，它的系数可以落在一个更大的数域里，同余是对该数域中某个素理想而言的。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】Frey 曲线的极小模型与导子：Silverman《椭圆曲线的算术》、Diamond–Shurman 第 9 章。</li>
+<li>【标准】Ribet, <em>On modular representations of Gal(Q̄/Q) arising from modular forms</em>, Invent. Math. 100 (1990)。Mazur 原理见 Mazur 1977 年 Eisenstein 理想论文（第 7 章已用其另一半：有理挠点定理）。</li>
+<li>【GRH 对照】GRH 证明里也有“只在模某个数时消失”的现象：Theorem C 的整性论证说“一个非零整数的绝对值至少为 1”，这里则是“一个不被 <span class="math inline">\(p\)</span> 整除的指数使表示分歧”。两者都是把一个<strong>整数性</strong>事实变成不可逾越的障碍（姊妹教程第 21、28 章）。</li>
+<li>【标准】形式化：Anthropic 的 Lean 证明沿 Darmon–Diamond–Taylor 的路线，其中“Frey 曲线 + Ribet + Mazur”这一段需要 Tate 曲线、Néron 模型、Jacobian 的约化等大量基础设施（第 17 章）。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>Frey 曲线 <span class="math inline">\(y^2=x(x-a^p)(x+b^p)\)</span>：半稳定，导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span>，<span class="math inline">\(\Delta_{\min}=2^{-8}(abc)^{2p}\)</span>。</li>
+<li>Tate 曲线：乘法型约化处 <span class="math inline">\(\bar\rho_{E,p}\)</span> 非分歧 <span class="math inline">\(\iff p\mid v_\ell(\Delta_{\min})\)</span>；所以 Frey 曲线的 <span class="math inline">\(\bar\rho\)</span> 只在 2 处分歧。</li>
+<li>Serre 配方：<span class="math inline">\(N(\bar\rho)=2\)</span>，<span class="math inline">\(k(\bar\rho)=2\)</span>；<span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>。</li>
+<li>Ribet：不可约的模 <span class="math inline">\(\bar\rho\)</span> 在 <span class="math inline">\(q\)</span> 处非分歧，就能把 <span class="math inline">\(q\)</span> 从水平里去掉（Mazur 原理 + Shimura 曲线 + Ihara 引理）。</li>
+<li>结论：半稳定模性 ⇒ FLT。在真实等式 <span class="math inline">\(13+3^5=2^8\)</span> 上，导子 78 的 Frey 曲线模 5 同余于导子 26 的曲线。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>验证 <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> 的三个根之差是 <span class="math inline">\(A,B,C\)</span>，从而 <span class="math inline">\(\Delta=16(ABC)^2\)</span>。</li>
+<li>设奇素数 <span class="math inline">\(\ell\mid B\)</span>。证明 <span class="math inline">\(\ell\nmid A^2+AB+B^2\)</span>。</li>
+<li>对 <span class="math inline">\(13+3^5=2^8\)</span> 写出 <span class="math inline">\(v_\ell(\Delta_{\min})\)</span>（<span class="math inline">\(\ell=2,3,13\)</span>），并对 <span class="math inline">\(p=5,7\)</span> 分别算出 Ribet 降到的水平 <span class="math inline">\(N&#39;\)</span>。</li>
+<li>为什么 Frey 曲线在 2 处的指数 <span class="math inline">\(2p\,v_2(b)-8\)</span> 永远不是 <span class="math inline">\(p\)</span> 的倍数？</li>
+<li>解释 <span class="math inline">\(\Q_\ell(\sqrt[p]{\ell^{n}})/\Q_\ell\)</span>（<span class="math inline">\(\ell\ne p\)</span>）在 <span class="math inline">\(p\mid n\)</span> 时是平凡扩张，在 <span class="math inline">\(p\nmid n\)</span> 时分歧。</li>
+<li>用第 9 章的亏格公式验证 <span class="math inline">\(g(X_0(26))=2\)</span>、<span class="math inline">\(g(X_0(78))=11\)</span>。</li>
+<li>★ 用交互演示找一个等式和 <span class="math inline">\(p\)</span>，使降水平去掉两个不同的素数。</li>
+<li>★ 若 Frey 曲线只在 <span class="math inline">\(p=3\)</span> 上考虑，<span class="math inline">\(\bar\rho_{E,3}\)</span> 可能可约。说明为什么这时 Ribet 定理不能用，并回忆 <span class="math inline">\(n=3\)</span> 是怎么单独处理的（第 3 章）。</li>
+</ol>
+</div>
+<h2 id="s13-8">习题提示与答案</h2>
+<ol type="1">
+<li>根为 <span class="math inline">\(0,A,-B\)</span>：<span class="math inline">\(A-0=A\)</span>，<span class="math inline">\(0-(-B)=B\)</span>，<span class="math inline">\(A-(-B)=C\)</span>。<span class="math inline">\(\operatorname{disc}=\prod(\text{差})^2\)</span>，再乘 16。</li>
+<li><span class="math inline">\(A^2+AB+B^2\equiv A^2\pmod\ell\)</span>，而 <span class="math inline">\(\gcd(A,B)=1\)</span>。</li>
+<li><span class="math inline">\(v_2=8\)</span>，<span class="math inline">\(v_3=10\)</span>，<span class="math inline">\(v_{13}=2\)</span>。<span class="math inline">\(p=5\)</span>：去掉 3，<span class="math inline">\(N&#39;=26\)</span>。<span class="math inline">\(p=7\)</span>：一个都去不掉，<span class="math inline">\(N&#39;=78\)</span>。</li>
+<li><span class="math inline">\(2p\,v_2(b)-8\equiv-8\pmod p\)</span>，而 <span class="math inline">\(p\ge5\)</span> 不整除 8。</li>
+<li><span class="math inline">\(p\mid n\)</span> 时 <span class="math inline">\(\ell^{n/p}\in\Q_\ell\)</span>；<span class="math inline">\(p\nmid n\)</span> 时新根的赋值是 <span class="math inline">\(n/p\notin\Z\)</span>，必须扩大赋值群，即分歧。</li>
+<li><span class="math inline">\(N=26=2\cdot13\)</span>：<span class="math inline">\(\mu=26\cdot\frac32\cdot\frac{14}{13}=42\)</span>；<span class="math inline">\(\nu_2=\prod_{q\mid N}\bigl(1+(\tfrac{-4}{q})\bigr)=1\cdot2=2\)</span>；<span class="math inline">\(\nu_3=\bigl(1+(\tfrac{-3}{2})\bigr)\bigl(1+(\tfrac{-3}{13})\bigr)=0\)</span>；尖点数 <span class="math inline">\(\nu_\infty=\sum_{d\mid26}\varphi(\gcd(d,26/d))=4\)</span>。<span class="math inline">\(g=1+\frac{42}{12}-\frac24-0-\frac42=2\)</span>。<span class="math inline">\(N=78\)</span>：<span class="math inline">\(\mu=168\)</span>，<span class="math inline">\(\nu_2=0\)</span>（因子 <span class="math inline">\(1+(\frac{-4}{3})=0\)</span>），<span class="math inline">\(\nu_3=0\)</span>，<span class="math inline">\(\nu_\infty=8\)</span>，<span class="math inline">\(g=1+14-4=11\)</span>。</li>
+<li>例如 <span class="math inline">\(243+269=512\)</span>（<span class="math inline">\(3^5+269=2^9\)</span>），<span class="math inline">\(p=5\)</span>：<span class="math inline">\(v_3=10\)</span>、<span class="math inline">\(v_2=10\)</span>，同时去掉 2 和 3，水平 1614 降到 269。又如 <span class="math inline">\(139+2^{11}=3^7\)</span>，<span class="math inline">\(p=7\)</span>：去掉 2 和 3。</li>
+<li>Ribet 定理需要 <span class="math inline">\(\bar\rho\)</span> 不可约；Mazur 的不可约性只对 <span class="math inline">\(p\ge5\)</span> 成立。<span class="math inline">\(n=3\)</span> 用 Euler 在 <span class="math inline">\(\Z[\omega]\)</span> 中的无穷递降。 :::</li>
+</ol>
+<div class="pn"><a href="ch12.html">← 第 12 章 椭圆曲线与模形式的 Galois 表示</a><span></span><a href="ch14.html">第 14 章 Wiles：形变环、Hecke 代数与 R = T →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch13.js"></script><script>GRHW.mountAll()</script></body></html>

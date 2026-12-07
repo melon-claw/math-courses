@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 模 p 约化、点数 a_p 与 Hasse 界 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="cur" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 6 章</div><h1>模 p 约化、点数 a_p 与 Hasse 界</h1></div><nav class="ltoc"><a href="#s6-1">6.1 有限域上的椭圆曲线</a><a href="#s6-2">6.2 点数公式与 a_p</a><a href="#s6-3">6.3 坏约化、导子与半稳定</a><a href="#s6-4">6.4 <span class="math inline">\(a_p\)</span> 的统计：Sato–Tate 与 CM</a><a href="#s6-5">6.5 一个惊人的巧合</a><a href="#s6-6">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>把椭圆曲线“模 <span class="math inline">\(p\)</span>”，在有限域 <span class="math inline">\(\F_p\)</span> 上数点，并定义整个证明的核心数据 <span class="math inline">\(a_p=p+1-\#E(\F_p)\)</span>。</li>
+<li>用 Legendre 符号把点数写成一个求和，并理解 Hasse 界 <span class="math inline">\(|a_p|\le2\sqrt p\)</span> 的含义：它是“曲线上的黎曼猜想”。</li>
+<li>区分好约化和坏约化（乘法型、加法型），定义<strong>导子</strong>和<strong>半稳定</strong>。这两个概念是 Wiles 定理的前提。</li>
+<li>看到 <span class="math inline">\(a_p\)</span> 的统计规律（Sato–Tate 分布与 CM 曲线的例外），并在曲线 <span class="math inline">\(y^2+y=x^3-x^2\)</span> 上发现一个惊人的巧合，它是第 10 章模性定理的预告。</li>
+</ul>
+<p>前置：第 5 章；第 1 章 1.7 节（模 <span class="math inline">\(p\)</span> 数点）；同余与 Legendre 符号（姊妹教程第 5、7 章）。</p>
+</div>
+<p>费马方程的现代证明从头到尾都在比较两串整数：椭圆曲线的 <span class="math inline">\(a_p\)</span> 和模形式的 Fourier 系数 <span class="math inline">\(a_p\)</span>。本章定义第一串。</p>
+<h2 id="s6-1">6.1 有限域上的椭圆曲线</h2>
+<p><span class="math inline">\(\F_p=\Z/p\Z\)</span> 是 <span class="math inline">\(p\)</span> 个元素的域：可以加减乘，也可以除以非零元。第 5 章的一切公式（判别式、弦切法）只用到加减乘除，所以在 <span class="math inline">\(\F_p\)</span> 上同样有意义，只要 <span class="math inline">\(p\ne2,3\)</span>（<span class="math inline">\(p=2,3\)</span> 时要用一般 Weierstrass 方程）且 <span class="math inline">\(\Delta\not\equiv0\pmod p\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（模 p 约化）</span></div>
+<p>设 <span class="math inline">\(E:y^2=x^3+ax+b\)</span>，<span class="math inline">\(a,b\in\Z\)</span>。把系数模 <span class="math inline">\(p\)</span> 得到 <span class="math inline">\(\F_p\)</span> 上的曲线 <span class="math inline">\(\tilde E\)</span>。若 <span class="math inline">\(p\nmid\Delta\)</span>，<span class="math inline">\(\tilde E\)</span> 仍是椭圆曲线，称 <span class="math inline">\(E\)</span> 在 <span class="math inline">\(p\)</span> 处有<strong>好约化</strong>（good reduction）。此时 <span class="math inline">\(\tilde E(\F_p)\)</span>（含无穷远点 <span class="math inline">\(O\)</span>）是一个有限交换群。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（y² = x³ + 2x + 2 模 17）</span></div>
+<p><span class="math inline">\(\Delta=-16(32+108)=-2240=-2^6\cdot5\cdot7\)</span>，<span class="math inline">\(17\nmid\Delta\)</span>，好约化。逐个检查 <span class="math inline">\(x=0,\dots,16\)</span>，数出 18 个仿射点，加上 <span class="math inline">\(O\)</span> 共 19 个。19 是素数，所以这个群是循环群 <span class="math inline">\(\Z/19\)</span>，任何非零点都是生成元，比如 <span class="math inline">\(G=(5,1)\)</span>：<span class="math inline">\(5^3+10+2=137=8\cdot17+1\equiv1=1^2\)</span>。✓（这个例子在后量子密码课程第四册里用来演示椭圆曲线密码。）</p>
+</div>
+<div class="widget" data-wid="ch06-grid"><div class="wcap">交互演示：在 p × p 的格子里画出 y² ≡ x³ + ax + b (mod p) 的点：拖动 p、a、b，看点数和 a_p<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s6-2">6.2 点数公式与 a_p</h2>
+<p>对每个 <span class="math inline">\(x\in\F_p\)</span>，满足 <span class="math inline">\(y^2=f(x)\)</span>（<span class="math inline">\(f(x)=x^3+ax+b\)</span>）的 <span class="math inline">\(y\)</span> 的个数是 <span class="math display">\[1+\Big(\frac{f(x)}{p}\Big)=\begin{cases}2,&amp; f(x)\text{ 是非零平方},\\ 1,&amp; f(x)=0,\\ 0,&amp; f(x)\text{ 不是平方}.\end{cases}\]</span> （<span class="math inline">\(\left(\frac{\cdot}{p}\right)\)</span> 是 Legendre 符号，姊妹教程第 7 章。）对所有 <span class="math inline">\(x\)</span> 求和，再加上 <span class="math inline">\(O\)</span>： <span class="math display">\[\#\tilde E(\F_p)=1+\sum_{x\in\F_p}\Big(1+\Big(\frac{f(x)}p\Big)\Big)=p+1+\sum_{x\in\F_p}\Big(\frac{f(x)}p\Big).\]</span></p>
+<div class="box def"><div class="bl">定义<span class="bt">（a_p）</span></div>
+<p>对好约化的素数 <span class="math inline">\(p\)</span>， <span class="math display">\[a_p(E)=p+1-\#\tilde E(\F_p)=-\sum_{x\in\F_p}\Big(\frac{x^3+ax+b}p\Big).\]</span></p>
+</div>
+<p>“<span class="math inline">\(p+1\)</span>”是期望值：如果 <span class="math inline">\(f(x)\)</span> 是平方与非平方的机会各一半，每个 <span class="math inline">\(x\)</span> 平均贡献 1 个点，再加 <span class="math inline">\(O\)</span>。<span class="math inline">\(a_p\)</span> 是<strong>偏离期望的误差</strong>。和第 1 章 1.7 节对比：圆的误差 <span class="math inline">\(p-\#=\chi_{-4}(p)=\pm1\)</span>，非常规则；椭圆曲线的误差 <span class="math inline">\(a_p\)</span> 看起来杂乱得多。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hasse，1933）</span></div>
+<p>对好约化的素数 <span class="math inline">\(p\)</span>， <span class="math display">\[|a_p|\le2\sqrt p.\]</span></p>
+</div>
+<p>如果 <span class="math inline">\(\left(\frac{f(x)}p\right)\)</span> 像独立的随机 <span class="math inline">\(\pm1\)</span>，它们的和大约是 <span class="math inline">\(\sqrt p\)</span> 量级（随机游走）。Hasse 定理说：这个和<strong>永远不会</strong>超过 <span class="math inline">\(2\sqrt p\)</span>。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么叫“曲线上的黎曼猜想”）</span></div>
+<p>对 <span class="math inline">\(\F_p\)</span> 上的曲线，可以定义一个 zeta 函数，统计它在 <span class="math inline">\(\F_p,\F_{p^2},\F_{p^3},\dots\)</span> 上的点数。对椭圆曲线，它等于 <span class="math display">\[Z(T)=\frac{1-a_pT+pT^2}{(1-T)(1-pT)}.\]</span> 分子 <span class="math inline">\(1-a_pT+pT^2\)</span> 的两个根 <span class="math inline">\(\alpha^{-1},\bar\alpha^{-1}\)</span> 满足 <span class="math inline">\(\alpha+\bar\alpha=a_p\)</span>，<span class="math inline">\(\alpha\bar\alpha=p\)</span>。Hasse 界 <span class="math inline">\(|a_p|\le2\sqrt p\)</span> 等价于判别式 <span class="math inline">\(a_p^2-4p\le0\)</span>，即 <span class="math inline">\(\alpha,\bar\alpha\)</span> 是复共轭且 <span class="math inline">\(|\alpha|=\sqrt p\)</span>。把 <span class="math inline">\(T=p^{-s}\)</span> 代入，这恰好是说“所有零点都在 <span class="math inline">\(\Re s=\tfrac12\)</span> 上”。Weil（1948）推广到所有曲线，Deligne（1974）推广到所有代数簇。</p>
+<p>这是黎曼猜想家族中<strong>已经被证明</strong>的成员。姊妹教程（GRH）讨论的是这个家族里最难、在数域上的那一员。</p>
+</div>
+<p>由 <span class="math inline">\(\alpha\)</span> 还可以算出 <span class="math inline">\(\F_{p^k}\)</span> 上的点数：<span class="math inline">\(\#\tilde E(\F_{p^k})=p^k+1-\alpha^k-\bar\alpha^k\)</span>。所以<strong>一个整数 <span class="math inline">\(a_p\)</span> 就决定了曲线在所有 <span class="math inline">\(\F_{p^k}\)</span> 上的点数</strong>。这是 <span class="math inline">\(a_p\)</span> 如此重要的原因之一；第 12 章会把 <span class="math inline">\(\alpha,\bar\alpha\)</span> 解释为 Frobenius 映射的两个特征值。</p>
+<h2 id="s6-3">6.3 坏约化、导子与半稳定</h2>
+<p>当 <span class="math inline">\(p\mid\Delta\)</span> 时，模 <span class="math inline">\(p\)</span> 后的曲线有一个奇点。奇点有两种：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>奇点</th>
+<th>例子</th>
+<th><span class="math inline">\(a_p\)</span> 的定义值</th>
+<th>导子指数 <span class="math inline">\(f_p\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>好约化</td>
+<td>无</td>
+<td></td>
+<td><span class="math inline">\(p+1-\#\tilde E(\F_p)\)</span></td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>乘法型（multiplicative）</td>
+<td>结点（自交，两条切线）</td>
+<td><span class="math inline">\(y^2=x^3+x^2\)</span></td>
+<td>分裂 <span class="math inline">\(+1\)</span>，非分裂 <span class="math inline">\(-1\)</span></td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>加法型（additive）</td>
+<td>尖点（一条切线）</td>
+<td><span class="math inline">\(y^2=x^3\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\ge2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 6.1　约化类型。“分裂”指结点处的两条切线的斜率在 <span class="math inline">\(\F_p\)</span> 中。</p>
+<p>有一个陷阱：同一条曲线有许多方程。<span class="math inline">\(y^2=x^3+ax+b\)</span> 做变量替换 <span class="math inline">\(x\mapsto u^2x\)</span>，<span class="math inline">\(y\mapsto u^3y\)</span> 得到 <span class="math inline">\(y^2=x^3+u^{-4}ax+u^{-6}b\)</span>，判别式变成 <span class="math inline">\(u^{-12}\Delta\)</span>。必须先选一个让 <span class="math inline">\(\Delta\)</span> 尽可能小的<strong>极小模型</strong>，再谈约化类型。比如 <span class="math inline">\(y^2=x^3+16\)</span> 的 <span class="math inline">\(\Delta=-2^{12}\cdot3^3\)</span> 看似在 2 处很坏，换成一般 Weierstrass 方程 <span class="math inline">\(y^2+y=x^3\)</span> 后 <span class="math inline">\(\Delta=-27\)</span>，在 2 处是好约化。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（导子与半稳定）</span></div>
+<p>椭圆曲线 <span class="math inline">\(E/\Q\)</span> 的<strong>导子</strong>（conductor）是 <span class="math display">\[N_E=\prod_{p\text{ 坏}}p^{f_p},\]</span> 其中乘法型 <span class="math inline">\(f_p=1\)</span>，加法型 <span class="math inline">\(f_p\ge2\)</span>（<span class="math inline">\(p\ge5\)</span> 时 <span class="math inline">\(f_p=2\)</span>；<span class="math inline">\(p=2,3\)</span> 时可以更大，最多 <span class="math inline">\(2^8\)</span>、<span class="math inline">\(3^5\)</span>）。若 <span class="math inline">\(E\)</span> 没有加法型约化，即 <span class="math inline">\(N_E\)</span> 无平方因子，称 <span class="math inline">\(E\)</span> 是<strong>半稳定的</strong>（semistable）。</p>
+</div>
+<p>导子是比判别式更“本质”的量：它只记录哪些素数坏、坏到什么程度，而不受模型的影响。在第 10 章，导子 <span class="math inline">\(N_E\)</span> 将等于对应模形式的<strong>水平</strong>（level）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Frey 曲线是半稳定的）</span></div>
+<p>设 <span class="math inline">\(a^p+b^p=c^p\)</span>，<span class="math inline">\(p\ge5\)</span>，<span class="math inline">\(a,b,c\)</span> 两两互素，并适当排列和变号使 <span class="math inline">\(a\equiv-1\pmod4\)</span>、<span class="math inline">\(b\)</span> 为偶数。则 Frey 曲线 <span class="math inline">\(y^2=x(x-a^p)(x+b^p)\)</span> 是半稳定的，导子为 <span class="math display">\[N=\prod_{\ell\mid abc}\ell=\operatorname{rad}(abc).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（思路）</span></div>
+<p>对奇素数 <span class="math inline">\(\ell\mid abc\)</span>：三个根 <span class="math inline">\(0,a^p,-b^p\)</span> 中恰有两个模 <span class="math inline">\(\ell\)</span> 相同（因为 <span class="math inline">\(a,b,c\)</span> 两两互素，<span class="math inline">\(\ell\)</span> 只整除其中一个），模 <span class="math inline">\(\ell\)</span> 后三次式有一个二重根而非三重根，所以是结点：乘法型。对 <span class="math inline">\(\ell=2\)</span>：需要换到一般 Weierstrass 方程（用 <span class="math inline">\(a\equiv-1\pmod4\)</span>、<span class="math inline">\(32\mid b^p\)</span> 的条件），可以验证在 2 处也是乘法型。对 <span class="math inline">\(\ell\nmid abc\)</span>：<span class="math inline">\(\Delta=16(abc)^{2p}\)</span> 不被 <span class="math inline">\(\ell\)</span> 整除（<span class="math inline">\(\ell\)</span> 为奇数），好约化。</p>
+</div>
+<p><strong>半稳定</strong>这个词将在第 14 章再次出现：Wiles 1994 年证明的正是“所有半稳定椭圆曲线都是模的”。他不需要证明所有椭圆曲线都是模的（那要到 2001 年），因为 Frey 曲线恰好是半稳定的。</p>
+<h2 id="s6-4">6.4 <span class="math inline">\(a_p\)</span> 的统计：Sato–Tate 与 CM</h2>
+<p>把 <span class="math inline">\(a_p\)</span> 规范化为 <span class="math inline">\(a_p/(2\sqrt p)\in[-1,1]\)</span>，写成 <span class="math inline">\(\cos\theta_p\)</span>（<span class="math inline">\(\theta_p\in[0,\pi]\)</span>）。<span class="math inline">\(\theta_p\)</span> 如何分布？</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Sato–Tate（Clozel、Harris、Shepherd-Barron、Taylor 等，2008–2011））</span></div>
+<p>若 <span class="math inline">\(E/\Q\)</span> 没有复乘（non-CM），则当 <span class="math inline">\(p\)</span> 跑遍素数时，<span class="math inline">\(\theta_p\)</span> 在 <span class="math inline">\([0,\pi]\)</span> 上按密度 <span class="math display">\[\frac2\pi\sin^2\theta\,d\theta\]</span> 等分布。</p>
+</div>
+<p>这个分布中间高、两头低：<span class="math inline">\(a_p\)</span> 很少贴近 <span class="math inline">\(\pm2\sqrt p\)</span>。证明使用了 Wiles 的模性提升方法的强大推广（主要作者之一 Richard Taylor 正是第 15 章 Taylor–Wiles 中的 Taylor）。</p>
+<p><strong>有复乘</strong>（complex multiplication，CM）的曲线是例外。例如：</p>
+<ul>
+<li><span class="math inline">\(y^2=x^3-x\)</span>（<span class="math inline">\(j=1728\)</span>，有自同态 <span class="math inline">\((x,y)\mapsto(-x,iy)\)</span>）：<span class="math inline">\(p\equiv3\pmod4\)</span> 时 <span class="math inline">\(a_p=0\)</span>；<span class="math inline">\(p\equiv1\pmod4\)</span> 时，写 <span class="math inline">\(p=s^2+t^2\)</span>（<span class="math inline">\(s\)</span> 奇），则 <span class="math inline">\(a_p=\pm2s\)</span>。例如 <span class="math inline">\(5=1^2+2^2\)</span>，<span class="math inline">\(a_5=-2\)</span>；<span class="math inline">\(13=3^2+2^2\)</span>，<span class="math inline">\(a_{13}=6\)</span>；<span class="math inline">\(29=5^2+2^2\)</span>，<span class="math inline">\(a_{29}=-10\)</span>。这又是第 1 章“两平方和”与 <span class="math inline">\(\Z[i]\)</span> 的世界。</li>
+<li><span class="math inline">\(y^2=x^3+17\)</span>（<span class="math inline">\(j=0\)</span>，有自同态 <span class="math inline">\((x,y)\mapsto(\omega x,y)\)</span>）：<span class="math inline">\(p\equiv2\pmod3\)</span> 时 <span class="math inline">\(a_p=0\)</span>；这是第 3 章 <span class="math inline">\(\Z[\omega]\)</span> 的世界。</li>
+</ul>
+<p>CM 曲线的 <span class="math inline">\(a_p\)</span> 由 Hecke 特征（姊妹教程第 23 章 23.8 节的 CM theta 级数）完全描述，这是 Deuring 在 1950 年代证明的；它们是最早被知道是“模的”的椭圆曲线。</p>
+<div class="widget" data-wid="ch06-hasse"><div class="wcap">交互演示：对几条曲线画出 a_p 与 Hasse 包络 ±2√p，并统计 a_p/(2√p) 的分布：比较 Sato–Tate 与 CM<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s6-5">6.5 一个惊人的巧合</h2>
+<p>考虑曲线 <span class="math display">\[E_{11}:\ y^2+y=x^3-x^2.\]</span> 它的判别式是 <span class="math inline">\(-11\)</span>，只在 11 处坏（乘法型），导子 <span class="math inline">\(N=11\)</span>。这是导子最小的椭圆曲线之一。数点得到：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>2</th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+<th>29</th>
+<th>31</th>
+<th>37</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a_p(E_{11})\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>现在完全换一个话题。展开无穷乘积 <span class="math display">\[q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2=q-2q^2-q^3+2q^4+q^5+2q^6-2q^7-2q^9-2q^{10}+q^{11}-2q^{12}+4q^{13}+\cdots\]</span> 看 <span class="math inline">\(q^p\)</span> 的系数： <span class="math display">\[-2,\ -1,\ 1,\ -2,\ 1,\ 4,\ -2,\ 0,\ -1,\ 0,\ 7,\ 3,\ \dots\]</span> <strong>一模一样！</strong>（两行数据都已用计算机核对到 <span class="math inline">\(p=37\)</span>；下面的演示可以核对到上千。）</p>
+<p>左边是一条曲线模 <span class="math inline">\(p\)</span> 的点数，纯粹的代数与数论；右边是一个由 Euler 式无穷乘积定义的幂级数，看起来与曲线毫无关系。这个幂级数是一个<strong>水平 11、权 2 的模形式</strong>（第 8–9 章）。模性定理（第 10 章）断言：<strong>每条</strong>椭圆曲线都有这样一个“影子”模形式，其系数就是曲线的 <span class="math inline">\(a_p\)</span>，其水平就是曲线的导子。Eichler（1954）首先发现了这个例子。</p>
+<div class="widget" data-wid="ch06-eta"><div class="wcap">交互演示：并排比较：曲线 y² + y = x³ − x² 模 p 的 a_p 与 q∏(1−qⁿ)²(1−q¹¹ⁿ)² 的系数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】<span class="math inline">\(a_p\)</span> 是整个证明的“货币”：模性定理说 <span class="math inline">\(a_p(E)=a_p(f)\)</span>；Galois 表示把 <span class="math inline">\(a_p\)</span> 解释为 Frobenius 的迹（第 12 章）；Ribet 降水平和 Wiles 的 R = T 都是关于“<span class="math inline">\(a_p\)</span> 模 <span class="math inline">\(p\)</span> 的同余”的定理。</li>
+<li>【标准】半稳定与导子：Wiles 的定理只针对半稳定曲线；Frey 曲线的导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 是第 13 章降水平的起点（把 <span class="math inline">\(\ell\mid abc\)</span>、<span class="math inline">\(\ell\ne2\)</span> 一个个降掉，只剩 2）。</li>
+<li>【标准】Hasse 界是“有限域上的黎曼猜想”。在 GRH 证明里，姊妹教程第 26 章讲到的 Galois 表示的权、以及第 27 章 Langlands 纲领中的 Ramanujan 猜想，都是这一界的推广。后量子密码课程第四册第 21 章也讲过 Hasse 界在 ECC 中的用途。</li>
+<li>【标准】Sato–Tate 定理的证明使用了 Taylor–Wiles 方法的后继者（自守提升定理），这条线在第 15 章讲。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>好约化：<span class="math inline">\(p\nmid\Delta\)</span>（极小模型）；<span class="math inline">\(a_p=p+1-\#\tilde E(\F_p)=-\sum_x\left(\frac{f(x)}p\right)\)</span>。</li>
+<li>Hasse：<span class="math inline">\(|a_p|\le2\sqrt p\)</span>，等价于曲线 zeta 函数的黎曼猜想；一个 <span class="math inline">\(a_p\)</span> 决定所有 <span class="math inline">\(\F_{p^k}\)</span> 上的点数。</li>
+<li>坏约化分乘法型（<span class="math inline">\(f_p=1\)</span>，<span class="math inline">\(a_p=\pm1\)</span>）和加法型（<span class="math inline">\(f_p\ge2\)</span>，<span class="math inline">\(a_p=0\)</span>）；导子 <span class="math inline">\(N_E=\prod p^{f_p}\)</span>；半稳定 ⇔ <span class="math inline">\(N_E\)</span> 无平方因子。</li>
+<li>Frey 曲线半稳定，导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span>。</li>
+<li>非 CM 曲线的 <span class="math inline">\(a_p\)</span> 服从 Sato–Tate 分布；CM 曲线一半的 <span class="math inline">\(a_p\)</span> 为 0。</li>
+<li><span class="math inline">\(y^2+y=x^3-x^2\)</span> 的 <span class="math inline">\(a_p\)</span> 与 <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> 的系数完全一致：模性定理的第一个例子。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>手算 <span class="math inline">\(y^2=x^3+2x+2\)</span> 模 17 的全部仿射点，确认共 18 个。</li>
+<li>对 <span class="math inline">\(y^2=x^3-x\)</span>，计算 <span class="math inline">\(a_3,a_5,a_7\)</span>，并验证 <span class="math inline">\(a_5=-2\)</span>。</li>
+<li>证明：若 <span class="math inline">\(p\equiv3\pmod4\)</span>，则 <span class="math inline">\(y^2=x^3-x\)</span> 的 <span class="math inline">\(a_p=0\)</span>。（提示：<span class="math inline">\(f(-x)=-f(x)\)</span>，而 <span class="math inline">\(\left(\frac{-1}p\right)=-1\)</span>，所以 <span class="math inline">\(x\)</span> 与 <span class="math inline">\(-x\)</span> 的贡献互相抵消。）</li>
+<li>证明：若 <span class="math inline">\(p\equiv2\pmod3\)</span>，则 <span class="math inline">\(y^2=x^3+17\)</span> 的 <span class="math inline">\(a_p=0\)</span>。（提示：<span class="math inline">\(x\mapsto x^3\)</span> 是 <span class="math inline">\(\F_p\)</span> 上的双射。）</li>
+<li>用 <span class="math inline">\(\alpha+\bar\alpha=a_p\)</span>、<span class="math inline">\(\alpha\bar\alpha=p\)</span> 计算 <span class="math inline">\(y^2=x^3+2x+2\)</span> 在 <span class="math inline">\(\F_{17^2}\)</span> 上的点数。</li>
+<li>曲线 <span class="math inline">\(y^2=x^3-x\)</span> 在哪些素数处坏约化？导子是多少（提示：答案是 32；2 处的计算需要一般方程，可以查 LMFDB）？它半稳定吗？</li>
+<li>★ 证明 6.3 节中“<span class="math inline">\(\ell\)</span> 为奇素数、<span class="math inline">\(\ell\mid abc\)</span> 时，Frey 曲线模 <span class="math inline">\(\ell\)</span> 有结点而非尖点”。</li>
+<li>★ 展开 <span class="math inline">\(q\prod_{n\ge1}(1-q^n)^2(1-q^{11n})^2\)</span> 到 <span class="math inline">\(q^{13}\)</span>，核对 6.5 节的系数。</li>
+</ol>
+</div>
+<h2 id="s6-6">习题提示与答案</h2>
+<ol type="1">
+<li>平方剩余模 17：<span class="math inline">\(\{0,1,2,4,8,9,13,15,16\}\)</span>。逐个计算 <span class="math inline">\(f(x)=x^3+2x+2\bmod17\)</span>，有 9 个 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(f(x)\)</span> 是非零平方，每个贡献 2 个点，共 18 个（没有 <span class="math inline">\(f(x)=0\)</span> 的 <span class="math inline">\(x\)</span>）。</li>
+<li><span class="math inline">\(a_3=0\)</span>，<span class="math inline">\(a_5=-2\)</span>，<span class="math inline">\(a_7=0\)</span>。<span class="math inline">\(p=5\)</span>：<span class="math inline">\(f(x)=x^3-x\)</span> 在 <span class="math inline">\(x=0,1,2,3,4\)</span> 取 <span class="math inline">\(0,0,1,4,0\)</span>，点为 <span class="math inline">\((0,0),(1,0),(4,0),(2,\pm1),(3,\pm2)\)</span>，共 7 个仿射点，加 <span class="math inline">\(O\)</span> 为 8，<span class="math inline">\(a_5=6-8=-2\)</span>。</li>
+<li><span class="math inline">\(\left(\frac{f(-x)}p\right)=\left(\frac{-1}p\right)\left(\frac{f(x)}p\right)=-\left(\frac{f(x)}p\right)\)</span>，求和为 0。</li>
+<li><span class="math inline">\(x^3+17\)</span> 随 <span class="math inline">\(x\)</span> 跑遍 <span class="math inline">\(\F_p\)</span> 也跑遍 <span class="math inline">\(\F_p\)</span>，所以 <span class="math inline">\(\sum_x\left(\frac{x^3+17}p\right)=\sum_u\left(\frac up\right)=0\)</span>。</li>
+<li><span class="math inline">\(a_{17}=17+1-19=-1\)</span>。<span class="math inline">\(\alpha^2+\bar\alpha^2=a_p^2-2p=1-34=-33\)</span>，点数 <span class="math inline">\(=289+1+33=323=17\cdot19\)</span>。</li>
+<li><span class="math inline">\(\Delta=64\)</span>，只在 2 处坏，导子 <span class="math inline">\(32=2^5\)</span>，不是半稳定（2 处是加法型）。</li>
+<li>若 <span class="math inline">\(\ell\mid a\)</span>（<span class="math inline">\(\ell\nmid bc\)</span>），三个根 <span class="math inline">\(0,a^p,-b^p\)</span> 模 <span class="math inline">\(\ell\)</span> 为 <span class="math inline">\(0,0,-b^p\)</span>，后者非零（因为 <span class="math inline">\(\ell\nmid b\)</span>），所以恰好二重根，是结点。<span class="math inline">\(\ell\mid b\)</span> 或 <span class="math inline">\(\ell\mid c\)</span> 同理（<span class="math inline">\(\ell\mid c\)</span> 时 <span class="math inline">\(a^p\equiv-b^p\)</span>）。</li>
+<li>见 6.5 节演示，或用计算机逐项相乘。</li>
+</ol>
+<div class="pn"><a href="ch05.html">← 第 5 章 椭圆曲线与弦切法群律</a><span></span><a href="ch07.html">第 7 章 有理点的结构：Mordell、挠点与 Mazur →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch06.js"></script><script>GRHW.mountAll()</script></body></html>

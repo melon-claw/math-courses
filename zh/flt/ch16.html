@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 16 章 全证明回放 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="cur" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 16 章</div><h1>全证明回放</h1></div><nav class="ltoc"><a href="#s16-1">16.1 第一步：只需处理 n = 4 和奇素数</a><a href="#s16-2">16.2 第二步：用假想的解造曲线</a><a href="#s16-3">16.3 第三步：E 是模的</a><a href="#s16-4">16.4 第四步：把水平降到 2</a><a href="#s16-5">16.5 第五步：矛盾</a><a href="#s16-6">16.6 黑箱清单</a><a href="#s16-7">16.7 这个证明“证明了什么”</a><a href="#s16-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>从上到下把整个证明重新走一遍：每一步是什么定理、谁证明的、在本书哪一章。</li>
+<li>看清依赖关系：哪些是 1980 年代以前就有的“地基”，哪些是为费马大定理新造的。</li>
+<li>列出证明中被当作“黑箱”的大定理，理解为什么 Annals 上的 129 页背后是数千页的基础。</li>
+<li>为第 17 章的形式化做准备：机器要检查的，正是这张依赖图上的每一个节点。</li>
+</ul>
+</div>
+<p>前面十五章是自下而上搭起来的。本章反过来，从结论出发，一层层往下拆。</p>
+<h2 id="s16-1">16.1 第一步：只需处理 n = 4 和奇素数</h2>
+<p>费马大定理：<span class="math inline">\(n\ge3\)</span> 时 <span class="math inline">\(x^n+y^n=z^n\)</span> 没有正整数解。</p>
+<p>若 <span class="math inline">\(n\)</span> 有解，则 <span class="math inline">\(n\)</span> 的每个因子 <span class="math inline">\(d\ge3\)</span> 也有解：<span class="math inline">\((x^{n/d})^d+(y^{n/d})^d=(z^{n/d})^d\)</span>。每个 <span class="math inline">\(n\ge3\)</span> 要么被 4 整除，要么被某个奇素数 <span class="math inline">\(p\)</span> 整除。所以只需证明：</p>
+<ul>
+<li><span class="math inline">\(n=4\)</span>：Fermat 本人的无穷递降（第 2 章），实际上证明了更强的 <span class="math inline">\(x^4+y^4=z^2\)</span> 无解。</li>
+<li><span class="math inline">\(n=3\)</span>：Euler（1770 年，证明有缺陷，后被补全），在 <span class="math inline">\(\Z[\omega]\)</span> 中递降（第 3 章）。</li>
+<li><span class="math inline">\(n=p\ge5\)</span>：本书第 5–15 章的全部内容。</li>
+</ul>
+<p>（<span class="math inline">\(p=5,7\)</span> 以及所有正则素数也有经典证明（第 4 章），但现代证明对所有 <span class="math inline">\(p\ge5\)</span> 一视同仁。）</p>
+<div class="widget" data-wid="ch16-route"><div class="wcap">交互演示：输入一个 n ≥ 3：看它被约化到哪个情形（n = 4、n = 3，还是素数 p ≥ 5），以及走哪条证明路线、用到本书哪几章<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s16-2">16.2 第二步：用假想的解造曲线</h2>
+<p>设 <span class="math inline">\(a^p+b^p=c^p\)</span>，<span class="math inline">\(p\ge5\)</span>，<span class="math inline">\(abc\ne0\)</span>，<span class="math inline">\(\gcd(a,b,c)=1\)</span>。调整次序和符号，使 <span class="math inline">\(a^p\equiv-1\pmod4\)</span>，<span class="math inline">\(b\)</span> 为偶数。令 <span class="math display">\[E:\ y^2=x(x-a^p)(x+b^p).\]</span></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>性质</th>
+<th>内容</th>
+<th>来源</th>
+<th>本书</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(F1)</td>
+<td><span class="math inline">\(E\)</span> 半稳定，导子 <span class="math inline">\(N_E=\operatorname{rad}(abc)\)</span></td>
+<td>Frey、Hellegouarch、Serre；Tate 算法</td>
+<td>第 5、13 章</td>
+</tr>
+<tr class="even">
+<td>(F2)</td>
+<td><span class="math inline">\(\Delta_{\min}=2^{-8}(abc)^{2p}\)</span></td>
+<td>直接计算</td>
+<td>第 13 章</td>
+</tr>
+<tr class="odd">
+<td>(F3)</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> 不可约</td>
+<td>Mazur（1977–78），Kenku 的补充</td>
+<td>第 7 章</td>
+</tr>
+<tr class="even">
+<td>(F4)</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> 在奇素数 <span class="math inline">\(\ell\mid abc\)</span> 处非分歧，在 <span class="math inline">\(p\)</span> 处有限平坦</td>
+<td>Tate 曲线；Serre</td>
+<td>第 13 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s16-3">16.3 第三步：E 是模的</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（(W) Wiles、Taylor–Wiles（1995））</span></div>
+<p>半稳定椭圆曲线是模的。</p>
+</div>
+<p>拆开：</p>
+<ol type="1">
+<li><strong>(W1) 起点。</strong> 若 <span class="math inline">\(\bar\rho_{E,3}\)</span> 不可约，则它是模的。依赖：<span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span> 可解；Langlands（1980）基变换 + Tunnell（1981）；权 1 形式乘以模 3 同余于 1 的 Eisenstein 级数（第 14 章）。</li>
+<li><strong>(W2) 极小情形的 <span class="math inline">\(R=\mathbb T\)</span>。</strong> Taylor–Wiles 的辅助素数与拼接（第 15 章）。依赖：Mazur 的形变理论；Hecke 代数上的 Galois 表示（Eichler–Shimura、Deligne、Carayol）；Galois 上同调（Poitou–Tate 对偶）；Chebotarev；有限平坦群概形（Raynaud、Fontaine）。</li>
+<li><strong>(W3) 从极小到一般。</strong> 数值判据（第 14 章）+ 每加一个素数两边增长相同（Ihara 引理，第 15.4 节）。</li>
+<li><strong>(W4) 3–5 技巧。</strong> 若 <span class="math inline">\(\bar\rho_{E,3}\)</span> 可约，则 <span class="math inline">\(\bar\rho_{E,5}\)</span> 不可约（<span class="math inline">\(X_0(15)\)</span> 的有理点只给出导子 50 的曲线）；用亏格 0 的 <span class="math inline">\(X(5)\)</span> 扭转和 Hilbert 不可约性找辅助曲线 <span class="math inline">\(E&#39;\)</span>（第 14 章）。</li>
+</ol>
+<p>所以存在权 2、水平 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 的新形式 <span class="math inline">\(f\)</span>，<span class="math inline">\(\rho_{f,p}\cong\rho_{E,p}\)</span>；特别地 <span class="math inline">\(\bar\rho_{E,p}\)</span> 是模的。</p>
+<h2 id="s16-4">16.4 第四步：把水平降到 2</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（(R) Ribet（1990））</span></div>
+<p>不可约的模 <span class="math inline">\(\bar\rho\)</span> 若在 <span class="math inline">\(q\,\|\,N\)</span> 处非分歧（<span class="math inline">\(q=p\)</span> 时：有限平坦），可以把 <span class="math inline">\(q\)</span> 从水平中去掉。</p>
+</div>
+<p>由 (F3)、(F4)，反复使用 (R)，把 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 中的所有奇素数去掉。依赖：Mazur 原理（<span class="math inline">\(J_0(N)\)</span> 的 Néron 模型、分量群）、Shimura 曲线及其坏约化（Čerednik–Drinfeld）、Ihara 引理（第 13 章）。结果：<span class="math inline">\(\bar\rho_{E,p}\)</span> 来自 <span class="math inline">\(S_2(\Gamma_0(2))\)</span> 中的新形式。</p>
+<h2 id="s16-5">16.5 第五步：矛盾</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（(D) 第 9 章）</span></div>
+<p><span class="math inline">\(X_0(2)\)</span> 的亏格为 0，所以 <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>。</p>
+</div>
+<p>没有新形式可以容纳 <span class="math inline">\(\bar\rho_{E,p}\)</span>。矛盾。所以 <span class="math inline">\(a^p+b^p=c^p\)</span> 没有非平凡解。<span class="math inline">\(\blacksquare\)</span></p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（一句话版本）</span></div>
+<p>假想的解 ⇒ 一条“模 <span class="math inline">\(p\)</span> 看几乎处处都好”的椭圆曲线 ⇒（Wiles）它的影子来自模形式 ⇒（Ribet）来自水平 2 的模形式 ⇒ 水平 2 上什么都没有。</p>
+</div>
+<div class="widget" data-wid="ch16-graph"><div class="wcap">交互演示：依赖图：点击一个节点查看它的陈述、证明者、年份与本书章节；颜色区分“为费马新造的”和“已有的地基”<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s16-6">16.6 黑箱清单</h2>
+<p>一本“从高中讲起”的书不可能证明所有东西。下面是本书<strong>陈述但没有证明</strong>的大定理，以及它们大致的篇幅。这张清单也说明了第 17 章形式化工作量的来源。</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>黑箱</th>
+<th>内容</th>
+<th>用在</th>
+<th>典型参考</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Eichler–Shimura、Deligne</td>
+<td>新形式 ↔︎ Galois 表示，<span class="math inline">\(\operatorname{tr}=a_q\)</span></td>
+<td>(W2)、(R)</td>
+<td>Diamond–Shurman 第 9 章</td>
+</tr>
+<tr class="even">
+<td>Carayol</td>
+<td>Hecke 代数值的表示、局部–整体相容</td>
+<td>(W2)</td>
+<td>Carayol 1986</td>
+</tr>
+<tr class="odd">
+<td>Néron 模型、Tate 算法</td>
+<td>坏约化的类型、导子</td>
+<td>(F1)、(R)</td>
+<td>Silverman 第二本书</td>
+</tr>
+<tr class="even">
+<td>Tate 曲线</td>
+<td>乘法型约化的 <span class="math inline">\(\ell\)</span> 进单值化</td>
+<td>(F4)</td>
+<td>Silverman 第二本书第 5 章</td>
+</tr>
+<tr class="odd">
+<td>Mazur 的有理同源定理</td>
+<td><span class="math inline">\(\bar\rho_{E,p}\)</span> 不可约</td>
+<td>(F3)</td>
+<td>Mazur 1978</td>
+</tr>
+<tr class="even">
+<td>Langlands–Tunnell</td>
+<td>权 1 形式的存在</td>
+<td>(W1)</td>
+<td>Gelbart 的综述</td>
+</tr>
+<tr class="odd">
+<td>有限平坦群概形</td>
+<td><span class="math inline">\(p\)</span> 处的局部条件</td>
+<td>(F4)、(W2)</td>
+<td>Raynaud 1974</td>
+</tr>
+<tr class="even">
+<td>Galois 上同调、Poitou–Tate 对偶</td>
+<td>Selmer 群的计数</td>
+<td>(W2)、(W3)</td>
+<td>Neukirch–Schmidt–Wingberg</td>
+</tr>
+<tr class="odd">
+<td>Shimura 曲线、Čerednik–Drinfeld</td>
+<td>降水平的难情形</td>
+<td>(R)</td>
+<td>Ribet 1990</td>
+</tr>
+<tr class="even">
+<td>Ihara 引理</td>
+<td>退化映射的核</td>
+<td>(R)、(W3)</td>
+<td>Ihara 1975</td>
+</tr>
+</tbody>
+</table>
+<p>Wiles 的论文 109 页，Taylor–Wiles 20 页。但如果把上面这些都展开，一本完整的、自包含的教科书估计要几千页。1995 年 Darmon–Diamond–Taylor 的综述（一百多页）是最常用的“一站式”参考，它也是 2026 年 Anthropic 形式化所选的路线。</p>
+<h2 id="s16-7">16.7 这个证明“证明了什么”</h2>
+<p>回头看，费马大定理的证明有几个耐人寻味的特点：</p>
+<ul>
+<li><strong>它从不研究费马曲线本身。</strong> Kummer 研究 <span class="math inline">\(\Z[\zeta_p]\)</span> 中的分解，Faltings 研究费马曲线上的点。现代证明则用假想的解造一条<strong>别的</strong>曲线，然后证明这条曲线不可能存在。</li>
+<li><strong>它证明的东西远多于费马大定理。</strong> 真正的定理是“半稳定椭圆曲线是模的”，它是 Langlands 纲领在 <span class="math inline">\(\mathrm{GL}_2/\Q\)</span> 上的一大块（第 10、12 章）。费马大定理是它的一个推论，而且是通过 Frey–Serre–Ribet 这条“远程连接”得到的推论。</li>
+<li><strong>它是“对撞”式的。</strong> 一侧是 Galois 表示（数论、代数几何），一侧是模形式（分析、表示论）。整个证明的力量来自两侧的对撞：<span class="math inline">\(R\)</span> 由 Galois 一侧控制大小，<span class="math inline">\(\mathbb T\)</span> 由模形式一侧控制大小，它们相遇于 <span class="math inline">\(R=\mathbb T\)</span>。</li>
+</ul>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】Darmon, Diamond, Taylor, <em>Fermat’s Last Theorem</em>（Current Developments in Mathematics, 1995）。</li>
+<li>【GRH 对照】姊妹教程第 29 章做了同样的“自上而下回放”。两个证明的回放可以对照阅读：GRH 证明的链条较短、黑箱较少（主要是解析数论与格的几何），费马的链条长、黑箱多但每一个都是“标准”的大定理。第 18 章会系统比较。</li>
+<li>【标准】形式化：第 17 章。Anthropic 的 Lean 证明需要把本章黑箱清单中的绝大部分从头形式化（Mathlib 中已有的除外）。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>约化：<span class="math inline">\(n=4\)</span>（Fermat）、<span class="math inline">\(n=3\)</span>（Euler）、<span class="math inline">\(p\ge5\)</span>（现代证明）。</li>
+<li>链条：Frey 曲线 (F1–F4) ⇒ (W) 模性 ⇒ (R) 降到水平 2 ⇒ (D) <span class="math inline">\(S_2(\Gamma_0(2))=0\)</span>，矛盾。</li>
+<li><ol start="23" type="A">
+<li>= 起点（Langlands–Tunnell）+ <span class="math inline">\(R=\mathbb T\)</span>（Taylor–Wiles 拼接）+ 归纳（数值判据、Ihara）+ 3–5 技巧。</li>
+</ol></li>
+<li>黑箱清单解释了为什么完整证明需要几千页，以及形式化为什么需要上千万行。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>证明：若 <span class="math inline">\(x^n+y^n=z^n\)</span> 有正整数解且 <span class="math inline">\(d\mid n\)</span>，<span class="math inline">\(d\ge3\)</span>，则 <span class="math inline">\(x^d+y^d=z^d\)</span> 也有。</li>
+<li>列出 3 到 30 之间的每个 <span class="math inline">\(n\)</span> 被约化到哪个情形（交互演示可以检验）。</li>
+<li>为什么 <span class="math inline">\(n=6\)</span> 只需 <span class="math inline">\(n=3\)</span> 的结果？为什么 <span class="math inline">\(n=8\)</span> 只需 <span class="math inline">\(n=4\)</span>？</li>
+<li>在 (F1)–(F4)、(W)、(R)、(D) 中，哪一步用到了 <span class="math inline">\(p\ge5\)</span>？（至少找出两处。）</li>
+<li>在依赖图中，找出一条从“Langlands 基变换”到“费马大定理”的路径。</li>
+<li>如果有人只证明了“所有导子 <span class="math inline">\(\le10^6\)</span> 的半稳定曲线是模的”，能推出费马大定理的哪些情形？（提示：Frey 曲线的导子 <span class="math inline">\(\operatorname{rad}(abc)\)</span> 有多大？）</li>
+<li>★ 为什么 Ribet 定理必须先于 Wiles 才能让 Wiles 的工作推出费马大定理，而 Wiles 定理本身不依赖 Ribet？</li>
+<li>★ 用一段话向高中同学解释：“证明一条曲线不存在”和“证明方程无解”为什么是一回事。</li>
+</ol>
+</div>
+<h2 id="s16-8">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(n=dk\)</span>，<span class="math inline">\((x^k)^d+(y^k)^d=(z^k)^d\)</span>。</li>
+<li>被 4 整除的走 <span class="math inline">\(n=4\)</span>（如 4、8、12、16、20、24、28），其余取一个奇素因子：含因子 3 的可走 <span class="math inline">\(n=3\)</span>，否则走某个 <span class="math inline">\(p\ge5\)</span>。例如 10 → 5，14 → 7，15 → 3 或 5，25 → 5。</li>
+<li><span class="math inline">\(3\mid6\)</span>；<span class="math inline">\(4\mid8\)</span>。</li>
+<li>(F3)：Mazur 的不可约性需要 <span class="math inline">\(p\ge5\)</span>（<span class="math inline">\(p=3\)</span> 时可能可约）；(F4)/(R)：2 处的指数 <span class="math inline">\(2p\,v_2(b)-8\)</span> 不被 <span class="math inline">\(p\)</span> 整除需要 <span class="math inline">\(p\nmid8\)</span>；<span class="math inline">\(32\mid b^p\)</span> 需要 <span class="math inline">\(p\ge5\)</span>。</li>
+<li>Langlands 基变换 → Langlands–Tunnell → (W1) 起点 → (W) → 模性 → (R) → (D) → FLT。</li>
+<li>只能排除 <span class="math inline">\(\operatorname{rad}(abc)\le10^6\)</span> 的假想解。但 <span class="math inline">\(a,b,c\)</span> 两两互素、都至少为 2，这样的三元组只有有限多个，用直接计算本来就能排除；真正可能存在的解（若有）导子是天文数字，有限范围的模性覆盖不到。所以需要“<strong>所有</strong>半稳定曲线”。</li>
+<li>Ribet 提供的是“模性 ⇒ FLT”这条连接；Wiles 的定理是关于半稳定曲线的一般陈述，与费马无关。没有 Ribet，Wiles 的定理仍成立，只是推不出 FLT。</li>
+<li>由解可以“写出”一条具体的曲线；若能证明这样的曲线不存在，那么解也不存在。这是反证法。 :::</li>
+</ol>
+<div class="pn"><a href="ch15.html">← 第 15 章 漏洞与修补：Taylor–Wiles 方法</a><span></span><a href="ch17.html">第 17 章 Lean 形式化：从 n = 4 到一千三百万行 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch16.js"></script><script>GRHW.mountAll()</script></body></html>

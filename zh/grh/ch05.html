@@ -1,0 +1,889 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 整除、素数、算术基本定理与同余 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="cur" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 5 章</div><h1>整除、素数、算术基本定理与同余</h1></div><nav class="ltoc"><a href="#s5-1">5.1 整除与带余除法</a><a href="#s5-2">5.2 最大公约数与欧几里得算法</a><a href="#s5-4">5.3 Bézout 等式与扩展欧几里得算法</a><a href="#s5-6">5.4 素数与算术基本定理</a><a href="#s5-10">5.5 素数有多少：无穷多、筛法与 π(x)</a><a href="#s5-15">5.6 同余与剩余类</a><a href="#s5-18">5.7 线性同余方程、逆元与中国剩余定理</a><a href="#s5-22">5.8 数论函数：φ、μ 与 Λ</a><a href="#s5-28">5.9 Legendre 公式：阶乘里的素数</a><a href="#s5-30">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>熟练使用整除、带余除法、最大公约数，会用（扩展）欧几里得算法算出 Bézout 系数。</li>
+<li>完整证明算术基本定理，并会用 <span class="math inline">\(v_p(n)\)</span> 记号描述一个整数的“素数成分”。</li>
+<li>理解素数计数函数 <span class="math inline">\(\pi(x)\)</span> 的数据和素数定理说的是什么。</li>
+<li>掌握同余运算、剩余类 <span class="math inline">\(\Z/n\Z\)</span>、逆元、线性同余方程与中国剩余定理。</li>
+<li>认识数论函数 <span class="math inline">\(\varphi,\mu,\Lambda\)</span>，严格证明 <span class="math inline">\(\sum_{d\mid n}\Lambda(d)=\ln n\)</span> 与 Legendre 公式 <span class="math inline">\(v_p(n!)=\sum_{k\ge1}\lfloor n/p^k\rfloor\)</span>（第 1 章 1.6 节已预告过两者）。</li>
+</ul>
+<p>前置：第 1 章（集合、量词、证明方法、求和号、等价关系与等价类）。</p>
+</div>
+<p>这一章是整本书的“地基”。看起来全是小学和初中就碰过的东西：整除、约数、素数、余数。但 GRH 证明里几乎每一个环节都踩在这些概念上，下面举三个具体的位置。</p>
+<p>第一，证明最终要控制的是一个<strong>加权素数和</strong>，权是 <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span>。这里的 <span class="math inline">\(\Lambda\)</span> 就是本章 5.8 节要定义的 von Mangoldt 函数，而 <span class="math inline">\(\chi_K\)</span> 是一种“看 <span class="math inline">\(n\)</span> 除以某个数的余数来取值”的函数，它的基础是本章的同余（第 6、7、13 章接着讲）。第二，证明的核心技巧是比较一个整数的“复大小”和它的“可除性”：如果一个非零整数被很多素数的高次幂整除，它的绝对值就必须很大。要让这句话有意义，首先需要“每个整数唯一地分解成素数的乘积”，也就是本章的算术基本定理，以及记录素数指数的 <span class="math inline">\(v_p\)</span> 记号。第三，把“素数和”变成“可除性”的钥匙是 Legendre 公式：阶乘 <span class="math inline">\(n!\)</span> 里素数 <span class="math inline">\(p\)</span> 的指数等于 <span class="math inline">\(\sum_k \lfloor n/p^k\rfloor\)</span>。视频第三章 1:25:15 专门讲它。本章最后一节会证明它，并说明它为什么天然地和 <span class="math inline">\(\Lambda\)</span> 连在一起。</p>
+<p>所以请不要因为“这些我都会”就跳过。我们会把每个结论都证明一遍，因为后面要用的恰恰是这些证明里的想法。</p>
+<h2 id="s5-1">5.1 整除与带余除法</h2>
+<p>本章说“整数”指 <span class="math inline">\(\Z=\{\dots,-2,-1,0,1,2,\dots\}\)</span> 中的元素，说“正整数”指 <span class="math inline">\(\Z_{&gt;0}=\{1,2,3,\dots\}\)</span>（按本书约定，<span class="math inline">\(\N=\{0,1,2,\dots\}\)</span> 含 <span class="math inline">\(0\)</span>）。本章的 <span class="math inline">\(\ln\)</span> 一律是自然对数；<span class="math inline">\(\log_2\)</span> 是以 <span class="math inline">\(2\)</span> 为底的对数，只在 5.2 节估计步数时出现。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（整除）</span></div>
+<p>设 <span class="math inline">\(a,b\in\Z\)</span>。如果存在整数 <span class="math inline">\(c\)</span> 使 <span class="math inline">\(b=ac\)</span>，就说 <span class="math inline">\(a\)</span> <strong>整除</strong>（divides）<span class="math inline">\(b\)</span>，记作 <span class="math inline">\(a\mid b\)</span>；也说 <span class="math inline">\(a\)</span> 是 <span class="math inline">\(b\)</span> 的<strong>约数</strong>（divisor），<span class="math inline">\(b\)</span> 是 <span class="math inline">\(a\)</span> 的<strong>倍数</strong>（multiple）。否则记 <span class="math inline">\(a\nmid b\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(3\mid 12\)</span>，<span class="math inline">\(-3\mid 12\)</span>，<span class="math inline">\(5\nmid 12\)</span>。注意 <span class="math inline">\(a\mid 0\)</span> 对任何 <span class="math inline">\(a\)</span> 成立（取 <span class="math inline">\(c=0\)</span>），而 <span class="math inline">\(0\mid b\)</span> 只在 <span class="math inline">\(b=0\)</span> 时成立。符号 <span class="math inline">\(a\mid b\)</span> 是一个<strong>命题</strong>（真或假），不是一个数；不要把它和分数 <span class="math inline">\(a/b\)</span> 混淆。</p>
+<p>下面几条性质天天要用，证明都只是把定义展开：</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（整除的基本性质）</span></div>
+<p>对整数 <span class="math inline">\(a,b,c,x,y\)</span>：</p>
+<ol type="1">
+<li>若 <span class="math inline">\(a\mid b\)</span> 且 <span class="math inline">\(b\mid c\)</span>，则 <span class="math inline">\(a\mid c\)</span>（传递性）。</li>
+<li>若 <span class="math inline">\(a\mid b\)</span> 且 <span class="math inline">\(a\mid c\)</span>，则 <span class="math inline">\(a\mid bx+cy\)</span>（整除“线性组合”）。</li>
+<li>若 <span class="math inline">\(a\mid b\)</span> 且 <span class="math inline">\(b\ne0\)</span>，则 <span class="math inline">\(|a|\le|b|\)</span>。</li>
+<li>若 <span class="math inline">\(a\mid b\)</span> 且 <span class="math inline">\(b\mid a\)</span>，则 <span class="math inline">\(a=\pm b\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>(1)</strong> <span class="math inline">\(b=ak\)</span>，<span class="math inline">\(c=bl\)</span>，于是 <span class="math inline">\(c=a(kl)\)</span>。(2) <span class="math inline">\(b=ak\)</span>，<span class="math inline">\(c=al\)</span>，于是 <span class="math inline">\(bx+cy=a(kx+ly)\)</span>。(3) <span class="math inline">\(b=ac\)</span> 且 <span class="math inline">\(b\neq0\)</span>，所以 <span class="math inline">\(c\neq0\)</span>，<span class="math inline">\(|c|\ge1\)</span>，<span class="math inline">\(|b|=|a||c|\ge|a|\)</span>。(4) 若 <span class="math inline">\(a=0\)</span> 则 <span class="math inline">\(b=0\)</span>；否则两者都非零，由 (3) 得 <span class="math inline">\(|a|\le|b|\le|a|\)</span>。</p>
+</div>
+<p>第 (2) 条看似平凡，却是本章的发动机：欧几里得算法、Bézout 等式、Euclid 引理、素数无穷多的证明都靠它。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（带余除法）</span></div>
+<p>设 <span class="math inline">\(a\in\Z\)</span>，<span class="math inline">\(b\)</span> 是正整数。则存在<strong>唯一</strong>的一对整数 <span class="math inline">\(q,r\)</span>，使 <span class="math display">\[a=qb+r,\qquad 0\le r&lt;b.\]</span> <span class="math inline">\(q\)</span> 叫<strong>商</strong>（quotient），<span class="math inline">\(r\)</span> 叫<strong>余数</strong>（remainder），记作 <span class="math inline">\(r=a\bmod b\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>存在性。</strong> 取 <span class="math inline">\(q=\lfloor a/b\rfloor\)</span>（不超过 <span class="math inline">\(a/b\)</span> 的最大整数），则 <span class="math inline">\(q\le a/b&lt;q+1\)</span>，两边乘 <span class="math inline">\(b&gt;0\)</span> 得 <span class="math inline">\(qb\le a&lt;qb+b\)</span>，令 <span class="math inline">\(r=a-qb\)</span> 即有 <span class="math inline">\(0\le r&lt;b\)</span>。</p>
+<p><strong>唯一性。</strong> 若 <span class="math inline">\(a=qb+r=q&#39;b+r&#39;\)</span>，两式相减得 <span class="math inline">\((q-q&#39;)b=r&#39;-r\)</span>。右边满足 <span class="math inline">\(-b&lt;r&#39;-r&lt;b\)</span>，左边是 <span class="math inline">\(b\)</span> 的倍数，而 <span class="math inline">\((-b,b)\)</span> 中 <span class="math inline">\(b\)</span> 的倍数只有 <span class="math inline">\(0\)</span>。所以 <span class="math inline">\(r=r&#39;\)</span>，进而 <span class="math inline">\(q=q&#39;\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(a=-17,b=5\)</span>：<span class="math inline">\(-17=(-4)\cdot5+3\)</span>，余数是 <span class="math inline">\(3\)</span> 而不是 <span class="math inline">\(-2\)</span>。规定 <span class="math inline">\(0\le r&lt;b\)</span> 让余数有唯一的“标准代表”，这在 5.6 节定义剩余类时很关键。顺便：<span class="math inline">\(b\mid a\)</span> 当且仅当 <span class="math inline">\(a\bmod b=0\)</span>。</p>
+<h2 id="s5-2">5.2 最大公约数与欧几里得算法</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（最大公约数）</span></div>
+<p>设 <span class="math inline">\(a,b\)</span> 不全为 <span class="math inline">\(0\)</span>。同时整除 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span> 的整数叫它们的<strong>公约数</strong>；公约数中最大的叫<strong>最大公约数</strong>（greatest common divisor），记作 <span class="math inline">\(\gcd(a,b)\)</span>。若 <span class="math inline">\(\gcd(a,b)=1\)</span>，称 <span class="math inline">\(a,b\)</span> <strong>互素</strong>（coprime）。</p>
+</div>
+<p>公约数一定有限（由 5.1 节性质 3，它们的绝对值不超过 <span class="math inline">\(\max(|a|,|b|)\)</span>），而 <span class="math inline">\(1\)</span> 总是公约数，所以 <span class="math inline">\(\gcd(a,b)\ge1\)</span> 存在。例如 <span class="math inline">\(\gcd(12,18)=6\)</span>，<span class="math inline">\(\gcd(8,15)=1\)</span>，<span class="math inline">\(\gcd(0,7)=7\)</span>。</p>
+<p>怎么算 <span class="math inline">\(\gcd(1071,462)\)</span>？分解质因数当然可以，但对几百位的大数，分解极难。古希腊人有一个快得多的办法，它基于下面这个简单的观察。</p>
+<div class="box lem"><div class="bl">引理</div>
+<p>若 <span class="math inline">\(a=qb+r\)</span>，则 <span class="math inline">\(a,b\)</span> 的公约数与 <span class="math inline">\(b,r\)</span> 的公约数<strong>完全相同</strong>。特别地 <span class="math inline">\(\gcd(a,b)=\gcd(b,r)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(d\mid a\)</span> 且 <span class="math inline">\(d\mid b\)</span>，则 <span class="math inline">\(d\mid a-qb=r\)</span>（线性组合）。反过来若 <span class="math inline">\(d\mid b\)</span> 且 <span class="math inline">\(d\mid r\)</span>，则 <span class="math inline">\(d\mid qb+r=a\)</span>。两个公约数集合相同，最大元当然相同。</p>
+</div>
+<p>于是可以反复用“除数代替被除数，余数代替除数”，数越来越小，直到余数为 <span class="math inline">\(0\)</span>：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（欧几里得算法（Euclidean algorithm））</span></div>
+<p>设 <span class="math inline">\(a\ge b&gt;0\)</span>。令 <span class="math inline">\(r_0=a\)</span>，<span class="math inline">\(r_1=b\)</span>，对 <span class="math inline">\(i\ge1\)</span> 只要 <span class="math inline">\(r_i\ne0\)</span> 就做带余除法 <span class="math display">\[r_{i-1}=q_i r_i+r_{i+1},\qquad 0\le r_{i+1}&lt;r_i.\]</span> 余数严格递减且非负，所以有限步后某个 <span class="math inline">\(r_{k+1}=0\)</span>。此时 <span class="math inline">\(\gcd(a,b)=r_k\)</span>，即最后一个非零余数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由引理，<span class="math inline">\(\gcd(r_0,r_1)=\gcd(r_1,r_2)=\dots=\gcd(r_k,r_{k+1})=\gcd(r_k,0)=r_k\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math display">\[\begin{aligned}
+1071&amp;=2\cdot462+147,\\
+462&amp;=3\cdot147+21,\\
+147&amp;=7\cdot21+0.
+\end{aligned}\]</span> 最后一个非零余数是 <span class="math inline">\(21\)</span>，所以 <span class="math inline">\(\gcd(1071,462)=21\)</span>。验算：<span class="math inline">\(1071=3\cdot7\cdot3\cdot17=21\cdot51\)</span>，<span class="math inline">\(462=2\cdot3\cdot7\cdot11=21\cdot22\)</span>，且 <span class="math inline">\(\gcd(51,22)=1\)</span>。</p>
+</div>
+<p>这个算法有一幅很好的几何图像。把 <span class="math inline">\(a\times b\)</span> 的矩形想成一块地板，要用尽量大的<strong>同一种</strong>正方形瓷砖铺满它，瓷砖边长必须同时整除两条边，所以最大边长就是 <span class="math inline">\(\gcd(a,b)\)</span>。欧几里得算法就是：从矩形上反复切下尽可能大的正方形；切 <span class="math inline">\(q_1\)</span> 个边长 <span class="math inline">\(b\)</span> 的正方形后剩下 <span class="math inline">\(r_2\times b\)</span> 的长条，再在长条上切边长 <span class="math inline">\(r_2\)</span> 的正方形，如此下去。最后一次正好切完时，那种正方形的边长就是 <span class="math inline">\(\gcd\)</span>。</p>
+<figure>
+<svg viewBox="-5 -5 653 307" xmlns="http://www.w3.org/2000/svg">
+<rect x="0.0" y="0.0" width="277.2" height="277.2" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.8"/><rect x="277.2" y="0.0" width="277.2" height="277.2" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.8"/><rect x="554.4" y="0.0" width="88.2" height="88.2" fill="#cfe0f7" stroke="#1f2328" stroke-width="0.8"/><rect x="554.4" y="88.2" width="88.2" height="88.2" fill="#cfe0f7" stroke="#1f2328" stroke-width="0.8"/><rect x="554.4" y="176.4" width="88.2" height="88.2" fill="#cfe0f7" stroke="#1f2328" stroke-width="0.8"/><rect x="554.4" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="567.0" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="579.6" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="592.2" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="604.8" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="617.4" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><rect x="630.0" y="264.6" width="12.6" height="12.6" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.8"/><text x="138.6" y="138.6" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">462×462</text><text x="415.8" y="138.6" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">462×462</text><text x="598.5" y="46.8" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#1f2328">147²</text><text x="598.5" y="135.0" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#1f2328">147²</text><text x="598.5" y="223.2" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#1f2328">147²</text><text x="598.5" y="258.6" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#2f8f46">7 个 21²</text><text x="321.3" y="295.2" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">1071 = 2·462 + 147，462 = 3·147 + 21，147 = 7·21</text>
+</svg>
+<figcaption>
+图 5.1　用正方形切 1071×462 的矩形：先切 2 个边长 462 的，再切 3 个边长 147 的，最后剩下的 147×21 恰好切成 7 个边长 21 的正方形，所以 gcd(1071, 462) = 21。
+</figcaption>
+</figure>
+<h3 id="s5-3">要算多少步？</h3>
+<p>每一步余数至少减 <span class="math inline">\(1\)</span>，这只能说明步数不超过 <span class="math inline">\(b\)</span>，太粗了。真实情况好得多：</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（每两步余数至少减半）</span></div>
+<p>在欧几里得算法中，只要 <span class="math inline">\(r_{i+1}\neq0\)</span>，就有 <span class="math inline">\(r_{i+2}&lt;r_i/2\)</span>。因此当 <span class="math inline">\(b\ge2\)</span> 时，除法的次数不超过 <span class="math inline">\(2\lceil\log_2 b\rceil\)</span>（<span class="math inline">\(b=1\)</span> 时恰好一次除法）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>分两种情况。若 <span class="math inline">\(r_{i+1}\le r_i/2\)</span>，则 <span class="math inline">\(r_{i+2}&lt;r_{i+1}\le r_i/2\)</span>。若 <span class="math inline">\(r_{i+1}&gt;r_i/2\)</span>，则 <span class="math inline">\(r_i\)</span> 除以 <span class="math inline">\(r_{i+1}\)</span> 的商是 <span class="math inline">\(1\)</span>，余数 <span class="math inline">\(r_{i+2}=r_i-r_{i+1}&lt;r_i-r_i/2=r_i/2\)</span>。</p>
+<p>于是 <span class="math inline">\(r_1=b\)</span>，<span class="math inline">\(r_3&lt;b/2\)</span>，<span class="math inline">\(r_5&lt;b/4\)</span>，…，对 <span class="math inline">\(j\ge1\)</span> 有 <span class="math inline">\(r_{2j+1}&lt;b/2^j\)</span>（若算法在此之前已经停止，结论更不用说）。设 <span class="math inline">\(b\ge2\)</span>，取 <span class="math inline">\(j=\lceil\log_2 b\rceil\ge1\)</span>，则 <span class="math inline">\(2^j\ge b\)</span>，所以 <span class="math inline">\(r_{2j+1}&lt;1\)</span>，即 <span class="math inline">\(r_{2j+1}=0\)</span>。而 <span class="math inline">\(r_{2j+1}\)</span> 是第 <span class="math inline">\(2j\)</span> 次除法的余数，可见至多做 <span class="math inline">\(2j\)</span> 次除法就结束。</p>
+</div>
+<p>常数 <span class="math inline">\(2\)</span> 并不是最优的（下面的 Lamé 定理给出精确的最坏情形，约为 <span class="math inline">\(1.44\log_2 b\)</span>），我们只关心量级：<strong>步数至多与 <span class="math inline">\(b\)</span> 的位数成正比</strong>。</p>
+<p>所以对一个 300 位的十进制数，欧几里得算法也只需要大约两千步以内，计算机瞬间完成。相比之下，分解一个 300 位的数目前没人能做到，RSA 密码就建立在这种不对称上。</p>
+<p>最慢的情形是什么？每一步商都是 <span class="math inline">\(1\)</span> 时余数下降最慢，这恰好发生在相邻的 Fibonacci 数上：<span class="math inline">\(\gcd(89,55)\)</span> 需要 <span class="math inline">\(9\)</span> 次除法（<span class="math inline">\(89=55+34\)</span>，<span class="math inline">\(55=34+21\)</span>，…，<span class="math inline">\(3=2+1\)</span>，<span class="math inline">\(2=2\cdot1\)</span>），每一步的商都是 <span class="math inline">\(1\)</span>（最后一步是 <span class="math inline">\(2\)</span>）。把这个观察做成定理，就是 Lamé 定理（1844）【标准】：若欧几里得算法做了 <span class="math inline">\(k\)</span> 次除法，则 <span class="math inline">\(b\ge F_{k+1}\)</span>，这里 <span class="math inline">\(F_1=F_2=1\)</span>，<span class="math inline">\(F_{n+1}=F_n+F_{n-1}\)</span> 是 Fibonacci 数（例如 <span class="math inline">\(k=9\)</span> 时 <span class="math inline">\(F_{10}=55\)</span>，与上例吻合）。由于 <span class="math inline">\(F_{k+1}\ge\rho^{k-1}\)</span>，其中 <span class="math inline">\(\rho=\frac{1+\sqrt5}2\approx1.618\)</span> 是黄金比（利用 <span class="math inline">\(\rho^2=\rho+1\)</span> 对 <span class="math inline">\(k\)</span> 归纳即得），可推出 <span class="math inline">\(k\le1+\log_\rho b\approx1+1.44\log_2 b\)</span>，而相邻的 Fibonacci 数说明这个界基本无法改进。后文不需要这个精确形式。</p>
+<h2 id="s5-4">5.3 Bézout 等式与扩展欧几里得算法</h2>
+<p>把上面的例子倒过来读，会发现一件奇妙的事： <span class="math display">\[21=462-3\cdot147=462-3\cdot(1071-2\cdot462)=7\cdot462-3\cdot1071.\]</span> 也就是说，最大公约数可以写成 <span class="math inline">\(a,b\)</span> 的<strong>整系数线性组合</strong>。这不是巧合。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Bézout 等式）</span></div>
+<p>设 <span class="math inline">\(a,b\)</span> 不全为 <span class="math inline">\(0\)</span>，<span class="math inline">\(g=\gcd(a,b)\)</span>。则存在整数 <span class="math inline">\(x,y\)</span> 使 <span class="math display">\[ax+by=g.\]</span> 更进一步，集合 <span class="math inline">\(\{ax+by: x,y\in\Z\}\)</span> 恰好是 <span class="math inline">\(g\)</span> 的全体倍数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>令 <span class="math inline">\(S=\{ax+by:x,y\in\Z\}\)</span>。<span class="math inline">\(S\)</span> 中有正数（例如 <span class="math inline">\(a^2+b^2&gt;0\)</span>），设 <span class="math inline">\(d\)</span> 是 <span class="math inline">\(S\)</span> 中<strong>最小的正数</strong>，<span class="math inline">\(d=ax_0+by_0\)</span>。</p>
+<p><strong>第一步：<span class="math inline">\(d\mid a\)</span>。</strong> 做带余除法 <span class="math inline">\(a=qd+r\)</span>，<span class="math inline">\(0\le r&lt;d\)</span>。则 <span class="math inline">\(r=a-qd=a(1-qx_0)+b(-qy_0)\in S\)</span>。若 <span class="math inline">\(r&gt;0\)</span>，它就是 <span class="math inline">\(S\)</span> 中比 <span class="math inline">\(d\)</span> 更小的正数，矛盾。所以 <span class="math inline">\(r=0\)</span>，<span class="math inline">\(d\mid a\)</span>。同理 <span class="math inline">\(d\mid b\)</span>。</p>
+<p><strong>第二步：<span class="math inline">\(d=g\)</span>。</strong> 由第一步，<span class="math inline">\(d\)</span> 是公约数，所以 <span class="math inline">\(d\le g\)</span>。另一方面 <span class="math inline">\(g\mid a\)</span>、<span class="math inline">\(g\mid b\)</span>，所以 <span class="math inline">\(g\mid ax_0+by_0=d\)</span>，从而 <span class="math inline">\(g\le d\)</span>。故 <span class="math inline">\(d=g\)</span>。</p>
+<p><strong>第三步。</strong> <span class="math inline">\(S\)</span> 的每个元素 <span class="math inline">\(ax+by\)</span> 都被 <span class="math inline">\(g\)</span> 整除；反过来 <span class="math inline">\(g\)</span> 的倍数 <span class="math inline">\(kg=a(kx_0)+b(ky_0)\in S\)</span>。</p>
+</div>
+<p>这个证明用了“正整数的非空子集有最小元”（良序原理，它与第 1 章的数学归纳法等价）。它告诉我们 <span class="math inline">\(x,y\)</span> <strong>存在</strong>，但没说怎么找。找的办法就是上面“倒着读”的过程，系统化后叫扩展欧几里得算法（extended Euclidean algorithm）。</p>
+<h3 id="s5-5">扩展欧几里得算法</h3>
+<p>倒着代入容易出错。更好的办法是在正向计算的同时，记录每个余数怎样写成 <span class="math inline">\(a,b\)</span> 的组合：设 <span class="math inline">\(r_i=ax_i+by_i\)</span>。开头 <span class="math inline">\(r_0=a=a\cdot1+b\cdot0\)</span>，<span class="math inline">\(r_1=b=a\cdot0+b\cdot1\)</span>；由 <span class="math inline">\(r_{i+1}=r_{i-1}-q_ir_i\)</span> 得到同样的递推 <span class="math display">\[x_{i+1}=x_{i-1}-q_ix_i,\qquad y_{i+1}=y_{i-1}-q_iy_i.\]</span></p>
+<div class="box ex"><div class="bl">例<span class="bt">（a=1071, b=462）</span></div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(i\)</span></th>
+<th><span class="math inline">\(r_i\)</span></th>
+<th><span class="math inline">\(q_i\)</span></th>
+<th><span class="math inline">\(x_i\)</span></th>
+<th><span class="math inline">\(y_i\)</span></th>
+<th>检验 <span class="math inline">\(1071x_i+462y_i\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1071</td>
+<td></td>
+<td>1</td>
+<td>0</td>
+<td>1071</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>462</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>462</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>147</td>
+<td>3</td>
+<td>1</td>
+<td><span class="math inline">\(-2\)</span></td>
+<td><span class="math inline">\(1071-924=147\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>21</td>
+<td>7</td>
+<td><span class="math inline">\(-3\)</span></td>
+<td>7</td>
+<td><span class="math inline">\(-3213+3234=21\)</span></td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>0</td>
+<td></td>
+<td>22</td>
+<td><span class="math inline">\(-51\)</span></td>
+<td><span class="math inline">\(23562-23562=0\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>最后一个非零余数那一行给出 <span class="math inline">\(1071\cdot(-3)+462\cdot7=21\)</span>。最后一行 <span class="math inline">\((22,-51)\)</span> 也有用：它说明 <span class="math inline">\(1071\cdot22=462\cdot51\)</span>，把它的任意整数倍加到 <span class="math inline">\((-3,7)\)</span> 上，得到的仍是解。所以 Bézout 系数不唯一，全部解是 <span class="math inline">\((x,y)=(-3+22t,\;7-51t)\)</span>，<span class="math inline">\(t\in\Z\)</span>。</p>
+</div>
+<p>下面的演示把两件事放在一起：左边是切正方形的几何图，右边是扩展欧几里得的表格。拖动 <span class="math inline">\(a,b\)</span>，观察：步数总是很少；最后一行的 <span class="math inline">\(x,y\)</span> 总满足 <span class="math inline">\(ax+by=\gcd(a,b)\)</span>；当 <span class="math inline">\(a,b\)</span> 是相邻 Fibonacci 数（如 <span class="math inline">\(55,34\)</span>）时正方形一个一个地切，步数最多。</p>
+<div class="widget" data-wid="ch05-euclid"><div class="wcap">交互演示：欧几里得算法：矩形切正方形，同时算出 Bézout 系数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box cor"><div class="bl">推论<span class="bt">（互素的刻画）</span></div>
+<p><span class="math inline">\(\gcd(a,b)=1\)</span> 当且仅当存在整数 <span class="math inline">\(x,y\)</span> 使 <span class="math inline">\(ax+by=1\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>“仅当”是 Bézout。“当”：若 <span class="math inline">\(ax+by=1\)</span>，则任何公约数 <span class="math inline">\(d\)</span> 整除 <span class="math inline">\(1\)</span>，所以 <span class="math inline">\(\gcd=1\)</span>。</p>
+</div>
+<div class="box cor"><div class="bl">推论</div>
+<p>若 <span class="math inline">\(d\mid a\)</span> 且 <span class="math inline">\(d\mid b\)</span>，则 <span class="math inline">\(d\mid\gcd(a,b)\)</span>。也就是说，最大公约数不只是“最大”，它还被每个公约数整除。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(\gcd(a,b)=ax+by\)</span>，而 <span class="math inline">\(d\)</span> 整除右边。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（倒水问题）</span></div>
+<p>只有一个 <span class="math inline">\(3\)</span> 升和一个 <span class="math inline">\(5\)</span> 升的空桶（没有刻度），水龙头随便用，能不能量出恰好 <span class="math inline">\(4\)</span> 升？每次操作（灌满、倒空、从一个桶倒进另一个桶直到一方满或空）后，两桶里的水量都形如 <span class="math inline">\(3x+5y\)</span>。因为 <span class="math inline">\(\gcd(3,5)=1\)</span>，Bézout 说 <span class="math inline">\(1\)</span> 升、进而任何整数升（不超过桶容量）都有希望。确实：<span class="math inline">\(4=3\cdot3-5\)</span>，对应“灌三次 <span class="math inline">\(3\)</span> 升桶，往 <span class="math inline">\(5\)</span> 升桶里倒，倒满一次就倒掉”：灌满 <span class="math inline">\(3\)</span> 升桶倒入 <span class="math inline">\(5\)</span> 升桶；再灌满 <span class="math inline">\(3\)</span> 升桶倒入，<span class="math inline">\(5\)</span> 升桶满，<span class="math inline">\(3\)</span> 升桶剩 <span class="math inline">\(1\)</span>；倒空 <span class="math inline">\(5\)</span> 升桶，把 <span class="math inline">\(1\)</span> 升倒进去；再灌满 <span class="math inline">\(3\)</span> 升桶倒入，得 <span class="math inline">\(4\)</span> 升。反过来，若两桶是 <span class="math inline">\(4\)</span> 升和 <span class="math inline">\(6\)</span> 升，能量出的水量永远是偶数，量不出 <span class="math inline">\(3\)</span> 升。</p>
+</div>
+<h2 id="s5-6">5.4 素数与算术基本定理</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（素数）</span></div>
+<p>大于 <span class="math inline">\(1\)</span> 的整数 <span class="math inline">\(p\)</span>，如果它的正约数只有 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(p\)</span>，就叫<strong>素数</strong>（prime）。大于 <span class="math inline">\(1\)</span> 的非素数叫<strong>合数</strong>（composite）。<span class="math inline">\(1\)</span> 既不是素数也不是合数。</p>
+</div>
+<p>前几个素数：<span class="math inline">\(2,3,5,7,11,13,17,19,23,29,\dots\)</span>。规定 <span class="math inline">\(1\)</span> 不是素数，是为了让下面的“唯一分解”成立：若 <span class="math inline">\(1\)</span> 算素数，<span class="math inline">\(6=2\cdot3=1\cdot2\cdot3=1\cdot1\cdot2\cdot3\)</span> 就有无穷多种写法。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（最小约数是素数）</span></div>
+<p>每个大于 <span class="math inline">\(1\)</span> 的整数 <span class="math inline">\(n\)</span> 都有素因子；事实上 <span class="math inline">\(n\)</span> 的大于 <span class="math inline">\(1\)</span> 的最小正约数一定是素数。若 <span class="math inline">\(n\)</span> 是合数，它还有一个不超过 <span class="math inline">\(\sqrt n\)</span> 的素因子。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(p\)</span> 是 <span class="math inline">\(n\)</span> 的大于 <span class="math inline">\(1\)</span> 的最小正约数（<span class="math inline">\(n\)</span> 本身就是一个大于 <span class="math inline">\(1\)</span> 的约数，所以 <span class="math inline">\(p\)</span> 存在）。若 <span class="math inline">\(p\)</span> 不是素数，它有约数 <span class="math inline">\(d\)</span>，<span class="math inline">\(1&lt;d&lt;p\)</span>，而 <span class="math inline">\(d\mid p\mid n\)</span>，与 <span class="math inline">\(p\)</span> 的最小性矛盾。若 <span class="math inline">\(n\)</span> 是合数，<span class="math inline">\(n=pm\)</span>，<span class="math inline">\(m\ge p\)</span>（因为 <span class="math inline">\(m&gt;1\)</span> 也是约数），所以 <span class="math inline">\(p^2\le pm=n\)</span>。</p>
+</div>
+<h3 id="s5-7">Euclid 引理</h3>
+<p>素数最重要的性质不是“没有别的约数”，而是下面这条：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Euclid 引理）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 是素数。若 <span class="math inline">\(p\mid ab\)</span>，则 <span class="math inline">\(p\mid a\)</span> 或 <span class="math inline">\(p\mid b\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(p\nmid a\)</span>。由于 <span class="math inline">\(p\)</span> 的正约数只有 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(p\)</span>，<span class="math inline">\(\gcd(p,a)\)</span> 只能是 <span class="math inline">\(1\)</span> 或 <span class="math inline">\(p\)</span>；它不是 <span class="math inline">\(p\)</span>（因为 <span class="math inline">\(p\nmid a\)</span>），所以 <span class="math inline">\(\gcd(p,a)=1\)</span>。由 Bézout，存在 <span class="math inline">\(x,y\)</span> 使 <span class="math inline">\(px+ay=1\)</span>。两边乘 <span class="math inline">\(b\)</span>： <span class="math display">\[b=pbx+(ab)y.\]</span> 右边两项都被 <span class="math inline">\(p\)</span> 整除（第二项因为 <span class="math inline">\(p\mid ab\)</span>），所以 <span class="math inline">\(p\mid b\)</span>。</p>
+</div>
+<p>同一证明给出更一般的结论：<strong>若 <span class="math inline">\(a\mid bc\)</span> 且 <span class="math inline">\(\gcd(a,b)=1\)</span>，则 <span class="math inline">\(a\mid c\)</span></strong>（把上面的 <span class="math inline">\(p\)</span> 换成 <span class="math inline">\(a\)</span> 即可）。反复使用 Euclid 引理还得到：若 <span class="math inline">\(p\mid a_1a_2\cdots a_k\)</span>，则 <span class="math inline">\(p\)</span> 整除某个 <span class="math inline">\(a_i\)</span>（对 <span class="math inline">\(k\)</span> 归纳）。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>Euclid 引理对合数不成立：<span class="math inline">\(6\mid 4\cdot9\)</span>，但 <span class="math inline">\(6\nmid4\)</span> 且 <span class="math inline">\(6\nmid9\)</span>。这正是“素数”和“合数”在结构上的真正区别，后面第 18、19 章会把满足 Euclid 引理的元素单独起名为“素元”，并看到在更大的数系里“不可再分”和“满足 Euclid 引理”可以不一样。</p>
+</div>
+<h3 id="s5-8">算术基本定理</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（算术基本定理（Fundamental Theorem of Arithmetic））</span></div>
+<p>每个大于 <span class="math inline">\(1\)</span> 的整数 <span class="math inline">\(n\)</span> 都可以写成素数的乘积 <span class="math display">\[n=p_1p_2\cdots p_k\qquad(p_1\le p_2\le\dots\le p_k\text{ 为素数}),\]</span> 并且这种写法是<strong>唯一</strong>的：如果还有 <span class="math inline">\(n=q_1q_2\cdots q_l\)</span>，<span class="math inline">\(q_1\le\dots\le q_l\)</span> 为素数，则 <span class="math inline">\(k=l\)</span> 且 <span class="math inline">\(p_i=q_i\)</span> 对所有 <span class="math inline">\(i\)</span> 成立。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>存在性</strong>（强归纳法，第 1 章 1.5 节已作为强归纳的例子证过，这里为完整起见重述）。假设命题对所有 <span class="math inline">\(2\le m&lt;n\)</span> 成立，看 <span class="math inline">\(n\)</span>。若 <span class="math inline">\(n\)</span> 是素数，它本身就是一个素数的乘积（<span class="math inline">\(k=1\)</span>）。若 <span class="math inline">\(n\)</span> 是合数，<span class="math inline">\(n=ab\)</span>，<span class="math inline">\(1&lt;a,b&lt;n\)</span>，由归纳假设 <span class="math inline">\(a,b\)</span> 都是素数之积，拼起来就是 <span class="math inline">\(n\)</span> 的分解。（等价地：若有反例，取最小反例 <span class="math inline">\(n\)</span>，它不是素数，于是 <span class="math inline">\(n=ab\)</span> 且 <span class="math inline">\(a,b\)</span> 更小，都能分解，矛盾。）</p>
+<p><strong>唯一性</strong>（对 <span class="math inline">\(n\)</span> 强归纳）。设 <span class="math inline">\(n=p_1\cdots p_k=q_1\cdots q_l\)</span>。因为 <span class="math inline">\(p_1\mid q_1q_2\cdots q_l\)</span>，由 Euclid 引理，<span class="math inline">\(p_1\)</span> 整除某个 <span class="math inline">\(q_j\)</span>；而 <span class="math inline">\(q_j\)</span> 是素数，约数只有 <span class="math inline">\(1\)</span> 和自己，<span class="math inline">\(p_1&gt;1\)</span>，所以 <span class="math inline">\(p_1=q_j\ge q_1\)</span>。对称地，<span class="math inline">\(q_1\)</span> 等于某个 <span class="math inline">\(p_i\)</span>，所以 <span class="math inline">\(q_1\ge p_1\)</span>。于是 <span class="math inline">\(p_1=q_1\)</span>。两边约去它： <span class="math display">\[p_2\cdots p_k=q_2\cdots q_l=n/p_1.\]</span> 若 <span class="math inline">\(n/p_1=1\)</span>，则两边都是空积，<span class="math inline">\(k=l=1\)</span>；否则 <span class="math inline">\(1&lt;n/p_1&lt;n\)</span>，由归纳假设两边的分解相同。</p>
+</div>
+<p>存在性只用了“合数能拆小”，唯一性则本质地用了 Euclid 引理，而 Euclid 引理又来自 Bézout，Bézout 来自带余除法。这条链条值得记住：<strong>唯一分解最终是带余除法的推论</strong>。在没有带余除法的数系里，唯一分解可能失败。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（唯一分解失败的世界）</span></div>
+<p>只看偶数 <span class="math inline">\(E=\{2,4,6,8,\dots\}\)</span>，把 <span class="math inline">\(E\)</span> 里“不能写成两个偶数之积”的数叫 <span class="math inline">\(E\)</span>-素数，比如 <span class="math inline">\(2,6,10,18,30\)</span> 都是（<span class="math inline">\(6\)</span> 不能写成两个偶数的积）。在 <span class="math inline">\(E\)</span> 中 <span class="math display">\[60=6\cdot10=2\cdot30,\]</span> 是两种不同的 <span class="math inline">\(E\)</span>-素数分解。<span class="math inline">\(E\)</span> 里 <span class="math inline">\(6\mid 2\cdot30\)</span>，但 <span class="math inline">\(6\)</span> 既不整除 <span class="math inline">\(2\)</span> 也不整除 <span class="math inline">\(30\)</span>（在 <span class="math inline">\(E\)</span> 里）：Euclid 引理失败了。一个更重要的例子是 <span class="math inline">\(\Z[\sqrt{-5}]=\{a+b\sqrt{-5}\}\)</span> 中 <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span>，第 19 章会回到它。GRH 证明用到的虚二次域 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 的整数环也是这类数系，唯一分解在其中一般不成立，第 19 章要用理想和类群来补救。</p>
+</div>
+<h3 id="s5-9">标准分解与 v_p 记号</h3>
+<p>把相同的素数合并，就得到<strong>标准分解</strong> <span class="math display">\[n=\prod_{p}p^{v_p(n)}=2^{v_2(n)}\,3^{v_3(n)}\,5^{v_5(n)}\cdots,\]</span> 乘积跑遍所有素数，但只有有限多个指数非零（其余因子是 <span class="math inline">\(p^0=1\)</span>）。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（p 进赋值）</span></div>
+<p>对素数 <span class="math inline">\(p\)</span> 和非零整数 <span class="math inline">\(n\)</span>，<span class="math inline">\(v_p(n)\)</span> 表示 <span class="math inline">\(n\)</span> 的标准分解中 <span class="math inline">\(p\)</span> 的指数，等价地说： <span class="math display">\[v_p(n)=\max\{k\ge0: p^k\mid n\}.\]</span> 它叫 <span class="math inline">\(n\)</span> 的 <strong><span class="math inline">\(p\)</span> 进赋值</strong>（<span class="math inline">\(p\)</span>-adic valuation）。约定 <span class="math inline">\(v_p(0)=+\infty\)</span>（<span class="math inline">\(0\)</span> 被 <span class="math inline">\(p\)</span> 的任意次幂整除）。对有理数 <span class="math inline">\(a/b\)</span> 定义 <span class="math inline">\(v_p(a/b)=v_p(a)-v_p(b)\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(360=2^3\cdot3^2\cdot5\)</span>，所以 <span class="math inline">\(v_2(360)=3\)</span>，<span class="math inline">\(v_3(360)=2\)</span>，<span class="math inline">\(v_5(360)=1\)</span>，<span class="math inline">\(v_7(360)=0\)</span>。又 <span class="math inline">\(v_2(3/8)=-3\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（v_p 的运算规则）</span></div>
+<p>对非零整数 <span class="math inline">\(a,b\)</span> 和素数 <span class="math inline">\(p\)</span>：</p>
+<ol type="1">
+<li><span class="math inline">\(v_p(ab)=v_p(a)+v_p(b)\)</span>。</li>
+<li><span class="math inline">\(v_p(a+b)\ge\min(v_p(a),v_p(b))\)</span>（当 <span class="math inline">\(a+b\neq0\)</span>），且当 <span class="math inline">\(v_p(a)\ne v_p(b)\)</span> 时取等号。</li>
+<li><span class="math inline">\(a\mid b\)</span> 当且仅当对每个素数 <span class="math inline">\(p\)</span> 都有 <span class="math inline">\(v_p(a)\le v_p(b)\)</span>。</li>
+<li><span class="math inline">\(\gcd(a,b)=\prod_p p^{\min(v_p(a),v_p(b))}\)</span>；类似地，最小公倍数（least common multiple）<span class="math inline">\(\operatorname{lcm}(a,b)=\prod_p p^{\max(v_p(a),v_p(b))}\)</span>。因此 <span class="math inline">\(\gcd(a,b)\operatorname{lcm}(a,b)=|ab|\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>(1)</strong> 把 <span class="math inline">\(a\)</span>、<span class="math inline">\(b\)</span> 的标准分解乘起来就是 <span class="math inline">\(ab\)</span> 的一个素数分解，由唯一性它就是 <span class="math inline">\(ab\)</span> 的标准分解，指数相加。（注意这一步离不开唯一性！） <strong>(2)</strong> 设 <span class="math inline">\(k=\min(v_p(a),v_p(b))\)</span>，则 <span class="math inline">\(p^k\mid a\)</span>、<span class="math inline">\(p^k\mid b\)</span>，所以 <span class="math inline">\(p^k\mid a+b\)</span>。若比如 <span class="math inline">\(v_p(a)=k&lt;v_p(b)\)</span>，而 <span class="math inline">\(p^{k+1}\mid a+b\)</span>，则 <span class="math inline">\(p^{k+1}\mid (a+b)-b=a\)</span>，矛盾。 <strong>(3)</strong> 若 <span class="math inline">\(b=ac\)</span>，由 (1) <span class="math inline">\(v_p(b)=v_p(a)+v_p(c)\ge v_p(a)\)</span>。反之，令 <span class="math inline">\(c=\prod_p p^{v_p(b)-v_p(a)}\)</span>（指数都非负），则 <span class="math inline">\(ac\)</span> 与 <span class="math inline">\(b\)</span> 有相同的标准分解，<span class="math inline">\(b=\pm ac\)</span>。 <strong>(4)</strong> 由 (3)，公约数 <span class="math inline">\(d\)</span> 的指数满足 <span class="math inline">\(v_p(d)\le\min(v_p(a),v_p(b))\)</span>，指数都取到上限时最大。公倍数同理取下限 <span class="math inline">\(\max\)</span>。最后因为 <span class="math inline">\(\min(x,y)+\max(x,y)=x+y\)</span>，两式相乘的指数恰好是 <span class="math inline">\(v_p(a)+v_p(b)=v_p(ab)\)</span>。</p>
+</div>
+<p>例：<span class="math inline">\(360=2^3\cdot3^2\cdot5\)</span>，<span class="math inline">\(84=2^2\cdot3\cdot7\)</span>，于是 <span class="math inline">\(\gcd=2^2\cdot3=12\)</span>，<span class="math inline">\(\operatorname{lcm}=2^3\cdot3^2\cdot5\cdot7=2520\)</span>，而 <span class="math inline">\(12\cdot2520=30240=360\cdot84\)</span>。</p>
+<p>规则 1 说 <span class="math inline">\(v_p\)</span> 把乘法变成加法，很像对数；规则 2 是一个“比三角不等式更强”的不等式。第 21 章会定义 <span class="math inline">\(p\)</span> 进绝对值 <span class="math inline">\(|n|_p=p^{-v_p(n)}\)</span>：被 <span class="math inline">\(p\)</span> 的高次幂整除的数，<span class="math inline">\(p\)</span> 进意义下反而“很小”。规则 1、2 翻译过来就是 <span class="math inline">\(|ab|_p=|a|_p|b|_p\)</span> 与 <span class="math inline">\(|a+b|_p\le\max(|a|_p,|b|_p)\)</span>。</p>
+<p>还有一个现在就能看懂的小公式。对正整数 <span class="math inline">\(n\)</span>，标准分解 <span class="math inline">\(n=\prod_p p^{v_p(n)}\)</span> 可以改写成 <span class="math display">\[n\cdot\prod_p p^{-v_p(n)}=1,\qquad\text{即}\qquad |n|\cdot\prod_p|n|_p=1.\]</span> 这就是<strong>乘积公式</strong>（product formula）在整数上的样子。它有一个直接推论：如果非零整数 <span class="math inline">\(N\)</span> 被 <span class="math inline">\(\prod_p p^{e_p}\)</span> 整除，那么 <span class="math inline">\(|N|\ge\prod_p p^{e_p}\)</span>。<strong>可除性越强，绝对值越大。</strong></p>
+<div class="box link"><div class="bl">对接证明</div>
+<ul>
+<li>【标准】乘积公式 <span class="math inline">\(|x|\prod_p|x|_p=1\)</span> 对所有非零有理数成立，第 21 章证明，视频第四章 1:51:49 讲它。</li>
+<li>【代码】GRH 证明的核心方法是比较 theta 函数在 CM 点处高阶导数（Taylor 系数）的“可除性”（<span class="math inline">\(p\)</span> 进大小）与“复大小”，用乘积公式夹逼（视频第三、四章）。</li>
+<li>【推断】上面这句“可除性越强，绝对值越大”可以看成那个论证最朴素的整数版本；真实的证明在代数数域里进行，需要第 18–21 章的工具。</li>
+</ul>
+</div>
+<h2 id="s5-10">5.5 素数有多少：无穷多、筛法与 π(x)</h2>
+<h3 id="s5-11">素数无穷多</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Euclid）</span></div>
+<p>素数有无穷多个。</p>
+</div>
+<p>第 1 章 1.5 节已经把它当作反证法的例子证明过，这里再看一遍，因为它只用到本章的两条引理。</p>
+<div class="box proof"><div class="bl">证明</div>
+<p>反证。设全部素数只有 <span class="math inline">\(p_1,p_2,\dots,p_k\)</span>。考虑 <span class="math inline">\(N=p_1p_2\cdots p_k+1&gt;1\)</span>。由 5.4 节引理，<span class="math inline">\(N\)</span> 有一个素因子 <span class="math inline">\(p\)</span>，它必是某个 <span class="math inline">\(p_i\)</span>。于是 <span class="math inline">\(p\mid N\)</span> 且 <span class="math inline">\(p\mid p_1\cdots p_k\)</span>，从而 <span class="math inline">\(p\mid N-p_1\cdots p_k=1\)</span>，矛盾。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>证明并没有说 <span class="math inline">\(p_1\cdots p_k+1\)</span> 本身是素数。<span class="math inline">\(2\cdot3\cdot5\cdot7\cdot11\cdot13+1=30031=59\cdot509\)</span> 就不是。证明只说明它的素因子不在原来的名单里。</p>
+</div>
+<p>第 8 章会给出 Euler 的另一个证明：<span class="math inline">\(\sum_p 1/p\)</span> 发散。那个证明用到 ζ 函数，它不仅说明素数无穷多，还说明素数“相当多”（比平方数多得多，因为 <span class="math inline">\(\sum 1/n^2\)</span> 收敛）。</p>
+<h3 id="s5-12">Eratosthenes 筛</h3>
+<p>怎样列出不超过 <span class="math inline">\(N\)</span> 的全部素数？古希腊的 Eratosthenes 给出了一个极简洁的方法：</p>
+<ol type="1">
+<li>写下 <span class="math inline">\(2,3,\dots,N\)</span>。</li>
+<li>剩下最小的未处理的数 <span class="math inline">\(p\)</span> 一定是素数（它没有被任何更小的素数划去，所以没有更小的素因子）。把 <span class="math inline">\(p\)</span> 的倍数 <span class="math inline">\(p^2,p^2+p,p^2+2p,\dots\)</span> 全部划去。</li>
+<li>当 <span class="math inline">\(p&gt;\sqrt N\)</span> 时停止，剩下没被划去的数全是素数。</li>
+</ol>
+<p>为什么从 <span class="math inline">\(p^2\)</span> 开始划？因为比 <span class="math inline">\(p^2\)</span> 小的 <span class="math inline">\(p\)</span> 的倍数 <span class="math inline">\(kp\)</span>（<span class="math inline">\(k&lt;p\)</span>）有更小的素因子，早已被划掉。为什么到 <span class="math inline">\(\sqrt N\)</span> 就够了？由 5.4 节引理，合数 <span class="math inline">\(n\le N\)</span> 必有素因子 <span class="math inline">\(\le\sqrt n\le\sqrt N\)</span>，所以已经被划过了。</p>
+<figure>
+<svg viewBox="-4 -4 408 356" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="38" height="30" rx="3" fill="#ffffff" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#999">1</text><rect x="40" y="0" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">2</text><rect x="80" y="0" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">3</text><rect x="120" y="0" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">4</text><rect x="160" y="0" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">5</text><rect x="200" y="0" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">6</text><rect x="240" y="0" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">7</text><rect x="280" y="0" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">8</text><rect x="320" y="0" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">9</text><rect x="360" y="0" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="20.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">10</text><rect x="0" y="32" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">11</text><rect x="40" y="32" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">12</text><rect x="80" y="32" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">13</text><rect x="120" y="32" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">14</text><rect x="160" y="32" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">15</text><rect x="200" y="32" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">16</text><rect x="240" y="32" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">17</text><rect x="280" y="32" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">18</text><rect x="320" y="32" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">19</text><rect x="360" y="32" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="52.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">20</text><rect x="0" y="64" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">21</text><rect x="40" y="64" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">22</text><rect x="80" y="64" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">23</text><rect x="120" y="64" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">24</text><rect x="160" y="64" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">25</text><rect x="200" y="64" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">26</text><rect x="240" y="64" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">27</text><rect x="280" y="64" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">28</text><rect x="320" y="64" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">29</text><rect x="360" y="64" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="84.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">30</text><rect x="0" y="96" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">31</text><rect x="40" y="96" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">32</text><rect x="80" y="96" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">33</text><rect x="120" y="96" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">34</text><rect x="160" y="96" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">35</text><rect x="200" y="96" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">36</text><rect x="240" y="96" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">37</text><rect x="280" y="96" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">38</text><rect x="320" y="96" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">39</text><rect x="360" y="96" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="116.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">40</text><rect x="0" y="128" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">41</text><rect x="40" y="128" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">42</text><rect x="80" y="128" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">43</text><rect x="120" y="128" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">44</text><rect x="160" y="128" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">45</text><rect x="200" y="128" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">46</text><rect x="240" y="128" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">47</text><rect x="280" y="128" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">48</text><rect x="320" y="128" width="38" height="30" rx="3" fill="#f6e2b8" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">49</text><rect x="360" y="128" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">50</text><rect x="0" y="160" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">51</text><rect x="40" y="160" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">52</text><rect x="80" y="160" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">53</text><rect x="120" y="160" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">54</text><rect x="160" y="160" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">55</text><rect x="200" y="160" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">56</text><rect x="240" y="160" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">57</text><rect x="280" y="160" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">58</text><rect x="320" y="160" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">59</text><rect x="360" y="160" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="180.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">60</text><rect x="0" y="192" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">61</text><rect x="40" y="192" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">62</text><rect x="80" y="192" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">63</text><rect x="120" y="192" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">64</text><rect x="160" y="192" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">65</text><rect x="200" y="192" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">66</text><rect x="240" y="192" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">67</text><rect x="280" y="192" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">68</text><rect x="320" y="192" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">69</text><rect x="360" y="192" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="212.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">70</text><rect x="0" y="224" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">71</text><rect x="40" y="224" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">72</text><rect x="80" y="224" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">73</text><rect x="120" y="224" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">74</text><rect x="160" y="224" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">75</text><rect x="200" y="224" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">76</text><rect x="240" y="224" width="38" height="30" rx="3" fill="#f6e2b8" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">77</text><rect x="280" y="224" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">78</text><rect x="320" y="224" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">79</text><rect x="360" y="224" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="244.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">80</text><rect x="0" y="256" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">81</text><rect x="40" y="256" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">82</text><rect x="80" y="256" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">83</text><rect x="120" y="256" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">84</text><rect x="160" y="256" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">85</text><rect x="200" y="256" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">86</text><rect x="240" y="256" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">87</text><rect x="280" y="256" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">88</text><rect x="320" y="256" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">89</text><rect x="360" y="256" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="276.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">90</text><rect x="0" y="288" width="38" height="30" rx="3" fill="#f6e2b8" stroke="#c9c3b3" stroke-width="0.6"/><text x="19.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">91</text><rect x="40" y="288" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="59.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">92</text><rect x="80" y="288" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="99.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">93</text><rect x="120" y="288" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="139.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">94</text><rect x="160" y="288" width="38" height="30" rx="3" fill="#d3ecd8" stroke="#c9c3b3" stroke-width="0.6"/><text x="179.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">95</text><rect x="200" y="288" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="219.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">96</text><rect x="240" y="288" width="38" height="30" rx="3" fill="#8a3b12" stroke="#c9c3b3" stroke-width="0.6"/><text x="259.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#ffffff">97</text><rect x="280" y="288" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="299.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">98</text><rect x="320" y="288" width="38" height="30" rx="3" fill="#cfe0f7" stroke="#c9c3b3" stroke-width="0.6"/><text x="339.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">99</text><rect x="360" y="288" width="38" height="30" rx="3" fill="#e8e4da" stroke="#c9c3b3" stroke-width="0.6"/><text x="379.0" y="308.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#555">100</text><rect x="0" y="330" width="14" height="14" fill="#8a3b12" stroke="#c9c3b3"/><text x="19" y="342" font-size="12" font-family="sans-serif" fill="#1f2328">素数</text><rect x="80" y="330" width="14" height="14" fill="#e8e4da" stroke="#c9c3b3"/><text x="99" y="342" font-size="12" font-family="sans-serif" fill="#1f2328">被 2 划去</text><rect x="160" y="330" width="14" height="14" fill="#cfe0f7" stroke="#c9c3b3"/><text x="179" y="342" font-size="12" font-family="sans-serif" fill="#1f2328">被 3 划去</text><rect x="240" y="330" width="14" height="14" fill="#d3ecd8" stroke="#c9c3b3"/><text x="259" y="342" font-size="12" font-family="sans-serif" fill="#1f2328">被 5 划去</text><rect x="320" y="330" width="14" height="14" fill="#f6e2b8" stroke="#c9c3b3"/><text x="339" y="342" font-size="12" font-family="sans-serif" fill="#1f2328">被 7 划去</text>
+</svg>
+<figcaption>
+图 5.2　Eratosthenes 筛到 100：每个合数按它的最小素因子着色（即它第一次被哪个素数划去）。由于 √100 = 10，只需用 2、3、5、7 去筛，剩下的 25 个深色格子全是素数。
+</figcaption>
+</figure>
+<p>在下面的演示里，你可以一步一步地筛：每按一次“下一步”，就用下一个素数划去它的倍数（新划去的数会高亮）。注意观察：过了 <span class="math inline">\(\sqrt N\)</span> 之后再按，没有任何新的数被划去。下方的图画出筛出来的素数个数 <span class="math inline">\(\pi(x)\)</span> 与 <span class="math inline">\(x/\ln x\)</span> 的比较，可以把范围拉到 <span class="math inline">\(10^5\)</span>。</p>
+<div class="widget" data-wid="ch05-sieve"><div class="wcap">交互演示：Eratosthenes 筛：逐步划去倍数，并比较 π(x) 与 x/ln x<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s5-13">素数计数函数</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（素数计数函数）</span></div>
+<p>对实数 <span class="math inline">\(x\)</span>，<span class="math inline">\(\pi(x)\)</span> 表示不超过 <span class="math inline">\(x\)</span> 的素数个数（prime-counting function）。这里的 <span class="math inline">\(\pi\)</span> 只是一个字母，与圆周率无关。</p>
+</div>
+<p>例如 <span class="math inline">\(\pi(10)=4\)</span>（<span class="math inline">\(2,3,5,7\)</span>），<span class="math inline">\(\pi(100)=25\)</span>。用筛法算出更多数据：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(\pi(x)\)</span></th>
+<th><span class="math inline">\(x/\ln x\)</span></th>
+<th><span class="math inline">\(\pi(x)\big/\tfrac{x}{\ln x}\)</span></th>
+<th>平均间隔 <span class="math inline">\(x/\pi(x)\)</span></th>
+<th><span class="math inline">\(\ln x\)</span></th>
+<th><span class="math inline">\(\operatorname{Li}(x)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(10\)</span></td>
+<td>4</td>
+<td>4.3</td>
+<td>0.921</td>
+<td>2.50</td>
+<td>2.30</td>
+<td>5.1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^2\)</span></td>
+<td>25</td>
+<td>21.7</td>
+<td>1.151</td>
+<td>4.00</td>
+<td>4.61</td>
+<td>29.1</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^3\)</span></td>
+<td>168</td>
+<td>144.8</td>
+<td>1.161</td>
+<td>5.95</td>
+<td>6.91</td>
+<td>176.6</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^4\)</span></td>
+<td>1229</td>
+<td>1085.7</td>
+<td>1.132</td>
+<td>8.14</td>
+<td>9.21</td>
+<td>1245.1</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^5\)</span></td>
+<td>9592</td>
+<td>8685.9</td>
+<td>1.104</td>
+<td>10.43</td>
+<td>11.51</td>
+<td>9628.8</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^6\)</span></td>
+<td>78498</td>
+<td>72382.4</td>
+<td>1.084</td>
+<td>12.74</td>
+<td>13.82</td>
+<td>78626.5</td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(\operatorname{Li}(x)=\int_2^x\frac{dt}{\ln t}\)</span>，最后一列稍后解释。）</p>
+<p>从表中可以读出三件事。</p>
+<p><strong>素数越来越稀。</strong> <span class="math inline">\(10\)</span> 以内 <span class="math inline">\(40\%\)</span> 是素数，<span class="math inline">\(10^6\)</span> 以内只有约 <span class="math inline">\(7.8\%\)</span>。</p>
+<p><strong>平均间隔像 <span class="math inline">\(\ln x\)</span>。</strong> 第五列 <span class="math inline">\(x/\pi(x)\)</span> 是“平均隔多少个数出现一个素数”，它与第六列 <span class="math inline">\(\ln x\)</span> 一起增长，每当 <span class="math inline">\(x\)</span> 乘 <span class="math inline">\(10\)</span>，两者都大约增加 <span class="math inline">\(\ln10\approx2.3\)</span>。这启发猜想：<span class="math inline">\(x\)</span> 附近的数是素数的“概率”约为 <span class="math inline">\(1/\ln x\)</span>，于是 <span class="math inline">\(\pi(x)\approx x/\ln x\)</span>。</p>
+<p><strong>比值趋于 1，但很慢。</strong> 第四列在表中以 <span class="math inline">\(10^3\)</span> 那一行最大（逐个 <span class="math inline">\(x\)</span> 看，最大值约 <span class="math inline">\(1.255\)</span>，出现在 <span class="math inline">\(x=113\)</span>），之后缓慢下降：<span class="math inline">\(1.161,1.132,1.104,1.084\)</span>。<span class="math inline">\(x/\ln x\)</span> 总是偏低一点。</p>
+<figure>
+<svg viewBox="0 0 630 300" xmlns="http://www.w3.org/2000/svg">
+<line x1="50" y1="270" x2="610" y2="270" stroke="#1f2328"/><line x1="50" y1="10" x2="50" y2="270" stroke="#1f2328"/><line x1="50.0" y1="270" x2="50.0" y2="275" stroke="#1f2328"/><text x="50.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">0</text><line x1="162.0" y1="270" x2="162.0" y2="275" stroke="#1f2328"/><text x="162.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">200</text><line x1="274.0" y1="270" x2="274.0" y2="275" stroke="#1f2328"/><text x="274.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">400</text><line x1="386.0" y1="270" x2="386.0" y2="275" stroke="#1f2328"/><text x="386.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">600</text><line x1="498.0" y1="270" x2="498.0" y2="275" stroke="#1f2328"/><text x="498.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">800</text><line x1="610.0" y1="270" x2="610.0" y2="275" stroke="#1f2328"/><text x="610.0" y="289.0" font-size="12" text-anchor="middle" font-family="sans-serif" fill="#1f2328">1000</text><line x1="45" y1="270.0" x2="50" y2="270.0" stroke="#1f2328"/><line x1="50" y1="270.0" x2="610" y2="270.0" stroke="#eee"/><text x="42" y="274.0" font-size="12" text-anchor="end" font-family="sans-serif">0</text><line x1="45" y1="212.22222222222223" x2="50" y2="212.22222222222223" stroke="#1f2328"/><line x1="50" y1="212.22222222222223" x2="610" y2="212.22222222222223" stroke="#eee"/><text x="42" y="216.22222222222223" font-size="12" text-anchor="end" font-family="sans-serif">40</text><line x1="45" y1="154.44444444444446" x2="50" y2="154.44444444444446" stroke="#1f2328"/><line x1="50" y1="154.44444444444446" x2="610" y2="154.44444444444446" stroke="#eee"/><text x="42" y="158.44444444444446" font-size="12" text-anchor="end" font-family="sans-serif">80</text><line x1="45" y1="96.66666666666669" x2="50" y2="96.66666666666669" stroke="#1f2328"/><line x1="50" y1="96.66666666666669" x2="610" y2="96.66666666666669" stroke="#eee"/><text x="42" y="100.66666666666669" font-size="12" text-anchor="end" font-family="sans-serif">120</text><line x1="45" y1="38.888888888888914" x2="50" y2="38.888888888888914" stroke="#1f2328"/><line x1="50" y1="38.888888888888914" x2="610" y2="38.888888888888914" stroke="#eee"/><text x="42" y="42.888888888888914" font-size="12" text-anchor="end" font-family="sans-serif">160</text><polyline fill="none" stroke="#8a3b12" stroke-width="1.6" points="50.0,270.0 51.1,270.0 51.1,268.6 51.7,268.6 51.7,267.1 52.8,267.1 52.8,265.7 53.9,265.7 53.9,264.2 56.2,264.2 56.2,262.8 57.3,262.8 57.3,261.3 59.5,261.3 59.5,259.9 60.6,259.9 60.6,258.4 62.9,258.4 62.9,257.0 66.2,257.0 66.2,255.6 67.4,255.6 67.4,254.1 70.7,254.1 70.7,252.7 73.0,252.7 73.0,251.2 74.1,251.2 74.1,249.8 76.3,249.8 76.3,248.3 79.7,248.3 79.7,246.9 83.0,246.9 83.0,245.4 84.2,245.4 84.2,244.0 87.5,244.0 87.5,242.6 89.8,242.6 89.8,241.1 90.9,241.1 90.9,239.7 94.2,239.7 94.2,238.2 96.5,238.2 96.5,236.8 99.8,236.8 99.8,235.3 104.3,235.3 104.3,233.9 106.6,233.9 106.6,232.4 107.7,232.4 107.7,231.0 109.9,231.0 109.9,229.6 111.0,229.6 111.0,228.1 113.3,228.1 113.3,226.7 121.1,226.7 121.1,225.2 123.4,225.2 123.4,223.8 126.7,223.8 126.7,222.3 127.8,222.3 127.8,220.9 133.4,220.9 133.4,219.4 134.6,219.4 134.6,218.0 137.9,218.0 137.9,216.6 141.3,216.6 141.3,215.1 143.5,215.1 143.5,213.7 146.9,213.7 146.9,212.2 150.2,212.2 150.2,210.8 151.4,210.8 151.4,209.3 157.0,209.3 157.0,207.9 158.1,207.9 158.1,206.4 160.3,206.4 160.3,205.0 161.4,205.0 161.4,203.6 168.2,203.6 168.2,202.1 174.9,202.1 174.9,200.7 177.1,200.7 177.1,199.2 178.2,199.2 178.2,197.8 180.5,197.8 180.5,196.3 183.8,196.3 183.8,194.9 185.0,194.9 185.0,193.4 190.6,193.4 190.6,192.0 193.9,192.0 193.9,190.6 197.3,190.6 197.3,189.1 200.6,189.1 200.6,187.7 201.8,187.7 201.8,186.2 205.1,186.2 205.1,184.8 207.4,184.8 207.4,183.3 208.5,183.3 208.5,181.9 214.1,181.9 214.1,180.4 221.9,180.4 221.9,179.0 224.2,179.0 224.2,177.6 225.3,177.6 225.3,176.1 227.5,176.1 227.5,174.7 235.4,174.7 235.4,173.2 238.7,173.2 238.7,171.8 244.3,171.8 244.3,170.3 245.4,170.3 245.4,168.9 247.7,168.9 247.7,167.4 251.0,167.4 251.0,166.0 255.5,166.0 255.5,164.6 258.9,164.6 258.9,163.1 262.2,163.1 262.2,161.7 264.5,161.7 264.5,160.2 267.8,160.2 267.8,158.8 272.3,158.8 272.3,157.3 274.6,157.3 274.6,155.9 279.0,155.9 279.0,154.4 284.6,154.4 284.6,153.0 285.8,153.0 285.8,151.6 291.4,151.6 291.4,150.1 292.5,150.1 292.5,148.7 295.8,148.7 295.8,147.2 298.1,147.2 298.1,145.8 301.4,145.8 301.4,144.3 305.9,144.3 305.9,142.9 308.2,142.9 308.2,141.4 309.3,141.4 309.3,140.0 311.5,140.0 311.5,138.6 318.2,138.6 318.2,137.1 322.7,137.1 322.7,135.7 325.0,135.7 325.0,134.2 329.4,134.2 329.4,132.8 331.7,132.8 331.7,131.3 335.0,131.3 335.0,129.9 341.8,129.9 341.8,128.4 342.9,128.4 342.9,127.0 353.0,127.0 353.0,125.6 356.3,125.6 356.3,124.1 361.9,124.1 361.9,122.7 365.3,122.7 365.3,121.2 368.6,121.2 368.6,119.8 369.8,119.8 369.8,118.3 373.1,118.3 373.1,116.9 378.7,116.9 378.7,115.4 382.1,115.4 382.1,114.0 385.4,114.0 385.4,112.6 386.6,112.6 386.6,111.1 389.9,111.1 389.9,109.7 393.3,109.7 393.3,108.2 395.5,108.2 395.5,106.8 396.6,106.8 396.6,105.3 403.4,105.3 403.4,103.9 409.0,103.9 409.0,102.4 410.1,102.4 410.1,101.0 412.3,101.0 412.3,99.6 415.7,99.6 415.7,98.1 419.0,98.1 419.0,96.7 420.2,96.7 420.2,95.2 426.9,95.2 426.9,93.8 429.1,93.8 429.1,92.3 432.5,92.3 432.5,90.9 437.0,90.9 437.0,89.4 442.6,89.4 442.6,88.0 447.0,88.0 447.0,86.6 452.6,86.6 452.6,85.1 457.1,85.1 457.1,83.7 460.5,83.7 460.5,82.2 463.8,82.2 463.8,80.8 466.1,80.8 466.1,79.3 470.6,79.3 470.6,77.9 473.9,77.9 473.9,76.4 476.2,76.4 476.2,75.0 480.6,75.0 480.6,73.6 482.9,73.6 482.9,72.1 490.7,72.1 490.7,70.7 496.3,70.7 496.3,69.2 503.0,69.2 503.0,67.8 504.2,67.8 504.2,66.3 509.8,66.3 509.8,64.9 510.9,64.9 510.9,63.4 513.1,63.4 513.1,62.0 514.2,62.0 514.2,60.6 519.8,60.6 519.8,59.1 527.7,59.1 527.7,57.7 529.9,57.7 529.9,56.2 531.0,56.2 531.0,54.8 533.3,54.8 533.3,53.3 541.1,53.3 541.1,51.9 543.4,51.9 543.4,50.4 544.5,50.4 544.5,49.0 546.7,49.0 546.7,47.6 557.9,47.6 557.9,46.1 560.2,46.1 560.2,44.7 564.6,44.7 564.6,43.2 570.2,43.2 570.2,41.8 574.7,41.8 574.7,40.3 577.0,40.3 577.0,38.9 580.3,38.9 580.3,37.4 583.7,37.4 583.7,36.0 591.5,36.0 591.5,34.6 593.8,34.6 593.8,33.1 597.1,33.1 597.1,31.7 600.5,31.7 600.5,30.2 605.0,30.2 605.0,28.8 608.3,28.8 608.3,27.3 610.0,27.3"/><polyline fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="5 3" points="51.7,266.1 54.5,264.4 57.3,262.7 60.1,261.0 62.9,259.4 65.7,257.9 68.5,256.4 71.3,254.9 74.1,253.5 76.9,252.1 79.7,250.7 82.5,249.4 85.3,248.0 88.1,246.7 90.9,245.4 93.7,244.1 96.5,242.9 99.3,241.6 102.1,240.4 104.9,239.1 107.7,237.9 110.5,236.7 113.3,235.5 116.1,234.3 118.9,233.1 121.7,231.9 124.5,230.7 127.3,229.5 130.1,228.4 132.9,227.2 135.7,226.1 138.5,224.9 141.3,223.8 144.1,222.6 146.9,221.5 149.7,220.4 152.5,219.3 155.3,218.1 158.1,217.0 160.9,215.9 163.7,214.8 166.5,213.7 169.3,212.6 172.1,211.5 174.9,210.4 177.7,209.3 180.5,208.3 183.3,207.2 186.1,206.1 188.9,205.0 191.7,204.0 194.5,202.9 197.3,201.8 200.1,200.8 202.9,199.7 205.7,198.6 208.5,197.6 211.3,196.5 214.1,195.5 216.9,194.4 219.7,193.4 222.5,192.4 225.3,191.3 228.1,190.3 230.9,189.2 233.7,188.2 236.5,187.2 239.3,186.2 242.1,185.1 244.9,184.1 247.7,183.1 250.5,182.1 253.3,181.0 256.1,180.0 258.9,179.0 261.7,178.0 264.5,177.0 267.3,176.0 270.1,175.0 272.9,174.0 275.7,173.0 278.5,172.0 281.3,171.0 284.1,170.0 286.9,169.0 289.7,168.0 292.5,167.0 295.3,166.0 298.1,165.0 300.9,164.0 303.7,163.0 306.5,162.0 309.3,161.0 312.1,160.1 314.9,159.1 317.7,158.1 320.5,157.1 323.3,156.1 326.1,155.2 328.9,154.2 331.7,153.2 334.5,152.2 337.3,151.3 340.1,150.3 342.9,149.3 345.7,148.3 348.5,147.4 351.3,146.4 354.1,145.4 356.9,144.5 359.7,143.5 362.5,142.6 365.3,141.6 368.1,140.6 370.9,139.7 373.7,138.7 376.5,137.8 379.3,136.8 382.1,135.9 384.9,134.9 387.7,133.9 390.5,133.0 393.3,132.0 396.1,131.1 398.9,130.1 401.7,129.2 404.5,128.3 407.3,127.3 410.1,126.4 412.9,125.4 415.7,124.5 418.5,123.5 421.3,122.6 424.1,121.7 426.9,120.7 429.7,119.8 432.5,118.8 435.3,117.9 438.1,117.0 440.9,116.0 443.7,115.1 446.5,114.2 449.3,113.2 452.1,112.3 454.9,111.4 457.7,110.4 460.5,109.5 463.3,108.6 466.1,107.7 468.9,106.7 471.7,105.8 474.5,104.9 477.3,104.0 480.1,103.0 482.9,102.1 485.7,101.2 488.5,100.3 491.3,99.3 494.1,98.4 496.9,97.5 499.7,96.6 502.5,95.7 505.3,94.7 508.1,93.8 510.9,92.9 513.7,92.0 516.5,91.1 519.3,90.2 522.1,89.3 524.9,88.3 527.7,87.4 530.5,86.5 533.3,85.6 536.1,84.7 538.9,83.8 541.7,82.9 544.5,82.0 547.3,81.1 550.1,80.2 552.9,79.3 555.7,78.3 558.5,77.4 561.3,76.5 564.1,75.6 566.9,74.7 569.7,73.8 572.5,72.9 575.3,72.0 578.1,71.1 580.9,70.2 583.7,69.3 586.5,68.4 589.3,67.5 592.1,66.6 594.9,65.7 597.7,64.8 600.5,63.9 603.3,63.0 606.1,62.1 608.9,61.3"/><line x1="80" y1="25" x2="110" y2="25" stroke="#8a3b12" stroke-width="2"/><text x="115" y="29" font-size="13" font-family="sans-serif">π(x)</text><line x1="80" y1="45" x2="110" y2="45" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3"/><text x="115" y="49" font-size="13" font-family="sans-serif">x / ln x</text>
+</svg>
+<figcaption>
+图 5.3　x ≤ 1000 时的 π(x)（阶梯）与 x/ln x（虚线）。π(1000) = 168，而 1000/ln 1000 ≈ 144.8：形状一致，但 x/ln x 一直偏低。
+</figcaption>
+</figure>
+<div class="box thm"><div class="bl">定理<span class="bt">（素数定理（Prime Number Theorem））</span></div>
+<p><span class="math display">\[\lim_{x\to\infty}\frac{\pi(x)}{x/\ln x}=1,\]</span> 常写作 <span class="math inline">\(\pi(x)\sim\dfrac{x}{\ln x}\)</span>。</p>
+</div>
+<p>这是 Gauss 和 Legendre 在 18 世纪末根据数据猜出来的，1896 年由 Hadamard 和 de la Vallée Poussin 各自独立证明【标准】。证明要用复变函数和 ζ 函数，第 11 章才讲。视频序章 01:08 介绍 <span class="math inline">\(\pi(x)\)</span>，03:36 讲素数定理与误差。</p>
+<p>更好的近似是“把概率 <span class="math inline">\(1/\ln t\)</span> 积起来”：<span class="math inline">\(\operatorname{Li}(x)=\int_2^x\frac{dt}{\ln t}\)</span>。从表的最后一列看，<span class="math inline">\(\operatorname{Li}(10^6)\approx78626.5\)</span>，与真值 <span class="math inline">\(78498\)</span> 只差约 <span class="math inline">\(0.16\%\)</span>，比 <span class="math inline">\(x/\ln x\)</span> 的 <span class="math inline">\(8\%\)</span> 好得多。误差 <span class="math inline">\(\pi(x)-\operatorname{Li}(x)\)</span> 到底有多大，就是黎曼猜想（Riemann Hypothesis，RH）要回答的问题：RH 成立当且仅当 <span class="math display">\[\pi(x)-\operatorname{Li}(x)=O(\sqrt x\,\ln x)\]</span> （von Koch，1901）【标准】。这里的大 <span class="math inline">\(O\)</span> 是第 3 章的记号：存在常数 <span class="math inline">\(C\)</span>，使对所有充分大的 <span class="math inline">\(x\)</span>，误差的绝对值不超过 <span class="math inline">\(C\sqrt x\ln x\)</span>。式中 <span class="math inline">\(\sqrt x=x^{1/2}\)</span> 的指数，和 RH 所说“ζ 的非平凡零点实部都是 <span class="math inline">\(1/2\)</span>”里的 <span class="math inline">\(1/2\)</span> 是同一个 <span class="math inline">\(1/2\)</span>；GRH 把同样的 <span class="math inline">\(1/2\)</span> 推广到 Dirichlet <span class="math inline">\(L\)</span> 函数。第 11 章讲清楚为什么。</p>
+<h3 id="s5-14">素数在剩余类里怎样分布</h3>
+<p>把同余（下一节正式讲）和素数放在一起，会冒出一个新问题。除了 <span class="math inline">\(2\)</span>，素数都是奇数，所以模 <span class="math inline">\(4\)</span> 只能余 <span class="math inline">\(1\)</span> 或 <span class="math inline">\(3\)</span>；除了 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(5\)</span>，素数的末位只能是 <span class="math inline">\(1,3,7,9\)</span>。这些类里的素数一样多吗？</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th>余 1 (mod 4)</th>
+<th>余 3 (mod 4)</th>
+<th>末位 1</th>
+<th>末位 3</th>
+<th>末位 7</th>
+<th>末位 9</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(10^2\)</span></td>
+<td>11</td>
+<td>13</td>
+<td>5</td>
+<td>7</td>
+<td>6</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^3\)</span></td>
+<td>80</td>
+<td>87</td>
+<td>40</td>
+<td>42</td>
+<td>46</td>
+<td>38</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^4\)</span></td>
+<td>609</td>
+<td>619</td>
+<td>306</td>
+<td>310</td>
+<td>308</td>
+<td>303</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^5\)</span></td>
+<td>4783</td>
+<td>4808</td>
+<td>2387</td>
+<td>2402</td>
+<td>2411</td>
+<td>2390</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^6\)</span></td>
+<td>39175</td>
+<td>39322</td>
+<td>19617</td>
+<td>19665</td>
+<td>19621</td>
+<td>19593</td>
+</tr>
+</tbody>
+</table>
+<p>数据显示素数在可能的类里<strong>大致平均分配</strong>：模 <span class="math inline">\(4\)</span> 两类各占一半，末位四类各占四分之一，而且相对偏差随 <span class="math inline">\(x\)</span> 增大而缩小（<span class="math inline">\(10^6\)</span> 时模 <span class="math inline">\(4\)</span> 的两类只差 <span class="math inline">\(0.4\%\)</span>）。也能看到一个小小的“偏心”：余 <span class="math inline">\(3\)</span> 的那类在表中每一行都略多一点（这种现象叫 Chebyshev 偏差，Chebyshev’s bias）。不过“余 <span class="math inline">\(3\)</span> 的更多”并非永远成立：<span class="math inline">\(x=26861\)</span> 时余 <span class="math inline">\(1\)</span> 的那类第一次反超（<span class="math inline">\(1473\)</span> 比 <span class="math inline">\(1472\)</span>），以后两类还会无穷多次交替领先【标准】。</p>
+<p>这背后是 <strong>Dirichlet 定理</strong>（1837）【标准】：若 <span class="math inline">\(\gcd(a,q)=1\)</span>，则形如 <span class="math inline">\(qk+a\)</span> 的素数有无穷多个。更精确的“算术级数中的素数定理”（de la Vallée Poussin，1896）【标准】说：这些素数在 <span class="math inline">\(\varphi(q)\)</span> 个可逆剩余类之间渐近平均分配，每类约有 <span class="math inline">\(\pi(x)/\varphi(q)\)</span> 个（<span class="math inline">\(\varphi\)</span> 见 5.8 节）。证明它们需要 Dirichlet 特征和 <span class="math inline">\(L\)</span> 函数（第 12、13 章）。<strong>GRH 恰好是关于这些 <span class="math inline">\(L\)</span> 函数的猜想</strong>：它本身说的是 <span class="math inline">\(L\)</span> 函数的零点，而它的一个标准推论是，对固定的模 <span class="math inline">\(q\)</span> 和每个与 <span class="math inline">\(q\)</span> 互素的 <span class="math inline">\(a\)</span>，模 <span class="math inline">\(q\)</span> 余 <span class="math inline">\(a\)</span> 的素数个数与 <span class="math inline">\(\operatorname{Li}(x)/\varphi(q)\)</span> 之差是 <span class="math inline">\(O(\sqrt x\ln x)\)</span>，和上面 RH 给出的误差同一量级【标准】。习题 9 给出“<span class="math inline">\(4k+3\)</span> 型素数无穷多”的一个初等证明，但一般的 <span class="math inline">\(a,q\)</span> 没有这样的初等方法。</p>
+<h2 id="s5-15">5.6 同余与剩余类</h2>
+<p>现在换一个视角：不关心整数本身，只关心它除以 <span class="math inline">\(n\)</span> 的余数。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（同余）</span></div>
+<p>设 <span class="math inline">\(n\)</span> 是正整数。若 <span class="math inline">\(n\mid a-b\)</span>，就说 <span class="math inline">\(a\)</span> 与 <span class="math inline">\(b\)</span> <strong>模 <span class="math inline">\(n\)</span> 同余</strong>（congruent modulo <span class="math inline">\(n\)</span>），记作 <span class="math display">\[a\equiv b\pmod n.\]</span> <span class="math inline">\(n\)</span> 叫<strong>模</strong>（modulus）。等价地说，<span class="math inline">\(a\)</span> 与 <span class="math inline">\(b\)</span> 除以 <span class="math inline">\(n\)</span> 的余数相同。</p>
+</div>
+<p>（为什么等价？设 <span class="math inline">\(a=qn+r\)</span>，<span class="math inline">\(b=q&#39;n+r&#39;\)</span>，则 <span class="math inline">\(a-b=(q-q&#39;)n+(r-r&#39;)\)</span>，<span class="math inline">\(|r-r&#39;|&lt;n\)</span>，所以 <span class="math inline">\(n\mid a-b\)</span> 当且仅当 <span class="math inline">\(r=r&#39;\)</span>。）</p>
+<p>例如 <span class="math inline">\(17\equiv5\pmod{12}\)</span>（下午 5 点就是 17 点），<span class="math inline">\(-1\equiv11\pmod{12}\)</span>，<span class="math inline">\(100\equiv1\pmod 9\)</span>。“时钟算术”就是模 <span class="math inline">\(12\)</span> 的同余：钟面上只有 <span class="math inline">\(0\)</span> 到 <span class="math inline">\(11\)</span>，走过 <span class="math inline">\(12\)</span> 就绕回来。星期几是模 <span class="math inline">\(7\)</span> 的同余。</p>
+<div class="box lem"><div class="bl">引理</div>
+<p>模 <span class="math inline">\(n\)</span> 同余是 <span class="math inline">\(\Z\)</span> 上的等价关系：自反（<span class="math inline">\(a\equiv a\)</span>）、对称（<span class="math inline">\(a\equiv b\Rightarrow b\equiv a\)</span>）、传递（<span class="math inline">\(a\equiv b,\ b\equiv c\Rightarrow a\equiv c\)</span>）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(n\mid0\)</span>；<span class="math inline">\(n\mid a-b\Rightarrow n\mid b-a\)</span>；<span class="math inline">\(n\mid a-b\)</span> 且 <span class="math inline">\(n\mid b-c\Rightarrow n\mid(a-b)+(b-c)=a-c\)</span>。</p>
+</div>
+<p>同余的威力在于它和加法、乘法<strong>相容</strong>：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（同余与运算相容）</span></div>
+<p>若 <span class="math inline">\(a\equiv a&#39;\)</span>，<span class="math inline">\(b\equiv b&#39;\pmod n\)</span>，则 <span class="math display">\[a+b\equiv a&#39;+b&#39;,\qquad a-b\equiv a&#39;-b&#39;,\qquad ab\equiv a&#39;b&#39;\pmod n.\]</span> 特别地，对任意正整数 <span class="math inline">\(k\)</span>，<span class="math inline">\(a^k\equiv a&#39;^k\pmod n\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(a&#39;=a+sn\)</span>，<span class="math inline">\(b&#39;=b+tn\)</span>。则 <span class="math inline">\(a&#39;+b&#39;=(a+b)+(s+t)n\)</span>；<span class="math inline">\(a&#39;b&#39;=ab+(at+bs+stn)n\)</span>。减法同理，幂由乘法归纳。</p>
+</div>
+<p>这条定理的意思是：算加法和乘法时，可以随时把任何数换成和它同余的数，结果的余数不变。</p>
+<div class="box ex"><div class="bl">例</div>
+<p><strong>(1)</strong> <span class="math inline">\(2^{100}\)</span> 除以 <span class="math inline">\(7\)</span> 余几？<span class="math inline">\(2^3=8\equiv1\pmod7\)</span>，所以 <span class="math inline">\(2^{100}=2^{99}\cdot2=(2^3)^{33}\cdot2\equiv1^{33}\cdot2=2\pmod7\)</span>。</p>
+<p><strong>(2)</strong> 为什么“各位数字之和能被 <span class="math inline">\(9\)</span> 整除的数能被 <span class="math inline">\(9\)</span> 整除”？因为 <span class="math inline">\(10\equiv1\pmod9\)</span>，所以 <span class="math inline">\(10^k\equiv1\)</span>，一个数 <span class="math inline">\(\overline{d_k\cdots d_1d_0}=\sum d_i10^i\equiv\sum d_i\pmod 9\)</span>。</p>
+<p><strong>(3)</strong> 今天星期三，<span class="math inline">\(100\)</span> 天后星期几？<span class="math inline">\(100=14\cdot7+2\)</span>，星期五。</p>
+<p><strong>(4)</strong> <span class="math inline">\(7^{2026}\)</span> 的末两位是什么？末两位就是模 <span class="math inline">\(100\)</span> 的余数。<span class="math inline">\(7^2=49\)</span>，<span class="math inline">\(7^4=2401\equiv1\pmod{100}\)</span>，而 <span class="math inline">\(2026=4\cdot506+2\)</span>，所以 <span class="math inline">\(7^{2026}=(7^4)^{506}\cdot7^2\equiv49\pmod{100}\)</span>，末两位是 <span class="math inline">\(49\)</span>。</p>
+</div>
+<p>同余还给“分类讨论”提供了一个干净的框架：任何整数模 <span class="math inline">\(n\)</span> 只有 <span class="math inline">\(n\)</span> 种可能，只要逐一检查这 <span class="math inline">\(n\)</span> 种情况即可。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（按余数分类）</span></div>
+<p><strong>(1)</strong> <strong><span class="math inline">\(n^3-n\)</span> 总被 <span class="math inline">\(6\)</span> 整除。</strong> 模 <span class="math inline">\(2\)</span>：<span class="math inline">\(n\equiv0\)</span> 或 <span class="math inline">\(1\)</span>，<span class="math inline">\(n^3-n\equiv0\)</span> 两种情况都成立。模 <span class="math inline">\(3\)</span>：<span class="math inline">\(n\equiv0,1,2\)</span> 时 <span class="math inline">\(n^3-n\equiv0,\ 0,\ 8-2=6\equiv0\)</span>。于是 <span class="math inline">\(2\mid n^3-n\)</span>、<span class="math inline">\(3\mid n^3-n\)</span>，又 <span class="math inline">\(\gcd(2,3)=1\)</span>，所以 <span class="math inline">\(6\mid n^3-n\)</span>（用 5.4 节 <span class="math inline">\(v_p\)</span> 的规则 3 或 Euclid 引理的推广）。当然也可以直接看 <span class="math inline">\(n^3-n=(n-1)n(n+1)\)</span> 是三个连续整数之积。</p>
+<p><strong>(2)</strong> <strong>完全平方数模 <span class="math inline">\(4\)</span> 只能是 <span class="math inline">\(0\)</span> 或 <span class="math inline">\(1\)</span>。</strong> <span class="math inline">\(n\equiv0,1,2,3\)</span> 时 <span class="math inline">\(n^2\equiv0,1,0,1\)</span>。所以形如 <span class="math inline">\(4k+3\)</span> 的数不是两个平方数之和（两个平方数之和模 <span class="math inline">\(4\)</span> 只能是 <span class="math inline">\(0,1,2\)</span>）。这是二次剩余理论（第 7 章）最早的一个影子。</p>
+</div>
+<h3 id="s5-16">剩余类 ℤ/nℤ</h3>
+<p>第 1 章讲过：一个等价关系把集合切成互不相交的等价类。模 <span class="math inline">\(n\)</span> 同余的等价类叫<strong>剩余类</strong>（residue class）： <span class="math display">\[\bar a=\{\dots,a-2n,a-n,a,a+n,a+2n,\dots\}=a+n\Z.\]</span> 由带余除法，每个整数恰好落在 <span class="math inline">\(\bar0,\bar1,\dots,\overline{n-1}\)</span> 中的一个里，所以恰好有 <span class="math inline">\(n\)</span> 个剩余类。它们组成的集合记作 <span class="math display">\[\Z/n\Z=\{\bar0,\bar1,\dots,\overline{n-1}\}.\]</span> 相容性定理保证可以定义 <span class="math inline">\(\bar a+\bar b=\overline{a+b}\)</span>，<span class="math inline">\(\bar a\cdot\bar b=\overline{ab}\)</span>：结果不依赖于从类里挑哪个代表。这样 <span class="math inline">\(\Z/n\Z\)</span> 成为一个只有 <span class="math inline">\(n\)</span> 个元素的“小算术世界”，加法、减法、乘法都照常进行，结合律、交换律、分配律都从 <span class="math inline">\(\Z\)</span> 继承过来。第 6 章会把它当作“群”来研究，第 12、13 章的 Dirichlet 特征就是定义在 <span class="math inline">\(\Z/q\Z\)</span> 上的函数。今后在不引起混淆时，常省略横线，直接写 <span class="math inline">\(a\in\Z/n\Z\)</span>。</p>
+<h3 id="s5-17">不能随便约分</h3>
+<p><span class="math inline">\(\Z/n\Z\)</span> 里加减乘都没问题，<strong>除法</strong>却要小心： <span class="math display">\[2\cdot3\equiv2\cdot8\pmod{10}\quad(6\equiv16),\qquad\text{但}\qquad 3\not\equiv8\pmod{10}.\]</span> 又如 <span class="math inline">\(2\cdot5\equiv0\pmod{10}\)</span>，两个非零的类乘出了零。毛病出在 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(10\)</span> 有公因子。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（约分律）</span></div>
+<p>若 <span class="math inline">\(\gcd(c,n)=1\)</span> 且 <span class="math inline">\(ca\equiv cb\pmod n\)</span>，则 <span class="math inline">\(a\equiv b\pmod n\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(n\mid c(a-b)\)</span> 且 <span class="math inline">\(\gcd(n,c)=1\)</span>，由 5.4 节 Euclid 引理的推广，<span class="math inline">\(n\mid a-b\)</span>。</p>
+</div>
+<p>下面的演示画出 <span class="math inline">\(\Z/n\Z\)</span> 的“钟面”。选“加法”时，每个 <span class="math inline">\(k\)</span> 指向 <span class="math inline">\(k+a\)</span>：整个钟面被旋转。选“乘法”时，每个 <span class="math inline">\(k\)</span> 指向 <span class="math inline">\(ak\bmod n\)</span>。试试 <span class="math inline">\(n=12\)</span>：<span class="math inline">\(a=5,7,11\)</span> 时，乘法把 12 个点一一打乱（每个点都恰好被一支箭头指到）；<span class="math inline">\(a=2,3,4,6\)</span> 时，有些点永远到不了，特别是 <span class="math inline">\(1\)</span> 到不了。下一节会证明，这正好由 <span class="math inline">\(\gcd(a,n)\)</span> 是否为 <span class="math inline">\(1\)</span> 决定。</p>
+<div class="widget" data-wid="ch05-clock"><div class="wcap">交互演示：时钟算术：在 ℤ/nℤ 的钟面上看加法旋转与乘法跳转<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs><circle cx="140" cy="130" r="100" fill="none" stroke="#c9c3b3"/><line x1="190.0" y1="52.4" x2="190.0" y2="205.6" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="217.6" y1="80.0" x2="64.4" y2="80.0" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="217.6" y1="180.0" x2="64.4" y2="180.0" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="190.0" y1="207.6" x2="190.0" y2="54.4" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="90.0" y1="207.6" x2="90.0" y2="54.4" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="62.4" y1="180.0" x2="215.6" y2="180.0" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="62.4" y1="80.0" x2="215.6" y2="80.0" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="90.0" y1="52.4" x2="90.0" y2="205.6" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><circle cx="140.0" cy="30.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="140.0" y="34.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">0</text><circle cx="190.0" cy="43.4" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="190.0" y="47.4" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">1</text><circle cx="226.6" cy="80.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="226.6" y="84.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">2</text><circle cx="240.0" cy="130.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="240.0" y="134.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">3</text><circle cx="226.6" cy="180.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="226.6" y="184.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">4</text><circle cx="190.0" cy="216.6" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="190.0" y="220.6" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">5</text><circle cx="140.0" cy="230.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="140.0" y="234.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">6</text><circle cx="90.0" cy="216.6" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="90.0" y="220.6" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">7</text><circle cx="53.4" cy="180.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="53.4" y="184.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">8</text><circle cx="40.0" cy="130.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="40.0" y="134.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">9</text><circle cx="53.4" cy="80.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="53.4" y="84.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">10</text><circle cx="90.0" cy="43.4" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="90.0" y="47.4" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">11</text><text x="140.0" y="260.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">k ↦ 5k mod 12：每个点都被击中</text><circle cx="420" cy="130" r="100" fill="none" stroke="#c9c3b3"/><line x1="472.3" y1="52.1" x2="503.8" y2="169.4" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="498.8" y1="84.5" x2="342.9" y2="174.5" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="513.6" y1="123.6" x2="427.8" y2="37.8" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="461.3" y1="214.3" x2="344.0" y2="182.8" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="420.0" y1="221.0" x2="420.0" y2="41.0" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="378.7" y1="214.3" x2="496.0" y2="182.8" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="326.4" y1="123.6" x2="412.2" y2="37.8" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="341.2" y1="84.5" x2="497.1" y2="174.5" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><line x1="367.7" y1="52.1" x2="336.2" y2="169.4" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ah)"/><circle cx="420.0" cy="30.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="420.0" y="34.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">0</text><circle cx="470.0" cy="43.4" r="9" fill="#fff" stroke="#8a3b12"/><text x="470.0" y="47.4" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">1</text><circle cx="506.6" cy="80.0" r="9" fill="#fff" stroke="#8a3b12"/><text x="506.6" y="84.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">2</text><circle cx="520.0" cy="130.0" r="9" fill="#fff" stroke="#8a3b12"/><text x="520.0" y="134.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">3</text><circle cx="506.6" cy="180.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="506.6" y="184.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">4</text><circle cx="470.0" cy="216.6" r="9" fill="#fff" stroke="#8a3b12"/><text x="470.0" y="220.6" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">5</text><circle cx="420.0" cy="230.0" r="9" fill="#fff" stroke="#8a3b12"/><text x="420.0" y="234.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">6</text><circle cx="370.0" cy="216.6" r="9" fill="#fff" stroke="#8a3b12"/><text x="370.0" y="220.6" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">7</text><circle cx="333.4" cy="180.0" r="9" fill="#8a3b12" stroke="#8a3b12"/><text x="333.4" y="184.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#fff">8</text><circle cx="320.0" cy="130.0" r="9" fill="#fff" stroke="#8a3b12"/><text x="320.0" y="134.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">9</text><circle cx="333.4" cy="80.0" r="9" fill="#fff" stroke="#8a3b12"/><text x="333.4" y="84.0" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">10</text><circle cx="370.0" cy="43.4" r="9" fill="#fff" stroke="#8a3b12"/><text x="370.0" y="47.4" font-size="10" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">11</text><text x="420.0" y="260.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">k ↦ 4k mod 12：只击中 0, 4, 8</text>
+</svg>
+<figcaption>
+图 5.4　模 12 的乘法“跳转”。深色点是像（被箭头指到或不动的点）。gcd(5,12)=1，乘 5 把 12 个点一一打乱，1 也被击中（5·5 ≡ 1），所以 5 有逆元；gcd(4,12)=4，乘 4 只能落在 4 的倍数上，永远到不了 1。
+</figcaption>
+</figure>
+<h2 id="s5-18">5.7 线性同余方程、逆元与中国剩余定理</h2>
+<h3 id="s5-19">方程 ax ≡ b (mod n)</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（线性同余方程）</span></div>
+<p>设 <span class="math inline">\(g=\gcd(a,n)\)</span>。方程 <span class="math inline">\(ax\equiv b\pmod n\)</span> 有解当且仅当 <span class="math inline">\(g\mid b\)</span>。有解时，它的解恰好构成模 <span class="math inline">\(n\)</span> 的 <span class="math inline">\(g\)</span> 个剩余类。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(ax\equiv b\pmod n\)</span> 有解，等价于存在整数 <span class="math inline">\(x,y\)</span> 使 <span class="math inline">\(ax+ny=b\)</span>，即 <span class="math inline">\(b\in\{ax+ny\}\)</span>。由 Bézout 定理，这个集合恰好是 <span class="math inline">\(g\)</span> 的倍数全体，所以有解当且仅当 <span class="math inline">\(g\mid b\)</span>。</p>
+<p>设 <span class="math inline">\(g\mid b\)</span>，记 <span class="math inline">\(a=ga&#39;\)</span>，<span class="math inline">\(b=gb&#39;\)</span>，<span class="math inline">\(n=gn&#39;\)</span>，<span class="math inline">\(\gcd(a&#39;,n&#39;)=1\)</span>。<span class="math inline">\(n\mid ax-b\)</span> 等价于 <span class="math inline">\(gn&#39;\mid g(a&#39;x-b&#39;)\)</span>，即 <span class="math inline">\(a&#39;x\equiv b&#39;\pmod{n&#39;}\)</span>。由于 <span class="math inline">\(\gcd(a&#39;,n&#39;)=1\)</span>，Bézout 给出 <span class="math inline">\(a&#39;u+n&#39;v=1\)</span>，于是 <span class="math inline">\(x_0=ub&#39;\)</span> 是一个解；若 <span class="math inline">\(x\)</span> 是另一个解，则 <span class="math inline">\(a&#39;(x-x_0)\equiv0\pmod{n&#39;}\)</span>，由约分律 <span class="math inline">\(x\equiv x_0\pmod{n&#39;}\)</span>。所以解集恰是 <span class="math inline">\(x_0+n&#39;\Z\)</span>，模 <span class="math inline">\(n\)</span> 来看就是 <span class="math inline">\(x_0,x_0+n&#39;,\dots,x_0+(g-1)n&#39;\)</span> 这 <span class="math inline">\(g\)</span> 个类。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><strong>(1)</strong> <span class="math inline">\(6x\equiv4\pmod{10}\)</span>：<span class="math inline">\(g=2\mid4\)</span>，化为 <span class="math inline">\(3x\equiv2\pmod5\)</span>。<span class="math inline">\(3\cdot4=12\equiv2\)</span>，所以 <span class="math inline">\(x\equiv4\pmod5\)</span>，模 <span class="math inline">\(10\)</span> 有两个解 <span class="math inline">\(x\equiv4,9\)</span>。验算：<span class="math inline">\(6\cdot4=24\equiv4\)</span>，<span class="math inline">\(6\cdot9=54\equiv4\pmod{10}\)</span>。</p>
+<p><strong>(2)</strong> <span class="math inline">\(6x\equiv3\pmod{10}\)</span>：<span class="math inline">\(g=2\nmid3\)</span>，无解。（直观：左边 <span class="math inline">\(6x-10y\)</span> 永远是偶数。）</p>
+</div>
+<h3 id="s5-20">逆元</h3>
+<p><span class="math inline">\(b=1\)</span> 的特殊情形最重要。若 <span class="math inline">\(a\bar x\equiv1\pmod n\)</span>，称 <span class="math inline">\(\bar x\)</span> 是 <span class="math inline">\(a\)</span> 模 <span class="math inline">\(n\)</span> 的<strong>逆元</strong>（inverse），记作 <span class="math inline">\(a^{-1}\bmod n\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（逆元存在的条件）</span></div>
+<p><span class="math inline">\(a\)</span> 模 <span class="math inline">\(n\)</span> 有逆元当且仅当 <span class="math inline">\(\gcd(a,n)=1\)</span>。此时逆元模 <span class="math inline">\(n\)</span> 唯一，可以用扩展欧几里得算法求出：若 <span class="math inline">\(ax+ny=1\)</span>，则 <span class="math inline">\(a^{-1}\equiv x\pmod n\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>这是上一定理取 <span class="math inline">\(b=1\)</span>：有解当且仅当 <span class="math inline">\(g\mid1\)</span>，即 <span class="math inline">\(g=1\)</span>；此时解恰好是一个剩余类。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（求 7 模 26 的逆元）</span></div>
+<p><span class="math display">\[\begin{aligned}
+26&amp;=3\cdot7+5, &amp; 7&amp;=1\cdot5+2, &amp; 5&amp;=2\cdot2+1.
+\end{aligned}\]</span> 倒推：<span class="math inline">\(1=5-2\cdot2=5-2(7-5)=3\cdot5-2\cdot7=3(26-3\cdot7)-2\cdot7=3\cdot26-11\cdot7\)</span>。所以 <span class="math inline">\(7^{-1}\equiv-11\equiv15\pmod{26}\)</span>。验算：<span class="math inline">\(7\cdot15=105=4\cdot26+1\)</span>。</p>
+</div>
+<p>于是在 <span class="math inline">\(\Z/n\Z\)</span> 中，与 <span class="math inline">\(n\)</span> 互素的类可以“做除法”，其余的不行。当 <span class="math inline">\(n=p\)</span> 是素数时，<span class="math inline">\(1,2,\dots,p-1\)</span> 都与 <span class="math inline">\(p\)</span> 互素，所以 <strong><span class="math inline">\(\Z/p\Z\)</span> 中每个非零元都有逆元</strong>：它是一个“域”，像有理数一样可以加减乘除。这个只有 <span class="math inline">\(p\)</span> 个元素的域记作 <span class="math inline">\(\F_p\)</span>，第 6、18 章会大量使用。与 <span class="math inline">\(n\)</span> 互素的剩余类构成的集合记作 <span class="math inline">\((\Z/n\Z)^\times\)</span>，它在乘法下封闭（两个可逆元之积可逆），第 6 章称它为“剩余类群”。</p>
+<h3 id="s5-21">中国剩余定理</h3>
+<p>《孙子算经》里有一道题：“今有物不知其数，三三数之剩二，五五数之剩三，七七数之剩二，问物几何？”用今天的话说，解同余方程组 <span class="math display">\[x\equiv2\pmod3,\qquad x\equiv3\pmod5,\qquad x\equiv2\pmod7.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（中国剩余定理（Chinese Remainder Theorem, CRT））</span></div>
+<p>设 <span class="math inline">\(n_1,\dots,n_k\)</span> 两两互素，<span class="math inline">\(N=n_1n_2\cdots n_k\)</span>。则对任意整数 <span class="math inline">\(a_1,\dots,a_k\)</span>，方程组 <span class="math display">\[x\equiv a_i\pmod{n_i}\qquad(i=1,\dots,k)\]</span> 有解，且解恰好构成模 <span class="math inline">\(N\)</span> 的一个剩余类。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>构造（存在性）。</strong> 令 <span class="math inline">\(N_i=N/n_i\)</span>。由于 <span class="math inline">\(n_i\)</span> 与其他 <span class="math inline">\(n_j\)</span> 都互素，<span class="math inline">\(\gcd(N_i,n_i)=1\)</span>（否则 <span class="math inline">\(n_i\)</span> 的某个素因子会整除某个 <span class="math inline">\(n_j\)</span>，<span class="math inline">\(j\ne i\)</span>）。于是 <span class="math inline">\(N_i\)</span> 模 <span class="math inline">\(n_i\)</span> 有逆元 <span class="math inline">\(t_i\)</span>。令 <span class="math display">\[e_i=N_it_i,\qquad x_0=a_1e_1+a_2e_2+\dots+a_ke_k.\]</span> <span class="math inline">\(e_i\)</span> 的作用像“开关”：<span class="math inline">\(e_i\equiv1\pmod{n_i}\)</span>（因为 <span class="math inline">\(N_it_i\equiv1\)</span>），而对 <span class="math inline">\(j\ne i\)</span>，<span class="math inline">\(n_j\mid N_i\)</span>，所以 <span class="math inline">\(e_i\equiv0\pmod{n_j}\)</span>。因此模 <span class="math inline">\(n_j\)</span> 看，<span class="math inline">\(x_0\equiv a_j\cdot1+\sum_{i\neq j}a_i\cdot0=a_j\)</span>。</p>
+<p><strong>唯一性。</strong> 若 <span class="math inline">\(x,x&#39;\)</span> 都是解，则每个 <span class="math inline">\(n_i\mid x-x&#39;\)</span>。<span class="math inline">\(n_i\)</span> 两两互素，由 <span class="math inline">\(v_p\)</span> 的规则 3（每个素数只出现在至多一个 <span class="math inline">\(n_i\)</span> 中），<span class="math inline">\(N\mid x-x&#39;\)</span>。反过来 <span class="math inline">\(x_0+N\Z\)</span> 中每个数显然都是解。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（孙子问题）</span></div>
+<p><span class="math inline">\(N=105\)</span>。<span class="math inline">\(N_1=35\equiv2\pmod3\)</span>，逆元 <span class="math inline">\(t_1=2\)</span>，<span class="math inline">\(e_1=70\)</span>；<span class="math inline">\(N_2=21\equiv1\pmod5\)</span>，<span class="math inline">\(t_2=1\)</span>，<span class="math inline">\(e_2=21\)</span>；<span class="math inline">\(N_3=15\equiv1\pmod7\)</span>，<span class="math inline">\(t_3=1\)</span>，<span class="math inline">\(e_3=15\)</span>。于是 <span class="math display">\[x_0=2\cdot70+3\cdot21+2\cdot15=140+63+30=233\equiv23\pmod{105}.\]</span> 验算：<span class="math inline">\(23=7\cdot3+2=4\cdot5+3=3\cdot7+2\)</span>。这就是明代程大位《算法统宗》里的歌诀“三人同行七十稀，五树梅花廿一支，七子团圆正半月，除百零五便得知”：<span class="math inline">\(70,21,15\)</span> 正是 <span class="math inline">\(e_1,e_2,e_3\)</span>。</p>
+</div>
+<p>CRT 的另一种说法很有用：映射 <span class="math display">\[\Z/N\Z\to\Z/n_1\Z\times\cdots\times\Z/n_k\Z,\qquad x\mapsto(x\bmod n_1,\dots,x\bmod n_k)\]</span> 是一一对应（双射），并且保持加法和乘法。比如 <span class="math inline">\(\Z/15\Z\)</span> 中的 <span class="math inline">\(7\)</span> 对应 <span class="math inline">\((1,2)\in\Z/3\Z\times\Z/5\Z\)</span>。一个模 <span class="math inline">\(15\)</span> 的问题可以拆成一个模 <span class="math inline">\(3\)</span> 的问题和一个模 <span class="math inline">\(5\)</span> 的问题分开解决。下一节马上用它证明 <span class="math inline">\(\varphi\)</span> 是积性的。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>“两两互素”不能省。<span class="math inline">\(x\equiv1\pmod4\)</span> 与 <span class="math inline">\(x\equiv2\pmod6\)</span> 无解：第一个要求 <span class="math inline">\(x\)</span> 是奇数，第二个要求 <span class="math inline">\(x\)</span> 是偶数。一般地，<span class="math inline">\(x\equiv a\pmod m\)</span>、<span class="math inline">\(x\equiv b\pmod n\)</span> 有解当且仅当 <span class="math inline">\(\gcd(m,n)\mid a-b\)</span>（习题提示：<span class="math inline">\(x=a+mt\)</span>，代入第二个方程得 <span class="math inline">\(mt\equiv b-a\pmod n\)</span>，用线性同余方程定理），此时解是模 <span class="math inline">\(\operatorname{lcm}(m,n)\)</span> 的一个类。</p>
+</div>
+<div class="box link"><div class="bl">对接证明</div>
+<ul>
+<li>【代码】GRH 证明里的模 <span class="math inline">\(q_0\)</span> 满足 <span class="math inline">\(18480\mid q_0\)</span>（<span class="math inline">\(18480=2^4\cdot3\cdot5\cdot7\cdot11\)</span>），素数 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，由此 <span class="math inline">\(d\equiv7\pmod8\)</span>。验证只需本节的同余运算：因为 <span class="math inline">\(16\mid q_0\)</span>，<span class="math inline">\(q_0/2\)</span> 是 <span class="math inline">\(8\)</span> 的倍数，所以 <span class="math inline">\(d\equiv-1\pmod 8\)</span>。这类“由大模数的同余推出小模数的同余”的推理，就是本节的同余运算；按 CRT 的观点，模 <span class="math inline">\(q_0\)</span> 的条件同时编码了模 <span class="math inline">\(16,3,5,7,11,\dots\)</span> 的条件。</li>
+<li>【标准】Dirichlet 特征是定义在 <span class="math inline">\(\Z/q\Z\)</span> 上（只在可逆类上取非零值）的函数（第 12、13 章）。视频第一章 40:55“时钟算术与 Dirichlet 特征”对应这部分内容。</li>
+</ul>
+</div>
+<h2 id="s5-22">5.8 数论函数：φ、μ 与 Λ</h2>
+<p>定义在正整数上的（实值或复值）函数叫<strong>数论函数</strong>（arithmetic function）。本节介绍三个主角。</p>
+<h3 id="s5-23">积性函数</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（积性函数）</span></div>
+<p>数论函数 <span class="math inline">\(f\)</span> 若满足 <span class="math inline">\(f(1)=1\)</span>，且对所有<strong>互素</strong>的 <span class="math inline">\(m,n\)</span> 有 <span class="math inline">\(f(mn)=f(m)f(n)\)</span>，就叫<strong>积性函数</strong>（multiplicative function）。若对所有 <span class="math inline">\(m,n\)</span> 都有 <span class="math inline">\(f(mn)=f(m)f(n)\)</span>，叫<strong>完全积性</strong>（completely multiplicative）。</p>
+</div>
+<p>积性函数的好处：由算术基本定理，<span class="math inline">\(n=\prod p^{a_p}\)</span> 中不同素数的幂两两互素，所以 <span class="math display">\[f(n)=\prod_{p}f\big(p^{a_p}\big),\]</span> <strong>只要知道 <span class="math inline">\(f\)</span> 在素数幂上的值，就知道了 <span class="math inline">\(f\)</span> 的全部。</strong> 例如 <span class="math inline">\(f(n)=n^s\)</span> 是完全积性的；约数个数 <span class="math inline">\(d(n)\)</span> 是积性的（<span class="math inline">\(d(p^a)=a+1\)</span>，所以 <span class="math inline">\(d(360)=d(2^3)d(3^2)d(5)=4\cdot3\cdot2=24\)</span>），但不是完全积性的（<span class="math inline">\(d(4)=3\ne d(2)^2=4\)</span>）。第 8 章的 Euler 乘积正是“积性”的解析版本。</p>
+<h3 id="s5-24">Euler 函数 φ</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（Euler 函数）</span></div>
+<p><span class="math inline">\(\varphi(n)\)</span> 表示 <span class="math inline">\(1,2,\dots,n\)</span> 中与 <span class="math inline">\(n\)</span> 互素的数的个数（Euler’s totient function）。等价地，<span class="math inline">\(\varphi(n)=|(\Z/n\Z)^\times|\)</span> 是模 <span class="math inline">\(n\)</span> 可逆剩余类的个数。</p>
+</div>
+<p><span class="math inline">\(\varphi(1)=1\)</span>，<span class="math inline">\(\varphi(12)=4\)</span>（<span class="math inline">\(1,5,7,11\)</span>），对素数 <span class="math inline">\(p\)</span> 有 <span class="math inline">\(\varphi(p)=p-1\)</span>。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\varphi(n)\)</span></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+<td>2</td>
+<td>6</td>
+<td>4</td>
+<td>6</td>
+<td>4</td>
+<td>10</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\mu(n)\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Lambda(n)\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\ln2\)</span></td>
+<td><span class="math inline">\(\ln3\)</span></td>
+<td><span class="math inline">\(\ln2\)</span></td>
+<td><span class="math inline">\(\ln5\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\ln7\)</span></td>
+<td><span class="math inline">\(\ln2\)</span></td>
+<td><span class="math inline">\(\ln3\)</span></td>
+<td>0</td>
+<td><span class="math inline">\(\ln11\)</span></td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>（<span class="math inline">\(\mu\)</span> 与 <span class="math inline">\(\Lambda\)</span> 稍后定义。）</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（φ 的公式）</span></div>
+<ol type="1">
+<li>对素数幂，<span class="math inline">\(\varphi(p^k)=p^k-p^{k-1}=p^k\left(1-\frac1p\right)\)</span>。</li>
+<li><span class="math inline">\(\varphi\)</span> 是积性的：<span class="math inline">\(\gcd(m,n)=1\)</span> 时 <span class="math inline">\(\varphi(mn)=\varphi(m)\varphi(n)\)</span>。</li>
+<li>因此 <span class="math inline">\(\displaystyle\varphi(n)=n\prod_{p\mid n}\left(1-\frac1p\right)\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>(1)</strong> <span class="math inline">\(1,\dots,p^k\)</span> 中与 <span class="math inline">\(p^k\)</span> 不互素的，恰好是 <span class="math inline">\(p\)</span> 的倍数 <span class="math inline">\(p,2p,\dots,p^{k-1}\cdot p\)</span>，共 <span class="math inline">\(p^{k-1}\)</span> 个。</p>
+<p><strong>(2)</strong> 由 CRT，<span class="math inline">\(x\mapsto(x\bmod m,x\bmod n)\)</span> 是 <span class="math inline">\(\Z/mn\Z\)</span> 到 <span class="math inline">\(\Z/m\Z\times\Z/n\Z\)</span> 的双射。而 <span class="math inline">\(\gcd(x,mn)=1\)</span> 当且仅当 <span class="math inline">\(\gcd(x,m)=1\)</span> 且 <span class="math inline">\(\gcd(x,n)=1\)</span>（没有素因子同时整除 <span class="math inline">\(x\)</span> 和 <span class="math inline">\(mn\)</span>，就是没有素因子同时整除 <span class="math inline">\(x\)</span> 和 <span class="math inline">\(m\)</span>、也没有同时整除 <span class="math inline">\(x\)</span> 和 <span class="math inline">\(n\)</span>），也就是 <span class="math inline">\(x\bmod m\)</span> 在 <span class="math inline">\(m\)</span> 处可逆、<span class="math inline">\(x\bmod n\)</span> 在 <span class="math inline">\(n\)</span> 处可逆。所以这个双射把 <span class="math inline">\((\Z/mn\Z)^\times\)</span> 一一对应到 <span class="math inline">\((\Z/m\Z)^\times\times(\Z/n\Z)^\times\)</span>，两边元素个数相等：<span class="math inline">\(\varphi(mn)=\varphi(m)\varphi(n)\)</span>。</p>
+<p><strong>(3)</strong> 由 (2) 和积性函数的一般原理，<span class="math inline">\(\varphi(n)=\prod_{p\mid n}\varphi(p^{a_p})=\prod_{p\mid n}p^{a_p}(1-1/p)=n\prod_{p\mid n}(1-1/p)\)</span>。</p>
+</div>
+<p>例：<span class="math inline">\(\varphi(360)=360\cdot\frac12\cdot\frac23\cdot\frac45=96\)</span>；<span class="math inline">\(\varphi(100)=100\cdot\frac12\cdot\frac45=40\)</span>。公式 3 有直观的“概率”解读：随机取一个数，不被 <span class="math inline">\(2\)</span> 整除的概率是 <span class="math inline">\(1-\frac12\)</span>，不被 <span class="math inline">\(3\)</span> 整除的概率是 <span class="math inline">\(1-\frac13\)</span>……对 <span class="math inline">\(n\)</span> 的各素因子，这些事件“独立”（这正是 CRT 的含义），概率相乘。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Gauss 恒等式）</span></div>
+<p><span class="math display">\[\sum_{d\mid n}\varphi(d)=n,\]</span> 求和跑遍 <span class="math inline">\(n\)</span> 的所有正约数 <span class="math inline">\(d\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把 <span class="math inline">\(1,2,\dots,n\)</span> 按它们与 <span class="math inline">\(n\)</span> 的最大公约数分类。对每个约数 <span class="math inline">\(g\mid n\)</span>，<span class="math inline">\(\gcd(k,n)=g\)</span> 的 <span class="math inline">\(k\)</span> 可写成 <span class="math inline">\(k=gj\)</span>，<span class="math inline">\(1\le j\le n/g\)</span>，条件变为 <span class="math inline">\(\gcd(j,n/g)=1\)</span>，所以这样的 <span class="math inline">\(k\)</span> 恰有 <span class="math inline">\(\varphi(n/g)\)</span> 个。每个 <span class="math inline">\(k\)</span> 恰好属于一类，因此 <span class="math display">\[n=\sum_{g\mid n}\varphi(n/g)=\sum_{d\mid n}\varphi(d),\]</span> 最后一步是因为 <span class="math inline">\(g\)</span> 跑遍 <span class="math inline">\(n\)</span> 的约数时，<span class="math inline">\(d=n/g\)</span> 也跑遍 <span class="math inline">\(n\)</span> 的约数。</p>
+</div>
+<p>验算 <span class="math inline">\(n=12\)</span>：约数 <span class="math inline">\(1,2,3,4,6,12\)</span>，<span class="math inline">\(\varphi\)</span> 值 <span class="math inline">\(1,1,2,2,2,4\)</span>，和为 <span class="math inline">\(12\)</span>。从分数的角度看更形象：把 <span class="math inline">\(\frac1{12},\frac2{12},\dots,\frac{12}{12}\)</span> 约成最简分数，分母为 <span class="math inline">\(d\)</span> 的最简分数恰好 <span class="math inline">\(\varphi(d)\)</span> 个。</p>
+<h3 id="s5-25">Möbius 函数与反演</h3>
+<p>Gauss 恒等式是“对约数求和”的形式：<span class="math inline">\(n=\sum_{d\mid n}\varphi(d)\)</span>。能不能反过来，从“和”把 <span class="math inline">\(\varphi\)</span> 解出来？这就需要 Möbius 函数。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Möbius 函数）</span></div>
+<p><span class="math display">\[\mu(n)=\begin{cases}1,&amp; n=1,\\(-1)^r,&amp; n\text{ 是 }r\text{ 个不同素数之积},\\0,&amp; n\text{ 被某个素数的平方整除}.\end{cases}\]</span></p>
+</div>
+<p>例如 <span class="math inline">\(\mu(6)=1\)</span>，<span class="math inline">\(\mu(30)=-1\)</span>，<span class="math inline">\(\mu(12)=0\)</span>。<span class="math inline">\(\mu\)</span> 是积性的：<span class="math inline">\(\mu(p)=-1\)</span>，<span class="math inline">\(\mu(p^k)=0\)</span>（<span class="math inline">\(k\ge2\)</span>）。</p>
+<div class="box lem"><div class="bl">引理</div>
+<p><span class="math display">\[\sum_{d\mid n}\mu(d)=\begin{cases}1,&amp;n=1,\\0,&amp;n&gt;1.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(n=1\)</span> 显然。设 <span class="math inline">\(n&gt;1\)</span> 的不同素因子是 <span class="math inline">\(p_1,\dots,p_r\)</span>（<span class="math inline">\(r\ge1\)</span>）。<span class="math inline">\(\mu(d)\ne0\)</span> 的约数 <span class="math inline">\(d\)</span> 恰好是从这 <span class="math inline">\(r\)</span> 个素数中选若干个相乘，选 <span class="math inline">\(j\)</span> 个的有 <span class="math inline">\(\binom rj\)</span> 种，每种贡献 <span class="math inline">\((-1)^j\)</span>。所以 <span class="math display">\[\sum_{d\mid n}\mu(d)=\sum_{j=0}^r\binom rj(-1)^j=(1-1)^r=0.\]</span></p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Möbius 反演公式（Möbius inversion））</span></div>
+<p>设 <span class="math inline">\(f,g\)</span> 是数论函数。则对所有 <span class="math inline">\(n\)</span> <span class="math display">\[g(n)=\sum_{d\mid n}f(d)\quad\Longleftrightarrow\quad f(n)=\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（<span class="math inline">\(\Rightarrow\)</span>）把 <span class="math inline">\(g\)</span> 的表达式代入右边： <span class="math display">\[\sum_{d\mid n}\mu(d)\,g\!\left(\frac nd\right)=\sum_{d\mid n}\mu(d)\sum_{e\mid n/d}f(e).\]</span> 数对 <span class="math inline">\((d,e)\)</span> 满足 <span class="math inline">\(d\mid n\)</span> 且 <span class="math inline">\(e\mid n/d\)</span>，等价于 <span class="math inline">\(de\mid n\)</span>，也等价于 <span class="math inline">\(e\mid n\)</span> 且 <span class="math inline">\(d\mid n/e\)</span>。交换求和次序： <span class="math display">\[=\sum_{e\mid n}f(e)\sum_{d\mid n/e}\mu(d).\]</span> 由引理，内层和在 <span class="math inline">\(n/e=1\)</span>（即 <span class="math inline">\(e=n\)</span>）时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>。所以结果是 <span class="math inline">\(f(n)\)</span>。</p>
+<p>（<span class="math inline">\(\Leftarrow\)</span>）同样代入：<span class="math inline">\(\sum_{d\mid n}f(d)=\sum_{d\mid n}\sum_{e\mid d}\mu(e)g(d/e)\)</span>。令 <span class="math inline">\(m=d/e\)</span>，数对 <span class="math inline">\((e,m)\)</span> 满足 <span class="math inline">\(em\mid n\)</span>，于是 <span class="math inline">\(=\sum_{m\mid n}g(m)\sum_{e\mid n/m}\mu(e)=g(n)\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><strong>(1)</strong> 对 Gauss 恒等式 <span class="math inline">\(n=\sum_{d\mid n}\varphi(d)\)</span> 反演（<span class="math inline">\(g(n)=n\)</span>，<span class="math inline">\(f=\varphi\)</span>）： <span class="math display">\[\varphi(n)=\sum_{d\mid n}\mu(d)\frac nd=n\sum_{d\mid n}\frac{\mu(d)}d=n\prod_{p\mid n}\left(1-\frac1p\right),\]</span> 最后一步是把乘积展开：<span class="math inline">\(\prod_{p\mid n}(1-\frac1p)\)</span> 展开后每一项正是 <span class="math inline">\(\mu(d)/d\)</span>，<span class="math inline">\(d\)</span> 跑遍 <span class="math inline">\(n\)</span> 的无平方因子约数。这是 <span class="math inline">\(\varphi\)</span> 公式的第二个证明。<span class="math inline">\(n=12\)</span>：<span class="math inline">\(12(1-\frac12-\frac13+\frac16)=12-6-4+2=4\)</span>。</p>
+<p><strong>(2)</strong> 下面马上会看到 <span class="math inline">\(\ln n=\sum_{d\mid n}\Lambda(d)\)</span>。反演得 <span class="math inline">\(\Lambda(n)=\sum_{d\mid n}\mu(d)\ln\frac nd\)</span>。</p>
+</div>
+<h3 id="s5-26">筛法与 μ：容斥原理</h3>
+<p><span class="math inline">\(\mu\)</span> 其实早就藏在 Eratosthenes 筛里。问：<span class="math inline">\(1,\dots,100\)</span> 中有多少个数不被 <span class="math inline">\(2,3,5,7\)</span> 中任何一个整除？用容斥原理：先减去 <span class="math inline">\(2\)</span> 的倍数、<span class="math inline">\(3\)</span> 的倍数、<span class="math inline">\(5\)</span> 的倍数、<span class="math inline">\(7\)</span> 的倍数，再把同时是两个的倍数加回来（它们被减了两次），再减去同时是三个的倍数……每一项都形如 <span class="math inline">\(\pm\lfloor100/d\rfloor\)</span>，<span class="math inline">\(d\)</span> 是 <span class="math inline">\(2,3,5,7\)</span> 中若干个之积，符号恰好是 <span class="math inline">\(\mu(d)\)</span>： <span class="math display">\[\sum_{d\mid210}\mu(d)\left\lfloor\frac{100}d\right\rfloor=100-(50+33+20+14)+(16+10+7+6+4+2)-(3+2+1+0)+0=22.\]</span> 这 <span class="math inline">\(22\)</span> 个数是 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(11\)</span> 到 <span class="math inline">\(97\)</span> 之间的 <span class="math inline">\(21\)</span> 个素数，所以 <span class="math inline">\(\pi(100)=4+21=25\)</span>，与筛法结果一致。</p>
+<p>为什么符号是 <span class="math inline">\(\mu(d)\)</span>？对一个固定的 <span class="math inline">\(k\le100\)</span>，它在上式中被计入的总次数是 <span class="math inline">\(\sum_{d\mid\gcd(k,210)}\mu(d)\)</span>，由上面的引理，这在 <span class="math inline">\(\gcd(k,210)=1\)</span> 时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>。所以 <span class="math inline">\(\mu\)</span> 就是“容斥原理的符号”，引理 <span class="math inline">\(\sum_{d\mid n}\mu(d)=[n=1]\)</span> 就是容斥原理的代数形式。这个公式叫 Legendre 筛【标准】。它的缺点是：要筛到 <span class="math inline">\(x\)</span>，需要用 <span class="math inline">\(\le\sqrt x\)</span> 的所有素数之积的全部约数，项数爆炸，而把 <span class="math inline">\(\lfloor x/d\rfloor\)</span> 换成 <span class="math inline">\(x/d\)</span> 产生的误差也会累积起来。现代筛法理论就是在想办法控制这些误差。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（Dirichlet 卷积）</span></div>
+<p>形如 <span class="math inline">\(\sum_{d\mid n}f(d)g(n/d)\)</span> 的运算叫 <strong>Dirichlet 卷积</strong>，记作 <span class="math inline">\((f*g)(n)\)</span>。记 <span class="math inline">\(\mathbf 1(n)=1\)</span>，则 Gauss 恒等式是 <span class="math inline">\(\varphi*\mathbf1=\mathrm{id}\)</span>，引理是 <span class="math inline">\(\mu*\mathbf1=\varepsilon\)</span>（<span class="math inline">\(\varepsilon(1)=1\)</span>，其余为 <span class="math inline">\(0\)</span>），反演公式是“<span class="math inline">\(g=f*\mathbf 1\iff f=g*\mu\)</span>”。第 8 章会看到：Dirichlet 卷积对应 Dirichlet 级数 <span class="math inline">\(\sum f(n)n^{-s}\)</span> 的乘法，<span class="math inline">\(\mathbf 1\)</span> 对应 ζ 函数，<span class="math inline">\(\mu\)</span> 对应 <span class="math inline">\(1/\zeta\)</span>。</p>
+</div>
+<h3 id="s5-27">von Mangoldt 函数 Λ</h3>
+<p>最后一个函数看起来最古怪，却在解析数论里最重要。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（von Mangoldt 函数）</span></div>
+<p><span class="math display">\[\Lambda(n)=\begin{cases}\ln p,&amp; n=p^k\text{（}p\text{ 素数，}k\ge1\text{）},\\0,&amp;\text{其他}.\end{cases}\]</span></p>
+</div>
+<p>所以 <span class="math inline">\(\Lambda(7)=\Lambda(49)=\ln7\)</span>，<span class="math inline">\(\Lambda(8)=\ln2\)</span>，<span class="math inline">\(\Lambda(1)=\Lambda(6)=\Lambda(12)=0\)</span>。<span class="math inline">\(\Lambda\)</span> <strong>不是</strong>积性函数（<span class="math inline">\(\Lambda(1)=0\)</span>，而且 <span class="math inline">\(\Lambda(6)=0\ne\Lambda(2)\Lambda(3)\)</span>）。</p>
+<p>第 1 章 1.6 节已经预告过 <span class="math inline">\(\Lambda\)</span> 和下面的恒等式（那里按解析数论的习惯写作 <span class="math inline">\(\log\)</span>，与本章的 <span class="math inline">\(\ln\)</span> 是同一个自然对数），但当时还没有算术基本定理，证明只能先欠着。本节给出正式的讲解和证明。</p>
+<p>为什么要给素数配上权重 <span class="math inline">\(\ln p\)</span>，还要把素数幂也算进来？答案就在下面这个恒等式里。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（ln n 的素数分解）</span></div>
+<p>对每个正整数 <span class="math inline">\(n\)</span>， <span class="math display">\[\sum_{d\mid n}\Lambda(d)=\ln n.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(n=\prod_p p^{a_p}\)</span>。<span class="math inline">\(n\)</span> 的约数里使 <span class="math inline">\(\Lambda(d)\neq0\)</span> 的，恰好是素数幂 <span class="math inline">\(p^j\)</span>，<span class="math inline">\(1\le j\le a_p\)</span>。每个素数 <span class="math inline">\(p\)</span> 贡献 <span class="math inline">\(a_p\)</span> 个这样的约数，每个的值是 <span class="math inline">\(\ln p\)</span>。所以 <span class="math display">\[\sum_{d\mid n}\Lambda(d)=\sum_p a_p\ln p=\ln\prod_p p^{a_p}=\ln n.\]</span></p>
+</div>
+<p>验算 <span class="math inline">\(n=12\)</span>：约数 <span class="math inline">\(1,2,3,4,6,12\)</span> 的 <span class="math inline">\(\Lambda\)</span> 值为 <span class="math inline">\(0,\ln2,\ln3,\ln2,0,0\)</span>，和为 <span class="math inline">\(2\ln2+\ln3=\ln12\)</span>。</p>
+<p>这个恒等式就是把算术基本定理“取对数”：<span class="math inline">\(\ln\)</span> 把乘积变成和，<span class="math inline">\(\Lambda\)</span> 恰好把 <span class="math inline">\(\ln n\)</span> 按素数幂拆开，每个 <span class="math inline">\(p^j\mid n\)</span> 记一份 <span class="math inline">\(\ln p\)</span>。如果只给素数（不给素数幂）配权，<span class="math inline">\(\ln 12\)</span> 就只能拆出 <span class="math inline">\(\ln2+\ln3\)</span>，少了一份 <span class="math inline">\(\ln2\)</span>。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（ζ 对数导数的组合版）</span></div>
+<p>第 8 章会证明 Euler 乘积 <span class="math inline">\(\zeta(s)=\sum_{n\ge1}n^{-s}=\prod_p(1-p^{-s})^{-1}\)</span>。两边取对数再求导，会得到 <span class="math display">\[-\frac{\zeta&#39;(s)}{\zeta(s)}=\sum_{n\ge1}\frac{\Lambda(n)}{n^s}\qquad(\operatorname{Re}s&gt;1).\]</span> 等价的说法是 <span class="math inline">\(-\zeta&#39;(s)=\zeta(s)\cdot\sum\Lambda(n)n^{-s}\)</span>，而 <span class="math inline">\(-\zeta&#39;(s)=\sum(\ln n)n^{-s}\)</span>。把右边两个级数相乘、比较 <span class="math inline">\(n^{-s}\)</span> 的系数，恰好得到 <span class="math inline">\(\ln n=\sum_{d\mid n}\Lambda(d)\)</span>。所以本节这个初等恒等式就是“<span class="math inline">\(\zeta\)</span> 的对数导数”在系数层面的样子【标准】。素数在 <span class="math inline">\(\zeta\)</span> 的零点上留下的痕迹，正是通过 <span class="math inline">\(-\zeta&#39;/\zeta\)</span> 读出来的（第 11 章）。</p>
+</div>
+<p>用 <span class="math inline">\(\Lambda\)</span> 来数素数，得到 <strong>Chebyshev 函数</strong> <span class="math display">\[\psi(x)=\sum_{n\le x}\Lambda(n)=\sum_{p^k\le x}\ln p.\]</span> 它给每个素数 <span class="math inline">\(p\)</span> 配上权 <span class="math inline">\(\ln p\)</span>，再把 <span class="math inline">\(p^2,p^3,\dots\)</span> 也算进去。看起来更复杂，数据却惊人地简单：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(10^2\)</span></th>
+<th><span class="math inline">\(10^3\)</span></th>
+<th><span class="math inline">\(10^4\)</span></th>
+<th><span class="math inline">\(10^5\)</span></th>
+<th><span class="math inline">\(10^6\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\psi(x)\)</span></td>
+<td>7.8</td>
+<td>94.0</td>
+<td>996.7</td>
+<td>10013.4</td>
+<td>100051.6</td>
+<td>999586.6</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\psi(x)/x\)</span></td>
+<td>0.783</td>
+<td>0.940</td>
+<td>0.997</td>
+<td>1.001</td>
+<td>1.0005</td>
+<td>0.9996</td>
+</tr>
+</tbody>
+</table>
+<p>对比 5.5 节 <span class="math inline">\(\pi(x)/(x/\ln x)\)</span> 在 <span class="math inline">\(10^6\)</span> 时还差 <span class="math inline">\(8\%\)</span>，<span class="math inline">\(\psi(x)/x\)</span> 早在 <span class="math inline">\(10^3\)</span> 就贴近 <span class="math inline">\(1\)</span> 了。直观原因是：<span class="math inline">\(x\)</span> 附近素数的密度约为 <span class="math inline">\(1/\ln x\)</span>，每个素数的权约为 <span class="math inline">\(\ln x\)</span>，两者相乘，“<span class="math inline">\(\Lambda\)</span> 的平均值”约为 <span class="math inline">\(1\)</span>。权 <span class="math inline">\(\ln p\)</span> 恰好抵消了素数变稀的效应，这正是解析数论更喜欢 <span class="math inline">\(\Lambda\)</span> 和 <span class="math inline">\(\psi\)</span> 的原因。素数定理等价于 <span class="math inline">\(\psi(x)\sim x\)</span>【标准】，第 11 章会证明这一点。</p>
+<div class="box link"><div class="bl">对接证明</div>
+<ul>
+<li>【代码】GRH 证明最终要控制的加权素数和，权是 <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span>：就是本节的 <span class="math inline">\(\Lambda\)</span> 乘上一个由二次特征 <span class="math inline">\(\chi_K\)</span> 决定的因子（第 7、14、19 章）。</li>
+<li>【标准】Chebyshev 函数 <span class="math inline">\(\psi(x)=\sum_{n\le x}\Lambda(n)\)</span> 是“加权的素数计数”，素数定理等价于 <span class="math inline">\(\psi(x)\sim x\)</span>。视频第二章 59:33 讲 Chebyshev 函数，第 11 章详细讨论。</li>
+</ul>
+</div>
+<h2 id="s5-28">5.9 Legendre 公式：阶乘里的素数</h2>
+<p><span class="math inline">\(10!=3628800\)</span>，它的素因子分解是什么？一个一个分解 <span class="math inline">\(1,2,\dots,10\)</span> 再合并当然可以。但有一个漂亮得多的公式，而且它的证明思想（“按两种方式数同一堆东西”）会反复出现。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Legendre 公式）</span></div>
+<p>对素数 <span class="math inline">\(p\)</span> 和正整数 <span class="math inline">\(n\)</span>， <span class="math display">\[v_p(n!)=\sum_{k\ge1}\left\lfloor\frac n{p^k}\right\rfloor=\left\lfloor\frac np\right\rfloor+\left\lfloor\frac n{p^2}\right\rfloor+\left\lfloor\frac n{p^3}\right\rfloor+\cdots.\]</span> （当 <span class="math inline">\(p^k&gt;n\)</span> 时 <span class="math inline">\(\lfloor n/p^k\rfloor=0\)</span>，所以这其实是有限和。）</p>
+</div>
+<p>第 1 章 1.6 节用交换求和次序预告过这个公式，当时第一步“乘积的 <span class="math inline">\(v_p\)</span> 等于各因子 <span class="math inline">\(v_p\)</span> 之和”还缺少依据。现在有了 5.4 节 <span class="math inline">\(v_p\)</span> 的规则 1（它依赖算术基本定理），证明就完整了。</p>
+<div class="box proof"><div class="bl">证明</div>
+<p>由 <span class="math inline">\(v_p\)</span> 的规则 1，<span class="math inline">\(v_p(n!)=\sum_{m=1}^nv_p(m)\)</span>。对每个 <span class="math inline">\(m\)</span>，<span class="math inline">\(v_p(m)\)</span> 等于满足 <span class="math inline">\(p^k\mid m\)</span> 的 <span class="math inline">\(k\ge1\)</span> 的个数（<span class="math inline">\(k=1,2,\dots,v_p(m)\)</span>）。所以 <span class="math display">\[v_p(n!)=\sum_{m=1}^n\#\{k\ge1:p^k\mid m\}=\#\{(m,k):1\le m\le n,\ k\ge1,\ p^k\mid m\}.\]</span> 换一个次序数这些数对：固定 <span class="math inline">\(k\)</span>，满足 <span class="math inline">\(p^k\mid m\)</span> 的 <span class="math inline">\(m\in\{1,\dots,n\}\)</span> 是 <span class="math inline">\(p^k,2p^k,\dots\)</span>，共 <span class="math inline">\(\lfloor n/p^k\rfloor\)</span> 个。所以数对总数也等于 <span class="math inline">\(\sum_{k\ge1}\lfloor n/p^k\rfloor\)</span>。</p>
+</div>
+<p>把数对 <span class="math inline">\((m,k)\)</span> 画成方块：在数 <span class="math inline">\(m\)</span> 上方堆 <span class="math inline">\(v_p(m)\)</span> 个方块，第 <span class="math inline">\(k\)</span> 层的方块恰好出现在 <span class="math inline">\(p^k\)</span> 的倍数上。“按列数”得 <span class="math inline">\(v_p(n!)\)</span>，“按层数”得 Legendre 公式。</p>
+<figure>
+<svg viewBox="0 0 640 185" xmlns="http://www.w3.org/2000/svg">
+<text x="40.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">1</text><rect x="63" y="104" width="34" height="24" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.7"/><text x="80.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">2</text><text x="120.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">3</text><rect x="143" y="104" width="34" height="24" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.7"/><rect x="143" y="78" width="34" height="24" fill="#cfe0f7" stroke="#1f2328" stroke-width="0.7"/><text x="160.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">4</text><text x="200.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">5</text><rect x="223" y="104" width="34" height="24" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.7"/><text x="240.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">6</text><text x="280.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">7</text><rect x="303" y="104" width="34" height="24" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.7"/><rect x="303" y="78" width="34" height="24" fill="#cfe0f7" stroke="#1f2328" stroke-width="0.7"/><rect x="303" y="52" width="34" height="24" fill="#d3ecd8" stroke="#1f2328" stroke-width="0.7"/><text x="320.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">8</text><text x="360.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">9</text><rect x="383" y="104" width="34" height="24" fill="#f3d9c6" stroke="#1f2328" stroke-width="0.7"/><text x="400.0" y="148.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#1f2328">10</text><text x="432" y="121" font-size="12" font-family="sans-serif" fill="#1f2328">第 1 层：2¹ 的倍数 5 个</text><text x="432" y="95" font-size="12" font-family="sans-serif" fill="#1f2328">第 2 层：2² 的倍数 2 个</text><text x="432" y="69" font-size="12" font-family="sans-serif" fill="#1f2328">第 3 层：2³ 的倍数 1 个</text><text x="220.0" y="172.0" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#8a3b12">总格数 = 5 + 2 + 1 = 8 = v₂(10!)</text>
+</svg>
+<figcaption>
+图 5.5　在 1, 2, …, 10 的每个数上方堆 v₂(m) 个方块。按列数（每个 m 贡献 v₂(m) 块）得 v₂(10!)；按层数，第 k 层恰好对应 2 的 k 次方的倍数，有 ⌊10/2ᵏ⌋ 个。两种数法相等，这就是 Legendre 公式。
+</figcaption>
+</figure>
+<div class="box ex"><div class="bl">例</div>
+<p><strong>(1)</strong> <span class="math inline">\(v_2(10!)=5+2+1=8\)</span>，<span class="math inline">\(v_3(10!)=3+1=4\)</span>，<span class="math inline">\(v_5(10!)=2\)</span>，<span class="math inline">\(v_7(10!)=1\)</span>。所以 <span class="math display">\[10!=2^8\cdot3^4\cdot5^2\cdot7=256\cdot81\cdot25\cdot7=3628800.\]</span></p>
+<p><strong>(2)</strong> <span class="math inline">\(100!\)</span> 末尾有几个 <span class="math inline">\(0\)</span>？末尾的 <span class="math inline">\(0\)</span> 来自因子 <span class="math inline">\(10=2\cdot5\)</span>，而 <span class="math inline">\(2\)</span> 比 <span class="math inline">\(5\)</span> 多得多，所以答案是 <span class="math inline">\(v_5(100!)=20+4=24\)</span>。对比 <span class="math inline">\(v_2(100!)=50+25+12+6+3+1=97\)</span>。</p>
+<p><strong>(3)</strong> <span class="math inline">\(1000!\)</span> 末尾有 <span class="math inline">\(v_5(1000!)=200+40+8+1=249\)</span> 个 <span class="math inline">\(0\)</span>。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>两个常见错误。其一，只算第一项 <span class="math inline">\(\lfloor n/p\rfloor\)</span>：<span class="math inline">\(25\)</span> 是 <span class="math inline">\(5\)</span> 的倍数，但它贡献的是两个 <span class="math inline">\(5\)</span>，第二层 <span class="math inline">\(\lfloor n/25\rfloor\)</span> 就是在补这些“多出来的” <span class="math inline">\(5\)</span>。其二，把 <span class="math inline">\(p^k\)</span> 写成 <span class="math inline">\(pk\)</span>：<span class="math inline">\(\lfloor 100/(5\cdot2)\rfloor=10\)</span> 与 <span class="math inline">\(\lfloor100/5^2\rfloor=4\)</span> 完全不同。</p>
+</div>
+<p>在下面的演示中调节 <span class="math inline">\(n\)</span> 和 <span class="math inline">\(p\)</span>，看 <span class="math inline">\(1..n\)</span> 上方的方块怎样一层层堆起来；每一层的方块数就是 <span class="math inline">\(\lfloor n/p^k\rfloor\)</span>。注意越高的层越稀疏，第 <span class="math inline">\(k\)</span> 层大约是第一层的 <span class="math inline">\(1/p^{k-1}\)</span>，所以 <span class="math inline">\(v_p(n!)\)</span> 略小于 <span class="math inline">\(n/p+n/p^2+\dots=\frac n{p-1}\)</span>。</p>
+<div class="widget" data-wid="ch05-legendre"><div class="wcap">交互演示：Legendre 公式：把 1..n 中 p, p², p³… 的倍数分层堆叠，数出 v_p(n!)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s5-29">n! 把所有小素数编码进一个数</h3>
+<p>把 Legendre 公式对所有素数一起用，再取对数： <span class="math display">\[\ln n!=\sum_pv_p(n!)\ln p=\sum_p\sum_{k\ge1}\left\lfloor\frac n{p^k}\right\rfloor\ln p.\]</span> 右边的求和跑遍所有素数幂 <span class="math inline">\(p^k\le n\)</span>，每项是 <span class="math inline">\(\lfloor n/p^k\rfloor\cdot\ln p\)</span>，而 <span class="math inline">\(\ln p\)</span> 正好是 <span class="math inline">\(\Lambda(p^k)\)</span>。由于 <span class="math inline">\(\Lambda(m)=0\)</span> 对非素数幂成立，可以放心地把求和扩大到所有 <span class="math inline">\(m\le n\)</span>： <span class="math display">\[\boxed{\;\ln n!=\sum_{p^k\le n}\left\lfloor\frac n{p^k}\right\rfloor\ln p=\sum_{m\le n}\Lambda(m)\left\lfloor\frac nm\right\rfloor.\;}\]</span></p>
+<p>另一种推导就是第 1 章 1.6 节预告时用的办法：<span class="math inline">\(\ln n!=\sum_{j\le n}\ln j=\sum_{j\le n}\sum_{m\mid j}\Lambda(m)\)</span>（用 5.8 节的定理），交换次序，对每个 <span class="math inline">\(m\)</span>，满足 <span class="math inline">\(m\mid j\le n\)</span> 的 <span class="math inline">\(j\)</span> 有 <span class="math inline">\(\lfloor n/m\rfloor\)</span> 个。第 1 章写的是实数 <span class="math inline">\(x\)</span> 的版本 <span class="math inline">\(\log\lfloor x\rfloor!=\sum_{m\le x}\Lambda(m)\lfloor x/m\rfloor\)</span>，它和方框公式是一回事：取 <span class="math inline">\(n=\lfloor x\rfloor\)</span>，并注意 <span class="math inline">\(\lfloor n/m\rfloor=\lfloor x/m\rfloor\)</span>。现在两种推导都有了严格的基础。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（n=10 时验算）</span></div>
+<p><span class="math inline">\(m\le10\)</span> 中的素数幂是 <span class="math inline">\(2,3,4,5,7,8,9\)</span>： <span class="math display">\[\begin{aligned}
+\sum_{m\le10}\Lambda(m)\left\lfloor\tfrac{10}m\right\rfloor
+&amp;=5\ln2+3\ln3+2\ln2+2\ln5+1\cdot\ln7+1\cdot\ln2+1\cdot\ln3\\
+&amp;=8\ln2+4\ln3+2\ln5+\ln7=\ln(2^8\cdot3^4\cdot5^2\cdot7)=\ln10!\approx15.104.
+\end{aligned}\]</span></p>
+</div>
+<p>这个公式的妙处在于：左边 <span class="math inline">\(\ln n!\)</span> 是一个<strong>完全不涉及素数</strong>、可以用微积分精确估计的量（第 3 章的 Stirling 公式给出 <span class="math inline">\(\ln n!=n\ln n-n+O(\ln n)\)</span>），右边却是一个<strong>带 <span class="math inline">\(\Lambda\)</span> 权的素数和</strong>。<span class="math inline">\(n!\)</span> 这一个数把所有 <span class="math inline">\(\le n\)</span> 的素数都“编码”了进去。Chebyshev 在 1850 年前后正是从这类阶乘恒等式出发，证明了存在常数 <span class="math inline">\(0&lt;c_1&lt;c_2\)</span>，使对所有 <span class="math inline">\(x\ge2\)</span> <span class="math display">\[c_1\frac x{\ln x}\le\pi(x)\le c_2\frac x{\ln x},\]</span> 这是通往素数定理路上的第一个重要突破【标准】。（Chebyshev 本人用的是一个更精巧的阶乘组合；教科书里常用二项式系数 <span class="math inline">\(\binom{2n}n=\frac{(2n)!}{(n!)^2}\)</span> 的简化版本，习题 10 走的就是这条路。）</p>
+<p>这个公式还能读出一个更细的信息，下面只给出思路。把 <span class="math inline">\(\lfloor n/m\rfloor\)</span> 写成 <span class="math inline">\(n/m-\{n/m\}\)</span>，其中 <span class="math inline">\(\{t\}=t-\lfloor t\rfloor\in[0,1)\)</span> 是小数部分，得到 <span class="math display">\[\ln n!=n\sum_{m\le n}\frac{\Lambda(m)}m-\sum_{m\le n}\Lambda(m)\Big\{\frac nm\Big\}.\]</span> 最后一项介于 <span class="math inline">\(0\)</span> 和 <span class="math inline">\(\psi(n)=\sum_{m\le n}\Lambda(m)\)</span> 之间。<strong>如果</strong>已经知道 <span class="math inline">\(\psi(n)\le Cn\)</span>（这是 Chebyshev 上界的一种形式，从习题 10 的 <span class="math inline">\(\prod_{n&lt;p\le2n}p\le4^n\)</span> 出发再做一点工作即可得到），那么两边除以 <span class="math inline">\(n\)</span> 并代入 <span class="math inline">\(\ln n!=n\ln n-n+O(\ln n)\)</span>，就得到 <span class="math display">\[\sum_{m\le n}\frac{\Lambda(m)}m=\ln n+O(1),\]</span> 即两者之差有界。它的素数版本 <span class="math inline">\(\sum_{p\le x}\frac{\ln p}p=\ln x+O(1)\)</span> 叫 Mertens 第一定理（1874）【标准】。注意这里的结论是“差有界”，比“比值趋于 1”强，但仍然远远不是素数定理：素数定理要求的是 <span class="math inline">\(\psi(x)/x\to1\)</span>，这一步要等到第 11 章。</p>
+<div class="box link"><div class="bl">对接证明</div>
+<ul>
+<li>【标准】Legendre 公式本身是教科书结果，视频第三章 1:25:15 讲它。</li>
+<li>【代码】按证明的总体思路，GRH 证明里“阶乘里的素数指数”由 Legendre 公式给出，它是把素数和转化为可除性的桥梁。</li>
+<li>【推断】一种理解方式：Taylor 系数的分母里出现阶乘（第 3 章：<span class="math inline">\(f(x)=\sum_k f^{(k)}(a)(x-a)^k/k!\)</span>），阶乘的 <span class="math inline">\(v_p\)</span> 由 Legendre 公式精确给出，于是对素数的求和可以转化为对 <span class="math inline">\(p\)</span> 进大小的控制。具体怎样做，第 28 章再看。</li>
+<li>【推断】上面的方框公式 <span class="math inline">\(\ln n!=\sum_{m\le n}\Lambda(m)\lfloor n/m\rfloor\)</span> 说明，“阶乘的素数分解”天然就是一个 <span class="math inline">\(\Lambda\)</span> 加权的素数和，而 GRH 证明要控制的也正是 <span class="math inline">\(\Lambda\)</span> 加权（再乘 <span class="math inline">\(1-\chi_K(n)\)</span>）的素数和。这大概就是 Legendre 公式能当钥匙的原因。具体的机制在第 28 章展开。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>带余除法</strong> <span class="math inline">\(a=qb+r\)</span>（<span class="math inline">\(0\le r&lt;b\)</span>）是一切的起点。由它得到<strong>欧几里得算法</strong>（每两步余数至少减半，步数至多与位数成正比）和 <strong>Bézout 等式</strong> <span class="math inline">\(ax+by=\gcd(a,b)\)</span>，系数用扩展欧几里得算法求出。</li>
+<li><strong>Euclid 引理</strong>（<span class="math inline">\(p\mid ab\Rightarrow p\mid a\)</span> 或 <span class="math inline">\(p\mid b\)</span>）由 Bézout 推出，它保证了<strong>算术基本定理</strong>的唯一性。<span class="math inline">\(v_p(n)\)</span> 记录 <span class="math inline">\(n\)</span> 中 <span class="math inline">\(p\)</span> 的指数，满足 <span class="math inline">\(v_p(ab)=v_p(a)+v_p(b)\)</span>；正整数满足 <span class="math inline">\(n\prod_pp^{-v_p(n)}=1\)</span>，这是乘积公式的雏形。</li>
+<li>素数有无穷多；Eratosthenes 筛只需用到 <span class="math inline">\(\sqrt N\)</span>。数据显示 <span class="math inline">\(\pi(x)\approx x/\ln x\)</span>，<strong>素数定理</strong>说两者之比趋于 <span class="math inline">\(1\)</span>（第 11 章证明），<span class="math inline">\(\operatorname{Li}(x)\)</span> 是更好的近似；RH 等价于 <span class="math inline">\(\pi(x)-\operatorname{Li}(x)=O(\sqrt x\ln x)\)</span>。</li>
+<li><strong>同余</strong>与加减乘相容，剩余类 <span class="math inline">\(\Z/n\Z\)</span> 是一个有限的算术世界。<span class="math inline">\(ax\equiv b\pmod n\)</span> 可解当且仅当 <span class="math inline">\(\gcd(a,n)\mid b\)</span>；<span class="math inline">\(a\)</span> 可逆当且仅当 <span class="math inline">\(\gcd(a,n)=1\)</span>；<span class="math inline">\(\Z/p\Z\)</span> 是域。<strong>中国剩余定理</strong>把模 <span class="math inline">\(n_1\cdots n_k\)</span> 的问题拆成各个模 <span class="math inline">\(n_i\)</span> 的问题。</li>
+<li>数论函数：<span class="math inline">\(\varphi(n)=n\prod_{p\mid n}(1-1/p)\)</span>，<span class="math inline">\(\sum_{d\mid n}\varphi(d)=n\)</span>；<strong>Möbius 反演</strong> <span class="math inline">\(g=\sum_{d\mid n}f(d)\iff f=\sum_{d\mid n}\mu(d)g(n/d)\)</span>；<strong>von Mangoldt 函数</strong> <span class="math inline">\(\Lambda\)</span> 满足 <span class="math inline">\(\sum_{d\mid n}\Lambda(d)=\ln n\)</span>，它是 <span class="math inline">\(-\zeta&#39;/\zeta\)</span> 的系数。</li>
+<li><strong>Legendre 公式</strong> <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span>（按两种次序数同一堆方块），合起来得 <span class="math inline">\(\ln n!=\sum_{m\le n}\Lambda(m)\lfloor n/m\rfloor\)</span>：阶乘把素数和编码成可除性。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用扩展欧几里得算法求 <span class="math inline">\(\gcd(252,198)\)</span>，并找出整数 <span class="math inline">\(x,y\)</span> 使 <span class="math inline">\(252x+198y=\gcd(252,198)\)</span>。</li>
+<li>求 <span class="math inline">\(17\)</span> 模 <span class="math inline">\(43\)</span> 的逆元，并验算。</li>
+<li>解同余方程 <span class="math inline">\(6x\equiv9\pmod{15}\)</span>，写出模 <span class="math inline">\(15\)</span> 的全部解。</li>
+<li>解同余方程组 <span class="math inline">\(x\equiv1\pmod4\)</span>，<span class="math inline">\(x\equiv2\pmod5\)</span>，<span class="math inline">\(x\equiv3\pmod9\)</span>。</li>
+<li>用 <span class="math inline">\(v_2\)</span> 证明 <span class="math inline">\(\sqrt2\)</span> 是无理数。再证明：若正整数 <span class="math inline">\(n\)</span> 不是完全平方数，则 <span class="math inline">\(\sqrt n\)</span> 是无理数。</li>
+<li><ol type="a">
+<li>计算 <span class="math inline">\(\varphi(360)\)</span> 与 <span class="math inline">\(\varphi(1000)\)</span>。(b) 证明 <span class="math inline">\(n\ge3\)</span> 时 <span class="math inline">\(\varphi(n)\)</span> 是偶数。</li>
+</ol></li>
+<li>验证 <span class="math inline">\(n=30\)</span> 时 <span class="math inline">\(\sum_{d\mid n}\Lambda(d)=\ln30\)</span> 与 <span class="math inline">\(\Lambda(n)=\sum_{d\mid n}\mu(d)\ln\frac nd\)</span> 都成立；再对 <span class="math inline">\(n=8\)</span> 验证后者。</li>
+<li><ol type="a">
+<li><span class="math inline">\(200!\)</span> 末尾有几个 <span class="math inline">\(0\)</span>？(b) ★ 设 <span class="math inline">\(n\)</span> 的 <span class="math inline">\(p\)</span> 进制各位数字之和为 <span class="math inline">\(s_p(n)\)</span>。证明 <span class="math inline">\(v_p(n!)=\dfrac{n-s_p(n)}{p-1}\)</span>，并用它验算 <span class="math inline">\(v_2(100!)=97\)</span>。</li>
+</ol></li>
+<li>★ 证明形如 <span class="math inline">\(4k+3\)</span> 的素数有无穷多个。（提示：模仿 Euclid，考虑 <span class="math inline">\(4p_1\cdots p_k-1\)</span>。）</li>
+<li>★ （Chebyshev 的起点）(a) 证明对任意实数 <span class="math inline">\(x\)</span>，<span class="math inline">\(\lfloor2x\rfloor-2\lfloor x\rfloor\in\{0,1\}\)</span>。(b) 由 Legendre 公式证明：对每个素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(p^{v_p(\binom{2n}n)}\le2n\)</span>。(c) 证明每个满足 <span class="math inline">\(n&lt;p\le2n\)</span> 的素数都整除 <span class="math inline">\(\binom{2n}n\)</span>，并由 <span class="math inline">\(\binom{2n}n\le4^n\)</span> 推出 <span class="math inline">\(\prod_{n&lt;p\le2n}p\le4^n\)</span>。</li>
+</ol>
+</div>
+<h2 id="s5-30">习题提示与答案</h2>
+<p><strong>1.</strong> <span class="math inline">\(252=1\cdot198+54\)</span>，<span class="math inline">\(198=3\cdot54+36\)</span>，<span class="math inline">\(54=1\cdot36+18\)</span>，<span class="math inline">\(36=2\cdot18\)</span>，所以 <span class="math inline">\(\gcd=18\)</span>。倒推：<span class="math inline">\(18=54-36=54-(198-3\cdot54)=4\cdot54-198=4(252-198)-198=4\cdot252-5\cdot198\)</span>。验算 <span class="math inline">\(1008-990=18\)</span>。即 <span class="math inline">\(x=4,y=-5\)</span>（通解 <span class="math inline">\(x=4+11t\)</span>，<span class="math inline">\(y=-5-14t\)</span>）。</p>
+<p><strong>2.</strong> <span class="math inline">\(43=2\cdot17+9\)</span>，<span class="math inline">\(17=1\cdot9+8\)</span>，<span class="math inline">\(9=1\cdot8+1\)</span>。倒推 <span class="math inline">\(1=9-8=2\cdot9-17=2(43-2\cdot17)-17=2\cdot43-5\cdot17\)</span>，所以 <span class="math inline">\(17^{-1}\equiv-5\equiv38\pmod{43}\)</span>。验算：<span class="math inline">\(17\cdot38=646=15\cdot43+1\)</span>。</p>
+<p><strong>3.</strong> <span class="math inline">\(g=\gcd(6,15)=3\mid9\)</span>，化为 <span class="math inline">\(2x\equiv3\pmod5\)</span>，<span class="math inline">\(2^{-1}\equiv3\)</span>，<span class="math inline">\(x\equiv9\equiv4\pmod5\)</span>。模 <span class="math inline">\(15\)</span> 的解：<span class="math inline">\(x\equiv4,9,14\)</span>。验算 <span class="math inline">\(24,54,84\)</span> 模 <span class="math inline">\(15\)</span> 都余 <span class="math inline">\(9\)</span>。</p>
+<p><strong>4.</strong> 前两个方程：<span class="math inline">\(x\equiv17\pmod{20}\)</span>（<span class="math inline">\(17=4\cdot4+1=3\cdot5+2\)</span>）。在 <span class="math inline">\(17,37,57,\dots\)</span> 中找模 <span class="math inline">\(9\)</span> 余 <span class="math inline">\(3\)</span> 的：<span class="math inline">\(57=6\cdot9+3\)</span>。答案 <span class="math inline">\(x\equiv57\pmod{180}\)</span>。</p>
+<p><strong>5.</strong> 若 <span class="math inline">\(\sqrt2=a/b\)</span>，则 <span class="math inline">\(a^2=2b^2\)</span>。左边 <span class="math inline">\(v_2(a^2)=2v_2(a)\)</span> 是偶数，右边 <span class="math inline">\(v_2(2b^2)=1+2v_2(b)\)</span> 是奇数，矛盾。一般情形：<span class="math inline">\(n\)</span> 不是完全平方数，则它的标准分解中有某个 <span class="math inline">\(v_p(n)\)</span> 是奇数（否则 <span class="math inline">\(n=(\prod p^{v_p(n)/2})^2\)</span>）。由 <span class="math inline">\(a^2=nb^2\)</span> 得 <span class="math inline">\(2v_p(a)=v_p(n)+2v_p(b)\)</span>，左偶右奇，矛盾。</p>
+<p><strong>6.</strong> (a) <span class="math inline">\(\varphi(360)=96\)</span>，<span class="math inline">\(\varphi(1000)=1000\cdot\frac12\cdot\frac45=400\)</span>。(b) 若 <span class="math inline">\(\gcd(k,n)=1\)</span> 则 <span class="math inline">\(\gcd(n-k,n)=1\)</span>，把 <span class="math inline">\(k\)</span> 与 <span class="math inline">\(n-k\)</span> 配对；<span class="math inline">\(n\ge3\)</span> 时 <span class="math inline">\(k\neq n-k\)</span>（若 <span class="math inline">\(k=n/2\)</span>，则 <span class="math inline">\(\gcd(k,n)=n/2&gt;1\)</span>），所以与 <span class="math inline">\(n\)</span> 互素的数成对出现。</p>
+<p><strong>7.</strong> <span class="math inline">\(30=2\cdot3\cdot5\)</span>，约数中的素数幂是 <span class="math inline">\(2,3,5\)</span>，<span class="math inline">\(\Lambda\)</span> 和为 <span class="math inline">\(\ln2+\ln3+\ln5=\ln30\)</span>。<span class="math inline">\(\mu(d)\ne0\)</span> 的约数是全部 <span class="math inline">\(8\)</span> 个约数 <span class="math inline">\(1,2,3,5,6,10,15,30\)</span>，<span class="math inline">\(\mu\)</span> 值 <span class="math inline">\(1,-1,-1,-1,1,1,1,-1\)</span>；<span class="math inline">\(\sum\mu(d)\ln(30/d)=\ln30-\ln15-\ln10-\ln6+\ln5+\ln3+\ln2-\ln1\)</span>，把每个对数拆成 <span class="math inline">\(\ln2,\ln3,\ln5\)</span> 的组合，<span class="math inline">\(\ln2\)</span> 的系数是 <span class="math inline">\(1-0-1-1+0+0+1-0=0\)</span>，同理 <span class="math inline">\(\ln3,\ln5\)</span> 的系数都是 <span class="math inline">\(0\)</span>，所以和为 <span class="math inline">\(0=\Lambda(30)\)</span>。<span class="math inline">\(n=8\)</span>：<span class="math inline">\(\mu(1)\ln8+\mu(2)\ln4=3\ln2-2\ln2=\ln2=\Lambda(8)\)</span>。</p>
+<p><strong>8.</strong> (a) <span class="math inline">\(v_5(200!)=40+8+1=49\)</span>。(b) 设 <span class="math inline">\(n=\sum_ia_ip^i\)</span>（<span class="math inline">\(0\le a_i&lt;p\)</span>）。则 <span class="math inline">\(\lfloor n/p^k\rfloor=\sum_{i\ge k}a_ip^{i-k}\)</span>，所以 <span class="math inline">\(\sum_{k\ge1}\lfloor n/p^k\rfloor=\sum_ia_i(p^{i-1}+\dots+p+1)=\sum_ia_i\frac{p^i-1}{p-1}=\frac{n-s_p(n)}{p-1}\)</span>。<span class="math inline">\(100=1100100_2\)</span>，<span class="math inline">\(s_2(100)=3\)</span>，<span class="math inline">\(v_2(100!)=97\)</span>。</p>
+<p><strong>9.</strong> 设 <span class="math inline">\(4k+3\)</span> 型素数只有 <span class="math inline">\(p_1,\dots,p_k\)</span>，令 <span class="math inline">\(N=4p_1\cdots p_k-1\equiv3\pmod4\)</span>。<span class="math inline">\(N\)</span> 是奇数，其素因子都是 <span class="math inline">\(4k+1\)</span> 或 <span class="math inline">\(4k+3\)</span> 型。若全是 <span class="math inline">\(4k+1\)</span> 型，则乘积 <span class="math inline">\(\equiv1\pmod4\)</span>，矛盾。所以 <span class="math inline">\(N\)</span> 有 <span class="math inline">\(4k+3\)</span> 型素因子 <span class="math inline">\(p\)</span>，它是某个 <span class="math inline">\(p_i\)</span>，于是 <span class="math inline">\(p\mid4p_1\cdots p_k-N=1\)</span>，矛盾。（注：<span class="math inline">\(4k+1\)</span> 型的类似证明需要第 7 章的二次剩余。）</p>
+<p><strong>10.</strong> (a) 设 <span class="math inline">\(x=\lfloor x\rfloor+\theta\)</span>，<span class="math inline">\(0\le\theta&lt;1\)</span>，则 <span class="math inline">\(\lfloor2x\rfloor-2\lfloor x\rfloor=\lfloor2\theta\rfloor\in\{0,1\}\)</span>。(b) <span class="math inline">\(v_p(\binom{2n}n)=v_p((2n)!)-2v_p(n!)=\sum_k(\lfloor2n/p^k\rfloor-2\lfloor n/p^k\rfloor)\)</span>，每项是 <span class="math inline">\(0\)</span> 或 <span class="math inline">\(1\)</span>，而 <span class="math inline">\(p^k&gt;2n\)</span> 时该项为 <span class="math inline">\(0\)</span>，所以和不超过满足 <span class="math inline">\(p^k\le2n\)</span> 的 <span class="math inline">\(k\)</span> 的个数 <span class="math inline">\(K\)</span>，故 <span class="math inline">\(p^{v_p}\le p^K\le2n\)</span>。(c) <span class="math inline">\(n&lt;p\le2n\)</span> 时 <span class="math inline">\(p\)</span> 出现在 <span class="math inline">\((2n)!\)</span> 中一次而不出现在 <span class="math inline">\(n!\)</span> 中（因为 <span class="math inline">\(p^2&gt;2n\)</span>：<span class="math inline">\(n\ge2\)</span> 时 <span class="math inline">\(p^2&gt;n^2\ge2n\)</span>，<span class="math inline">\(n=1\)</span> 时 <span class="math inline">\(p=2\)</span>，<span class="math inline">\(4&gt;2\)</span>），所以 <span class="math inline">\(v_p(\binom{2n}n)=1\)</span>。这些素数都整除 <span class="math inline">\(\binom{2n}n\)</span> 且两两互素，乘积整除 <span class="math inline">\(\binom{2n}n\)</span>；而 <span class="math inline">\(\binom{2n}n\le\sum_j\binom{2n}j=4^n\)</span>。由此可推出 <span class="math inline">\(\pi(2n)-\pi(n)\le\frac{n\ln4}{\ln n}\)</span> 一类的上界，配合 (b) 还可得到下界，这就是 Chebyshev 估计。</p>
+<div class="pn"><a href="ch04.html">← 第 4 章 复数：几何、欧拉公式、单位根与复数次方</a><span></span><a href="ch06.html">第 6 章 群的初步：剩余类群、阶、费马–欧拉定理与原根 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch05.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 3 章 n = 3、Euler 与 Eisenstein 整数 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="cur" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 3 章</div><h1>n = 3、Euler 与 Eisenstein 整数</h1></div><nav class="ltoc"><a href="#s3-1">3.1 第一种情形：模 9 就够了</a><a href="#s3-2">3.2 Euler 的证明与他的漏洞</a><a href="#s3-3">3.3 Eisenstein 整数</a><a href="#s3-5">3.4 第二种情形：在 <span class="math inline">\(\Z[\omega]\)</span> 中递降</a><a href="#s3-6">3.5 从 3 到 5、7、14</a><a href="#s3-7">3.6 三次费马曲线是一条椭圆曲线</a><a href="#s3-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>用模 9 的初等论证证明 <span class="math inline">\(n=3\)</span> 的“第一种情形”（<span class="math inline">\(3\nmid xyz\)</span>）。</li>
+<li>认识 Eisenstein 整数 <span class="math inline">\(\Z[\omega]\)</span>：范数、单位、带余除法，以及由此得到的唯一分解。</li>
+<li>完整理解 <span class="math inline">\(n=3\)</span> “第二种情形”的递降证明：在 <span class="math inline">\(\Z[\omega]\)</span> 里分解 <span class="math inline">\(x^3+y^3\)</span>，对 <span class="math inline">\(\lambda=1-\omega\)</span> 的次数递降。</li>
+<li>看到 Euler 1770 年证明中的漏洞，以及 Sophie Germain、Dirichlet、Lamé 等人如何逐个推进 <span class="math inline">\(n=5,7,\dots\)</span></li>
+<li>把 <span class="math inline">\(x^3+y^3=z^3\)</span> 变成椭圆曲线 <span class="math inline">\(Y^2=X^3-432\)</span>，为第二篇埋下伏笔。</li>
+</ul>
+<p>前置：第 1–2 章；复数的基本运算（姊妹教程第 4 章）。</p>
+</div>
+<p><span class="math inline">\(n=4\)</span> 只需要普通整数的唯一分解。<span class="math inline">\(n=3\)</span> 时，关键的分解是 <span class="math display">\[x^3+y^3=(x+y)(x+\omega y)(x+\omega^2 y),\qquad \omega=\frac{-1+\sqrt{-3}}{2},\]</span> 它把问题带进了一个更大的数系 <span class="math inline">\(\Z[\omega]\)</span>。本章的核心信息是：<strong>只要这个更大的数系仍然有唯一分解，费马的递降就能照搬过去。</strong>第 4 章会看到，对一般的素数 <span class="math inline">\(p\)</span>，这一条件会失效。</p>
+<h2 id="s3-1">3.1 第一种情形：模 9 就够了</h2>
+<p>传统上把 <span class="math inline">\(x^p+y^p=z^p\)</span> 的解分成两类：<strong>第一种情形</strong>（Case I）是 <span class="math inline">\(p\nmid xyz\)</span>，<strong>第二种情形</strong>（Case II）是 <span class="math inline">\(p\)</span> 整除 <span class="math inline">\(x,y,z\)</span> 中的某一个。对 <span class="math inline">\(p=3\)</span>，第一种情形非常容易。</p>
+<div class="box lem"><div class="bl">引理</div>
+<p>若 <span class="math inline">\(3\nmid x\)</span>，则 <span class="math inline">\(x^3\equiv\pm1\pmod 9\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(x\equiv\pm1,\pm2,\pm4\pmod 9\)</span>。逐个计算：<span class="math inline">\(1^3=1\)</span>，<span class="math inline">\(2^3=8\equiv-1\)</span>，<span class="math inline">\(4^3=64\equiv1\pmod 9\)</span>；负数的立方变号。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（n = 3 的第一种情形）</span></div>
+<p>不存在 <span class="math inline">\(3\nmid xyz\)</span> 的整数解 <span class="math inline">\(x^3+y^3=z^3\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把方程写成 <span class="math inline">\(x^3+y^3+(-z)^3=0\)</span>。三个立方都 <span class="math inline">\(\equiv\pm1\pmod9\)</span>，三项之和只能是 <span class="math inline">\(\pm1\)</span> 或 <span class="math inline">\(\pm3\pmod 9\)</span>，永远不是 <span class="math inline">\(0\)</span>。</p>
+</div>
+<p>一般地，对素数 <span class="math inline">\(p\)</span>，若 <span class="math inline">\(p\nmid x\)</span> 则 <span class="math inline">\(x^p\)</span> 模 <span class="math inline">\(p^2\)</span> 只取 <span class="math inline">\(p-1\)</span> 个值（因为 <span class="math inline">\(x^p\bmod p^2\)</span> 只依赖 <span class="math inline">\(x\bmod p\)</span>，习题 2）。<span class="math inline">\(p=3\)</span> 时只有两个值 <span class="math inline">\(\pm1\)</span>，于是第一种情形一击即溃。对更大的 <span class="math inline">\(p\)</span>，这种“值太少”的论证一般不够，但它是 Sophie Germain 定理（3.6 节）的起点。</p>
+<h2 id="s3-2">3.2 Euler 的证明与他的漏洞</h2>
+<p>Euler 在 1770 年的《代数指南》（<em>Vollständige Anleitung zur Algebra</em>）里发表了 <span class="math inline">\(n=3\)</span> 的证明。他的核心步骤需要这样一个断言：</p>
+<blockquote>
+<p>若 <span class="math inline">\(a,b\)</span> 互素且 <span class="math inline">\(a^2+3b^2\)</span> 是立方数，则存在整数 <span class="math inline">\(c,d\)</span> 使 <span class="math inline">\(a+b\sqrt{-3}=(c+d\sqrt{-3})^3\)</span>。</p>
+</blockquote>
+<p>Euler 的论证是：在形如 <span class="math inline">\(c+d\sqrt{-3}\)</span> 的数里，像普通整数那样做“因数分解”。问题是，数系 <span class="math inline">\(\Z[\sqrt{-3}]=\{c+d\sqrt{-3}\}\)</span> <strong>没有</strong>唯一分解： <span class="math display">\[4=2\cdot 2=(1+\sqrt{-3})(1-\sqrt{-3}),\]</span> 而 <span class="math inline">\(2\)</span>、<span class="math inline">\(1\pm\sqrt{-3}\)</span> 在 <span class="math inline">\(\Z[\sqrt{-3}]\)</span> 里都不能再分解（它们的“范数”都是 4，而范数为 2 的元素 <span class="math inline">\(c^2+3d^2=2\)</span> 不存在）。所以 Euler 的推理方式本身是有漏洞的。幸运的是他要的那个断言（在 <span class="math inline">\(a\)</span> 与 <span class="math inline">\(3b\)</span> 互素等条件下）确实是对的，可以用 Euler 自己在别处证明过的关于 <span class="math inline">\(a^2+3b^2\)</span> 的结果补上。后人普遍认为 Euler 应得 <span class="math inline">\(n=3\)</span> 的荣誉。</p>
+<p>修补的现代方法是换一个<strong>更大</strong>的数系：<span class="math inline">\(\Z[\omega]\supset\Z[\sqrt{-3}]\)</span>，其中 <span class="math inline">\(\sqrt{-3}=2\omega+1\)</span>。在 <span class="math inline">\(\Z[\omega]\)</span> 里，唯一分解成立。</p>
+<h2 id="s3-3">3.3 Eisenstein 整数</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（Eisenstein 整数）</span></div>
+<p>令 <span class="math inline">\(\omega=e^{2\pi i/3}=\dfrac{-1+\sqrt{-3}}{2}\)</span>，它满足 <span class="math inline">\(\omega^3=1\)</span>，<span class="math inline">\(\omega^2+\omega+1=0\)</span>，<span class="math inline">\(\bar\omega=\omega^2\)</span>。<strong>Eisenstein 整数</strong>是形如 <span class="math inline">\(a+b\omega\)</span>（<span class="math inline">\(a,b\in\Z\)</span>）的复数，全体记为 <span class="math inline">\(\Z[\omega]\)</span>。</p>
+</div>
+<p><span class="math inline">\(\Z[\omega]\)</span> 对加、减、乘封闭：<span class="math inline">\(\omega^2=-1-\omega\)</span>，所以乘积可以化回 <span class="math inline">\(a+b\omega\)</span> 的形式。在复平面上，它们排成一个<strong>正三角形格子</strong>（每个点周围有 6 个最近邻）。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（范数）</span></div>
+<p><span class="math inline">\(N(\alpha)=\alpha\bar\alpha=|\alpha|^2\)</span>。对 <span class="math inline">\(\alpha=a+b\omega\)</span>， <span class="math display">\[N(a+b\omega)=(a+b\omega)(a+b\omega^2)=a^2-ab+b^2.\]</span></p>
+</div>
+<p>范数是非负整数，且<strong>可乘</strong>：<span class="math inline">\(N(\alpha\beta)=N(\alpha)N(\beta)\)</span>（因为 <span class="math inline">\(|\alpha\beta|^2=|\alpha|^2|\beta|^2\)</span>）。</p>
+<ul>
+<li><strong>单位</strong>（unit，在 <span class="math inline">\(\Z[\omega]\)</span> 里有乘法逆元的元素）恰是范数为 1 的元素：<span class="math inline">\(a^2-ab+b^2=1\)</span> 的解给出 6 个单位 <span class="math display">\[\pm1,\quad\pm\omega,\quad\pm\omega^2.\]</span> 它们就是 6 次单位根，在格子上是原点的 6 个最近邻。</li>
+<li><strong>素元</strong>（prime）：不是 0、不是单位，并且不能写成两个非单位的乘积。</li>
+</ul>
+<div class="box thm"><div class="bl">定理<span class="bt">（带余除法）</span></div>
+<p>对任意 <span class="math inline">\(\alpha,\beta\in\Z[\omega]\)</span>，<span class="math inline">\(\beta\neq0\)</span>，存在 <span class="math inline">\(\kappa,\rho\in\Z[\omega]\)</span> 使 <span class="math display">\[\alpha=\kappa\beta+\rho,\qquad N(\rho)&lt;N(\beta).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>在复数里算 <span class="math inline">\(\alpha/\beta=s+t\omega\)</span>（<span class="math inline">\(s,t\)</span> 是有理数，因为 <span class="math inline">\(\alpha/\beta=\alpha\bar\beta/N(\beta)\)</span>）。取整数 <span class="math inline">\(m,n\)</span> 使 <span class="math inline">\(|s-m|\le\frac12\)</span>，<span class="math inline">\(|t-n|\le\frac12\)</span>，令 <span class="math inline">\(\kappa=m+n\omega\)</span>，<span class="math inline">\(\rho=\alpha-\kappa\beta\)</span>。则 <span class="math display">\[N(\rho)=N(\beta)\cdot N\big((s-m)+(t-n)\omega\big),\]</span> 而对 <span class="math inline">\(|u|,|v|\le\frac12\)</span>，<span class="math inline">\(N(u+v\omega)=u^2-uv+v^2\le\frac14+\frac14+\frac14=\frac34&lt;1\)</span>。</p>
+</div>
+<p>几何上：任何复数到最近的格点距离不超过 <span class="math inline">\(1/\sqrt3\approx0.577&lt;1\)</span>。这就是“格子足够密”。</p>
+<div class="widget" data-wid="ch03-division"><div class="wcap">交互演示：Eisenstein 整数的带余除法：拖动 α，看 α/β 落在哪个格子里、余数有多小<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>和普通整数一样，带余除法 ⇒ 辗转相除法 ⇒ Bézout 等式 ⇒“素元整除乘积则整除某个因子” ⇒ 唯一分解。（这一串推理与 <span class="math inline">\(\Z\)</span> 中完全相同，见姊妹教程第 18 章 18.3 节“PID ⇒ UFD”。）</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（唯一分解）</span></div>
+<p><span class="math inline">\(\Z[\omega]\)</span> 中每个非零非单位元素都能写成素元的乘积，并且在不计顺序和单位因子的意义下唯一。</p>
+</div>
+<h3 id="s3-4">素元长什么样</h3>
+<p>最重要的素元是 <span class="math display">\[\lambda=1-\omega,\qquad N(\lambda)=1+1+1=3.\]</span> 范数是素数 3，所以 <span class="math inline">\(\lambda\)</span> 必是素元（若 <span class="math inline">\(\lambda=\beta\gamma\)</span>，则 <span class="math inline">\(N(\beta)N(\gamma)=3\)</span>，其中之一范数为 1，是单位）。并且 <span class="math display">\[\lambda^2=1-2\omega+\omega^2=-3\omega,\qquad\text{即}\qquad 3=-\omega^2\lambda^2.\]</span> 所以 3 在 <span class="math inline">\(\Z[\omega]\)</span> 里是“一个素元的平方乘单位”，称 3 <strong>分歧</strong>（ramified）。普通素数 <span class="math inline">\(q\neq3\)</span> 的命运由它模 3 决定：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>普通素数</th>
+<th>在 <span class="math inline">\(\Z[\omega]\)</span> 中</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(q=3\)</span></td>
+<td>分歧：<span class="math inline">\(3=-\omega^2\lambda^2\)</span></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(q\equiv1\pmod3\)</span></td>
+<td>分裂：<span class="math inline">\(q=\pi\bar\pi\)</span>，<span class="math inline">\(N(\pi)=q\)</span></td>
+<td><span class="math inline">\(7=(3+\omega)(3+\omega^2)\)</span>，<span class="math inline">\(13=(4+\omega)(4+\omega^2)\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(q\equiv2\pmod3\)</span></td>
+<td>惰性：<span class="math inline">\(q\)</span> 本身仍是素元</td>
+<td><span class="math inline">\(2,5,11,17\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 3.1　普通素数在 <span class="math inline">\(\Z[\omega]\)</span> 中的分解（验证：<span class="math inline">\(N(3+\omega)=9-3+1=7\)</span>，<span class="math inline">\(N(4+\omega)=16-4+1=13\)</span>）。</p>
+<p>这与第 1 章 1.7 节“<span class="math inline">\(p\)</span> 模 4”控制圆上的点数如出一辙：<span class="math inline">\(\Z[i]\)</span> 中素数的命运由模 4 决定，<span class="math inline">\(\Z[\omega]\)</span> 中由模 3 决定。姊妹教程第 19 章把这类现象统一为“二次域中素数的分解”。</p>
+<div class="widget" data-wid="ch03-primes"><div class="wcap">交互演示：Eisenstein 素元的图案：在三角格子上标出所有范数为素数（或惰性素数平方）的点<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box lem"><div class="bl">引理<span class="bt">（模 λ 的世界）</span></div>
+<ol type="1">
+<li><span class="math inline">\(\Z[\omega]/(\lambda)\)</span> 只有 3 个剩余类，代表元是 <span class="math inline">\(0,1,-1\)</span>。</li>
+<li>若 <span class="math inline">\(\lambda\nmid\alpha\)</span>，则 <span class="math inline">\(\alpha^3\equiv\pm1\pmod{\lambda^4}\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p><span class="math inline">\(\omega\equiv1\pmod\lambda\)</span>，所以 <span class="math inline">\(a+b\omega\equiv a+b\pmod\lambda\)</span>；又 <span class="math inline">\(3=-\omega^2\lambda^2\)</span> 被 <span class="math inline">\(\lambda\)</span> 整除，所以只需看 <span class="math inline">\(a+b\bmod3\)</span>。</p></li>
+<li><p>由 (1)，<span class="math inline">\(\alpha\equiv\pm1\pmod\lambda\)</span>。设 <span class="math inline">\(\alpha=\pm1+\beta\lambda\)</span>（必要时把 <span class="math inline">\(\alpha\)</span> 换成 <span class="math inline">\(-\alpha\)</span>，只需证 <span class="math inline">\(\alpha=1+\beta\lambda\)</span> 的情形）。则 <span class="math display">\[\alpha^3-1=(\alpha-1)(\alpha-\omega)(\alpha-\omega^2)=\beta\lambda\,(\beta\lambda+1-\omega)(\beta\lambda+1-\omega^2).\]</span> 注意 <span class="math inline">\(1-\omega=\lambda\)</span>，<span class="math inline">\(1-\omega^2=(1-\omega)(1+\omega)=-\omega^2\lambda\)</span>。于是 <span class="math display">\[\alpha^3-1=\lambda^3\cdot\beta(\beta+1)(\beta-\omega^2).\]</span> 而 <span class="math inline">\(\omega^2\equiv1\pmod\lambda\)</span>，所以 <span class="math inline">\(\beta,\beta+1,\beta-\omega^2\equiv\beta,\beta+1,\beta-1\pmod\lambda\)</span> 跑遍了三个剩余类，其中必有一个被 <span class="math inline">\(\lambda\)</span> 整除。所以 <span class="math inline">\(\lambda^4\mid\alpha^3-1\)</span>。</p></li>
+</ol>
+</div>
+<ol start="2" type="1">
+<li>是 3.1 节“立方模 9 为 <span class="math inline">\(\pm1\)</span>”在 <span class="math inline">\(\Z[\omega]\)</span> 中的升级版（<span class="math inline">\(\lambda^4\)</span> 和 <span class="math inline">\(9\)</span> 只差一个单位：<span class="math inline">\(\lambda^4=9\omega^2\)</span>）。</li>
+</ol>
+<h2 id="s3-5">3.4 第二种情形：在 <span class="math inline">\(\Z[\omega]\)</span> 中递降</h2>
+<p>第二种情形里，3 整除 <span class="math inline">\(x,y,z\)</span> 中的一个。像第 2 章一样，我们证明一个更强、更“递降封闭”的命题。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（n = 3 的加强形式）</span></div>
+<p>不存在 <span class="math inline">\(\alpha,\beta,\gamma\in\Z[\omega]\)</span>、单位 <span class="math inline">\(u\)</span> 和整数 <span class="math inline">\(n\ge1\)</span> 满足 <span class="math display">\[\alpha^3+\beta^3=u\,\lambda^{3n}\gamma^3,\qquad \lambda\nmid\alpha\beta\gamma.\]</span></p>
+</div>
+<p>为什么这包含了第二种情形：若 <span class="math inline">\(x^3+y^3=z^3\)</span>，<span class="math inline">\(3\mid z\)</span>，<span class="math inline">\(\gcd(x,y)=1\)</span>，则 <span class="math inline">\(3\nmid xy\)</span>。把 <span class="math inline">\(z\)</span> 中 <span class="math inline">\(\lambda\)</span> 的次数写成 <span class="math inline">\(z=\lambda^n\gamma\)</span>（<span class="math inline">\(\lambda\nmid\gamma\)</span>），由于 <span class="math inline">\(3\mid z\)</span>，<span class="math inline">\(n\ge2\ge1\)</span>。（若 3 整除的是 <span class="math inline">\(x\)</span> 或 <span class="math inline">\(y\)</span>，把方程写成 <span class="math inline">\(z^3+(-y)^3=x^3\)</span> 即可。）</p>
+<div class="box proof"><div class="bl">证明</div>
+<p>设有解，取 <span class="math inline">\(n\)</span> 最小的一组。</p>
+<p><strong>第 1 步：<span class="math inline">\(n\ge2\)</span>。</strong> 由 3.3 节引理，<span class="math inline">\(\alpha^3\equiv\pm1\)</span>，<span class="math inline">\(\beta^3\equiv\pm1\pmod{\lambda^4}\)</span>，所以 <span class="math inline">\(\alpha^3+\beta^3\equiv0\)</span> 或 <span class="math inline">\(\pm2\pmod{\lambda^4}\)</span>。左边被 <span class="math inline">\(\lambda^{3n}\)</span>（至少 <span class="math inline">\(\lambda^3\)</span>）整除，而 <span class="math inline">\(\pm2\)</span> 不被 <span class="math inline">\(\lambda\)</span> 整除（<span class="math inline">\(N(2)=4\)</span> 不是 3 的倍数），所以 <span class="math inline">\(\alpha^3+\beta^3\equiv0\pmod{\lambda^4}\)</span>，即 <span class="math inline">\(\lambda^4\mid\lambda^{3n}\gamma^3\)</span>。由于 <span class="math inline">\(\lambda\nmid\gamma\)</span>，必有 <span class="math inline">\(3n\ge4\)</span>，<span class="math inline">\(n\ge2\)</span>。</p>
+<p><strong>第 2 步：分解。</strong> <span class="math display">\[(\alpha+\beta)(\alpha+\omega\beta)(\alpha+\omega^2\beta)=u\lambda^{3n}\gamma^3.\]</span> 三个因子两两之差是 <span class="math inline">\(\beta\)</span> 乘以 <span class="math inline">\(1-\omega\)</span>、<span class="math inline">\(1-\omega^2\)</span>、<span class="math inline">\(\omega-\omega^2\)</span>，它们都是 <span class="math inline">\(\lambda\)</span> 乘以单位。右边被 <span class="math inline">\(\lambda\)</span> 整除，所以某个因子被 <span class="math inline">\(\lambda\)</span> 整除，于是（差都被 <span class="math inline">\(\lambda\)</span> 整除）三个因子<strong>都</strong>被 <span class="math inline">\(\lambda\)</span> 整除。另一方面，任意两个因子的公因子整除它们的差（<span class="math inline">\(\lambda\beta\cdot\)</span>单位）和它们的组合（例如 <span class="math inline">\(\alpha\)</span> 的某个倍数），由于 <span class="math inline">\(\lambda\nmid\alpha,\beta\)</span> 且 <span class="math inline">\(\gcd(\alpha,\beta)=1\)</span>（可以先约去公因子），两两的最大公因子恰好是 <span class="math inline">\(\lambda\)</span>。</p>
+<p>右边 <span class="math inline">\(\lambda\)</span> 的总次数是 <span class="math inline">\(3n\ge6\)</span>，而每个因子至少含一个 <span class="math inline">\(\lambda\)</span>，两两之间只共享一个 <span class="math inline">\(\lambda\)</span>。可以验证：其中恰有一个因子含 <span class="math inline">\(\lambda^{3n-2}\)</span>，另外两个恰含 <span class="math inline">\(\lambda^1\)</span>。用 <span class="math inline">\(\omega\beta\)</span> 或 <span class="math inline">\(\omega^2\beta\)</span> 代替 <span class="math inline">\(\beta\)</span>（不改变 <span class="math inline">\(\beta^3\)</span>），不妨设那一个是 <span class="math inline">\(\alpha+\beta\)</span>。</p>
+<p><strong>第 3 步：用唯一分解。</strong> 去掉 <span class="math inline">\(\lambda\)</span> 的幂后，三个因子两两互素，乘积是单位乘立方。由唯一分解（这是关键！），每个都是单位乘立方： <span class="math display">\[\alpha+\beta=u_1\lambda^{3n-2}\kappa_1^3,\quad \alpha+\omega\beta=u_2\lambda\kappa_2^3,\quad \alpha+\omega^2\beta=u_3\lambda\kappa_3^3,\]</span> 其中 <span class="math inline">\(\kappa_i\)</span> 两两互素且不被 <span class="math inline">\(\lambda\)</span> 整除。</p>
+<p><strong>第 4 步：一个恒等式。</strong> 因为 <span class="math inline">\(1+\omega+\omega^2=0\)</span>， <span class="math display">\[(\alpha+\beta)+\omega(\alpha+\omega\beta)+\omega^2(\alpha+\omega^2\beta)=\alpha(1+\omega+\omega^2)+\beta(1+\omega^2+\omega^4)=0.\]</span> 代入第 3 步并除以 <span class="math inline">\(\omega u_2\lambda\)</span>： <span class="math display">\[\kappa_2^3+\varepsilon_1\kappa_3^3=\varepsilon_2\,\lambda^{3(n-1)}\kappa_1^3,\]</span> 其中 <span class="math inline">\(\varepsilon_1,\varepsilon_2\)</span> 是单位。</p>
+<p><strong>第 5 步：<span class="math inline">\(\varepsilon_1=\pm1\)</span>。</strong> 因为 <span class="math inline">\(n\ge2\)</span>，右边被 <span class="math inline">\(\lambda^3\)</span> 整除，特别地 <span class="math inline">\(\kappa_2^3+\varepsilon_1\kappa_3^3\equiv0\pmod{\lambda^2}\)</span>。而 <span class="math inline">\(\kappa_2^3,\kappa_3^3\equiv\pm1\pmod{\lambda^4}\)</span>，所以 <span class="math inline">\(\pm1\pm\varepsilon_1\equiv0\pmod{\lambda^2}\)</span>。逐个检查 6 个单位：<span class="math inline">\(1\pm\omega\)</span>、<span class="math inline">\(1\pm\omega^2\)</span> 都不被 <span class="math inline">\(\lambda^2\)</span> 整除（<span class="math inline">\(1-\omega=\lambda\)</span> 只含一个 <span class="math inline">\(\lambda\)</span>，<span class="math inline">\(1+\omega=-\omega^2\)</span> 是单位，等等）。所以 <span class="math inline">\(\varepsilon_1=\pm1\)</span>。</p>
+<p><strong>第 6 步：递降。</strong> 若 <span class="math inline">\(\varepsilon_1=-1\)</span>，把 <span class="math inline">\(\kappa_3\)</span> 换成 <span class="math inline">\(-\kappa_3\)</span>。于是 <span class="math display">\[\kappa_2^3+\kappa_3^3=\varepsilon_2\lambda^{3(n-1)}\kappa_1^3,\qquad\lambda\nmid\kappa_1\kappa_2\kappa_3,\]</span> 这是 <span class="math inline">\(n-1\ge1\)</span> 时的一组解，与 <span class="math inline">\(n\)</span> 的最小性矛盾。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Euler，n = 3）</span></div>
+<p><span class="math inline">\(x^3+y^3=z^3\)</span> 没有正整数解。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（和 n = 4 的证明对照）</span></div>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(n=4\)</span>（第 2 章）</th>
+<th><span class="math inline">\(n=3\)</span>（本章）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>分解在哪里做</td>
+<td><span class="math inline">\(\Z\)</span></td>
+<td><span class="math inline">\(\Z[\omega]\)</span></td>
+</tr>
+<tr class="even">
+<td>需要的唯一分解</td>
+<td>算术基本定理</td>
+<td><span class="math inline">\(\Z[\omega]\)</span> 的唯一分解</td>
+</tr>
+<tr class="odd">
+<td>递降的量</td>
+<td><span class="math inline">\(z\)</span> 的大小</td>
+<td><span class="math inline">\(\lambda\)</span> 在 <span class="math inline">\(\gamma\)</span> 中的次数 <span class="math inline">\(n\)</span></td>
+</tr>
+<tr class="even">
+<td>额外的难点</td>
+<td>无</td>
+<td>单位 <span class="math inline">\(\pm\omega^k\)</span> 要单独处理（第 5 步）</td>
+</tr>
+</tbody>
+</table>
+<p>第 5 步“单位必须是 <span class="math inline">\(\pm1\)</span>”是 <strong>Kummer 引理</strong>最简单的特例。Kummer 在一般的 <span class="math inline">\(\Z[\zeta_p]\)</span> 中证明了类似的结论，那里单位有无穷多个，处理起来困难得多（第 4 章）。</p>
+</div>
+<h2 id="s3-6">3.5 从 3 到 5、7、14</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>年份</th>
+<th>人物</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1770</td>
+<td>Euler</td>
+<td><span class="math inline">\(n=3\)</span>（有缺口，可补）</td>
+</tr>
+<tr class="even">
+<td>1823</td>
+<td>Sophie Germain（经 Legendre 发表）</td>
+<td>若 <span class="math inline">\(p\)</span> 和 <span class="math inline">\(2p+1\)</span> 都是素数，则第一种情形成立；她用推广的判据验证了 <span class="math inline">\(p&lt;100\)</span> 的第一种情形，Legendre 推广到 <span class="math inline">\(p&lt;197\)</span></td>
+</tr>
+<tr class="odd">
+<td>1825</td>
+<td>Dirichlet、Legendre</td>
+<td><span class="math inline">\(n=5\)</span></td>
+</tr>
+<tr class="even">
+<td>1832</td>
+<td>Dirichlet</td>
+<td><span class="math inline">\(n=14\)</span></td>
+</tr>
+<tr class="odd">
+<td>1839</td>
+<td>Lamé</td>
+<td><span class="math inline">\(n=7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 3.2　Kummer 之前的逐个推进。</p>
+<p>这些证明一个比一个长，而且每个都是专门为那个 <span class="math inline">\(n\)</span> 设计的。<span class="math inline">\(n=5\)</span> 需要在 <span class="math inline">\(\Q(\sqrt5)\)</span> 相关的数系里做文章，<span class="math inline">\(n=7\)</span> 的证明以繁琐著称。很明显，<strong>逐个击破</strong>的路线走不远。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Sophie Germain 定理）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 是奇素数，<span class="math inline">\(q=2p+1\)</span> 也是素数。则 <span class="math inline">\(x^p+y^p=z^p\)</span> 没有 <span class="math inline">\(p\nmid xyz\)</span> 的解。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（思路）</span></div>
+<p>关键观察：若 <span class="math inline">\(q\nmid x\)</span>，则 <span class="math inline">\(x^p=x^{(q-1)/2}\equiv\pm1\pmod q\)</span>（Fermat 小定理）。所以 <span class="math inline">\(x^p+y^p+(-z)^p\equiv0\pmod q\)</span> 迫使 <span class="math inline">\(q\)</span> 整除 <span class="math inline">\(x,y,z\)</span> 中的一个，比如 <span class="math inline">\(q\mid x\)</span>。另一方面，在第一种情形下可以证明 <span class="math inline">\(y+z\)</span>、<span class="math inline">\(\dfrac{y^p+z^p}{y+z}\)</span> 等因子互素并分别是 <span class="math inline">\(p\)</span> 次方，对它们模 <span class="math inline">\(q\)</span> 计算会推出 <span class="math inline">\(p\equiv0\pmod q\)</span> 之类的矛盾。完整证明见 Ribenboim《Fermat’s Last Theorem for Amateurs》。</p>
+</div>
+<p>这类“模 <span class="math inline">\(q\)</span> 只有两个 <span class="math inline">\(p\)</span> 次幂剩余”的技巧，和 3.1 节模 9 的论证是同一个思想。</p>
+<h2 id="s3-7">3.6 三次费马曲线是一条椭圆曲线</h2>
+<p>把 <span class="math inline">\(x^3+y^3=z^3\)</span> 两边除以 <span class="math inline">\(z^3\)</span> 得到 <span class="math inline">\(u^3+v^3=1\)</span>。做变量替换 <span class="math display">\[X=\frac{12}{u+v},\qquad Y=\frac{36(u-v)}{u+v},\]</span> 经过计算（习题 7）可得 <span class="math display">\[Y^2=X^3-432.\]</span> 反过来也能从 <span class="math inline">\((X,Y)\)</span> 还原 <span class="math inline">\((u,v)\)</span>。于是：</p>
+<div class="box thm"><div class="bl">定理</div>
+<p><span class="math inline">\(n=3\)</span> 的费马大定理 <span class="math inline">\(\iff\)</span> 椭圆曲线 <span class="math inline">\(Y^2=X^3-432\)</span> 上的有理点只有 <span class="math inline">\((12,\pm36)\)</span>（对应 <span class="math inline">\(u^3+v^3=1\)</span> 的平凡解 <span class="math inline">\((1,0)\)</span>、<span class="math inline">\((0,1)\)</span>）以及无穷远点。</p>
+</div>
+<p>验证：<span class="math inline">\(12^3-432=1728-432=1296=36^2\)</span>。✓</p>
+<p>第 2 章里，<span class="math inline">\(n=4\)</span> 对应 <span class="math inline">\(y^2=x^3-x\)</span>；这里 <span class="math inline">\(n=3\)</span> 对应 <span class="math inline">\(Y^2=X^3-432\)</span>。两次都是椭圆曲线！这不是巧合：亏格 1 的曲线就是椭圆曲线（第 1 章 1.6 节）。但对 <span class="math inline">\(p\ge5\)</span>，费马曲线 <span class="math inline">\(x^p+y^p=1\)</span> 的亏格 <span class="math inline">\(\ge6\)</span>，不再是椭圆曲线。Frey 的天才之处在于，他<strong>不是</strong>把费马曲线本身变成椭圆曲线，而是用一组假想解的数值 <span class="math inline">\(a^p,b^p,c^p\)</span> 当系数，造出一条新的椭圆曲线（第 13 章）。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】在 Frey–Ribet–Wiles 链条中，Frey 曲线需要 <span class="math inline">\(p\ge5\)</span>（Serre 猜想的水平与权的计算在 <span class="math inline">\(p=3\)</span> 时不适用），所以 <span class="math inline">\(n=3\)</span> 必须用本章这种经典证明单独处理。<span class="math inline">\(n=4\)</span> 由第 2 章处理。</li>
+<li>【标准】<span class="math inline">\(\Z[\omega]\)</span> 的唯一分解、范数和“3 分歧，<span class="math inline">\(q\equiv1\)</span> 分裂，<span class="math inline">\(q\equiv2\)</span> 惰性”是姊妹教程第 19 章“二次域”理论在 <span class="math inline">\(\Q(\sqrt{-3})\)</span> 上的特例。GRH 证明里用到的二次域 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 中素数分解的规律是同一回事。</li>
+<li>【代码】Mathlib 的 <code>Mathlib/NumberTheory/FLT/Three.lean</code> 中的定理 <code>fermatLastTheoremThree</code> 形式化了 <span class="math inline">\(n=3\)</span>。它的文档说明：第一种情形用模 9 同余；第二种情形化归为 <span class="math inline">\(\Z[\zeta_3]\)</span> 中的 <span class="math inline">\(a^3+b^3=u\,c^3\)</span>，对 <span class="math inline">\(\lambda=\zeta_3-1\)</span> 在 <span class="math inline">\(c\)</span> 中的重数递降，并用到 Kummer 引理的一个特例。这正是 3.1 和 3.4 节的结构。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>第一种情形 <span class="math inline">\(3\nmid xyz\)</span>：立方模 9 只能是 <span class="math inline">\(\pm1\)</span>，三项之和不可能为 0。</li>
+<li><span class="math inline">\(\Z[\omega]\)</span> 是正三角形格子；范数 <span class="math inline">\(a^2-ab+b^2\)</span> 可乘；6 个单位；带余除法 ⇒ 唯一分解。</li>
+<li><span class="math inline">\(3=-\omega^2\lambda^2\)</span> 分歧；<span class="math inline">\(q\equiv1\pmod3\)</span> 分裂；<span class="math inline">\(q\equiv2\pmod3\)</span> 惰性。</li>
+<li>第二种情形：分解 <span class="math inline">\(\alpha^3+\beta^3\)</span>，用唯一分解得到三个立方，用 <span class="math inline">\(1+\omega+\omega^2=0\)</span> 得到新方程，单位必须是 <span class="math inline">\(\pm1\)</span>，对 <span class="math inline">\(\lambda\)</span> 的次数递降。</li>
+<li><span class="math inline">\(n=3\)</span> ⇔ 椭圆曲线 <span class="math inline">\(Y^2=X^3-432\)</span> 只有平凡有理点。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>列出 <span class="math inline">\(x^3\bmod 9\)</span> 对 <span class="math inline">\(x=0,1,\dots,8\)</span> 的全部值，验证 3.1 节的引理。</li>
+<li>设 <span class="math inline">\(p\)</span> 是素数。证明：若 <span class="math inline">\(x\equiv y\pmod p\)</span>，则 <span class="math inline">\(x^p\equiv y^p\pmod{p^2}\)</span>。（提示：<span class="math inline">\(x=y+kp\)</span>，二项式展开。）</li>
+<li>计算 <span class="math inline">\((2+3\omega)(1-\omega)\)</span>，并验证范数的可乘性。</li>
+<li>找出 <span class="math inline">\(\Z[\omega]\)</span> 中范数为 19 的元素，把 19 分解为两个素元之积。</li>
+<li>证明 2 在 <span class="math inline">\(\Z[\omega]\)</span> 中是素元。（提示：<span class="math inline">\(a^2-ab+b^2=2\)</span> 无整数解。）</li>
+<li>在 <span class="math inline">\(\Z[\sqrt{-3}]\)</span> 中，验证 <span class="math inline">\(4=2\cdot2=(1+\sqrt{-3})(1-\sqrt{-3})\)</span> 是两种本质不同的分解。在 <span class="math inline">\(\Z[\omega]\)</span> 中，它们为什么不再“本质不同”？</li>
+<li>★ 验证 3.6 节的变换：若 <span class="math inline">\(u^3+v^3=1\)</span>，则 <span class="math inline">\(Y^2=X^3-432\)</span>。（提示：令 <span class="math inline">\(s=u+v\)</span>，<span class="math inline">\(d=u-v\)</span>，则 <span class="math inline">\(u^3+v^3=\frac{s(s^2+3d^2)}{4}\)</span>。）</li>
+<li>★ 证明 Sophie Germain 定理中“<span class="math inline">\(q\)</span> 整除 <span class="math inline">\(x,y,z\)</span> 之一”这一步。</li>
+</ol>
+</div>
+<h2 id="s3-8">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(0,1,8,0,1,8,0,1,8\)</span>，即 <span class="math inline">\(0,\pm1\)</span>。<span class="math inline">\(3\nmid x\)</span> 时为 <span class="math inline">\(\pm1\)</span>。</li>
+<li><span class="math inline">\(x^p=(y+kp)^p=y^p+p\cdot y^{p-1}kp+\dots\equiv y^p\pmod{p^2}\)</span>。</li>
+<li><span class="math inline">\((2+3\omega)(1-\omega)=2-2\omega+3\omega-3\omega^2=2+\omega-3(-1-\omega)=5+4\omega\)</span>。<span class="math inline">\(N(2+3\omega)=4-6+9=7\)</span>，<span class="math inline">\(N(1-\omega)=3\)</span>，<span class="math inline">\(N(5+4\omega)=25-20+16=21=7\cdot3\)</span>。✓</li>
+<li><span class="math inline">\(a^2-ab+b^2=19\)</span>：<span class="math inline">\(a=5,b=2\)</span> 给出 <span class="math inline">\(25-10+4=19\)</span>。<span class="math inline">\(19=(5+2\omega)(5+2\omega^2)\)</span>。</li>
+<li>若 <span class="math inline">\(2=\beta\gamma\)</span> 且都不是单位，则 <span class="math inline">\(N(\beta)=N(\gamma)=2\)</span>；但 <span class="math inline">\(a^2-ab+b^2=\frac{(2a-b)^2+3b^2}{4}=2\)</span> 即 <span class="math inline">\((2a-b)^2+3b^2=8\)</span>，无整数解。</li>
+<li><span class="math inline">\(\sqrt{-3}=1+2\omega\)</span>，所以 <span class="math inline">\(1+\sqrt{-3}=2+2\omega=2(1+\omega)=-2\omega^2\)</span>，即 <span class="math inline">\(1+\sqrt{-3}\)</span> 是 2 乘一个单位；同理 <span class="math inline">\(1-\sqrt{-3}=-2\omega\)</span>。两种分解只差单位。</li>
+<li><span class="math inline">\(u^3+v^3=1\)</span> 给出 <span class="math inline">\(s(s^2+3d^2)=4\)</span>。<span class="math inline">\(X=12/s\)</span>，<span class="math inline">\(Y=36d/s\)</span>。则 <span class="math inline">\(X^3-432=\frac{1728}{s^3}-432=\frac{432(4-s^3)}{s^3}=\frac{432\cdot3sd^2}{s^3}=\frac{1296d^2}{s^2}=Y^2\)</span>。</li>
+<li>由 Fermat 小定理 <span class="math inline">\(x^{2p}\equiv1\pmod q\)</span> 对 <span class="math inline">\(q\nmid x\)</span>，故 <span class="math inline">\(x^p\equiv\pm1\)</span>。若 <span class="math inline">\(q\nmid xyz\)</span>，则 <span class="math inline">\(\pm1\pm1\pm1\equiv0\pmod q\)</span>，即 <span class="math inline">\(q\mid1\)</span> 或 <span class="math inline">\(q\mid3\)</span>，但 <span class="math inline">\(q=2p+1\ge7\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch02.html">← 第 2 章 无穷递降：n = 4 与费马自己的证明</a><span></span><a href="ch04.html">第 4 章 Kummer、理想与正则素数 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch03.js"></script><script>GRHW.mountAll()</script></body></html>

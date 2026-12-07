@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 14 章 Wiles：形变环、Hecke 代数与 R = T · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="cur" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 14 章</div><h1>Wiles：形变环、Hecke 代数与 R = T</h1></div><nav class="ltoc"><a href="#s14-1">14.1 要证明什么</a><a href="#s14-2">14.2 形变：把一个模 ℓ 表示“抬起来”</a><a href="#s14-3">14.3 Hecke 代数：模形式一侧的环</a><a href="#s14-4">14.4 R = T 与“数一数”</a><a href="#s14-5">14.5 起点：3–5 技巧</a><a href="#s14-6">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>理解 Wiles 的总体策略：不是直接比较 <span class="math inline">\(a_p(E)\)</span> 和 <span class="math inline">\(a_p(f)\)</span>，而是证明“所有满足某些条件的 <span class="math inline">\(\ell\)</span> 进表示都是模的”，<span class="math inline">\(\rho_{E,\ell}\)</span> 只是其中之一。</li>
+<li>认识两个环：Mazur 的<strong>普遍形变环</strong> <span class="math inline">\(R\)</span>（Galois 一侧）与 <strong>Hecke 代数</strong> <span class="math inline">\(\mathbb T\)</span>（模形式一侧），以及自然的满射 <span class="math inline">\(R\to\mathbb T\)</span>。</li>
+<li>明白“<span class="math inline">\(R=\mathbb T\)</span>”意味着什么，为什么它归结为一个“数一数”的不等式：Selmer 群的大小 ≤ 同余模的大小。</li>
+<li>掌握“3–5 技巧”：用 Langlands–Tunnell 定理得到起点（<span class="math inline">\(\bar\rho_{E,3}\)</span> 是模的），用 5 绕开 <span class="math inline">\(\bar\rho_{E,3}\)</span> 可约的情形。</li>
+</ul>
+<p>前置：第 9 章（Hecke 算子、新形式），第 11–12 章（<span class="math inline">\(\Z_\ell\)</span>、Galois 表示、剩余表示与同余），第 13 章（Ribet 把问题归结为半稳定模性）。本章与第 15 章合起来是证明的核心；这里讲“框架”，第 15 章讲“漏洞与修补”。</p>
+</div>
+<h2 id="s14-1">14.1 要证明什么</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（Wiles（1995），Taylor–Wiles（1995））</span></div>
+<p><span class="math inline">\(\Q\)</span> 上的每条半稳定椭圆曲线都是模的。</p>
+</div>
+<p>由第 13 章，这推出费马大定理。论文是 A. Wiles, <em>Modular elliptic curves and Fermat’s Last Theorem</em>，Annals of Mathematics 141 (1995)，第 443–551 页；紧接着是 R. Taylor 与 A. Wiles, <em>Ring-theoretic properties of certain Hecke algebras</em>，同卷第 553–572 页。1993 年 6 月 Wiles 在剑桥 Isaac Newton 研究所的三次演讲中首次宣布证明；同年秋天审稿中发现一个缺口，1994 年 9 月与 Taylor 一起修补（第 15 章）。</p>
+<p>直接证明“<span class="math inline">\(a_p(E)=a_p(f)\)</span> 对所有 <span class="math inline">\(p\)</span> 成立”是无从下手的：我们连 <span class="math inline">\(f\)</span> 在哪里都不知道。Wiles 的思路分三层：</p>
+<ol type="1">
+<li><strong>起点</strong>：先在一个小素数 <span class="math inline">\(\ell\)</span> 上证明剩余表示 <span class="math inline">\(\bar\rho_{E,\ell}\)</span> 是模的（来自<strong>某个</strong>模形式的模 <span class="math inline">\(\ell\)</span> 约化）。</li>
+<li><strong>提升</strong>：证明“剩余表示是模的”⇒“任何一个满足自然条件的 <span class="math inline">\(\ell\)</span> 进提升都是模的”。这就是 <strong>模性提升定理</strong>（modularity lifting），核心是 <span class="math inline">\(R=\mathbb T\)</span>。</li>
+<li><strong>应用</strong>：<span class="math inline">\(\rho_{E,\ell}\)</span> 是 <span class="math inline">\(\bar\rho_{E,\ell}\)</span> 的一个满足这些条件的提升，所以它是模的，即 <span class="math inline">\(E\)</span> 是模的。</li>
+</ol>
+<p>第 2 层是全新的数学，也是本章的主角。</p>
+<h2 id="s14-2">14.2 形变：把一个模 ℓ 表示“抬起来”</h2>
+<p>固定一个剩余表示 <span class="math inline">\(\bar\rho:G_\Q\to\mathrm{GL}_2(\F)\)</span>，<span class="math inline">\(\F\)</span> 是特征 <span class="math inline">\(\ell\)</span> 的有限域（例如 <span class="math inline">\(\F_\ell\)</span>）。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（提升与形变）</span></div>
+<p>设 <span class="math inline">\(A\)</span> 是一个完备局部环，剩余域为 <span class="math inline">\(\F\)</span>（例如 <span class="math inline">\(\Z_\ell\)</span>、<span class="math inline">\(\Z/\ell^n\)</span>、<span class="math inline">\(\F[\varepsilon]/(\varepsilon^2)\)</span>、<span class="math inline">\(\Z_\ell[[T]]\)</span>）。<span class="math inline">\(\bar\rho\)</span> 到 <span class="math inline">\(A\)</span> 的<strong>提升</strong>是一个连续表示 <span class="math inline">\(\rho:G_\Q\to\mathrm{GL}_2(A)\)</span>，使其模掉极大理想后等于 <span class="math inline">\(\bar\rho\)</span>。两个提升若相差一个“模 <span class="math inline">\(\mathfrak m_A\)</span> 为单位矩阵”的矩阵共轭，则视为同一个<strong>形变</strong>。</p>
+</div>
+<p>例如 <span class="math inline">\(\rho_{E,\ell}:G_\Q\to\mathrm{GL}_2(\Z_\ell)\)</span> 是 <span class="math inline">\(\bar\rho_{E,\ell}\)</span> 的一个形变；把它模 <span class="math inline">\(\ell^n\)</span> 得到 <span class="math inline">\(\Z/\ell^n\)</span> 上的形变。第 12 章的交互演示里，<span class="math inline">\(a_p\)</span> 模 <span class="math inline">\(\ell\)</span>、模 <span class="math inline">\(\ell^2\)</span>、模 <span class="math inline">\(\ell^3\)</span>……一层一层确定下来，就是这种“越抬越高”的过程。</p>
+<p>1987 年前后，Barry Mazur 证明了一个结构定理（论文发表于 1989 年）：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Mazur：普遍形变环）</span></div>
+<p>设 <span class="math inline">\(\bar\rho\)</span> 绝对不可约，<span class="math inline">\(S\)</span> 是一个有限素数集合。则存在一个完备局部 Noether 环 <span class="math inline">\(R=R_S\)</span> 和一个形变 <span class="math inline">\(\rho^{\rm univ}:G_{\Q,S}\to\mathrm{GL}_2(R)\)</span>，使得 <span class="math inline">\(\bar\rho\)</span> 的每一个在 <span class="math inline">\(S\)</span> 外非分歧的形变 <span class="math inline">\(\rho:G_\Q\to\mathrm{GL}_2(A)\)</span>，都恰好由唯一一个环同态 <span class="math inline">\(R\to A\)</span> 得到。</p>
+</div>
+<p><span class="math inline">\(R\)</span> 就像一张“所有形变的地图”：<span class="math inline">\(A\)</span> 值的形变 <span class="math inline">\(=\)</span> 环同态 <span class="math inline">\(R\to A\)</span>。在 Wiles 的应用里，还要在 <span class="math inline">\(R\)</span> 的定义中加上局部条件（在 <span class="math inline">\(\ell\)</span> 处“平坦”或“普通”，在 <span class="math inline">\(S\)</span> 中素数处“半稳定”型，行列式等于分圆特征），这些条件正好刻画了“看起来像来自半稳定椭圆曲线”的表示。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（一维的情形：特征的形变）</span></div>
+<p>把 <span class="math inline">\(\mathrm{GL}_2\)</span> 换成 <span class="math inline">\(\mathrm{GL}_1\)</span>，取 <span class="math inline">\(\bar\chi\)</span> 为平凡特征，只允许在 <span class="math inline">\(\ell\)</span> 处分歧（<span class="math inline">\(\ell\)</span> 奇）。一个形变就是一个连续同态 <span class="math inline">\(G_\Q\to A^\times\)</span>，模 <span class="math inline">\(\mathfrak m_A\)</span> 为 1。由 Kronecker–Weber，<span class="math inline">\(G_\Q\)</span> 的只在 <span class="math inline">\(\ell\)</span> 处分歧的阿贝尔商是 <span class="math inline">\(\mathrm{Gal}(\Q(\zeta_{\ell^\infty})/\Q)\cong\Z_\ell^\times\cong\mu_{\ell-1}\times(1+\ell\Z_\ell)\)</span>，而 <span class="math inline">\(1+\ell\Z_\ell\cong\Z_\ell\)</span>。所以 <span class="math display">\[R\cong\Z_\ell[[1+\ell\Z_\ell]]\cong\Z_\ell[[T]].\]</span> 这是“只在 <span class="math inline">\(\ell\)</span> 处分歧的特征”构成的一族，比任何一个单独的特征都大得多。对 <span class="math inline">\(\mathrm{GL}_2\)</span>，<span class="math inline">\(R\)</span> 一般无法这样直接写出：这正是困难所在。</p>
+</div>
+<h2 id="s14-3">14.3 Hecke 代数：模形式一侧的环</h2>
+<p>在模形式一侧有一个同样的“地图”。考虑权 2、水平 <span class="math inline">\(N\)</span> 的尖点形式 <span class="math inline">\(S_2(\Gamma_0(N))\)</span>，以及由所有 Hecke 算子 <span class="math inline">\(T_q\)</span>（<span class="math inline">\(q\nmid N\ell\)</span>）生成的环 <span class="math inline">\(\mathbb T\)</span>（取 <span class="math inline">\(\Z_\ell\)</span> 系数）。第 9 章说过，新形式 <span class="math inline">\(f\)</span> 是这些算子的公共特征向量，特征值是 <span class="math inline">\(a_q(f)\)</span>。所以： <span class="math display">\[\{\text{新形式 } f\}\ \longleftrightarrow\ \{\text{环同态 } \mathbb T\to\bar\Q_\ell,\ T_q\mapsto a_q(f)\}.\]</span> 取与 <span class="math inline">\(\bar\rho\)</span> 对应的极大理想 <span class="math inline">\(\mathfrak m\)</span>（<span class="math inline">\(T_q\mapsto\operatorname{tr}\bar\rho(\mathrm{Frob}_q)\)</span>），把 <span class="math inline">\(\mathbb T\)</span> 局部化成 <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span>：它只“看见”那些模 <span class="math inline">\(\ell\)</span> 同余于 <span class="math inline">\(\bar\rho\)</span> 的新形式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Hecke 代数上的 Galois 表示（Eichler–Shimura、Deligne、Carayol 等））</span></div>
+<p>若 <span class="math inline">\(\bar\rho\)</span> 不可约且是模的，则存在 <span class="math inline">\(\rho_{\mathbb T}:G_\Q\to\mathrm{GL}_2(\mathbb T_{\mathfrak m})\)</span>，它是 <span class="math inline">\(\bar\rho\)</span> 的形变，并满足 <span class="math inline">\(\operatorname{tr}\rho_{\mathbb T}(\mathrm{Frob}_q)=T_q\)</span>。</p>
+</div>
+<p>由 <span class="math inline">\(R\)</span> 的普遍性，这给出一个环同态 <span class="math display">\[\varphi:\ R\longrightarrow\mathbb T_{\mathfrak m},\qquad \operatorname{tr}\rho^{\rm univ}(\mathrm{Frob}_q)\mapsto T_q.\]</span> 因为 <span class="math inline">\(\mathbb T_{\mathfrak m}\)</span> 由 <span class="math inline">\(T_q\)</span> 生成，<span class="math inline">\(\varphi\)</span> 是<strong>满射</strong>。（这里需要 <span class="math inline">\(R\)</span> 的局部条件与 <span class="math inline">\(\mathbb T\)</span> 的水平选得一致。）</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（两张地图）</span></div>
+<p><span class="math inline">\(R\)</span> 的“点”（同态 <span class="math inline">\(R\to\bar\Q_\ell\)</span>）是 <span class="math inline">\(\bar\rho\)</span> 的所有满足条件的 <span class="math inline">\(\ell\)</span> 进提升；<span class="math inline">\(\mathbb T_{\mathfrak m}\)</span> 的“点”是所有满足条件、同余于 <span class="math inline">\(\bar\rho\)</span> 的新形式的表示。满射 <span class="math inline">\(R\to\mathbb T\)</span> 说：<strong>模的提升是所有提升的一部分</strong>。<span class="math inline">\(R=\mathbb T\)</span> 说：<strong>所有提升都是模的</strong>。</p>
+</div>
+<div class="widget" data-wid="ch14-gl2f3"><div class="wcap">交互演示：Frobenius 在 GL₂(F₃) 中的分布：对每个好素数 q 记下特征多项式 x² − a_q x + q (mod 3)，与 GL₂(F₃) 全部 48 个矩阵的分布比较；可约的曲线（如 14a、19a）只落在“可分解”的类里<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s14-4">14.4 R = T 与“数一数”</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（模性提升定理（Wiles，Taylor–Wiles））</span></div>
+<p>设 <span class="math inline">\(\ell\)</span> 奇，<span class="math inline">\(\bar\rho\)</span> 是模的，且限制到 <span class="math inline">\(\Q(\sqrt{(-1)^{(\ell-1)/2}\ell})\)</span> 上仍绝对不可约（加上若干局部条件）。则 <span class="math inline">\(\varphi:R\to\mathbb T_{\mathfrak m}\)</span> 是同构，并且这两个环是<strong>完全交</strong>。</p>
+</div>
+<p>推论：<span class="math inline">\(\rho_{E,\ell}\)</span> 对应一个同态 <span class="math inline">\(R\to\Z_\ell\)</span>；它经由 <span class="math inline">\(R=\mathbb T_{\mathfrak m}\)</span> 变成 <span class="math inline">\(\mathbb T_{\mathfrak m}\to\Z_\ell\)</span>，也就是一个新形式 <span class="math inline">\(f\)</span>，<span class="math inline">\(a_q(f)=a_q(E)\)</span>。<span class="math inline">\(E\)</span> 是模的。</p>
+<p>怎样证明两个环相等？Wiles 发现，一个满射是同构，可以通过<strong>比较两个有限群的大小</strong>来判断。设 <span class="math inline">\(\pi:\mathbb T_{\mathfrak m}\to\mathcal O\)</span> 对应某个固定的新形式 <span class="math inline">\(f\)</span>（<span class="math inline">\(\mathcal O\)</span> 是 <span class="math inline">\(\ell\)</span> 进整数环），<span class="math inline">\(\mathfrak p_R=\ker(\pi\circ\varphi)\)</span>，<span class="math inline">\(\mathfrak p_{\mathbb T}=\ker\pi\)</span>。定义</p>
+<ul>
+<li><strong>切空间</strong>（Galois 一侧）：<span class="math inline">\(\Phi_R=\mathfrak p_R/\mathfrak p_R^2\)</span>。它等于一个 <strong>Selmer 群</strong>：伴随表示 <span class="math inline">\(\mathrm{ad}^0\rho_f\)</span> 的、满足局部条件的 Galois 上同调类 <span class="math inline">\(H^1_{\mathcal D}(\Q,\mathrm{ad}^0\rho_f\otimes\Q_\ell/\Z_\ell)\)</span>。</li>
+<li><strong>同余模</strong>（模形式一侧）：<span class="math inline">\(\eta=\pi(\mathrm{Ann}_{\mathbb T}\mathfrak p_{\mathbb T})\)</span>。<span class="math inline">\(\mathcal O/\eta\)</span> 度量“<span class="math inline">\(f\)</span> 与水平中其他新形式有多少同余”。</li>
+</ul>
+<div class="box thm"><div class="bl">定理<span class="bt">（Wiles 的数值判据（Lenstra 作了简化））</span></div>
+<p>总有 <span class="math inline">\(\#\Phi_R\ \ge\ \#\Phi_{\mathbb T}\ \ge\ \#(\mathcal O/\eta)\)</span>。若 <span class="math display">\[\#\Phi_R\ \le\ \#(\mathcal O/\eta),\]</span> 则 <span class="math inline">\(R\to\mathbb T\)</span> 是同构，且二者是完全交。</p>
+</div>
+<p>而同余模有一个漂亮的解析公式（Hida）：<span class="math inline">\(\#(\mathcal O/\eta)\)</span> 由 <span class="math display">\[\frac{L(\mathrm{Sym}^2f,1)}{\text{周期}}\]</span> 的 <span class="math inline">\(\ell\)</span> 进赋值给出。于是 <span class="math inline">\(R=\mathbb T\)</span> 归结为：</p>
+<p><span class="math display">\[\#\,\text{Selmer 群}\ \le\ \#\,\mathcal O\Big/\frac{L(\mathrm{Sym}^2f,1)}{\Omega}.\]</span></p>
+<p>这是一个“<strong>类数公式</strong>”型的陈述：左边是代数（Galois 上同调），右边是解析（<span class="math inline">\(L\)</span> 值）。第 4 章 Kummer 的类数公式、Herbrand–Ribet 定理、Mazur–Wiles 的 Iwasawa 主猜想，都是同一类型。Wiles 对这类问题有十几年的经验，这是他敢于挑战的原因之一。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（Selmer 群的上界从哪里来）</span></div>
+<p>给 Selmer 群找上界，经典的工具是 <strong>Euler 系统</strong>（Kolyvagin 1988 年用它证明了 BSD 猜想的秩 0、1 情形的部分结果；Flach 1992 年为对称平方构造了一个“几何 Euler 系统”的雏形）。Wiles 1993 年的手稿正是试图把 Flach 的方法推广，构造一个完整的 Euler 系统来控制 <span class="math inline">\(\#\Phi_R\)</span>。这一步出了问题，第 15 章讲。</p>
+</div>
+<h2 id="s14-5">14.5 起点：3–5 技巧</h2>
+<p>模性提升需要一个起点：<span class="math inline">\(\bar\rho_{E,\ell}\)</span> 本身是模的。对一般的 <span class="math inline">\(\ell\)</span>，这本身就是 Serre 猜想（当时远未证明）。Wiles 选了 <span class="math inline">\(\ell=3\)</span>，因为那里有一个现成的定理。</p>
+<p><strong>为什么是 3。</strong> <span class="math inline">\(\bar\rho_{E,3}\)</span> 的像在 <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span> 里，这个群有 48 个元素；模掉中心 <span class="math inline">\(\{\pm1\}\)</span> 得到 <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span>。<span class="math inline">\(S_4\)</span> 是<strong>可解群</strong>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Langlands（1980）– Tunnell（1981））</span></div>
+<p>设 <span class="math inline">\(\sigma:G_\Q\to\mathrm{GL}_2(\C)\)</span> 是奇的不可约表示，其射影像可解（例如 <span class="math inline">\(S_4\)</span>）。则 <span class="math inline">\(\sigma\)</span> 来自一个权 1 的模形式。</p>
+</div>
+<p>把 <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span> 嵌入 <span class="math inline">\(\mathrm{GL}_2(\Z[\sqrt{-2}])\)</span>（存在这样的嵌入，再模 <span class="math inline">\(1+\sqrt{-2}\)</span> 回到 <span class="math inline">\(\F_3\)</span>），把 <span class="math inline">\(\bar\rho_{E,3}\)</span> 看成一个复表示，用 Langlands–Tunnell 得到一个权 1 形式 <span class="math inline">\(g\)</span>。再乘以一个模 3 同余于 1 的权 1 Eisenstein 级数，得到一个权 2 形式，模 3 约化后仍是 <span class="math inline">\(\bar\rho_{E,3}\)</span>。于是：<strong>若 <span class="math inline">\(\bar\rho_{E,3}\)</span> 不可约，它就是模的</strong>。Langlands 的证明依赖迹公式的“基变换”（Langlands 自己发展的工具），Tunnell 补上了 <span class="math inline">\(S_4\)</span>（八面体）情形。</p>
+<p><strong>为什么还需要 5。</strong> 若 <span class="math inline">\(\bar\rho_{E,3}\)</span> 可约（<span class="math inline">\(E\)</span> 有一个有理的 3 阶子群，例如 14a、19a），上面的论证失效。Wiles 的妙招：</p>
+<ol type="1">
+<li>这时 <span class="math inline">\(\bar\rho_{E,5}\)</span> 一定不可约。否则 <span class="math inline">\(E\)</span> 同时有有理的 3 阶和 5 阶子群，从而有一个有理的 15 阶循环子群；而 <span class="math inline">\(X_0(15)\)</span> 上的有理点只给出导子 50 的曲线，不是半稳定的。</li>
+<li>考虑所有满足 <span class="math inline">\(E&#39;[5]\cong E[5]\)</span>（作为 Galois 模，保持 Weil 配对）的椭圆曲线 <span class="math inline">\(E&#39;\)</span>。它们由一条<strong>亏格 0</strong> 的曲线（<span class="math inline">\(X(5)\)</span> 的一个扭转）参数化，有无穷多个有理点。由 Hilbert 不可约性定理，可以选出一条 <span class="math inline">\(E&#39;\)</span>：半稳定、且 <span class="math inline">\(\bar\rho_{E&#39;,3}\)</span> 不可约。</li>
+<li>对 <span class="math inline">\(E&#39;\)</span> 用 3 上的论证：<span class="math inline">\(E&#39;\)</span> 是模的。于是 <span class="math inline">\(\bar\rho_{E,5}=\bar\rho_{E&#39;,5}\)</span> 是模的（来自 <span class="math inline">\(E&#39;\)</span> 的模形式）。</li>
+<li>对 <span class="math inline">\(E\)</span> 在 <span class="math inline">\(\ell=5\)</span> 上用模性提升定理：<span class="math inline">\(E\)</span> 是模的。</li>
+</ol>
+<div class="widget" data-wid="ch14-35"><div class="wcap">交互演示：3–5 技巧的分流：选一条半稳定曲线，用 a_q 的特征多项式检验 ρ̄₃、ρ̄₅ 是否可约（可约当且仅当所有 x² − a_q x + q 在 F_ℓ 上有根），看 Wiles 走哪一条路<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（“半稳定”用在了哪里）</span></div>
+<p>半稳定这个假设出现在好几处：Ribet 的降水平（第 13 章）、<span class="math inline">\(R\)</span> 的局部条件（在坏素数处“乘法型”）、<span class="math inline">\(\ell=3,5\)</span> 处的局部分析，以及 3–5 技巧中“不能有 15 阶子群”。后来 Diamond（1996）、Conrad–Diamond–Taylor（1999），最终 Breuil–Conrad–Diamond–Taylor（2001）去掉了全部条件：<strong><span class="math inline">\(\Q\)</span> 上的每条椭圆曲线都是模的</strong>。对费马大定理，半稳定已经足够。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】Mazur, <em>Deforming Galois representations</em>（1989）；Darmon–Diamond–Taylor, <em>Fermat’s Last Theorem</em>（1995 年的综述，Anthropic 形式化正是沿这条路线，第 17 章）。</li>
+<li>【标准】Cornell–Silverman–Stevens 编，<em>Modular Forms and Fermat’s Last Theorem</em>（1997），是 1995 年 Boston 会议的讲义集，适合作为本章与下一章的进阶读物。</li>
+<li>【GRH 对照】Selmer 群 vs 同余模的“上下界夹逼”，与 GRH 证明中 Theorem A/B 的结构（一边是素数和的上界，一边是整性给出的下界，姊妹教程第 28 章）有同样的味道：<strong>同一个量被两种完全不同的方法估计，然后对撞</strong>。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>策略：起点（<span class="math inline">\(\bar\rho\)</span> 模）＋ 提升（<span class="math inline">\(R=\mathbb T\)</span>）＋ 应用（<span class="math inline">\(\rho_{E,\ell}\)</span> 是一个提升）。</li>
+<li><span class="math inline">\(R\)</span>：Mazur 的普遍形变环，参数化所有满足条件的提升；<span class="math inline">\(\mathbb T_{\mathfrak m}\)</span>：局部化的 Hecke 代数，参数化模的提升；<span class="math inline">\(R\to\mathbb T_{\mathfrak m}\)</span> 是满射。</li>
+<li>数值判据：<span class="math inline">\(\#\text{Selmer}\le\#\mathcal O/\eta\)</span> ⇒ <span class="math inline">\(R=\mathbb T\)</span>；<span class="math inline">\(\eta\)</span> 与 <span class="math inline">\(L(\mathrm{Sym}^2f,1)\)</span> 相关：类数公式型陈述。</li>
+<li>3–5 技巧：<span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span> 可解，Langlands–Tunnell 给出起点；<span class="math inline">\(\bar\rho_{E,3}\)</span> 可约时借道 5。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>证明 <span class="math inline">\(\#\mathrm{GL}_2(\F_3)=48\)</span>，<span class="math inline">\(\#\mathrm{SL}_2(\F_3)=24\)</span>。</li>
+<li>在 <span class="math inline">\(\mathrm{GL}_2(\F_3)\)</span> 中，迹为 0、行列式为 <span class="math inline">\(-1\)</span> 的矩阵有几个？（交互演示可以检验。）</li>
+<li>解释为什么复共轭 <span class="math inline">\(c\)</span> 满足 <span class="math inline">\(\det\bar\rho_{E,3}(c)=-1\)</span>，从而 <span class="math inline">\(\bar\rho_{E,3}(c)\)</span> 的特征多项式是 <span class="math inline">\(x^2-1\)</span>。</li>
+<li>对 14a（<span class="math inline">\(y^2+xy+y=x^3+4x-6\)</span>，有 6 阶有理点），说明为什么对每个好素数 <span class="math inline">\(q\)</span>，<span class="math inline">\(x^2-a_qx+q\)</span> 在 <span class="math inline">\(\F_3\)</span> 上有根。</li>
+<li>用 Kronecker–Weber 说明：只在 5 处分歧的 <span class="math inline">\(\Q\)</span> 的阿贝尔扩张的 Galois 群是 <span class="math inline">\(\Z_5^\times\)</span> 的商。</li>
+<li>为什么数值判据中 <span class="math inline">\(\#\Phi_R\ge\#\Phi_{\mathbb T}\)</span> 是“容易”的方向？（提示：满射诱导切空间之间的满射。）</li>
+<li>★ <span class="math inline">\(\mathrm{PGL}_2(\F_3)\)</span> 作用在 <span class="math inline">\(\F_3\)</span> 上的射影直线 <span class="math inline">\(\mathbb P^1(\F_3)\)</span>（4 个点）上。由此证明 <span class="math inline">\(\mathrm{PGL}_2(\F_3)\cong S_4\)</span>。</li>
+<li>★ 为什么 Wiles 不直接用 <span class="math inline">\(\ell=5\)</span> 作起点？（提示：<span class="math inline">\(\mathrm{PGL}_2(\F_5)\cong S_5\)</span> 不可解。）</li>
+</ol>
+</div>
+<h2 id="s14-6">习题提示与答案</h2>
+<ol type="1">
+<li>第一列有 <span class="math inline">\(9-1=8\)</span> 种选择，第二列不能落在第一列张成的直线上，有 <span class="math inline">\(9-3=6\)</span> 种，共 48。行列式是到 <span class="math inline">\(\F_3^\times\)</span>（2 个元素）的满同态，核有 24 个元素。</li>
+<li>特征多项式 <span class="math inline">\(x^2-1=(x-1)(x+1)\)</span>，可对角化为 <span class="math inline">\(\mathrm{diag}(1,-1)\)</span>，共轭类大小 <span class="math inline">\(48/\#\text{中心化子}=48/4=12\)</span>。</li>
+<li><span class="math inline">\(\det\bar\rho_{E,3}=\chi_3\)</span>（第 12 章），<span class="math inline">\(\chi_3(c)=-1\)</span>（复共轭把 <span class="math inline">\(\zeta_3\)</span> 变成 <span class="math inline">\(\zeta_3^{-1}\)</span>）。迹：<span class="math inline">\(c^2=1\)</span> 且 <span class="math inline">\(c\ne\pm1\)</span>，特征值为 <span class="math inline">\(1,-1\)</span>，迹 0。</li>
+<li>有理 3 阶点生成 <span class="math inline">\(E[3]\)</span> 中的 Galois 不变直线，Frobenius 在其上作用为一个数 <span class="math inline">\(\lambda\)</span>，于是 <span class="math inline">\(\lambda\)</span> 是特征多项式的根。事实上 <span class="math inline">\(\lambda=1\)</span>：<span class="math inline">\(a_q\equiv1+q\pmod3\)</span>。</li>
+<li>只在 5 处分歧的阿贝尔扩张包含于某个 <span class="math inline">\(\Q(\zeta_{5^n})\)</span>，其 Galois 群 <span class="math inline">\((\Z/5^n)^\times\)</span> 是 <span class="math inline">\(\Z_5^\times\)</span> 的商。</li>
+<li><span class="math inline">\(R\to\mathbb T\)</span> 满射 ⇒ <span class="math inline">\(\mathfrak p_R\to\mathfrak p_{\mathbb T}\)</span> 满射 ⇒ <span class="math inline">\(\mathfrak p_R/\mathfrak p_R^2\to\mathfrak p_{\mathbb T}/\mathfrak p_{\mathbb T}^2\)</span> 满射。</li>
+<li>作用是忠实的（只有标量矩阵固定所有直线），<span class="math inline">\(\#\mathrm{PGL}_2(\F_3)=48/2=24=\#S_4\)</span>。</li>
+<li>Langlands–Tunnell 需要射影像可解；<span class="math inline">\(S_5\)</span> 中含不可解的 <span class="math inline">\(A_5\)</span>，对它的模性（二十面体情形的 Artin 猜想）当时不知道。 :::</li>
+</ol>
+<div class="pn"><a href="ch13.html">← 第 13 章 Frey 曲线、Serre 猜想与 Ribet 定理</a><span></span><a href="ch15.html">第 15 章 漏洞与修补：Taylor–Wiles 方法 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch14.js"></script><script>GRHW.mountAll()</script></body></html>

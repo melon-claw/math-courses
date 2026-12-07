@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 计算与不等式：让机器做杂事 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="cur" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 6 章</div><h1>计算与不等式：让机器做杂事</h1></div><nav class="ltoc"><a href="#s6-1">6.1 norm_num：数值计算</a><a href="#s6-2">6.2 ring：交换环里的恒等式</a><a href="#s6-3">6.3 linarith：线性不等式</a><a href="#s6-4">6.4 positivity：证明“是正的”</a><a href="#s6-5">6.5 omega：整数与自然数的线性算术</a><a href="#s6-6">6.6 gcongr：单调性</a><a href="#s6-7">6.7 calc：一串等式与不等式</a><a href="#s6-8">6.8 simp：化简器</a><a href="#s6-9">6.9 怎么选战术</a><a href="#s6-10">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>认识读 <code>grh-lean</code> 最常遇到的自动化战术：<code>norm_num</code>、<code>ring</code>、<code>field_simp</code>、<code>linarith</code>、<code>nlinarith</code>、<code>positivity</code>、<code>omega</code>、<code>gcongr</code>、<code>simp</code>。</li>
+<li>知道每个战术能做什么、不能做什么，以及怎么给它“递提示”。</li>
+<li>会写和读 <code>calc</code> 链，这是 <code>grh-lean</code> 里不等式估计的标准形式。</li>
+<li>前置：第 5 章。</li>
+</ul>
+</div>
+<p>数学论文里有大量“经过简单计算”“显然”“由三角不等式”。在 Lean 里，这些杂事交给自动化战术。读 <code>grh-lean</code> 时你会看到，真正承载数学思想的往往是 <code>have</code> 的陈述和引用的引理名，而 <code>by omega</code>、<code>by positivity</code>、<code>by linarith</code> 就是那些“显然”。知道每个战术能证明什么，你就知道作者在这里认为什么是显然的。</p>
+<p><code>grh</code> 的证明里有这样几行：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">have</span> hq_pos : <span class="n">0</span> &lt; q := NeZero.pos q</span><span class="ln" data-l="2">  <span class="t">obtain</span> ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + <span class="n">1</span> = <span class="n">9240</span> * q := ⟨<span class="n">9240</span> * q - <span class="n">1</span>, <span class="k">by</span> <span class="t">omega</span>⟩</span><span class="ln" data-l="3">  <span class="k">have</span> hd₀_cop : d₀.Coprime (<span class="n">18480</span> * q) := <span class="k">by</span></span><span class="ln" data-l="4">    <span class="k">have</span> h_two : d₀.Coprime <span class="n">2</span> := (Nat.odd_iff.<span class="n">2</span> (<span class="k">by</span> <span class="t">omega</span>)).coprime_two_right</span><span class="ln" data-l="5">    <span class="k">have</span> h_eq : <span class="n">18480</span> * q = <span class="n">2</span> * (d₀ + <span class="n">1</span>) := <span class="k">by</span> <span class="t">omega</span></span></code></pre></div>
+<p>三处 <code>by omega</code>。读完本章你会知道它们分别证明了什么，以及为什么 <code>omega</code> 能证明它们。</p>
+<h2 id="s6-1">6.1 norm_num：数值计算</h2>
+<p><code>norm_num</code> 证明关于具体数字的命题：等式、不等式、整除、素性。它对实数也有效，弥补了实数不能 <code>#eval</code> 的缺憾。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%282%20%3A%20%E2%84%9D%29%20%2B%203%20%3D%205%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20%281%20%3A%20%E2%84%9D%29%20%2F%203%20%3C%200.34%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20%282%20%3A%20%E2%84%9D%29%20%5E%2010%20%3D%201024%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20Nat.Prime%201009%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20%C2%AC%20Nat.Prime%201001%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20%287%20%3A%20%E2%84%A4%29%20%E2%88%A3%201001%20%3A%3D%20by%20norm_num" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : (<span class="n">2</span> : ℝ) + <span class="n">3</span> = <span class="n">5</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="2"><span class="k">example</span> : (<span class="n">1</span> : ℝ) / <span class="n">3</span> &lt; <span class="n">0</span>.<span class="n">34</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="3"><span class="k">example</span> : (<span class="n">2</span> : ℝ) ^ <span class="n">10</span> = <span class="n">1024</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="4"><span class="k">example</span> : Nat.Prime <span class="n">1009</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="5"><span class="k">example</span> : ¬ Nat.Prime <span class="n">1001</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="6"><span class="k">example</span> : (<span class="n">7</span> : ℤ) ∣ <span class="n">1001</span> := <span class="k">by</span> <span class="t">norm_num</span></span></code></pre></div>
+<p><code>norm_num at h</code> 化简假设 <code>h</code>；如果 <code>h</code> 被化简成 <code>False</code>，目标立即关闭（上一章用过）。<code>norm_num [h1, h2]</code> 先用额外的等式改写，再计算。</p>
+<h2 id="s6-2">6.2 ring：交换环里的恒等式</h2>
+<p><code>ring</code> 证明在任何交换环（或交换半环）里都成立的恒等式：把两边展开、合并同类项，比较是否相同。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%3A%20%28a%20%2B%20b%29%20%5E%202%20%3D%20a%20%5E%202%20%2B%202%20%2A%20a%20%2A%20b%20%2B%20b%20%5E%202%20%3A%3D%20by%20ring%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%A4%29%20%3A%20%28a%20-%20b%29%20%2A%20%28a%20%2B%20b%29%20%2B%20b%20%5E%202%20%3D%20a%20%5E%202%20%3A%3D%20by%20ring%0Aexample%20%28x%20%3A%20%E2%84%95%29%20%3A%20%28x%20%2B%201%29%20%5E%203%20%3D%20x%20%5E%203%20%2B%203%20%2A%20x%20%5E%202%20%2B%203%20%2A%20x%20%2B%201%20%3A%3D%20by%20ring%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%3A%20x%20%2F%202%20%2B%20y%20%2F%202%20%3D%20%28x%20%2B%20y%29%20%2F%202%20%3A%3D%20by%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) : (a + b) ^ <span class="n">2</span> = a ^ <span class="n">2</span> + <span class="n">2</span> * a * b + b ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="2"><span class="k">example</span> (a b c : ℤ) : (a - b) * (a + b) + b ^ <span class="n">2</span> = a ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="3"><span class="k">example</span> (x : ℕ) : (x + <span class="n">1</span>) ^ <span class="n">3</span> = x ^ <span class="n">3</span> + <span class="n">3</span> * x ^ <span class="n">2</span> + <span class="n">3</span> * x + <span class="n">1</span> := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="4"><span class="k">example</span> (x y : ℝ) : x / <span class="n">2</span> + y / <span class="n">2</span> = (x + y) / <span class="n">2</span> := <span class="k">by</span> <span class="t">ring</span></span></code></pre></div>
+<p><code>ring</code> 只用环的公理，<strong>不用任何假设</strong>。所以 <code>h : a = b</code> 在手头时，要先 <code>rw [h]</code> 再 <code>ring</code>，或者用 <code>linear_combination h</code>（它把目标减去 <code>h</code> 的若干倍后交给 <code>ring</code>）。</p>
+<p><code>ring</code> 能处理除以常数（上面第四个例子），但碰到除以变量就需要 <code>field_simp</code> 先“通分”，它要求知道分母不为零：</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%28hx%20%3A%20x%20%E2%89%A0%200%29%20%3A%201%20%2F%20x%20%2B%201%20%3D%20%281%20%2B%20x%29%20%2F%20x%20%3A%3D%20by%0A%20%20field_simp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x : ℝ) (hx : x ≠ <span class="n">0</span>) : <span class="n">1</span> / x + <span class="n">1</span> = (<span class="n">1</span> + x) / x := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">field_simp</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x : ℝ\nhx : x ≠ 0\n⊢ 1 / x + 1 = (1 + x) / x&quot;, &quot;2&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (x : ℝ) (hx : x ≠ 0) : 1 / x + 1 = (1 + x) / x := by</code></td><td><pre>x : ℝ
+hx : x ≠ 0
+⊢ 1 / x + 1 = (1 + x) / x</pre></td></tr><tr><td><code>field_simp</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<div class="box warn"><div class="bl">注意<span class="bt">（自然数减法里的 ring）</span></div>
+<p>在 ℕ 里，<code>ring</code> 不能处理截断减法：<span class="math inline">\((a+b)-b=a\)</span> 对自然数成立，但它不是“环恒等式”（ℕ 不是环）。这类目标交给 <code>omega</code>（6.5 节）或 <code>Nat.add_sub_cancel</code> 这样的引理。</p>
+</div>
+<p><code>grh</code> 的证明里有一处 <code>ring</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">    <span class="k">have</span> h_exp : β - <span class="n">1</span> = -<span class="n">1</span> / <span class="n">2</span> + (β - <span class="n">1</span> / <span class="n">2</span>) := <span class="k">by</span> <span class="t">ring</span></span></code></pre></div>
+<p>把指数 <span class="math inline">\(\beta-1\)</span> 改写成 <span class="math inline">\(-\frac12+(\beta-\frac12)\)</span>，以便和单侧上界 <span class="math inline">\(x^{-1/2+\varepsilon}\)</span> 的形状对上（取 <span class="math inline">\(\varepsilon=\beta-\frac12\)</span>）。</p>
+<h2 id="s6-3">6.3 linarith：线性不等式</h2>
+<p><code>linarith</code> 从手头的假设出发，用<strong>线性组合</strong>推出目标。“线性”是指只涉及变量的一次式：可以有 <span class="math inline">\(3x-2y\le5\)</span>，但不能有 <span class="math inline">\(xy\)</span> 或 <span class="math inline">\(x^2\)</span>（不过它会把 <span class="math inline">\(x^2\)</span>、<span class="math inline">\(xy\)</span> 这样的项当作一个整体的“原子”）。它对有序域（ℚ、ℝ）最拿手，对 ℕ、ℤ 也能用。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28h1%20%3A%20x%20%3C%20y%29%20%28h2%20%3A%20y%20%E2%89%A4%203%29%20%3A%20x%20%3C%203%20%3A%3D%20by%20linarith%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h1%20%3A%20a%20%2B%202%20%2A%20b%20%E2%89%A4%205%29%20%28h2%20%3A%20a%20-%20b%20%E2%89%A4%202%29%20%28h3%20%3A%20c%20%3D%20a%20%2B%20b%29%20%3A%20c%20%E2%89%A4%204%20%3A%3D%20by%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x y : ℝ) (h1 : x &lt; y) (h2 : y ≤ <span class="n">3</span>) : x &lt; <span class="n">3</span> := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln" data-l="2"><span class="k">example</span> (a b c : ℝ) (h1 : a + <span class="n">2</span> * b ≤ <span class="n">5</span>) (h2 : a - b ≤ <span class="n">2</span>) (h3 : c = a + b) : c ≤ <span class="n">4</span> := <span class="k">by</span> <span class="t">linarith</span></span></code></pre></div>
+<p>第二个例子：要证 <span class="math inline">\(c=a+b\le4\)</span>。把两个假设分别乘以 <span class="math inline">\(\frac23\)</span> 和 <span class="math inline">\(\frac13\)</span> 再相加，得 <span class="math inline">\(a+b\le\frac23\cdot5+\frac13\cdot2=4\)</span>。这组系数你不用自己找，<code>linarith</code> 会自动找出合适的非负系数（这是一个线性规划问题）。</p>
+<p><code>linarith</code> 只看假设，不会自己去想“<span class="math inline">\(x^2\ge0\)</span>”这类事实。需要时可以把额外的事实作为提示递给它：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%3A%202%20%2A%20a%20%2A%20b%20%E2%89%A4%20a%20%5E%202%20%2B%20b%20%5E%202%20%3A%3D%20by%0A%20%20linarith%20%5Bsq_nonneg%20%28a%20-%20b%29%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℝ) : <span class="n">2</span> * a * b ≤ a ^ <span class="n">2</span> + b ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">linarith</span> [sq_nonneg (a - b)]</span></code></pre></div>
+<p><code>sq_nonneg (a - b) : 0 ≤ (a - b) ^ 2</code>。<code>linarith</code> 会把它展开成 <span class="math inline">\(0\le a^2-2ab+b^2\)</span>，然后就是线性推理了。<code>grh-lean</code> 里很多 <code>linarith [min_le_left …]</code> 就是这种用法。</p>
+<p><code>nlinarith</code> 是加强版，会自动尝试把假设两两相乘，能处理一些非线性的情形：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%E2%89%A4%20x%29%20%28hy%20%3A%200%20%E2%89%A4%20y%29%20%28h%20%3A%20x%20%E2%89%A4%20y%29%20%3A%20x%20%5E%202%20%E2%89%A4%20y%20%5E%202%20%3A%3D%20by%0A%20%20nlinarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x y : ℝ) (hx : <span class="n">0</span> ≤ x) (hy : <span class="n">0</span> ≤ y) (h : x ≤ y) : x ^ <span class="n">2</span> ≤ y ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">nlinarith</span></span></code></pre></div>
+<h2 id="s6-4">6.4 positivity：证明“是正的”</h2>
+<p>目标形如 <code>0 &lt; e</code>、<code>0 ≤ e</code> 或 <code>e ≠ 0</code> 时，<code>positivity</code> 根据 <code>e</code> 的<strong>语法结构</strong>判断：平方非负、正数之和为正、正数的乘积为正、指数函数为正，等等。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%200%20%E2%89%A4%20x%20%5E%202%20%2B%20%7Cx%7C%20%3A%3D%20by%20positivity%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%3C%20x%29%20%3A%200%20%3C%20x%20%2A%20Real.exp%20y%20%2B%201%20%2F%20x%20%3A%3D%20by%20positivity%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%3A%200%20%3C%20%28n%20%3A%20%E2%84%9D%29%20%2B%201%20%3A%3D%20by%20positivity" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x : ℝ) : <span class="n">0</span> ≤ x ^ <span class="n">2</span> + |x| := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln" data-l="2"><span class="k">example</span> (x y : ℝ) (hx : <span class="n">0</span> &lt; x) : <span class="n">0</span> &lt; x * Real.exp y + <span class="n">1</span> / x := <span class="k">by</span> <span class="t">positivity</span></span><span class="ln" data-l="3"><span class="k">example</span> (n : ℕ) : <span class="n">0</span> &lt; (n : ℝ) + <span class="n">1</span> := <span class="k">by</span> <span class="t">positivity</span></span></code></pre></div>
+<p>它只看结构，不做推理。例如 <code>0 &lt; x - 1</code> 它证不了，即使手头有 <code>1 &lt; x</code>（那种情况用 <code>linarith</code> 或 <code>sub_pos.2</code>）。<code>grh-lean</code> 中，单侧上界的证明里有 <code>refine ⟨min (1 / 200) (ε / 7), by positivity, ?_, ?_⟩</code>：<code>min (1 / 200) (ε / 7)</code> 是两个正数的最小值，<code>positivity</code> 知道它为正（<code>hε : 0 &lt; ε</code> 在手头）。</p>
+<h2 id="s6-5">6.5 omega：整数与自然数的线性算术</h2>
+<p><code>omega</code> 是自然数和整数上的决策过程。它能处理：加减（包括 ℕ 的截断减法）、乘以常数、除以常数和对常数取余、整除常数，以及这些东西的比较和逻辑组合。只要在这个范围内，<strong>它一定能判定真假</strong>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28h%20%3A%20n%20%25%204%20%3D%203%29%20%3A%20n%20%25%202%20%3D%201%20%3A%3D%20by%20omega%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%3A%20b%20-%20a%20%2B%20a%20%3D%20b%20%3A%3D%20by%20omega%0Aexample%20%28x%20%3A%20%E2%84%A4%29%20%28h1%20%3A%203%20%2A%20x%20%2B%201%20%3C%2010%29%20%28h2%20%3A%200%20%3C%20x%29%20%3A%20x%20%3D%201%20%E2%88%A8%20x%20%3D%202%20%3A%3D%20by%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (n : ℕ) (h : n % <span class="n">4</span> = <span class="n">3</span>) : n % <span class="n">2</span> = <span class="n">1</span> := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="2"><span class="k">example</span> (a b : ℕ) (h : a ≤ b) : b - a + a = b := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="3"><span class="k">example</span> (x : ℤ) (h1 : <span class="n">3</span> * x + <span class="n">1</span> &lt; <span class="n">10</span>) (h2 : <span class="n">0</span> &lt; x) : x = <span class="n">1</span> ∨ x = <span class="n">2</span> := <span class="k">by</span> <span class="t">omega</span></span></code></pre></div>
+<p>现在可以验证 <code>grh</code> 里那三处 <code>by omega</code> 了。我们把它们需要的假设原样写出来，让 <code>omega</code> 自己证：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A--%20%E7%AC%AC%E4%B8%80%E5%A4%84%EF%BC%9Aq%20%3E%200%20%E6%97%B6%EF%BC%8C9240q%20-%201%20%E5%8A%A0%201%20%E7%AD%89%E4%BA%8E%209240q%EF%BC%88%E6%88%AA%E6%96%AD%E5%87%8F%E6%B3%95%E6%B2%A1%E6%9C%89%E5%8F%91%E7%94%9F%EF%BC%89%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%28hq_pos%20%3A%200%20%3C%20q%29%20%3A%209240%20%2A%20q%20-%201%20%2B%201%20%3D%209240%20%2A%20q%20%3A%3D%20by%20omega%0A%0A--%20%E7%AC%AC%E4%BA%8C%E5%A4%84%EF%BC%9Ad%E2%82%80%20%2B%201%20%3D%209240q%20%E6%8E%A8%E5%87%BA%20d%E2%82%80%20%E6%98%AF%E5%A5%87%E6%95%B0%EF%BC%88d%E2%82%80%20%25%202%20%3D%201%EF%BC%89%0Aexample%20%28q%20d%E2%82%80%20%3A%20%E2%84%95%29%20%28hd%E2%82%80%20%3A%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%29%20%28hq_pos%20%3A%200%20%3C%20q%29%20%3A%20d%E2%82%80%20%25%202%20%3D%201%20%3A%3D%20by%20omega%0A%0A--%20%E7%AC%AC%E4%B8%89%E5%A4%84%EF%BC%9A18480q%20%3D%202%28d%E2%82%80%20%2B%201%29%0Aexample%20%28q%20d%E2%82%80%20%3A%20%E2%84%95%29%20%28hd%E2%82%80%20%3A%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%29%20%3A%2018480%20%2A%20q%20%3D%202%20%2A%20%28d%E2%82%80%20%2B%201%29%20%3A%3D%20by%20omega%0A%0A--%20%E5%90%8E%E9%9D%A2%E8%B0%83%E7%94%A8%E5%8D%95%E4%BE%A7%E5%88%A4%E6%8D%AE%E6%97%B6%E8%BF%98%E6%9C%89%E4%B8%A4%E5%A4%84%EF%BC%9A8%20%E2%88%A3%2018480q%EF%BC%8C%E4%BB%A5%E5%8F%8A%20d%E2%82%80%20%25%208%20%3D%207%0Aexample%20%28q%20%3A%20%E2%84%95%29%20%3A%208%20%E2%88%A3%2018480%20%2A%20q%20%3A%3D%20by%20omega%0Aexample%20%28q%20d%E2%82%80%20%3A%20%E2%84%95%29%20%28hd%E2%82%80%20%3A%20d%E2%82%80%20%2B%201%20%3D%209240%20%2A%20q%29%20%28hq_pos%20%3A%200%20%3C%20q%29%20%3A%20d%E2%82%80%20%25%208%20%3D%207%20%3A%3D%20by%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">-- 第一处：q &gt; 0 时，9240q - 1 加 1 等于 9240q（截断减法没有发生）</span></span><span class="ln" data-l="2"><span class="k">example</span> (q : ℕ) (hq_pos : <span class="n">0</span> &lt; q) : <span class="n">9240</span> * q - <span class="n">1</span> + <span class="n">1</span> = <span class="n">9240</span> * q := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="3"> </span><span class="ln" data-l="4"><span class="c">-- 第二处：d₀ + 1 = 9240q 推出 d₀ 是奇数（d₀ % 2 = 1）</span></span><span class="ln" data-l="5"><span class="k">example</span> (q d₀ : ℕ) (hd₀ : d₀ + <span class="n">1</span> = <span class="n">9240</span> * q) (hq_pos : <span class="n">0</span> &lt; q) : d₀ % <span class="n">2</span> = <span class="n">1</span> := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="c">-- 第三处：18480q = 2(d₀ + 1)</span></span><span class="ln" data-l="8"><span class="k">example</span> (q d₀ : ℕ) (hd₀ : d₀ + <span class="n">1</span> = <span class="n">9240</span> * q) : <span class="n">18480</span> * q = <span class="n">2</span> * (d₀ + <span class="n">1</span>) := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="9"> </span><span class="ln" data-l="10"><span class="c">-- 后面调用单侧判据时还有两处：8 ∣ 18480q，以及 d₀ % 8 = 7</span></span><span class="ln" data-l="11"><span class="k">example</span> (q : ℕ) : <span class="n">8</span> ∣ <span class="n">18480</span> * q := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="12"><span class="k">example</span> (q d₀ : ℕ) (hd₀ : d₀ + <span class="n">1</span> = <span class="n">9240</span> * q) (hq_pos : <span class="n">0</span> &lt; q) : d₀ % <span class="n">8</span> = <span class="n">7</span> := <span class="k">by</span> <span class="t">omega</span></span></code></pre></div>
+<p>最后一个是 <span class="math inline">\(d_0\equiv7\pmod8\)</span>：因为 <span class="math inline">\(9240=8\times1155\)</span>，<span class="math inline">\(d_0=9240q-1\equiv-1\equiv7\)</span>。这正是证明里要求 <span class="math inline">\(d\equiv7\pmod8\)</span> 的来源（《从高中数学到 GRH》第 5 章 5.7 节）。在论文里这是一句话，在 Lean 里是一个 <code>by omega</code>。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（omega 不懂乘法）</span></div>
+<p><code>omega</code> 只处理“乘以常数”。如果证明需要用到两个变量相乘的性质，比如“由 <span class="math inline">\(x\le y\)</span> 推出 <span class="math inline">\(x\cdot x\le y\cdot y\)</span>”，它就无能为力，要用 <code>Nat.mul_le_mul h h</code> 这样的引理或 <code>nlinarith</code>。</p>
+</div>
+<h2 id="s6-6">6.6 gcongr：单调性</h2>
+<p>很多不等式估计的形状是“把一部分放大，其余不动”：已知 <span class="math inline">\(a\le b\)</span>，要证 <span class="math inline">\(a\cdot c+d\le b\cdot c+d\)</span>（<span class="math inline">\(c\ge0\)</span>）。<code>gcongr</code>（generalized congruence）自动识别两边的“公共形状”，把目标化归为“变化的那部分”之间的不等式，再顺手证明 <span class="math inline">\(c\ge0\)</span> 这类附带条件。</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20d%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28hc%20%3A%200%20%E2%89%A4%20c%29%20%3A%20a%20%2A%20c%20%2B%20d%20%E2%89%A4%20b%20%2A%20c%20%2B%20d%20%3A%3D%20by%0A%20%20gcongr" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b c d : ℝ) (h : a ≤ b) (hc : <span class="n">0</span> ≤ c) : a * c + d ≤ b * c + d := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">gcongr</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b c d : ℝ\nh : a ≤ b\nhc : 0 ≤ c\n⊢ a * c + d ≤ b * c + d&quot;, &quot;2&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b c d : ℝ) (h : a ≤ b) (hc : 0 ≤ c) : a * c + d ≤ b * c + d := by</code></td><td><pre>a b c d : ℝ
+h : a ≤ b
+hc : 0 ≤ c
+⊢ a * c + d ≤ b * c + d</pre></td></tr><tr><td><code>gcongr</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28hx%20%3A%200%20%E2%89%A4%20x%29%20%28h%20%3A%20x%20%E2%89%A4%20y%29%20%3A%20x%20%5E%203%20%2B%205%20%E2%89%A4%20y%20%5E%203%20%2B%205%20%3A%3D%20by%0A%20%20gcongr" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (x y : ℝ) (hx : <span class="n">0</span> ≤ x) (h : x ≤ y) : x ^ <span class="n">3</span> + <span class="n">5</span> ≤ y ^ <span class="n">3</span> + <span class="n">5</span> := <span class="k">by</span></span><span class="ln hs" data-l="2">  <span class="t">gcongr</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;x y : ℝ\nhx : 0 ≤ x\nh : x ≤ y\n⊢ x ^ 3 + 5 ≤ y ^ 3 + 5&quot;, &quot;2&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (x y : ℝ) (hx : 0 ≤ x) (h : x ≤ y) : x ^ 3 + 5 ≤ y ^ 3 + 5 := by</code></td><td><pre>x y : ℝ
+hx : 0 ≤ x
+h : x ≤ y
+⊢ x ^ 3 + 5 ≤ y ^ 3 + 5</pre></td></tr><tr><td><code>gcongr</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p><code>gcongr</code> 能自动找到并使用手头的 <code>h : a ≤ b</code>。如果找不到，它会把“变化部分的不等式”留作新目标。还有一个相近的战术 <code>grw</code>（generalized rewrite），用不等式“改写”：手头有 <code>h : a ≤ b</code>，在目标的某个单调位置上把 <code>a</code> 换成 <code>b</code>。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%28h%20%3A%20a%20%E2%89%A4%20b%29%20%28h%27%20%3A%20b%20%2B%20c%20%E2%89%A4%2010%29%20%3A%20a%20%2B%20c%20%E2%89%A4%2010%20%3A%3D%20by%0A%20%20grw%20%5Bh%5D%0A%20%20exact%20h%27" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b c : ℝ) (h : a ≤ b) (h&#x27; : b + c ≤ <span class="n">10</span>) : a + c ≤ <span class="n">10</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="t">grw</span> [h]</span><span class="ln" data-l="3">  <span class="t">exact</span> h&#x27;</span></code></pre></div>
+<h2 id="s6-7">6.7 calc：一串等式与不等式</h2>
+<p>数学里的估计常常写成一串： <span class="math display">\[A = B \le C &lt; D = E.\]</span> <code>calc</code> 就是这个格式。每一步写成 <code>_ 关系 下一项 := 证明</code>，下划线 <code>_</code> 代表上一行的右边。</p>
+<div class="lb steps"><div class="lbh"><span class="lbt">逐行证明状态<span class="scr">：点左边任意一行</span></span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%9D%29%20%28ha%20%3A%200%20%E2%89%A4%20a%29%20%28hb%20%3A%200%20%E2%89%A4%20b%29%20%28hab%20%3A%20a%20%E2%89%A4%20b%29%20%3A%20a%20%2A%20a%20%E2%89%A4%20b%20%2A%20b%20%2B%201%20%3A%3D%20by%0A%20%20calc%20a%20%2A%20a%20%E2%89%A4%20a%20%2A%20b%20%3A%3D%20by%20gcongr%0A%20%20%20%20_%20%E2%89%A4%20b%20%2A%20b%20%3A%3D%20by%20gcongr%0A%20%20%20%20_%20%E2%89%A4%20b%20%2A%20b%20%2B%201%20%3A%3D%20by%20linarith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln hs" data-l="1"><span class="k">example</span> (a b : ℝ) (ha : <span class="n">0</span> ≤ a) (hb : <span class="n">0</span> ≤ b) (hab : a ≤ b) : a * a ≤ b * b + <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="2">  <span class="k">calc</span> a * a ≤ a * b := <span class="k">by</span> <span class="t">gcongr</span></span><span class="ln" data-l="3">    _ ≤ b * b := <span class="k">by</span> <span class="t">gcongr</span></span><span class="ln hs" data-l="4">    _ ≤ b * b + <span class="n">1</span> := <span class="k">by</span> <span class="t">linarith</span></span></code></pre><div class="stp" data-steps="{&quot;1&quot;: &quot;a b : ℝ\nha : 0 ≤ a\nhb : 0 ≤ b\nhab : a ≤ b\n⊢ a * a ≤ b * b + 1&quot;, &quot;4&quot;: &quot;&quot;}"><div class="sth">证明状态</div><pre class="stv"></pre></div><table class="sttab"><tr><th>执行完这一行</th><th>证明状态</th></tr><tr><td><code>example (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a ≤ b) : a * a ≤ b * b + 1 := by</code></td><td><pre>a b : ℝ
+ha : 0 ≤ a
+hb : 0 ≤ b
+hab : a ≤ b
+⊢ a * a ≤ b * b + 1</pre></td></tr><tr><td><code>_ ≤ b * b + 1 := by linarith</code></td><td><pre>（这一步之后没有剩余目标：当前分支或整个证明已完成）</pre></td></tr></table></div>
+<p>Lean 检查每一步，再根据关系的传递性（<span class="math inline">\(\le\)</span> 接 <span class="math inline">\(\le\)</span> 得 <span class="math inline">\(\le\)</span>，<span class="math inline">\(\le\)</span> 接 <span class="math inline">\(&lt;\)</span> 得 <span class="math inline">\(&lt;\)</span>，<span class="math inline">\(=\)</span> 接任何关系不变）把它们串起来，最后和目标比对。</p>
+<p><code>grh-lean</code> 的单侧上界 <code>eventually_primeRemainder_le_rpow</code> 的核心就是一条 <code>calc</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="k">calc</span> primeRemainder d q₀ y</span><span class="ln" data-l="2">      ≤ primeRemainder d q₀ ⌊y⌋₊ + <span class="n">26</span> / y :=</span><span class="ln" data-l="3">        sub_le_iff_le_add&#x27;.<span class="n">1</span> (primeRemainder_sub_primeRemainder_floor_le hy)</span><span class="ln" data-l="4">    _ ≤ C * (⌊y⌋₊ : ℝ) ^ t + <span class="n">26</span> * y ^ (-<span class="n">1</span> : ℝ) := <span class="k">by</span> <span class="t">grw</span> [hy_floor, rpow_neg_one, div_eq_mul_inv]</span><span class="ln" data-l="5">    _ ≤ C * (<span class="n">2</span> * y ^ t) + <span class="n">26</span> * y ^ t := <span class="k">by</span></span><span class="ln" data-l="6">        <span class="t">gcongr</span></span><span class="ln" data-l="7">        <span class="t">exact</span> natFloor_rpow_le_two_mul_rpow hy ht_ge ht_le</span><span class="ln" data-l="8">    _ = (<span class="n">2</span> * C + <span class="n">26</span>) * y ^ t := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="9">    _ ≤ y ^ δ * y ^ t := <span class="k">by</span> <span class="t">gcongr</span></span><span class="ln" data-l="10">    _ = y ^ (δ + t) := (rpow_add hy_pos δ t).<span class="t">symm</span></span><span class="ln" data-l="11">    _ ≤ y ^ (-<span class="n">1</span> / <span class="n">2</span> + ε) := rpow_le_rpow_of_exponent_le hy_one (<span class="k">by</span> <span class="t">linarith</span>)</span></code></pre></div>
+<p>用数学写出来就是（<span class="math inline">\(t=-\frac12+6\delta\)</span>，<span class="math inline">\(C=64\varphi(q_0)+3\)</span>）： <span class="math display">\[
+\begin{aligned}
+R(y) &amp;\le R(\lfloor y\rfloor)+\tfrac{26}{y} &amp;&amp;\text{（从实数 }y\text{ 退到整数 }\lfloor y\rfloor\text{ 的误差）}\\
+&amp;\le C\lfloor y\rfloor^{t}+26\,y^{-1} &amp;&amp;\text{（整数点上的上界 hy\_floor）}\\
+&amp;\le C\cdot2y^{t}+26\,y^{t} &amp;&amp;\text{（}\lfloor y\rfloor^t\le2y^t\text{，且 }-1\le t\text{）}\\
+&amp;=(2C+26)\,y^{t} &amp;&amp;\text{（ring）}\\
+&amp;\le y^{\delta}\,y^{t} &amp;&amp;\text{（}y\text{ 足够大时 }2C+26\le y^\delta\text{）}\\
+&amp;=y^{\delta+t}\le y^{-1/2+\varepsilon} &amp;&amp;\text{（因为 }7\delta\le\varepsilon\text{）}.
+\end{aligned}
+\]</span> 每一步右边的 <code>:=</code> 后面就是那一步的理由：<code>ring</code>、<code>gcongr</code>、<code>grw</code>、或者一条具名引理。现在你应该能看懂这段代码的“骨架”了，即使某些引理的名字还陌生。第 9 章学了命名规则后，<code>rpow_le_rpow_of_exponent_le</code>（“底数 ≥ 1 时，指数小则幂小”）这样的名字也能直接读出意思。</p>
+<h2 id="s6-8">6.8 simp：化简器</h2>
+<p><code>simp</code> 用一个很大的“化简规则库”反复改写目标，直到不能再化简。库里都是形如 <code>x + 0 = x</code>、<code>x * 1 = x</code>、<code>a ∈ {a} ↔︎ True</code> 的等式和等价，Mathlib 里成千上万条引理带有 <code>@[simp]</code> 标记，自动加入这个库。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28x%20%3A%20%E2%84%9D%29%20%3A%20%28x%20%2B%200%29%20%2A%201%20-%20x%20%3D%200%20%3A%3D%20by%20simp%0Aexample%20%28s%20%3A%20Finset%20%E2%84%95%29%20%3A%20s%20%E2%88%AA%20%E2%88%85%20%3D%20s%20%3A%3D%20by%20simp%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20a%20%2B%200%20%3D%20b%20%2A%201%20%3A%3D%20by%20simp%20%5Bh%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (x : ℝ) : (x + <span class="n">0</span>) * <span class="n">1</span> - x = <span class="n">0</span> := <span class="k">by</span> <span class="t">simp</span></span><span class="ln" data-l="2"><span class="k">example</span> (s : Finset ℕ) : s ∪ ∅ = s := <span class="k">by</span> <span class="t">simp</span></span><span class="ln" data-l="3"><span class="k">example</span> (a b : ℕ) (h : a = b) : a + <span class="n">0</span> = b * <span class="n">1</span> := <span class="k">by</span> <span class="t">simp</span> [h]</span></code></pre></div>
+<p><code>simp [h1, h2]</code> 把额外的等式加进规则库。另外几种常见写法：</p>
+<table>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>simp</code></td>
+<td>用默认规则库化简目标</td>
+</tr>
+<tr class="even">
+<td><code>simp [h, foo]</code></td>
+<td>额外加入 <code>h</code> 和引理 <code>foo</code></td>
+</tr>
+<tr class="odd">
+<td><code>simp only [foo, bar]</code></td>
+<td>只用列出的规则，更可控、更快</td>
+</tr>
+<tr class="even">
+<td><code>simp at h</code></td>
+<td>化简假设 <code>h</code></td>
+</tr>
+<tr class="odd">
+<td><code>simpa using e</code></td>
+<td>同时化简目标和 <code>e</code> 的类型，然后用 <code>e</code> 收尾</td>
+</tr>
+<tr class="even">
+<td><code>simp?</code></td>
+<td>化简后告诉你用了哪些规则（建议改成 <code>simp only [...]</code>）</td>
+</tr>
+</tbody>
+</table>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%28a%20b%20%3A%20%E2%84%95%29%20%28h%20%3A%20a%20%3D%20b%29%20%3A%20a%20%2B%200%20%3D%20b%20%2A%201%20%3A%3D%20by%20simp%3F%20%5Bh%5D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> (a b : ℕ) (h : a = b) : a + <span class="n">0</span> = b * <span class="n">1</span> := <span class="k">by</span> simp? [h]</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>Try this:
+  [apply] simp only [h, add_zero, mul_one]</pre></div></div>
+<p><code>simp</code> 是 <code>grh-lean</code> 里出现最多的战术之一，也是最难“读”的，因为它在背后做了很多事。读代码时，<code>simp [foo, bar]</code> 可以理解为“由 foo、bar 化简即得”；想知道细节，就在编辑器里把它改成 <code>simp?</code> 看看用了哪些规则。</p>
+<h2 id="s6-9">6.9 怎么选战术</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>目标的样子</th>
+<th>先试</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>只有具体数字</td>
+<td><code>norm_num</code>，自然数小问题也可 <code>decide</code></td>
+</tr>
+<tr class="even">
+<td>多项式恒等式</td>
+<td><code>ring</code>；有除法先 <code>field_simp</code></td>
+</tr>
+<tr class="odd">
+<td>线性不等式，假设里有需要的条件</td>
+<td><code>linarith</code>，必要时 <code>linarith [提示]</code></td>
+</tr>
+<tr class="even">
+<td>有平方、乘积的不等式</td>
+<td><code>nlinarith</code>，或 <code>positivity</code>、<code>gcongr</code></td>
+</tr>
+<tr class="odd">
+<td><code>0 &lt; 表达式</code>、<code>0 ≤ 表达式</code></td>
+<td><code>positivity</code></td>
+</tr>
+<tr class="even">
+<td>ℕ、ℤ 上的加减、取余、整除常数</td>
+<td><code>omega</code></td>
+</tr>
+<tr class="odd">
+<td>两边形状相同，只是一部分变大</td>
+<td><code>gcongr</code></td>
+</tr>
+<tr class="even">
+<td>一长串估计</td>
+<td><code>calc</code> 分步，每步再用上面的</td>
+</tr>
+<tr class="odd">
+<td>看起来应该“化简一下就好”</td>
+<td><code>simp</code>，然后 <code>simp?</code> 看细节</td>
+</tr>
+<tr class="even">
+<td>不知道 Mathlib 里有没有现成的</td>
+<td><code>exact?</code>、<code>apply?</code></td>
+</tr>
+</tbody>
+</table>
+<div class="box quiz"><div class="bl">小测验</div>
+<p>目标是 <code>(n : ℕ) (h : n % 6 = 5) ⊢ n % 3 = 2</code>，哪个战术最合适？</p>
+<ol type="1">
+<li><code>ring</code></li>
+<li><code>linarith</code></li>
+<li><code>omega</code></li>
+<li><code>positivity</code></li>
+</ol>
+<p>答案：3。这是自然数上关于“对常数取余”的命题，正好在 <code>omega</code> 的范围里。<code>ring</code> 只证恒等式，<code>linarith</code> 不理解取余，<code>positivity</code> 只证正性。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>norm_num</code> 算数字；<code>ring</code> 证环恒等式（不用假设）；<code>field_simp</code> 处理除以变量。</li>
+<li><code>linarith</code> 做线性推理，可递提示；<code>nlinarith</code> 能处理部分非线性。</li>
+<li><code>positivity</code> 按结构证正性；<code>omega</code> 判定 ℕ、ℤ 上的线性算术（含截断减法、取余、整除常数）。</li>
+<li><code>gcongr</code> 处理单调性，<code>grw</code> 用不等式改写；<code>calc</code> 写出一串估计，每步单独给理由。</li>
+<li><code>simp</code> 用规则库化简，<code>simp only</code> 更可控，<code>simp?</code> 显示用了什么，<code>simpa using</code> 化简后收尾。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用 <code>norm_num</code> 证明 <span class="math inline">\(\frac{1}{2}+\frac{1}{3}=\frac{5}{6}\)</span>（在 ℝ 中），以及 <span class="math inline">\(2^{13}-1\)</span> 是素数。</li>
+<li>用 <code>ring</code> 证明 <span class="math inline">\((x-y)(x^2+xy+y^2)=x^3-y^3\)</span>（在 ℤ 中）。</li>
+<li>用 <code>linarith</code> 证明：若 <span class="math inline">\(x+y=10\)</span>，<span class="math inline">\(x-y=2\)</span>，则 <span class="math inline">\(x=6\)</span>（在 ℝ 中）。</li>
+<li>用 <code>nlinarith</code> 或 <code>linarith [sq_nonneg …]</code> 证明 <span class="math inline">\(a^2+b^2+c^2\ge ab+bc+ca\)</span>。</li>
+<li>用 <code>omega</code> 证明：若自然数 <span class="math inline">\(n\)</span> 是奇数（<code>n % 2 = 1</code>），则 <code>(n + 1) / 2 * 2 = n + 1</code>。</li>
+<li>用 <code>calc</code> 证明：若 <span class="math inline">\(0\le a\le1\)</span>，则 <span class="math inline">\(a^3\le a\)</span>（在 ℝ 中）。</li>
+<li>★ 读 6.7 节的 <code>calc</code> 链，第二步用了 <code>grw [hy_floor, rpow_neg_one, div_eq_mul_inv]</code>。猜一猜 <code>rpow_neg_one</code> 和 <code>div_eq_mul_inv</code> 分别是什么等式，为什么需要它们把 <code>26 / y</code> 变成 <code>26 * y ^ (-1 : ℝ)</code>？</li>
+</ol>
+</div>
+<h2 id="s6-10">习题提示与答案</h2>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aexample%20%3A%20%281%20%3A%20%E2%84%9D%29%20%2F%202%20%2B%201%20%2F%203%20%3D%205%20%2F%206%20%3A%3D%20by%20norm_num%0Aexample%20%3A%20Nat.Prime%20%282%20%5E%2013%20-%201%29%20%3A%3D%20by%20norm_num%0Aexample%20%28x%20y%20%3A%20%E2%84%A4%29%20%3A%20%28x%20-%20y%29%20%2A%20%28x%20%5E%202%20%2B%20x%20%2A%20y%20%2B%20y%20%5E%202%29%20%3D%20x%20%5E%203%20-%20y%20%5E%203%20%3A%3D%20by%20ring%0Aexample%20%28x%20y%20%3A%20%E2%84%9D%29%20%28h1%20%3A%20x%20%2B%20y%20%3D%2010%29%20%28h2%20%3A%20x%20-%20y%20%3D%202%29%20%3A%20x%20%3D%206%20%3A%3D%20by%20linarith%0Aexample%20%28a%20b%20c%20%3A%20%E2%84%9D%29%20%3A%20a%20%2A%20b%20%2B%20b%20%2A%20c%20%2B%20c%20%2A%20a%20%E2%89%A4%20a%20%5E%202%20%2B%20b%20%5E%202%20%2B%20c%20%5E%202%20%3A%3D%20by%0A%20%20nlinarith%20%5Bsq_nonneg%20%28a%20-%20b%29%2C%20sq_nonneg%20%28b%20-%20c%29%2C%20sq_nonneg%20%28c%20-%20a%29%5D%0Aexample%20%28n%20%3A%20%E2%84%95%29%20%28h%20%3A%20n%20%25%202%20%3D%201%29%20%3A%20%28n%20%2B%201%29%20%2F%202%20%2A%202%20%3D%20n%20%2B%201%20%3A%3D%20by%20omega%0Aexample%20%28a%20%3A%20%E2%84%9D%29%20%28h0%20%3A%200%20%E2%89%A4%20a%29%20%28h1%20%3A%20a%20%E2%89%A4%201%29%20%3A%20a%20%5E%203%20%E2%89%A4%20a%20%3A%3D%20by%0A%20%20calc%20a%20%5E%203%20%3D%20a%20%2A%20a%20%5E%202%20%3A%3D%20by%20ring%0A%20%20%20%20_%20%E2%89%A4%20a%20%2A%201%20%3A%3D%20by%0A%20%20%20%20%20%20%20%20gcongr%0A%20%20%20%20%20%20%20%20nlinarith%0A%20%20%20%20_%20%3D%20a%20%3A%3D%20by%20ring" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">example</span> : (<span class="n">1</span> : ℝ) / <span class="n">2</span> + <span class="n">1</span> / <span class="n">3</span> = <span class="n">5</span> / <span class="n">6</span> := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="2"><span class="k">example</span> : Nat.Prime (<span class="n">2</span> ^ <span class="n">13</span> - <span class="n">1</span>) := <span class="k">by</span> <span class="t">norm_num</span></span><span class="ln" data-l="3"><span class="k">example</span> (x y : ℤ) : (x - y) * (x ^ <span class="n">2</span> + x * y + y ^ <span class="n">2</span>) = x ^ <span class="n">3</span> - y ^ <span class="n">3</span> := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="4"><span class="k">example</span> (x y : ℝ) (h1 : x + y = <span class="n">10</span>) (h2 : x - y = <span class="n">2</span>) : x = <span class="n">6</span> := <span class="k">by</span> <span class="t">linarith</span></span><span class="ln" data-l="5"><span class="k">example</span> (a b c : ℝ) : a * b + b * c + c * a ≤ a ^ <span class="n">2</span> + b ^ <span class="n">2</span> + c ^ <span class="n">2</span> := <span class="k">by</span></span><span class="ln" data-l="6">  <span class="t">nlinarith</span> [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]</span><span class="ln" data-l="7"><span class="k">example</span> (n : ℕ) (h : n % <span class="n">2</span> = <span class="n">1</span>) : (n + <span class="n">1</span>) / <span class="n">2</span> * <span class="n">2</span> = n + <span class="n">1</span> := <span class="k">by</span> <span class="t">omega</span></span><span class="ln" data-l="8"><span class="k">example</span> (a : ℝ) (h0 : <span class="n">0</span> ≤ a) (h1 : a ≤ <span class="n">1</span>) : a ^ <span class="n">3</span> ≤ a := <span class="k">by</span></span><span class="ln" data-l="9">  <span class="k">calc</span> a ^ <span class="n">3</span> = a * a ^ <span class="n">2</span> := <span class="k">by</span> <span class="t">ring</span></span><span class="ln" data-l="10">    _ ≤ a * <span class="n">1</span> := <span class="k">by</span></span><span class="ln" data-l="11">        <span class="t">gcongr</span></span><span class="ln" data-l="12">        <span class="t">nlinarith</span></span><span class="ln" data-l="13">    _ = a := <span class="k">by</span> <span class="t">ring</span></span></code></pre></div>
+<p>第 6 题第二步：<code>gcongr</code> 把目标化为 <span class="math inline">\(a^2\le1\)</span>（它自动用了 <span class="math inline">\(0\le a\)</span>），再由 <code>nlinarith</code> 从 <span class="math inline">\(0\le a\le1\)</span> 推出。</p>
+<p><strong>7.</strong> <code>rpow_neg_one x : x ^ (-1 : ℝ) = x⁻¹</code>，<code>div_eq_mul_inv a b : a / b = a * b⁻¹</code>。<code>grw</code> 把它们当作等式改写（等式是特殊的不等式），把右边的 <code>26 * y ^ (-1 : ℝ)</code> 依次变成 <code>26 * y⁻¹</code> 和 <code>26 / y</code> 的形状，与左边的 <code>26 / y</code> 对齐。写成 <span class="math inline">\(y^{-1}\)</span> 是为了下一步用 <span class="math inline">\(y^{-1}\le y^{t}\)</span>（因为 <span class="math inline">\(y\ge1\)</span>，<span class="math inline">\(-1\le t\)</span>）。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20%40Real.rpow_neg_one%0A%23check%20%40div_eq_mul_inv" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> @Real.rpow_neg_one</span><span class="ln" data-l="2"><span class="h">#check</span> @div_eq_mul_inv</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ Real.rpow_neg_one : ∀ (x : ℝ), x ^ (-1) = x⁻¹
+第 2 行 ▸ @div_eq_mul_inv : ∀ {G : Type u_1} [inst : DivInvMonoid G] (a b : G), a / b = a * b⁻¹</pre></div></div>
+<div class="pn"><a href="ch05.html">← 第 5 章 逻辑联结词的战术：且、或、非、存在</a><span></span><a href="ch07.html">第 7 章 归纳法与有限求和 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

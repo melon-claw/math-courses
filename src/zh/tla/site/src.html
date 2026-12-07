@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLA+ 入门：从模型检查到 Lean</title>
+<style>
+/* VOICE: 和《Lean 4 入门》同一本书的姊妹篇，安静、讲道理、例子都是真跑的
+   IDEA: 一本带“实验记录”的教材：每段规约后面贴 TLC 的原样输出
+   PICTURE: 可以亲手操作的状态机（水壶、转账调度器），再让 TLC 穷举
+   COLOUR and TYPE: 纸色底、墨色字、赭石色标题，沿用 Lean 教程；思源宋体正文 + 黑体标题
+   LAYOUT: 单栏 860px，顶部一行章节导航，表格在窄屏折叠 */
+:root{color-scheme:light dark;
+--paper:light-dark(#fdfcf8,#16181b);--ink:light-dark(#1f2328,#e6e3dc);--mute:light-dark(#6b7280,#9aa0a8);
+--line:light-dark(#e5e2d9,#2e3238);--accent:light-dark(#8a3b12,#e39a6b);--blue:light-dark(#1d4ed8,#8ab4ff);
+--code:light-dark(#f3f1ea,#1f2226);--icode:light-dark(#f0ede4,#262a2f);
+--ok:light-dark(#2f8f46,#6fd08a);--bad:light-dark(#c53030,#ff8a8a);
+--box:light-dark(#f6f4ee,#1d2024);--boxb:light-dark(#8b8571,#6b6658);
+--ex:light-dark(#effaf1,#17241b);--exb:#2f8f46;--warn:light-dark(#fff1f1,#2a1a1a);--warnb:#c53030;
+--def:light-dark(#eef4ff,#18202e);--defb:#3b6fd8;--out:light-dark(#f7f7f4,#1a1c1f);--outbad:light-dark(#fff4f4,#261b1b);--outok:light-dark(#f1faf3,#18231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;font-size:17px;line-height:1.85;overflow-x:clip}
+h1,h2,h3,nav,table,.bl,.w,.tag,button,.cap{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--icode);padding:.05em .3em;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:.8em 1em;border-radius:6px;overflow-x:auto;font-size:.82em;line-height:1.5;margin:.8em 0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+pre .c{color:light-dark(#7a8a7a,#8fa58f);font-style:italic}
+main{max-width:860px;margin:0 auto;padding:1.5em clamp(1em,4vw,2.5em) 5em}
+header.cover{padding:2.2em 0 1em;border-bottom:2px solid var(--line)}
+header.cover h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:.1em 0 .3em;color:var(--accent);text-wrap:balance}
+header.cover .sub{color:var(--mute);font-size:1.05em}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:.2em 1.1em;overflow-x:auto;padding:.5em clamp(1em,4vw,2.5em);font-size:.82em;white-space:nowrap;padding-inline:max(clamp(1em,4vw,2.5em),calc((100% - 860px)/2 + 2.5em))}
+nav.toc a{flex:none;color:var(--mute)}nav.toc a:hover{color:var(--accent)}
+html{scroll-padding-top:56px}
+h2{font-size:1.45em;margin:2.4em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--line);color:var(--accent);line-height:1.35}
+h3{font-size:1.12em;margin:1.6em 0 .4em}
+table{border-collapse:collapse;margin:1em 0;font-size:.85em;width:100%}
+th,td{border:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.box{margin:1.2em 0;padding:.7em 1em .5em;border-left:4px solid var(--boxb);background:var(--box);border-radius:0 6px 6px 0}
+.box .bl{font-size:.8em;font-weight:700;color:var(--boxb);margin-bottom:.1em}
+.box.ex{background:var(--ex);border-color:var(--exb)}.box.ex .bl{color:var(--exb)}
+.box.warn{background:var(--warn);border-color:var(--warnb)}.box.warn .bl{color:var(--warnb)}
+.box.def{background:var(--def);border-color:var(--defb)}.box.def .bl{color:var(--defb)}
+.box p{margin:.3em 0 .5em}
+.run{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:1em 0}
+.run .cap{display:flex;flex-wrap:wrap;gap:.2em .8em;font-size:.74em;padding:.3em .9em;background:var(--box);color:var(--mute)}
+.run .cap b{color:var(--ink)}
+.run pre{margin:0;border-radius:0;background:var(--out);max-height:26em}
+.run.bad pre{background:var(--outbad)}.run.bad .cap .tag{color:var(--bad);font-weight:700}
+.run.ok pre{background:var(--outok)}.run.ok .cap .tag{color:var(--ok);font-weight:700}
+.run.src pre{background:var(--code)}
+.w{border:1px solid var(--line);border-radius:10px;padding:1em;margin:1.2em 0;background:light-dark(#fff,#1b1e22);font-size:.92em}
+.w .wt{font-weight:700;color:var(--accent);margin-bottom:.5em}
+.btns{display:flex;flex-wrap:wrap;gap:.4em;margin:.6em 0}
+button{font-size:15px;min-height:40px;padding:.3em .8em;border-radius:6px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--accent);color:light-dark(#fff,#16181b);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.jugs{display:flex;gap:2em;align-items:flex-end;justify-content:center;padding:.5em 0}
+.jug{display:flex;flex-direction:column;align-items:center;gap:.3em;font-size:.85em}
+.jug .glass{position:relative;width:70px;border:3px solid var(--mute);border-top:none;border-radius:0 0 10px 10px;overflow:hidden;background:light-dark(#fafafa,#121417)}
+.jug .water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(light-dark(#5aa9e6,#3b7fb8),light-dark(#2b6cb0,#24527e));transition:height .35s}
+.jug .lvl{position:absolute;left:0;right:0;border-top:1px dashed light-dark(#bbb,#444);font-size:10px;color:var(--mute);text-align:right;padding-right:3px}
+.jug .num{font-size:1.4em;font-weight:700}
+.hist{font-family:"JetBrains Mono",Menlo,monospace;font-size:.8em;background:var(--code);border-radius:6px;padding:.5em .8em;max-height:12em;overflow:auto;white-space:pre-wrap}
+.procs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8em;margin:.6em 0}
+.proc{border:1px solid var(--line);border-radius:8px;padding:.6em .8em;font-family:"JetBrains Mono",Menlo,monospace;font-size:.8em;line-height:1.7}
+.proc .ln{padding:0 .4em;border-radius:3px}.proc .ln.cur{background:light-dark(#ffe8c2,#4a3416);box-shadow:inset 3px 0 #c2620c}
+.vars{display:flex;flex-wrap:wrap;gap:1.2em;font-size:1.05em;margin:.3em 0}
+.vars b{font-size:1.25em}.neg{color:var(--bad)}
+.msg{min-height:1.6em;font-size:.9em}
+.msg.bad{color:var(--bad);font-weight:700}.msg.ok{color:var(--ok);font-weight:700}
+label.tg{display:inline-flex;align-items:center;gap:.4em;font-size:.9em;cursor:pointer}
+.small{font-size:.85em;color:var(--mute)}
+ol.refs{font-size:.88em;padding-left:1.4em}ol.refs li{margin:.25em 0}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.jug .water{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main style="padding-bottom:0">
+<header class="cover">
+<h1>TLA+ 入门：用模型检查找出并发 bug，再和 Lean 对照</h1>
+<div class="sub">《Lean 4 入门》的姊妹篇 · 写给会写代码、正在学 Lean 的工程师 · 文中每一段 TLA+、Python、Lean 代码都真跑过，输出原样贴出（TLC 2026.12.06 构建、Hypothesis 6.170、Lean 4.35.0）</div>
+</header>
+</main>
+<nav class="toc" aria-label="章节">
+<a href="#map">工具地图</a><a href="#what">TLA+ 是什么</a><a href="#clock">例 1 时钟</a><a href="#jugs">例 2 水壶</a><a href="#bank">例 3 转账竞态</a><a href="#mutex">例 4 互斥锁</a><a href="#howto">自己动手</a><a href="#pbt">PBT</a><a href="#lean">同一例子在 Lean 里</a><a href="#vs">TLA+ 对比 Lean</a><a href="#ai">AI 与形式化</a><a href="#refs">参考</a>
+</nav>
+<main>
+
+<p>这一篇从 Pragmatic Engineer 播客对 Hillel Wayne 的访谈<a href="#r1">[1]</a>出发。他是形式化方法顾问，也写了《Logic for Programmers》。我们要回答三个问题：工程里做“形式化验证”一般用什么工具；TLA+ 到底是什么，怎么上手；它和我们正在学的 Lean 有什么异同。</p>
+
+<div class="box def"><div class="bl">一句话版本</div>
+<p><b>PBT 是抽查，TLA+ 是在一个小世界里全查，Lean 是对整个无限世界给出证明。</b>三者不冲突：先用 PBT 把日常代码守住，再用 TLA+ 检查并发和分布式设计，最后把最关键的核心算法交给 Lean、Dafny 或 Verus 证明。</p></div>
+
+<h2 id="map">一、工具地图：验证“设计”还是验证“代码”</h2>
+<p>“形式化验证”这个词底下其实有两条很不一样的路线。<b>第一条是验证设计</b>：另外写一份比代码抽象得多的数学模型，让机器把这个模型的所有状态走一遍。<b>第二条是验证代码</b>：在真实代码里写上前置条件、后置条件和不变式，再证明代码满足它们。两条路之外，还有一类<b>轻量方法</b>，比如基于属性的测试，用得最广。</p>
+
+<table class="stack">
+<thead><tr><th>类别</th><th>工具</th><th>擅长什么</th><th>谁在用（有出处）</th></tr></thead>
+<tbody>
+<tr><td>设计·模型检查</td><td><b>TLA+ / PlusCal</b>（Lamport），TLC、Apalache</td><td>并发、分布式协议、一致性</td><td>AWS：DynamoDB、S3 等 10 个系统，找到一个最短复现路径 35 步的数据丢失 bug<a href="#r2">[2]</a>；Azure Cosmos DB 一致性级别<a href="#r4">[4]</a></td></tr>
+<tr><td>设计·模型检查</td><td><b>P</b>（AWS 开源）</td><td>用状态机写模型，接近工程师思维</td><td>S3 改成强一致读时验证索引协议；EBS、DynamoDB、Aurora；PObserve 用生产日志对照规约<a href="#r3">[3]</a></td></tr>
+<tr><td>设计·模型检查</td><td><b>Quint</b></td><td>TLA+ 的逻辑，换成程序员熟悉的语法</td><td>区块链协议团队较多</td></tr>
+<tr><td>设计·关系建模</td><td><b>Alloy</b></td><td>数据结构、权限、关系约束</td><td>Zave 用它发现 Chord 协议的 bug<a href="#r2">[2]</a></td></tr>
+<tr><td>设计·其他</td><td>NuSMV、PRISM（概率）、mCRL2、Event-B</td><td>硬件、协议、概率系统</td><td>播客里提到的“其他工具”<a href="#r1">[1]</a></td></tr>
+<tr><td>代码·自动证明</td><td><b>Dafny</b></td><td>带规约的编程语言，SMT 自动证明</td><td>AWS Cedar 授权语言的早期版本<a href="#r3">[3]</a></td></tr>
+<tr><td>代码·Rust</td><td><b>Verus</b>、<b>Kani</b>、Prusti、Creusot</td><td>Verus 写证明；Kani 做有界模型检查</td><td>Kani 用在 Firecracker<a href="#r3">[3]</a>，AWS 发起 Rust 标准库验证挑战<a href="#r6">[6]</a>；Verus 来自微软研究院<a href="#r7">[7]</a></td></tr>
+<tr><td>代码·其他语言</td><td>SPARK/Ada、Frama-C（C）、OpenJML（Java）、Why3、F*、KeYmaera X</td><td>航空、铁路、嵌入式、密码库、混合系统</td><td>播客提到 SPARK、Frama-C、OpenJML、KeYmaera X<a href="#r1">[1]</a></td></tr>
+<tr><td>定理证明器</td><td><b>Lean 4</b>、Rocq（Coq）、Isabelle/HOL、HOL Light</td><td>对所有情况给出证明，表达力最强</td><td>Cedar 现用 Lean 建模并与 Rust 做差分测试<a href="#r5">[5]</a>；seL4（Isabelle）；CompCert（Rocq）；AWS 用 HOL Light 证明 Graviton 上的 RSA 优化<a href="#r3">[3]</a></td></tr>
+<tr><td>轻量方法</td><td>基于属性的测试（Hypothesis、QuickCheck、proptest、fast-check），确定性仿真</td><td>直接测真实代码，成本最低</td><td>S3 的 ShardStore 全程使用 PBT<a href="#r3">[3]</a></td></tr>
+</tbody></table>
+
+<h2 id="what">二、TLA+ 是什么</h2>
+<p>TLA+ 是 Leslie Lamport 设计的规约语言，名字来自“Temporal Logic of Actions”（动作时序逻辑）。它不是编程语言，没有编译器，也不会生成代码。你用它写下<b>系统允许怎样变化</b>，再写下<b>你希望系统满足什么</b>，然后交给模型检查器 TLC，由它枚举所有可达状态。</p>
+
+<div class="box def"><div class="bl">五个核心概念</div>
+<p><b>状态</b>：给每个变量赋一个值，比如 <code>hr = 3</code>。<b>行为</b>：一串状态，也就是系统的一次运行。</p>
+<p><b>Init</b>：描述初始状态的谓词。<b>Next</b>：描述“一步”的谓词。它同时提到当前值 <code>x</code> 和下一步的值 <code>x'</code>，所以 <code>x' = x + 1</code> 不是赋值语句，而是一个关于前后两个状态的命题。</p>
+<p><b>不变式</b>（invariant）：每个可达状态都满足，说的是“坏事永远不发生”。<b>活性</b>（liveness）：说的是“好事终究会发生”，比如 <code>&lt;&gt;P</code> 表示 P 终会成立，<code>[]&lt;&gt;P</code> 表示 P 无限次地成立。</p>
+<p><b>Stuttering（原地踏步）</b>：TLA+ 默认允许系统某一步什么都不做。所以要证明“终究会发生”，必须加上<b>公平性</b>条件 <code>WF</code>（弱公平）：只要一个动作一直可以执行，它最终就会被执行。</p></div>
+
+<table>
+<thead><tr><th>写法</th><th>意思</th><th>写法</th><th>意思</th></tr></thead>
+<tbody>
+<tr><td><code>/\</code>　<code>\/</code>　<code>~</code></td><td>且、或、非</td><td><code>x'</code></td><td>x 在下一个状态的值</td></tr>
+<tr><td><code>#</code></td><td>不等于</td><td><code>[][Next]_v</code></td><td>每一步要么满足 Next，要么 v 不变</td></tr>
+<tr><td><code>\in</code>　<code>1..12</code></td><td>属于、整数区间</td><td><code>[]P</code>　<code>&lt;&gt;P</code></td><td>P 永远成立、P 终会成立</td></tr>
+<tr><td><code>[i \in S |-&gt; e]</code></td><td>函数（类似字典）</td><td><code>WF_v(A)</code></td><td>动作 A 的弱公平性</td></tr>
+<tr><td><code>\A x \in S : P</code></td><td>对所有</td><td><code>\E x \in S : P</code></td><td>存在</td></tr>
+</tbody></table>
+<p><b>PlusCal</b> 是一种写在 TLA+ 注释里的类 C 伪代码。翻译器 <code>pcal.trans</code> 会把它转成真正的 TLA+。PlusCal 里的<b>标签</b>（<code>Check:</code>、<code>Withdraw:</code>）划定了原子步骤：同一个标签里的语句一步执行完，两个标签之间别的进程可以插进来。例 3 和例 4 都用 PlusCal 写，读起来更像普通代码。AWS 的工程师也反映，PlusCal 比直接写 TLA+ 更顺手<a href="#r2">[2]</a>。</p>
+
+<h2 id="clock">三、例 1：时钟（Lamport 的第一课）</h2>
+<p>先拿一个谁都知道答案的系统，熟悉一下 TLC 的输出。模型是一个只显示小时的钟，指针只有 1 到 12 这几个位置。从 1 点开始，每走一步加一，12 点之后回到 1 点。规约只需要两行：<code>HCini</code> 说初始是 1 点，<code>HCnxt</code> 说每一步怎么走（<code>hr'</code> 是“下一步的 hr”，<code>#</code> 是“不等于”）。</p>
+<p>然后我们<b>故意</b>写一个错的性质：<code>NeverMidnight == hr # 12</code>，意思是“这个钟永远不会指到 12”（名字里的 Midnight 指的就是 12 点）。它显然是错的，那么 TLC 会怎么反驳它？答案是：它会打印一条具体的运行过程，一步步走到性质被违反的那个状态。这条路径叫<b>反例</b>。后面几个例子里，反例会变成真正的并发 bug，但输出的格式和这里完全一样。</p>
+<div class="run src"><div class="cap"><b>HourClock.tla</b></div><pre><code>@@INC /home/user/tla/HourClock.tla hl@@</code></pre></div>
+<div class="run src"><div class="cap"><b>HourClock.cfg</b><span>模型配置：用哪个 Init/Next、检查哪些性质</span></div><pre><code>@@INC /home/user/tla/HourClock.cfg@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC 输出</b><span class="tag">发现违反</span><span>（省略了解析日志）</span></div><pre>@@INC /home/user/tla/out/clock1.txt@@</pre></div>
+<p>TLC 用广度优先搜索，所以给出的总是<b>最短</b>的反例：从 1 点走 11 步到 12 点。</p>
+<p>接着检查活性 <code>EventuallyNoon == []&lt;&gt;(hr = 12)</code>，也就是“总会一再走到 12 点”。先不加公平性，只给 <code>INIT</code> 和 <code>NEXT</code>：</p>
+<div class="run bad"><div class="cap"><b>TLC 输出：HourClockNoFair.cfg</b><span class="tag">活性被违反</span></div><pre>@@INC /home/user/tla/out/clock2.txt@@</pre></div>
+<p>反例的最后一行是 <code>Stuttering</code>：钟走到 11 点以后可以永远不动。这在 TLA+ 里是合法的行为。用 <code>SPECIFICATION HC</code>，也就是带上 <code>WF_hr(HCnxt)</code> 的那个规约，就能通过：</p>
+<div class="run ok"><div class="cap"><b>TLC 输出：HourClockLive.cfg</b><span class="tag">通过</span></div><pre>@@INC /home/user/tla/out/clock3.txt@@</pre></div>
+<div class="box"><div class="bl">为什么默认允许原地踏步</div><p>这是 Lamport 有意的设计。一个规约只描述“允许发生什么”，不强迫任何事情发生。这样，一个只描述时钟的规约，和描述整个系统的更大规约组合时不会冲突：系统里别的部分在动时，时钟可以不动。“必须发生”要显式写成公平性条件。</p></div>
+
+<h2 id="jugs">四、例 2：水壶谜题，让反例变成答案</h2>
+<p>电影《虎胆龙威 3》里有个谜题：只有一个 5 加仑壶和一个 3 加仑壶，要量出正好 4 加仑。可以装满、倒空，或者把一个壶倒进另一个壶，直到前一个空了或后一个满了为止。</p>
+<p>技巧在于：把“<b>永远量不出 4 加仑</b>”写成不变式 <code>big # 4</code>。如果谜题有解，TLC 就会说这个不变式被违反，而它给出的反例，恰好就是解法。</p>
+<div class="run src"><div class="cap"><b>DieHard.tla</b></div><pre><code>@@INC /home/user/tla/DieHard.tla hl@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC 输出</b><span class="tag">NotSolved 被违反 = 找到解法</span></div><pre>@@INC /home/user/tla/out/diehard.txt@@</pre></div>
+
+<div class="w" id="wjug">
+<div class="wt">动手：自己倒水，或者让模型检查器来</div>
+<div class="jugs">
+ <div class="jug"><div class="glass" id="gb" style="height:150px"></div><div><span class="num" id="nb">0</span> / 5 加仑</div></div>
+ <div class="jug"><div class="glass" id="gs" style="height:90px"></div><div><span class="num" id="ns">0</span> / 3 加仑</div></div>
+</div>
+<div class="btns" id="jbtns"></div>
+<div class="btns"><button class="pri" id="jbfs">让 TLC 来：广度优先穷举</button><button id="jreset">重来</button></div>
+<div class="msg" id="jmsg">目标：让 5 加仑壶里正好是 4 加仑。</div>
+<div class="hist" id="jhist" aria-live="polite"></div>
+</div>
+<p>整个状态空间只有 16 个状态（TLC 在找到解时已经发现了其中 14 个），所以 TLC 不到一秒就能跑完。真实系统的状态空间要大得多，这也是为什么写规约时要把常量取小，比如例 3 里只放 2 个或 3 个进程。</p>
+
+<h2 id="bank">五、例 3：转账竞态，check-then-act 的经典 bug</h2>
+<p>Alice 有 10 块钱，同时有 N 笔转账请求，每笔金额是 1 到 10 之间的任意值。每笔转账先检查余额够不够，然后扣款，最后给 Bob 入账。问题在于，“检查”和“扣款”放在两个标签里，中间别的进程能插进来。</p>
+<div class="run src"><div class="cap"><b>Transfer.tla</b>（PlusCal 部分；下方的 TLA+ 翻译由 pcal.trans 自动生成，这里省略）</div><pre><code>@@INC /home/user/tla/Transfer.tla 1-19 hl@@
+
+NoOverdraft == alice &gt;= 0</code></pre></div>
+<div class="run src"><div class="cap"><b>Transfer.cfg</b></div><pre><code>@@INC /home/user/tla/Transfer.cfg@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC 输出</b><span class="tag">透支</span></div><pre>@@INC /home/user/tla/out/transfer.txt@@</pre></div>
+<p>读这条轨迹：两笔请求金额分别是 1 和 10。两个进程都先通过了余额检查，这时 alice 还是 10；然后两个进程依次扣款，10 − 1 − 10 = −1。这就是 Hillel 在节目里专门提到的 <b>TOCTOU</b>（time-of-check to time-of-use）bug<a href="#r1">[1]</a>。注意 <code>amount = &lt;&lt;1, 10&gt;&gt;</code> 也是 TLC 自己挑出来的：规约只写了 <code>amount \in 1..10</code>，所有 100 种组合它都会试。</p>
+
+<div class="w" id="wbank">
+<div class="wt">动手：你来当线程调度器</div>
+<div class="small">两笔转账金额固定为 6 和 7，alice 初始 10 元。按 P1 或 P2 让对应进程走一步（执行一个标签）。试着让余额变成负数。</div>
+<div class="btns"><label class="tg"><input type="checkbox" id="batomic"> 用修好的版本（检查和扣款在同一个标签里）</label></div>
+<div class="procs" id="bprocs"></div>
+<div class="vars" id="bvars"></div>
+<div class="btns"><button id="bp1">P1 走一步</button><button id="bp2">P2 走一步</button><button id="bfs2" class="pri">穷举所有交错</button><button id="breset">重来</button></div>
+<div class="msg" id="bmsg"></div>
+</div>
+
+<h3>修法：把检查和扣款合成一个原子步骤</h3>
+<div class="run src"><div class="cap"><b>TransferFixed.tla</b>（PlusCal 部分）</div><pre><code>@@INC /home/user/tla/TransferFixed.tla 5-18 hl@@
+
+NoOverdraft == alice &gt;= 0
+EventuallyBalanced == &lt;&gt;[](alice + bob = 10)   <span class="c">\* 最终钱一定对得上账</span></code></pre></div>
+<p>一开始我写的是 <code>process</code>，没有 <code>fair</code>。不变式通过了，但活性 <code>EventuallyBalanced</code> 没通过：</p>
+<div class="run bad"><div class="cap"><b>TLC 输出：没有 fair 的版本（N = 3）</b><span class="tag">活性被违反</span></div><pre>@@INC /home/user/tla/out/fixed_nofair.txt@@</pre></div>
+<p>进程 2 已经扣了款，却停在 <code>Deposit</code> 前面永远不动，于是那 1 块钱永远“在路上”。这和例 1 的时钟是同一个教训。改成 <code>fair process</code> 之后：</p>
+<div class="run ok"><div class="cap"><b>TLC 输出：TransferFixed，N = 3</b><span class="tag">通过</span></div><pre>@@INC /home/user/tla/out/fixed_fair.txt@@</pre></div>
+<div class="box warn"><div class="bl">TLC 的局限</div><p>通过只说明 <b>N = 3、金额在 1..10 之间</b>的情况都没问题。N = 4 要再跑一遍，状态数会迅速膨胀（这就是“状态爆炸”）。“对任意 N 都成立”这种结论，TLC 给不了，需要写证明（TLAPS，或者第九节的 Lean）。工程上的经验是，大多数 bug 在很小的模型里就会暴露出来。</p></div>
+
+<h2 id="mutex">六、例 4：互斥锁三部曲：违反、死锁、通过</h2>
+<p>两个进程用一个共享数组 <code>flag</code> 来抢一个临界区 <code>cs</code>。要检查的性质：两个进程不会同时处于 <code>cs</code>。</p>
+<h3>尝试 A：先看对方有没有举旗，再举自己的旗</h3>
+<div class="run src"><div class="cap"><b>LockA.tla</b>（PlusCal 部分）</div><pre><code>@@INC /home/user/tla/LockA.tla 3-12 hl@@
+MutualExclusion == ~(pc[0] = "cs" /\ pc[1] = "cs")</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC 输出</b><span class="tag">互斥被违反</span></div><pre>@@INC /home/user/tla/out/LockA.txt@@</pre></div>
+<p>又是 check-then-act：两个进程都看到对方没举旗，然后一起进入临界区。</p>
+<h3>尝试 B：先举旗，再等对方放下</h3>
+<div class="run src"><div class="cap"><b>LockB.tla</b>（PlusCal 部分）</div><pre><code>@@INC /home/user/tla/LockB.tla 3-12 hl@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>TLC 输出</b><span class="tag">死锁</span></div><pre>@@INC /home/user/tla/out/LockB.txt@@</pre></div>
+<p>互斥是保住了，但两个进程同时举旗之后会互相等待，谁也走不动。TLC <b>默认就会检查死锁</b>，不需要额外写性质。</p>
+<h3>Peterson 算法：举旗之后再“谦让”</h3>
+<div class="run src"><div class="cap"><b>Peterson.tla</b>（PlusCal 部分）</div><pre><code>@@INC /home/user/tla/Peterson.tla 3-15 hl@@
+MutualExclusion == ~(pc[0] = "cs" /\ pc[1] = "cs")
+StarvationFree == \A i \in {0,1} : []&lt;&gt;(pc[i] = "cs")   <span class="c">\* 每个进程都会无限次进入临界区</span></code></pre></div>
+<div class="run ok"><div class="cap"><b>TLC 输出</b><span class="tag">互斥 + 无饥饿 + 无死锁，全部通过</span></div><pre>@@INC /home/user/tla/out/Peterson.txt@@</pre></div>
+<p>42 个状态，一秒内跑完。Peterson 算法是 1981 年发表的，它为什么正确，人读起来并不显然；有了 TLC，可以先让机器确认，再去理解原因。</p>
+
+<h2 id="howto">七、自己动手</h2>
+<ol>
+<li>装好 Java 11 以上版本，从 <a href="https://github.com/tlaplus/tlaplus/releases">TLA+ 的 GitHub 发布页</a>下载 <code>tla2tools.jar</code>。也可以直接在 VS Code 里装 TLA+ 插件。</li>
+<li>模型检查：<code>java -cp tla2tools.jar tlc2.TLC DieHard</code>（会自动读同名的 <code>DieHard.cfg</code>；要换配置就加 <code>-config 其他.cfg</code>）。</li>
+<li>PlusCal 要先翻译：<code>java -cp tla2tools.jar pcal.trans -nocfg Transfer.tla</code>，翻译结果会直接写回同一个文件。</li>
+<li>本文所有 <code>.tla</code>、<code>.cfg</code>、<code>.lean</code> 和 Python 测试文件，都在项目文件夹 <code>tla-intro/</code> 里。</li>
+</ol>
+<div class="box ex"><div class="bl">写规约的套路</div>
+<p>1. 先列出变量，再写 <code>TypeOK</code>（每个变量的取值范围）。2. 写 Init，然后把每一种“事件”写成一个动作，Next 就是这些动作的“或”。3. 先检查 TypeOK，再加真正关心的不变式。4. <b>故意改坏规约</b>，确认 TLC 能抓到错误。这一步可以防止你的性质是平凡成立的，后面 AI 那一节会再提到。5. 最后加上公平性，检查活性。</p></div>
+
+<h2 id="pbt">八、Property-based testing：大多数工程师的“够用”方案</h2>
+<p>播客页面的第 7 条要点是：“Hillel 建议大多数工程师采用基于属性的测试，然后就停在那里。”理由是，真实世界的规约非常难写，而形式化方法对大多数工程师来说只是一种小众工具<a href="#r1">[1]</a>。需要说明的是，这句话是节目编辑写的总结，不是逐字引用。</p>
+<p>普通单元测试是你自己挑输入、自己写期望结果。PBT 不写具体结果，而是写一条<b>对所有输入都该成立的性质</b>，由框架随机生成成百上千个输入去试。一旦失败，框架还会把反例<b>缩小</b>到最简单的形式再报告给你。</p>
+<div class="run src"><div class="cap"><b>test_rle.py</b>（Hypothesis）</div><pre><code>@@INC /home/user/pbt/test_rle.py hl@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>pytest 输出（节选）</b><span class="tag">失败</span></div><pre>@@INC /home/user/pbt/rle.out@@</pre></div>
+<p>原文里本身就有数字时，“10”到底是“十个 0”还是“1 和 0”就分不清了。这种用例人很难想到，Hypothesis 不但找到了，还把它缩到了最短的 <code>'0'</code>。</p>
+<p><b>有状态的 PBT</b> 和 TLA+ 最像：先写一个“笨但不会错”的模型，再让框架随机生成一串操作，每一步都拿真实实现和模型对账。下面测的是一个容量为 2 的 LRU 缓存，bug 是更新已有的 key 时也会触发淘汰：</p>
+<div class="run src"><div class="cap"><b>test_lru.py</b></div><pre><code>@@INC /home/user/pbt/test_lru.py hl@@</code></pre></div>
+<div class="run bad"><div class="cap"><b>pytest 输出（节选）</b><span class="tag">失败：一条最短的操作序列</span></div><pre>@@INC /home/user/pbt/lru.out@@</pre></div>
+<table class="stack">
+<thead><tr><th>常见性质</th><th>形式</th><th>适合测什么</th></tr></thead>
+<tbody>
+<tr><td>往返</td><td><code>decode(encode(x)) == x</code></td><td>序列化、解析、压缩</td></tr>
+<tr><td>对照模型</td><td>实现和一个简单的参考实现结果一致</td><td>缓存、数据结构、优化过的算法</td></tr>
+<tr><td>不变式</td><td>结果有序、余额 ≥ 0、size ≤ cap</td><td>几乎所有代码</td></tr>
+<tr><td>蜕变关系</td><td>输入打乱，结果不变；过滤条件收紧，结果只会变少</td><td>搜索、查询、机器学习</td></tr>
+<tr><td>幂等</td><td><code>f(f(x)) == f(x)</code></td><td>格式化、去重、规范化</td></tr>
+</tbody></table>
+<div class="box warn"><div class="bl">PBT 管不到的地方</div>
+<p>PBT 是<b>随机抽样</b>：一个 35 步深、路径又很窄的 bug，随机走到的概率极低；线程怎么交错不受它控制，所以例 3 那个竞态它可能跑一万次也碰不到；“请求最终一定会被处理”这种活性性质，它几乎表达不了。这些正是 TLA+（以及 Rust 里的 loom、AWS 开源的 shuttle 这类确定性调度工具）的地盘。</p></div>
+
+<h2 id="lean">九、同样的例子，在 Lean 里怎么做</h2>
+<p>Lean 里没有“模型检查器”这个按钮。我们把状态机写成一个<b>归纳定义的“可达”谓词</b>，然后用证明代替穷举。下面的代码都用 Lean 4.35.0 编译通过，只用了核心库，不需要 Mathlib。</p>
+<div class="run ok"><div class="cap"><b>Tla.lean</b><span class="tag">编译通过</span><span>时钟 + 水壶</span></div><pre><code>@@INC /home/user/leanex/Tla.lean hl@@</code></pre></div>
+<div class="run ok"><div class="cap"><b>#eval 的输出</b></div><pre>@@INC /home/user/leanex/tla_eval.out@@</pre></div>
+<p>对照着看：</p>
+<ul>
+<li><code>typeOK</code> 对应 TLC 的 <code>INVARIANT TypeOK</code>。TLC 是把 12 个状态逐个检查一遍，Lean 则是<b>对可达性做归纳</b>：初始状态满足，并且每走一步都保持。这就是“归纳不变式”，也是 TLAPS 证明 TLA+ 规约的标准方法。</li>
+<li>反驳 <code>NeverMidnight</code> 时，TLC 会自动找出反例。在 Lean 里，反例要你自己构造出来（<code>reach_succ</code>）。</li>
+<li>水壶那一段，我们在 Lean 里亲手写了一个 15 行的广度优先搜索，<code>#eval</code> 找到的路径和 TLC 完全一致。然后把这条路径写成证明 <code>four_reachable</code>。“用程序搜索，再用证明确认”在 Lean 社区很常见。</li>
+</ul>
+<div class="run ok"><div class="cap"><b>Transfer.lean</b><span class="tag">编译通过</span><span>对任意 N 证明安全，并给出有 bug 版本的反例</span></div><pre><code>@@INC /home/user/leanex/Transfer.lean hl@@</code></pre></div>
+<p>这里是 Lean 真正比 TLC 强的地方：定理 <code>safe</code> 对<b>任意多个请求、任意金额、任意交错</b>都成立。TLC 只检查了 N = 3、金额在 1..10 之间的情况。代价是要把状态设计得便于证明：用 <code>l₁ ++ amt :: l₂</code> 表示“从列表中任意位置取出一笔请求”，并且要自己找到那个能归纳的不变式 <code>alice + bob + 在途金额 = 10</code>。TLC 不需要你找归纳不变式，但它只能检查有限的模型。</p>
+
+<h2 id="vs">十、TLA+ 与 Lean：相似和不同</h2>
+<table class="stack">
+<thead><tr><th>维度</th><th>TLA+（TLC）</th><th>Lean 4</th></tr></thead>
+<tbody>
+<tr><td>逻辑基础</td><td>无类型的 ZF 集合论 + 线性时序逻辑</td><td>依赖类型论（归纳构造演算）</td></tr>
+<tr><td>“类型”</td><td>不存在，<code>TypeOK</code> 只是你自己写的一条不变式</td><td>类型系统内建，类型检查本身就是验证的一部分</td></tr>
+<tr><td>怎么得出“对”</td><td>在有限模型里自动穷举</td><td>人写证明（策略可以自动化一部分），对无限的情况都成立</td></tr>
+<tr><td>出错时</td><td>给出具体的反例轨迹，非常适合调试</td><td>只报“这个目标证不出来”，反例要自己找（或者用 <code>plausible</code> 随机找）</td></tr>
+<tr><td>时间与并发</td><td>原生支持：<code>'</code>、<code>[]</code>、<code>&lt;&gt;</code>、公平性</td><td>要自己定义执行轨迹、可达性和时序算子</td></tr>
+<tr><td>验证对象</td><td>设计，与代码之间的差距要人来保证</td><td>可以是真实代码：规约、实现和证明写在同一个文件里</td></tr>
+<tr><td>学习成本</td><td>AWS 工程师 2 到 3 周就能产出有用的结果<a href="#r2">[2]</a></td><td>需要几个月，证明工程本身就是一门手艺</td></tr>
+<tr><td>能证明吗</td><td>能：TLAPS 用归纳不变式写证明，后端调用 Isabelle 和 SMT</td><td>能：这就是它的主业</td></tr>
+<tr><td>能穷举吗</td><td>能：TLC 的主业</td><td>小范围可以：<code>decide</code>、<code>native_decide</code>，或者像第九节那样自己写搜索</td></tr>
+</tbody></table>
+<p><b>相通的地方</b>在于，两者都把“系统应该满足什么”写成数学命题，而不是写一堆测试用例。TLA+ 里的 <code>Next</code> 是一个关于 <code>x</code> 和 <code>x'</code> 的命题，对应 Lean 里一个二元关系 <code>Step : S → S → Prop</code>；TLA+ 的“可达状态”就是 Lean 里 <code>Step</code> 的自反传递闭包；TLA+ 的归纳不变式，就是 Lean 里 <code>induction r</code> 那一步。学过 Lean 之后再读 TLA+，会发现它就是“没有类型、多了时间的集合论”。</p>
+<p><b>怎么选</b>：设计一个分布式协议或并发算法，用 TLA+ 或 P，几天就能拿到反例。实现一个必须零缺陷、需要对所有输入成立的核心函数，比如授权引擎、密码学或编译器，用 Lean、Dafny 或 Verus。AWS 的 Cedar 走的是混合路线：用 Lean 写模型和证明，再用数百万个随机输入去对照 Rust 实现<a href="#r5">[5]</a>。</p>
+
+<h2 id="ai">十一、AI 与形式化方法：播客引用的几篇文章</h2>
+<ul>
+<li><b>Hillel 的态度</b>：AI 会让形式化方法用得更多，但成不了主流<a href="#r1">[1]</a>。他在《LLMs are bad at vibing specifications》（2026 年 3 月）里统计，GitHub 上大约 4% 的 TLA+ 规约提到了 Claude。但他看到的很多 AI 写的性质都是平凡成立的：比如某个“禁止漏洞”的性质，从某个动作的定义里就能直接推出来，所以什么都没检查。他认为 LLM 更能帮到专家，对初学者的帮助有限<a href="#r8">[8]</a>。</li>
+<li><b>Cheng Huang 的 Lamport Agent</b>：让 AI 读 DeepSeek 3FS 的源码，按阶段整理出架构、故障路径、不变式，最后写成 CRAQ 协议的 TLA+ 规约<a href="#r9">[9]</a>。</li>
+<li><b>Claudia Cauli</b>：她在 EuroSys 2026 发表了一篇华为云的经验论文，里面按人月估算 TLA+ 建模的工作量。她在博客里说，有了 LLM，这些估算已经降到按人天计，所以论文“过时了”。但她也提醒：一个过度受限的模型会让很多安全性质平凡成立，看起来“已验证”，其实没人知道为什么<a href="#r10">[10]</a>。</li>
+</ul>
+<div class="box ex"><div class="bl">给学习者的建议</div><p>如果用 AI 帮你写规约，一定做第七节的第 4 步：故意改坏规约，确认 TLC 会报错。本文里每个“通过”的例子，旁边都放了一个“失败”的版本，就是这个原因。</p></div>
+
+<h2 id="refs">参考资料</h2>
+<ol class="refs">
+<li id="r1">Gergely Orosz. <a href="https://newsletter.pragmaticengineer.com/p/formal-methods-with-hillel-wayne">Formal methods with Hillel Wayne</a>. The Pragmatic Engineer, 2026-07-29.</li>
+<li id="r2">Newcombe et al. <a href="https://cacm.acm.org/research/how-amazon-web-services-uses-formal-methods/">How Amazon Web Services Uses Formal Methods</a>. CACM, 2015.</li>
+<li id="r3">Marc Brooker, Ankush Desai. <a href="https://queue.acm.org/detail.cfm?id=3712057">Systems Correctness Practices at Amazon Web Services</a>. ACM Queue.</li>
+<li id="r4"><a href="https://arxiv.org/abs/2210.13661v1">Understanding Inconsistency in Azure Cosmos DB with TLA+</a>. arXiv:2210.13661.</li>
+<li id="r5"><a href="https://lean-lang.org/use-cases/cedar/">Lean Powers Secure Software at AWS: Cedar</a>；<a href="https://arxiv.org/abs/2407.01688">How We Built Cedar: A Verification-Guided Approach</a>.</li>
+<li id="r6"><a href="https://aws.amazon.com/blogs/opensource/verify-the-safety-of-the-rust-standard-library">Verify the Safety of the Rust Standard Library</a>. AWS Open Source Blog.</li>
+<li id="r7"><a href="https://www.microsoft.com/en-us/research/publication/verus-a-practical-foundation-for-systems-verification/">Verus: A Practical Foundation for Systems Verification</a>. Microsoft Research.</li>
+<li id="r8">Hillel Wayne. <a href="https://buttondown.com/hillelwayne/archive/llms-are-bad-at-vibing-specifications/">LLMs are bad at vibing specifications</a>. 2026-03-10.</li>
+<li id="r9">Cheng Huang. <a href="https://zfhuang99.github.io/github%20copilot/formal%20verification/tla+/2025/11/14/lamport-agent.html">Lamport Agent</a>. 2025-11-14.</li>
+<li id="r10">Claudia Cauli. <a href="https://claudiacauli.com/2026/03/08/my-eurosys-2026-paper-is-obsolete">My EuroSys 2026 paper is obsolete</a>. 2026-03-08.</li>
+<li>TLA+ 工具与示例：<a href="https://github.com/tlaplus">github.com/tlaplus</a>；Alloy：<a href="https://alloytools.org">alloytools.org</a>；P：<a href="https://github.com/p-org/P">github.com/p-org/P</a>；Quint：<a href="https://quint.sh">quint.sh</a>；Dafny：<a href="https://dafny.org">dafny.org</a>。</li>
+</ol>
+</main>
+
+<script>
+{
+/* ---------- 水壶 ---------- */
+const CAP={b:5,s:3};let J={b:0,s:0},trail=[];
+const acts=[
+ ['装满大壶',s=>({b:5,s:s.s})],['装满小壶',s=>({b:s.b,s:3})],
+ ['倒空大壶',s=>({b:0,s:s.s})],['倒空小壶',s=>({b:s.b,s:0})],
+ ['小壶倒进大壶',s=>{const b=Math.min(s.b+s.s,5);return{b,s:s.s-(b-s.b)}}],
+ ['大壶倒进小壶',s=>{const sm=Math.min(s.b+s.s,3);return{b:s.b-(sm-s.s),s:sm}}]];
+const $=id=>document.getElementById(id);
+const gb=$('gb'),gs=$('gs');
+function glass(g,cap,h){g.innerHTML='<div class="water"></div>'+Array.from({length:cap-1},(_,i)=>`<div class="lvl" style="bottom:${(i+1)/cap*100}%">${i+1}</div>`).join('');}
+glass(gb,5);glass(gs,3);
+function jdraw(){gb.firstChild.style.height=J.b/5*100+'%';gs.firstChild.style.height=J.s/3*100+'%';$('nb').textContent=J.b;$('ns').textContent=J.s;
+ $('jhist').textContent=trail.length?trail.map((t,i)=>`State ${i+2}: <${t[0]}>  big=${t[1].b} small=${t[1].s}`).join('\n'):'State 1: <Initial predicate>  big=0 small=0';
+ const m=$('jmsg');if(J.b===4){m.textContent=`量出来了！用了 ${trail.length} 步。TLC 找到的最短解也是 6 步。`;m.className='msg ok'}else{m.textContent='目标：让 5 加仑壶里正好是 4 加仑。';m.className='msg'}}
+$('jbtns').innerHTML=acts.map((a,i)=>`<button data-i="${i}">${a[0]}</button>`).join('');
+$('jbtns').addEventListener('click',e=>{const i=e.target.dataset.i;if(i===undefined)return;J=acts[i][1](J);trail.push([acts[i][0],J]);jdraw()});
+$('jreset').onclick=()=>{J={b:0,s:0};trail=[];jdraw()};
+$('jbfs').onclick=()=>{
+ const key=s=>s.b+','+s.s,start={b:0,s:0},prev=new Map([[key(start),null]]),q=[start];let goal=null;
+ while(q.length){const c=q.shift();if(c.b===4){goal=c;break}for(const [n,f] of acts){const t=f(c),k=key(t);if(!prev.has(k)){prev.set(k,[c,n]);q.push(t)}}}
+ const path=[];for(let c=goal;prev.get(key(c));){const [p,n]=prev.get(key(c));path.unshift([n,c]);c=p}
+ let all=new Set([key(start)]),qq=[start];while(qq.length){const c=qq.shift();for(const [,f] of acts){const k=key(f(c));if(!all.has(k)){all.add(k);qq.push(f(c))}}}
+ J={b:0,s:0};trail=[];jdraw();let i=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const stepf=()=>{if(i>=path.length){$('jmsg').textContent=`广度优先搜索找到 6 步的最短解。全部可达状态一共 ${all.size} 个。`;$('jmsg').className='msg ok';return}J=path[i][1];trail.push(path[i]);i++;jdraw();setTimeout(stepf,reduce?0:550)};stepf();};
+jdraw();
+
+/* ---------- 转账调度器 ---------- */
+const AMT=[6,7];let B,atomic=false;
+const LBUG=['Check:    if alice >= amount then','Withdraw:   alice := alice - amount;','Deposit:    bob := bob + amount;','Done'];
+const LFIX=['Check:    if alice >= amount then\n             alice := alice - amount;','Deposit:    bob := bob + amount;','Done'];
+function binit(){B={alice:10,bob:0,pc:['Check','Check']};bdraw('')}
+function bstep(st,i){const s={alice:st.alice,bob:st.bob,pc:st.pc.slice()},a=AMT[i],p=s.pc[i];
+ if(p==='Check'){if(s.alice>=a){if(atomic){s.alice-=a;s.pc[i]='Deposit'}else s.pc[i]='Withdraw'}else s.pc[i]='Done'}
+ else if(p==='Withdraw'){s.alice-=a;s.pc[i]='Deposit'}
+ else if(p==='Deposit'){s.bob+=a;s.pc[i]='Done'}
+ else return null;return s}
+function bdraw(note){const L=atomic?LFIX:LBUG;
+ $('bprocs').innerHTML=[0,1].map(i=>`<div class="proc"><b>P${i+1}</b>（amount = ${AMT[i]}）<br>`+L.map(l=>`<div class="ln${l.startsWith(B.pc[i])?' cur':''}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}</div>`).join('')+'</div>').join('');
+ $('bvars').innerHTML=`<span>alice = <b class="${B.alice<0?'neg':''}">${B.alice}</b></span><span>bob = <b>${B.bob}</b></span><span>alice + bob = <b>${B.alice+B.bob}</b></span>`;
+ $('bp1').disabled=B.pc[0]==='Done';$('bp2').disabled=B.pc[1]==='Done';
+ const m=$('bmsg');if(note){m.textContent=note;return}
+ if(B.alice<0){m.textContent='透支了！NoOverdraft 被违反。这正是 TLC 给出的那种交错。';m.className='msg bad'}
+ else if(B.pc.every(p=>p==='Done')){m.textContent='两个进程都结束了，没有透支。试试先让两个进程都通过 Check？';m.className='msg'}
+ else{m.textContent='';m.className='msg'}}
+$('bp1').onclick=()=>{const s=bstep(B,0);if(s){B=s;bdraw('')}};
+$('bp2').onclick=()=>{const s=bstep(B,1);if(s){B=s;bdraw('')}};
+$('breset').onclick=binit;
+$('batomic').onchange=e=>{atomic=e.target.checked;binit()};
+$('bfs2').onclick=()=>{const k=s=>s.alice+'|'+s.bob+'|'+s.pc.join(),seen=new Map(),q=[];const s0={alice:10,bob:0,pc:['Check','Check']};seen.set(k(s0),null);q.push(s0);let bad=null;
+ while(q.length){const c=q.shift();if(c.alice<0){bad=c;break}for(const i of [0,1]){const t=bstep(c,i);if(t&&!seen.has(k(t))){seen.set(k(t),[c,i]);q.push(t)}}}
+ const m=$('bmsg');
+ if(bad){const steps=[];for(let c=bad;seen.get(k(c));){const [p,i]=seen.get(k(c));steps.unshift('P'+(i+1));c=p}
+  B=bad;bdraw('');m.textContent=`已探索 ${seen.size} 个状态，找到最短反例：${steps.join(' → ')}，alice = ${bad.alice}`;m.className='msg bad'}
+ else{m.textContent=`穷举了全部 ${seen.size} 个可达状态，没有任何一个透支。`;m.className='msg ok'}};
+binit();
+}
+</script>
+</body>
+</html>

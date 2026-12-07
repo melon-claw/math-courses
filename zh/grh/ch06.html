@@ -1,0 +1,932 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 群的初步：剩余类群、阶、费马–欧拉定理与原根 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="cur" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 6 章</div><h1>群的初步：剩余类群、阶、费马–欧拉定理与原根</h1></div><nav class="ltoc"><a href="#s6-1">6.1 从时钟算术到群</a><a href="#s6-2">6.2 群的例子</a><a href="#s6-8">6.3 子群、元素的阶与循环群</a><a href="#s6-13">6.4 陪集与 Lagrange 定理</a><a href="#s6-15">6.5 同态与同构</a><a href="#s6-20">6.6 原根：模素数的乘法群是循环群</a><a href="#s6-21">6.7 离散对数与既约剩余类群的结构</a><a href="#s6-25">6.8 有限交换群的结构定理</a><a href="#s6-26">6.9 预告：特征是到单位圆的同态</a><a href="#s6-27">小结与习题</a><a href="#s6-28">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>掌握群（group）、子群、元素的阶、循环群的定义，能在 <span class="math inline">\((\Z/n\Z,+)\)</span> 与 <span class="math inline">\((\Z/n\Z)^\times\)</span> 里熟练计算。</li>
+<li>完整证明 Lagrange 定理，并由它一口气推出 Fermat 小定理、Euler 定理和 Wilson 定理。</li>
+<li>理解同态与同构：知道“两个群一模一样”是什么意思，会用中国剩余定理拆开 <span class="math inline">\((\Z/mn\Z)^\times\)</span>。</li>
+<li>完整证明“模素数 <span class="math inline">\(p\)</span> 的乘法群是循环群”（原根存在），会用指标（离散对数）表做计算。</li>
+<li>为第 12 章做准备：明白“特征就是到单位圆的同态”，并在 <span class="math inline">\((\Z/5\Z)^\times\)</span> 上把所有特征写出来。</li>
+</ol>
+<p>前置：第 5 章（整除、同余、中国剩余定理、Euler 函数 <span class="math inline">\(\varphi\)</span>）；6.2、6.5、6.9 节用到第 4 章的单位根 <span class="math inline">\(e^{2\pi i k/n}\)</span>。</p>
+</div>
+<p>为什么要在一本讲 GRH 的书里专门花一章讲群？因为 GRH 说的是“<strong>每一个</strong> Dirichlet 特征 <span class="math inline">\(\chi\)</span> 的 <span class="math inline">\(L\)</span> 函数在 <span class="math inline">\(\operatorname{Re} s&gt;1/2\)</span> 没有零点”，而 Dirichlet 特征的定义就是：从模 <span class="math inline">\(q\)</span> 的乘法群 <span class="math inline">\((\Z/q\Z)^\times\)</span> 到复数单位圆的一个<strong>群同态</strong>。不知道什么是群、什么是同态，连 GRH 的陈述都读不懂。再往下走，第 12 章要证明特征的“正交关系”，那是把素数按模 <span class="math inline">\(q\)</span> 的余数分开计数的基本工具，它的证明要用到本章的 Lagrange 定理和循环群结构；Alpöge–Claude 证明里的关键权重 <span class="math inline">\(1-\chi_K(n)\)</span> 中的 <span class="math inline">\(\chi_K\)</span> 是一个只取 <span class="math inline">\(\pm1\)</span> 的特征，它的“二次”二字也要靠群的语言才说得清楚（第 7 章）。所以这一章是把第 5 章的“同余计算”提升为“结构”的一步：我们不再一个一个地算余数，而是看所有余数放在一起组成的那个整体长什么样。</p>
+<h2 id="s6-1">6.1 从时钟算术到群</h2>
+<p>先回忆第 5 章的“时钟算术”。在模 12 的世界里，<span class="math inline">\(9+5=2\)</span>，因为 9 点再过 5 小时是 2 点。把 <span class="math inline">\(0,1,\dots,11\)</span> 这 12 个剩余类放在一起，用“模 12 的加法”来运算，我们得到一个封闭的小世界：任意两个元素相加还在里面；0 加任何数不变；每个数都有一个“退回去”的数（<span class="math inline">\(5\)</span> 的退回是 <span class="math inline">\(7\)</span>，因为 <span class="math inline">\(5+7\equiv 0\)</span>）。</p>
+<p>再看乘法。模 7 的非零剩余类 <span class="math inline">\(1,2,3,4,5,6\)</span> 在乘法下也封闭（两个不被 7 整除的数相乘，仍不被 7 整除），1 乘任何数不变，而且每个数都有“倒数”：<span class="math inline">\(2\cdot4\equiv1\)</span>，<span class="math inline">\(3\cdot5\equiv1\)</span>，<span class="math inline">\(6\cdot6\equiv1\)</span>。</p>
+<p>这两个例子运算不同，却有同样的骨架：一个集合，一种把两个元素变成一个元素的运算，满足几条规则。数学家把这个骨架单独拿出来起了名字，就是<strong>群</strong>。这样做的好处是：凡是只依赖这几条规则就能证明的事，对所有的群一次性成立。下面你会看到，Fermat 小定理、Euler 定理、“元素的阶整除 <span class="math inline">\(p-1\)</span>”这些看起来各自独立的同余事实，其实都是同一个关于群的简单定理（Lagrange 定理）的特例。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（群）</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是一个集合，<span class="math inline">\(*\)</span> 是 <span class="math inline">\(G\)</span> 上的一个<strong>二元运算</strong>（binary operation），即对任意 <span class="math inline">\(a,b\in G\)</span>，<span class="math inline">\(a*b\)</span> 是 <span class="math inline">\(G\)</span> 中一个确定的元素（这一条叫<strong>封闭性</strong>）。如果还满足</p>
+<ol type="1">
+<li><strong>结合律</strong>（associativity）：对所有 <span class="math inline">\(a,b,c\in G\)</span>，<span class="math inline">\((a*b)*c=a*(b*c)\)</span>；</li>
+<li><strong>单位元</strong>（identity）：存在 <span class="math inline">\(e\in G\)</span>，使得对所有 <span class="math inline">\(a\in G\)</span>，<span class="math inline">\(e*a=a*e=a\)</span>；</li>
+<li><strong>逆元</strong>（inverse）：对每个 <span class="math inline">\(a\in G\)</span>，存在 <span class="math inline">\(b\in G\)</span> 使得 <span class="math inline">\(a*b=b*a=e\)</span>，</li>
+</ol>
+<p>就称 <span class="math inline">\((G,*)\)</span> 是一个<strong>群</strong>。如果还满足交换律 <span class="math inline">\(a*b=b*a\)</span>（对所有 <span class="math inline">\(a,b\)</span>），就称它是<strong>交换群</strong>（abelian group，也叫阿贝尔群）。<span class="math inline">\(G\)</span> 的元素个数 <span class="math inline">\(|G|\)</span> 叫做群的<strong>阶</strong>（order）；元素个数有限的群叫<strong>有限群</strong>。</p>
+</div>
+<p>几点说明。单位元是唯一的：若 <span class="math inline">\(e,e&#39;\)</span> 都是单位元，则 <span class="math inline">\(e=e*e&#39;=e&#39;\)</span>。每个元素的逆元也是唯一的：若 <span class="math inline">\(b,b&#39;\)</span> 都是 <span class="math inline">\(a\)</span> 的逆元，则 <span class="math inline">\(b=b*e=b*(a*b&#39;)=(b*a)*b&#39;=e*b&#39;=b&#39;\)</span>。所以我们可以放心地把 <span class="math inline">\(a\)</span> 的逆元记成 <span class="math inline">\(a^{-1}\)</span>。还可以验证 <span class="math inline">\((a*b)^{-1}=b^{-1}*a^{-1}\)</span>（注意顺序反过来了，就像先穿袜子后穿鞋，脱的时候先脱鞋）。</p>
+<p>记号上有两套习惯。<strong>乘法记号</strong>：运算写成 <span class="math inline">\(ab\)</span>，单位元写成 <span class="math inline">\(1\)</span> 或 <span class="math inline">\(e\)</span>，逆元写成 <span class="math inline">\(a^{-1}\)</span>，<span class="math inline">\(a\)</span> 自乘 <span class="math inline">\(k\)</span> 次写成 <span class="math inline">\(a^k\)</span>，并约定 <span class="math inline">\(a^0=e\)</span>，<span class="math inline">\(a^{-k}=(a^{-1})^k\)</span>。<strong>加法记号</strong>（只用于交换群）：运算写成 <span class="math inline">\(a+b\)</span>，单位元写成 <span class="math inline">\(0\)</span>，逆元写成 <span class="math inline">\(-a\)</span>，<span class="math inline">\(a\)</span> 自加 <span class="math inline">\(k\)</span> 次写成 <span class="math inline">\(ka\)</span>。两套记号说的是同一件事，只是“穿的衣服”不同。在乘法记号下，熟悉的指数律 <span class="math inline">\(a^m a^n=a^{m+n}\)</span>、<span class="math inline">\((a^m)^n=a^{mn}\)</span> 对所有整数 <span class="math inline">\(m,n\)</span> 都成立（由结合律逐个验证即可）；但 <span class="math inline">\((ab)^n=a^nb^n\)</span> 一般只在交换群里成立。</p>
+<p>对小的有限群，可以把运算全部列成一张<strong>运算表</strong>（Cayley table）：第 <span class="math inline">\(a\)</span> 行第 <span class="math inline">\(b\)</span> 列写 <span class="math inline">\(a*b\)</span>。下面左边是 <span class="math inline">\((\Z/4\Z,+)\)</span>，右边是 <span class="math inline">\(((\Z/5\Z)^\times,\times)\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(+\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>0</strong></td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><strong>1</strong></td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><strong>2</strong></td>
+<td>2</td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><strong>3</strong></td>
+<td>3</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\times\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1</strong></td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><strong>2</strong></td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><strong>4</strong></td>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>3</strong></td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>（右表故意把元素排成 <span class="math inline">\(1,2,4,3\)</span> 的顺序。）群公理在表上有直观的体现：有单位元，表示有一行（列）原样抄写表头；有逆元，表示每一行都出现单位元；而下面的消去律保证每一行、每一列都是全部元素的一个排列，不重不漏。再仔细看：把右表中的 <span class="math inline">\(1,2,4,3\)</span> 依次改名为 <span class="math inline">\(0,1,2,3\)</span>，两张表就完全一样了。这种“改个名字就一样”的现象叫同构，6.5 节会正式讨论。</p>
+<p>还有一个随手就用的性质：<strong>消去律</strong>。若 <span class="math inline">\(ab=ac\)</span>，两边左乘 <span class="math inline">\(a^{-1}\)</span> 就得到 <span class="math inline">\(b=c\)</span>。这意味着在群里“乘以 <span class="math inline">\(a\)</span>”是一个不会把两个不同元素变成同一个的操作，下面证明 Lagrange 定理时它是关键。</p>
+<h2 id="s6-2">6.2 群的例子</h2>
+<h3 id="s6-3">例 1：整数加法 <span class="math inline">\((\Z,+)\)</span></h3>
+<p>运算是普通加法，单位元是 <span class="math inline">\(0\)</span>，<span class="math inline">\(n\)</span> 的逆元是 <span class="math inline">\(-n\)</span>。结合律、交换律都是熟知的。这是一个无限交换群。注意 <span class="math inline">\((\Z,\times)\)</span> <strong>不是</strong>群：单位元是 1，但 2 没有整数倒数。同理 <span class="math inline">\((\Q,\times)\)</span> 也不是群，因为 <span class="math inline">\(0\)</span> 没有倒数；去掉 0 以后的 <span class="math inline">\((\Q^\times,\times)\)</span> 才是群。</p>
+<h3 id="s6-4">例 2：剩余类加法群 <span class="math inline">\((\Z/n\Z,+)\)</span></h3>
+<p>第 5 章定义过模 <span class="math inline">\(n\)</span> 的剩余类：<span class="math inline">\(\bar a=\{a+kn: k\in\Z\}\)</span>。全体剩余类组成的集合记为 <span class="math inline">\(\Z/n\Z=\{\bar0,\bar1,\dots,\overline{n-1}\}\)</span>，加法定义为 <span class="math inline">\(\bar a+\bar b=\overline{a+b}\)</span>（第 5 章已经验证过这与代表元的选取无关）。单位元是 <span class="math inline">\(\bar 0\)</span>，<span class="math inline">\(\bar a\)</span> 的逆元是 <span class="math inline">\(\overline{-a}=\overline{n-a}\)</span>。这是一个 <span class="math inline">\(n\)</span> 阶交换群。以后我们常省略上横线，直接说“<span class="math inline">\(\Z/12\Z\)</span> 里 <span class="math inline">\(9+5=2\)</span>”。</p>
+<h3 id="s6-5">例 3：既约剩余类乘法群 <span class="math inline">\((\Z/n\Z)^\times\)</span></h3>
+<p><span class="math inline">\(\Z/n\Z\)</span> 在乘法下不是群：<span class="math inline">\(\bar0\)</span> 没有逆元；更糟的是，模 6 时 <span class="math inline">\(\bar2\)</span> 也没有逆元，因为 <span class="math inline">\(2x\equiv1\pmod 6\)</span> 无解（左边总是偶数）。第 5 章证明过：<span class="math inline">\(\bar a\)</span> 在模 <span class="math inline">\(n\)</span> 下有乘法逆元，当且仅当 <span class="math inline">\(\gcd(a,n)=1\)</span>。于是定义 <span class="math display">\[(\Z/n\Z)^\times=\{\bar a\in\Z/n\Z:\ \gcd(a,n)=1\},\]</span> 它在乘法下是群：若 <span class="math inline">\(\gcd(a,n)=\gcd(b,n)=1\)</span>，则 <span class="math inline">\(\gcd(ab,n)=1\)</span>，所以封闭；结合律继承自整数乘法；单位元是 <span class="math inline">\(\bar1\)</span>；逆元存在正是上面那条结论。它的阶是 Euler 函数：<span class="math inline">\(|(\Z/n\Z)^\times|=\varphi(n)\)</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\((\Z/n\Z)^\times\)</span> 的元素</th>
+<th>阶 <span class="math inline">\(\varphi(n)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5</td>
+<td>1, 2, 3, 4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>1, 2, 3, 4, 5, 6</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>1, 3, 5, 7</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>1, 2, 4, 5, 7, 8</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>1, 5, 7, 11</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>15</td>
+<td>1, 2, 4, 7, 8, 11, 13, 14</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>当 <span class="math inline">\(n=p\)</span> 是素数时，<span class="math inline">\((\Z/p\Z)^\times=\{1,2,\dots,p-1\}\)</span>，所有非零剩余类都可逆。这个群是本章的主角。</p>
+<h3 id="s6-6">例 4：<span class="math inline">\(n\)</span> 次单位根 <span class="math inline">\(\mu_n\)</span></h3>
+<p>第 4 章讲过，方程 <span class="math inline">\(z^n=1\)</span> 在复数里恰有 <span class="math inline">\(n\)</span> 个根 <span class="math display">\[\mu_n=\{1,\ \zeta,\ \zeta^2,\ \dots,\ \zeta^{n-1}\},\qquad \zeta=e^{2\pi i/n},\]</span> 它们是单位圆上正 <span class="math inline">\(n\)</span> 边形的顶点。在复数乘法下 <span class="math inline">\(\mu_n\)</span> 是群：若 <span class="math inline">\(z^n=w^n=1\)</span>，则 <span class="math inline">\((zw)^n=1\)</span>；单位元是 1；<span class="math inline">\(z\)</span> 的逆元是 <span class="math inline">\(1/z=\bar z\)</span>（共轭），它也满足 <span class="math inline">\(\bar z^{\,n}=1\)</span>。例如 <span class="math inline">\(\mu_4=\{1,i,-1,-i\}\)</span>。</p>
+<p>请你在纸上画一下 <span class="math inline">\(\mu_{12}\)</span>：乘以 <span class="math inline">\(\zeta=e^{2\pi i/12}\)</span> 就是绕原点转 <span class="math inline">\(30^\circ\)</span>。转 <span class="math inline">\(k\)</span> 格再转 <span class="math inline">\(l\)</span> 格等于转 <span class="math inline">\(k+l\)</span> 格，转 12 格回到原地。这不正是钟表上的加法吗？我们在 6.5 节会把这个“不正是”说成一个精确的定理。</p>
+<h3 id="s6-7">例 5：一个不交换的群 <span class="math inline">\(S_3\)</span></h3>
+<p>上面的例子全是交换群，本书数论部分遇到的群（剩余类群、特征群、理想类群）也都是交换的；但第 17 章的酉群就不交换。为了知道交换律不是白给的，我们看一个最小的反例。把三个位置 <span class="math inline">\(\{1,2,3\}\)</span> 上的所有<strong>置换</strong>（即 <span class="math inline">\(\{1,2,3\}\)</span> 到自身的一一映射）收集起来，记作 <span class="math inline">\(S_3\)</span>，共 <span class="math inline">\(3!=6\)</span> 个。运算是映射的复合：<span class="math inline">\((\sigma\tau)(x)=\sigma(\tau(x))\)</span>，即先做 <span class="math inline">\(\tau\)</span> 再做 <span class="math inline">\(\sigma\)</span>。复合满足结合律，恒等置换是单位元，逆映射是逆元，所以 <span class="math inline">\(S_3\)</span> 是群，叫<strong>对称群</strong>（symmetric group）。</p>
+<p>取 <span class="math inline">\(r\)</span>：<span class="math inline">\(1\mapsto2,\ 2\mapsto3,\ 3\mapsto1\)</span>（三个位置轮换），<span class="math inline">\(s\)</span>：交换 1 与 2，保持 3 不动。那么 <span class="math display">\[(rs)(1)=r(s(1))=r(2)=3,\qquad (sr)(1)=s(r(1))=s(2)=1,\]</span> 所以 <span class="math inline">\(rs\ne sr\)</span>。<span class="math inline">\(S_3\)</span> 是最小的非交换群。直观上，三角形先转再翻和先翻再转，结果不一样。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（群必须指明运算）</span></div>
+<p>说“<span class="math inline">\(\Z/6\Z\)</span> 是群”时默认的是加法。同一个集合换一种运算可能就不是群了：<span class="math inline">\(\{0,1,\dots,5\}\)</span> 在模 6 乘法下不是群。反过来，<span class="math inline">\((\Z/n\Z)^\times\)</span> 默认的是乘法，它在加法下不封闭（模 5 时 <span class="math inline">\(1+4=0\)</span> 不在里面）。所以写群时最好把运算一起写上，或者至少心里清楚是哪种运算。</p>
+</div>
+<h2 id="s6-8">6.3 子群、元素的阶与循环群</h2>
+<h3 id="s6-9">子群</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（子群）</span></div>
+<p>群 <span class="math inline">\(G\)</span> 的子集 <span class="math inline">\(H\)</span> 如果在 <span class="math inline">\(G\)</span> 的同一运算下自己也构成群，就称 <span class="math inline">\(H\)</span> 是 <span class="math inline">\(G\)</span> 的<strong>子群</strong>（subgroup），记作 <span class="math inline">\(H\le G\)</span>。等价地：<span class="math inline">\(H\)</span> 非空，且对任意 <span class="math inline">\(a,b\in H\)</span> 有 <span class="math inline">\(ab\in H\)</span>、<span class="math inline">\(a^{-1}\in H\)</span>。</p>
+</div>
+<p>结合律在子集里自动成立，所以只要检查封闭性和逆元；单位元则由 <span class="math inline">\(a\in H\Rightarrow a^{-1}\in H\Rightarrow aa^{-1}=e\in H\)</span> 得到。对<strong>有限</strong>群还有更省事的判别法：非空子集 <span class="math inline">\(H\)</span> 只要对运算封闭就是子群。理由是：任取 <span class="math inline">\(a\in H\)</span>，序列 <span class="math inline">\(a,a^2,a^3,\dots\)</span> 都在有限集 <span class="math inline">\(H\)</span> 里，必有重复 <span class="math inline">\(a^i=a^j\)</span>（<span class="math inline">\(i&lt;j\)</span>），消去得 <span class="math inline">\(a^{j-i}=e\)</span>，于是 <span class="math inline">\(e\in H\)</span>，而 <span class="math inline">\(a^{-1}=a^{j-i-1}\in H\)</span>。</p>
+<p>例子：<span class="math inline">\(\Z\)</span> 里所有偶数组成子群 <span class="math inline">\(2\Z\)</span>；一般地 <span class="math inline">\(n\Z=\{nk:k\in\Z\}\)</span> 是 <span class="math inline">\(\Z\)</span> 的子群。<span class="math inline">\((\Z/7\Z)^\times\)</span> 里 <span class="math inline">\(\{1,2,4\}\)</span> 是子群（<span class="math inline">\(2\cdot4=8\equiv1\)</span>，<span class="math inline">\(4\cdot4=16\equiv2\)</span>，<span class="math inline">\(2\cdot 2=4\)</span>，封闭），<span class="math inline">\(\{1,6\}\)</span> 也是子群（<span class="math inline">\(6\cdot6\equiv1\)</span>）。<span class="math inline">\(\mu_4=\{\pm1,\pm i\}\)</span> 是 <span class="math inline">\(\mu_{8}\)</span> 的子群；一般地，当 <span class="math inline">\(d\mid n\)</span> 时 <span class="math inline">\(\mu_d\le\mu_n\)</span>。</p>
+<h3 id="s6-10">元素的阶</h3>
+<p>先看一个例子：模 7 时，<span class="math inline">\(2\)</span> 的幂依次是 <span class="math inline">\(2,4,1,2,4,1,\dots\)</span>，三步一循环；而 <span class="math inline">\(3\)</span> 的幂是 <span class="math inline">\(3,2,6,4,5,1,\dots\)</span>，六步一循环。“几步回到 1”是元素最重要的数值特征。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（元素的阶）</span></div>
+<p>设 <span class="math inline">\(a\)</span> 是群 <span class="math inline">\(G\)</span> 的元素。使 <span class="math inline">\(a^k=e\)</span> 的最小正整数 <span class="math inline">\(k\)</span> 称为 <span class="math inline">\(a\)</span> 的<strong>阶</strong>（order），记作 <span class="math inline">\(\operatorname{ord}(a)\)</span>。如果不存在这样的正整数，就说 <span class="math inline">\(a\)</span> 的阶是无穷。在 <span class="math inline">\((\Z/n\Z)^\times\)</span> 中，<span class="math inline">\(a\)</span> 的阶也叫 <span class="math inline">\(a\)</span> <strong>模 <span class="math inline">\(n\)</span> 的阶</strong>，记作 <span class="math inline">\(\operatorname{ord}_n(a)\)</span>：它是使 <span class="math inline">\(a^k\equiv1\pmod n\)</span> 的最小正整数 <span class="math inline">\(k\)</span>。</p>
+</div>
+<p>在有限群里每个元素的阶都有限（上面判别法的论证已经说明 <span class="math inline">\(a^{j-i}=e\)</span>）。下表是模 7 和模 13 时各元素的阶，你可以用下面的“幂的轨道”演示逐个验证。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(a\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{ord}_7(a)\)</span></td>
+<td>1</td>
+<td>3</td>
+<td>6</td>
+<td>3</td>
+<td>6</td>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\operatorname{ord}_{13}(a)\)</span></td>
+<td>1</td>
+<td>12</td>
+<td>3</td>
+<td>6</td>
+<td>4</td>
+<td>12</td>
+<td>12</td>
+<td>4</td>
+<td>3</td>
+<td>6</td>
+<td>12</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>请先观察一下：模 7 的阶都整除 6，模 13 的阶都整除 12。这不是巧合，6.4 节会证明它。在此之前，先记下关于阶的两个基本引理，它们会反复使用。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（阶的基本性质）</span></div>
+<p>设 <span class="math inline">\(a\in G\)</span>，<span class="math inline">\(\operatorname{ord}(a)=d&lt;\infty\)</span>。</p>
+<p>（1）对整数 <span class="math inline">\(m\)</span>，<span class="math inline">\(a^m=e\)</span> 当且仅当 <span class="math inline">\(d\mid m\)</span>。特别地，<span class="math inline">\(a^m=a^{m&#39;}\)</span> 当且仅当 <span class="math inline">\(m\equiv m&#39;\pmod d\)</span>。</p>
+<p>（2）对整数 <span class="math inline">\(k\)</span>，<span class="math inline">\(\operatorname{ord}(a^k)=\dfrac{d}{\gcd(k,d)}\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（1）若 <span class="math inline">\(d\mid m\)</span>，写 <span class="math inline">\(m=dq\)</span>，则 <span class="math inline">\(a^m=(a^d)^q=e\)</span>。反之设 <span class="math inline">\(a^m=e\)</span>。做带余除法 <span class="math inline">\(m=dq+r\)</span>，<span class="math inline">\(0\le r&lt;d\)</span>，则 <span class="math inline">\(a^r=a^m(a^d)^{-q}=e\)</span>。由于 <span class="math inline">\(d\)</span> 是使 <span class="math inline">\(a^k=e\)</span> 的最小正整数，而 <span class="math inline">\(0\le r&lt;d\)</span>，只能 <span class="math inline">\(r=0\)</span>，即 <span class="math inline">\(d\mid m\)</span>。后半句：<span class="math inline">\(a^m=a^{m&#39;}\iff a^{m-m&#39;}=e\iff d\mid m-m&#39;\)</span>。</p>
+<p>（2）记 <span class="math inline">\(g=\gcd(k,d)\)</span>。由（1），<span class="math inline">\((a^k)^m=e\iff d\mid km\iff \dfrac dg\mid \dfrac kg m\)</span>。因为 <span class="math inline">\(\dfrac dg\)</span> 与 <span class="math inline">\(\dfrac kg\)</span> 互素，最后一条等价于 <span class="math inline">\(\dfrac dg\mid m\)</span>（第 5 章 5.4 节 Euclid 引理的推广：若 <span class="math inline">\(a\mid bc\)</span> 且 <span class="math inline">\(\gcd(a,b)=1\)</span>，则 <span class="math inline">\(a\mid c\)</span>）。所以使 <span class="math inline">\((a^k)^m=e\)</span> 的最小正整数 <span class="math inline">\(m\)</span> 是 <span class="math inline">\(d/g\)</span>。</p>
+</div>
+<p>验证一下：模 13 时 <span class="math inline">\(\operatorname{ord}(2)=12\)</span>，于是 <span class="math inline">\(\operatorname{ord}(2^3)=12/\gcd(3,12)=4\)</span>。而 <span class="math inline">\(2^3=8\)</span>，上表里 <span class="math inline">\(\operatorname{ord}_{13}(8)=4\)</span>，吻合。</p>
+<h3 id="s6-11">循环群与生成元</h3>
+<p>给定 <span class="math inline">\(a\in G\)</span>，所有幂 <span class="math inline">\(\{a^k:k\in\Z\}\)</span> 组成一个子群（<span class="math inline">\(a^ka^l=a^{k+l}\)</span>，<span class="math inline">\((a^k)^{-1}=a^{-k}\)</span>），叫做由 <span class="math inline">\(a\)</span> <strong>生成的子群</strong>，记作 <span class="math inline">\(\langle a\rangle\)</span>。若 <span class="math inline">\(\operatorname{ord}(a)=d\)</span> 有限，由引理（1），<span class="math inline">\(a^k\)</span> 只取决于 <span class="math inline">\(k\bmod d\)</span>，于是 <span class="math display">\[\langle a\rangle=\{e,a,a^2,\dots,a^{d-1}\},\]</span> 而且这 <span class="math inline">\(d\)</span> 个元素两两不同（若 <span class="math inline">\(a^i=a^j\)</span>，<span class="math inline">\(0\le i&lt;j&lt;d\)</span>，则 <span class="math inline">\(d\mid j-i\)</span>，矛盾）。<strong>所以元素的阶等于它生成的子群的阶</strong>：<span class="math inline">\(|\langle a\rangle|=\operatorname{ord}(a)\)</span>。这句话是把“阶”这两个用法统一起来的桥梁。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（循环群）</span></div>
+<p>如果存在 <span class="math inline">\(g\in G\)</span> 使得 <span class="math inline">\(G=\langle g\rangle\)</span>，就称 <span class="math inline">\(G\)</span> 是<strong>循环群</strong>（cyclic group），<span class="math inline">\(g\)</span> 称为 <span class="math inline">\(G\)</span> 的一个<strong>生成元</strong>（generator）。<span class="math inline">\(n\)</span> 阶循环群常抽象地记作 <span class="math inline">\(C_n\)</span>。</p>
+</div>
+<p><span class="math inline">\(n\)</span> 阶群 <span class="math inline">\(G\)</span> 是循环群，当且仅当它有一个 <span class="math inline">\(n\)</span> 阶元素。循环群一定是交换群，因为 <span class="math inline">\(g^kg^l=g^{k+l}=g^lg^k\)</span>。</p>
+<p>例子：</p>
+<ul>
+<li><span class="math inline">\((\Z,+)\)</span> 是无限循环群，生成元是 <span class="math inline">\(1\)</span>（也可以是 <span class="math inline">\(-1\)</span>）：每个整数都是 <span class="math inline">\(1\)</span> 的若干倍。</li>
+<li><span class="math inline">\((\Z/n\Z,+)\)</span> 是 <span class="math inline">\(n\)</span> 阶循环群，生成元是 <span class="math inline">\(\bar1\)</span>。</li>
+<li><span class="math inline">\(\mu_n\)</span> 是 <span class="math inline">\(n\)</span> 阶循环群，生成元是 <span class="math inline">\(\zeta=e^{2\pi i/n}\)</span>。</li>
+<li><span class="math inline">\((\Z/7\Z)^\times=\langle 3\rangle\)</span>：<span class="math inline">\(3^1,\dots,3^6\)</span> 依次是 <span class="math inline">\(3,2,6,4,5,1\)</span>，跑遍了全部 6 个元素。而 <span class="math inline">\(\langle2\rangle=\{1,2,4\}\)</span> 只是一个 3 阶子群。</li>
+<li><span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}\)</span> <strong>不是</strong>循环群：<span class="math inline">\(3^2=9\equiv1\)</span>，<span class="math inline">\(5^2=25\equiv1\)</span>，<span class="math inline">\(7^2=49\equiv1\)</span>，每个元素的阶都 <span class="math inline">\(\le2\)</span>，没有 4 阶元。</li>
+</ul>
+<figure>
+<svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<defs><marker id="ch6ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2620c"/></marker></defs> <circle cx="130" cy="115" r="85" fill="none" stroke="#bbb" stroke-width="1"/> <line x1="198.9" y1="72.7" x2="210.0" y2="121.2" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="195.9" y="104.0" font-size="10" fill="#8a3b12" text-anchor="middle">1</text> <line x1="203.0" y1="138.7" x2="104.8" y2="185.9" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="149.1" y="158.6" font-size="10" fill="#8a3b12" text-anchor="middle">2</text> <line x1="100.0" y1="183.0" x2="188.4" y2="72.2" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="151.8" y="136.4" font-size="10" fill="#8a3b12" text-anchor="middle">3</text> <circle cx="130.0" cy="30.0" r="10" fill="#eee" stroke="#1f2328" stroke-width="1"/> <text x="130.0" y="34.0" font-size="11" fill="#aaa" text-anchor="middle">0</text> <circle cx="196.5" cy="62.0" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="196.5" y="66.0" font-size="11" fill="#fff" text-anchor="middle">1</text> <circle cx="212.9" cy="133.9" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="212.9" y="137.9" font-size="11" fill="#fff" text-anchor="middle">2</text> <circle cx="166.9" cy="191.6" r="10" fill="#fff" stroke="#1f2328" stroke-width="1"/> <text x="166.9" y="195.6" font-size="11" fill="#888" text-anchor="middle">3</text> <circle cx="93.1" cy="191.6" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="93.1" y="195.6" font-size="11" fill="#fff" text-anchor="middle">4</text> <circle cx="47.1" cy="133.9" r="10" fill="#fff" stroke="#1f2328" stroke-width="1"/> <text x="47.1" y="137.9" font-size="11" fill="#888" text-anchor="middle">5</text> <circle cx="63.5" cy="62.0" r="10" fill="#fff" stroke="#1f2328" stroke-width="1"/> <text x="63.5" y="66.0" font-size="11" fill="#888" text-anchor="middle">6</text> <text x="130" y="230" font-size="13" text-anchor="middle" fill="#1f2328">a = 2：2→4→1，阶 3</text> <circle cx="390" cy="115" r="85" fill="none" stroke="#bbb" stroke-width="1"/> <line x1="454.0" y1="72.7" x2="429.8" y2="178.9" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="432.9" y="128.8" font-size="10" fill="#8a3b12" text-anchor="middle">1</text> <line x1="433.7" y1="183.0" x2="464.8" y2="144.1" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="456.9" y="172.4" font-size="10" fill="#8a3b12" text-anchor="middle">2</text> <line x1="463.0" y1="129.1" x2="335.3" y2="67.6" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="402.1" y="93.9" font-size="10" fill="#8a3b12" text-anchor="middle">3</text> <line x1="326.0" y1="72.7" x2="350.2" y2="178.9" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="329.6" y="132.8" font-size="10" fill="#8a3b12" text-anchor="middle">4</text> <line x1="346.3" y1="183.0" x2="315.2" y2="144.1" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="337.2" y="161.1" font-size="10" fill="#8a3b12" text-anchor="middle">5</text> <line x1="317.0" y1="129.1" x2="444.7" y2="67.6" stroke="#c2620c" stroke-width="2" marker-end="url(#ch6ah)"/> <text x="385.7" y="110.1" font-size="10" fill="#8a3b12" text-anchor="middle">6</text> <circle cx="390.0" cy="30.0" r="10" fill="#eee" stroke="#1f2328" stroke-width="1"/> <text x="390.0" y="34.0" font-size="11" fill="#aaa" text-anchor="middle">0</text> <circle cx="456.5" cy="62.0" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="456.5" y="66.0" font-size="11" fill="#fff" text-anchor="middle">1</text> <circle cx="472.9" cy="133.9" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="472.9" y="137.9" font-size="11" fill="#fff" text-anchor="middle">2</text> <circle cx="426.9" cy="191.6" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="426.9" y="195.6" font-size="11" fill="#fff" text-anchor="middle">3</text> <circle cx="353.1" cy="191.6" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="353.1" y="195.6" font-size="11" fill="#fff" text-anchor="middle">4</text> <circle cx="307.1" cy="133.9" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="307.1" y="137.9" font-size="11" fill="#fff" text-anchor="middle">5</text> <circle cx="323.5" cy="62.0" r="10" fill="#1f2328" stroke="#1f2328" stroke-width="1"/> <text x="323.5" y="66.0" font-size="11" fill="#fff" text-anchor="middle">6</text> <text x="390" y="230" font-size="13" text-anchor="middle" fill="#1f2328">a = 3：3→2→6→4→5→1，阶 6</text>
+</svg>
+<figcaption>
+图 6.1 模 7 的幂轨道。从 1 出发，每一步乘以 a，箭头上的数字是步数。2 只走到一半就回到 1；3 走遍全部 6 个非零剩余类，是原根。
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch06-orbit"><div class="wcap">交互演示：幂的轨道：选素数 p 和底数 a，看 a, a², a³, … 在圆周上怎样跳回 1，读出 a 的阶，找出原根<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>试着在演示里选 <span class="math inline">\(p=13\)</span>，把 <span class="math inline">\(a\)</span> 从 2 拖到 12：你会看到阶只可能是 <span class="math inline">\(1,2,3,4,6,12\)</span>，正好是 12 的因数；走遍全部 12 个点的 <span class="math inline">\(a\)</span>（标为原根）恰好有 4 个：<span class="math inline">\(2,6,7,11\)</span>。</p>
+<h3 id="s6-12"><span class="math inline">\((\Z/n\Z,+)\)</span> 的生成元</h3>
+<p>在加法群 <span class="math inline">\(\Z/n\Z\)</span> 中，“<span class="math inline">\(a\)</span> 的 <span class="math inline">\(k\)</span> 次幂”写成 <span class="math inline">\(ka\)</span>。元素 <span class="math inline">\(\bar k\)</span> 什么时候是生成元？把引理（2） 用到生成元 <span class="math inline">\(\bar1\)</span>（阶为 <span class="math inline">\(n\)</span>）上：<span class="math inline">\(\bar k=k\cdot\bar1\)</span>，所以 <span class="math display">\[\operatorname{ord}(\bar k)=\frac{n}{\gcd(k,n)}.\]</span> 于是 <span class="math inline">\(\bar k\)</span> 生成 <span class="math inline">\(\Z/n\Z\)</span> 当且仅当 <span class="math inline">\(\gcd(k,n)=1\)</span>。<span class="math inline">\(\Z/n\Z\)</span> 恰有 <span class="math inline">\(\varphi(n)\)</span> 个生成元。例如 <span class="math inline">\(\Z/12\Z\)</span> 的生成元是 <span class="math inline">\(1,5,7,11\)</span>；而 <span class="math inline">\(\bar 8\)</span> 的阶是 <span class="math inline">\(12/\gcd(8,12)=3\)</span>，它生成 <span class="math inline">\(\{0,8,4\}\)</span>。</p>
+<p>同样的推理对任何 <span class="math inline">\(n\)</span> 阶循环群 <span class="math inline">\(\langle g\rangle\)</span> 都成立：<span class="math inline">\(g^k\)</span> 是生成元当且仅当 <span class="math inline">\(\gcd(k,n)=1\)</span>；更一般地，对每个 <span class="math inline">\(d\mid n\)</span>，<span class="math inline">\(\langle g\rangle\)</span> 中阶恰为 <span class="math inline">\(d\)</span> 的元素有 <span class="math inline">\(\varphi(d)\)</span> 个。后一句的理由是：<span class="math inline">\(\operatorname{ord}(g^k)=d\)</span> 等价于 <span class="math inline">\(\gcd(k,n)=n/d\)</span>，即 <span class="math inline">\(k=(n/d)j\)</span> 且 <span class="math inline">\(\gcd(j,d)=1\)</span>，其中 <span class="math inline">\(0\le j&lt;d\)</span>，这样的 <span class="math inline">\(j\)</span> 恰有 <span class="math inline">\(\varphi(d)\)</span> 个。这个计数在 6.6 节证明原根存在时是关键一环。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（循环群的子群）</span></div>
+<p><span class="math inline">\(n\)</span> 阶循环群 <span class="math inline">\(G=\langle g\rangle\)</span> 的每个子群都是循环群；而且对 <span class="math inline">\(n\)</span> 的每个正因数 <span class="math inline">\(d\)</span>，<span class="math inline">\(G\)</span> 恰有一个 <span class="math inline">\(d\)</span> 阶子群，就是 <span class="math inline">\(\langle g^{n/d}\rangle\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(H\le G\)</span>。若 <span class="math inline">\(H=\{e\}\)</span>，它由 <span class="math inline">\(e\)</span> 生成。否则令 <span class="math inline">\(m\)</span> 是使 <span class="math inline">\(g^m\in H\)</span> 的最小正整数（存在，因为 <span class="math inline">\(g^n=e\in H\)</span>，而且 <span class="math inline">\(H\)</span> 里有某个 <span class="math inline">\(g^k\ne e\)</span>，连同 <span class="math inline">\(g^{-k}\)</span> 都在 <span class="math inline">\(H\)</span> 中）。对任意 <span class="math inline">\(g^k\in H\)</span>，写 <span class="math inline">\(k=mq+r\)</span>，<span class="math inline">\(0\le r&lt;m\)</span>，则 <span class="math inline">\(g^r=g^k(g^m)^{-q}\in H\)</span>，由 <span class="math inline">\(m\)</span> 的最小性 <span class="math inline">\(r=0\)</span>。所以 <span class="math inline">\(H=\langle g^m\rangle\)</span>。特别地 <span class="math inline">\(g^n=e\in H\)</span> 推出 <span class="math inline">\(m\mid n\)</span>，于是 <span class="math inline">\(|H|=\operatorname{ord}(g^m)=n/m\)</span>。这说明 <span class="math inline">\(d\)</span> 阶子群只能是 <span class="math inline">\(\langle g^{n/d}\rangle\)</span>；反过来 <span class="math inline">\(\langle g^{n/d}\rangle\)</span> 的阶确实是 <span class="math inline">\(d\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(\Z/12\Z\)</span> 的子群恰有 6 个，对应 12 的 6 个因数：<span class="math inline">\(\{0\}\)</span>，<span class="math inline">\(\langle6\rangle\)</span>，<span class="math inline">\(\langle4\rangle\)</span>，<span class="math inline">\(\langle3\rangle\)</span>，<span class="math inline">\(\langle2\rangle\)</span>，整个群。</p>
+<h2 id="s6-13">6.4 陪集与 Lagrange 定理</h2>
+<p>现在来解释“阶整除 <span class="math inline">\(p-1\)</span>”这个现象。关键想法是：用一个子群 <span class="math inline">\(H\)</span> 把整个群切成大小相同的若干块。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（陪集）</span></div>
+<p>设 <span class="math inline">\(H\le G\)</span>，<span class="math inline">\(a\in G\)</span>。集合 <span class="math display">\[aH=\{ah: h\in H\}\]</span> 称为 <span class="math inline">\(H\)</span> 的一个（左）<strong>陪集</strong>（coset）。加法记号下写作 <span class="math inline">\(a+H=\{a+h:h\in H\}\)</span>。</p>
+</div>
+<p>先看例子。在 <span class="math inline">\((\Z/13\Z)^\times\)</span> 中取 <span class="math inline">\(H=\langle3\rangle=\{1,3,9\}\)</span>，那么 <span class="math display">\[1H=\{1,3,9\},\quad 2H=\{2,6,5\},\quad 4H=\{4,12,10\},\quad 8H=\{8,11,7\}.\]</span> （例如 <span class="math inline">\(2\cdot9=18\equiv5\)</span>，<span class="math inline">\(8\cdot3=24\equiv11\)</span>。）这四块恰好把 12 个元素分完，没有重叠，每块 3 个。如果你再算 <span class="math inline">\(5H=\{5,15,45\}\equiv\{5,2,6\}\)</span>，会发现它就是 <span class="math inline">\(2H\)</span>，只是换了一个“代表元”。在加法群里更熟悉：<span class="math inline">\(\Z\)</span> 中 <span class="math inline">\(3\Z\)</span> 的陪集 <span class="math inline">\(0+3\Z,\ 1+3\Z,\ 2+3\Z\)</span> 就是模 3 的三个剩余类，所以“剩余类”本身就是陪集。</p>
+<figure>
+<svg viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<rect x="20" y="30" width="110" height="80" rx="8" fill="#1d4ed8" fill-opacity="0.12" stroke="#1d4ed8"/> <text x="75" y="22" font-size="12" text-anchor="middle" fill="#1d4ed8">1H</text> <circle cx="42" cy="70" r="13" fill="#fff" stroke="#1d4ed8"/> <text x="42" y="75" font-size="13" text-anchor="middle" fill="#1f2328">1</text> <circle cx="75" cy="70" r="13" fill="#fff" stroke="#1d4ed8"/> <text x="75" y="75" font-size="13" text-anchor="middle" fill="#1f2328">3</text> <circle cx="108" cy="70" r="13" fill="#fff" stroke="#1d4ed8"/> <text x="108" y="75" font-size="13" text-anchor="middle" fill="#1f2328">9</text> <rect x="145" y="30" width="110" height="80" rx="8" fill="#2f8f46" fill-opacity="0.12" stroke="#2f8f46"/> <text x="200" y="22" font-size="12" text-anchor="middle" fill="#2f8f46">2H</text> <circle cx="167" cy="70" r="13" fill="#fff" stroke="#2f8f46"/> <text x="167" y="75" font-size="13" text-anchor="middle" fill="#1f2328">2</text> <circle cx="200" cy="70" r="13" fill="#fff" stroke="#2f8f46"/> <text x="200" y="75" font-size="13" text-anchor="middle" fill="#1f2328">6</text> <circle cx="233" cy="70" r="13" fill="#fff" stroke="#2f8f46"/> <text x="233" y="75" font-size="13" text-anchor="middle" fill="#1f2328">5</text> <rect x="270" y="30" width="110" height="80" rx="8" fill="#c2620c" fill-opacity="0.12" stroke="#c2620c"/> <text x="325" y="22" font-size="12" text-anchor="middle" fill="#c2620c">4H</text> <circle cx="292" cy="70" r="13" fill="#fff" stroke="#c2620c"/> <text x="292" y="75" font-size="13" text-anchor="middle" fill="#1f2328">4</text> <circle cx="325" cy="70" r="13" fill="#fff" stroke="#c2620c"/> <text x="325" y="75" font-size="13" text-anchor="middle" fill="#1f2328">12</text> <circle cx="358" cy="70" r="13" fill="#fff" stroke="#c2620c"/> <text x="358" y="75" font-size="13" text-anchor="middle" fill="#1f2328">10</text> <rect x="395" y="30" width="110" height="80" rx="8" fill="#8a3b12" fill-opacity="0.12" stroke="#8a3b12"/> <text x="450" y="22" font-size="12" text-anchor="middle" fill="#8a3b12">8H</text> <circle cx="417" cy="70" r="13" fill="#fff" stroke="#8a3b12"/> <text x="417" y="75" font-size="13" text-anchor="middle" fill="#1f2328">8</text> <circle cx="450" cy="70" r="13" fill="#fff" stroke="#8a3b12"/> <text x="450" y="75" font-size="13" text-anchor="middle" fill="#1f2328">11</text> <circle cx="483" cy="70" r="13" fill="#fff" stroke="#8a3b12"/> <text x="483" y="75" font-size="13" text-anchor="middle" fill="#1f2328">7</text> <text x="260" y="145" font-size="12" text-anchor="middle" fill="#1f2328">H = {1, 3, 9}，四个陪集两两不交、大小都是 3，拼满 12 个元素：12 = 4 × 3</text>
+</svg>
+<figcaption>
+图 6.2 (ℤ/13ℤ)ˣ 被子群 H = ⟨3⟩ 的陪集切成 4 块。
+</figcaption>
+</figure>
+<p>这个例子里的三个现象（块大小相同、两块要么相同要么不交、所有块拼满全群）对一般的群都成立。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（陪集的性质）</span></div>
+<p>设 <span class="math inline">\(H\)</span> 是有限群 <span class="math inline">\(G\)</span> 的子群。</p>
+<p>（1）每个陪集 <span class="math inline">\(aH\)</span> 的元素个数都等于 <span class="math inline">\(|H|\)</span>。</p>
+<p>（2）对任意 <span class="math inline">\(a,b\in G\)</span>，要么 <span class="math inline">\(aH=bH\)</span>，要么 <span class="math inline">\(aH\cap bH=\varnothing\)</span>。并且 <span class="math inline">\(aH=bH\iff a^{-1}b\in H\)</span>。</p>
+<p>（3）每个元素 <span class="math inline">\(a\)</span> 都在某个陪集里（就在 <span class="math inline">\(aH\)</span> 里，因为 <span class="math inline">\(a=ae\)</span>）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（1）映射 <span class="math inline">\(H\to aH\)</span>，<span class="math inline">\(h\mapsto ah\)</span> 是满射（由陪集的定义），也是单射（若 <span class="math inline">\(ah=ah&#39;\)</span>，消去律给出 <span class="math inline">\(h=h&#39;\)</span>）。所以 <span class="math inline">\(|aH|=|H|\)</span>。</p>
+<p>（2）设 <span class="math inline">\(aH\cap bH\)</span> 非空，取其中元素 <span class="math inline">\(c=ah_1=bh_2\)</span>，<span class="math inline">\(h_1,h_2\in H\)</span>。则 <span class="math inline">\(b=ah_1h_2^{-1}\)</span>，于是对任意 <span class="math inline">\(h\in H\)</span>，<span class="math inline">\(bh=a(h_1h_2^{-1}h)\in aH\)</span>（因为 <span class="math inline">\(h_1h_2^{-1}h\in H\)</span>），即 <span class="math inline">\(bH\subseteq aH\)</span>。对称地 <span class="math inline">\(aH\subseteq bH\)</span>，所以 <span class="math inline">\(aH=bH\)</span>。至于后半句：若 <span class="math inline">\(aH=bH\)</span>，则 <span class="math inline">\(b=be\in aH\)</span>，即 <span class="math inline">\(b=ah\)</span>，<span class="math inline">\(a^{-1}b=h\in H\)</span>；反之若 <span class="math inline">\(a^{-1}b=h\in H\)</span>，则 <span class="math inline">\(b=ah\in aH\cap bH\)</span>，由前半句 <span class="math inline">\(aH=bH\)</span>。</p>
+<p>（3）显然。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Lagrange 定理）</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是有限群，<span class="math inline">\(H\le G\)</span>。则 <span class="math inline">\(|H|\)</span> 整除 <span class="math inline">\(|G|\)</span>。更精确地，若 <span class="math inline">\(H\)</span> 的不同陪集共有 <span class="math inline">\(m\)</span> 个（<span class="math inline">\(m\)</span> 称为 <span class="math inline">\(H\)</span> 在 <span class="math inline">\(G\)</span> 中的<strong>指数</strong>（index），记作 <span class="math inline">\([G:H]\)</span>），则 <span class="math display">\[|G|=[G:H]\cdot|H|.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由引理（2）（3），<span class="math inline">\(G\)</span> 被 <span class="math inline">\(H\)</span> 的不同陪集分成互不相交的 <span class="math inline">\(m\)</span> 块，每个元素恰在一块中。由引理（1），每块有 <span class="math inline">\(|H|\)</span> 个元素。所以 <span class="math inline">\(|G|=m|H|\)</span>。</p>
+</div>
+<p>证明只有三行，力量却很大。例如它立刻告诉我们：<span class="math inline">\((\Z/13\Z)^\times\)</span>（12 阶）没有 5 阶子群，也没有 5 阶元素；一个素数阶的群，除了 <span class="math inline">\(\{e\}\)</span> 和它自己没有别的子群，并且任何非单位元都生成整个群，所以<strong>素数阶群一定是循环群</strong>。注意 Lagrange 定理对非交换群也成立，我们没有用到交换律。</p>
+<div class="box cor"><div class="bl">推论<span class="bt">（元素的阶整除群的阶）</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是 <span class="math inline">\(n\)</span> 阶有限群，<span class="math inline">\(a\in G\)</span>。则 <span class="math inline">\(\operatorname{ord}(a)\mid n\)</span>，从而 <span class="math inline">\(a^n=e\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(\operatorname{ord}(a)=|\langle a\rangle|\)</span>，而 <span class="math inline">\(\langle a\rangle\)</span> 是 <span class="math inline">\(G\)</span> 的子群，由 Lagrange 定理 <span class="math inline">\(|\langle a\rangle|\)</span> 整除 <span class="math inline">\(n\)</span>。再由阶的引理（1），<span class="math inline">\(a^n=e\)</span>。</p>
+</div>
+<p>这个推论让“求阶”变得省力：只需在群的阶的因数里找。例如求 <span class="math inline">\(2\)</span> 模 31 的阶：它必须整除 <span class="math inline">\(30\)</span>，候选是 <span class="math inline">\(1,2,3,5,6,10,15,30\)</span>。从小到大试：<span class="math inline">\(2^1,2^2,2^3\)</span> 都不是 1，而 <span class="math inline">\(2^5=32\equiv1\pmod{31}\)</span>，所以 <span class="math inline">\(\operatorname{ord}_{31}(2)=5\)</span>。不必去算 <span class="math inline">\(2^4\)</span>、<span class="math inline">\(2^7\)</span> 之类不可能的指数。</p>
+<p>把这个推论用到 <span class="math inline">\(G=(\Z/n\Z)^\times\)</span>（阶 <span class="math inline">\(\varphi(n)\)</span>）和 <span class="math inline">\(G=(\Z/p\Z)^\times\)</span>（阶 <span class="math inline">\(p-1\)</span>）上，就立刻得到数论里两个著名定理。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Euler 定理）</span></div>
+<p>若 <span class="math inline">\(\gcd(a,n)=1\)</span>，则 <span class="math inline">\(a^{\varphi(n)}\equiv1\pmod n\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Fermat 小定理）</span></div>
+<p>若 <span class="math inline">\(p\)</span> 是素数，<span class="math inline">\(p\nmid a\)</span>，则 <span class="math inline">\(a^{p-1}\equiv1\pmod p\)</span>。因此对所有整数 <span class="math inline">\(a\)</span>，<span class="math inline">\(a^p\equiv a\pmod p\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>Euler 定理：<span class="math inline">\(\bar a\in(\Z/n\Z)^\times\)</span>，这个群的阶是 <span class="math inline">\(\varphi(n)\)</span>，由推论 <span class="math inline">\(\bar a^{\varphi(n)}=\bar1\)</span>。Fermat 小定理是 <span class="math inline">\(n=p\)</span>、<span class="math inline">\(\varphi(p)=p-1\)</span> 的特例。后半句：<span class="math inline">\(p\nmid a\)</span> 时两边乘 <span class="math inline">\(a\)</span>；<span class="math inline">\(p\mid a\)</span> 时两边都 <span class="math inline">\(\equiv0\)</span>。</p>
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（不用群论的另一个证明）</span></div>
+<p>Fermat 小定理还有一个只用同余的经典证明，其实是 Lagrange 定理在这里的“展开版”，值得对照着看。设 <span class="math inline">\(p\nmid a\)</span>。考虑 <span class="math inline">\(p-1\)</span> 个数 <span class="math display">\[a\cdot1,\ a\cdot2,\ \dots,\ a\cdot(p-1)\pmod p.\]</span> 它们都不是 0，而且两两不同余（若 <span class="math inline">\(ai\equiv aj\)</span>，两边乘 <span class="math inline">\(a\)</span> 的逆元得 <span class="math inline">\(i\equiv j\)</span>，这就是消去律）。所以它们只是 <span class="math inline">\(1,2,\dots,p-1\)</span> 换了个顺序。把两组数分别乘起来： <span class="math display">\[a^{p-1}\cdot(p-1)!\equiv(p-1)!\pmod p,\]</span> 再消去与 <span class="math inline">\(p\)</span> 互素的 <span class="math inline">\((p-1)!\)</span>，得 <span class="math inline">\(a^{p-1}\equiv1\)</span>。用群的话说：“乘以 <span class="math inline">\(a\)</span>”是 <span class="math inline">\((\Z/p\Z)^\times\)</span> 到自身的一个一一对应。这个证明只对交换群有效（要把乘积重新排列），而 Lagrange 的陪集证明对任何有限群都成立。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（Fermat 小定理不能反过来用）</span></div>
+<p><span class="math inline">\(a^{n-1}\equiv1\pmod n\)</span> 并不能推出 <span class="math inline">\(n\)</span> 是素数。最小的反例是 <span class="math inline">\(n=341=11\cdot31\)</span>：可以算出 <span class="math inline">\(2^{340}\equiv1\pmod{341}\)</span>（理由：<span class="math inline">\(2^{10}=1024=3\cdot341+1\)</span>，所以 <span class="math inline">\(2^{340}=(2^{10})^{34}\equiv1\)</span>）。这样的合数叫做以 2 为底的<strong>伪素数</strong>。不过换一个底 <span class="math inline">\(3\)</span>，<span class="math inline">\(3^{340}\equiv56\pmod{341}\)</span>，就露馅了。Fermat 小定理是一个很好的“素性筛子”，但只是必要条件。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（用 Euler 定理降幂）</span></div>
+<p>（1）求 <span class="math inline">\(3^{100}\bmod 7\)</span>。由 Fermat，<span class="math inline">\(3^6\equiv1\)</span>；<span class="math inline">\(100=6\cdot16+4\)</span>，所以 <span class="math inline">\(3^{100}\equiv3^4=81\equiv4\pmod 7\)</span>。</p>
+<p>（2）求 <span class="math inline">\(7^{2026}\)</span> 的个位数。<span class="math inline">\(\varphi(10)=4\)</span>，<span class="math inline">\(\gcd(7,10)=1\)</span>，所以 <span class="math inline">\(7^4\equiv1\pmod{10}\)</span>；<span class="math inline">\(2026\equiv2\pmod 4\)</span>，故 <span class="math inline">\(7^{2026}\equiv7^2=49\equiv9\pmod{10}\)</span>，个位是 9。</p>
+<p>（3）求 <span class="math inline">\(2^{1000}\bmod 15\)</span>。<span class="math inline">\(\varphi(15)=8\)</span>，<span class="math inline">\(1000=8\cdot125\)</span>，所以 <span class="math inline">\(2^{1000}\equiv1\)</span>。其实 <span class="math inline">\(2^4=16\equiv1\pmod{15}\)</span> 已经成立：<span class="math inline">\(\operatorname{ord}_{15}(2)=4\)</span>，它是 <span class="math inline">\(\varphi(15)=8\)</span> 的真因数。Euler 定理给的指数不一定是最小的，但最小的那个（阶）一定整除它。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么阶必须整除群的阶）</span></div>
+<p>想象把群里的元素按“乘以 <span class="math inline">\(a\)</span>”连成箭头：<span class="math inline">\(x\to ax\)</span>。从单位元出发转一圈回到自己，要走 <span class="math inline">\(\operatorname{ord}(a)\)</span> 步；从任何别的元素 <span class="math inline">\(x\)</span> 出发也一样，因为 <span class="math inline">\(a^kx=x\iff a^k=e\)</span>。所以整个群被拆成若干个<strong>一样长</strong>的圈（从 <span class="math inline">\(x\)</span> 出发的圈是 <span class="math inline">\(\{a^kx\}\)</span>，在交换群里它就是陪集 <span class="math inline">\(x\langle a\rangle\)</span>），总人数自然是圈长的整数倍。下面的演示把这个画面画了出来。</p>
+</div>
+<div class="widget" data-wid="ch06-cosets"><div class="wcap">交互演示：Lagrange 定理：在 (ℤ/nℤ)ˣ 里选一个元素 a，看子群 ⟨a⟩ 的陪集怎样把整个群切成大小相同的块<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>在演示中，子群 <span class="math inline">\(\langle a\rangle\)</span> 和它的每个陪集各占一行，每行长度都等于 <span class="math inline">\(\operatorname{ord}(a)\)</span>，行数乘以行长等于 <span class="math inline">\(\varphi(n)\)</span>。对照图 6.2（<span class="math inline">\(n=13\)</span>，<span class="math inline">\(a=3\)</span>），也可以换成非循环的 <span class="math inline">\(n=15\)</span>、<span class="math inline">\(n=24\)</span> 看看。</p>
+<h3 id="s6-14">Wilson 定理</h3>
+<p>作为群论思想的又一次应用，我们证明一个漂亮的同余式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Wilson 定理）</span></div>
+<p>若 <span class="math inline">\(p\)</span> 是素数，则 <span class="math inline">\((p-1)!\equiv-1\pmod p\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(p=2\)</span> 时 <span class="math inline">\(1!=1\equiv-1\pmod2\)</span>，成立。设 <span class="math inline">\(p\)</span> 为奇素数。在 <span class="math inline">\((\Z/p\Z)^\times\)</span> 中，把每个元素和它的逆元配成一对。哪些元素和自己配对？<span class="math inline">\(a=a^{-1}\)</span> 即 <span class="math inline">\(a^2\equiv1\)</span>，即 <span class="math inline">\(p\mid(a-1)(a+1)\)</span>，由于 <span class="math inline">\(p\)</span> 是素数，<span class="math inline">\(a\equiv1\)</span> 或 <span class="math inline">\(a\equiv-1\)</span>。所以除了 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(p-1\)</span> 之外，其余 <span class="math inline">\(p-3\)</span> 个元素两两配成互逆的对，每对乘积为 1。于是 <span class="math display">\[(p-1)!\equiv 1\cdot(p-1)\cdot\underbrace{1\cdot1\cdots1}_{(p-3)/2\text{ 对}}\equiv-1\pmod p.\]</span></p>
+</div>
+<p>例如 <span class="math inline">\(p=7\)</span>：<span class="math inline">\(6!=720=7\cdot103-1\)</span>，确实 <span class="math inline">\(\equiv-1\)</span>；配对是 <span class="math inline">\(2\cdot4\equiv1\)</span>，<span class="math inline">\(3\cdot5\equiv1\)</span>，剩下 <span class="math inline">\(1\cdot6\equiv-1\)</span>。反过来，若 <span class="math inline">\(n&gt;1\)</span> 是合数，<span class="math inline">\((n-1)!\not\equiv-1\pmod n\)</span>（习题 9），所以 Wilson 定理其实刻画了素数，只是计算 <span class="math inline">\((n-1)!\)</span> 太慢，没有实用价值。</p>
+<h2 id="s6-15">6.5 同态与同构</h2>
+<h3 id="s6-16">同态</h3>
+<p>我们已经两次感觉到“两个群长得一样”：<span class="math inline">\(\mu_{12}\)</span> 里的旋转像钟表加法；模 7 的乘法群里，<span class="math inline">\(3\)</span> 的幂循环和 <span class="math inline">\(\Z/6\Z\)</span> 的加法一样。要把这种感觉说清楚，需要比较两个群的映射，而且这个映射要“尊重运算”。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（同态）</span></div>
+<p>设 <span class="math inline">\((G,*)\)</span>、<span class="math inline">\((G&#39;,\cdot)\)</span> 是两个群。映射 <span class="math inline">\(f:G\to G&#39;\)</span> 如果对所有 <span class="math inline">\(a,b\in G\)</span> 满足 <span class="math display">\[f(a*b)=f(a)\cdot f(b),\]</span> 就称 <span class="math inline">\(f\)</span> 是<strong>群同态</strong>（group homomorphism）。它的<strong>核</strong>（kernel）与<strong>像</strong>（image）分别是 <span class="math display">\[\ker f=\{a\in G: f(a)=e&#39;\},\qquad \operatorname{im} f=\{f(a): a\in G\}.\]</span></p>
+</div>
+<p>直白地说，同态就是“先运算再映射”等于“先映射再运算”。它有几个自动成立的性质：<span class="math inline">\(f(e)=e&#39;\)</span>（因为 <span class="math inline">\(f(e)=f(ee)=f(e)f(e)\)</span>，两边消去 <span class="math inline">\(f(e)\)</span>）；<span class="math inline">\(f(a^{-1})=f(a)^{-1}\)</span>（因为 <span class="math inline">\(f(a)f(a^{-1})=f(e)=e&#39;\)</span>）；从而 <span class="math inline">\(f(a^k)=f(a)^k\)</span> 对所有整数 <span class="math inline">\(k\)</span> 成立。核是 <span class="math inline">\(G\)</span> 的子群，像是 <span class="math inline">\(G&#39;\)</span> 的子群（直接验证封闭和逆元即可）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（同态的例子）</span></div>
+<ol type="1">
+<li><strong>指数函数</strong>。<span class="math inline">\(\exp:(\R,+)\to(\R_{&gt;0},\times)\)</span>，<span class="math inline">\(x\mapsto e^x\)</span>。高中学过的 <span class="math inline">\(e^{x+y}=e^xe^y\)</span> 恰好说明它是同态：左边的群用加法，右边的群用乘法，指数函数把加法翻译成乘法。它的核是 <span class="math inline">\(\{0\}\)</span>，像是全体正实数。它的反函数 <span class="math inline">\(\ln\)</span> 把乘法翻译回加法，这正是对数表（以及计算尺）能把乘法变成加法的原因。</li>
+<li><strong>模 <span class="math inline">\(n\)</span> 约化</strong>。<span class="math inline">\(\Z\to\Z/n\Z\)</span>，<span class="math inline">\(k\mapsto\bar k\)</span>。<span class="math inline">\(\overline{a+b}=\bar a+\bar b\)</span>，所以是同态。核是 <span class="math inline">\(n\Z\)</span>（被 <span class="math inline">\(n\)</span> 整除的数），像是整个 <span class="math inline">\(\Z/n\Z\)</span>。</li>
+<li><strong>转到单位根</strong>。<span class="math inline">\(\Z/n\Z\to\mu_n\)</span>，<span class="math inline">\(\bar k\mapsto e^{2\pi ik/n}\)</span>。首先要检查这个映射<strong>定义良好</strong>（well-defined）：若 <span class="math inline">\(\bar k=\bar l\)</span>，即 <span class="math inline">\(k=l+tn\)</span>，则 <span class="math inline">\(e^{2\pi ik/n}=e^{2\pi il/n}\cdot e^{2\pi i t}=e^{2\pi il/n}\)</span>，结果与代表元无关。同态性质就是 <span class="math inline">\(e^{2\pi i(k+l)/n}=e^{2\pi ik/n}e^{2\pi il/n}\)</span>。</li>
+<li><strong>立方映射</strong>。<span class="math inline">\((\Z/7\Z)^\times\to\{\pm1\}\)</span>，<span class="math inline">\(a\mapsto a^3\)</span>。由 Fermat 小定理 <span class="math inline">\((a^3)^2=a^6\equiv1\)</span>，所以 <span class="math inline">\(a^3\equiv\pm1\)</span>（模素数时 <span class="math inline">\(x^2\equiv1\)</span> 只有 <span class="math inline">\(\pm1\)</span> 两个解）。交换群里 <span class="math inline">\((ab)^3=a^3b^3\)</span>，所以它是同态。逐个计算：<span class="math inline">\(1^3=1\)</span>，<span class="math inline">\(2^3=8\equiv1\)</span>，<span class="math inline">\(3^3=27\equiv-1\)</span>，<span class="math inline">\(4^3=64\equiv1\)</span>，<span class="math inline">\(5^3=125\equiv-1\)</span>，<span class="math inline">\(6^3\equiv-1\)</span>。核是 <span class="math inline">\(\{1,2,4\}\)</span>，恰好是模 7 的平方数 <span class="math inline">\(\{1^2,2^2,3^2\}=\{1,4,2\}\)</span>。这是第 7 章 Euler 判别法的一个预演。</li>
+</ol>
+</div>
+<p>例 4 里核有 3 个元素，像有 2 个元素，<span class="math inline">\(3\times 2=6=|G|\)</span>。这是一般规律：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（核与像的计数）</span></div>
+<p>设 <span class="math inline">\(f:G\to G&#39;\)</span> 是有限群的同态，<span class="math inline">\(K=\ker f\)</span>。则对 <span class="math inline">\(a,b\in G\)</span>，<span class="math inline">\(f(a)=f(b)\iff aK=bK\)</span>。因此 <span class="math inline">\(|G|=|\ker f|\cdot|\operatorname{im} f|\)</span>。特别地，<span class="math inline">\(f\)</span> 是单射当且仅当 <span class="math inline">\(\ker f=\{e\}\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(f(a)=f(b)\iff f(a)^{-1}f(b)=e&#39;\iff f(a^{-1}b)=e&#39;\iff a^{-1}b\in K\iff aK=bK\)</span>（最后一步用了陪集引理（2））。所以像中的元素与 <span class="math inline">\(K\)</span> 的陪集一一对应，<span class="math inline">\(|\operatorname{im}f|=[G:K]=|G|/|K|\)</span>（Lagrange 定理）。<span class="math inline">\(f\)</span> 单射等价于每个陪集只有一个元素，即 <span class="math inline">\(|K|=1\)</span>。</p>
+</div>
+<h3 id="s6-17">同构</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（同构）</span></div>
+<p>既是单射又是满射（即一一对应）的同态称为<strong>同构</strong>（isomorphism）。若存在 <span class="math inline">\(G\)</span> 到 <span class="math inline">\(G&#39;\)</span> 的同构，就说 <span class="math inline">\(G\)</span> 与 <span class="math inline">\(G&#39;\)</span> <strong>同构</strong>，记作 <span class="math inline">\(G\cong G&#39;\)</span>。</p>
+</div>
+<p>同构的逆映射也是同态（读者可自行验证），所以同构是对称的关系。两个同构的群，只是元素的“名字”和运算的“写法”不同，一切只依赖群运算的性质（阶、子群、是否交换、是否循环……）都完全相同。上面的例子告诉我们：</p>
+<ul>
+<li><span class="math inline">\(\exp\)</span> 是 <span class="math inline">\((\R,+)\cong(\R_{&gt;0},\times)\)</span> 的同构；</li>
+<li><span class="math inline">\(\bar k\mapsto e^{2\pi ik/n}\)</span> 是 <span class="math inline">\(\Z/n\Z\cong\mu_n\)</span> 的同构（满射显然；核是 <span class="math inline">\(\{\bar k: e^{2\pi ik/n}=1\}=\{\bar0\}\)</span>，所以单射）。</li>
+</ul>
+<p>更一般地，<strong>任何两个 <span class="math inline">\(n\)</span> 阶循环群都同构</strong>：若 <span class="math inline">\(G=\langle g\rangle\)</span> 是 <span class="math inline">\(n\)</span> 阶循环群，则 <span class="math inline">\(\Z/n\Z\to G\)</span>，<span class="math inline">\(\bar k\mapsto g^k\)</span> 定义良好（由阶的引理（1），<span class="math inline">\(g^k\)</span> 只依赖于 <span class="math inline">\(k\bmod n\)</span>），是同态（<span class="math inline">\(g^{k+l}=g^kg^l\)</span>），满射，且两边元素个数相同，所以是同构。这就是为什么我们可以说“<strong>那个</strong>” <span class="math inline">\(n\)</span> 阶循环群 <span class="math inline">\(C_n\)</span>：<span class="math inline">\(\Z/n\Z\)</span>、<span class="math inline">\(\mu_n\)</span>、<span class="math inline">\((\Z/7\Z)^\times\)</span>（当 <span class="math inline">\(n=6\)</span> 时）都是它的不同化身。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（同构就是改名字）</span></div>
+<p>拿 <span class="math inline">\((\Z/7\Z)^\times\)</span> 和 <span class="math inline">\(\Z/6\Z\)</span> 来说。同构 <span class="math inline">\(\Z/6\Z\to(\Z/7\Z)^\times\)</span>，<span class="math inline">\(k\mapsto3^k\)</span>，把名字这样对换：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\Z/6\Z\)</span> 中的名字</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\((\Z/7\Z)^\times\)</span> 中的名字</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>6</td>
+<td>4</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>在左边算 <span class="math inline">\(2+3=5\)</span>，翻译过来就是右边的 <span class="math inline">\(2\times6=12\equiv5\)</span>；在左边 <span class="math inline">\(3\)</span> 的阶是 2（<span class="math inline">\(3+3=0\)</span>），翻译过来就是 <span class="math inline">\(6^2=36\equiv1\)</span>。两边的“运算表”在改名之后一模一样。图 6.3 右半边画的就是这件事。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（同阶不一定同构）</span></div>
+<p><span class="math inline">\(\Z/4\Z\)</span> 与 <span class="math inline">\((\Z/8\Z)^\times\)</span> 都是 4 阶交换群，但不同构：前者有 4 阶元 <span class="math inline">\(\bar1\)</span>，后者每个元素的阶都 <span class="math inline">\(\le2\)</span>。同构保持元素的阶（<span class="math inline">\(f(a)^k=e&#39;\iff f(a^k)=e&#39;\iff a^k=e\)</span>，最后一步用单射），所以不可能把一个 4 阶元送到一个阶 <span class="math inline">\(\le 2\)</span> 的元素。</p>
+</div>
+<h3 id="s6-18">直积</h3>
+<p>把两个群“并排放”可以造出新的群。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（直积）</span></div>
+<p>群 <span class="math inline">\(G\)</span> 与 <span class="math inline">\(H\)</span> 的<strong>直积</strong>（direct product）<span class="math inline">\(G\times H\)</span> 是所有有序对 <span class="math inline">\((g,h)\)</span>（<span class="math inline">\(g\in G\)</span>，<span class="math inline">\(h\in H\)</span>）组成的集合，运算按分量进行：<span class="math inline">\((g_1,h_1)(g_2,h_2)=(g_1g_2,\ h_1h_2)\)</span>。单位元是 <span class="math inline">\((e_G,e_H)\)</span>，逆元是 <span class="math inline">\((g^{-1},h^{-1})\)</span>。<span class="math inline">\(|G\times H|=|G|\cdot|H|\)</span>。</p>
+</div>
+<p><span class="math inline">\((g,h)\)</span> 的阶等于 <span class="math inline">\(\operatorname{lcm}(\operatorname{ord} g,\operatorname{ord} h)\)</span>：因为 <span class="math inline">\((g,h)^k=(e,e)\)</span> 当且仅当 <span class="math inline">\(\operatorname{ord}g\mid k\)</span> 且 <span class="math inline">\(\operatorname{ord}h\mid k\)</span>。由此得到加法版的中国剩余定理：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（循环群的直积）</span></div>
+<p><span class="math inline">\(C_m\times C_n\cong C_{mn}\)</span> 当且仅当 <span class="math inline">\(\gcd(m,n)=1\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(C_m\times C_n\)</span> 中元素的阶是 <span class="math inline">\(\operatorname{lcm}(\operatorname{ord}g,\operatorname{ord}h)\)</span>，它整除 <span class="math inline">\(\operatorname{lcm}(m,n)\)</span>。若 <span class="math inline">\(\gcd(m,n)=1\)</span>，取两个生成元组成的 <span class="math inline">\((g,h)\)</span>，阶是 <span class="math inline">\(\operatorname{lcm}(m,n)=mn\)</span>，于是 <span class="math inline">\(C_m\times C_n\)</span> 是 <span class="math inline">\(mn\)</span> 阶循环群。若 <span class="math inline">\(\gcd(m,n)&gt;1\)</span>，则 <span class="math inline">\(\operatorname{lcm}(m,n)&lt;mn\)</span>，所有元素的阶都小于 <span class="math inline">\(mn\)</span>，不是循环群。</p>
+</div>
+<p>例如 <span class="math inline">\(\Z/2\Z\times\Z/2\Z\)</span> 不是循环群（4 个元素，每个阶 <span class="math inline">\(\le2\)</span>），它和 <span class="math inline">\((\Z/8\Z)^\times\)</span> 同构：<span class="math inline">\(1\mapsto(0,0)\)</span>，<span class="math inline">\(3\mapsto(1,0)\)</span>，<span class="math inline">\(5\mapsto(0,1)\)</span>，<span class="math inline">\(7\mapsto(1,1)\)</span>（验证 <span class="math inline">\(3\cdot5=15\equiv7\)</span> 对应 <span class="math inline">\((1,0)+(0,1)=(1,1)\)</span>）。而 <span class="math inline">\(\Z/2\Z\times\Z/3\Z\cong\Z/6\Z\)</span>：用 <span class="math inline">\(\bar k\mapsto(k\bmod2,\ k\bmod3)\)</span> 就是同构，这就是中国剩余定理。</p>
+<h3 id="s6-19">中国剩余定理的群论版</h3>
+<p>第 5 章的中国剩余定理说：当 <span class="math inline">\(\gcd(m,n)=1\)</span> 时，同余方程组 <span class="math inline">\(x\equiv a\pmod m\)</span>，<span class="math inline">\(x\equiv b\pmod n\)</span> 模 <span class="math inline">\(mn\)</span> 有唯一解。用本章的语言，它说的是一个同构。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（中国剩余定理（乘法群版））</span></div>
+<p>若 <span class="math inline">\(\gcd(m,n)=1\)</span>，则映射 <span class="math display">\[\Phi:(\Z/mn\Z)^\times\to(\Z/m\Z)^\times\times(\Z/n\Z)^\times,\qquad a\bmod mn\ \mapsto\ (a\bmod m,\ a\bmod n)\]</span> 是群同构。特别地 <span class="math inline">\(\varphi(mn)=\varphi(m)\varphi(n)\)</span>（第 5 章 5.8 节用同一个对应证明过这一点；新内容是这个对应还保持乘法，是同态）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>定义良好且落在正确的地方</strong>：若 <span class="math inline">\(a\equiv a&#39;\pmod{mn}\)</span>，则模 <span class="math inline">\(m\)</span>、模 <span class="math inline">\(n\)</span> 也同余；若 <span class="math inline">\(\gcd(a,mn)=1\)</span>，则 <span class="math inline">\(\gcd(a,m)=\gcd(a,n)=1\)</span>。<strong>同态</strong>：<span class="math inline">\(ab\bmod m=(a\bmod m)(b\bmod m)\)</span>，模 <span class="math inline">\(n\)</span> 同理。<strong>单射</strong>：若 <span class="math inline">\(\Phi(a)=\Phi(1)\)</span>，即 <span class="math inline">\(a\equiv1\pmod m\)</span> 且 <span class="math inline">\(a\equiv1\pmod n\)</span>，则 <span class="math inline">\(m\mid a-1\)</span>、<span class="math inline">\(n\mid a-1\)</span>，而 <span class="math inline">\(m,n\)</span> 互素，故 <span class="math inline">\(mn\mid a-1\)</span>，核只有 <span class="math inline">\(\bar1\)</span>。<strong>满射</strong>：给定 <span class="math inline">\((\bar b,\bar c)\)</span>，<span class="math inline">\(\gcd(b,m)=\gcd(c,n)=1\)</span>，由中国剩余定理存在 <span class="math inline">\(a\)</span> 使 <span class="math inline">\(a\equiv b\pmod m\)</span>、<span class="math inline">\(a\equiv c\pmod n\)</span>，此时 <span class="math inline">\(\gcd(a,m)=\gcd(b,m)=1\)</span>，<span class="math inline">\(\gcd(a,n)=1\)</span>，故 <span class="math inline">\(\gcd(a,mn)=1\)</span>，<span class="math inline">\(a\in(\Z/mn\Z)^\times\)</span>。两边元素个数相等即得 <span class="math inline">\(\varphi(mn)=\varphi(m)\varphi(n)\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（拆开 (ℤ/15ℤ)ˣ）</span></div>
+<p><span class="math inline">\((\Z/15\Z)^\times\cong(\Z/3\Z)^\times\times(\Z/5\Z)^\times\cong C_2\times C_4\)</span>。所以 <span class="math inline">\((\Z/15\Z)^\times\)</span> 不是循环群（<span class="math inline">\(\gcd(2,4)=2\)</span>），它的元素最大阶是 <span class="math inline">\(\operatorname{lcm}(2,4)=4\)</span>。直接验证：1, 2, 4, 7, 8, 11, 13, 14 的阶分别是 1, 4, 2, 4, 4, 2, 4, 2，确实没有 8 阶元。例如 <span class="math inline">\(\Phi(7)=(7\bmod3,\ 7\bmod5)=(1,2)\)</span>，而 2 在 <span class="math inline">\((\Z/5\Z)^\times\)</span> 中阶为 4，所以 <span class="math inline">\(\operatorname{ord}_{15}(7)=\operatorname{lcm}(1,4)=4\)</span>。</p>
+</div>
+<h2 id="s6-20">6.6 原根：模素数的乘法群是循环群</h2>
+<p>我们看到 <span class="math inline">\((\Z/7\Z)^\times=\langle3\rangle\)</span>、<span class="math inline">\((\Z/13\Z)^\times=\langle2\rangle\)</span> 都是循环群，而 <span class="math inline">\((\Z/8\Z)^\times\)</span>、<span class="math inline">\((\Z/15\Z)^\times\)</span> 不是。本节的主定理是：<strong>模素数时总是循环的</strong>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（原根）</span></div>
+<p>若 <span class="math inline">\(g\)</span> 模 <span class="math inline">\(n\)</span> 的阶等于 <span class="math inline">\(\varphi(n)\)</span>，即 <span class="math inline">\(\bar g\)</span> 是 <span class="math inline">\((\Z/n\Z)^\times\)</span> 的生成元，就称 <span class="math inline">\(g\)</span> 是<strong>模 <span class="math inline">\(n\)</span> 的原根</strong>（primitive root）。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（原根存在定理）</span></div>
+<p>对每个素数 <span class="math inline">\(p\)</span>，<span class="math inline">\((\Z/p\Z)^\times\)</span> 是 <span class="math inline">\(p-1\)</span> 阶循环群；模 <span class="math inline">\(p\)</span> 的原根恰有 <span class="math inline">\(\varphi(p-1)\)</span> 个（在 <span class="math inline">\(1,\dots,p-1\)</span> 中）。</p>
+</div>
+<p>证明要两个工具：一个关于 <span class="math inline">\(\varphi\)</span> 的恒等式，一个关于多项式根的个数的引理。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（Gauss 恒等式（第 5 章 5.8 节））</span></div>
+<p>对每个正整数 <span class="math inline">\(n\)</span>，<span class="math inline">\(\displaystyle\sum_{d\mid n}\varphi(d)=n\)</span>，求和遍历 <span class="math inline">\(n\)</span> 的所有正因数。</p>
+</div>
+<p>第 5 章已经用“按 <span class="math inline">\(\gcd(k,n)\)</span> 分类”证明过它（验算 <span class="math inline">\(n=12\)</span>：<span class="math inline">\(1+1+2+2+2+4=12\)</span>）。用本章的语言还可以一句话看出来：<span class="math inline">\(C_n\)</span> 中每个元素的阶都是 <span class="math inline">\(n\)</span> 的某个因数 <span class="math inline">\(d\)</span>，而阶为 <span class="math inline">\(d\)</span> 的元素恰有 <span class="math inline">\(\varphi(d)\)</span> 个（6.3 节），把全体 <span class="math inline">\(n\)</span> 个元素按阶分类数一遍，就得到这个恒等式。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（模 p 多项式的根不超过次数（Lagrange））</span></div>
+<p>设 <span class="math inline">\(p\)</span> 是素数，<span class="math inline">\(f(x)=c_kx^k+\dots+c_1x+c_0\)</span> 是整系数多项式，且 <span class="math inline">\(p\nmid c_k\)</span>（<span class="math inline">\(k\ge0\)</span>）。则同余方程 <span class="math inline">\(f(x)\equiv0\pmod p\)</span> 在模 <span class="math inline">\(p\)</span> 意义下至多有 <span class="math inline">\(k\)</span> 个解。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对 <span class="math inline">\(k\)</span> 归纳。<span class="math inline">\(k=0\)</span> 时 <span class="math inline">\(f=c_0\)</span>，<span class="math inline">\(p\nmid c_0\)</span>，没有解，成立。</p>
+<p>设结论对 <span class="math inline">\(k-1\)</span> 次成立，考虑 <span class="math inline">\(k\)</span> 次的 <span class="math inline">\(f\)</span>。若 <span class="math inline">\(f(x)\equiv0\)</span> 无解，已经成立。否则取一个解 <span class="math inline">\(a\)</span>。用 <span class="math inline">\(x-a\)</span> 去除 <span class="math inline">\(f(x)\)</span>（除式首项系数为 1，所以整系数多项式的带余除法可以在整数里完成）： <span class="math display">\[f(x)=(x-a)g(x)+r,\]</span> 其中 <span class="math inline">\(g\)</span> 是整系数 <span class="math inline">\(k-1\)</span> 次多项式，首项系数仍是 <span class="math inline">\(c_k\)</span>，<span class="math inline">\(r\)</span> 是整数。代入 <span class="math inline">\(x=a\)</span> 得 <span class="math inline">\(r=f(a)\equiv0\pmod p\)</span>。现在设 <span class="math inline">\(b\)</span> 是 <span class="math inline">\(f\)</span> 的另一个解，<span class="math inline">\(b\not\equiv a\)</span>。则 <span class="math display">\[0\equiv f(b)\equiv(b-a)g(b)\pmod p.\]</span> <span class="math inline">\(p\)</span> 是素数且 <span class="math inline">\(p\nmid b-a\)</span>，由 Euclid 引理 <span class="math inline">\(p\mid g(b)\)</span>。所以 <span class="math inline">\(f\)</span> 的除 <span class="math inline">\(a\)</span> 以外的每个解都是 <span class="math inline">\(g\)</span> 的解；由归纳假设 <span class="math inline">\(g\)</span> 至多 <span class="math inline">\(k-1\)</span> 个解，于是 <span class="math inline">\(f\)</span> 至多 <span class="math inline">\(1+(k-1)=k\)</span> 个解。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（模合数时不成立）</span></div>
+<p>“素数”这个条件不能去掉。模 8 时 <span class="math inline">\(x^2-1\equiv0\)</span> 有 4 个解：<span class="math inline">\(1,3,5,7\)</span>。证明在哪一步失效了？在“<span class="math inline">\(p\mid(b-a)g(b)\)</span> 且 <span class="math inline">\(p\nmid b-a\)</span> 推出 <span class="math inline">\(p\mid g(b)\)</span>”这一步：模 8 时 <span class="math inline">\((3-1)(3+1)=8\equiv0\)</span>，但两个因子都不是 0。这正是 <span class="math inline">\((\Z/8\Z)^\times\)</span> 不循环的根源。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（原根存在定理的证明）</span></div>
+<p>记 <span class="math inline">\(n=p-1=|(\Z/p\Z)^\times|\)</span>。由 Lagrange 定理的推论，每个元素的阶都是 <span class="math inline">\(n\)</span> 的因数。对每个 <span class="math inline">\(d\mid n\)</span>，令 <span class="math inline">\(\psi(d)\)</span> 为 <span class="math inline">\((\Z/p\Z)^\times\)</span> 中阶恰为 <span class="math inline">\(d\)</span> 的元素个数。则 <span class="math display">\[\sum_{d\mid n}\psi(d)=n.\tag{$*$}\]</span></p>
+<p><strong>断言：对每个 <span class="math inline">\(d\mid n\)</span>，<span class="math inline">\(\psi(d)\le\varphi(d)\)</span>。</strong> 若 <span class="math inline">\(\psi(d)=0\)</span>，显然。若 <span class="math inline">\(\psi(d)&gt;0\)</span>，取一个阶为 <span class="math inline">\(d\)</span> 的元素 <span class="math inline">\(a\)</span>。则 <span class="math inline">\(1,a,a^2,\dots,a^{d-1}\)</span> 是 <span class="math inline">\(d\)</span> 个互不相同的元素，而且每个都满足 <span class="math inline">\(x^d\equiv1\)</span>（因为 <span class="math inline">\((a^k)^d=(a^d)^k=1\)</span>）。由多项式根的引理，<span class="math inline">\(x^d-1\equiv0\)</span> 至多 <span class="math inline">\(d\)</span> 个解，所以它的解<strong>恰好就是</strong> <span class="math inline">\(\langle a\rangle\)</span> 中的这 <span class="math inline">\(d\)</span> 个元素。任何阶为 <span class="math inline">\(d\)</span> 的元素 <span class="math inline">\(b\)</span> 都满足 <span class="math inline">\(b^d=1\)</span>，因此 <span class="math inline">\(b\in\langle a\rangle\)</span>。而循环群 <span class="math inline">\(\langle a\rangle\)</span>（阶为 <span class="math inline">\(d\)</span>）中阶为 <span class="math inline">\(d\)</span> 的元素恰有 <span class="math inline">\(\varphi(d)\)</span> 个（6.3 节）。所以 <span class="math inline">\(\psi(d)=\varphi(d)\)</span>。</p>
+<p>综合起来，由 <span class="math inline">\((*)\)</span> 和 Gauss 恒等式， <span class="math display">\[n=\sum_{d\mid n}\psi(d)\le\sum_{d\mid n}\varphi(d)=n,\]</span> 中间只能处处取等号，即对每个 <span class="math inline">\(d\mid n\)</span> 都有 <span class="math inline">\(\psi(d)=\varphi(d)\)</span>。取 <span class="math inline">\(d=n\)</span>：阶为 <span class="math inline">\(p-1\)</span> 的元素恰有 <span class="math inline">\(\varphi(p-1)\ge1\)</span> 个。所以原根存在，且恰有 <span class="math inline">\(\varphi(p-1)\)</span> 个。</p>
+</div>
+<p>用模 13 来具体核对一下这个证明。<span class="math inline">\(p-1=12\)</span>，从 6.3 节的阶表数出各个阶出现的次数：</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶 <span class="math inline">\(d\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>6</th>
+<th>12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>阶为 <span class="math inline">\(d\)</span> 的元素</td>
+<td>1</td>
+<td>12</td>
+<td>3, 9</td>
+<td>5, 8</td>
+<td>4, 10</td>
+<td>2, 6, 7, 11</td>
+</tr>
+<tr class="even">
+<td>个数 <span class="math inline">\(\psi(d)\)</span></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\varphi(d)\)</span></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>两行完全相同，正如证明所说。而模 8 时（不是素数），4 个元素中阶为 2 的有 3 个，多于 <span class="math inline">\(\varphi(2)=1\)</span>，于是阶为 4 的元素就被“挤没了”。</p>
+<p>回顾一下证明的逻辑：阶为 <span class="math inline">\(d\)</span> 的元素要么一个都没有，要么恰好 <span class="math inline">\(\varphi(d)\)</span> 个；而总数 <span class="math inline">\(p-1\)</span> 刚好等于“每个 <span class="math inline">\(d\)</span> 都取满 <span class="math inline">\(\varphi(d)\)</span>”，所以没有哪个 <span class="math inline">\(d\)</span> 能缺席，包括 <span class="math inline">\(d=p-1\)</span>。这是一个漂亮的“数数挤压”论证。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（找原根：模 7、11、13）</span></div>
+<p>怎样检验 <span class="math inline">\(g\)</span> 是不是原根？不必算全部 <span class="math inline">\(p-1\)</span> 个幂。由于 <span class="math inline">\(\operatorname{ord}(g)\mid p-1\)</span>，若 <span class="math inline">\(\operatorname{ord}(g)&lt;p-1\)</span>，则它整除某个 <span class="math inline">\((p-1)/q\)</span>（<span class="math inline">\(q\)</span> 是 <span class="math inline">\(p-1\)</span> 的某个素因数）。所以：<strong><span class="math inline">\(g\)</span> 是模 <span class="math inline">\(p\)</span> 的原根，当且仅当对 <span class="math inline">\(p-1\)</span> 的每个素因数 <span class="math inline">\(q\)</span>，<span class="math inline">\(g^{(p-1)/q}\not\equiv1\pmod p\)</span>。</strong></p>
+<ul>
+<li><strong>模 7</strong>：<span class="math inline">\(p-1=6=2\cdot3\)</span>，检查 <span class="math inline">\(g^3\)</span> 与 <span class="math inline">\(g^2\)</span>。<span class="math inline">\(g=2\)</span>：<span class="math inline">\(2^3=8\equiv1\)</span>，不是。<span class="math inline">\(g=3\)</span>：<span class="math inline">\(3^3=27\equiv6\)</span>，<span class="math inline">\(3^2=9\equiv2\)</span>，都不是 1，所以 3 是原根。全部原根是 <span class="math inline">\(3,5\)</span>，共 <span class="math inline">\(\varphi(6)=2\)</span> 个。</li>
+<li><strong>模 11</strong>：<span class="math inline">\(p-1=10=2\cdot5\)</span>，检查 <span class="math inline">\(g^5\)</span> 与 <span class="math inline">\(g^2\)</span>。<span class="math inline">\(g=2\)</span>：<span class="math inline">\(2^5=32\equiv10\)</span>，<span class="math inline">\(2^2=4\)</span>，所以 2 是原根。其他原根是 <span class="math inline">\(2^k\)</span>，<span class="math inline">\(\gcd(k,10)=1\)</span>，即 <span class="math inline">\(2^1,2^3,2^7,2^9\equiv2,8,7,6\)</span>，共 <span class="math inline">\(\varphi(10)=4\)</span> 个：<span class="math inline">\(2,6,7,8\)</span>。</li>
+<li><strong>模 13</strong>：<span class="math inline">\(p-1=12=2^2\cdot3\)</span>，检查 <span class="math inline">\(g^6\)</span> 与 <span class="math inline">\(g^4\)</span>。<span class="math inline">\(g=2\)</span>：<span class="math inline">\(2^6=64\equiv12\)</span>，<span class="math inline">\(2^4=16\equiv3\)</span>，所以 2 是原根。全部原根是 <span class="math inline">\(2^k\)</span>，<span class="math inline">\(k\in\{1,5,7,11\}\)</span>：<span class="math inline">\(2,6,11,7\)</span>，即 <span class="math inline">\(\{2,6,7,11\}\)</span>。</li>
+</ul>
+</div>
+<p>已知一个原根 <span class="math inline">\(g\)</span> 时，由阶的引理（2），<span class="math inline">\(g^k\)</span> 是原根当且仅当 <span class="math inline">\(\gcd(k,p-1)=1\)</span>，这正是上面列出全部原根的方法。反过来问：固定一个整数，比如 2，它是多少个素数的原根？从上面看，2 是模 11、13 的原根，却不是模 7 的原根。在 60 以内，2 是原根的素数有 <span class="math inline">\(3,5,11,13,19,29,37,53,59\)</span>。Artin 在 1927 年猜想：只要 <span class="math inline">\(a\)</span> 不是 <span class="math inline">\(-1\)</span> 也不是完全平方数，<span class="math inline">\(a\)</span> 就是无穷多个素数的原根。这个猜想至今没有被无条件证明（对任何一个具体的 <span class="math inline">\(a\)</span>，比如 <span class="math inline">\(a=2\)</span>，都还没有）。Hooley 在 1967 年证明了它，但有一个前提：对每个无平方因子的正整数 <span class="math inline">\(k\)</span>，数域 <span class="math inline">\(\Q(\zeta_k,a^{1/k})\)</span>（<span class="math inline">\(\zeta_k=e^{2\pi i/k}\)</span>，这种域叫 Kummer 域）的 Dedekind <span class="math inline">\(\zeta\)</span> 函数满足广义黎曼猜想，即它的非平凡零点都在 <span class="math inline">\(\operatorname{Re}s=1/2\)</span> 上。Dedekind <span class="math inline">\(\zeta\)</span> 函数是 Riemann <span class="math inline">\(\zeta\)</span> 函数在数域上的推广，所以这是比“Dirichlet <span class="math inline">\(L\)</span> 函数的 GRH”更一般的一种假设。在这个假设下，Hooley 还证明了以 <span class="math inline">\(a\)</span> 为原根的素数占全体素数的一个确定的正比例【标准】。这是“GRH 一旦成立就能推出大量具体数论结果”的一个经典例子，也说明本章这些看似初等的对象离 GRH 并不远。</p>
+<p>目前没有已知的公式能直接写出模 <span class="math inline">\(p\)</span> 的最小原根，但实践中它通常很小，逐个试很快就能找到。</p>
+<h2 id="s6-21">6.7 离散对数与既约剩余类群的结构</h2>
+<h3 id="s6-22">指标（离散对数）</h3>
+<p>有了原根 <span class="math inline">\(g\)</span>，<span class="math inline">\((\Z/p\Z)^\times\)</span> 的每个元素都能唯一地写成 <span class="math inline">\(g^k\)</span>，<span class="math inline">\(0\le k\le p-2\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（指标）</span></div>
+<p>设 <span class="math inline">\(g\)</span> 是模 <span class="math inline">\(p\)</span> 的原根，<span class="math inline">\(p\nmid a\)</span>。满足 <span class="math inline">\(g^k\equiv a\pmod p\)</span> 的 <span class="math inline">\(k\)</span>（作为模 <span class="math inline">\(p-1\)</span> 的剩余类）称为 <span class="math inline">\(a\)</span> 关于 <span class="math inline">\(g\)</span> 的<strong>指标</strong>（index）或<strong>离散对数</strong>（discrete logarithm），记作 <span class="math inline">\(\operatorname{ind}_g a\)</span>。</p>
+</div>
+<p>这就是 6.5 节的同构 <span class="math inline">\(\Z/(p-1)\Z\cong(\Z/p\Z)^\times\)</span>，<span class="math inline">\(k\mapsto g^k\)</span>，的逆映射。因为它是同态，它满足和对数一样的运算律： <span class="math display">\[\operatorname{ind}_g(ab)\equiv\operatorname{ind}_g a+\operatorname{ind}_g b,\qquad \operatorname{ind}_g(a^m)\equiv m\operatorname{ind}_g a\pmod{p-1}.\]</span> 它把模 <span class="math inline">\(p\)</span> 的乘法变成模 <span class="math inline">\(p-1\)</span> 的加法，地位完全等同于 <span class="math inline">\(\ln\)</span> 把乘法变成加法。下面是三张指标表（7 取 <span class="math inline">\(g=3\)</span>，11 与 13 取 <span class="math inline">\(g=2\)</span>）。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(a \bmod 7\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{ind}_3 a\)</span></td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(a\bmod 11\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{ind}_2 a\)</span></td>
+<td>0</td>
+<td>1</td>
+<td>8</td>
+<td>2</td>
+<td>4</td>
+<td>9</td>
+<td>7</td>
+<td>3</td>
+<td>6</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+<col style="width: 7%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(a\bmod 13\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+<th>11</th>
+<th>12</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{ind}_2 a\)</span></td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>2</td>
+<td>9</td>
+<td>5</td>
+<td>11</td>
+<td>3</td>
+<td>8</td>
+<td>10</td>
+<td>7</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>注意每张表里 <span class="math inline">\(-1\equiv p-1\)</span> 的指标都是 <span class="math inline">\((p-1)/2\)</span>：因为 <span class="math inline">\(g^{(p-1)/2}\)</span> 的平方是 1 而它本身不是 1，只能是 <span class="math inline">\(-1\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（用指标表计算）</span></div>
+<p>（1）模 13 计算 <span class="math inline">\(7\times11\)</span>：<span class="math inline">\(\operatorname{ind}7+\operatorname{ind}11=11+7=18\equiv6\pmod{12}\)</span>，而指标为 6 的是 12。确实 <span class="math inline">\(77=5\cdot13+12\)</span>。</p>
+<p>（2）解 <span class="math inline">\(x^3\equiv5\pmod{13}\)</span>。设 <span class="math inline">\(y=\operatorname{ind}_2x\)</span>，方程变成 <span class="math inline">\(3y\equiv\operatorname{ind}_2 5=9\pmod{12}\)</span>，即 <span class="math inline">\(y\equiv3\pmod 4\)</span>，<span class="math inline">\(y\in\{3,7,11\}\)</span>，对应 <span class="math inline">\(x\in\{8,11,7\}\)</span>。验算：<span class="math inline">\(8^3=512=39\cdot13+5\)</span>，<span class="math inline">\(11^3=1331=102\cdot13+5\)</span>，<span class="math inline">\(7^3=343=26\cdot13+5\)</span>。一个乘法同余方程变成了一个线性同余方程，后者第 5 章已经会解。</p>
+<p>（3）方程 <span class="math inline">\(x^3\equiv 2\pmod{13}\)</span> 有没有解？变成 <span class="math inline">\(3y\equiv1\pmod{12}\)</span>，左边是 3 的倍数而右边不是，模 12 无解。所以 2 不是模 13 的立方数。</p>
+</div>
+<p>例（2）（3） 背后的规律可以一次说清。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（k 次幂剩余的判别）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 是素数，<span class="math inline">\(p\nmid a\)</span>，<span class="math inline">\(k\ge1\)</span>，<span class="math inline">\(e=\gcd(k,p-1)\)</span>。则同余方程 <span class="math inline">\(x^k\equiv a\pmod p\)</span> 有解，当且仅当 <span class="math inline">\(a^{(p-1)/e}\equiv1\pmod p\)</span>；有解时恰有 <span class="math inline">\(e\)</span> 个解。特别地，模 <span class="math inline">\(p\)</span> 的非零 <span class="math inline">\(k\)</span> 次幂恰有 <span class="math inline">\((p-1)/e\)</span> 个。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>取原根 <span class="math inline">\(g\)</span>，记 <span class="math inline">\(y=\operatorname{ind}_gx\)</span>，<span class="math inline">\(c=\operatorname{ind}_ga\)</span>。方程等价于线性同余方程 <span class="math inline">\(ky\equiv c\pmod{p-1}\)</span>。第 5 章证明过：它有解当且仅当 <span class="math inline">\(e\mid c\)</span>，有解时模 <span class="math inline">\(p-1\)</span> 恰有 <span class="math inline">\(e\)</span> 个解。另一方面，<span class="math inline">\(a^{(p-1)/e}=g^{c(p-1)/e}\equiv1\)</span> 当且仅当 <span class="math inline">\((p-1)\mid c(p-1)/e\)</span>，即 <span class="math inline">\(e\mid c\)</span>。两个条件相同。最后，满足 <span class="math inline">\(e\mid c\)</span> 的 <span class="math inline">\(c\in\{0,1,\dots,p-2\}\)</span> 恰有 <span class="math inline">\((p-1)/e\)</span> 个。</p>
+</div>
+<p>取 <span class="math inline">\(k=2\)</span>（<span class="math inline">\(p\)</span> 为奇素数，<span class="math inline">\(e=2\)</span>）：<strong><span class="math inline">\(a\)</span> 是模 <span class="math inline">\(p\)</span> 的平方数，当且仅当 <span class="math inline">\(a^{(p-1)/2}\equiv1\pmod p\)</span>，非零平方数恰有 <span class="math inline">\((p-1)/2\)</span> 个</strong>，用指标的话说就是“指标为偶数的元素”。这就是第 7 章的 Euler 判别法，在那里它会成为 Legendre 符号的计算工具。核对模 13：指标为偶数的元素是 <span class="math inline">\(1,4,3,12,9,10\)</span>（指标 0, 2, 4, 6, 8, 10），而 <span class="math inline">\(1^2,2^2,\dots,6^2\bmod13\)</span> 依次是 <span class="math inline">\(1,4,9,3,12,10\)</span>，正好是同一个集合。</p>
+<p>正向计算 <span class="math inline">\(g^k\bmod p\)</span> 很快（反复平方），反向求 <span class="math inline">\(\operatorname{ind}_g a\)</span> 对大素数却极难，目前没有已知的快速（多项式时间）经典算法。这种“单向性”是 Diffie–Hellman 密钥交换等密码学协议的基础。</p>
+<h3 id="s6-23">演示：同构让乘法表变成加法表</h3>
+<p>把 <span class="math inline">\((\Z/p\Z)^\times\)</span> 的乘法表画出来，在自然顺序 <span class="math inline">\(1,2,\dots,p-1\)</span> 下它看不出规律；如果把行和列都按指标排序，即排成 <span class="math inline">\(g^0,g^1,g^2,\dots\)</span>，那么第 <span class="math inline">\(i\)</span> 行第 <span class="math inline">\(j\)</span> 列是 <span class="math inline">\(g^ig^j=g^{i+j}\)</span>，只依赖 <span class="math inline">\(i+j\)</span>，表格就变成了 <span class="math inline">\(\Z/(p-1)\Z\)</span> 的加法表：同一条反对角线上颜色相同，形成斜条纹。这是“同构就是改名字”的一个看得见的例子。</p>
+<figure>
+<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<text x="42" y="48.0" font-size="11" text-anchor="end" fill="#1d4ed8">1</text> <text x="64.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">1</text> <rect x="50" y="30" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="64.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="78" y="30" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="92.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="106" y="30" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="120.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="134" y="30" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="148.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="162" y="30" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="176.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="190" y="30" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="204.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <text x="42" y="76.0" font-size="11" text-anchor="end" fill="#1d4ed8">2</text> <text x="92.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">2</text> <rect x="50" y="58" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="64.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="78" y="58" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="92.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="106" y="58" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="120.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="134" y="58" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="148.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="162" y="58" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="176.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="190" y="58" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="204.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <text x="42" y="104.0" font-size="11" text-anchor="end" fill="#1d4ed8">3</text> <text x="120.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">3</text> <rect x="50" y="86" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="64.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="78" y="86" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="92.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="106" y="86" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="120.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="134" y="86" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="148.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="162" y="86" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="176.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="190" y="86" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="204.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <text x="42" y="132.0" font-size="11" text-anchor="end" fill="#1d4ed8">4</text> <text x="148.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">4</text> <rect x="50" y="114" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="64.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="78" y="114" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="92.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="106" y="114" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="120.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="134" y="114" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="148.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="162" y="114" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="176.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="190" y="114" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="204.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <text x="42" y="160.0" font-size="11" text-anchor="end" fill="#1d4ed8">5</text> <text x="176.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">5</text> <rect x="50" y="142" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="64.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="78" y="142" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="92.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="106" y="142" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="120.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="134" y="142" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="148.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="162" y="142" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="176.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="190" y="142" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="204.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <text x="42" y="188.0" font-size="11" text-anchor="end" fill="#1d4ed8">6</text> <text x="204.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">6</text> <rect x="50" y="170" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="64.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="78" y="170" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="92.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="106" y="170" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="120.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="134" y="170" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="148.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="162" y="170" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="176.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="190" y="170" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="204.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <text x="134.0" y="220" font-size="12" text-anchor="middle" fill="#1f2328">自然顺序 1,2,3,4,5,6</text> <text x="302" y="48.0" font-size="11" text-anchor="end" fill="#1d4ed8">1</text> <text x="324.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">1</text> <rect x="310" y="30" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="324.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="338" y="30" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="352.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="366" y="30" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="380.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="394" y="30" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="408.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="422" y="30" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="436.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="450" y="30" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="464.0" y="48.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <text x="302" y="76.0" font-size="11" text-anchor="end" fill="#1d4ed8">3</text> <text x="352.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">3</text> <rect x="310" y="58" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="324.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="338" y="58" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="352.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="366" y="58" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="380.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="394" y="58" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="408.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="422" y="58" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="436.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="450" y="58" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="464.0" y="76.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <text x="302" y="104.0" font-size="11" text-anchor="end" fill="#1d4ed8">2</text> <text x="380.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">2</text> <rect x="310" y="86" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="324.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="338" y="86" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="352.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="366" y="86" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="380.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="394" y="86" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="408.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="422" y="86" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="436.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="450" y="86" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="464.0" y="104.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <text x="302" y="132.0" font-size="11" text-anchor="end" fill="#1d4ed8">6</text> <text x="408.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">6</text> <rect x="310" y="114" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="324.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="338" y="114" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="352.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="366" y="114" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="380.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="394" y="114" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="408.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="422" y="114" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="436.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="450" y="114" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="464.0" y="132.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <text x="302" y="160.0" font-size="11" text-anchor="end" fill="#1d4ed8">4</text> <text x="436.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">4</text> <rect x="310" y="142" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="324.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <rect x="338" y="142" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="352.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="366" y="142" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="380.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="394" y="142" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="408.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="422" y="142" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="436.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="450" y="142" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="464.0" y="160.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <text x="302" y="188.0" font-size="11" text-anchor="end" fill="#1d4ed8">5</text> <text x="464.0" y="24" font-size="11" text-anchor="middle" fill="#1d4ed8">5</text> <rect x="310" y="170" width="28" height="28" fill="#e689e6" stroke="#fff"/> <text x="324.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">5</text> <rect x="338" y="170" width="28" height="28" fill="#e68989" stroke="#fff"/> <text x="352.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">1</text> <rect x="366" y="170" width="28" height="28" fill="#e6e689" stroke="#fff"/> <text x="380.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">3</text> <rect x="394" y="170" width="28" height="28" fill="#89e689" stroke="#fff"/> <text x="408.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">2</text> <rect x="422" y="170" width="28" height="28" fill="#89e6e6" stroke="#fff"/> <text x="436.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">6</text> <rect x="450" y="170" width="28" height="28" fill="#8989e6" stroke="#fff"/> <text x="464.0" y="188.0" font-size="11" text-anchor="middle" fill="#1f2328">4</text> <text x="394.0" y="220" font-size="12" text-anchor="middle" fill="#1f2328">按指标排序 1,3,2,6,4,5（= 3⁰,3¹,…,3⁵）</text>
+</svg>
+<figcaption>
+图 6.3 (ℤ/7ℤ)ˣ 的乘法表，颜色由乘积的指标（以 3 为底的离散对数）决定。左边看似杂乱；右边把行列按 3 的幂次排好后，同色格子排成斜条纹，这正是 ℤ/6ℤ 的加法表。
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch06-table"><div class="wcap">交互演示：(ℤ/nℤ)ˣ 的乘法表热力图：拖动 n，切换“按指标排序”，看循环群的乘法表怎样变成斜条纹的加法表<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>在演示中试试 <span class="math inline">\(n=8,12,15\)</span>：此时群不是循环群，没有原根，无法按指标排成单一的条纹，演示会告诉你它分解成哪些循环群的直积。再试 <span class="math inline">\(n=9,18,25,27\)</span>：虽然不是素数，却有原根，条纹照样出现。</p>
+<h3 id="s6-24"><span class="math inline">\((\Z/n\Z)^\times\)</span> 何时是循环群</h3>
+<p>模素数时总有原根。对一般的 <span class="math inline">\(n\)</span>，答案如下（证明需要更细致的工作，我们只陈述，有兴趣的读者可看 Ireland–Rosen 第 4 章）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（原根存在的完整刻画（Gauss））</span></div>
+<p><span class="math inline">\((\Z/n\Z)^\times\)</span> 是循环群（即模 <span class="math inline">\(n\)</span> 有原根），当且仅当 <span class="math display">\[n=1,\ 2,\ 4,\ p^k,\ 2p^k\qquad(p\text{ 是奇素数},\ k\ge1).\]</span></p>
+</div>
+<p>“必要性”一侧有一个很容易看懂的理由。若 <span class="math inline">\(n=ab\)</span>，<span class="math inline">\(\gcd(a,b)=1\)</span>，且 <span class="math inline">\(a,b\ge3\)</span>（这时 <span class="math inline">\(\varphi(a),\varphi(b)\)</span> 都是偶数），那么由中国剩余定理 <span class="math inline">\((\Z/n\Z)^\times\cong(\Z/a\Z)^\times\times(\Z/b\Z)^\times\)</span>，两个因子的阶有公因数 2。此时每个元素的阶整除 <span class="math inline">\(\operatorname{lcm}(\varphi(a),\varphi(b))\le\varphi(a)\varphi(b)/2&lt;\varphi(n)\)</span>，不可能有原根。<span class="math inline">\(n=15=3\cdot5\)</span>、<span class="math inline">\(n=12=4\cdot3\)</span> 就是这种情形。</p>
+<p>2 的幂是另一种情形。<span class="math inline">\((\Z/2\Z)^\times\)</span> 和 <span class="math inline">\((\Z/4\Z)^\times=\{1,3\}\)</span> 是循环的；从 8 开始就不是了：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（(ℤ/2ᵏℤ)ˣ 的结构）</span></div>
+<p>对 <span class="math inline">\(k\ge3\)</span>，<span class="math inline">\((\Z/2^k\Z)^\times\cong C_2\times C_{2^{k-2}}\)</span>。具体地，每个奇数模 <span class="math inline">\(2^k\)</span> 都唯一地同余于 <span class="math inline">\(\pm5^j\)</span>（<span class="math inline">\(0\le j&lt;2^{k-2}\)</span>），其中 <span class="math inline">\(-1\)</span> 生成 <span class="math inline">\(C_2\)</span>，<span class="math inline">\(5\)</span> 生成 <span class="math inline">\(C_{2^{k-2}}\)</span>。</p>
+</div>
+<p>例如 <span class="math inline">\(k=3\)</span>：<span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}=\{1,-5,5,-1\}\cong C_2\times C_2\)</span>。<span class="math inline">\(k=4\)</span>：<span class="math inline">\(5\)</span> 模 16 的幂是 <span class="math inline">\(5,9,13,1\)</span>，阶为 4，加上负号得到 <span class="math inline">\(11,7,3,15\)</span>，所以 <span class="math inline">\((\Z/16\Z)^\times\cong C_2\times C_4\)</span>。这个结构在 GRH 证明里并非无关紧要：证明中的素数 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv7\pmod 8\)</span>，这是关于 <span class="math inline">\(d\)</span> 在 <span class="math inline">\((\Z/8\Z)^\times\)</span> 里属于哪个类的条件。</p>
+<h2 id="s6-25">6.8 有限交换群的结构定理</h2>
+<p>我们已经看到 <span class="math inline">\((\Z/15\Z)^\times\cong C_2\times C_4\)</span>，<span class="math inline">\((\Z/16\Z)^\times\cong C_2\times C_4\)</span>，<span class="math inline">\((\Z/8\Z)^\times\cong C_2\times C_2\)</span>。这不是偶然的：所有有限交换群都能拆成循环群的直积。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（有限交换群结构定理（陈述））</span></div>
+<p>每个有限交换群 <span class="math inline">\(G\)</span> 都同构于若干个循环群的直积： <span class="math display">\[G\cong C_{d_1}\times C_{d_2}\times\cdots\times C_{d_r},\qquad d_1\mid d_2\mid\cdots\mid d_r,\ d_1&gt;1,\]</span> 而且满足整除链条件的 <span class="math inline">\(d_1,\dots,d_r\)</span> 由 <span class="math inline">\(G\)</span> 唯一确定。<span class="math inline">\(d_r\)</span> 是 <span class="math inline">\(G\)</span> 中元素的最大阶。</p>
+</div>
+<p>证明不难但较长，需要一些线性代数的思路，这里略去（参见任何一本抽象代数教材）。GRH 教程第 11 章证明了整数矩阵的 Smith 标准形 <span class="math inline">\(UAV=\operatorname{diag}(d_1,\dots,d_n)\)</span>，并由此得到商群 <span class="math inline">\(\Z^n/A\Z^n\cong\Z/d_1\Z\oplus\cdots\oplus\Z/d_n\Z\)</span>；由于由 <span class="math inline">\(n\)</span> 个元素生成的有限交换群都可以写成这样的商群，这就给出结构定理的一种证明（第 16 章会讲格与指数）。几个例子（用中国剩余定理和上一节的结论验证）：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(G\)</span></th>
+<th>分解</th>
+<th>最大阶</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\((\Z/15\Z)^\times\)</span></td>
+<td><span class="math inline">\(C_2\times C_4\)</span></td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((\Z/16\Z)^\times\)</span></td>
+<td><span class="math inline">\(C_2\times C_4\)</span></td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((\Z/21\Z)^\times\)</span></td>
+<td><span class="math inline">\(C_2\times C_6\)</span></td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((\Z/24\Z)^\times\)</span></td>
+<td><span class="math inline">\(C_2\times C_2\times C_2\)</span></td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((\Z/p\Z)^\times\)</span></td>
+<td><span class="math inline">\(C_{p-1}\)</span></td>
+<td><span class="math inline">\(p-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>对一般的 <span class="math inline">\(n\)</span>，计算 <span class="math inline">\((\Z/n\Z)^\times\)</span> 的分解有固定的步骤：先把 <span class="math inline">\(n\)</span> 分解成素数幂 <span class="math inline">\(n=2^{k}p_1^{k_1}\cdots p_s^{k_s}\)</span>；由中国剩余定理（反复使用） <span class="math display">\[(\Z/n\Z)^\times\cong(\Z/2^{k}\Z)^\times\times(\Z/p_1^{k_1}\Z)^\times\times\cdots\times(\Z/p_s^{k_s}\Z)^\times;\]</span> 每个奇素数幂因子是 <span class="math inline">\(\varphi(p_i^{k_i})=p_i^{k_i-1}(p_i-1)\)</span> 阶循环群，2 的幂因子用上一节的结论。例如 <span class="math inline">\(63=9\cdot7\)</span>，<span class="math inline">\((\Z/63\Z)^\times\cong C_6\times C_6\)</span>，所以模 63 每个元素的阶都整除 6，尽管群有 36 个元素。乘法表演示右侧显示的“结构”就是这样算出来的。</p>
+<p>注意 <span class="math inline">\((\Z/15\Z)^\times\)</span> 与 <span class="math inline">\((\Z/16\Z)^\times\)</span> 同构，尽管来源完全不同。<span class="math inline">\((\Z/24\Z)^\times\)</span> 很有趣：每个与 24 互素的数 <span class="math inline">\(a\)</span> 都满足 <span class="math inline">\(a^2\equiv1\pmod{24}\)</span>（比如 <span class="math inline">\(5^2=25\)</span>，<span class="math inline">\(7^2=49=2\cdot24+1\)</span>，<span class="math inline">\(11^2=121=5\cdot24+1\)</span>）。</p>
+<p>对第 12 章而言，结构定理的意义在于：要研究有限交换群上的特征，只需研究循环群上的特征，再“拼起来”。而循环群上的特征，下一节就能看清楚。</p>
+<h2 id="s6-26">6.9 预告：特征是到单位圆的同态</h2>
+<p>第 12 章的核心对象是：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（特征（预告））</span></div>
+<p>有限交换群 <span class="math inline">\(G\)</span> 的一个<strong>特征</strong>（character）是一个群同态 <span class="math inline">\(\chi:G\to\C^\times\)</span>，其中 <span class="math inline">\(\C^\times\)</span> 是非零复数的乘法群。</p>
+</div>
+<p>由 Lagrange 推论，<span class="math inline">\(g^{|G|}=e\)</span>，于是 <span class="math inline">\(\chi(g)^{|G|}=\chi(e)=1\)</span>：特征的值都是单位根，落在单位圆上。所以也可以说：<strong>特征就是从群到单位圆的同态</strong>。</p>
+<p>在循环群上，特征特别简单。设 <span class="math inline">\(G=\langle g\rangle\)</span> 是 <span class="math inline">\(n\)</span> 阶循环群，<span class="math inline">\(\chi\)</span> 是特征。因为每个元素都是 <span class="math inline">\(g^k\)</span>，而 <span class="math inline">\(\chi(g^k)=\chi(g)^k\)</span>，<strong><span class="math inline">\(\chi\)</span> 完全由一个数 <span class="math inline">\(\chi(g)\)</span> 决定</strong>，而这个数必须满足 <span class="math inline">\(\chi(g)^n=1\)</span>，即 <span class="math inline">\(\chi(g)\in\mu_n\)</span>。反过来，任取 <span class="math inline">\(\omega\in\mu_n\)</span>，令 <span class="math inline">\(\chi(g^k)=\omega^k\)</span>：这定义良好（<span class="math inline">\(g^k=g^l\Rightarrow n\mid k-l\Rightarrow\omega^k=\omega^l\)</span>），而且是同态。所以 <span class="math inline">\(n\)</span> 阶循环群恰好有 <span class="math inline">\(n\)</span> 个特征，一一对应于 <span class="math inline">\(n\)</span> 次单位根。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（(ℤ/5ℤ)ˣ 的全部特征）</span></div>
+<p><span class="math inline">\((\Z/5\Z)^\times=\{1,2,3,4\}\)</span>，原根 <span class="math inline">\(g=2\)</span>：<span class="math inline">\(2^0,2^1,2^2,2^3=1,2,4,3\)</span>，指标为 <span class="math inline">\(\operatorname{ind}1=0,\ \operatorname{ind}2=1,\ \operatorname{ind}4=2,\ \operatorname{ind}3=3\)</span>。<span class="math inline">\(\chi(2)\)</span> 可以取 4 次单位根 <span class="math inline">\(1,i,-1,-i\)</span> 中任何一个，然后 <span class="math inline">\(\chi(a)=\chi(2)^{\operatorname{ind}a}\)</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th><span class="math inline">\(a=4\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span>（<span class="math inline">\(\chi(2)=1\)</span>）</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span>（<span class="math inline">\(\chi(2)=i\)</span>）</td>
+<td>1</td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span>（<span class="math inline">\(\chi(2)=-1\)</span>）</td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3\)</span>（<span class="math inline">\(\chi(2)=-i\)</span>）</td>
+<td>1</td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>检查同态性：<span class="math inline">\(\chi_1(2)\chi_1(3)=i\cdot(-i)=1=\chi_1(6\bmod5)=\chi_1(1)\)</span>。<span class="math inline">\(\chi_0\)</span> 叫<strong>平凡特征</strong>。<span class="math inline">\(\chi_2\)</span> 只取 <span class="math inline">\(\pm1\)</span>，它在平方数 <span class="math inline">\(1=1^2,\ 4=2^2\)</span> 上取 1，在非平方数 <span class="math inline">\(2,3\)</span> 上取 <span class="math inline">\(-1\)</span>：这就是第 7 章的 Legendre 符号 <span class="math inline">\(\left(\frac{a}{5}\right)\)</span>，一个“二次特征”。还可以注意到每个非平凡特征的一行加起来都是 0（例如 <span class="math inline">\(1+i-i-1=0\)</span>），这是第 12 章正交关系的最简单情形。</p>
+</div>
+<p>为什么要关心全部特征？因为它们合起来能“挑出”一个剩余类。看上表的两列 <span class="math inline">\(a=2\)</span> 与 <span class="math inline">\(b=3\)</span>：把每一行的 <span class="math inline">\(\chi(a)\overline{\chi(b)}\)</span> 加起来， <span class="math display">\[1\cdot1+i\cdot\overline{(-i)}+(-1)(-1)+(-i)\cdot\overline{i}=1-1+1-1=0;\]</span> 而取 <span class="math inline">\(a=b=3\)</span> 时每一项都是 <span class="math inline">\(|\chi(3)|^2=1\)</span>，和为 4。一般地，第 12 章会证明 <span class="math display">\[\frac{1}{\varphi(q)}\sum_{\chi}\chi(a)\overline{\chi(b)}=\begin{cases}1,&amp; a\equiv b\pmod q,\\ 0,&amp;\text{否则},\end{cases}\]</span> 求和遍历模 <span class="math inline">\(q\)</span> 的全部特征。这条“正交关系”把“<span class="math inline">\(n\equiv b\pmod q\)</span>”这个条件写成了特征的线性组合，于是“模 <span class="math inline">\(q\)</span> 余 <span class="math inline">\(b\)</span> 的素数”的计数就化为对每个 <span class="math inline">\(\chi\)</span> 分别研究 <span class="math inline">\(\sum_p\chi(p)\)</span>。这正是 Dirichlet 证明算术级数中有无穷多素数的思路，也是 GRH 必须对<strong>每一个</strong> <span class="math inline">\(\chi\)</span> 都成立才有用的原因。</p>
+<p>如果群不是循环的，比如 <span class="math inline">\((\Z/8\Z)^\times\cong C_2\times C_2\)</span>，怎么办？结构定理说它是循环群的直积，而直积上的特征由它在每个因子上的限制决定：在 <span class="math inline">\(C_2\times C_2\)</span> 上，特征由两个生成元（取 3 和 5）的像决定，每个像是 <span class="math inline">\(\pm1\)</span>，一共 <span class="math inline">\(2\times2=4\)</span> 个特征（习题 10）。一般地，<span class="math inline">\(C_{d_1}\times\cdots\times C_{d_r}\)</span> 恰有 <span class="math inline">\(d_1d_2\cdots d_r=|G|\)</span> 个特征。“有限交换群的特征个数等于群的阶”就是第 12 章的出发点，它的证明正是“结构定理 + 循环群的情形”。</p>
+<p>把特征 <span class="math inline">\(\chi\)</span> 延拓到全体整数，规定 <span class="math inline">\(\chi(n)=\chi(n\bmod 5)\)</span>（当 <span class="math inline">\(5\nmid n\)</span>），<span class="math inline">\(\chi(n)=0\)</span>（当 <span class="math inline">\(5\mid n\)</span>），就得到一个模 5 的 <strong>Dirichlet 特征</strong>。它是周期为 5 的函数，并且是“完全积性”的：<span class="math inline">\(\chi(mn)=\chi(m)\chi(n)\)</span>。视频第一章 40:55“时钟算术与 Dirichlet 特征”讲的就是这件事，第 12、13 章会正式展开。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章知识在 GRH 证明中的位置）</span></div>
+<ul>
+<li>【标准】模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征就是同态 <span class="math inline">\((\Z/q\Z)^\times\to\C^\times\)</span> 延拓为 <span class="math inline">\(\Z\)</span> 上的周期函数。本章的同态、循环群、原根是第 12 章特征理论与第 13 章 Dirichlet <span class="math inline">\(L\)</span> 函数的地基。对应视频第一章 40:55“时钟算术与 Dirichlet 特征”，以及 GRH 教程第 1 章“Dirichlet 特征与欧拉乘积”。</li>
+<li>【代码】<code>grh-lean</code> 要证的总命题 <code>grh</code> 是：对<strong>每个</strong> Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 无零点。“每个”二字指的就是遍历所有的群同态。</li>
+<li>【代码】证明中的权重是 <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span>，<span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，<span class="math inline">\(d\)</span> 是素数。【标准】<span class="math inline">\(\chi_K\)</span> 是一个取值 <span class="math inline">\(\pm1\)</span>（在与 <span class="math inline">\(d\)</span> 互素的 <span class="math inline">\(n\)</span> 上）的特征，即“二次特征”；当 <span class="math inline">\(d\equiv3\pmod4\)</span> 时它是模 <span class="math inline">\(d\)</span> 的 Legendre 符号，详见第 7、19 章。上面 <span class="math inline">\((\Z/5\Z)^\times\)</span> 例子里的 <span class="math inline">\(\chi_2\)</span> 就是同一类东西。</li>
+<li>【代码】证明选取的 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>（即 <span class="math inline">\(q_0\mid 2(d+1)\)</span> 而 <span class="math inline">\(q_0\nmid d+1\)</span>），且 <span class="math inline">\(18480=2^4\cdot3\cdot5\cdot7\cdot11\)</span> 整除 <span class="math inline">\(q_0\)</span>，所以 <span class="math inline">\(16\mid 2(d+1)\)</span>，<span class="math inline">\(d\equiv7\pmod 8\)</span>（推导见第 5 章 5.7 节）。用本章的语言，这是在指定 <span class="math inline">\(d\)</span> 落在 <span class="math inline">\((\Z/8\Z)^\times\cong C_2\times C_2\)</span> 的哪个元素里。【标准】<span class="math inline">\(d\equiv7\pmod8\)</span> 等价于 <span class="math inline">\(-d\equiv1\pmod 8\)</span>，这正是素数 2 在 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 中分裂的条件（第 19 章）；【代码】证明需要 <span class="math inline">\(q_0\)</span> 的每个素因子（包括 2）都在 <span class="math inline">\(K\)</span> 中分裂。</li>
+<li>【推断】Fermat 小定理与“模 <span class="math inline">\(p\)</span> 多项式根不超过次数”在第 18–21 章讨论有限域与 <span class="math inline">\(p\)</span> 进数时会以更一般的形式再次出现。</li>
+</ul>
+</div>
+<h2 id="s6-27">小结与习题</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>群</strong>是带有一个满足结合律、有单位元、有逆元的运算的集合。本章的主要例子：<span class="math inline">\((\Z,+)\)</span>，<span class="math inline">\((\Z/n\Z,+)\)</span>，<span class="math inline">\((\Z/n\Z)^\times\)</span>（阶 <span class="math inline">\(\varphi(n)\)</span>），<span class="math inline">\(\mu_n\)</span>；<span class="math inline">\(S_3\)</span> 是非交换的例子。</li>
+<li>元素 <span class="math inline">\(a\)</span> 的<strong>阶</strong>是最小的使 <span class="math inline">\(a^d=e\)</span> 的正整数 <span class="math inline">\(d\)</span>；<span class="math inline">\(a^m=e\iff d\mid m\)</span>；<span class="math inline">\(\operatorname{ord}(a^k)=d/\gcd(k,d)\)</span>；<span class="math inline">\(|\langle a\rangle|=\operatorname{ord}(a)\)</span>。</li>
+<li><strong>Lagrange 定理</strong>：子群的阶整除群的阶（陪集把群切成等大的块）。推论：元素的阶整除群的阶，从而得到 <strong>Euler 定理</strong> <span class="math inline">\(a^{\varphi(n)}\equiv1\)</span> 与 <strong>Fermat 小定理</strong> <span class="math inline">\(a^{p-1}\equiv1\)</span>。Wilson 定理：<span class="math inline">\((p-1)!\equiv-1\pmod p\)</span>。</li>
+<li><strong>同态</strong>保持运算；<span class="math inline">\(|G|=|\ker f|\cdot|\operatorname{im}f|\)</span>；<strong>同构</strong>的群结构完全相同。所有 <span class="math inline">\(n\)</span> 阶循环群同构于 <span class="math inline">\(\Z/n\Z\cong\mu_n\)</span>。<strong>中国剩余定理</strong>：<span class="math inline">\(\gcd(m,n)=1\)</span> 时 <span class="math inline">\((\Z/mn\Z)^\times\cong(\Z/m\Z)^\times\times(\Z/n\Z)^\times\)</span>。</li>
+<li><strong>原根存在</strong>：<span class="math inline">\((\Z/p\Z)^\times\)</span> 是循环群，有 <span class="math inline">\(\varphi(p-1)\)</span> 个原根。证明靠 <span class="math inline">\(\sum_{d\mid n}\varphi(d)=n\)</span> 与“模 <span class="math inline">\(p\)</span> 多项式根数不超过次数”。<strong>指标</strong>把模 <span class="math inline">\(p\)</span> 乘法变成模 <span class="math inline">\(p-1\)</span> 加法。</li>
+<li><span class="math inline">\((\Z/n\Z)^\times\)</span> 循环 <span class="math inline">\(\iff n=1,2,4,p^k,2p^k\)</span>；<span class="math inline">\((\Z/2^k\Z)^\times\cong C_2\times C_{2^{k-2}}\)</span>（<span class="math inline">\(k\ge3\)</span>）；每个有限交换群是循环群的直积。</li>
+<li><strong>特征</strong>是到单位圆的同态；循环群上的特征由生成元的像（一个单位根）决定，<span class="math inline">\(n\)</span> 阶循环群恰有 <span class="math inline">\(n\)</span> 个特征。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>判断下列哪些是群，说明理由：(a) <span class="math inline">\((\Z,-)\)</span>；(b) <span class="math inline">\((\{1,-1\},\times)\)</span>；(c) <span class="math inline">\((\Q^\times,\times)\)</span>；(d) <span class="math inline">\((\{0,1,2,3,4,5\},\ \text{模 6 乘法})\)</span>；(e) <span class="math inline">\((\{1,3,7,9\},\ \text{模 10 乘法})\)</span>。</li>
+<li>求 <span class="math inline">\((\Z/9\Z)^\times\)</span> 每个元素的阶。它是循环群吗？若是，找出全部生成元。</li>
+<li>求 <span class="math inline">\(5^{2026}\bmod13\)</span>，以及 <span class="math inline">\(3^{2026}\bmod 20\)</span>。</li>
+<li>列出 <span class="math inline">\(\Z/18\Z\)</span> 的全部生成元与全部子群（每个子群写出一个生成元和它的阶）。</li>
+<li>设群 <span class="math inline">\(G\)</span> 中每个元素都满足 <span class="math inline">\(x^2=e\)</span>。证明 <span class="math inline">\(G\)</span> 是交换群。（提示：考虑 <span class="math inline">\((ab)^2\)</span>。）</li>
+<li>找出模 17 的全部原根。证明：对与 17 互素的 <span class="math inline">\(a\)</span>，<span class="math inline">\(a\)</span> 是模 17 的原根当且仅当 <span class="math inline">\(a^8\not\equiv1\pmod{17}\)</span>。</li>
+<li>利用模 11 的指标表（<span class="math inline">\(g=2\)</span>）解同余方程 <span class="math inline">\(x^3\equiv3\pmod{11}\)</span> 与 <span class="math inline">\(x^5\equiv3\pmod{11}\)</span>。</li>
+<li>★ 证明：当 <span class="math inline">\(k\ge3\)</span> 时 <span class="math inline">\(x^2\equiv1\pmod{2^k}\)</span> 恰有 4 个解 <span class="math inline">\(\pm1,\ 2^{k-1}\pm1\)</span>，并由此推出 <span class="math inline">\((\Z/2^k\Z)^\times\)</span> 不是循环群。（提示：偶数阶循环群中满足 <span class="math inline">\(x^2=e\)</span> 的元素恰有 2 个。）</li>
+<li>证明 Wilson 定理的逆命题：若 <span class="math inline">\(n&gt;1\)</span> 且 <span class="math inline">\((n-1)!\equiv-1\pmod n\)</span>，则 <span class="math inline">\(n\)</span> 是素数。</li>
+<li>★ 写出 <span class="math inline">\((\Z/8\Z)^\times\)</span> 的全部特征（提示：它同构于 <span class="math inline">\(C_2\times C_2\)</span>，特征值只能是 <span class="math inline">\(\pm1\)</span>；一个特征由它在 3 和 5 上的值决定）。验证每个非平凡特征在 <span class="math inline">\(1,3,5,7\)</span> 上的值之和为 0。</li>
+</ol>
+</div>
+<h2 id="s6-28">习题提示与答案</h2>
+<ol type="1">
+<li><p>（a）不是：减法不满足结合律，<span class="math inline">\((1-2)-3\ne1-(2-3)\)</span>。(b) 是，2 阶循环群。(c) 是。(d) 不是：0、2、3、4 没有逆元。(e) 是：这就是 <span class="math inline">\((\Z/10\Z)^\times\)</span>；<span class="math inline">\(3\cdot7=21\equiv1\)</span>，<span class="math inline">\(9\cdot9=81\equiv1\)</span>；它由 3 生成（<span class="math inline">\(3,9,7,1\)</span>），是 4 阶循环群。</p></li>
+<li><p>元素 1, 2, 4, 5, 7, 8 的阶依次为 1, 6, 3, 6, 3, 2。有 6 阶元，所以是循环群（印证了 <span class="math inline">\(9=3^2\)</span> 有原根）。生成元是 2 和 5，共 <span class="math inline">\(\varphi(6)=2\)</span> 个。</p></li>
+<li><p><span class="math inline">\(\operatorname{ord}_{13}(5)=4\)</span>（<span class="math inline">\(5^2=25\equiv12\equiv-1\)</span>），<span class="math inline">\(2026\equiv2\pmod4\)</span>，所以 <span class="math inline">\(5^{2026}\equiv5^2\equiv12\)</span>。对模 20：<span class="math inline">\(\varphi(20)=8\)</span>，但 <span class="math inline">\(3^4=81\equiv1\pmod{20}\)</span>，<span class="math inline">\(2026\equiv2\pmod 4\)</span>，所以 <span class="math inline">\(3^{2026}\equiv9\)</span>。</p></li>
+<li><p>生成元是与 18 互素的 <span class="math inline">\(1,5,7,11,13,17\)</span>。子群与 18 的因数一一对应：<span class="math inline">\(\langle0\rangle\)</span>（阶 1），<span class="math inline">\(\langle9\rangle\)</span>（阶 2），<span class="math inline">\(\langle6\rangle\)</span>（阶 3），<span class="math inline">\(\langle3\rangle\)</span>（阶 6），<span class="math inline">\(\langle2\rangle\)</span>（阶 9），<span class="math inline">\(\langle1\rangle\)</span>（阶 18）。</p></li>
+<li><p>每个元素都是自己的逆元。<span class="math inline">\((ab)^2=e\)</span> 即 <span class="math inline">\(abab=e\)</span>，左乘 <span class="math inline">\(a\)</span>、右乘 <span class="math inline">\(b\)</span> 得 <span class="math inline">\(ba=ab\)</span>（利用 <span class="math inline">\(a^2=b^2=e\)</span>）。</p></li>
+<li><p>原根是 <span class="math inline">\(3,5,6,7,10,11,12,14\)</span>，共 <span class="math inline">\(\varphi(16)=8\)</span> 个。因为 <span class="math inline">\(p-1=16=2^4\)</span> 只有素因数 2，按 6.6 节的检验法只需检查 <span class="math inline">\(a^{16/2}=a^8\not\equiv1\)</span>。（第 7 章会说明 <span class="math inline">\(a^8\equiv\pm1\)</span>，而 <span class="math inline">\(a^8\equiv-1\)</span> 恰好对应非平方数，所以模 17 的原根恰是全部 8 个二次非剩余。）</p></li>
+<li><p><span class="math inline">\(\operatorname{ind}_2 3=8\)</span>。<span class="math inline">\(x^3\equiv3\)</span>：<span class="math inline">\(3y\equiv8\pmod{10}\)</span>，<span class="math inline">\(3^{-1}\equiv7\pmod{10}\)</span>，<span class="math inline">\(y\equiv56\equiv6\)</span>，<span class="math inline">\(x\equiv2^6=64\equiv9\)</span>。验算 <span class="math inline">\(9^3=729=66\cdot11+3\)</span>。唯一解 <span class="math inline">\(x\equiv9\)</span>。<span class="math inline">\(x^5\equiv3\)</span>：<span class="math inline">\(5y\equiv8\pmod{10}\)</span>，左边是 5 的倍数，模 10 只能是 0 或 5，无解。</p></li>
+<li><p><span class="math inline">\(x^2\equiv1\pmod{2^k}\)</span> 即 <span class="math inline">\(2^k\mid(x-1)(x+1)\)</span>。<span class="math inline">\(x\)</span> 是奇数，<span class="math inline">\(x-1\)</span> 与 <span class="math inline">\(x+1\)</span> 是相邻偶数，其中恰有一个不被 4 整除（只含一个因子 2），所以另一个必须被 <span class="math inline">\(2^{k-1}\)</span> 整除：<span class="math inline">\(x\equiv\pm1\pmod{2^{k-1}}\)</span>。模 <span class="math inline">\(2^k\)</span> 这给出 <span class="math inline">\(x\in\{1,\ 2^{k-1}+1,\ -1,\ 2^{k-1}-1\}\)</span>，当 <span class="math inline">\(k\ge3\)</span> 时它们两两不同，恰 4 个。若 <span class="math inline">\((\Z/2^k\Z)^\times\)</span> 是 <span class="math inline">\(2^{k-1}\)</span> 阶循环群 <span class="math inline">\(\langle g\rangle\)</span>，令 <span class="math inline">\(N=2^{k-1}\)</span>，则 <span class="math inline">\((g^j)^2=e\iff N\mid 2j\iff j\in\{0,N/2\}\)</span>，只有 2 个解，矛盾。</p></li>
+<li><p>若 <span class="math inline">\(n\)</span> 是合数，取因数 <span class="math inline">\(d\)</span>，<span class="math inline">\(1&lt;d&lt;n\)</span>。则 <span class="math inline">\(d\le n-1\)</span>，所以 <span class="math inline">\(d\mid(n-1)!\)</span>。若 <span class="math inline">\((n-1)!\equiv-1\pmod n\)</span>，则 <span class="math inline">\(d\mid(n-1)!+1\)</span>，于是 <span class="math inline">\(d\mid1\)</span>，矛盾。</p></li>
+<li><p>由 <span class="math inline">\((\Z/8\Z)^\times\cong C_2\times C_2\)</span>（<span class="math inline">\(3\mapsto(1,0)\)</span>，<span class="math inline">\(5\mapsto(0,1)\)</span>，<span class="math inline">\(7=3\cdot5\)</span>），特征由 <span class="math inline">\(\chi(3),\chi(5)\in\{\pm1\}\)</span> 决定，<span class="math inline">\(\chi(7)=\chi(3)\chi(5)\)</span>，共 4 个：</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>1</th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_a\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_b\)</span></td>
+<td>1</td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_c\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>每个非平凡特征的值中两个 <span class="math inline">\(1\)</span> 两个 <span class="math inline">\(-1\)</span>，和为 0。（其中 <span class="math inline">\(\chi_c(n)\)</span> 取 1 当且仅当 <span class="math inline">\(n\equiv\pm1\pmod8\)</span>，它与 2 是否为模 <span class="math inline">\(p\)</span> 的平方数有关，见第 7 章的第二补充律。）</p></li>
+</ol>
+<div class="pn"><a href="ch05.html">← 第 5 章 整除、素数、算术基本定理与同余</a><span></span><a href="ch07.html">第 7 章 二次剩余、Legendre 符号与二次互反律 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch06.js"></script><script>GRHW.mountAll()</script></body></html>

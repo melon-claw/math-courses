@@ -1,0 +1,779 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 复数：几何、欧拉公式、单位根与复数次方 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="cur" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 4 章</div><h1>复数：几何、欧拉公式、单位根与复数次方</h1></div><nav class="ltoc"><a href="#s4-1">4.1 复数的代数</a><a href="#s4-4">4.2 复平面、模与三角不等式</a><a href="#s4-9">4.3 极坐标、辐角与乘法的几何</a><a href="#s4-13">4.4 复数列与复级数</a><a href="#s4-14">4.5 欧拉公式</a><a href="#s4-20">4.6 单位根</a><a href="#s4-25">4.7 复数次方：n 的 −s 次方是什么</a><a href="#s4-30">4.8 复对数的多值性</a><a href="#s4-31">4.9 预告：临界带与“零点的实部决定误差”</a><a href="#s4-34">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<p>读完这一章，你应该能够：</p>
+<ol type="1">
+<li>熟练地对复数做四则运算、取共轭、求模，并证明 <span class="math inline">\(|zw|=|z||w|\)</span> 与三角不等式；</li>
+<li>把复数写成极坐标 <span class="math inline">\(re^{i\theta}\)</span>，理解“乘法 = 旋转 + 伸缩”，会用棣莫弗公式；</li>
+<li>从 Taylor 级数出发导出欧拉公式 <span class="math inline">\(e^{i\theta}=\cos\theta+i\sin\theta\)</span>，知道 <span class="math inline">\(e^{z}\)</span> 对任意复数 <span class="math inline">\(z\)</span> 怎样定义、为什么 <span class="math inline">\(e^{z+w}=e^ze^w\)</span>；</li>
+<li>求出 <span class="math inline">\(x^n=1\)</span> 的全部根，证明单位根的“求和公式” <span class="math inline">\(\sum_{k=0}^{n-1}\zeta^{jk}=n\)</span> 或 <span class="math inline">\(0\)</span>；</li>
+<li>理解复数次方 <span class="math inline">\(n^{-s}\)</span> 的含义，算出 <span class="math inline">\(|n^{-s}|=n^{-\sigma}\)</span>，从而知道 <span class="math inline">\(\sum n^{-s}\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> 时绝对收敛，并明白“零点的实部决定误差大小”这句话的意思。</li>
+</ol>
+<p>前置：第 2 章（数列与级数的收敛、绝对收敛、比较判别法、几何级数）、第 3 章（<span class="math inline">\(e^x,\cos x,\sin x\)</span> 的 Taylor 级数，对数函数 <span class="math inline">\(\ln\)</span>）。</p>
+</div>
+<p>黎曼猜想说的是：ζ 函数的“非平凡零点”的实部都等于 <span class="math inline">\(1/2\)</span>。这句话里有三个词离不开复数：ζ 函数的自变量 <span class="math inline">\(s\)</span> 是复数，“零点”是复平面上的点，“实部”是复数的一个坐标。广义黎曼猜想（GRH）把 ζ 换成 Dirichlet L 函数 <span class="math inline">\(L(s,\chi)=\sum_{n\ge1}\chi(n)n^{-s}\)</span>，复数出现得更多：特征 <span class="math inline">\(\chi(n)\)</span> 的取值本身就是<strong>单位根</strong>，而 <span class="math inline">\(n^{-s}\)</span> 是一个正整数的<strong>复数次方</strong>。Alpöge–Claude 证明的总目标【代码】是：对每个 Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 内没有零点。要读懂这句话，至少要会三件事：什么是 <span class="math inline">\(\operatorname{Re}s\)</span>；<span class="math inline">\(n^{-s}\)</span> 是什么、有多大；为什么零点的实部这么要紧。这一章把这三件事从头讲清楚。另外，单位根的求和公式是第 12 章“特征正交关系”的雏形，那个正交关系在证明里被用来从全体素数（幂）中筛出“模 <span class="math inline">\(q\)</span> 余 <span class="math inline">\(1\)</span>”的那些（GRH 教程第 4 章 4.5 节）。</p>
+<h2 id="s4-1">4.1 复数的代数</h2>
+<h3 id="s4-2">为什么要“发明”一个 <span class="math inline">\(i\)</span></h3>
+<p>在实数里，<span class="math inline">\(x^2=-1\)</span> 没有解，因为任何实数的平方都不小于 <span class="math inline">\(0\)</span>。十六世纪的意大利数学家在解三次方程时发现，即便最后的答案是实数，中间步骤也常常要对负数开平方。于是大家干脆“假装”有一个数 <span class="math inline">\(i\)</span> 满足 <span class="math inline">\(i^2=-1\)</span>，照常运算，结果一切顺利。今天我们不再“假装”：复数是一个定义清楚的数系，它的运算规则就是普通的代数规则再加上一条 <span class="math inline">\(i^2=-1\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（复数）</span></div>
+<p><strong>复数</strong>（complex number）是形如 <span class="math inline">\(z=a+bi\)</span> 的表达式，其中 <span class="math inline">\(a,b\)</span> 是实数，<span class="math inline">\(i\)</span> 是满足 <span class="math inline">\(i^2=-1\)</span> 的符号，称为<strong>虚数单位</strong>（imaginary unit）。<span class="math inline">\(a\)</span> 叫 <span class="math inline">\(z\)</span> 的<strong>实部</strong>（real part），记作 <span class="math inline">\(\operatorname{Re}z\)</span>；<span class="math inline">\(b\)</span> 叫 <span class="math inline">\(z\)</span> 的<strong>虚部</strong>（imaginary part），记作 <span class="math inline">\(\operatorname{Im}z\)</span>。全体复数记作 <span class="math inline">\(\C\)</span>。两个复数相等，当且仅当实部和虚部分别相等。</p>
+</div>
+<p>注意虚部 <span class="math inline">\(b\)</span> 本身是实数：<span class="math inline">\(\operatorname{Im}(3+2i)=2\)</span>，不是 <span class="math inline">\(2i\)</span>。实数 <span class="math inline">\(a\)</span> 可以看成虚部为 <span class="math inline">\(0\)</span> 的复数 <span class="math inline">\(a+0i\)</span>，所以 <span class="math inline">\(\R\subset\C\)</span>。实部为 <span class="math inline">\(0\)</span> 的复数 <span class="math inline">\(bi\)</span> 叫<strong>纯虚数</strong>。</p>
+<h3 id="s4-3">四则运算</h3>
+<p>加减法按实部、虚部分别进行： <span class="math display">\[(a+bi)\pm(c+di)=(a\pm c)+(b\pm d)i.\]</span> 乘法用分配律展开，再把 <span class="math inline">\(i^2\)</span> 换成 <span class="math inline">\(-1\)</span>： <span class="math display">\[(a+bi)(c+di)=ac+adi+bci+bdi^2=(ac-bd)+(ad+bc)i.\]</span></p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\((2+3i)(1-i)=2-2i+3i-3i^2=2+i+3=5+i\)</span>。</p>
+<p><span class="math inline">\(i\)</span> 的幂四个一循环：<span class="math inline">\(i^1=i\)</span>，<span class="math inline">\(i^2=-1\)</span>，<span class="math inline">\(i^3=-i\)</span>，<span class="math inline">\(i^4=1\)</span>，<span class="math inline">\(i^5=i\)</span>，……所以 <span class="math inline">\(i^{2026}=i^{4\cdot506+2}=i^2=-1\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（Bombelli 的三次方程）</span></div>
+<p>回到复数诞生的现场。方程 <span class="math inline">\(x^3=15x+4\)</span> 有一个显然的实根 <span class="math inline">\(x=4\)</span>（<span class="math inline">\(64=60+4\)</span>）。可是当时的 Cardano 公式给出的却是 <span class="math display">\[x=\sqrt[3]{2+\sqrt{-121}}+\sqrt[3]{2-\sqrt{-121}}.\]</span> 1572 年 Bombelli 大胆地把 <span class="math inline">\(\sqrt{-121}\)</span> 写成 <span class="math inline">\(11i\)</span>，并注意到 <span class="math display">\[(2+i)^3=8+12i+6i^2+i^3=8+12i-6-i=2+11i.\]</span> 所以 <span class="math inline">\(\sqrt[3]{2+11i}\)</span> 可以取 <span class="math inline">\(2+i\)</span>，同理 <span class="math inline">\(\sqrt[3]{2-11i}\)</span> 取 <span class="math inline">\(2-i\)</span>，两者相加正是 <span class="math inline">\(4\)</span>。虚数在中间出现、在结尾消失，却帮我们找到了实数答案。这种“绕道复数解决实数问题”的套路，本章会反复出现（三倍角公式、余弦求和、二项式系数），后面整本书也是：素数是实数世界里的对象，研究它们的最佳工具却是复变量 <span class="math inline">\(s\)</span> 的 ζ 函数。</p>
+</div>
+<p>加法和乘法满足交换律、结合律和分配律（直接按定义展开就能验证，留作习题 1 的一部分）。除法需要一个工具：共轭。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（共轭）</span></div>
+<p><span class="math inline">\(z=a+bi\)</span> 的<strong>共轭</strong>（complex conjugate）是 <span class="math inline">\(\bar z=a-bi\)</span>。</p>
+</div>
+<p>共轭的关键性质是 <span class="math display">\[z\bar z=(a+bi)(a-bi)=a^2-b^2i^2=a^2+b^2,\]</span> 这是一个<strong>非负实数</strong>，而且只有 <span class="math inline">\(z=0\)</span> 时才等于 <span class="math inline">\(0\)</span>。于是除以 <span class="math inline">\(z\neq0\)</span> 时，把分子分母同乘 <span class="math inline">\(\bar z\)</span>，分母就变成了实数： <span class="math display">\[\frac{w}{z}=\frac{w\bar z}{z\bar z}=\frac{w\bar z}{a^2+b^2}.\]</span></p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math display">\[\frac{1+2i}{3-4i}=\frac{(1+2i)(3+4i)}{(3-4i)(3+4i)}=\frac{3+4i+6i+8i^2}{9+16}=\frac{-5+10i}{25}=-\frac15+\frac25 i.\]</span> 验算：<span class="math inline">\((3-4i)(-\tfrac15+\tfrac25i)=-\tfrac35+\tfrac65i+\tfrac45i-\tfrac85i^2=-\tfrac35+\tfrac85+2i=1+2i\)</span>。</p>
+</div>
+<p>共轭和运算“交换次序”：对任意复数 <span class="math inline">\(z,w\)</span>， <span class="math display">\[\overline{z+w}=\bar z+\bar w,\qquad \overline{zw}=\bar z\,\bar w,\qquad \bar{\bar z}=z.\]</span> 第二条可以直接验证：设 <span class="math inline">\(z=a+bi,w=c+di\)</span>，左边是 <span class="math inline">\(\overline{(ac-bd)+(ad+bc)i}=(ac-bd)-(ad+bc)i\)</span>，右边是 <span class="math inline">\((a-bi)(c-di)=(ac-bd)-(ad+bc)i\)</span>，相同。另外，实部和虚部可以用共轭表示： <span class="math display">\[\operatorname{Re}z=\frac{z+\bar z}{2},\qquad \operatorname{Im}z=\frac{z-\bar z}{2i}.\]</span> <span class="math inline">\(z\)</span> 是实数当且仅当 <span class="math inline">\(z=\bar z\)</span>。</p>
+<div class="box rem"><div class="bl">注</div>
+<p>数学家们后来知道，复数是“最后一站”：任何复系数多项式方程都有复数根（代数基本定理，第 9 章会给一个证明）。不需要再为 <span class="math inline">\(\sqrt{i}\)</span> 之类的东西发明新数，比如 <span class="math inline">\(\left(\tfrac{1+i}{\sqrt2}\right)^2=\tfrac{1+2i+i^2}{2}=i\)</span>。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（复数没有大小）</span></div>
+<p>实数可以比大小，复数不行。我们不能说 <span class="math inline">\(i&gt;0\)</span> 还是 <span class="math inline">\(i&lt;0\)</span>：如果 <span class="math inline">\(i&gt;0\)</span>，两边乘以 <span class="math inline">\(i\)</span> 得 <span class="math inline">\(i^2&gt;0\)</span>，即 <span class="math inline">\(-1&gt;0\)</span>，矛盾；如果 <span class="math inline">\(i&lt;0\)</span>，则 <span class="math inline">\(-i&gt;0\)</span>，两边乘以 <span class="math inline">\(-i\)</span> 得 <span class="math inline">\((-i)^2=-1&gt;0\)</span>，同样矛盾。所以复数上<strong>没有</strong>与运算相容的大小关系。以后凡是写 <span class="math inline">\(\le\)</span>、<span class="math inline">\(&lt;\)</span> 的地方，两边一定都是实数，比如 <span class="math inline">\(|z|\le1\)</span>、<span class="math inline">\(\operatorname{Re}s&gt;1\)</span>。“一个复数比另一个大”这种说法是没有意义的；能比较的是它们的模、实部或虚部。这也是为什么黎曼猜想要说“零点的<strong>实部</strong>等于 <span class="math inline">\(1/2\)</span>”，而不能说“零点等于某个数”。</p>
+</div>
+<h2 id="s4-4">4.2 复平面、模与三角不等式</h2>
+<h3 id="s4-5">复数就是平面上的点</h3>
+<p><span class="math inline">\(a+bi\)</span> 由一对实数 <span class="math inline">\((a,b)\)</span> 决定，所以可以把它画成平面直角坐标系里的点 <span class="math inline">\((a,b)\)</span>，或者从原点指向它的向量。这个平面叫<strong>复平面</strong>（complex plane），横轴叫实轴，纵轴叫虚轴。复数的加法正是向量的加法（平行四边形法则），<span class="math inline">\(z-w\)</span> 是从 <span class="math inline">\(w\)</span> 指向 <span class="math inline">\(z\)</span> 的向量。取共轭就是关于实轴作镜面反射。</p>
+<figure>
+<svg viewBox="0 0 410 330" font-family="sans-serif">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2328"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker></defs><line x1="10.0" y1="170.0" x2="400.0" y2="170.0" stroke="#888" stroke-width="1" marker-end="url(#a1)"/><line x1="170.0" y1="320.0" x2="170.0" y2="15.0" stroke="#888" stroke-width="1" marker-end="url(#a1)"/><text x="392.0" y="188.0" font-size="12" fill="#1f2328" text-anchor="end" >实轴</text><text x="178.0" y="24.0" font-size="12" fill="#1f2328" text-anchor="start" >虚轴</text><line x1="50.0" y1="167.0" x2="50.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="50.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >-3</text><line x1="90.0" y1="167.0" x2="90.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="90.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >-2</text><line x1="130.0" y1="167.0" x2="130.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="130.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >-1</text><line x1="210.0" y1="167.0" x2="210.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="210.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >1</text><line x1="250.0" y1="167.0" x2="250.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="250.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >2</text><line x1="290.0" y1="167.0" x2="290.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="290.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >3</text><line x1="330.0" y1="167.0" x2="330.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="330.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >4</text><line x1="370.0" y1="167.0" x2="370.0" y2="173.0" stroke="#888" stroke-width="1" /><text x="370.0" y="186.0" font-size="10" fill="#666" text-anchor="middle" >5</text><line x1="167.0" y1="290.0" x2="173.0" y2="290.0" stroke="#888" stroke-width="1" /><text x="162.0" y="294.0" font-size="10" fill="#666" text-anchor="end" >-3i</text><line x1="167.0" y1="250.0" x2="173.0" y2="250.0" stroke="#888" stroke-width="1" /><text x="162.0" y="254.0" font-size="10" fill="#666" text-anchor="end" >-2i</text><line x1="167.0" y1="210.0" x2="173.0" y2="210.0" stroke="#888" stroke-width="1" /><text x="162.0" y="214.0" font-size="10" fill="#666" text-anchor="end" >−i</text><line x1="167.0" y1="130.0" x2="173.0" y2="130.0" stroke="#888" stroke-width="1" /><text x="162.0" y="134.0" font-size="10" fill="#666" text-anchor="end" >i</text><line x1="167.0" y1="90.0" x2="173.0" y2="90.0" stroke="#888" stroke-width="1" /><text x="162.0" y="94.0" font-size="10" fill="#666" text-anchor="end" >2i</text><line x1="167.0" y1="50.0" x2="173.0" y2="50.0" stroke="#888" stroke-width="1" /><text x="162.0" y="54.0" font-size="10" fill="#666" text-anchor="end" >3i</text><line x1="290.0" y1="90.0" x2="290.0" y2="170.0" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/><line x1="290.0" y1="90.0" x2="170.0" y2="90.0" stroke="#999" stroke-width="1" stroke-dasharray="4 3"/><line x1="170.0" y1="170.0" x2="290.0" y2="90.0" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a2)"/><line x1="170.0" y1="170.0" x2="290.0" y2="250.0" stroke="#2f8f46" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="5 3"/><path d="M200.0,170.0 A30,30 0 0 0 195.0,153.4" fill="none" stroke="#c2620c" stroke-width="1.5"/><text x="210.0" y="163.0" font-size="13" fill="#8a3b12" text-anchor="middle" >θ</text><circle cx="290" cy="90" r="3.5" fill="#1d4ed8"/><text x="298.0" y="84.0" font-size="13" fill="#1d4ed8" text-anchor="start" >z = 3 + 2i</text><circle cx="290" cy="250" r="3.5" fill="#2f8f46"/><text x="298.0" y="264.0" font-size="13" fill="#2f8f46" text-anchor="start" >z̄ = 3 − 2i</text><text x="216.0" y="122.0" font-size="12" fill="#1d4ed8" text-anchor="middle" transform="rotate(-33.7 216.0 122.0)">|z| = √13</text>
+</svg>
+<figcaption>
+图 4.1　复平面上的 z = 3 + 2i、它的共轭（关于实轴的镜像）、模 |z| 与辐角 θ
+</figcaption>
+</figure>
+<div class="box def"><div class="bl">定义<span class="bt">（模）</span></div>
+<p><span class="math inline">\(z=a+bi\)</span> 的<strong>模</strong>（modulus，也叫绝对值）是它到原点的距离： <span class="math display">\[|z|=\sqrt{a^2+b^2}=\sqrt{z\bar z}.\]</span></p>
+</div>
+<p>当 <span class="math inline">\(z\)</span> 是实数时，<span class="math inline">\(|z|\)</span> 就是通常的绝对值，所以这个记号不会引起冲突。<span class="math inline">\(|z-w|\)</span> 是复平面上 <span class="math inline">\(z\)</span> 与 <span class="math inline">\(w\)</span> 两点之间的距离。由定义立即有 <span class="math display">\[|\operatorname{Re}z|\le|z|,\qquad |\operatorname{Im}z|\le|z|,\qquad |\bar z|=|z|,\qquad |z|\le|\operatorname{Re}z|+|\operatorname{Im}z|.\]</span> 最后一个是因为 <span class="math inline">\((|a|+|b|)^2=a^2+b^2+2|a||b|\ge a^2+b^2\)</span>。这几个不等式看着平淡，后面判断复级数收敛时全靠它们。</p>
+<h3 id="s4-6">模的乘法性</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（模是乘法的）</span></div>
+<p>对任意复数 <span class="math inline">\(z,w\)</span>，<span class="math inline">\(|zw|=|z|\,|w|\)</span>；当 <span class="math inline">\(w\ne0\)</span> 时 <span class="math inline">\(|z/w|=|z|/|w|\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>利用 <span class="math inline">\(\overline{zw}=\bar z\bar w\)</span>： <span class="math display">\[|zw|^2=(zw)\overline{(zw)}=z w\bar z\bar w=(z\bar z)(w\bar w)=|z|^2|w|^2.\]</span> 两边都是非负实数，开平方即得 <span class="math inline">\(|zw|=|z||w|\)</span>。对除法，由 <span class="math inline">\(z=(z/w)\cdot w\)</span> 得 <span class="math inline">\(|z|=|z/w||w|\)</span>，再除以 <span class="math inline">\(|w|\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(|2+3i|=\sqrt{13}\)</span>，<span class="math inline">\(|1-i|=\sqrt2\)</span>，而 <span class="math inline">\((2+3i)(1-i)=5+i\)</span>，<span class="math inline">\(|5+i|=\sqrt{26}=\sqrt{13}\cdot\sqrt2\)</span>。</p>
+<p>这个定理还藏着一个漂亮的推论：两个“两平方数之和”的乘积还是两平方数之和。因为 <span class="math inline">\(|a+bi|^2|c+di|^2=|(ac-bd)+(ad+bc)i|^2\)</span>，即 <span class="math display">\[(a^2+b^2)(c^2+d^2)=(ac-bd)^2+(ad+bc)^2.\]</span> 例如 <span class="math inline">\(13\times2=26\)</span>：<span class="math inline">\(13=2^2+3^2\)</span>，<span class="math inline">\(2=1^2+1^2\)</span>，<span class="math inline">\(26=5^2+1^2\)</span>。这类“数的乘法与范数”的关系，到第 19 章二次域时会再见到。</p>
+</div>
+<h3 id="s4-7">三角不等式</h3>
+<p>三角形任意两边之和大于第三边。翻译成复数：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（三角不等式）</span></div>
+<p>对任意复数 <span class="math inline">\(z,w\)</span>， <span class="math display">\[|z+w|\le|z|+|w|,\qquad \big||z|-|w|\big|\le|z-w|.\]</span> 更一般地，<span class="math inline">\(|z_1+z_2+\cdots+z_n|\le|z_1|+|z_2|+\cdots+|z_n|\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>展开平方： <span class="math display">\[|z+w|^2=(z+w)(\bar z+\bar w)=|z|^2+|w|^2+z\bar w+\bar z w.\]</span> 中间两项互为共轭（<span class="math inline">\(\overline{z\bar w}=\bar z w\)</span>），所以它们的和是 <span class="math inline">\(2\operatorname{Re}(z\bar w)\)</span>。再用 <span class="math inline">\(\operatorname{Re}u\le|u|\)</span> 和 <span class="math inline">\(|z\bar w|=|z||w|\)</span>： <span class="math display">\[|z+w|^2\le|z|^2+|w|^2+2|z||w|=(|z|+|w|)^2.\]</span> 开平方即得第一式。第二式：把第一式用于 <span class="math inline">\(z=(z-w)+w\)</span> 得 <span class="math inline">\(|z|-|w|\le|z-w|\)</span>，交换 <span class="math inline">\(z,w\)</span> 得 <span class="math inline">\(|w|-|z|\le|z-w|\)</span>。<span class="math inline">\(n\)</span> 个数的情形对 <span class="math inline">\(n\)</span> 归纳。</p>
+</div>
+<p>等号成立当且仅当 <span class="math inline">\(z\bar w\)</span> 是非负实数，也就是 <span class="math inline">\(z,w\)</span> 指向同一个方向（或其中一个为 <span class="math inline">\(0\)</span>）。直观上：一串向量首尾相接，终点到起点的直线距离不超过路径总长；只有所有向量同向时才相等。这句话在 4.6 节画单位根的“首尾相接图”时会非常具体地出现。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（用三角不等式估计大小）</span></div>
+<p>设 <span class="math inline">\(|z|\le1\)</span>。<span class="math inline">\(z^3+3z+1\)</span> 的模最大能有多大？不必知道 <span class="math inline">\(z\)</span> 具体是什么： <span class="math display">\[|z^3+3z+1|\le|z|^3+3|z|+1\le1+3+1=5.\]</span> 在 <span class="math inline">\(z=1\)</span> 时等号成立。反过来，能否保证它不为 <span class="math inline">\(0\)</span>？用反向的三角不等式，若 <span class="math inline">\(|z|\le\tfrac15\)</span>，则 <span class="math display">\[|z^3+3z+1|\ge1-|z^3+3z|\ge1-\big(\tfrac1{125}+\tfrac35\big)=\tfrac{49}{125}&gt;0.\]</span> “一项很大、其余项加起来比它小，所以总和不为零”，这是分析里证明某个函数没有零点的最基本手法。习题 8 会用它证明 <span class="math inline">\(\zeta(s)\)</span> 在 <span class="math inline">\(\operatorname{Re}s\ge2\)</span> 时不为零。</p>
+</div>
+<h3 id="s4-8">复平面上的区域</h3>
+<p>用模、实部、虚部可以描述复平面上的各种区域，这在后面描述“ζ 函数在哪里收敛”“零点可能在哪里”时天天要用：</p>
+<table>
+<thead>
+<tr class="header">
+<th>条件</th>
+<th>区域</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(|z-a|&lt;r\)</span></td>
+<td>以 <span class="math inline">\(a\)</span> 为圆心、半径 <span class="math inline">\(r\)</span> 的开圆盘</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(|z|=1\)</span></td>
+<td>单位圆</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{Re}z&gt;1\)</span></td>
+<td>直线 <span class="math inline">\(\operatorname{Re}z=1\)</span> 右边的开半平面</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0&lt;\operatorname{Re}z&lt;1\)</span></td>
+<td>两条竖直线之间的竖带</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\operatorname{Im}z&gt;0\)</span></td>
+<td>上半平面（第 22 章模形式的舞台）</td>
+</tr>
+</tbody>
+</table>
+<p>比如“<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 内无零点”说的就是：在直线 <span class="math inline">\(\operatorname{Re}s=1/2\)</span> 右侧的整个半平面里，<span class="math inline">\(L\)</span> 取不到 <span class="math inline">\(0\)</span>。</p>
+<h2 id="s4-9">4.3 极坐标、辐角与乘法的几何</h2>
+<h3 id="s4-10">极坐标</h3>
+<p>平面上的点除了用 <span class="math inline">\((a,b)\)</span> 描述，还可以用“离原点多远”和“朝哪个方向”描述。设 <span class="math inline">\(z\ne0\)</span>，<span class="math inline">\(r=|z|\)</span>，<span class="math inline">\(\theta\)</span> 是从正实轴逆时针转到向量 <span class="math inline">\(z\)</span> 的角，那么 <span class="math inline">\(a=r\cos\theta\)</span>，<span class="math inline">\(b=r\sin\theta\)</span>， <span class="math display">\[z=r(\cos\theta+i\sin\theta).\]</span> 这叫 <span class="math inline">\(z\)</span> 的<strong>极坐标形式</strong>（polar form），<span class="math inline">\(\theta\)</span> 叫 <span class="math inline">\(z\)</span> 的<strong>辐角</strong>（argument），记作 <span class="math inline">\(\arg z\)</span>。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>辐角不是唯一的：<span class="math inline">\(\theta\)</span> 和 <span class="math inline">\(\theta+2\pi\)</span>、<span class="math inline">\(\theta-2\pi\)</span>……指向同一个方向。所以 <span class="math inline">\(\arg z\)</span> 其实是一族相差 <span class="math inline">\(2\pi\)</span> 整数倍的角。需要挑一个时，常取落在 <span class="math inline">\((-\pi,\pi]\)</span> 里的那个，称为<strong>主辐角</strong>，记作 <span class="math inline">\(\operatorname{Arg}z\)</span>。<span class="math inline">\(z=0\)</span> 没有辐角。这个“多值性”看着是小事，到 4.8 节它会解释为什么我们只对正实数定义 <span class="math inline">\(a^s\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<ul>
+<li><span class="math inline">\(1+i\)</span>：<span class="math inline">\(r=\sqrt2\)</span>，<span class="math inline">\(\theta=\pi/4\)</span>，所以 <span class="math inline">\(1+i=\sqrt2(\cos\frac\pi4+i\sin\frac\pi4)\)</span>。</li>
+<li><span class="math inline">\(-2\)</span>：<span class="math inline">\(r=2\)</span>，<span class="math inline">\(\theta=\pi\)</span>。</li>
+<li><span class="math inline">\(-i\)</span>：<span class="math inline">\(r=1\)</span>，<span class="math inline">\(\operatorname{Arg}(-i)=-\pi/2\)</span>（也可以说辐角是 <span class="math inline">\(3\pi/2\)</span>）。</li>
+<li><span class="math inline">\(3+2i\)</span>：<span class="math inline">\(r=\sqrt{13}\)</span>，<span class="math inline">\(\theta=\arctan\frac23\approx0.588\)</span>（约 <span class="math inline">\(33.7^\circ\)</span>）。注意只有当 <span class="math inline">\(a&gt;0\)</span> 时才能直接用 <span class="math inline">\(\arctan(b/a)\)</span>；比如 <span class="math inline">\(-3-2i\)</span> 的主辐角是 <span class="math inline">\(0.588-\pi\approx-2.554\)</span>。</li>
+</ul>
+</div>
+<h3 id="s4-11">乘法 = 旋转 + 伸缩</h3>
+<p>极坐标的威力在乘法上。设 <span class="math inline">\(z=r(\cos\alpha+i\sin\alpha)\)</span>，<span class="math inline">\(w=\rho(\cos\beta+i\sin\beta)\)</span>，直接相乘： <span class="math display">\[\begin{aligned}
+zw&amp;=r\rho\big[(\cos\alpha\cos\beta-\sin\alpha\sin\beta)+i(\sin\alpha\cos\beta+\cos\alpha\sin\beta)\big]\\
+&amp;=r\rho\big[\cos(\alpha+\beta)+i\sin(\alpha+\beta)\big].
+\end{aligned}\]</span> 第二行用的是高中的两角和公式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（复数乘法的几何意义）</span></div>
+<p><strong>模相乘，辐角相加</strong>：<span class="math inline">\(|zw|=|z||w|\)</span>，<span class="math inline">\(\arg(zw)=\arg z+\arg w\)</span>（作为“相差 <span class="math inline">\(2\pi\)</span> 整数倍”的角来理解）。</p>
+</div>
+<p>所以“乘以 <span class="math inline">\(w\)</span>”这个操作，就是把整个复平面绕原点<strong>逆时针旋转</strong> <span class="math inline">\(\arg w\)</span>，再以原点为中心<strong>伸缩</strong> <span class="math inline">\(|w|\)</span> 倍。几个特例最值得记住：</p>
+<table>
+<thead>
+<tr class="header">
+<th>乘以</th>
+<th>几何效果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(i\)</span></td>
+<td>逆时针转 <span class="math inline">\(90^\circ\)</span>，长度不变</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(-1\)</span></td>
+<td>转 <span class="math inline">\(180^\circ\)</span>（关于原点对称）</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(2\)</span></td>
+<td>方向不变，放大 2 倍</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\cos\theta+i\sin\theta\)</span></td>
+<td>逆时针转 <span class="math inline">\(\theta\)</span>，长度不变</td>
+</tr>
+<tr class="odd">
+<td>模为 1 的复数</td>
+<td>纯旋转</td>
+</tr>
+</tbody>
+</table>
+<p>“乘以 <span class="math inline">\(i\)</span> 等于转 <span class="math inline">\(90^\circ\)</span>”这句话也让 <span class="math inline">\(i^2=-1\)</span> 变得自然：转两次 <span class="math inline">\(90^\circ\)</span> 就是转 <span class="math inline">\(180^\circ\)</span>，也就是乘以 <span class="math inline">\(-1\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（旋转公式）</span></div>
+<p>把点 <span class="math inline">\((x,y)\)</span> 绕原点逆时针旋转 <span class="math inline">\(\theta\)</span>，新坐标是多少？高中通常要借助三角函数或矩阵推导。用复数，只需把 <span class="math inline">\(x+iy\)</span> 乘以 <span class="math inline">\(\cos\theta+i\sin\theta\)</span>： <span class="math display">\[(x+iy)(\cos\theta+i\sin\theta)=(x\cos\theta-y\sin\theta)+i(x\sin\theta+y\cos\theta).\]</span> 所以新坐标是 <span class="math inline">\((x\cos\theta-y\sin\theta,\ x\sin\theta+y\cos\theta)\)</span>。例如把 <span class="math inline">\((2,0)\)</span> 转 <span class="math inline">\(60^\circ\)</span>，得 <span class="math inline">\((1,\sqrt3)\)</span>；把 <span class="math inline">\((1,1)\)</span> 转 <span class="math inline">\(90^\circ\)</span>，得 <span class="math inline">\((-1,1)\)</span>。第 15 章的旋转矩阵 <span class="math inline">\(\begin{pmatrix}\cos\theta&amp;-\sin\theta\\ \sin\theta&amp;\cos\theta\end{pmatrix}\)</span> 就是“乘以 <span class="math inline">\(e^{i\theta}\)</span>”换了一种写法。</p>
+</div>
+<figure>
+<svg viewBox="0 0 430 300" font-family="sans-serif">
+<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker></defs><line x1="10.0" y1="250.0" x2="420.0" y2="250.0" stroke="#888" stroke-width="1" marker-end="url(#b1)"/><line x1="150.0" y1="290.0" x2="150.0" y2="15.0" stroke="#888" stroke-width="1" marker-end="url(#b1)"/><line x1="80.0" y1="247.0" x2="80.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="80.0" y="266.0" font-size="10" fill="#666" text-anchor="middle" >-1</text><line x1="220.0" y1="247.0" x2="220.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="220.0" y="266.0" font-size="10" fill="#666" text-anchor="middle" >1</text><line x1="290.0" y1="247.0" x2="290.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="290.0" y="266.0" font-size="10" fill="#666" text-anchor="middle" >2</text><line x1="360.0" y1="247.0" x2="360.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="360.0" y="266.0" font-size="10" fill="#666" text-anchor="middle" >3</text><line x1="147.0" y1="180.0" x2="153.0" y2="180.0" stroke="#888" stroke-width="1" /><text x="143.0" y="184.0" font-size="10" fill="#666" text-anchor="end" >i</text><line x1="147.0" y1="110.0" x2="153.0" y2="110.0" stroke="#888" stroke-width="1" /><text x="143.0" y="114.0" font-size="10" fill="#666" text-anchor="end" >2i</text><line x1="147.0" y1="40.0" x2="153.0" y2="40.0" stroke="#888" stroke-width="1" /><text x="143.0" y="44.0" font-size="10" fill="#666" text-anchor="end" >3i</text><circle cx="150" cy="250" r="70" fill="none" stroke="#ddd" stroke-dasharray="3 3"/><line x1="150.0" y1="250.0" x2="271.2" y2="180.0" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#b2)"/><text x="279.2" y="196.0" font-size="12" fill="#1d4ed8" text-anchor="start" >z = √3 + i（模 2，辐角 30°）</text><line x1="150.0" y1="250.0" x2="220.0" y2="180.0" stroke="#2f8f46" stroke-width="2.2" marker-end="url(#b3)"/><text x="228.0" y="170.0" font-size="12" fill="#2f8f46" text-anchor="start" >w = 1 + i（模 √2，辐角 45°）</text><line x1="150.0" y1="250.0" x2="201.2" y2="58.8" stroke="#8a3b12" stroke-width="2.2" marker-end="url(#b4)"/><text x="209.2" y="54.8" font-size="12" fill="#8a3b12" text-anchor="start" >zw（模 2√2，辐角 75°）</text><path d="M188.0,250.0 A38,38 0 0 0 182.9,231.0" fill="none" stroke="#1d4ed8" stroke-width="2"/><path d="M200.0,250.0 A50,50 0 0 0 185.4,214.6" fill="none" stroke="#2f8f46" stroke-width="2"/><path d="M214.0,250.0 A64,64 0 0 0 166.6,188.2" fill="none" stroke="#8a3b12" stroke-width="2"/><text x="140.0" y="210.0" font-size="12" fill="#8a3b12" text-anchor="end" >75° = 30° + 45°</text>
+</svg>
+<figcaption>
+图 4.2　z = √3 + i 与 w = 1 + i 相乘：模 2 × √2 = 2√2，辐角 30° + 45° = 75°
+</figcaption>
+</figure>
+<div class="box ex"><div class="bl">例</div>
+<p>用图 4.2 的数据验算：<span class="math inline">\((\sqrt3+i)(1+i)=\sqrt3+\sqrt3 i+i+i^2=(\sqrt3-1)+(\sqrt3+1)i\approx0.732+2.732i\)</span>。它的模是 <span class="math inline">\(\sqrt{(\sqrt3-1)^2+(\sqrt3+1)^2}=\sqrt{8}=2\sqrt2\)</span>；辐角的正切是 <span class="math inline">\(\frac{\sqrt3+1}{\sqrt3-1}=2+\sqrt3=\tan75^\circ\)</span>。和“模相乘、辐角相加”完全一致。顺带我们“免费”得到了 <span class="math inline">\(\tan75^\circ=2+\sqrt3\)</span>。</p>
+</div>
+<p>除法是乘法的逆，所以<strong>模相除、辐角相减</strong>：<span class="math inline">\(\dfrac{z}{w}\)</span> 的模是 <span class="math inline">\(\dfrac{|z|}{|w|}\)</span>，辐角是 <span class="math inline">\(\arg z-\arg w\)</span>。共轭则是<strong>辐角取反</strong>：<span class="math inline">\(z=r(\cos\theta+i\sin\theta)\)</span> 时 <span class="math inline">\(\bar z=r(\cos\theta-i\sin\theta)=r(\cos(-\theta)+i\sin(-\theta))\)</span>。从这个角度再看 <span class="math inline">\(z\bar z=r^2\)</span>：辐角 <span class="math inline">\(\theta\)</span> 与 <span class="math inline">\(-\theta\)</span> 相加为 <span class="math inline">\(0\)</span>，模 <span class="math inline">\(r\cdot r=r^2\)</span>，正好是一个正实数。</p>
+<div class="widget" data-wid="ch04-mult"><div class="wcap">交互演示：拖动复平面上的 z 与 w，观察 zw：模相乘、辐角相加<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s4-12">棣莫弗公式</h3>
+<p>反复用“辐角相加”，<span class="math inline">\(n\)</span> 个相同的数相乘，辐角就加 <span class="math inline">\(n\)</span> 次：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（棣莫弗公式（de Moivre））</span></div>
+<p>对任意整数 <span class="math inline">\(n\)</span> 和实数 <span class="math inline">\(\theta\)</span>， <span class="math display">\[(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(n=0\)</span> 时两边都是 <span class="math inline">\(1\)</span>。对 <span class="math inline">\(n\ge1\)</span> 归纳：若对 <span class="math inline">\(n\)</span> 成立，则由上面的乘法公式 <span class="math inline">\((\cos\theta+i\sin\theta)^{n+1}=(\cos n\theta+i\sin n\theta)(\cos\theta+i\sin\theta)=\cos(n+1)\theta+i\sin(n+1)\theta\)</span>。 对负整数，注意 <span class="math inline">\((\cos\theta+i\sin\theta)(\cos\theta-i\sin\theta)=\cos^2\theta+\sin^2\theta=1\)</span>，所以 <span class="math inline">\((\cos\theta+i\sin\theta)^{-1}=\cos(-\theta)+i\sin(-\theta)\)</span>，再套用正整数的结果。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（快速求幂）</span></div>
+<p><span class="math inline">\((1+i)^8\)</span>：<span class="math inline">\(1+i=\sqrt2(\cos\frac\pi4+i\sin\frac\pi4)\)</span>，所以 <span class="math inline">\((1+i)^8=(\sqrt2)^8(\cos2\pi+i\sin2\pi)=16\)</span>。再如 <span class="math inline">\((1+i)^5=4\sqrt2(\cos\frac{5\pi}4+i\sin\frac{5\pi}4)=4\sqrt2\cdot\frac{-1-i}{\sqrt2}=-4-4i\)</span>。直接展开验证一下：<span class="math inline">\((1+i)^2=2i\)</span>，<span class="math inline">\((1+i)^4=(2i)^2=-4\)</span>，<span class="math inline">\((1+i)^5=-4(1+i)\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（倍角公式）</span></div>
+<p>取 <span class="math inline">\(n=3\)</span>，把左边按二项式展开，记 <span class="math inline">\(c=\cos\theta,s=\sin\theta\)</span>： <span class="math display">\[(c+is)^3=c^3+3c^2(is)+3c(is)^2+(is)^3=(c^3-3cs^2)+i(3c^2s-s^3).\]</span> 比较实部、虚部，并用 <span class="math inline">\(s^2=1-c^2\)</span>： <span class="math display">\[\cos3\theta=4\cos^3\theta-3\cos\theta,\qquad \sin3\theta=3\sin\theta-4\sin^3\theta.\]</span> 高中要靠两角和公式反复推导的三倍角公式，在这里一行就出来了。</p>
+</div>
+<h2 id="s4-13">4.4 复数列与复级数</h2>
+<p>欧拉公式要用到“复数的无穷级数”，ζ 函数 <span class="math inline">\(\sum n^{-s}\)</span> 本身也是复数级数。所以先把收敛的概念从实数搬到复数。好消息是：几乎什么都不用重新发明，因为“距离”已经有了，它就是 <span class="math inline">\(|z-w|\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（复数列的极限）</span></div>
+<p>复数列 <span class="math inline">\(z_1,z_2,\dots\)</span> <strong>收敛</strong>到复数 <span class="math inline">\(L\)</span>，是指 <span class="math inline">\(|z_n-L|\to0\)</span>（这里 <span class="math inline">\(|z_n-L|\)</span> 是实数列）。也就是：对任意 <span class="math inline">\(\varepsilon&gt;0\)</span>，存在 <span class="math inline">\(N\)</span>，使 <span class="math inline">\(n&gt;N\)</span> 时 <span class="math inline">\(|z_n-L|&lt;\varepsilon\)</span>。记作 <span class="math inline">\(z_n\to L\)</span> 或 <span class="math inline">\(\lim z_n=L\)</span>。</p>
+</div>
+<p>几何上，这说的是点 <span class="math inline">\(z_n\)</span> 最终落进以 <span class="math inline">\(L\)</span> 为圆心、任意小半径的圆盘里。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（化归为实部和虚部）</span></div>
+<p><span class="math inline">\(z_n\to L\)</span> 当且仅当 <span class="math inline">\(\operatorname{Re}z_n\to\operatorname{Re}L\)</span> 且 <span class="math inline">\(\operatorname{Im}z_n\to\operatorname{Im}L\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(u=z_n-L\)</span>。由 4.2 节的不等式 <span class="math inline">\(|\operatorname{Re}u|\le|u|\)</span>、<span class="math inline">\(|\operatorname{Im}u|\le|u|\)</span> 得“<span class="math inline">\(\Rightarrow\)</span>”；由 <span class="math inline">\(|u|\le|\operatorname{Re}u|+|\operatorname{Im}u|\)</span> 得“<span class="math inline">\(\Leftarrow\)</span>”。</p>
+</div>
+<p>所以实数列极限的运算法则（和、积、商的极限）原封不动地对复数列成立。</p>
+<p>复级数 <span class="math inline">\(\sum_{n=1}^\infty a_n\)</span>（<span class="math inline">\(a_n\in\C\)</span>）<strong>收敛</strong>到 <span class="math inline">\(S\)</span>，意思是部分和 <span class="math inline">\(S_N=a_1+\cdots+a_N\)</span> 构成的复数列收敛到 <span class="math inline">\(S\)</span>。由上面的引理，这等价于实部级数 <span class="math inline">\(\sum\operatorname{Re}a_n\)</span> 和虚部级数 <span class="math inline">\(\sum\operatorname{Im}a_n\)</span> 分别收敛。如果 <span class="math inline">\(\sum|a_n|\)</span>（一个非负实数级数）收敛，就说 <span class="math inline">\(\sum a_n\)</span> <strong>绝对收敛</strong>（absolutely convergent）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（绝对收敛蕴含收敛）</span></div>
+<p>若 <span class="math inline">\(\sum|a_n|\)</span> 收敛，则 <span class="math inline">\(\sum a_n\)</span> 收敛，并且 <span class="math inline">\(\left|\sum_{n=1}^\infty a_n\right|\le\sum_{n=1}^\infty|a_n|\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>因为 <span class="math inline">\(|\operatorname{Re}a_n|\le|a_n|\)</span>，由比较判别法，实级数 <span class="math inline">\(\sum\operatorname{Re}a_n\)</span> 绝对收敛，从而收敛（第 2 章的实数版本）；虚部同理。由引理，<span class="math inline">\(\sum a_n\)</span> 收敛。不等式：对每个 <span class="math inline">\(N\)</span>，三角不等式给出 <span class="math inline">\(|S_N|\le\sum_{n\le N}|a_n|\le\sum_{n=1}^\infty|a_n|\)</span>，令 <span class="math inline">\(N\to\infty\)</span> 即可（模是连续的：<span class="math inline">\(\big||S_N|-|S|\big|\le|S_N-S|\to0\)</span>）。</p>
+</div>
+<p>这个定理是本章后半的主力。判断一个复级数是否绝对收敛，只需看非负实数 <span class="math inline">\(|a_n|\)</span>，于是第 2 章的比较判别法、比值判别法、<span class="math inline">\(p\)</span> 级数全都能用。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（复几何级数）</span></div>
+<p>设 <span class="math inline">\(|z|&lt;1\)</span>。部分和 <span class="math inline">\(1+z+\cdots+z^N=\dfrac{1-z^{N+1}}{1-z}\)</span>（和实数情形一样，两边乘 <span class="math inline">\(1-z\)</span> 验证）。因为 <span class="math inline">\(|z^{N+1}|=|z|^{N+1}\to0\)</span>，所以 <span class="math display">\[\sum_{n=0}^\infty z^n=\frac1{1-z}\qquad(|z|&lt;1),\]</span> 而且是绝对收敛的，因为 <span class="math inline">\(\sum|z|^n\)</span> 是公比 <span class="math inline">\(|z|&lt;1\)</span> 的实几何级数。例如 <span class="math inline">\(z=i/2\)</span>： <span class="math display">\[1+\frac i2-\frac14-\frac i8+\frac1{16}+\cdots=\frac1{1-i/2}=\frac{1+i/2}{1+1/4}=\frac45+\frac25i.\]</span> 部分和在复平面上绕着 <span class="math inline">\(\tfrac45+\tfrac25i\)</span> 转圈，每转一步离它近一半，螺旋式收进去。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（收敛但不绝对收敛）</span></div>
+<p><span class="math inline">\(\sum_{n\ge1}\frac{i^n}{n}\)</span> 不绝对收敛（<span class="math inline">\(\sum\frac1n\)</span> 发散）。但它的实部是 <span class="math inline">\(-\frac12+\frac14-\frac16+\cdots\)</span>，虚部是 <span class="math inline">\(1-\frac13+\frac15-\cdots\)</span>，两个都是交错级数，都收敛，所以原级数收敛。（数值上，和约为 <span class="math inline">\(-0.3466+0.7854i\)</span>，即 <span class="math inline">\(-\tfrac12\ln2+\tfrac\pi4 i\)</span>，这一点我们不证明。）这说明“收敛”比“绝对收敛”弱。在 ζ 函数的世界里，绝对收敛的区域 <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> 是最舒服的地方，一切操作都可以放心做。</p>
+</div>
+<p>为什么我们这么看重“绝对”二字？因为对无穷级数而言，<strong>加法的次序可能影响结果</strong>。第 2 章提到过 Riemann 重排定理：一个收敛但不绝对收敛的实级数（比如 <span class="math inline">\(1-\frac12+\frac13-\cdots\)</span>），重新排列各项的次序，可以让它收敛到任意指定的实数，甚至发散。复级数只会更糟。绝对收敛的级数则没有这种问题：第 2 章已经证明，绝对收敛的实级数无论怎样重排，和都不变；复级数把实部、虚部分开（两者都绝对收敛）各用一次这个定理即可。对 ζ 函数，这意味着在 <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> 时，我们可以随意把 <span class="math inline">\(\sum n^{-s}\)</span> 的项分组、重排，比如先加所有奇数 <span class="math inline">\(n\)</span> 再加所有偶数 <span class="math inline">\(n\)</span>。第 8 章证明欧拉乘积时正是要这样做。</p>
+<p>最后记下一个后面要用的事实：两个绝对收敛级数可以“像多项式一样”相乘。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（绝对收敛级数的乘积（Cauchy 乘积））</span></div>
+<p>设 <span class="math inline">\(\sum_{k\ge0}a_k\)</span> 与 <span class="math inline">\(\sum_{l\ge0}b_l\)</span> 都绝对收敛，和分别为 <span class="math inline">\(A,B\)</span>。令 <span class="math inline">\(c_n=\sum_{k=0}^n a_kb_{n-k}\)</span>。则 <span class="math inline">\(\sum_{n\ge0}c_n\)</span> 收敛，且和为 <span class="math inline">\(AB\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>记 <span class="math inline">\(A_N,B_N,C_N\)</span> 为前 <span class="math inline">\(N+1\)</span> 项的部分和。<span class="math inline">\(A_NB_N\)</span> 是所有 <span class="math inline">\(a_kb_l\)</span>（<span class="math inline">\(0\le k,l\le N\)</span>）之和，<span class="math inline">\(C_N\)</span> 是其中满足 <span class="math inline">\(k+l\le N\)</span> 的那些之和。所以 <span class="math inline">\(A_NB_N-C_N\)</span> 是满足 <span class="math inline">\(k,l\le N\)</span>、<span class="math inline">\(k+l&gt;N\)</span> 的 <span class="math inline">\(a_kb_l\)</span> 之和。这样的 <span class="math inline">\((k,l)\)</span> 必有 <span class="math inline">\(k&gt;N/2\)</span> 或 <span class="math inline">\(l&gt;N/2\)</span>，因此 <span class="math display">\[|A_NB_N-C_N|\le\Big(\sum_{k&gt;N/2}|a_k|\Big)\Big(\sum_{l\ge0}|b_l|\Big)+\Big(\sum_{k\ge0}|a_k|\Big)\Big(\sum_{l&gt;N/2}|b_l|\Big).\]</span> 绝对收敛级数的尾巴趋于 <span class="math inline">\(0\)</span>，所以右边 <span class="math inline">\(\to0\)</span>。而 <span class="math inline">\(A_NB_N\to AB\)</span>，于是 <span class="math inline">\(C_N\to AB\)</span>。</p>
+</div>
+<h2 id="s4-14">4.5 欧拉公式</h2>
+<h3 id="s4-15">怎样定义 <span class="math inline">\(e^{z}\)</span></h3>
+<p><span class="math inline">\(e^2\)</span> 是“<span class="math inline">\(e\)</span> 自乘两次”，<span class="math inline">\(e^{1/2}\)</span> 是“平方等于 <span class="math inline">\(e\)</span> 的正数”。可是 <span class="math inline">\(e^{i}\)</span> 是什么？“<span class="math inline">\(e\)</span> 自乘 <span class="math inline">\(i\)</span> 次”毫无意义。我们需要一个不依赖“自乘几次”的定义。第 3 章给了答案：对任意实数 <span class="math inline">\(x\)</span>， <span class="math display">\[e^x=\sum_{n=0}^\infty\frac{x^n}{n!}=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots.\]</span> 右边只用到加法、乘法和极限，这些对复数都有意义。于是自然地：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（复指数函数）</span></div>
+<p>对任意复数 <span class="math inline">\(z\)</span>，定义 <span class="math display">\[e^z=\exp(z)=\sum_{n=0}^\infty\frac{z^n}{n!}.\]</span></p>
+</div>
+<p>先确认这个级数总是收敛的。由 <span class="math inline">\(|z^n/n!|=|z|^n/n!\)</span>，而 <span class="math inline">\(\sum|z|^n/n!\)</span> 正是实数 <span class="math inline">\(e^{|z|}\)</span> 的级数，是收敛的。所以对每个复数 <span class="math inline">\(z\)</span>，这个级数<strong>绝对收敛</strong>，从而收敛（4.4 节的定理）。<span class="math inline">\(z\)</span> 是实数时，它就是原来的 <span class="math inline">\(e^x\)</span>，新定义与旧定义不冲突。</p>
+<h3 id="s4-16">指数律</h3>
+<p>“指数函数”之所以配叫这个名字，是因为它把加法变成乘法。这一点对复数依然成立。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（指数律）</span></div>
+<p>对任意复数 <span class="math inline">\(z,w\)</span>，<span class="math inline">\(e^{z+w}=e^ze^w\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>两个级数都绝对收敛，按 4.4 节的 Cauchy 乘积， <span class="math display">\[e^ze^w=\sum_{n=0}^\infty\sum_{k=0}^n\frac{z^k}{k!}\cdot\frac{w^{n-k}}{(n-k)!}=\sum_{n=0}^\infty\frac1{n!}\sum_{k=0}^n\binom nk z^kw^{n-k}=\sum_{n=0}^\infty\frac{(z+w)^n}{n!}=e^{z+w}.\]</span> 中间用了二项式定理（它只依赖交换律、结合律、分配律，所以对复数成立）。</p>
+</div>
+<p>由此 <span class="math inline">\(e^z\cdot e^{-z}=e^0=1\)</span>，所以 <span class="math inline">\(e^z\)</span> 永远不等于 <span class="math inline">\(0\)</span>。</p>
+<h3 id="s4-17">欧拉公式</h3>
+<p>现在把 <span class="math inline">\(z=i\theta\)</span>（<span class="math inline">\(\theta\)</span> 是实数）代进去。<span class="math inline">\(i\)</span> 的幂四个一循环：<span class="math inline">\(1,i,-1,-i\)</span>。于是 <span class="math display">\[e^{i\theta}=1+i\theta-\frac{\theta^2}{2!}-i\frac{\theta^3}{3!}+\frac{\theta^4}{4!}+i\frac{\theta^5}{5!}-\frac{\theta^6}{6!}-\cdots\]</span> 把实数项和虚数项分开（绝对收敛级数的实部、虚部各自收敛，可以这样拆）： <span class="math display">\[e^{i\theta}=\Big(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\Big)+i\Big(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\Big).\]</span> 两个括号正是第 3 章的 <span class="math inline">\(\cos\theta\)</span> 与 <span class="math inline">\(\sin\theta\)</span> 的 Taylor 级数。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（欧拉公式（Euler））</span></div>
+<p>对任意实数 <span class="math inline">\(\theta\)</span>， <span class="math display">\[e^{i\theta}=\cos\theta+i\sin\theta.\]</span></p>
+</div>
+<p>更准确地说，偶数次项 <span class="math inline">\(\frac{(i\theta)^{2m}}{(2m)!}=(-1)^m\frac{\theta^{2m}}{(2m)!}\)</span>，奇数次项 <span class="math inline">\(\frac{(i\theta)^{2m+1}}{(2m+1)!}=i(-1)^m\frac{\theta^{2m+1}}{(2m+1)!}\)</span>，所以 <span class="math inline">\(e^{i\theta}\)</span> 的实部是 <span class="math inline">\(\sum_m(-1)^m\frac{\theta^{2m}}{(2m)!}=\cos\theta\)</span>，虚部是 <span class="math inline">\(\sum_m(-1)^m\frac{\theta^{2m+1}}{(2m+1)!}=\sin\theta\)</span>。证明到此完整。</p>
+<p>不妨亲眼看看级数是怎样“走到” <span class="math inline">\(-1\)</span> 的。取 <span class="math inline">\(\theta=\pi\)</span>，把 <span class="math inline">\(e^{i\pi}=\sum(i\pi)^n/n!\)</span> 的部分和列出来（保留四位小数）：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项数（到 <span class="math inline">\(n\)</span> 次）</th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(12\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>实部</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-3.9348\)</span></td>
+<td><span class="math inline">\(-3.9348\)</span></td>
+<td><span class="math inline">\(0.1239\)</span></td>
+<td><span class="math inline">\(-1.2114\)</span></td>
+<td><span class="math inline">\(-0.9760\)</span></td>
+<td><span class="math inline">\(-1.0018\)</span></td>
+<td><span class="math inline">\(-0.9999\)</span></td>
+</tr>
+<tr class="even">
+<td>虚部</td>
+<td><span class="math inline">\(3.1416\)</span></td>
+<td><span class="math inline">\(3.1416\)</span></td>
+<td><span class="math inline">\(-2.0261\)</span></td>
+<td><span class="math inline">\(-2.0261\)</span></td>
+<td><span class="math inline">\(0.5240\)</span></td>
+<td><span class="math inline">\(-0.0752\)</span></td>
+<td><span class="math inline">\(0.0069\)</span></td>
+<td><span class="math inline">\(-0.0004\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>每加一项，部分和就转 <span class="math inline">\(90^\circ\)</span> 方向迈一步（因为乘了一个 <span class="math inline">\(i\)</span>），步长先变大后迅速变小（<span class="math inline">\(n!\)</span> 终将压过 <span class="math inline">\(\pi^n\)</span>），折线绕着 <span class="math inline">\(-1\)</span> 旋转收拢。这和 4.4 节几何级数的螺旋是同一个画面。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>欧拉公式里的 <span class="math inline">\(\theta\)</span> 必须用<strong>弧度</strong>。<span class="math inline">\(e^{i}\)</span> 不是“转 <span class="math inline">\(1^\circ\)</span>”，而是转 <span class="math inline">\(1\)</span> 弧度（约 <span class="math inline">\(57.3^\circ\)</span>）：<span class="math inline">\(e^{i}=\cos1+i\sin1\approx0.5403+0.8415i\)</span>。之所以必须用弧度，是因为 <span class="math inline">\(\cos\)</span> 和 <span class="math inline">\(\sin\)</span> 的 Taylor 级数（第 3 章）本身就是在弧度制下推出来的。</p>
+</div>
+<figure>
+<svg viewBox="0 0 420 330" font-family="sans-serif">
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker></defs><line x1="30.0" y1="170.0" x2="380.0" y2="170.0" stroke="#888" stroke-width="1" marker-end="url(#c1)"/><line x1="200.0" y1="320.0" x2="200.0" y2="20.0" stroke="#888" stroke-width="1" marker-end="url(#c1)"/><circle cx="200" cy="170" r="120" fill="none" stroke="#1d4ed8" stroke-width="1.5"/><line x1="200.0" y1="170.0" x2="277.1" y2="78.1" stroke="#8a3b12" stroke-width="2.2" marker-end="url(#c2)"/><line x1="277.1" y1="78.1" x2="277.1" y2="170.0" stroke="#2f8f46" stroke-width="2" stroke-dasharray="5 3"/><line x1="200.0" y1="171.0" x2="277.1" y2="171.0" stroke="#2f8f46" stroke-width="3" /><text x="238.6" y="186.0" font-size="12" fill="#2f8f46" text-anchor="middle" >cos θ</text><text x="283.1" y="128.0" font-size="12" fill="#2f8f46" text-anchor="start" >sin θ</text><path d="M228.0,170.0 A28,28 0 0 0 218.0,148.6" fill="none" stroke="#c2620c" stroke-width="1.5"/><text x="236.0" y="158.0" font-size="13" fill="#8a3b12" text-anchor="start" >θ</text><circle cx="277.1" cy="78.1" r="4" fill="#8a3b12"/><text x="285.1" y="70.1" font-size="13" fill="#8a3b12" text-anchor="start" >e<tspan dy="-5" font-size="10">iθ</tspan><tspan dy="5"> </tspan> = cos θ + i sin θ</text><circle cx="320" cy="170" r="3.5" fill="#1f2328"/><text x="326.0" y="164.0" font-size="12" fill="#1f2328" text-anchor="start" >1 = e⁰</text><circle cx="200" cy="50" r="3.5" fill="#1f2328"/><text x="206.0" y="44.0" font-size="12" fill="#1f2328" text-anchor="start" >i = e<tspan dy="-5" font-size="9">iπ/2</tspan><tspan dy="5"></tspan></text><circle cx="80" cy="170" r="3.5" fill="#1f2328"/><text x="74.0" y="164.0" font-size="12" fill="#1f2328" text-anchor="end" >−1 = e<tspan dy="-5" font-size="9">iπ</tspan><tspan dy="5"></tspan></text><circle cx="200" cy="290" r="3.5" fill="#1f2328"/><text x="206.0" y="306.0" font-size="12" fill="#1f2328" text-anchor="start" >−i = e<tspan dy="-5" font-size="9">3iπ/2</tspan><tspan dy="5"></tspan></text>
+</svg>
+<figcaption>
+图 4.3　e<sup>iθ</sup> 是单位圆上与正实轴夹角为 θ 的点
+</figcaption>
+</figure>
+<p>欧拉公式把前面所有东西串了起来：</p>
+<ul>
+<li><strong><span class="math inline">\(e^{i\theta}\)</span> 在单位圆上。</strong> <span class="math inline">\(|e^{i\theta}|=\sqrt{\cos^2\theta+\sin^2\theta}=1\)</span>。<span class="math inline">\(\theta\)</span> 从 <span class="math inline">\(0\)</span> 增加到 <span class="math inline">\(2\pi\)</span>，点 <span class="math inline">\(e^{i\theta}\)</span> 逆时针绕单位圆走一整圈。<span class="math inline">\(\theta\)</span> 是这个点的辐角，用的是弧度。</li>
+<li><strong>极坐标的简写。</strong> 任何非零复数都能写成 <span class="math inline">\(z=re^{i\theta}\)</span>，其中 <span class="math inline">\(r=|z|\)</span>，<span class="math inline">\(\theta=\arg z\)</span>。</li>
+<li><strong>乘法规则一目了然。</strong> <span class="math inline">\(re^{i\alpha}\cdot\rho e^{i\beta}=r\rho\,e^{i(\alpha+\beta)}\)</span>，这就是“模相乘、辐角相加”，现在它只是指数律。</li>
+<li><strong>棣莫弗公式是指数律的特例。</strong> <span class="math inline">\((e^{i\theta})^n=e^{in\theta}\)</span>。</li>
+<li><strong>两角和公式反过来可以由欧拉公式推出。</strong> <span class="math inline">\(e^{i(\alpha+\beta)}=e^{i\alpha}e^{i\beta}\)</span>，展开右边、比较实部虚部，就是 <span class="math inline">\(\cos(\alpha+\beta)\)</span> 和 <span class="math inline">\(\sin(\alpha+\beta)\)</span> 的公式。</li>
+</ul>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么是圆周运动）</span></div>
+<p>另一种看法（第 9 章会严格化）：如果把 <span class="math inline">\(f(\theta)=e^{i\theta}\)</span> 当作一个点随“时间” <span class="math inline">\(\theta\)</span> 运动，那么按指数函数的求导规则，速度 <span class="math inline">\(f&#39;(\theta)=ie^{i\theta}\)</span>，也就是把位置向量乘以 <span class="math inline">\(i\)</span>，转了 <span class="math inline">\(90^\circ\)</span>。速度始终垂直于位置向量、大小始终为 <span class="math inline">\(1\)</span>，这正是以单位速率绕单位圆的匀速圆周运动。起点 <span class="math inline">\(f(0)=1\)</span>。走了 <span class="math inline">\(\theta\)</span> 长的弧之后，到达角度为 <span class="math inline">\(\theta\)</span> 的点，即 <span class="math inline">\(\cos\theta+i\sin\theta\)</span>。</p>
+</div>
+<p>取 <span class="math inline">\(\theta=\pi\)</span>：<span class="math inline">\(e^{i\pi}=\cos\pi+i\sin\pi=-1\)</span>，即 <span class="math display">\[e^{i\pi}+1=0.\]</span> 这个等式把 <span class="math inline">\(e,i,\pi,1,0\)</span> 五个最基本的常数连在一起，常被称为“最美的数学公式”。几何上它只是说：沿单位圆走半圈，从 <span class="math inline">\(1\)</span> 走到 <span class="math inline">\(-1\)</span>。同样，<span class="math inline">\(e^{2\pi i}=1\)</span>，<span class="math inline">\(e^{i\pi/2}=i\)</span>；更一般地 <span class="math inline">\(e^{z+2\pi i}=e^z\)</span>，所以复指数函数以 <span class="math inline">\(2\pi i\)</span> 为周期。这一点在实数里看不见，正是它造成了 4.8 节的对数多值性。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（e^z 把直线变成圆和射线）</span></div>
+<p>由 <span class="math inline">\(e^{x+iy}=e^x e^{iy}\)</span> 可以画出复指数函数的“地图”。固定 <span class="math inline">\(x\)</span>、让 <span class="math inline">\(y\)</span> 变化（<span class="math inline">\(z\)</span> 沿一条竖直线走），<span class="math inline">\(e^z\)</span> 沿半径为 <span class="math inline">\(e^x\)</span> 的圆周转圈，<span class="math inline">\(y\)</span> 每增加 <span class="math inline">\(2\pi\)</span> 转一整圈。固定 <span class="math inline">\(y\)</span>、让 <span class="math inline">\(x\)</span> 变化（<span class="math inline">\(z\)</span> 沿一条水平线走），<span class="math inline">\(e^z\)</span> 沿辐角为 <span class="math inline">\(y\)</span> 的射线从原点附近（<span class="math inline">\(x\to-\infty\)</span>）跑到无穷远（<span class="math inline">\(x\to+\infty\)</span>）。所以高度为 <span class="math inline">\(2\pi\)</span> 的水平带 <span class="math inline">\(\{x+iy:\ -\pi&lt;y\le\pi\}\)</span> 被 <span class="math inline">\(e^z\)</span> 一对一地铺满整个“去掉原点的复平面”，上下相邻的每一条同样高度的带子再把它铺一遍。<span class="math inline">\(e^z\)</span> 永远取不到 <span class="math inline">\(0\)</span>，而每个非零复数都被取到无穷多次。</p>
+</div>
+<h3 id="s4-18">一般复数的 <span class="math inline">\(e^{z}\)</span></h3>
+<p>对 <span class="math inline">\(z=x+iy\)</span>，由指数律 <span class="math display">\[e^{x+iy}=e^xe^{iy}=e^x(\cos y+i\sin y).\]</span> 所以 <span class="math inline">\(|e^{z}|=e^{x}=e^{\operatorname{Re}z}\)</span>，<span class="math inline">\(\arg e^z=y=\operatorname{Im}z\)</span>。一句话：<strong>实部管大小，虚部管方向</strong>。请把这句话记牢，本章最后的“零点实部决定误差大小”就是它的直接推论。</p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(e^{1+i\pi/2}=e\cdot e^{i\pi/2}=e\,i\approx2.718i\)</span>。<span class="math inline">\(e^{\ln2+i\pi/3}=2\big(\tfrac12+\tfrac{\sqrt3}2i\big)=1+\sqrt3 i\)</span>。<span class="math inline">\(|e^{-3+100i}|=e^{-3}\approx0.0498\)</span>，虚部 <span class="math inline">\(100\)</span> 再大，也只改变方向不改变大小。</p>
+</div>
+<h3 id="s4-19">三角函数的复指数表示</h3>
+<p>把欧拉公式里的 <span class="math inline">\(\theta\)</span> 换成 <span class="math inline">\(-\theta\)</span>：<span class="math inline">\(e^{-i\theta}=\cos\theta-i\sin\theta\)</span>。与原式相加、相减： <span class="math display">\[\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}2,\qquad\sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}.\]</span> 这两个公式把三角函数变成了指数函数，三角恒等式于是变成了代数运算。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（积化和差）</span></div>
+<p><span class="math display">\[\cos\alpha\cos\beta=\frac{(e^{i\alpha}+e^{-i\alpha})(e^{i\beta}+e^{-i\beta})}4=\frac{e^{i(\alpha+\beta)}+e^{-i(\alpha+\beta)}}4+\frac{e^{i(\alpha-\beta)}+e^{-i(\alpha-\beta)}}4=\frac{\cos(\alpha+\beta)+\cos(\alpha-\beta)}2.\]</span></p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（余弦求和）</span></div>
+<p>求 <span class="math inline">\(C=\cos\theta+\cos2\theta+\cdots+\cos n\theta\)</span>（<span class="math inline">\(\theta\)</span> 不是 <span class="math inline">\(2\pi\)</span> 的整数倍）。它是 <span class="math inline">\(\sum_{k=1}^n e^{ik\theta}\)</span> 的实部，后者是公比 <span class="math inline">\(q=e^{i\theta}\ne1\)</span> 的几何级数： <span class="math display">\[\sum_{k=1}^ne^{ik\theta}=e^{i\theta}\frac{e^{in\theta}-1}{e^{i\theta}-1}.\]</span> 利用 <span class="math inline">\(e^{ix}-1=e^{ix/2}(e^{ix/2}-e^{-ix/2})=2i\,e^{ix/2}\sin\frac x2\)</span>，上式等于 <span class="math inline">\(e^{i(n+1)\theta/2}\dfrac{\sin(n\theta/2)}{\sin(\theta/2)}\)</span>。取实部： <span class="math display">\[C=\frac{\sin(n\theta/2)\cos((n+1)\theta/2)}{\sin(\theta/2)}.\]</span> 验算 <span class="math inline">\(n=2,\theta=\pi/2\)</span>：左边 <span class="math inline">\(\cos\frac\pi2+\cos\pi=-1\)</span>；右边 <span class="math inline">\(\frac{\sin(\pi/2)\cos(3\pi/4)}{\sin(\pi/4)}=\frac{1\cdot(-\sqrt2/2)}{\sqrt2/2}=-1\)</span>。</p>
+</div>
+<p>这个技巧（把三角和看成某个复几何级数的实部）在解析数论里随处可见；下一节的单位根求和就是它最干净的版本。</p>
+<div class="box link"><div class="bl">对接证明</div>
+<p><strong>视频与教程</strong>：视频序章 06:03“复平面与复数次方”讲的就是本节和 4.7 节的内容。GRH 教程第一篇默认读者熟悉 <span class="math inline">\(e^{i\theta}\)</span> 与 <span class="math inline">\(|e^{x+iy}|=e^x\)</span>；Dirichlet 特征的值是单位根，常写成 <span class="math inline">\(e^{2\pi i k/m}\)</span> 的形式（4.6 节）【标准】。第 22–23 章的 theta 函数与模形式里，<span class="math inline">\(q=e^{2\pi i\tau}\)</span> 是基本变量，“<span class="math inline">\(\operatorname{Im}\tau&gt;0\)</span> 时 <span class="math inline">\(|q|&lt;1\)</span>”正是“实部管大小”的一个变形（<span class="math inline">\(|e^{2\pi i\tau}|=e^{-2\pi\operatorname{Im}\tau}\)</span>）【标准】。</p>
+</div>
+<h2 id="s4-20">4.6 单位根</h2>
+<h3 id="s4-21"><span class="math inline">\(x^n=1\)</span> 的 <span class="math inline">\(n\)</span> 个根</h3>
+<p>在实数里，<span class="math inline">\(x^n=1\)</span> 最多两个根（<span class="math inline">\(\pm1\)</span>）。在复数里，它恰好有 <span class="math inline">\(n\)</span> 个根，而且排列得非常整齐。</p>
+<p>设 <span class="math inline">\(z=re^{i\theta}\)</span> 满足 <span class="math inline">\(z^n=1\)</span>。由 <span class="math inline">\(z^n=r^ne^{in\theta}\)</span>，比较模得 <span class="math inline">\(r^n=1\)</span>，所以 <span class="math inline">\(r=1\)</span>；比较辐角得 <span class="math inline">\(n\theta\)</span> 是 <span class="math inline">\(2\pi\)</span> 的整数倍，即 <span class="math inline">\(\theta=2\pi k/n\)</span>。<span class="math inline">\(k\)</span> 取 <span class="math inline">\(0,1,\dots,n-1\)</span> 时得到 <span class="math inline">\(n\)</span> 个不同的点，<span class="math inline">\(k\)</span> 再往上就重复了（<span class="math inline">\(k\)</span> 和 <span class="math inline">\(k+n\)</span> 给出同一点）。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（单位根）</span></div>
+<p>满足 <span class="math inline">\(z^n=1\)</span> 的复数称为 <strong><span class="math inline">\(n\)</span> 次单位根</strong>（<span class="math inline">\(n\)</span>-th root of unity）。记 <span class="math display">\[\zeta_n=e^{2\pi i/n}=\cos\frac{2\pi}n+i\sin\frac{2\pi}n,\]</span> 则全部 <span class="math inline">\(n\)</span> 次单位根是 <span class="math inline">\(1,\zeta_n,\zeta_n^2,\dots,\zeta_n^{n-1}\)</span>。</p>
+</div>
+<p>它们在单位圆上等距排列，是一个以 <span class="math inline">\(1\)</span> 为顶点的正 <span class="math inline">\(n\)</span> 边形的顶点。“乘以 <span class="math inline">\(\zeta_n\)</span>”是转 <span class="math inline">\(2\pi/n\)</span>，把这个正多边形转到它自己身上。</p>
+<div class="box ex"><div class="bl">例</div>
+<ul>
+<li><span class="math inline">\(n=2\)</span>：<span class="math inline">\(1,-1\)</span>。</li>
+<li><span class="math inline">\(n=3\)</span>：<span class="math inline">\(1,\ \omega=e^{2\pi i/3}=-\tfrac12+\tfrac{\sqrt3}2i,\ \omega^2=-\tfrac12-\tfrac{\sqrt3}2i\)</span>。可以直接验算 <span class="math inline">\(\omega^2+\omega+1=0\)</span>（这是 <span class="math inline">\(x^3-1=(x-1)(x^2+x+1)\)</span> 的第二个因子）。</li>
+<li><span class="math inline">\(n=4\)</span>：<span class="math inline">\(1,i,-1,-i\)</span>。</li>
+<li><span class="math inline">\(n=6\)</span>：<span class="math inline">\(\pm1,\ \pm\tfrac12\pm\tfrac{\sqrt3}2i\)</span>，正六边形的六个顶点。</li>
+</ul>
+</div>
+<p>由于 <span class="math inline">\(1,\zeta,\dots,\zeta^{n-1}\)</span> 是 <span class="math inline">\(x^n-1\)</span> 的 <span class="math inline">\(n\)</span> 个不同的根，有因式分解（第 18 章会说明为什么 <span class="math inline">\(n\)</span> 次多项式的 <span class="math inline">\(n\)</span> 个不同根给出完整分解） <span class="math display">\[x^n-1=\prod_{k=0}^{n-1}(x-\zeta_n^k).\]</span></p>
+<p>比较两边 <span class="math inline">\(x^{n-1}\)</span> 的系数（<span class="math inline">\(n\ge2\)</span> 时左边是 <span class="math inline">\(0\)</span>，右边是 <span class="math inline">\(-\sum_k\zeta_n^k\)</span>），立刻得到 <span class="math inline">\(1+\zeta_n+\cdots+\zeta_n^{n-1}=0\)</span>：<span class="math inline">\(n\)</span> 次单位根之和为零。这是下面求和公式的一个特例，它的物理意义是正多边形的顶点的重心在中心。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（任意复数的 n 次方根）</span></div>
+<p>同样的办法可以解 <span class="math inline">\(z^n=a\)</span>，<span class="math inline">\(a=\rho e^{i\varphi}\ne0\)</span>：比较模得 <span class="math inline">\(|z|=\rho^{1/n}\)</span>（正实数的 <span class="math inline">\(n\)</span> 次方根），比较辐角得 <span class="math inline">\(n\arg z=\varphi+2\pi k\)</span>。所以 <span class="math display">\[z=\rho^{1/n}e^{i(\varphi+2\pi k)/n},\qquad k=0,1,\dots,n-1,\]</span> 共 <span class="math inline">\(n\)</span> 个根，是一个“转过 <span class="math inline">\(\varphi/n\)</span>、放大 <span class="math inline">\(\rho^{1/n}\)</span> 倍”的正 <span class="math inline">\(n\)</span> 边形的顶点。换句话说，取其中任意一个根 <span class="math inline">\(z_0\)</span>，全部根就是 <span class="math inline">\(z_0,z_0\zeta_n,\dots,z_0\zeta_n^{n-1}\)</span>。例如 <span class="math inline">\(z^2=i\)</span> 的两个根是 <span class="math inline">\(\pm e^{i\pi/4}=\pm\frac{1+i}{\sqrt2}\)</span>。这里又一次看到：非零复数的 <span class="math inline">\(n\)</span> 次方根有 <span class="math inline">\(n\)</span> 个，“<span class="math inline">\(\sqrt[n]{a}\)</span>”这个记号对复数 <span class="math inline">\(a\)</span> 是不确定的，这和 4.8 节的对数多值性同出一源。</p>
+</div>
+<h3 id="s4-22">本原单位根</h3>
+<p><span class="math inline">\(n\)</span> 次单位根中，有些其实也是更低次的单位根。比如 <span class="math inline">\(n=4\)</span> 时，<span class="math inline">\(-1\)</span> 满足 <span class="math inline">\((-1)^2=1\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（本原单位根）</span></div>
+<p>如果 <span class="math inline">\(z^n=1\)</span>，但对 <span class="math inline">\(1\le m&lt;n\)</span> 都有 <span class="math inline">\(z^m\ne1\)</span>，就称 <span class="math inline">\(z\)</span> 是 <strong><span class="math inline">\(n\)</span> 次本原单位根</strong>（primitive <span class="math inline">\(n\)</span>-th root of unity）。换句话说，<span class="math inline">\(n\)</span> 是使 <span class="math inline">\(z^m=1\)</span> 的最小正整数 <span class="math inline">\(m\)</span>，这个最小的 <span class="math inline">\(m\)</span> 叫 <span class="math inline">\(z\)</span> 的<strong>阶</strong>（order）。</p>
+</div>
+<div class="box thm"><div class="bl">定理</div>
+<p><span class="math inline">\(\zeta_n^k\)</span>（<span class="math inline">\(0\le k&lt;n\)</span>）是 <span class="math inline">\(n\)</span> 次本原单位根，当且仅当 <span class="math inline">\(\gcd(k,n)=1\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\((\zeta_n^k)^m=e^{2\pi ikm/n}=1\)</span> 当且仅当 <span class="math inline">\(n\mid km\)</span>。若 <span class="math inline">\(d=\gcd(k,n)&gt;1\)</span>，取 <span class="math inline">\(m=n/d&lt;n\)</span>，则 <span class="math inline">\(km=(k/d)\cdot n\)</span> 是 <span class="math inline">\(n\)</span> 的倍数，所以 <span class="math inline">\(\zeta_n^k\)</span> 不是本原的。若 <span class="math inline">\(\gcd(k,n)=1\)</span>，由 <span class="math inline">\(n\mid km\)</span> 可推出 <span class="math inline">\(n\mid m\)</span>（这是第 5 章要证的 Euclid 引理的推广），所以最小的正整数 <span class="math inline">\(m\)</span> 就是 <span class="math inline">\(n\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(n=6\)</span>：<span class="math inline">\(\gcd(k,6)=1\)</span> 的 <span class="math inline">\(k\)</span> 是 <span class="math inline">\(1,5\)</span>，所以六次本原单位根是 <span class="math inline">\(\zeta_6=e^{i\pi/3}\)</span> 和 <span class="math inline">\(\zeta_6^5=e^{-i\pi/3}\)</span>。其余的：<span class="math inline">\(\zeta_6^0=1\)</span>（阶 1），<span class="math inline">\(\zeta_6^3=-1\)</span>（阶 2），<span class="math inline">\(\zeta_6^2,\zeta_6^4\)</span>（阶 3，即 <span class="math inline">\(\omega,\omega^2\)</span>）。<span class="math inline">\(n\)</span> 次本原单位根的个数是 <span class="math inline">\(1\le k\le n\)</span> 中与 <span class="math inline">\(n\)</span> 互素的 <span class="math inline">\(k\)</span> 的个数，记作 <span class="math inline">\(\varphi(n)\)</span>（Euler 函数），这里 <span class="math inline">\(\varphi(6)=2\)</span>。第 5、6 章会仔细研究它。</p>
+</div>
+<h3 id="s4-23">单位根求和：正交关系的雏形</h3>
+<p>这是本节最重要的公式。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（单位根求和公式）</span></div>
+<p>设 <span class="math inline">\(\zeta=\zeta_n=e^{2\pi i/n}\)</span>，<span class="math inline">\(j\)</span> 为整数。则 <span class="math display">\[\sum_{k=0}^{n-1}\zeta^{jk}=\begin{cases}n,&amp; n\mid j,\\ 0,&amp; n\nmid j.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>令 <span class="math inline">\(q=\zeta^j\)</span>，则和是 <span class="math inline">\(1+q+q^2+\cdots+q^{n-1}\)</span>。若 <span class="math inline">\(n\mid j\)</span>，则 <span class="math inline">\(q=1\)</span>，每一项都是 <span class="math inline">\(1\)</span>，和为 <span class="math inline">\(n\)</span>。若 <span class="math inline">\(n\nmid j\)</span>，则 <span class="math inline">\(q=e^{2\pi ij/n}\ne1\)</span>，但 <span class="math inline">\(q^n=e^{2\pi ij}=1\)</span>，由几何级数求和公式 <span class="math display">\[1+q+\cdots+q^{n-1}=\frac{q^n-1}{q-1}=\frac{0}{q-1}=0.\]</span></p>
+</div>
+<p>还有一个更“几何”的证明，值得体会。记 <span class="math inline">\(S=\sum_{k=0}^{n-1}q^k\)</span>，则 <span class="math inline">\(qS=\sum_{k=0}^{n-1}q^{k+1}=q+q^2+\cdots+q^n\)</span>。因为 <span class="math inline">\(q^n=1=q^0\)</span>，这和 <span class="math inline">\(S\)</span> 是<strong>同样几个数的和</strong>，只是次序轮换了一下。所以 <span class="math inline">\(qS=S\)</span>，即 <span class="math inline">\((q-1)S=0\)</span>；<span class="math inline">\(q\ne1\)</span> 时只能 <span class="math inline">\(S=0\)</span>。用几何语言说：把这组点整体转一个角度 <span class="math inline">\(\arg q\)</span>，它们作为一个集合不变，所以它们的“重心”也不变；一个点转一个非零角度（小于一整圈）还不动，只能是原点。</p>
+<p>另一种画法是把 <span class="math inline">\(1,q,q^2,\dots,q^{n-1}\)</span> 当作向量<strong>首尾相接</strong>。每一步的长度都是 <span class="math inline">\(1\)</span>，每一步比上一步多转 <span class="math inline">\(\arg q\)</span> 角。<span class="math inline">\(n\nmid j\)</span> 时这条折线是一个（可能走了好几圈的）正多边形，最后回到起点，和为 <span class="math inline">\(0\)</span>；<span class="math inline">\(n\mid j\)</span> 时每一步都朝正右方，<span class="math inline">\(n\)</span> 步排成一条直线，终点在 <span class="math inline">\(n\)</span>，这时三角不等式取等号。</p>
+<figure>
+<svg viewBox="0 0 680 245" font-family="sans-serif">
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker></defs><line x1="5.0" y1="120.0" x2="195.0" y2="120.0" stroke="#bbb" stroke-width="1" /><line x1="100.0" y1="25.0" x2="100.0" y2="215.0" stroke="#bbb" stroke-width="1" /><circle cx="100" cy="120" r="75" fill="none" stroke="#ccc"/><polygon points="175.0,120.0 137.5,55.0 62.5,55.0 25.0,120.0 62.5,185.0 137.5,185.0" fill="#1d4ed8" fill-opacity="0.07" stroke="#1d4ed8" stroke-width="1"/><circle cx="175.0" cy="120.0" r="4" fill="#1d4ed8"/><text x="189.0" y="124.0" font-size="12" fill="#1d4ed8" text-anchor="middle" >1</text><circle cx="137.5" cy="55.0" r="4" fill="#1d4ed8"/><text x="144.5" y="46.9" font-size="12" fill="#1d4ed8" text-anchor="middle" >ζ</text><circle cx="62.5" cy="55.0" r="4" fill="#1d4ed8"/><text x="55.5" y="46.9" font-size="12" fill="#1d4ed8" text-anchor="middle" >ζ²</text><circle cx="25.0" cy="120.0" r="4" fill="#1d4ed8"/><text x="11.0" y="124.0" font-size="12" fill="#1d4ed8" text-anchor="middle" >ζ³</text><circle cx="62.5" cy="185.0" r="4" fill="#1d4ed8"/><text x="55.5" y="201.1" font-size="12" fill="#1d4ed8" text-anchor="middle" >ζ⁴</text><circle cx="137.5" cy="185.0" r="4" fill="#1d4ed8"/><text x="144.5" y="201.1" font-size="12" fill="#1d4ed8" text-anchor="middle" >ζ⁵</text><text x="100.0" y="232.0" font-size="12" fill="#1f2328" text-anchor="middle" >六次单位根 ζ = e^(2πi/6)</text><circle cx="250" cy="165" r="3.5" fill="#1f2328"/><line x1="250.0" y1="165.0" x2="292.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="292.0" y1="165.0" x2="313.0" y2="128.6" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="313.0" y1="128.6" x2="292.0" y2="92.3" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="292.0" y1="92.3" x2="250.0" y2="92.3" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="250.0" y1="92.3" x2="229.0" y2="128.6" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="229.0" y1="128.6" x2="250.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><text x="292.0" y="215.0" font-size="11" fill="#1f2328" text-anchor="middle" >j = 1：回到起点</text><text x="292.0" y="230.0" font-size="11" fill="#1f2328" text-anchor="middle" >和 = 0</text><circle cx="420" cy="165" r="3.5" fill="#1f2328"/><line x1="420.0" y1="165.0" x2="462.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="462.0" y1="165.0" x2="441.0" y2="128.6" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="441.0" y1="128.6" x2="420.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="420.0" y1="165.0" x2="462.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="462.0" y1="165.0" x2="441.0" y2="128.6" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="441.0" y1="128.6" x2="420.0" y2="165.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><text x="410.0" y="215.0" font-size="11" fill="#1f2328" text-anchor="middle" >j = 2：三角形走两圈</text><text x="410.0" y="230.0" font-size="11" fill="#1f2328" text-anchor="middle" >和 = 0</text><circle cx="520" cy="150" r="3.5" fill="#1f2328"/><line x1="520.0" y1="150.0" x2="542.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="542.0" y1="150.0" x2="564.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="564.0" y1="150.0" x2="586.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="586.0" y1="150.0" x2="608.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="608.0" y1="150.0" x2="630.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><line x1="630.0" y1="150.0" x2="652.0" y2="150.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#d2)"/><text x="586.0" y="215.0" font-size="11" fill="#1f2328" text-anchor="middle" >j = 6：六个 1 排成直线</text><text x="586.0" y="230.0" font-size="11" fill="#1f2328" text-anchor="middle" >和 = 6</text><text x="250.0" y="178.0" font-size="10" fill="#666" text-anchor="middle" >起点</text>
+</svg>
+<figcaption>
+图 4.4　左：六次单位根组成正六边形。右：ζ<sup>jk</sup>（k = 0,…,5）首尾相接，j = 1、2 时回到起点，j = 6 时排成直线
+</figcaption>
+</figure>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n=4\)</span>，<span class="math inline">\(\zeta=i\)</span></th>
+<th><span class="math inline">\(k=0\)</span></th>
+<th><span class="math inline">\(k=1\)</span></th>
+<th><span class="math inline">\(k=2\)</span></th>
+<th><span class="math inline">\(k=3\)</span></th>
+<th>和</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(j=0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(j=1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(j=2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(j=3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="widget" data-wid="ch04-roots"><div class="wcap">交互演示：调节 n 和 j：左边是 n 次单位根与 ζʲ，右边把 ζʲᵏ（k = 0,…,n−1）首尾相接，看和是 n 还是 0<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s4-24">用单位根做“筛子”</h3>
+<p>单位根求和公式最强大的用法，是把一个“整除条件”写成求和。把 <span class="math inline">\(j\)</span> 换成 <span class="math inline">\(a-b\)</span>，并在两边除以 <span class="math inline">\(n\)</span>： <span class="math display">\[\frac1n\sum_{k=0}^{n-1}\zeta^{k(a-b)}=\begin{cases}1,&amp; a\equiv b\pmod n,\\0,&amp;\text{否则}.\end{cases}\]</span> 左边是一个光滑、可以随便做代数运算的式子，右边是一个只会说“是”或“否”的指示函数（同余记号见第 5 章）。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（每隔三项取一个二项式系数）</span></div>
+<p>求 <span class="math inline">\(T=\binom60+\binom63+\binom66\)</span>。直接算是 <span class="math inline">\(1+20+1=22\)</span>。用单位根筛：设 <span class="math inline">\(\omega=e^{2\pi i/3}\)</span>，则 <span class="math inline">\(\frac13(1+\omega^k+\omega^{2k})\)</span> 在 <span class="math inline">\(3\mid k\)</span> 时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>。所以 <span class="math display">\[T=\sum_{k=0}^6\binom6k\cdot\frac{1+\omega^k+\omega^{2k}}3=\frac{(1+1)^6+(1+\omega)^6+(1+\omega^2)^6}{3}.\]</span> 由 <span class="math inline">\(1+\omega+\omega^2=0\)</span> 得 <span class="math inline">\(1+\omega=-\omega^2=e^{i\pi/3}\)</span>，<span class="math inline">\(1+\omega^2=-\omega=e^{-i\pi/3}\)</span>，它们的六次方都是 <span class="math inline">\(1\)</span>。于是 <span class="math inline">\(T=\frac{64+1+1}3=22\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（一个 Dirichlet 特征的预览）</span></div>
+<p>看模 <span class="math inline">\(5\)</span> 的非零余数 <span class="math inline">\(1,2,3,4\)</span>。<span class="math inline">\(2\)</span> 的幂依次是 <span class="math inline">\(2,4,8\equiv3,16\equiv1\pmod5\)</span>，每个非零余数都恰好是 <span class="math inline">\(2\)</span> 的某个幂。定义 <span class="math display">\[\chi(2^k\bmod5)=i^k,\qquad\text{即}\quad\chi(1)=1,\ \chi(2)=i,\ \chi(4)=-1,\ \chi(3)=-i.\]</span> 它的值全是 <span class="math inline">\(4\)</span> 次单位根，并且是<strong>乘法的</strong>：<span class="math inline">\(\chi(ab)=\chi(a)\chi(b)\)</span>（比如 <span class="math inline">\(\chi(2\cdot3)=\chi(6)=\chi(1)=1\)</span>，而 <span class="math inline">\(\chi(2)\chi(3)=i\cdot(-i)=1\)</span>），因为 <span class="math inline">\(2^k\cdot2^l=2^{k+l}\)</span> 而 <span class="math inline">\(i^ki^l=i^{k+l}\)</span>。把四个值加起来：<span class="math inline">\(1+i-1-i=0\)</span>，这正是 <span class="math inline">\(n=4,j=1\)</span> 的单位根求和公式。再把 <span class="math inline">\(\chi\)</span> 延拓到所有整数（<span class="math inline">\(5\mid n\)</span> 时令 <span class="math inline">\(\chi(n)=0\)</span>，否则按余数取值），就得到一个<strong>模 5 的 Dirichlet 特征</strong>，对应的 <span class="math inline">\(L(s,\chi)=1+\frac{i}{2^s}-\frac{i}{3^s}-\frac1{4^s}+\frac{1}{6^s}+\cdots\)</span>。第 6 章会证明“<span class="math inline">\(2\)</span> 是模 <span class="math inline">\(5\)</span> 的原根”这类事实，第 12、13 章会系统地构造所有 Dirichlet 特征。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（第 12 章特征正交关系的种子）</span></div>
+<p>对每个 <span class="math inline">\(j\)</span>，函数 <span class="math inline">\(\chi_j(m)=\zeta_n^{jm}\)</span> 满足 <span class="math inline">\(\chi_j(a+b)=\chi_j(a)\chi_j(b)\)</span>，它是“模 <span class="math inline">\(n\)</span> 加法群”<span class="math inline">\(\Z/n\Z\)</span> 的一个<strong>特征</strong>（character）。单位根求和公式说的正是：非平凡特征的值加起来为 <span class="math inline">\(0\)</span>，而 <span class="math inline">\(\frac1n\sum_k\overline{\chi_k(a)}\chi_k(b)\)</span> 在 <span class="math inline">\(a\equiv b\)</span> 时为 <span class="math inline">\(1\)</span>、否则为 <span class="math inline">\(0\)</span>。第 12 章把这推广到任意有限交换群，得到<strong>特征正交关系</strong>【标准】。Dirichlet 特征是乘法群 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征，取值是单位根；用正交关系可以从全体素数中筛出 <span class="math inline">\(p\equiv a\pmod q\)</span> 的素数，这是 Dirichlet 定理与 L 函数的出发点（第 13 章）【标准】。视频第一章 40:55“时钟算术与 Dirichlet 特征”就在讲这件事。</p>
+</div>
+<h2 id="s4-25">4.7 复数次方：n 的 −s 次方是什么</h2>
+<h3 id="s4-26">定义</h3>
+<p>ζ 函数是 <span class="math inline">\(\zeta(s)=\sum_{n\ge1}n^{-s}\)</span>，而黎曼要让 <span class="math inline">\(s\)</span> 取复数值。那么 <span class="math inline">\(2^{-s}\)</span>，比如 <span class="math inline">\(2^{-(1+i)}\)</span>，是什么意思？和 <span class="math inline">\(e^{i}\)</span> 一样，“<span class="math inline">\(2\)</span> 自乘 <span class="math inline">\(-(1+i)\)</span> 次”没有意义，我们再次借助定义。对正实数 <span class="math inline">\(a\)</span> 和实数 <span class="math inline">\(x\)</span>，第 3 章告诉我们 <span class="math inline">\(a^x=e^{x\ln a}\)</span>。右边对复数 <span class="math inline">\(x\)</span> 也有意义：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（正实数的复数次方）</span></div>
+<p>设 <span class="math inline">\(a&gt;0\)</span>，<span class="math inline">\(s\in\C\)</span>。定义 <span class="math display">\[a^s=e^{s\ln a},\]</span> 其中 <span class="math inline">\(\ln a\)</span> 是通常的（实）自然对数，右边是 4.5 节的复指数函数。</p>
+</div>
+<p>这个定义与旧定义相容（<span class="math inline">\(s\)</span> 为实数时就是原来的 <span class="math inline">\(a^s\)</span>），而且保留了熟悉的运算律：由复指数的指数律， <span class="math display">\[a^{s+w}=a^sa^w,\qquad (ab)^s=a^sb^s\quad(a,b&gt;0),\]</span> 第二条是因为 <span class="math inline">\(\ln(ab)=\ln a+\ln b\)</span>。特别地 <span class="math inline">\(a^{-s}=1/a^s\)</span>。</p>
+<h3 id="s4-27">大小与方向</h3>
+<p>从现在起，按照黎曼以来的传统，把复变量写成 <span class="math display">\[s=\sigma+it,\qquad\sigma=\operatorname{Re}s,\quad t=\operatorname{Im}s.\]</span> 这个记号全书通用。对正整数 <span class="math inline">\(n\)</span>： <span class="math display">\[n^{-s}=e^{-(\sigma+it)\ln n}=e^{-\sigma\ln n}\cdot e^{-it\ln n}=n^{-\sigma}\big(\cos(t\ln n)-i\sin(t\ln n)\big).\]</span> 由“实部管大小，虚部管方向”：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（复数次方的模）</span></div>
+<p>对正整数 <span class="math inline">\(n\)</span>（更一般地，正实数 <span class="math inline">\(n\)</span>）和 <span class="math inline">\(s=\sigma+it\)</span>， <span class="math display">\[|n^{-s}|=n^{-\sigma},\qquad |n^{-it}|=1.\]</span></p>
+</div>
+<p>也就是说，<span class="math inline">\(n^{-s}\)</span> 的<strong>大小只由 <span class="math inline">\(\sigma\)</span> 决定</strong>，<span class="math inline">\(t\)</span> 只影响它指向哪里。<span class="math inline">\(n^{-it}=e^{-it\ln n}\)</span> 是单位圆上辐角为 <span class="math inline">\(-t\ln n\)</span> 的点。</p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(s=1+i\)</span>：<span class="math inline">\(2^{-s}=2^{-1}e^{-i\ln2}=\tfrac12(\cos0.6931-i\sin0.6931)\approx\tfrac12(0.7692-0.6390i)\approx0.3846-0.3195i\)</span>。它的模是 <span class="math inline">\(\tfrac12\)</span>，正好是 <span class="math inline">\(2^{-\sigma}=2^{-1}\)</span>。</p>
+<p><span class="math inline">\(t=10\)</span>：<span class="math inline">\(2^{-10i}=e^{-10\ln2\cdot i}\)</span>，辐角 <span class="math inline">\(-6.931\)</span> 弧度，减去一圈 <span class="math inline">\(2\pi\)</span> 后约 <span class="math inline">\(-0.648\)</span> 弧度，所以 <span class="math inline">\(2^{-10i}\approx0.797-0.604i\)</span>，模为 <span class="math inline">\(1\)</span>。</p>
+</div>
+<p>下表列出 <span class="math inline">\(s=\tfrac12+14.1347i\)</span>（ζ 的第一个非平凡零点附近）时前几项 <span class="math inline">\(n^{-s}\)</span> 的值。模都是 <span class="math inline">\(n^{-1/2}\)</span>，辐角是 <span class="math inline">\(-14.1347\ln n\)</span> 再加减 <span class="math inline">\(2\pi\)</span> 的整数倍，落到 <span class="math inline">\((-\pi,\pi]\)</span> 里：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(n^{-s}\)</span></th>
+<th><span class="math inline">\(|n^{-s}|=n^{-1/2}\)</span></th>
+<th><span class="math inline">\(-t\ln n\)</span></th>
+<th>主辐角</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-0.6586+0.2574i\)</span></td>
+<td><span class="math inline">\(0.7071\)</span></td>
+<td><span class="math inline">\(-9.797\)</span></td>
+<td><span class="math inline">\(2.769\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(-0.5681-0.1030i\)</span></td>
+<td><span class="math inline">\(0.5774\)</span></td>
+<td><span class="math inline">\(-15.529\)</span></td>
+<td><span class="math inline">\(-2.962\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(0.3674-0.3391i\)</span></td>
+<td><span class="math inline">\(0.5000\)</span></td>
+<td><span class="math inline">\(-19.595\)</span></td>
+<td><span class="math inline">\(-0.745\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(-0.3248+0.3074i\)</span></td>
+<td><span class="math inline">\(0.4472\)</span></td>
+<td><span class="math inline">\(-22.749\)</span></td>
+<td><span class="math inline">\(2.384\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>请注意 <span class="math inline">\(4^{-s}=(2^{-s})^2\)</span>：辐角 <span class="math inline">\(-19.595=2\times(-9.797)\)</span>，模 <span class="math inline">\(0.5=0.7071^2\)</span>。这就是 <span class="math inline">\((ab)^s=a^sb^s\)</span> 在起作用。</p>
+<h3 id="s4-28">“频率” <span class="math inline">\(\ln n\)</span></h3>
+<p>把 <span class="math inline">\(t\)</span> 想成时间。点 <span class="math inline">\(n^{-it}=e^{-i(\ln n)t}\)</span> 在单位圆上<strong>顺时针匀速旋转</strong>，角速度是 <span class="math inline">\(\ln n\)</span>。不同的 <span class="math inline">\(n\)</span> 转得快慢不同：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(10\)</span></th>
+<th><span class="math inline">\(100\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>角速度 <span class="math inline">\(\ln n\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0.693\)</span></td>
+<td><span class="math inline">\(1.099\)</span></td>
+<td><span class="math inline">\(1.609\)</span></td>
+<td><span class="math inline">\(2.303\)</span></td>
+<td><span class="math inline">\(4.605\)</span></td>
+</tr>
+<tr class="even">
+<td>转一圈所需 <span class="math inline">\(t\)</span>（<span class="math inline">\(=2\pi/\ln n\)</span>）</td>
+<td>不转</td>
+<td><span class="math inline">\(9.06\)</span></td>
+<td><span class="math inline">\(5.72\)</span></td>
+<td><span class="math inline">\(3.90\)</span></td>
+<td><span class="math inline">\(2.73\)</span></td>
+<td><span class="math inline">\(1.36\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>于是 <span class="math inline">\(\zeta(s)=\sum n^{-\sigma}\cdot n^{-it}\)</span> 可以这样想象：第 <span class="math inline">\(n\)</span> 个“时钟指针”长 <span class="math inline">\(n^{-\sigma}\)</span>，以频率 <span class="math inline">\(\ln n\)</span> 转动，ζ 的值就是把所有指针首尾相接后的终点。这就是视频序章 06:03“复平面与复数次方”的画面。素数的频率 <span class="math inline">\(\ln 2,\ln3,\ln5,\dots\)</span> 两两“不可公度”，任何有限个都不满足非平凡的整系数线性关系（比如若 <span class="math inline">\(a\ln2+b\ln3+c\ln5=0\)</span>，<span class="math inline">\(a,b,c\)</span> 为整数，则 <span class="math inline">\(2^a3^b5^c=1\)</span>，由第 5 章的算术基本定理只能 <span class="math inline">\(a=b=c=0\)</span>），所以这些指针永远不会再同时回到起始位置，ζ 值的行为也就复杂而迷人。</p>
+<h3 id="s4-29"><span class="math inline">\(\sum n^{-s}\)</span> 在 <span class="math inline">\(\sigma&gt;1\)</span> 绝对收敛</h3>
+<p>现在一行就能证明 ζ 函数在右半平面有定义。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Dirichlet 级数的绝对收敛）</span></div>
+<p>若 <span class="math inline">\(\operatorname{Re}s=\sigma&gt;1\)</span>，则 <span class="math inline">\(\zeta(s)=\sum_{n=1}^\infty n^{-s}\)</span> 绝对收敛。更一般地，若 <span class="math inline">\(|c_n|\le1\)</span> 对所有 <span class="math inline">\(n\)</span> 成立，则 <span class="math inline">\(\sum c_nn^{-s}\)</span> 在 <span class="math inline">\(\sigma&gt;1\)</span> 绝对收敛，而且 <span class="math display">\[\Big|\sum_{n=1}^\infty c_nn^{-s}\Big|\le\sum_{n=1}^\infty n^{-\sigma}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(|c_nn^{-s}|\le|n^{-s}|=n^{-\sigma}\)</span>，而 <span class="math inline">\(\sum n^{-\sigma}\)</span> 在 <span class="math inline">\(\sigma&gt;1\)</span> 时收敛（第 2 章的 <span class="math inline">\(p\)</span> 级数）。由比较判别法和 4.4 节的定理即得。</p>
+</div>
+<p>Dirichlet L 函数 <span class="math inline">\(L(s,\chi)=\sum\chi(n)n^{-s}\)</span> 的系数 <span class="math inline">\(\chi(n)\)</span> 是单位根或 <span class="math inline">\(0\)</span>，满足 <span class="math inline">\(|\chi(n)|\le1\)</span>，所以它也在 <span class="math inline">\(\sigma&gt;1\)</span> 绝对收敛。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么用 n 的 s 次方，而不是 s 的 n 次方）</span></div>
+<p>幂级数 <span class="math inline">\(\sum a_ns^n\)</span> 是第 3 章的老朋友，为什么数论偏爱 <span class="math inline">\(\sum a_nn^{-s}\)</span> 这种“Dirichlet 级数”？关键在于乘法：<span class="math inline">\((mn)^{-s}=m^{-s}n^{-s}\)</span>。两个 Dirichlet 级数相乘，<span class="math inline">\(m^{-s}\)</span> 与 <span class="math inline">\(n^{-s}\)</span> 的乘积落在 <span class="math inline">\((mn)^{-s}\)</span> 上，下标是<strong>相乘</strong>而不是相加。比如 <span class="math display">\[\zeta(s)^2=\Big(\sum_m m^{-s}\Big)\Big(\sum_n n^{-s}\Big)=\sum_{k\ge1}\frac{d(k)}{k^s},\]</span> 其中 <span class="math inline">\(d(k)\)</span> 是满足 <span class="math inline">\(mn=k\)</span> 的有序对 <span class="math inline">\((m,n)\)</span> 的个数，也就是 <span class="math inline">\(k\)</span> 的因数个数（在 <span class="math inline">\(\sigma&gt;1\)</span> 绝对收敛，乘积可以随意重排）。整数的乘法结构（因数、素因子分解）就这样被编码进了函数的乘法。第 8 章的欧拉乘积 <span class="math inline">\(\zeta(s)=\prod_p(1-p^{-s})^{-1}\)</span> 把这个想法推到极致：它是算术基本定理的“解析版本”。而 <span class="math inline">\(s\)</span> 必须允许取复数，是因为只有在复数域里，第 9–11 章的复分析工具（Cauchy 积分、留数、解析延拓）才能施展开来。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p><span class="math inline">\(\sigma\le1\)</span> 时 <span class="math inline">\(\sum|n^{-s}|=\sum n^{-\sigma}\)</span> 发散，所以级数<strong>不</strong>绝对收敛；事实上 <span class="math inline">\(\sigma\le1\)</span> 时这个级数本身也发散，但理由要分情况说。<span class="math inline">\(\sigma\le0\)</span> 时 <span class="math inline">\(|n^{-s}|=n^{-\sigma}\ge1\)</span>，项不趋于 <span class="math inline">\(0\)</span>，级数当然发散。<span class="math inline">\(0&lt;\sigma\le1\)</span>、<span class="math inline">\(t=0\)</span> 时它就是第 2 章发散的 <span class="math inline">\(p\)</span> 级数。最微妙的是 <span class="math inline">\(0&lt;\sigma\le1\)</span>、<span class="math inline">\(t\ne0\)</span>：这时项的模 <span class="math inline">\(n^{-\sigma}\to0\)</span>（比如 <span class="math inline">\(\sigma=1\)</span> 时 <span class="math inline">\(|n^{-1-it}|=1/n\)</span>），“项不趋于零”这条理由用不上。发散的真正原因是下面要讲的公式：部分和等于 <span class="math inline">\(\zeta(s)+\frac{N^{1-s}}{1-s}\)</span> 再加一个趋于 <span class="math inline">\(0\)</span> 的误差，而 <span class="math inline">\(\frac{N^{1-s}}{1-s}\)</span> 的模 <span class="math inline">\(\frac{N^{1-\sigma}}{|1-s|}\)</span> 不趋于 <span class="math inline">\(0\)</span>（<span class="math inline">\(\sigma&lt;1\)</span> 时越来越大，<span class="math inline">\(\sigma=1\)</span> 时恒等于 <span class="math inline">\(1/|t|\)</span>），辐角却一直在转，所以部分和不停打转、没有极限（下面的图 4.5 会显示这一点）。然而黎曼猜想谈的恰恰是 <span class="math inline">\(0&lt;\sigma&lt;1\)</span> 里的 <span class="math inline">\(\zeta(s)\)</span>。那里的 <span class="math inline">\(\zeta(s)\)</span> 不是由这个级数定义的，而是由<strong>解析延拓</strong>定义的（第 10 章）。初学者最常见的误解之一，就是以为“<span class="math inline">\(\zeta(1/2+14.13i)=0\)</span>”意味着 <span class="math inline">\(\sum n^{-1/2-14.13i}\)</span> 加起来等于 <span class="math inline">\(0\)</span>。并非如此，这个级数是发散的。</p>
+</div>
+<p>部分和的图像能让人看清这一切。在复平面上从 <span class="math inline">\(0\)</span> 出发，依次走 <span class="math inline">\(1^{-s},2^{-s},3^{-s},\dots\)</span>，得到一条折线。<span class="math inline">\(\sigma&gt;1\)</span> 时步长 <span class="math inline">\(n^{-\sigma}\)</span> 衰减得足够快，折线最后收敛到一点 <span class="math inline">\(\zeta(s)\)</span>。<span class="math inline">\(0&lt;\sigma&lt;1\)</span>、<span class="math inline">\(t\ne0\)</span> 时折线绕着某个中心越转越大地向外螺旋；数值上可以验证，这个中心恰好就是解析延拓后的 <span class="math inline">\(\zeta(s)\)</span>。更准确地说【标准】：对 <span class="math inline">\(\sigma&gt;0\)</span>、<span class="math inline">\(s\ne1\)</span> 和正整数 <span class="math inline">\(N\)</span>， <span class="math display">\[\sum_{n\le N}n^{-s}=\zeta(s)+\frac{N^{1-s}}{1-s}+E_N(s),\qquad |E_N(s)|\le\frac{|s|}{\sigma}N^{-\sigma},\]</span> 第 10 章用 Euler–Maclaurin 求和证明。<span class="math inline">\(s\)</span> 固定时 <span class="math inline">\(E_N(s)=O(N^{-\sigma})\to0\)</span>；但要注意这个 <span class="math inline">\(O\)</span> 里的常数依赖于 <span class="math inline">\(s\)</span>，<span class="math inline">\(|t|\)</span> 很大时 <span class="math inline">\(|s|/\sigma\)</span> 也很大，只有当 <span class="math inline">\(N\)</span> 比 <span class="math inline">\(|t|\)</span> 大得多时，误差才真正小（这时实际误差约为 <span class="math inline">\(\tfrac12N^{-\sigma}\)</span>）。右边第二项的模是 <span class="math inline">\(\frac{N^{1-\sigma}}{|1-s|}\)</span>，随 <span class="math inline">\(N\)</span> 增长；它的辐角是 <span class="math inline">\(-t\ln N\)</span> 减去常数 <span class="math inline">\(\arg(1-s)\)</span>，不停转动，这就是向外螺旋。<span class="math inline">\(\sigma=1\)</span>、<span class="math inline">\(t\ne0\)</span> 时这一项的模恒为 <span class="math inline">\(1/|t|\)</span>，折线绕 <span class="math inline">\(\zeta(1+it)\)</span> 转圈，既不收敛也不扩大。若 <span class="math inline">\(s\)</span> 是 ζ 的零点，螺旋就绕着原点转。</p>
+<figure>
+<svg viewBox="0 0 700 330" font-family="sans-serif">
+<text x="170.0" y="18" text-anchor="middle" font-size="13">s = 1.3 + 8i，N = 400（从 S₁ = 1 起放大）</text> <line x1="5" y1="265.5" x2="335" y2="265.5" stroke="#999" stroke-width="0.8"/> <polyline points="67.7,265.5 272.3,79.4 141.0,176.3 151.6,64.5 231.6,90.1 218.7,155.1 164.9,162.7 137.6,126.2 149.1,88.8 180.1,74.6 208.6,84.5 222.5,107.6 220.1,131.7 206.0,148.7 187.0,155.2 168.8,151.7 155.4,141.0 148.6,126.6 148.5,111.8 154.0,99.0 163.3,89.9 174.5,85.1 186.1,84.5 196.5,87.7 205.0,93.7 210.9,101.6 214.0,110.5 214.4,119.4 212.4,127.7 208.4,134.9 203.0,140.5 196.6,144.4 189.7,146.6 182.7,147.0 176.1,145.9 170.2,143.4 165.1,139.8 161.0,135.4 158.0,130.4 156.2,125.1 155.4,119.7 155.7,114.4 157.0,109.5 159.0,104.9 161.8,101.0 165.1,97.7 168.8,95.0 172.8,93.1 177.0,91.9 181.2,91.4 185.3,91.6 189.2,92.3 192.9,93.7 196.2,95.5 199.2,97.7 201.8,100.3 203.9,103.1 205.6,106.2 206.8,109.3 207.5,112.6 207.9,115.8 207.8,119.0 207.3,122.1 206.4,125.0 205.2,127.7 203.7,130.3 202.0,132.6 200.0,134.6 197.9,136.3 195.6,137.8 193.2,139.0 190.7,139.9 188.2,140.5 185.7,140.8 183.2,140.8 180.8,140.6 178.4,140.1 176.2,139.5 174.0,138.6 172.0,137.5 170.2,136.2 168.5,134.8 167.0,133.2 165.6,131.6 164.4,129.8 163.4,128.0 162.6,126.1 162.0,124.2 161.6,122.2 161.3,120.3 161.3,118.3 161.4,116.4 161.6,114.6 162.0,112.8 162.5,111.0 163.2,109.3 164.0,107.8 164.9,106.3 166.0,104.9 167.1,103.6 168.3,102.4 169.6,101.3 170.9,100.4 172.3,99.5 173.7,98.8 175.2,98.2 176.7,97.7 178.2,97.3 179.7,97.1 181.2,96.9 182.7,96.9 184.2,97.0 185.6,97.1 187.0,97.4 188.4,97.8 189.7,98.2 191.0,98.8 192.3,99.4 193.4,100.1 194.5,100.9 195.6,101.7 196.6,102.6 197.5,103.5 198.3,104.5 199.1,105.5 199.8,106.6 200.4,107.7 201.0,108.8 201.4,109.9 201.8,111.1 202.1,112.2 202.4,113.4 202.6,114.6 202.7,115.7 202.7,116.9 202.7,118.0 202.6,119.2 202.4,120.3 202.2,121.4 201.9,122.4 201.5,123.5 201.1,124.5 200.7,125.4 200.2,126.4 199.6,127.3 199.0,128.2 198.4,129.0 197.7,129.8 197.0,130.5 196.3,131.2 195.5,131.8 194.8,132.4 193.9,133.0 193.1,133.5 192.3,133.9 191.4,134.4 190.5,134.7 189.6,135.0 188.7,135.3 187.8,135.5 186.9,135.7 186.0,135.8 185.1,135.9 184.2,135.9 183.3,135.9 182.4,135.9 181.6,135.8 180.7,135.7 179.8,135.5 179.0,135.3 178.2,135.0 177.4,134.8 176.6,134.4 175.9,134.1 175.1,133.7 174.4,133.3 173.7,132.9 173.1,132.4 172.4,131.9 171.8,131.4 171.3,130.9 170.7,130.3 170.2,129.7 169.7,129.1 169.2,128.5 168.8,127.9 168.4,127.2 168.0,126.6 167.7,125.9 167.4,125.3 167.1,124.6 166.8,123.9 166.6,123.2 166.4,122.5 166.2,121.8 166.1,121.1 166.0,120.4 165.9,119.7 165.9,119.0 165.9,118.3 165.9,117.6 165.9,116.9 166.0,116.3 166.1,115.6 166.2,114.9 166.3,114.3 166.5,113.6 166.7,113.0 166.9,112.4 167.1,111.8 167.4,111.2 167.7,110.6 167.9,110.0 168.3,109.5 168.6,108.9 168.9,108.4 169.3,107.9 169.7,107.4 170.1,106.9 170.5,106.5 170.9,106.0 171.4,105.6 171.8,105.2 172.3,104.8 172.8,104.5 173.2,104.1 173.7,103.8 174.2,103.5 174.7,103.2 175.3,103.0 175.8,102.7 176.3,102.5 176.8,102.3 177.4,102.1 177.9,101.9 178.4,101.8 179.0,101.6 179.5,101.5 180.1,101.4 180.6,101.4 181.2,101.3 181.7,101.3 182.2,101.2 182.8,101.2 183.3,101.3 183.8,101.3 184.4,101.3 184.9,101.4 185.4,101.5 185.9,101.6 186.4,101.7 186.9,101.8 187.4,102.0 187.9,102.1 188.4,102.3 188.8,102.5 189.3,102.7 189.7,102.9 190.2,103.1 190.6,103.4 191.0,103.6 191.4,103.9 191.9,104.1 192.2,104.4 192.6,104.7 193.0,105.0 193.4,105.3 193.7,105.7 194.0,106.0 194.4,106.3 194.7,106.7 195.0,107.0 195.3,107.4 195.6,107.8 195.8,108.1 196.1,108.5 196.3,108.9 196.5,109.3 196.8,109.7 197.0,110.1 197.2,110.5 197.3,110.9 197.5,111.3 197.7,111.7 197.8,112.1 197.9,112.5 198.1,113.0 198.2,113.4 198.3,113.8 198.3,114.2 198.4,114.6 198.5,115.1 198.5,115.5 198.6,115.9 198.6,116.3 198.6,116.7 198.6,117.2 198.6,117.6 198.6,118.0 198.5,118.4 198.5,118.8 198.4,119.2 198.4,119.6 198.3,120.0 198.2,120.4 198.1,120.8 198.0,121.2 197.9,121.5 197.8,121.9 197.7,122.3 197.5,122.6 197.4,123.0 197.2,123.4 197.0,123.7 196.9,124.1 196.7,124.4 196.5,124.7 196.3,125.0 196.1,125.4 195.9,125.7 195.7,126.0 195.4,126.3 195.2,126.6 195.0,126.9 194.7,127.1 194.5,127.4 194.2,127.7 194.0,127.9 193.7,128.2 193.4,128.4 193.2,128.7 192.9,128.9 192.6,129.1 192.3,129.3 192.0,129.5 191.7,129.7 191.4,129.9 191.1,130.1 190.8,130.3 190.5,130.4 190.2,130.6 189.9,130.7 189.6,130.9 189.3,131.0 189.0,131.1 188.6,131.2 188.3,131.4 188.0,131.5 187.7,131.6 187.3,131.6 187.0,131.7 186.7,131.8 186.4,131.8 186.0,131.9 185.7,132.0 185.4,132.0 185.1,132.0 184.7,132.1 184.4,132.1 184.1,132.1 183.8,132.1 183.4,132.1 183.1,132.1 182.8,132.1 182.5,132.0 182.2,132.0 181.9,132.0 181.6,131.9 181.2,131.9 180.9,131.8 180.6,131.8 180.3,131.7 180.0,131.6 179.7,131.5 179.4,131.4 179.1,131.3 178.9,131.2 178.6,131.1 178.3,131.0 178.0,130.9 177.7,130.8 177.5,130.7 177.2,130.5 176.9,130.4 176.7,130.2 176.4,130.1 176.2,129.9 175.9,129.8 175.7,129.6 175.4,129.5 175.2,129.3 175.0,129.1 174.7,128.9 174.5,128.8 174.3,128.6 174.1,128.4 173.9,128.2 173.7,128.0 173.5,127.8 173.3,127.6" fill="none" stroke="#1d4ed8" stroke-width="1.1"/> <circle cx="67.7" cy="265.5" r="2.2" fill="#1d4ed8"/> <circle cx="272.3" cy="79.4" r="2.2" fill="#1d4ed8"/> <circle cx="141.0" cy="176.3" r="2.2" fill="#1d4ed8"/> <circle cx="151.6" cy="64.5" r="2.2" fill="#1d4ed8"/> <circle cx="231.6" cy="90.1" r="2.2" fill="#1d4ed8"/> <circle cx="183.2" cy="117.6" r="4" fill="none" stroke="#c2620c" stroke-width="2"/><text x="190.2" y="111.6" font-size="11" fill="#8a3b12">ζ(s)</text> <text x="72.7" y="277.5" font-size="11">S₁=1</text> <text x="530.0" y="18" text-anchor="middle" font-size="13">s = 1/2 + 14.1347i，N = 400</text> <line x1="365" y1="159.8" x2="695" y2="159.8" stroke="#999" stroke-width="0.8"/> <line x1="524.7" y1="30" x2="524.7" y2="320" stroke="#999" stroke-width="0.8"/> <polyline points="524.7,159.8 599.9,159.8 550.4,140.4 507.6,148.1 535.3,173.6 510.8,150.5 541.0,156.4 520.6,176.2 508.9,152.3 532.4,143.5 542.5,165.0 524.7,179.0 506.4,167.3 509.0,146.6 527.5,138.9 543.8,149.5 545.3,168.2 532.5,181.2 514.8,181.0 502.5,168.9 501.4,152.1 510.9,138.8 526.3,134.2 541.1,139.3 550.1,151.7 551.0,166.7 543.9,179.7 531.5,187.1 517.3,187.5 504.8,181.1 496.9,169.9 494.8,156.6 498.6,143.9 507.3,134.1 519.1,128.8 531.8,128.7 543.4,133.4 552.2,142.0 557.2,153.2 557.8,165.2 554.3,176.5 547.1,185.9 537.4,192.2 526.3,194.9 515.0,194.0 504.6,189.7 496.2,182.4 490.4,173.1 487.6,162.6 488.0,151.9 491.3,141.8 497.2,133.1 505.2,126.4 514.6,122.1 524.7,120.4 534.8,121.3 544.2,124.8 552.5,130.4 559.0,137.8 563.6,146.4 566.0,155.8 566.1,165.5 564.0,174.8 560.0,183.4 554.2,190.8 547.0,196.7 538.7,200.9 529.8,203.2 520.7,203.7 511.8,202.2 503.4,199.1 495.8,194.3 489.4,188.2 484.3,181.0 480.7,173.1 478.7,164.6 478.3,156.0 479.4,147.5 482.1,139.4 486.2,132.0 491.4,125.4 497.7,120.0 504.8,115.7 512.5,112.7 520.6,111.0 528.7,110.7 536.8,111.7 544.5,114.1 551.7,117.6 558.2,122.2 563.9,127.7 568.6,134.0 572.3,140.9 574.9,148.3 576.3,155.9 576.6,163.6 575.7,171.3 573.7,178.6 570.7,185.6 566.8,192.1 562.0,197.9 556.5,202.9 550.3,207.1 543.7,210.4 536.7,212.8 529.5,214.2 522.2,214.6 515.0,214.1 507.9,212.6 501.1,210.2 494.7,207.0 488.8,203.0 483.4,198.3 478.8,193.0 474.8,187.2 471.6,180.9 469.2,174.4 467.6,167.6 466.8,160.7 466.8,153.8 467.7,147.0 469.3,140.4 471.7,134.0 474.8,128.0 478.6,122.4 482.9,117.2 487.8,112.6 493.1,108.6 498.9,105.3 504.9,102.5 511.2,100.5 517.6,99.2 524.1,98.5 530.6,98.6 537.1,99.3 543.4,100.7 549.5,102.8 555.4,105.4 560.9,108.7 566.0,112.5 570.8,116.7 575.0,121.4 578.8,126.5 582.0,131.9 584.7,137.6 586.7,143.4 588.2,149.5 589.2,155.6 589.5,161.8 589.2,167.9 588.4,174.0 587.0,180.0 585.0,185.8 582.5,191.3 579.6,196.6 576.2,201.6 572.3,206.2 568.1,210.5 563.5,214.3 558.6,217.7 553.4,220.7 548.1,223.2 542.5,225.2 536.8,226.7 531.0,227.7 525.2,228.2 519.4,228.2 513.6,227.7 507.8,226.7 502.2,225.3 496.8,223.4 491.5,221.0 486.5,218.3 481.7,215.1 477.3,211.6 473.1,207.7 469.2,203.6 465.8,199.1 462.7,194.4 459.9,189.5 457.6,184.4 455.7,179.1 454.2,173.8 453.2,168.3 452.5,162.8 452.3,157.3 452.5,151.8 453.1,146.3 454.1,140.9 455.6,135.6 457.4,130.5 459.6,125.5 462.1,120.7 465.0,116.1 468.2,111.7 471.6,107.6 475.4,103.8 479.4,100.3 483.7,97.0 488.2,94.1 492.8,91.5 497.6,89.3 502.5,87.4 507.6,85.8 512.7,84.7 517.9,83.8 523.1,83.3 528.3,83.2 533.6,83.5 538.7,84.1 543.8,85.0 548.8,86.3 553.8,87.9 558.5,89.8 563.2,92.0 567.6,94.6 571.9,97.4 576.0,100.4 579.9,103.8 583.5,107.3 586.9,111.1 590.0,115.1 592.9,119.2 595.5,123.5 597.8,128.0 599.8,132.6 601.5,137.3 602.9,142.1 604.0,146.9 604.9,151.8 605.4,156.7 605.6,161.7 605.5,166.6 605.1,171.5 604.4,176.4 603.4,181.2 602.2,185.9 600.6,190.6 598.8,195.1 596.7,199.5 594.4,203.8 591.9,207.9 589.1,211.8 586.1,215.6 582.8,219.2 579.4,222.6 575.8,225.7 572.1,228.7 568.2,231.4 564.1,233.9 559.9,236.2 555.6,238.2 551.2,240.0 546.8,241.5 542.2,242.8 537.6,243.8 533.0,244.5 528.3,245.0 523.6,245.2 518.9,245.2 514.3,244.9 509.7,244.4 505.1,243.7 500.6,242.6 496.1,241.4 491.7,239.9 487.5,238.2 483.3,236.2 479.2,234.1 475.3,231.7 471.5,229.2 467.8,226.4 464.3,223.5 461.0,220.4 457.8,217.1 454.9,213.7 452.1,210.2 449.4,206.5 447.0,202.7 444.8,198.8 442.8,194.7 441.0,190.6 439.4,186.5 438.0,182.2 436.8,177.9 435.9,173.5 435.2,169.2 434.7,164.7 434.4,160.3 434.3,155.9 434.4,151.5 434.8,147.1 435.4,142.7 436.1,138.4 437.1,134.1 438.3,129.9 439.7,125.8 441.2,121.7 443.0,117.7 444.9,113.8 447.1,110.0 449.4,106.4 451.8,102.8 454.4,99.4 457.2,96.1 460.1,92.9 463.2,89.9 466.4,87.0 469.7,84.3 473.1,81.7 476.6,79.3 480.3,77.1 484.0,75.0 487.8,73.1 491.7,71.4 495.6,69.9 499.6,68.5 503.7,67.4 507.8,66.4 511.9,65.6 516.1,64.9 520.3,64.5 524.5,64.3 528.6,64.2 532.8,64.3 537.0,64.6 541.1,65.1 545.2,65.7 549.3,66.6 553.3,67.6 557.3,68.7 561.2,70.1 565.0,71.6 568.8,73.2 572.5,75.1 576.1,77.0 579.6,79.1 583.0,81.4 586.4,83.8 589.6,86.3 592.7,89.0 595.6,91.8 598.5,94.7 601.2,97.7 603.8,100.8 606.3,104.0 608.6,107.3 610.8,110.7 612.9,114.2 614.8,117.7 616.5,121.3 618.1,125.0 619.6,128.7 620.9,132.5 622.0,136.3 623.0,140.2 623.9,144.1 624.5,148.0 625.1,152.0 625.4,155.9 625.6,159.9 625.7,163.8 625.6,167.8 625.4,171.7 625.0,175.6 624.4,179.5 623.7,183.4 622.8,187.2 621.9,191.0 620.7,194.8 619.4,198.5 618.0,202.1 616.5,205.7 614.8,209.2 613.0,212.6 611.0,216.0 609.0,219.3 606.8,222.5 604.5,225.6 602.1,228.6 599.6,231.5 596.9,234.4 594.2,237.1 591.4,239.7 588.5,242.2 585.5,244.6 582.4,246.9 579.3,249.1 576.1,251.1 572.8,253.0 569.4,254.8 566.0,256.5 562.5,258.1 559.0,259.5 555.5,260.8 551.9,262.0 548.2,263.0 544.6,263.9 540.9,264.7 537.2,265.3 533.4,265.8" fill="none" stroke="#1d4ed8" stroke-width="1.1"/> <circle cx="599.9" cy="159.8" r="2.2" fill="#1d4ed8"/> <circle cx="550.4" cy="140.4" r="2.2" fill="#1d4ed8"/> <circle cx="507.6" cy="148.1" r="2.2" fill="#1d4ed8"/> <circle cx="535.3" cy="173.6" r="2.2" fill="#1d4ed8"/> <circle cx="510.8" cy="150.5" r="2.2" fill="#1d4ed8"/> <circle cx="524.7" cy="159.8" r="3" fill="#1f2328"/><text x="520.7" y="173.8" font-size="11" text-anchor="end">0</text> <circle cx="524.7" cy="159.8" r="4" fill="none" stroke="#c2620c" stroke-width="2"/><text x="531.7" y="153.8" font-size="11" fill="#8a3b12">ζ(s)</text> <text x="604.9" y="171.8" font-size="11">S₁=1</text>
+</svg>
+<figcaption>
+图 4.5　部分和 1<sup>−s</sup> + 2<sup>−s</sup> + … + N<sup>−s</sup> 的路径（前 5 个点加粗）。左：σ = 1.3 &gt; 1，折线收敛到 ζ(s) ≈ 1.170 + 0.217i。右：s 取 ζ 的第一个非平凡零点附近 1/2 + 14.1347i，级数发散，折线绕原点向外螺旋
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch04-spiral"><div class="wcap">交互演示：调节 σ、t、N，画出部分和 1⁻ˢ + 2⁻ˢ + … + N⁻ˢ 的路径；σ &gt; 1 时收敛到一点，0 &lt; σ &lt; 1（t ≠ 0）时绕 ζ(s) 向外螺旋<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s4-30">4.8 复对数的多值性</h2>
+<p>我们只对<strong>正实数</strong>底 <span class="math inline">\(a\)</span> 定义了 <span class="math inline">\(a^s\)</span>。为什么不对任意复数 <span class="math inline">\(z\)</span> 定义 <span class="math inline">\(z^s=e^{s\log z}\)</span>？因为“<span class="math inline">\(\log z\)</span>”不是唯一的。</p>
+<p><strong>对数</strong>应该是指数的逆：<span class="math inline">\(\log z\)</span> 是满足 <span class="math inline">\(e^w=z\)</span> 的 <span class="math inline">\(w\)</span>。写 <span class="math inline">\(z=re^{i\theta}\)</span>，<span class="math inline">\(w=u+iv\)</span>，则 <span class="math inline">\(e^w=e^ue^{iv}\)</span>，要求 <span class="math inline">\(e^u=r\)</span>、<span class="math inline">\(e^{iv}=e^{i\theta}\)</span>，即 <span class="math display">\[u=\ln r,\qquad v=\theta+2\pi k\quad(k\in\Z).\]</span> 所以方程 <span class="math inline">\(e^w=z\)</span> 有<strong>无穷多个</strong>解 <span class="math inline">\(w=\ln|z|+i(\arg z+2\pi k)\)</span>，彼此相差 <span class="math inline">\(2\pi i\)</span> 的整数倍。根源就是 4.5 节说的 <span class="math inline">\(e^{w+2\pi i}=e^w\)</span>：指数函数不是一一的，它的“反函数”只能是多值的。</p>
+<p>于是如果硬要定义 <span class="math inline">\(z^s=e^{s\log z}\)</span>，不同的 <span class="math inline">\(k\)</span> 会给出相差因子 <span class="math inline">\(e^{2\pi iks}\)</span> 的不同答案。<span class="math inline">\(s\)</span> 是整数时这个因子是 <span class="math inline">\(1\)</span>，没有歧义；否则就有麻烦。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（i 的 i 次方有无穷多个值，而且都是实数）</span></div>
+<p><span class="math inline">\(\log i=i(\pi/2+2\pi k)\)</span>，所以 <span class="math inline">\(i^i=e^{i\log i}=e^{-\pi/2-2\pi k}\)</span>。取主值 <span class="math inline">\(k=0\)</span>，<span class="math inline">\(i^i=e^{-\pi/2}\approx0.2079\)</span>；但 <span class="math inline">\(e^{3\pi/2}\approx111.3\)</span>、<span class="math inline">\(e^{-5\pi/2}\approx0.000388\)</span> 也都“有资格”。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（熟悉的运算律会失效）</span></div>
+<p>对复数底，<span class="math inline">\((z^a)^b=z^{ab}\)</span> 和 <span class="math inline">\((zw)^s=z^sw^s\)</span> 都可能不成立。经典的“悖论”：<span class="math inline">\(-1=i\cdot i=\sqrt{-1}\sqrt{-1}\overset{?}{=}\sqrt{(-1)(-1)}=\sqrt1=1\)</span>。错在问号处：<span class="math inline">\(\sqrt{zw}=\sqrt z\sqrt w\)</span> 只对非负实数保证成立。</p>
+</div>
+<p>即便只取“主值” <span class="math inline">\(\operatorname{Log}z=\ln|z|+i\operatorname{Arg}z\)</span>（辐角取 <span class="math inline">\((-\pi,\pi]\)</span> 里的那个），也躲不开另一个麻烦：它在负实轴上<strong>跳跃</strong>。在 <span class="math inline">\(-1\)</span> 的上方一点点，<span class="math inline">\(\operatorname{Log}(-1+0.001i)\approx i\pi\)</span>；在下方一点点，<span class="math inline">\(\operatorname{Log}(-1-0.001i)\approx-i\pi\)</span>。两点几乎重合，对数值却差了 <span class="math inline">\(2\pi i\)</span>。原因很直观：绕原点转一整圈回到出发点，辐角却连续地增加了 <span class="math inline">\(2\pi\)</span>，只好在某处“剪开”。第 9 章会把这叫作“分支切割”（branch cut）。</p>
+<p>对正实数 <span class="math inline">\(a\)</span>，我们约定 <span class="math inline">\(\log a\)</span> 取那个实数值 <span class="math inline">\(\ln a\)</span>（即 <span class="math inline">\(k=0\)</span>），这样 <span class="math inline">\(a^s=e^{s\ln a}\)</span> 就是唯一确定的，并且指数律都成立。ζ 函数和 L 函数里出现的都是 <span class="math inline">\(n^{-s}\)</span>，<span class="math inline">\(n\)</span> 是正整数，所以完全没有多值问题。等到第 9、13 章需要 <span class="math inline">\(\log\zeta(s)\)</span> 或 <span class="math inline">\(\log L(s,\chi)\)</span> 时，我们会仔细说明怎样在合适的区域里挑出一个“分支”。</p>
+<h2 id="s4-31">4.9 预告：临界带与“零点的实部决定误差”</h2>
+<h3 id="s4-32">复平面上的地形图</h3>
+<p>把 <span class="math inline">\(s=\sigma+it\)</span> 画在复平面上（横轴 <span class="math inline">\(\sigma\)</span>，纵轴 <span class="math inline">\(t\)</span>），ζ 函数的故事有一张固定的地图：</p>
+<ul>
+<li><strong><span class="math inline">\(\sigma&gt;1\)</span></strong>：级数 <span class="math inline">\(\sum n^{-s}\)</span> 绝对收敛的地方。第 8 章会用欧拉乘积证明这里 <span class="math inline">\(\zeta(s)\ne0\)</span>。</li>
+<li><strong><span class="math inline">\(s=1\)</span></strong>：ζ 唯一的极点（<span class="math inline">\(\zeta(s)\)</span> 在 <span class="math inline">\(s\to1\)</span> 时趋于无穷，对应调和级数发散）。</li>
+<li><strong><span class="math inline">\(\sigma&lt;0\)</span></strong>：由函数方程（第 10 章），这里只有“平凡零点” <span class="math inline">\(-2,-4,-6,\dots\)</span>。</li>
+<li><strong>临界带</strong>（critical strip）<span class="math inline">\(0&lt;\sigma&lt;1\)</span>：所有非平凡零点都在这里，它们关于实轴、也关于直线 <span class="math inline">\(\sigma=1/2\)</span> 对称分布。</li>
+<li><strong>临界线</strong>（critical line）<span class="math inline">\(\sigma=1/2\)</span>：黎曼猜想断言，所有非平凡零点都在这条线上。目前已知的前几个零点在 <span class="math inline">\(\tfrac12\pm14.1347i\)</span>、<span class="math inline">\(\tfrac12\pm21.0220i\)</span>、<span class="math inline">\(\tfrac12\pm25.0109i\)</span>……</li>
+</ul>
+<figure>
+<svg viewBox="0 0 610 495" font-family="sans-serif">
+<defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs><rect x="340" y="20" width="240" height="460" fill="#2f8f46" fill-opacity="0.10"/><rect x="230" y="20" width="110" height="460" fill="#c2620c" fill-opacity="0.13"/><line x1="20.0" y1="250.0" x2="600.0" y2="250.0" stroke="#888" stroke-width="1" marker-end="url(#e1)"/><line x1="230.0" y1="485.0" x2="230.0" y2="15.0" stroke="#888" stroke-width="1" marker-end="url(#e1)"/><line x1="285.0" y1="20.0" x2="285.0" y2="480.0" stroke="#8a3b12" stroke-width="1.8" stroke-dasharray="6 4"/><line x1="340.0" y1="20.0" x2="340.0" y2="480.0" stroke="#2f8f46" stroke-width="1.2" /><text x="596.0" y="268.0" font-size="12" fill="#1f2328" text-anchor="end" >σ = Re s</text><text x="238.0" y="28.0" font-size="12" fill="#1f2328" text-anchor="start" >t = Im s</text><line x1="10.0" y1="247.0" x2="10.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="10.0" y="266.0" font-size="11" fill="#444" text-anchor="middle" >−2</text><line x1="120.0" y1="247.0" x2="120.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="120.0" y="266.0" font-size="11" fill="#444" text-anchor="middle" >−1</text><line x1="340.0" y1="247.0" x2="340.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="348.0" y="266.0" font-size="11" fill="#444" text-anchor="middle" >1</text><line x1="450.0" y1="247.0" x2="450.0" y2="253.0" stroke="#888" stroke-width="1" /><text x="450.0" y="266.0" font-size="11" fill="#444" text-anchor="middle" >2</text><text x="287.0" y="266.0" font-size="12" fill="#8a3b12" text-anchor="middle" >½</text><circle cx="285.0" cy="158.1" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="341.9" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="113.4" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="386.6" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="87.4" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="412.6" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="52.2" r="3.5" fill="#1d4ed8"/><circle cx="285.0" cy="447.8" r="3.5" fill="#1d4ed8"/><line x1="227.0" y1="185.0" x2="233.0" y2="185.0" stroke="#888" stroke-width="1" /><text x="224.0" y="189.0" font-size="10" fill="#666" text-anchor="end" >10</text><line x1="227.0" y1="315.0" x2="233.0" y2="315.0" stroke="#888" stroke-width="1" /><text x="224.0" y="319.0" font-size="10" fill="#666" text-anchor="end" >−10</text><line x1="227.0" y1="120.0" x2="233.0" y2="120.0" stroke="#888" stroke-width="1" /><text x="224.0" y="124.0" font-size="10" fill="#666" text-anchor="end" >20</text><line x1="227.0" y1="380.0" x2="233.0" y2="380.0" stroke="#888" stroke-width="1" /><text x="224.0" y="384.0" font-size="10" fill="#666" text-anchor="end" >−20</text><line x1="227.0" y1="55.0" x2="233.0" y2="55.0" stroke="#888" stroke-width="1" /><text x="224.0" y="59.0" font-size="10" fill="#666" text-anchor="end" >30</text><line x1="227.0" y1="445.0" x2="233.0" y2="445.0" stroke="#888" stroke-width="1" /><text x="224.0" y="449.0" font-size="10" fill="#666" text-anchor="end" >−30</text><text x="293.0" y="162.1" font-size="11" fill="#1d4ed8" text-anchor="start" >½ + 14.13i</text><circle cx="10" cy="250" r="3.5" fill="#1d4ed8"/><text x="10.0" y="241.0" font-size="10" fill="#1d4ed8" text-anchor="start" >平凡零点 −2（−4, −6, … 在更左边）</text><circle cx="340" cy="250" r="5" fill="#fff" stroke="#c00" stroke-width="2"/><text x="348.0" y="242.0" font-size="11" fill="#c00" text-anchor="start" >s = 1：极点</text><text x="360.0" y="70.0" font-size="12" fill="#2f8f46" text-anchor="start" >σ &gt; 1：Σ n⁻ˢ 绝对收敛</text><text x="360.0" y="88.0" font-size="12" fill="#2f8f46" text-anchor="start" >这里 ζ(s) ≠ 0</text><text x="194.0" y="52.0" font-size="12" fill="#8a3b12" text-anchor="end" >临界带 0 &lt; σ &lt; 1 →</text><text x="194.0" y="462.0" font-size="12" fill="#8a3b12" text-anchor="end" >临界线 σ = ½ →</text>
+</svg>
+<figcaption>
+图 4.6　s 平面的地图：绝对收敛区 σ &gt; 1（绿），临界带 0 &lt; σ &lt; 1（橙），临界线 σ = 1/2（虚线），蓝点为前几个非平凡零点 1/2 ± iγ
+</figcaption>
+</figure>
+<p>GRH 把同样的地图套到每个 Dirichlet L 函数 <span class="math inline">\(L(s,\chi)\)</span> 上：非平凡零点都在临界线上。Alpöge–Claude 证明要证的形式【代码】是“<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 无零点”；再加上函数方程带来的对称性，就推出零点都在临界线上（第 13 章）。</p>
+<p>关于这张地图，有几件已知的事实值得知道【标准】。1896 年 Hadamard 与 de la Vallée Poussin 各自证明了 ζ 在直线 <span class="math inline">\(\sigma=1\)</span> 上没有零点，由此得到素数定理（第 11 章）。也就是说，“零点不碰 <span class="math inline">\(\sigma=1\)</span>”就足以推出素数定理的主项，而想要更好的误差，就要把零点推离 <span class="math inline">\(\sigma=1\)</span> 越远越好；黎曼猜想说它们最远可以推到 <span class="math inline">\(\sigma=1/2\)</span>（由于对称性，不可能更远）。数值计算已经验证了数以万亿计的零点都在临界线上，但这当然不是证明。</p>
+<h3 id="s4-33">为什么零点的实部决定误差大小</h3>
+<p>第 11 章会推出一个惊人的公式（显式公式，explicit formula）。粗略地说，它把素数计数的误差写成对 ζ 的非平凡零点 <span class="math inline">\(\rho\)</span> 求和【标准】： <span class="math display">\[\psi(x)=x-\sum_{\rho}\frac{x^\rho}{\rho}-(\text{较小的项}),\]</span> 这里 <span class="math inline">\(\psi(x)\)</span> 是 Chebyshev 函数（第 5 章 5.8 节已定义，第 11 章详细讨论；粗略地说，它是“带权数素数”，主项 <span class="math inline">\(x\)</span> 对应素数定理），求和按适当的方式进行。此刻我们只需要关注每一项 <span class="math inline">\(x^\rho\)</span> 有多大。这里 <span class="math inline">\(x&gt;1\)</span> 是实数，<span class="math inline">\(\rho=\beta+i\gamma\)</span> 是复数，按 4.7 节的定义 <span class="math display">\[x^\rho=x^\beta\cdot x^{i\gamma}=x^{\beta}e^{i\gamma\ln x},\qquad |x^\rho|=x^{\beta}=x^{\operatorname{Re}\rho}.\]</span> 虚部 <span class="math inline">\(\gamma\)</span> 只让 <span class="math inline">\(x^\rho\)</span> 随 <span class="math inline">\(\ln x\)</span> 在一个圆周上转动（以“频率” <span class="math inline">\(\gamma\)</span> 振荡），<strong>大小完全由实部 <span class="math inline">\(\beta\)</span> 决定</strong>。每个零点贡献一个振幅为 <span class="math inline">\(x^\beta/|\rho|\)</span> 的“波”。</p>
+<p>你可能会担心：<span class="math inline">\(\psi(x)\)</span> 是实数，而 <span class="math inline">\(x^\rho/\rho\)</span> 是复数，怎么加得出实数？答案又是共轭。ζ 的级数系数都是实数，于是 <span class="math inline">\(\overline{\zeta(s)}=\zeta(\bar s)\)</span>（在 <span class="math inline">\(\sigma&gt;1\)</span> 时由 <span class="math inline">\(\overline{n^{-s}}=n^{-\bar s}\)</span> 直接可见，延拓后仍成立），所以零点成对出现：<span class="math inline">\(\rho=\beta+i\gamma\)</span> 是零点，<span class="math inline">\(\bar\rho=\beta-i\gamma\)</span> 也是。对实数 <span class="math inline">\(x&gt;0\)</span> 有 <span class="math inline">\(\overline{x^\rho}=x^{\bar\rho}\)</span>，于是一对零点合起来贡献 <span class="math display">\[\frac{x^\rho}\rho+\frac{x^{\bar\rho}}{\bar\rho}=2\operatorname{Re}\frac{x^\rho}{\rho}=\frac{2x^\beta}{|\rho|}\cos\big(\gamma\ln x-\arg\rho\big),\]</span> 一个实的、振幅为 <span class="math inline">\(2x^\beta/|\rho|\)</span> 的余弦波，以 <span class="math inline">\(\ln x\)</span> 为“时间”、<span class="math inline">\(\gamma\)</span> 为频率振荡。下面的演示画的就是这种波（略去了常数因子 <span class="math inline">\(2/|\rho|\)</span> 和相位）。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(x^{1/2}\)</span></th>
+<th><span class="math inline">\(x^{3/4}\)</span></th>
+<th><span class="math inline">\(x^{0.9}\)</span></th>
+<th><span class="math inline">\(x\)</span>（主项）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(10^2\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(31.6\)</span></td>
+<td><span class="math inline">\(63.1\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^4\)</span></td>
+<td><span class="math inline">\(100\)</span></td>
+<td><span class="math inline">\(1000\)</span></td>
+<td><span class="math inline">\(3981\)</span></td>
+<td><span class="math inline">\(10^4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^6\)</span></td>
+<td><span class="math inline">\(1000\)</span></td>
+<td><span class="math inline">\(31623\)</span></td>
+<td><span class="math inline">\(251189\)</span></td>
+<td><span class="math inline">\(10^6\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>如果所有零点都有 <span class="math inline">\(\beta=1/2\)</span>（黎曼猜想），每一项都只有 <span class="math inline">\(\sqrt x\)</span> 那么大，误差大约是 <span class="math inline">\(\sqrt x\)</span> 量级（准确的说法是 <span class="math inline">\(O(\sqrt x\,\ln^2x)\)</span>，第 11 章）；这和主项 <span class="math inline">\(x\)</span> 比起来微不足道：<span class="math inline">\(x=10^6\)</span> 时是千分之一。如果有一个零点的实部是 <span class="math inline">\(0.9\)</span>，那么它贡献的波振幅约为 <span class="math inline">\(x^{0.9}\)</span>，在 <span class="math inline">\(x=10^6\)</span> 时是 <span class="math inline">\(25\)</span> 万，误差就大得多。零点越靠右，误差越大。所以：</p>
+<blockquote>
+<p>零点实部的上确界 <span class="math inline">\(\Theta\)</span>，就是素数计数误差的指数：误差大致是 <span class="math inline">\(x^{\Theta}\)</span>（准确地说：对任意 <span class="math inline">\(\varepsilon&gt;0\)</span>，误差是 <span class="math inline">\(O(x^{\Theta+\varepsilon})\)</span>，而换成 <span class="math inline">\(x^{\Theta-\varepsilon}\)</span> 就不对了【标准】）。黎曼猜想等价于 <span class="math inline">\(\Theta=1/2\)</span>，也就是误差约为 <span class="math inline">\(\sqrt x\)</span>。</p>
+</blockquote>
+<p>这句话的严格版本是第 11 章的内容，这里先把直觉立住，它完全来自一个等式：<span class="math inline">\(|x^\rho|=x^{\operatorname{Re}\rho}\)</span>。</p>
+<p>同样的道理适用于 Dirichlet L 函数。数“模 <span class="math inline">\(q\)</span> 余 <span class="math inline">\(a\)</span> 的素数”时，第 12 章的正交关系把它写成对所有模 <span class="math inline">\(q\)</span> 的特征 <span class="math inline">\(\chi\)</span> 的加权平均，而每个 <span class="math inline">\(L(s,\chi)\)</span> 的零点 <span class="math inline">\(\rho\)</span> 又贡献大小为 <span class="math inline">\(x^{\operatorname{Re}\rho}\)</span> 的波【标准】。所以 GRH（所有 <span class="math inline">\(L(s,\chi)\)</span> 的非平凡零点都在临界线上）意味着：素数在每个同余类里的分布，误差都只有 <span class="math inline">\(\sqrt x\)</span> 量级（再乘上对数因子）。这正是 GRH 在数论中如此有用的原因，从素性检验算法的运行时间到“最小的二次非剩余有多小”，许多结论都以它为前提。</p>
+<div class="widget" data-wid="ch04-xrho"><div class="wcap">交互演示：调节零点 ρ = β + iγ 的实部与虚部，看 Re(x^ρ) 如何在包络 ±x^β 之间振荡，并与 ±√x 比较<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（与证明的联系）</span></div>
+<ul>
+<li>证明的目标【代码】：对每个 Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 无零点。“<span class="math inline">\(\operatorname{Re}s\)</span>”和“<span class="math inline">\(1/2\)</span>”的意思就是本章 4.7、4.9 节的内容。</li>
+<li>单侧判据【代码】把这件事归结为某个加权素数和余项的上界 <span class="math inline">\(R_{q_0}(x)\le C\,x^{-1/2+6\varepsilon}\)</span>。【推断】直觉上，若相关的 L 函数在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 有零点 <span class="math inline">\(\rho\)</span>，加权素数计数的误差 <span class="math inline">\(E(t)\)</span> 里就有一个大小约 <span class="math inline">\(t^{\operatorname{Re}\rho}\)</span> 的波。但 <span class="math inline">\(R_{q_0}(x)\)</span> 不是计数误差本身：按 GRH 教程第 4 章式 (16)(17) 的归一化，它是 <span class="math inline">\(-\int_x^\infty E(t)\,t^{-2}\,dt\)</span>，即先除以 <span class="math inline">\(t^2\)</span> 再取尾部积分。由 <span class="math inline">\(\int_x^\infty t^{\rho-2}\,dt=\frac{x^{\rho-1}}{1-\rho}\)</span>，这个波在 <span class="math inline">\(R_{q_0}(x)\)</span> 里变成大小约 <span class="math inline">\(\frac{x^{\operatorname{Re}\rho-1}}{|\rho(1-\rho)|}\)</span> 的振荡。<span class="math inline">\(\operatorname{Re}\rho&gt;\tfrac12+6\varepsilon\)</span> 时 <span class="math inline">\(x^{\operatorname{Re}\rho-1}\)</span> 比 <span class="math inline">\(x^{-1/2+6\varepsilon}\)</span> 大，超出允许的范围；<span class="math inline">\(\varepsilon\)</span> 可以任意小，于是 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 的零点都被排除。指数里的 <span class="math inline">\(1/2\)</span> 就是临界线的位置；在证明中它具体来自 lift 次数 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>【代码】。第 14 章会讲清楚 Landau 引理为什么只需要“单侧”上界（包括不振荡的实零点该怎么处理）。</li>
+<li>视频序章 06:03“复平面与复数次方”对应 4.7 节；18:08“零点与 RH”对应 4.9 节的地图与误差直觉。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>复数 <span class="math inline">\(a+bi\)</span> 是复平面上的点。共轭 <span class="math inline">\(\bar z\)</span> 是关于实轴的镜像，模 <span class="math inline">\(|z|=\sqrt{z\bar z}\)</span> 是到原点的距离；<span class="math inline">\(|zw|=|z||w|\)</span>，<span class="math inline">\(|z+w|\le|z|+|w|\)</span>。</li>
+<li>极坐标 <span class="math inline">\(z=re^{i\theta}\)</span>：乘法是“模相乘、辐角相加”，即旋转加伸缩。棣莫弗公式 <span class="math inline">\((\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta\)</span>。</li>
+<li>复数列、复级数的收敛化归为实部虚部；绝对收敛蕴含收敛，绝对收敛级数可以相乘。</li>
+<li><span class="math inline">\(e^z:=\sum z^n/n!\)</span> 对一切复数绝对收敛，<span class="math inline">\(e^{z+w}=e^ze^w\)</span>；欧拉公式 <span class="math inline">\(e^{i\theta}=\cos\theta+i\sin\theta\)</span>；<span class="math inline">\(e^{i\pi}+1=0\)</span>；<span class="math inline">\(|e^{x+iy}|=e^x\)</span>，实部管大小、虚部管方向。</li>
+<li><span class="math inline">\(n\)</span> 次单位根 <span class="math inline">\(\zeta_n^k=e^{2\pi ik/n}\)</span> 是正 <span class="math inline">\(n\)</span> 边形的顶点；<span class="math inline">\(\sum_{k=0}^{n-1}\zeta^{jk}\)</span> 为 <span class="math inline">\(n\)</span>（<span class="math inline">\(n\mid j\)</span>）或 <span class="math inline">\(0\)</span>，这是特征正交关系的雏形，可以用来“筛”同余条件。</li>
+<li>正实数的复数次方 <span class="math inline">\(a^s:=e^{s\ln a}\)</span>；<span class="math inline">\(s=\sigma+it\)</span> 时 <span class="math inline">\(|n^{-s}|=n^{-\sigma}\)</span>，<span class="math inline">\(n^{-it}\)</span> 以频率 <span class="math inline">\(\ln n\)</span> 在单位圆上转动；因此 <span class="math inline">\(\sum n^{-s}\)</span> 与 <span class="math inline">\(\sum\chi(n)n^{-s}\)</span> 在 <span class="math inline">\(\sigma&gt;1\)</span> 绝对收敛。复数底的幂是多值的，所以只对正实数底定义。</li>
+<li><span class="math inline">\(|x^\rho|=x^{\operatorname{Re}\rho}\)</span>：零点的实部决定它对素数计数误差的贡献大小，RH 对应误差约 <span class="math inline">\(\sqrt x\)</span>。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>计算：(a) <span class="math inline">\((3+4i)(2-i)\)</span>；(b) <span class="math inline">\(\dfrac{5}{1+2i}\)</span>；(c) <span class="math inline">\(|(1+i)^{10}|\)</span>；(d) <span class="math inline">\(i^{-7}\)</span>。</li>
+<li>证明：对任意复数 <span class="math inline">\(z,w\)</span>，<span class="math inline">\(|z+w|^2+|z-w|^2=2|z|^2+2|w|^2\)</span>，并说明它的几何意义（平行四边形法则）。</li>
+<li>把 <span class="math inline">\(-1+\sqrt3 i\)</span> 写成 <span class="math inline">\(re^{i\theta}\)</span> 的形式，并计算 <span class="math inline">\((-1+\sqrt3 i)^{6}\)</span>。</li>
+<li>用棣莫弗公式（<span class="math inline">\(n=4\)</span>）导出 <span class="math inline">\(\cos4\theta\)</span> 用 <span class="math inline">\(\cos\theta\)</span> 表示的公式，并在 <span class="math inline">\(\theta=\pi/3\)</span> 验算。</li>
+<li><ol type="a">
+<li>求所有满足 <span class="math inline">\(z^3=-8\)</span> 的复数 <span class="math inline">\(z\)</span>，并画在复平面上。(b) 列出所有 12 次本原单位根（写成 <span class="math inline">\(e^{2\pi ik/12}\)</span> 形式），共有几个？</li>
+</ol></li>
+<li>设 <span class="math inline">\(\omega=e^{2\pi i/3}\)</span>。计算 <span class="math inline">\(\binom{9}{0}+\binom93+\binom96+\binom99\)</span>，先用单位根筛法，再直接验算。</li>
+<li>设 <span class="math inline">\(s=2+3i\)</span>。求 <span class="math inline">\(|5^{-s}|\)</span> 和 <span class="math inline">\(5^{-s}\)</span> 的辐角（取 <span class="math inline">\((-\pi,\pi]\)</span> 中的值，保留三位小数）。</li>
+<li>★ 证明：若 <span class="math inline">\(\sigma&gt;1\)</span>，<span class="math inline">\(s=\sigma+it\)</span>，则 <span class="math inline">\(|\zeta(s)|\le\zeta(\sigma)\)</span>，并且 <span class="math inline">\(\operatorname{Re}\zeta(s)\ge 2-\zeta(\sigma)\)</span>。由此证明当 <span class="math inline">\(\sigma\ge2\)</span> 时 <span class="math inline">\(\zeta(s)\ne0\)</span>。（提示：<span class="math inline">\(\zeta(2)=\pi^2/6\approx1.645\)</span>。）</li>
+<li>★ 用欧拉公式证明：对整数 <span class="math inline">\(m,k\ge1\)</span>，<span class="math inline">\(\dfrac1{2\pi}\displaystyle\int_0^{2\pi}e^{im\theta}e^{-ik\theta}\,d\theta\)</span> 在 <span class="math inline">\(m=k\)</span> 时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>。（这是单位根求和公式的“连续版本”；你可以假定 <span class="math inline">\(\int_0^{2\pi}\cos(n\theta)\,d\theta=\int_0^{2\pi}\sin(n\theta)\,d\theta=0\)</span> 对非零整数 <span class="math inline">\(n\)</span> 成立。）</li>
+<li>解释为什么 <span class="math inline">\((-1)^{1/2}\)</span> 用 <span class="math inline">\(e^{\frac12\log(-1)}\)</span> 定义时有两个值，而 <span class="math inline">\(2^{1/2}=e^{\frac12\ln2}\)</span> 只有一个值。若 <span class="math inline">\(x=10^{8}\)</span>，一个实部为 <span class="math inline">\(0.6\)</span> 的零点对应的项 <span class="math inline">\(|x^\rho|\)</span> 是 <span class="math inline">\(\sqrt x\)</span> 的多少倍？</li>
+</ol>
+</div>
+<h2 id="s4-34">习题提示与答案</h2>
+<ol type="1">
+<li><ol type="a">
+<li><span class="math inline">\(6-3i+8i-4i^2=10+5i\)</span>。(b) <span class="math inline">\(\frac{5(1-2i)}{5}=1-2i\)</span>。(c) <span class="math inline">\(|1+i|^{10}=(\sqrt2)^{10}=32\)</span>。(d) <span class="math inline">\(i^{-7}=i^{-8}\cdot i=i\)</span>。</li>
+</ol></li>
+<li><p>展开：<span class="math inline">\(|z+w|^2=|z|^2+|w|^2+2\operatorname{Re}(z\bar w)\)</span>，<span class="math inline">\(|z-w|^2=|z|^2+|w|^2-2\operatorname{Re}(z\bar w)\)</span>，相加即得。几何意义：平行四边形两条对角线的平方和等于四条边的平方和。</p></li>
+<li><p><span class="math inline">\(r=2\)</span>，<span class="math inline">\(\theta=2\pi/3\)</span>，所以 <span class="math inline">\(-1+\sqrt3i=2e^{2\pi i/3}\)</span>，六次方为 <span class="math inline">\(64e^{4\pi i}=64\)</span>。</p></li>
+<li><p>展开 <span class="math inline">\((c+is)^4\)</span> 的实部：<span class="math inline">\(c^4-6c^2s^2+s^4\)</span>，代入 <span class="math inline">\(s^2=1-c^2\)</span> 得 <span class="math inline">\(\cos4\theta=8\cos^4\theta-8\cos^2\theta+1\)</span>。<span class="math inline">\(\theta=\pi/3\)</span> 时左边 <span class="math inline">\(\cos\frac{4\pi}3=-\frac12\)</span>，右边 <span class="math inline">\(8\cdot\frac1{16}-8\cdot\frac14+1=\frac12-2+1=-\frac12\)</span>。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(-8=8e^{i\pi}\)</span>，所以 <span class="math inline">\(z=2e^{i(\pi+2\pi k)/3}\)</span>，<span class="math inline">\(k=0,1,2\)</span>：<span class="math inline">\(1+\sqrt3i\)</span>，<span class="math inline">\(-2\)</span>，<span class="math inline">\(1-\sqrt3i\)</span>，是一个正三角形的顶点。(b) <span class="math inline">\(k\in\{1,5,7,11\}\)</span>，共 <span class="math inline">\(\varphi(12)=4\)</span> 个：<span class="math inline">\(e^{i\pi/6},e^{5i\pi/6},e^{7i\pi/6},e^{11i\pi/6}\)</span>。</li>
+</ol></li>
+<li><p>和为 <span class="math inline">\(\frac{2^9+(1+\omega)^9+(1+\omega^2)^9}{3}=\frac{512+e^{3\pi i}+e^{-3\pi i}}3=\frac{512-2}{3}=170\)</span>。直接：<span class="math inline">\(1+84+84+1=170\)</span>。</p></li>
+<li><p><span class="math inline">\(|5^{-s}|=5^{-2}=0.04\)</span>。辐角 <span class="math inline">\(-3\ln5\approx-4.828\)</span>，加 <span class="math inline">\(2\pi\)</span> 得约 <span class="math inline">\(1.455\)</span>（弧度）。</p></li>
+<li><p>由 4.7 节的定理，<span class="math inline">\(|\zeta(s)|\le\sum n^{-\sigma}=\zeta(\sigma)\)</span>。又 <span class="math inline">\(\zeta(s)=1+\sum_{n\ge2}n^{-s}\)</span>，而 <span class="math inline">\(\big|\sum_{n\ge2}n^{-s}\big|\le\zeta(\sigma)-1\)</span>，所以 <span class="math inline">\(\operatorname{Re}\zeta(s)\ge1-(\zeta(\sigma)-1)=2-\zeta(\sigma)\)</span>。<span class="math inline">\(\sigma\ge2\)</span> 时 <span class="math inline">\(\zeta(\sigma)\le\zeta(2)\approx1.645&lt;2\)</span>，所以 <span class="math inline">\(\operatorname{Re}\zeta(s)&gt;0\)</span>，<span class="math inline">\(\zeta(s)\ne0\)</span>。（<span class="math inline">\(1&lt;\sigma&lt;2\)</span> 时这个简单论证不够，需要第 8 章的欧拉乘积。）</p></li>
+<li><p><span class="math inline">\(e^{im\theta}e^{-ik\theta}=e^{i(m-k)\theta}=\cos((m-k)\theta)+i\sin((m-k)\theta)\)</span>。<span class="math inline">\(m=k\)</span> 时被积函数为 <span class="math inline">\(1\)</span>，积分为 <span class="math inline">\(2\pi\)</span>，除以 <span class="math inline">\(2\pi\)</span> 得 <span class="math inline">\(1\)</span>；<span class="math inline">\(m\ne k\)</span> 时由所给事实积分为 <span class="math inline">\(0\)</span>。（单位根求和是把 <span class="math inline">\([0,2\pi]\)</span> 分成 <span class="math inline">\(n\)</span> 份、用 <span class="math inline">\(n\)</span> 个等距点代替积分。）</p></li>
+<li><p><span class="math inline">\(\log(-1)=i(\pi+2\pi k)\)</span>，<span class="math inline">\(e^{\frac12\log(-1)}=e^{i\pi/2+i\pi k}=\pm i\)</span>（<span class="math inline">\(k\)</span> 偶数得 <span class="math inline">\(i\)</span>，奇数得 <span class="math inline">\(-i\)</span>）。对 <span class="math inline">\(2\)</span>，约定 <span class="math inline">\(\ln2\)</span> 取唯一的实数值，所以没有歧义；若允许 <span class="math inline">\(\log 2=\ln2+2\pi ik\)</span>，则也会得到 <span class="math inline">\(\pm\sqrt2\)</span>，这就是为什么我们约定正实数取实对数。第二问：<span class="math inline">\(x^{0.6}/x^{0.5}=x^{0.1}=10^{0.8}\approx6.31\)</span> 倍。</p></li>
+</ol>
+<div class="pn"><a href="ch03.html">← 第 3 章 微积分速成：导数、积分、Taylor 展开与大 O</a><span></span><a href="ch05.html">第 5 章 整除、素数、算术基本定理与同余 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch04.js"></script><script>GRHW.mountAll()</script></body></html>

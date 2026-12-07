@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导言 导言：一个页边空白里的猜想与 358 年 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="cur" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">导言</div><h1>导言：一个页边空白里的猜想与 358 年</h1></div><nav class="ltoc"><a href="#s0-1">0.1 一句话的定理</a><a href="#s0-2">0.2 “这页边太窄”</a><a href="#s0-3">0.3 差一点就成立</a><a href="#s0-4">0.4 证明的路线图</a><a href="#s0-5">0.5 一条极简时间线</a><a href="#s0-6">0.6 本书怎么读</a><a href="#s0-7">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>准确说出费马大定理是什么，以及它“难”在哪里。</li>
+<li>看清整本书的路线：从勾股数到 Wiles 的证明，再到 2026 年的 Lean 形式化。</li>
+<li>用一条时间线记住证明史上的关键节点（详细的故事另有专题，这里只讲骨架）。</li>
+<li>知道本书哪些章节和姊妹教程《从高中数学到 GRH》用的是同一套工具。</li>
+</ul>
+<p>前置：高中数学。</p>
+</div>
+<h2 id="s0-1">0.1 一句话的定理</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（费马大定理，Fermat&#39;s Last Theorem）</span></div>
+<p>当整数 <span class="math inline">\(n\ge 3\)</span> 时，方程 <span class="math display">\[x^n+y^n=z^n\]</span> 没有满足 <span class="math inline">\(xyz\neq 0\)</span> 的整数解。等价地说：不存在正整数 <span class="math inline">\(x,y,z\)</span> 使 <span class="math inline">\(x^n+y^n=z^n\)</span>。</p>
+</div>
+<p><span class="math inline">\(n=2\)</span> 的时候情况完全相反：<span class="math inline">\(3^2+4^2=5^2\)</span>，<span class="math inline">\(5^2+12^2=13^2\)</span>，<span class="math inline">\(8^2+15^2=17^2\)</span>……这样的“勾股数”有无穷多组，第 1 章会把它们一网打尽。可只要把指数从 2 换成 3，所有解就一下子消失了。</p>
+<p>为什么只需要考虑 <span class="math inline">\(n=4\)</span> 和奇素数 <span class="math inline">\(n=p\)</span>？因为若 <span class="math inline">\(n\)</span> 有因子 <span class="math inline">\(m\)</span>，<span class="math inline">\(n=mk\)</span>，那么 <span class="math inline">\(x^n+y^n=z^n\)</span> 的一组解就给出 <span class="math inline">\((x^k)^m+(y^k)^m=(z^k)^m\)</span>，即指数为 <span class="math inline">\(m\)</span> 的一组解。每个 <span class="math inline">\(n\ge3\)</span> 要么被 4 整除，要么有奇素因子，所以：</p>
+<div class="box rem"><div class="bl">注<span class="bt">（化归）</span></div>
+<p>只要证明 <span class="math inline">\(n=4\)</span> 和所有奇素数 <span class="math inline">\(n=p\)</span> 的情形，费马大定理就对所有 <span class="math inline">\(n\ge 3\)</span> 成立。</p>
+</div>
+<p><span class="math inline">\(n=4\)</span> 由费马本人用“无穷递降”解决（第 2 章），<span class="math inline">\(n=3\)</span> 由 Euler 解决（第 3 章）。真正的难点是：<strong>对无穷多个素数 <span class="math inline">\(p\)</span> 同时证明</strong>。</p>
+<h2 id="s0-2">0.2 “这页边太窄”</h2>
+<p>大约在 1637 年，法国律师、业余数学家费马（Pierre de Fermat）在读古希腊 Diophantus 的《算术》（<em>Arithmetica</em>）时，在讲“把一个平方数拆成两个平方数之和”的那一页旁边写下：</p>
+<blockquote>
+<p>把一个立方数分成两个立方数之和，或者把一个四次方分成两个四次方之和，一般地，把任何高于二次的幂分成两个同次幂之和，都是不可能的。我已经找到了一个真正奇妙的证明，可惜这里的页边太窄，写不下。</p>
+</blockquote>
+<p>这段话在他死后（1670 年）由儿子 Samuel 随《算术》新版印出，于是有了“费马的最后一个定理”这个名字：他留下的众多断言被后人一个个证明或否定，这是剩下的最后一个。</p>
+<p>今天几乎所有数学家都相信费马并没有真正的一般证明。他在别处只写过 <span class="math inline">\(n=4\)</span> 的证明，而 19 世纪很多一流数学家犯过的那种错误（把“唯一分解”想当然地用到不满足它的数系里，第 4 章）很可能也是费马当年的错误。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么看起来简单的问题这么难）</span></div>
+<p>方程 <span class="math inline">\(x^n+y^n=z^n\)</span> 只用到加法和乘法，但它问的是“整数解是否存在”。判断一个方程有没有整数解，在一般情形下是不可判定的（Hilbert 第十问题的否定解答，1970）。所以不存在一个统一的“机械方法”。每一类方程都需要找到它背后隐藏的结构。费马方程背后的结构，最终是椭圆曲线和模形式之间的一座桥，这是费马本人不可能知道的数学。</p>
+</div>
+<h2 id="s0-3">0.3 差一点就成立</h2>
+<p>在动手之前，先感受一下“没有解”这件事有多微妙。Ramanujan 注意到 <span class="math display">\[9^3+10^3=1729=12^3+1,\qquad 6^3+8^3=728=9^3-1.\]</span> 只差 1！但“差 1”永远不是“差 0”。下面的演示在一个范围内搜索使 <span class="math inline">\(x^n+y^n\)</span> 最接近某个 <span class="math inline">\(n\)</span> 次方的组合，你会看到相对误差可以很小，却从来不为 0。</p>
+<div class="widget" data-wid="ch00-near"><div class="wcap">交互演示：搜索 x^n + y^n 与 z^n 的“险些成立”：拖动指数和搜索范围<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>例子</th>
+<th>差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(9^3+10^3=1729\)</span>，<span class="math inline">\(12^3=1728\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(6^3+8^3=728\)</span>，<span class="math inline">\(9^3=729\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(64^3+94^3=1092728\)</span>，<span class="math inline">\(103^3=1092727\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(71^3+138^3=2985983\)</span>，<span class="math inline">\(144^3=2985984\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(135^3+138^3=5088447\)</span>，<span class="math inline">\(172^3=5088448\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 0.1　三次方的几个“险些成立”。（在 <span class="math inline">\(2\le x\le y&lt;200\)</span> 范围内，差为 <span class="math inline">\(\pm1\)</span> 的一共只有 6 组，这里列出 5 组。已知 <span class="math inline">\(x^3+y^3=z^3\pm1\)</span> 的解有无穷多组。）</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>动画片《辛普森一家》里出现过 <span class="math inline">\(3987^{12}+4365^{12}=4472^{12}\)</span>，普通计算器上前十位确实对得上。但它是错的。先看奇偶：左边是“奇数 + 奇数 = 偶数”，右边 <span class="math inline">\(4472^{12}\)</span> 是偶数……这一关过了；再看模 3：<span class="math inline">\(3987\)</span> 和 <span class="math inline">\(4365\)</span> 都被 3 整除，所以左边被 3 整除，而 <span class="math inline">\(4472\equiv 2 \pmod 3\)</span>，右边 <span class="math inline">\(\equiv 2^{12}\equiv 1\pmod 3\)</span>，不被 3 整除。矛盾。“模一个数看”是本书反复使用的武器（第 6 章叫它“模 <span class="math inline">\(p\)</span> 约化”）。</p>
+</div>
+<h2 id="s0-4">0.4 证明的路线图</h2>
+<p>现代证明不是直接对付 <span class="math inline">\(x^p+y^p=z^p\)</span>，而是绕了一个大弯。设 <span class="math inline">\(p\ge5\)</span> 是素数，假设有一组解 <span class="math inline">\(a^p+b^p=c^p\)</span>（<span class="math inline">\(abc\neq0\)</span>）。</p>
+<ol type="1">
+<li><strong>Frey 曲线</strong>（1984）。用这组解造一条椭圆曲线 <span class="math display">\[E_{a,b,c}:\ y^2=x(x-a^p)(x+b^p).\]</span> 它的各种不变量“都是 <span class="math inline">\(p\)</span> 次方”，奇怪得不像话（第 13 章）。</li>
+<li><strong>Wiles 定理</strong>（1994）。半稳定的椭圆曲线都是<strong>模的</strong>（modular）：它们的点数数据 <span class="math inline">\(a_\ell\)</span> 恰好是某个权 2 模形式的 Fourier 系数（第 10、14、15 章）。Frey 曲线是半稳定的，所以它是模的，对应的模形式水平为 <span class="math inline">\(N=\operatorname{rad}(abc)\)</span> 量级的一个数。</li>
+<li><strong>Ribet 定理</strong>（1986）。如果一个模形式的“模 <span class="math inline">\(p\)</span> 影子”在某个素数处“没有坏的理由”，就可以把那个素数从水平里拿掉（降水平，level lowering）。对 Frey 曲线，可以一路降到水平 2（第 13 章）。</li>
+<li><strong>矛盾</strong>。水平 2、权 2 的尖点形式空间是零维的：一个都没有（第 9 章会算出来）。</li>
+</ol>
+<p>所以假设的解不存在。下图是全书的结构：</p>
+<figure>
+<svg viewBox="0 0 720 300" font-family="sans-serif" font-size="13">
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a3b12"/></marker></defs> <g fill="#fff4e8" stroke="#c2620c"> <rect x="10" y="20" width="150" height="46" rx="6"/><rect x="10" y="120" width="150" height="46" rx="6"/><rect x="10" y="220" width="150" height="46" rx="6"/> <rect x="200" y="20" width="150" height="46" rx="6"/><rect x="200" y="120" width="150" height="46" rx="6"/><rect x="200" y="220" width="150" height="46" rx="6"/> <rect x="390" y="70" width="150" height="46" rx="6"/><rect x="390" y="170" width="150" height="46" rx="6"/> <rect x="570" y="20" width="140" height="46" rx="6"/><rect x="570" y="120" width="140" height="46" rx="6"/><rect x="570" y="220" width="140" height="46" rx="6"/> </g> <g fill="#1f2328" text-anchor="middle"> <text x="85" y="40">第一篇 初等方法</text><text x="85" y="58" font-size="11">勾股数、递降、Kummer</text> <text x="85" y="140">第二篇 椭圆曲线</text><text x="85" y="158" font-size="11">群律、a_p、Mazur</text> <text x="85" y="240">第三篇 模形式</text><text x="85" y="258" font-size="11">Hecke、L 函数、模性</text> <text x="275" y="40">第四篇 Galois 表示</text><text x="275" y="58" font-size="11">Frobenius、ρ_E,p</text> <text x="275" y="140">Frey 曲线</text><text x="275" y="158" font-size="11">第 13 章</text> <text x="275" y="240">Ribet 降水平</text><text x="275" y="258" font-size="11">第 13 章</text> <text x="465" y="90">Wiles：R = T</text><text x="465" y="108" font-size="11">第 14 章</text> <text x="465" y="190">Taylor–Wiles 修补</text><text x="465" y="208" font-size="11">第 15 章</text> <text x="640" y="40">全证明回放</text><text x="640" y="58" font-size="11">第 16 章</text> <text x="640" y="140">Lean 形式化</text><text x="640" y="158" font-size="11">第 17 章</text> <text x="640" y="240">对照 GRH</text><text x="640" y="258" font-size="11">第 18 章</text> </g> <g stroke="#8a3b12" fill="none" stroke-width="1.4" marker-end="url(#a0)"> <path d="M160,43 L198,43"/><path d="M160,143 L198,143"/><path d="M160,243 L198,243"/><path d="M275,66 L275,118"/><path d="M275,166 L275,218"/> <path d="M350,43 L388,85"/><path d="M350,243 L388,200"/><path d="M465,116 L465,168"/><path d="M540,193 L568,50"/><path d="M640,66 L640,118"/><path d="M640,166 L640,218"/> </g>
+</svg>
+<figcaption>
+图 0.1　全书路线图。
+</figcaption>
+</figure>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么要绕这么大一个弯）</span></div>
+<p>直接研究 <span class="math inline">\(x^p+y^p=z^p\)</span>，每个 <span class="math inline">\(p\)</span> 都是一个新方程，必须对无穷多个方程同时作战。Frey 的想法把“方程有解”翻译成“存在一条怪异的椭圆曲线”，于是问题变成了关于<strong>所有</strong>椭圆曲线的一个统一的结构定理（模性）。统一的定理反而比单个方程更好证：它有更多的结构可以利用。这是现代数学的典型策略，在 GRH 证明里也能看到同样的手法：把一个关于素数的分析命题，翻译成关于格与 theta 函数的代数命题。</p>
+</div>
+<h2 id="s0-5">0.5 一条极简时间线</h2>
+<p>详细的人物故事（BBC 纪录片、Simon Singh 的书、审稿与漏洞的细节）在另一个专题里展开。这里只列骨架，方便你在后面各章定位。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>年份</th>
+<th>事件</th>
+<th>本书章节</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>约 250</td>
+<td>Diophantus《算术》</td>
+<td>第 1 章</td>
+</tr>
+<tr class="even">
+<td>约 1637</td>
+<td>费马写下页边注</td>
+<td>本章</td>
+</tr>
+<tr class="odd">
+<td>约 1640</td>
+<td>费马用无穷递降证明 <span class="math inline">\(n=4\)</span></td>
+<td>第 2 章</td>
+</tr>
+<tr class="even">
+<td>1770</td>
+<td>Euler 发表 <span class="math inline">\(n=3\)</span> 的证明（有一处漏洞，后人补上）</td>
+<td>第 3 章</td>
+</tr>
+<tr class="odd">
+<td>1825</td>
+<td>Dirichlet 与 Legendre 证明 <span class="math inline">\(n=5\)</span></td>
+<td>第 3 章</td>
+</tr>
+<tr class="even">
+<td>1839</td>
+<td>Lamé 证明 <span class="math inline">\(n=7\)</span></td>
+<td>第 3 章</td>
+</tr>
+<tr class="odd">
+<td>1847</td>
+<td>Lamé 宣布一般证明；Kummer 指出唯一分解会失败，并对“正则素数”证明了定理</td>
+<td>第 4 章</td>
+</tr>
+<tr class="even">
+<td>1955</td>
+<td>谷山丰在东京–日光会议提出问题，后经志村五郎、Weil 发展为“模性猜想”</td>
+<td>第 10 章</td>
+</tr>
+<tr class="odd">
+<td>1977</td>
+<td>Mazur 决定了有理椭圆曲线的挠点</td>
+<td>第 7 章</td>
+</tr>
+<tr class="even">
+<td>1983</td>
+<td>Faltings 证明 Mordell 猜想：每个 <span class="math inline">\(n\ge4\)</span> 只有有限多组本原解</td>
+<td>第 7 章</td>
+</tr>
+<tr class="odd">
+<td>1984–86</td>
+<td>Frey 提出 Frey 曲线；Serre 精确化；Ribet 证明 ε 猜想</td>
+<td>第 13 章</td>
+</tr>
+<tr class="even">
+<td>1993.6</td>
+<td>Wiles 在剑桥牛顿研究所宣布证明</td>
+<td>第 14 章</td>
+</tr>
+<tr class="odd">
+<td>1993 秋</td>
+<td>审稿中发现关键一步（Euler 系的构造）有漏洞</td>
+<td>第 15 章</td>
+</tr>
+<tr class="even">
+<td>1994.9</td>
+<td>Wiles 与 Taylor 找到修补方法</td>
+<td>第 15 章</td>
+</tr>
+<tr class="odd">
+<td>1995.5</td>
+<td>两篇论文发表于 <em>Annals of Mathematics</em> 141 卷</td>
+<td>第 16 章</td>
+</tr>
+<tr class="even">
+<td>2001</td>
+<td>Breuil–Conrad–Diamond–Taylor 证明完整的模性定理</td>
+<td>第 10 章</td>
+</tr>
+<tr class="odd">
+<td>2024</td>
+<td>Kevin Buzzard 启动 Lean 形式化项目（EPSRC 资助，计划五年）</td>
+<td>第 17 章</td>
+</tr>
+<tr class="even">
+<td>2026.9</td>
+<td>Anthropic 发布由 Claude 智能体 11 天写出的完整 Lean 证明</td>
+<td>第 17 章</td>
+</tr>
+</tbody>
+</table>
+<p>表 0.2　费马大定理的时间线。从页边注到证明发表约 358 年。</p>
+<div class="widget" data-wid="ch00-timeline"><div class="wcap">交互演示：点击时间线上的事件，看每一步把“已知的 n”推进到哪里<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s0-6">0.6 本书怎么读</h2>
+<ul>
+<li><strong>第一篇（第 1–4 章）</strong>只需要高中数学。你会亲手证明 <span class="math inline">\(n=4\)</span> 和 <span class="math inline">\(n=3\)</span>，并理解为什么“逐个 <span class="math inline">\(n\)</span> 证明”的路线在 Kummer 之后就走不下去了。</li>
+<li><strong>第二篇（第 5–7 章）</strong>讲椭圆曲线：曲线上的点可以“相加”，模 <span class="math inline">\(p\)</span> 数点得到一串整数 <span class="math inline">\(a_p\)</span>。</li>
+<li><strong>第三篇（第 8–10 章）</strong>讲模形式：上半平面上对称性极强的函数，它的 Fourier 系数也是一串整数。模性定理说：椭圆曲线的 <span class="math inline">\(a_p\)</span> 恰好就是某个模形式的系数。</li>
+<li><strong>第四篇（第 11–12 章）</strong>讲 Galois 表示：这是把椭圆曲线和模形式放到同一个舞台上比较的语言。</li>
+<li><strong>第五篇（第 13–16 章）</strong>是证明本身：Frey、Ribet、Wiles、Taylor–Wiles。这几章会大量使用“黑箱”：我们会准确陈述用到的大定理，讲清楚它为什么合理、它在证明里起什么作用，但不会给出全部细节。全部细节有好几百页，这正是第 17 章 Lean 形式化有一千三百万行的原因。</li>
+<li><strong>第六篇（第 17–18 章）</strong>讲机器验证：Lean 是什么，2026 年 Claude 怎样在 11 天内完成形式化，以及它和 GRH 证明的对照。</li>
+</ul>
+<p>每章都有“对接证明”盒子，说明这里的知识在 Wiles 证明的哪一步用到。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（与《从高中数学到 GRH》的重叠）</span></div>
+<p>费马大定理的证明和 Alpöge–Claude 的 GRH 证明（见姊妹教程）共享了相当多的工具【标准】：</p>
+<table>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>本书</th>
+<th>GRH 教程</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>同余、二次剩余</td>
+<td>第 1–3 章</td>
+<td>第 5–7 章</td>
+</tr>
+<tr class="even">
+<td>代数整数、理想、类群</td>
+<td>第 3–4 章</td>
+<td>第 18–19 章</td>
+</tr>
+<tr class="odd">
+<td>模形式、Eisenstein 级数</td>
+<td>第 8 章</td>
+<td>第 22 章</td>
+</tr>
+<tr class="even">
+<td>Hecke 算子</td>
+<td>第 9 章</td>
+<td>第 23–24 章</td>
+</tr>
+<tr class="odd">
+<td>L 函数、函数方程</td>
+<td>第 10 章</td>
+<td>第 10、13 章</td>
+</tr>
+<tr class="even">
+<td>Galois 群、Frobenius、p 进数</td>
+<td>第 11 章</td>
+<td>第 20–21 章</td>
+</tr>
+<tr class="odd">
+<td>Galois 表示、Ribet 的方法</td>
+<td>第 12–13 章</td>
+<td>第 26 章</td>
+</tr>
+<tr class="even">
+<td>Langlands 纲领</td>
+<td>第 10、16 章</td>
+<td>第 27 章</td>
+</tr>
+</tbody>
+</table>
+<p>差别在于：GRH 证明最终靠的是<strong>分析和格的几何</strong>（theta 函数的大小与可除性的夹逼），而费马大定理的证明靠的是<strong>算术几何和表示论</strong>（Galois 表示的形变）。第 18 章会详细对比。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>费马大定理：<span class="math inline">\(n\ge3\)</span> 时 <span class="math inline">\(x^n+y^n=z^n\)</span> 无正整数解；只需对 <span class="math inline">\(n=4\)</span> 与奇素数 <span class="math inline">\(p\)</span> 证明。</li>
+<li>费马本人只留下了 <span class="math inline">\(n=4\)</span> 的证明。</li>
+<li>现代证明：解 ⇒ Frey 曲线 ⇒（Wiles）模的 ⇒（Ribet）水平 2 的权 2 尖点形式 ⇒ 这种形式不存在。</li>
+<li>证明 1994 年完成，1995 年发表；2026 年 9 月由 Claude 完成完整的 Lean 机器验证。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>证明：若 <span class="math inline">\(x^6+y^6=z^6\)</span> 有正整数解，则 <span class="math inline">\(x^3+y^3=z^3\)</span> 有正整数解。</li>
+<li>为什么化归时“<span class="math inline">\(n\)</span> 被 4 整除”这一类不能再化归到 <span class="math inline">\(n=2\)</span>？</li>
+<li>验证 <span class="math inline">\(9^3+10^3=12^3+1\)</span> 和 <span class="math inline">\(6^3+8^3=9^3-1\)</span>。</li>
+<li>用模 3 的方法检验 <span class="math inline">\(1782^{12}+1841^{12}=1922^{12}\)</span>（《辛普森一家》里的另一个“反例”）是否可能成立。（提示：先看奇偶。）</li>
+<li>★ 证明：若 <span class="math inline">\((x,y,z)\)</span> 是 <span class="math inline">\(x^n+y^n=z^n\)</span> 的正整数解，且 <span class="math inline">\(d=\gcd(x,y,z)\)</span>，则 <span class="math inline">\((x/d,y/d,z/d)\)</span> 也是解，并且两两互素。</li>
+<li>查一查 1908 年 Wolfskehl 奖金的故事：它规定的期限是多少年？最后什么时候颁给了谁？</li>
+</ol>
+</div>
+<h2 id="s0-7">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\((x^2)^3+(y^2)^3=(z^2)^3\)</span>。</li>
+<li><span class="math inline">\(n=4k\)</span> 时可以化归到 <span class="math inline">\(m=4\)</span>（<span class="math inline">\(k\)</span> 为任意正整数），而 <span class="math inline">\(m=2\)</span> 有解，化归到它得不到矛盾。所以 4 本身必须单独证明。</li>
+<li><span class="math inline">\(729+1000=1729=1728+1\)</span>；<span class="math inline">\(216+512=728=729-1\)</span>。</li>
+<li><span class="math inline">\(1782\)</span> 偶，<span class="math inline">\(1841\)</span> 奇，左边是奇数；<span class="math inline">\(1922\)</span> 偶，右边是偶数。矛盾，不用模 3 就已经不可能。</li>
+<li><span class="math inline">\(d^n\)</span> 整除三项，约去即得解。若素数 <span class="math inline">\(q\)</span> 同时整除 <span class="math inline">\(x/d\)</span> 与 <span class="math inline">\(y/d\)</span>，则 <span class="math inline">\(q^n\mid (z/d)^n\)</span>，故 <span class="math inline">\(q\mid z/d\)</span>，与 <span class="math inline">\(d\)</span> 是最大公约数矛盾；其余两对同理。</li>
+<li>期限是 100 年（到 2007 年 9 月 13 日）。1997 年 6 月 27 日颁给了 Andrew Wiles。</li>
+</ol>
+<div class="pn"><a href="index.html">← 首页</a><span></span><a href="ch01.html">第 1 章 勾股数与单位圆上的有理点 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch00.js"></script><script>GRHW.mountAll()</script></body></html>

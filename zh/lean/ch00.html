@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导言 导言：为什么学 Lean，怎么读这本小书 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="cur" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">导言</div><h1>导言：为什么学 Lean，怎么读这本小书</h1></div><nav class="ltoc"><a href="#s0-1">0.1 Lean 是什么</a><a href="#s0-2">0.2 这本小书的路线</a><a href="#s0-3">0.3 本书代码的约定</a><a href="#s0-4">0.4 准备运行环境</a><a href="#s0-7">0.5 怎么读这本书</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>知道 Lean 是什么：一门编程语言，同时也是一台“证明检查机”。</li>
+<li>知道这本小书的终点：能逐行读懂 <code>grh-lean</code> 里 <code>grh</code> 定理的陈述和证明。</li>
+<li>准备好运行代码的环境：网页版或本地安装，二选一。</li>
+<li>前置：高中数学。读过《从高中数学到 GRH》前几章更好，但不是必须的。</li>
+</ul>
+</div>
+<p>2026 年 11 月，Levent Alpöge 和 Claude 公布了一个广义黎曼猜想（Generalized Riemann Hypothesis，GRH）的证明，同时公布的还有它的 Lean 形式化。可读的简化版放在 GitHub 的 <code>lsernau/grh-lean</code> 仓库里。和一篇传统论文不同，这份证明有一个特别的性质：只要你相信 Lean 的检查器没有错，并且看懂了开头那十几行“要证明的到底是什么”，你就不必逐行核对中间的推理（按仓库 <code>CONTENTS.md</code> 的统计，801 个文件，约三十万行代码），机器已经替你核对过了。</p>
+<p>这句话里藏着两个前提。第一，你要能读懂那十几行陈述，知道 <code>riemannZeta s = 0 → … → s.re = 1 / 2</code> 说的就是黎曼猜想，而不是别的什么。第二，你会好奇中间那些推理长什么样，想知道一行 <code>obtain ⟨β, hβ, hβρ⟩ := exists_between hρ</code> 在数学上是哪一步。这本小书就是为这两件事准备的。</p>
+<h2 id="s0-1">0.1 Lean 是什么</h2>
+<p>Lean 是一门编程语言。你可以用它写函数、算数、处理字符串，像 Python 一样。但 Lean 的类型系统非常强，强到可以把“<span class="math inline">\(2+2=4\)</span>”“素数有无穷多个”“对每个 Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 没有零点”这样的数学命题写成类型，再把证明写成这个类型的程序。程序能通过类型检查，就说明证明是对的。这件事听起来很玄，第 3 章会用很具体的例子把它讲清楚。</p>
+<p>本书用的版本是 Lean 4（准确说是 v4.35.0，也就是 <code>grh-lean</code> 用的版本）以及数学库 Mathlib。Mathlib 是全世界的志愿者一起写的一个巨大数学库，里面有实数、复数、积分、素数、Dirichlet 特征、黎曼 <span class="math inline">\(\zeta\)</span> 函数等等。<code>grh-lean</code> 就是站在 Mathlib 肩膀上的：黎曼猜想的陈述 <code>RiemannHypothesis</code> 本身就是 Mathlib 里的一个定义。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（证明检查机）</span></div>
+<p>可以把 Lean 想象成一位极其较真、但从不疲倦的阅卷老师。你写“显然”，他会说“哪里显然？”；你写“由归纳法”，他会问“归纳的命题是什么？基础情形在哪？”。好消息是，这位老师也带着一整箱工具：<code>ring</code> 能自动验证多项式恒等式，<code>linarith</code> 能自动完成线性不等式推理，<code>omega</code> 能解决整数上的加减和比较。现代 Lean 证明的大部分功夫，是在“把数学思路告诉老师”和“把杂事丢给工具”之间找平衡。</p>
+</div>
+<h2 id="s0-2">0.2 这本小书的路线</h2>
+<p>全书分四篇，十一章，每章大约需要一两个晚上。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>篇</th>
+<th>章</th>
+<th>学完能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>第一篇 Lean 是什么</td>
+<td>1 表达式与类型；2 函数与定义；3 命题即类型</td>
+<td>看懂 <code>x : ℝ</code>、<code>fun x ↦ x ^ 2</code>、<code>h : a &lt; b</code> 这些写法，知道“证明是一个项”是什么意思</td>
+</tr>
+<tr class="even">
+<td>第二篇 战术证明</td>
+<td>4 证明状态；5 逻辑战术；6 自动化战术；7 归纳与求和</td>
+<td>自己写出中学数学水平的证明；看到 <code>intro</code>、<code>obtain</code>、<code>rw</code>、<code>linarith</code>、<code>calc</code> 知道它们在干什么</td>
+</tr>
+<tr class="odd">
+<td>第三篇 Mathlib</td>
+<td>8 类型类与转换；9 Mathlib 的说话方式</td>
+<td>看懂 <code>[NeZero N]</code>、<code>(n : ℝ)</code>、<code>∀ᶠ x in atTop</code>，会猜、会查 Mathlib 引理的名字</td>
+</tr>
+<tr class="even">
+<td>第四篇 读 grh-lean</td>
+<td>10 读陈述；11 读证明</td>
+<td>逐个符号读懂 <code>Statements.lean</code> 与 <code>Main.lean</code>，逐行读懂 <code>grh</code> 的证明</td>
+</tr>
+</tbody>
+</table>
+<p>这本小书的目标是<strong>读懂</strong>，不是成为 Lean 专家。所以我们会跳过很多在写大型形式化时很重要、但读代码用不上的东西（宏、元编程、编译、性能调优），而会在读代码最常卡住的地方停下来多讲：自然数减法为什么会“截断”，<code>(d : ℕ)</code> 这种箭头为什么到处都是，<code>∀ᶠ</code> 到底是什么意思，为什么一行 <code>simp</code> 能做那么多事。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（与《从高中数学到 GRH》的关系）</span></div>
+<p>那本书的第 29 章 29.11 节有一个“Lean 4 速成”，只教了读声明需要的最少符号，并用表格把 <code>grh</code> 的证明逐行解释了一遍。本书是它的放大版：我们从零开始，把那张表里的每一个词都讲透，并让你自己动手写出同样风格的证明。第 11 章会再读一次 <code>grh</code>，那时你看到的将不再是一张解释表，而是每一行执行前后 Lean 内部的“证明状态”。</p>
+</div>
+<h2 id="s0-3">0.3 本书代码的约定</h2>
+<p><strong>每一段代码都真的编译过。</strong> 本书正文里所有不带特别标注的 Lean 代码，都在 Lean v4.35.0 加上 <code>grh-lean</code> 所用的同一个 Mathlib 版本下逐段编译过。代码下面灰色的“Lean 输出”框，是编译器真实打印出来的内容，不是手抄的。有些代码故意写错，用来演示错误信息，它们会标着“这段代码故意出错”，下面的红框是 Lean 真实报出的错误。</p>
+<p><strong>每段代码都默认文件开头有一行 <code>import Mathlib</code>。</strong> 这一行的意思是“把整个数学库加载进来”。本书编译时为了省时间只加载了需要的部分，效果相同。</p>
+<p><strong>摘自 <code>grh-lean</code> 的代码会注明出处。</strong> 那些代码依赖整个 <code>grh-lean</code> 项目，本书没有单独编译它们（它们在原仓库里是编译通过的）。摘录以仓库在 2026 年 12 月初的版本为准，可能与你看到的最新版有细微差别。</p>
+<p><strong>网页版有三样纸面上没有的东西。</strong> 第一，每段代码右上角有“在线运行”按钮，点一下就会在 Lean 官方的网页编辑器里打开这段代码，你可以随便改。第二，带“逐行证明状态”标签的证明，可以点任何一行，看这一行执行后 Lean 里的状态，就像在编辑器里把光标移到那一行一样。第三，每章有几道点选式小测验。纸面版里，逐行状态排成表格，小测验的答案印在题目下方。</p>
+<h2 id="s0-4">0.4 准备运行环境</h2>
+<p>有两种方式，推荐先用第一种，等你确定要长期玩再装第二种。</p>
+<h3 id="s0-5">方式一：网页版（零安装）</h3>
+<p>打开 <a href="https://live.lean-lang.org">live.lean-lang.org</a>。这是 Lean 官方维护的网页编辑器，已经装好了 Mathlib。左边写代码，右边的“Infoview”面板会实时显示光标所在位置的证明状态和输出。本书网页版的“在线运行”按钮就是把代码送到这里。第一次打开时加载 Mathlib 需要等十几秒到一分钟。</p>
+<p>网页版用的是最新的 Lean 和 Mathlib，比本书的版本新一些。绝大多数代码没有区别；如果偶尔遇到某个引理改了名字，第 9 章会教你怎么查新名字。</p>
+<h3 id="s0-6">方式二：本地安装</h3>
+<ol type="1">
+<li>安装 <a href="https://code.visualstudio.com">VS Code</a>。</li>
+<li>在 VS Code 的扩展市场里搜索并安装 “Lean 4” 扩展。它会引导你安装 Lean 的版本管理器 <code>elan</code>。</li>
+<li>用扩展的命令 “Lean 4: New Project → Create Project Using Mathlib” 新建一个项目（命令面板用 <code>Ctrl+Shift+P</code> 或 <code>Cmd+Shift+P</code> 打开）。它会下载 Mathlib 预编译好的文件，大约几个 GB，需要一些时间。</li>
+<li>在项目里新建一个 <code>.lean</code> 文件，第一行写 <code>import Mathlib</code>，然后就可以照着本书敲代码了。</li>
+</ol>
+<p>如果你想直接打开 <code>grh-lean</code>，就用 <code>git clone</code> 把仓库克隆下来，进入它的 <code>grh</code> 文件夹，在终端里运行 <code>lake exe cache get</code> 下载 Mathlib 的预编译文件，再用 VS Code 打开这个文件夹。<code>grh-lean</code> 本身的文件需要在你的电脑上编译，第一次会比较久。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（别被第一次的等待吓跑）</span></div>
+<p>无论网页版还是本地，第一次加载 Mathlib 都很慢，编辑器底部会显示进度条，代码下面会有黄色的波浪线表示“还在检查”。这是正常的。等它跑完，之后每次修改都是秒级反馈。</p>
+</div>
+<h2 id="s0-7">0.5 怎么读这本书</h2>
+<p><strong>一定要动手。</strong> 读 Lean 和读数学书很像，光看不写，看似都懂，一写就卡。每章的例子都尽量短，敲一遍花不了几分钟。更好的做法是先看陈述，自己试着证，卡住了再看书上的证明。</p>
+<p><strong>看状态，不要看代码。</strong> 一段战术证明，代码本身往往只是一串动词：<code>intro</code>、<code>rw</code>、<code>exact</code>。真正的信息在每一步之后的证明状态里：手头有哪些假设，还要证什么。初学者最大的误区是试图光看代码理解证明。网页版的逐行状态和编辑器的 Infoview 面板就是为此而设的。</p>
+<p><strong>遇到不懂的名字，先猜再查。</strong> Mathlib 的引理名字几乎都是按规则拼出来的，<code>mul_le_mul_of_nonneg_left</code> 就是“左边乘一个非负数保持 ≤”。第 9 章专门讲这套规则。学会之后你会发现，<code>grh-lean</code> 里上千个名字，大部分看一眼就知道是什么意思。</p>
+<p><strong>每章最后有习题。</strong> 带 ★ 的较难。所有习题都给了参考答案，答案里的 Lean 代码也都编译过。</p>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>Lean 4 是编程语言，也是证明检查机；Mathlib 是它的数学库，<code>grh-lean</code> 建立在 Mathlib 之上。</li>
+<li>本书目标是读懂 <code>grh-lean</code> 的陈述与 <code>grh</code> 定理的证明，路线是：表达式与类型，命题即类型，战术证明，Mathlib 的习惯，最后精读 <code>grh-lean</code>。</li>
+<li>书中代码都经过真实编译，输出框是 Lean 真实的输出。</li>
+<li>运行环境：网页版 live.lean-lang.org，或 VS Code + Lean 4 扩展 + Mathlib 项目。</li>
+</ul>
+</div>
+<div class="pn"><a href="index.html">← 首页</a><span></span><a href="ch01.html">第 1 章 第一次见面：表达式、类型与 #eval →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

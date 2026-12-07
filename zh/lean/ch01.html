@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章 第一次见面：表达式、类型与 #eval · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="cur" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 1 章</div><h1>第一次见面：表达式、类型与 #eval</h1></div><nav class="ltoc"><a href="#s1-1">1.1 把 Lean 当计算器：#eval</a><a href="#s1-2">1.2 每个东西都有类型：#check</a><a href="#s1-3">1.3 五种数</a><a href="#s1-4">1.4 截断减法与除以零</a><a href="#s1-5">1.5 实数的 #eval：看得见，算不了</a><a href="#s1-6">1.6 输入数学符号</a><a href="#s1-7">1.7 注释</a><a href="#s1-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>会用 <code>#eval</code> 让 Lean 算东西，用 <code>#check</code> 看一个东西的类型。</li>
+<li>理解“每个表达式都有类型”，并认识 ℕ、ℤ、ℚ、ℝ、ℂ 这几个数的类型。</li>
+<li>知道 Lean 里自然数减法、整数除法、除以零的规定，以及为什么这样规定。</li>
+<li>会输入 <code>ℝ</code>、<code>→</code>、<code>∀</code>、<code>≤</code> 这些符号。</li>
+<li>前置：导言。</li>
+</ul>
+</div>
+<p><code>grh-lean</code> 的主定理 <code>grh</code> 证明里有这样一行：</p>
+<div class="lb"><div class="lbh"><span class="lbt">摘自 grh-lean：<code>New/Reduction/OneSidedBound.lean</code></span></div><pre class="lc"><code><span class="ln" data-l="1">  <span class="t">obtain</span> ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + <span class="n">1</span> = <span class="n">9240</span> * q := ⟨<span class="n">9240</span> * q - <span class="n">1</span>, <span class="k">by</span> <span class="t">omega</span>⟩</span></code></pre></div>
+<p>数学上，作者只是想说“令 <span class="math inline">\(d_0=9240q-1\)</span>”。为什么要绕一个弯，写成“存在 <span class="math inline">\(d_0\)</span> 使得 <span class="math inline">\(d_0+1=9240q\)</span>”？答案就在本章：在 Lean 里，自然数的减法和你在小学学的不一样。读完这一章，这一行的用意你就清楚了。</p>
+<h2 id="s1-1">1.1 把 Lean 当计算器：#eval</h2>
+<p>以 <code>#</code> 开头的命令是给人看的“查询”，不是定义。最常用的是 <code>#eval</code>：计算一个表达式的值，把结果打印出来。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%202%20%2B%203%0A%23eval%202%20%5E%20100%0A%23eval%2017%20%2A%2023%20%25%205%0A%23eval%20%22Hello%2C%20%22%20%2B%2B%20%22Lean%22" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> <span class="n">2</span> + <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> <span class="n">2</span> ^ <span class="n">100</span></span><span class="ln" data-l="3"><span class="h">#eval</span> <span class="n">17</span> * <span class="n">23</span> % <span class="n">5</span></span><span class="ln" data-l="4"><span class="h">#eval</span> <span class="s">&quot;Hello, &quot;</span> ++ <span class="s">&quot;Lean&quot;</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 5
+第 2 行 ▸ 1267650600228229401496703205376
+第 3 行 ▸ 1
+第 4 行 ▸ &quot;Hello, Lean&quot;</pre></div></div>
+<p>在编辑器里，把光标放在某一行，右边的 Infoview 面板就会显示这一行的输出。本书把输出放在代码下面的“Lean 输出”框里，每一行输出前标着它来自第几行。</p>
+<p>注意 <code>2 ^ 100</code> 被精确算出来了，一共 31 位。Lean 的自然数没有上限，不会像某些编程语言那样溢出。<code>%</code> 是取余数，<code>17 * 23 = 391</code>，除以 5 余 1。</p>
+<h2 id="s1-2">1.2 每个东西都有类型：#check</h2>
+<p>第二个常用命令是 <code>#check</code>，它不计算，只告诉你一个表达式的<strong>类型</strong>（type）。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%202%20%2B%203%0A%23check%20%22Hello%22%0A%23check%20%282%20%3A%20%E2%84%9D%29%0A%23check%20Nat.Prime%0A%23check%20%E2%84%9D" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">2</span> + <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="s">&quot;Hello&quot;</span></span><span class="ln" data-l="3"><span class="h">#check</span> (<span class="n">2</span> : ℝ)</span><span class="ln" data-l="4"><span class="h">#check</span> Nat.Prime</span><span class="ln" data-l="5"><span class="h">#check</span> ℝ</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 2 + 3 : ℕ
+第 2 行 ▸ &quot;Hello&quot; : String
+第 3 行 ▸ 2 : ℝ
+第 4 行 ▸ Nat.Prime (p : ℕ) : Prop
+第 5 行 ▸ ℝ : Type</pre></div></div>
+<p>读这些输出要认识一个符号：冒号 <code>:</code> 读作“的类型是”。<code>2 + 3 : ℕ</code> 就是“<span class="math inline">\(2+3\)</span> 的类型是自然数”。</p>
+<ul>
+<li>不加说明时，数字字面量 <code>2</code> 默认是自然数，类型是 <code>ℕ</code>（Lean 里也写作 <code>Nat</code>）。</li>
+<li><code>(2 : ℝ)</code> 是<strong>类型标注</strong>（type ascription）：我们明确告诉 Lean，这个 2 是实数 2。括号是必需的。</li>
+<li><code>Nat.Prime : ℕ → Prop</code> 说明 <code>Nat.Prime</code> 是一个函数，吃进一个自然数，吐出一个 <code>Prop</code>。<code>Prop</code> 是“命题”的类型。所以 <code>Nat.Prime 7</code> 是一个命题，“7 是素数”。第 3 章会细讲 <code>Prop</code>。</li>
+<li><code>ℝ : Type</code> 说明 ℝ 本身也有类型，叫 <code>Type</code>，也就是“类型的类型”。在 Lean 里，类型也是普通的表达式，可以被检查、被传给函数。</li>
+</ul>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（类型就是“这是什么东西”）</span></div>
+<p>数学家平时说“设 <span class="math inline">\(x\)</span> 是实数”“设 <span class="math inline">\(f\)</span> 是从 ℝ 到 ℝ 的函数”“设 <span class="math inline">\(p\)</span> 是素数”，这里的“是什么东西”就是类型。数学书里这些话常常省略，靠上下文；Lean 要求每个东西都有明确的类型，好处是不会出现“把一个集合加上一个数”这种无意义的式子。在 <code>grh-lean</code> 里你会反复看到 <code>(x : ℝ)</code>、<code>(q : ℕ)</code>、<code>(χ : DirichletCharacter ℂ N)</code>，它们就是“设 <span class="math inline">\(x\)</span> 是实数”“设 <span class="math inline">\(q\)</span> 是自然数”“设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(N\)</span> 的复 Dirichlet 特征”。</p>
+</div>
+<h2 id="s1-3">1.3 五种数</h2>
+<p>数学里的数系 <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span>，在 Lean 里是五个<strong>不同的类型</strong>：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>记号</th>
+<th>全名</th>
+<th>意思</th>
+<th>能 <code>#eval</code> 吗</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ℕ</code></td>
+<td><code>Nat</code></td>
+<td>自然数 <span class="math inline">\(0,1,2,\dots\)</span>（Lean 和 Mathlib 都约定 0 是自然数）</td>
+<td>能</td>
+</tr>
+<tr class="even">
+<td><code>ℤ</code></td>
+<td><code>Int</code></td>
+<td>整数</td>
+<td>能</td>
+</tr>
+<tr class="odd">
+<td><code>ℚ</code></td>
+<td><code>Rat</code></td>
+<td>有理数</td>
+<td>能</td>
+</tr>
+<tr class="even">
+<td><code>ℝ</code></td>
+<td><code>Real</code></td>
+<td>实数</td>
+<td>基本上不能（见 1.5 节）</td>
+</tr>
+<tr class="odd">
+<td><code>ℂ</code></td>
+<td><code>Complex</code></td>
+<td>复数</td>
+<td>不能</td>
+</tr>
+</tbody>
+</table>
+<p>“不同的类型”是什么意思？在数学里我们认为自然数 2 和实数 2 是同一个东西，但在 Lean 里它们是两个类型里的两个元素。从 ℕ 到 ℝ 需要一次<strong>类型转换</strong>（coercion），Lean 往往能自动插入。这件事在第 8 章细讲，这里先看看同一个算式在不同类型里结果有多不同：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%287%20%3A%20%E2%84%95%29%20%2F%202%0A%23eval%20%287%20%3A%20%E2%84%A4%29%20%2F%202%0A%23eval%20%28-7%20%3A%20%E2%84%A4%29%20%2F%202%0A%23eval%20%287%20%3A%20%E2%84%9A%29%20%2F%202" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">7</span> : ℕ) / <span class="n">2</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : ℤ) / <span class="n">2</span></span><span class="ln" data-l="3"><span class="h">#eval</span> (-<span class="n">7</span> : ℤ) / <span class="n">2</span></span><span class="ln" data-l="4"><span class="h">#eval</span> (<span class="n">7</span> : ℚ) / <span class="n">2</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 3
+第 2 行 ▸ 3
+第 3 行 ▸ -4
+第 4 行 ▸ 7 / 2</pre></div></div>
+<p>在 ℕ 和 ℤ 里，<code>/</code> 是<strong>带余除法的商</strong>，结果仍是整数；在 ℚ 里，<code>/</code> 是真正的除法。对负数，Lean 的整数除法取的是使余数非负的商：<span class="math inline">\(-7=2\times(-4)+1\)</span>，所以 <span class="math inline">\(-7/2=-4\)</span>，余数 <span class="math inline">\(1\)</span>。</p>
+<p>如果只写一个类型标注，Lean 会把它传播到整个式子：<code>(7 : ℚ) / 2</code> 里的 <code>2</code> 也被当作有理数。这叫<strong>类型推断</strong>（type inference），Lean 会根据上下文猜出每个数字应该是什么类型。</p>
+<h2 id="s1-4">1.4 截断减法与除以零</h2>
+<p>现在来看最容易让人困惑的两条规定。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%287%20%3A%20%E2%84%95%29%20-%2010%0A%23eval%20%287%20%3A%20%E2%84%A4%29%20-%2010%0A%23eval%20%281%20%3A%20%E2%84%95%29%20%2F%200%0A%23eval%20%281%20%3A%20%E2%84%9A%29%20%2F%200" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">7</span> : ℕ) - <span class="n">10</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (<span class="n">7</span> : ℤ) - <span class="n">10</span></span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">1</span> : ℕ) / <span class="n">0</span></span><span class="ln" data-l="4"><span class="h">#eval</span> (<span class="n">1</span> : ℚ) / <span class="n">0</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 0
+第 2 行 ▸ -3
+第 3 行 ▸ 0
+第 4 行 ▸ 0</pre></div></div>
+<p><strong>自然数减法会截断。</strong> <span class="math inline">\(7-10\)</span> 在自然数里没有意义，Lean 的规定是：结果小于 0 时就取 0。这叫截断减法（truncated subtraction），英文文献里也叫 monus。所以在 ℕ 里，<span class="math inline">\(a-b+b=a\)</span> 并不总成立：<span class="math inline">\((7-10)+10=0+10=10\ne7\)</span>。</p>
+<p><strong>除以零得零。</strong> 在 Lean 和 Mathlib 里，<span class="math inline">\(x/0=0\)</span>，不论是自然数、整数、有理数、实数还是复数。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（这不是 Lean 认为 1/0=0 在数学上成立）</span></div>
+<p>这两条规定常让初学者觉得 Lean“算错了”。其实它们只是<strong>约定</strong>：Lean 里的函数必须对所有输入都有定义，减法 <code>ℕ → ℕ → ℕ</code> 必须对 <span class="math inline">\(7-10\)</span> 也给出一个自然数，除法必须对除数 0 也给出一个值。挑 0 是因为方便。</p>
+<p>关键在于：凡是用到“真正的减法”或“真正的除法”的定理，都会带上相应的假设。例如 Mathlib 里“<span class="math inline">\(a/b\cdot b=a\)</span>”这条引理（<code>div_mul_cancel₀</code>）要求假设 <span class="math inline">\(b\ne0\)</span>；“<span class="math inline">\(a-b+b=a\)</span>”这条引理（<code>Nat.sub_add_cancel</code>）要求假设 <span class="math inline">\(b\le a\)</span>。约定只影响那些“没意义”的情形，而在那些情形下任何数学定理本来也不会用到它们。所以这个约定不会让你证出任何错误的数学结论。</p>
+</div>
+<p>现在回到本章开头那行代码。作者想要 <span class="math inline">\(d_0=9240q-1\)</span>。在自然数里，<code>9240 * q - 1</code> 当 <span class="math inline">\(q=0\)</span> 时会截断成 0；虽然这里 <span class="math inline">\(q\ge1\)</span>，不会真的截断，但每次用到 <span class="math inline">\(d_0\)</span> 时都得重新论证“减法没截断”，非常啰嗦。于是作者换了个说法：取一个 <span class="math inline">\(d_0\)</span>，满足 <span class="math inline">\(d_0+1=9240q\)</span>。加法没有截断问题，之后所有推理都用这个等式，干净得多。<code>⟨9240 * q - 1, by omega⟩</code> 是在说“这样的 <span class="math inline">\(d_0\)</span> 存在：就取 <span class="math inline">\(9240q-1\)</span>，等式由 <code>omega</code> 自动验证”（这需要 <span class="math inline">\(q&gt;0\)</span>，上一行刚证过 <code>hq_pos : 0 &lt; q</code>）。这是 Lean 代码里非常常见的一个小技巧：<strong>能用加法表达，就别用自然数减法。</strong></p>
+<div class="box quiz"><div class="bl">小测验</div>
+<p><code>#eval (3 : ℕ) - 5 + 5</code> 的输出是什么？</p>
+<ol type="1">
+<li><code>3</code></li>
+<li><code>5</code></li>
+<li><code>-2</code></li>
+<li>报错</li>
+</ol>
+<p>答案：2。先算 <code>3 - 5</code>，在 ℕ 里截断为 0，再加 5 得 5。减法和加法从左到右结合。</p>
+</div>
+<h2 id="s1-5">1.5 实数的 #eval：看得见，算不了</h2>
+<p>你也许会想试试 <code>#eval (2 : ℝ) + 3</code>。结果有点出人意料：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%282%20%3A%20%E2%84%9D%29%20%2B%203" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (<span class="n">2</span> : ℝ) + <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>Real.ofCauchy (sorry /- 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, ... -/)</pre></div></div>
+<p>Lean 没有打印 <code>5</code>，而是打印了一个“有理数序列” <span class="math inline">\(5,5,5,\dots\)</span>，外面包着 <code>Real.ofCauchy (sorry …)</code>。这暴露了 Mathlib 里实数的真面目：一个实数被<strong>定义</strong>为有理数 Cauchy 列的等价类。<span class="math inline">\(2+3\)</span> 对应的 Cauchy 列恰好是常数列 <span class="math inline">\(5,5,5,\dots\)</span>，Lean 能把它的前几项打出来；但“等价类”本身是无穷的对象，Lean 无法把它化成一个有限的答案，于是用 <code>sorry</code> 标出“这里没法再往下算了”。</p>
+<p>稍微复杂一点的实数，连这一步都做不到：</p>
+<div class="lb"><div class="lbh"><span class="lbt bad">这段代码故意出错</span><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20Real.sqrt%202" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> Real.sqrt <span class="n">2</span></span></code></pre><div class="lo err"><div class="loh">Lean 报错</div><pre>第 1 行 ▸ failed to compile definition, consider marking it as &#x27;noncomputable&#x27; because it depends on &#x27;Real.sqrt&#x27;, which is &#x27;noncomputable&#x27;</pre></div></div>
+<p>报错的大意是：这个表达式依赖于<strong>不可计算</strong>（noncomputable）的定义。<span class="math inline">\(\sqrt2\)</span> 在 Mathlib 里是用“上确界”之类的非构造方法定义的，根本没有给出计算它的算法。所以 Mathlib 把实数上的很多运算标记为 <code>noncomputable</code>，它们只用来推理，不用来算。</p>
+<p>这一点不影响证明。在 Lean 里我们关心的是关于实数的<strong>定理</strong>，而不是把实数算出来。真要验证一个具体的实数等式，比如 <span class="math inline">\((2:\R)+3=5\)</span>，用的是证明工具 <code>norm_num</code>，第 6 章会讲。</p>
+<h2 id="s1-6">1.6 输入数学符号</h2>
+<p>Lean 代码里满是 Unicode 符号。在 VS Code 和网页编辑器里，输入一个反斜杠加缩写，再按空格或 Tab，就会变成符号。比如输入 <code>\R</code> 再按空格得到 <code>ℝ</code>。下表是读 <code>grh-lean</code> 最常见的符号。如果在编辑器里看到一个不认识的符号，把鼠标悬停在它上面，会显示它的输入方法。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>符号</th>
+<th>输入</th>
+<th>意思</th>
+<th>符号</th>
+<th>输入</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ℕ</code></td>
+<td><code>\N</code></td>
+<td>自然数</td>
+<td><code>→</code></td>
+<td><code>\to</code> 或 <code>\r</code></td>
+<td>函数、蕴含</td>
+</tr>
+<tr class="even">
+<td><code>ℤ</code></td>
+<td><code>\Z</code></td>
+<td>整数</td>
+<td><code>↔︎</code></td>
+<td><code>\iff</code></td>
+<td>当且仅当</td>
+</tr>
+<tr class="odd">
+<td><code>ℚ</code></td>
+<td><code>\Q</code></td>
+<td>有理数</td>
+<td><code>∀</code></td>
+<td><code>\forall</code></td>
+<td>对所有</td>
+</tr>
+<tr class="even">
+<td><code>ℝ</code></td>
+<td><code>\R</code></td>
+<td>实数</td>
+<td><code>∃</code></td>
+<td><code>\exists</code></td>
+<td>存在</td>
+</tr>
+<tr class="odd">
+<td><code>ℂ</code></td>
+<td><code>\C</code></td>
+<td>复数</td>
+<td><code>¬</code></td>
+<td><code>\not</code></td>
+<td>非</td>
+</tr>
+<tr class="even">
+<td><code>≤</code></td>
+<td><code>\le</code></td>
+<td>小于等于</td>
+<td><code>∧</code></td>
+<td><code>\and</code></td>
+<td>且</td>
+</tr>
+<tr class="odd">
+<td><code>≥</code></td>
+<td><code>\ge</code></td>
+<td>大于等于</td>
+<td><code>∨</code></td>
+<td><code>\or</code></td>
+<td>或</td>
+</tr>
+<tr class="even">
+<td><code>≠</code></td>
+<td><code>\ne</code></td>
+<td>不等于</td>
+<td><code>↦</code></td>
+<td><code>\mapsto</code></td>
+<td>函数 <span class="math inline">\(x\mapsto\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>∣</code></td>
+<td><code>\mid</code></td>
+<td>整除</td>
+<td><code>⟨ ⟩</code></td>
+<td><code>\&lt;</code> <code>\&gt;</code></td>
+<td>匿名构造子</td>
+</tr>
+<tr class="even">
+<td><code>∑</code></td>
+<td><code>\sum</code></td>
+<td>求和</td>
+<td><code>∏</code></td>
+<td><code>\prod</code></td>
+<td>求积</td>
+</tr>
+<tr class="odd">
+<td><code>χ</code></td>
+<td><code>\chi</code></td>
+<td>希腊字母</td>
+<td><code>ρ</code>、<code>β</code>、<code>ε</code></td>
+<td><code>\rho</code>、<code>\beta</code>、<code>\epsilon</code></td>
+<td>希腊字母</td>
+</tr>
+<tr class="even">
+<td><code>⁻¹</code></td>
+<td><code>\inv</code></td>
+<td>逆</td>
+<td><code>·</code></td>
+<td><code>\.</code></td>
+<td>分情况的小圆点</td>
+</tr>
+<tr class="odd">
+<td><code>∘</code></td>
+<td><code>\comp</code></td>
+<td>函数复合</td>
+<td><code>₀</code>、<code>₁</code></td>
+<td><code>\0</code>、<code>\1</code></td>
+<td>下标（名字的一部分）</td>
+</tr>
+<tr class="even">
+<td><code>∈</code></td>
+<td><code>\in</code></td>
+<td>属于</td>
+<td><code>ᶠ</code></td>
+<td><code>\^f</code></td>
+<td><code>∀ᶠ</code> 里的上标 f</td>
+</tr>
+</tbody>
+</table>
+<div class="widget" data-wid="ch01-unicode"><div class="wcap">交互演示：符号速查：输入一个符号或缩写，查它的输入方法和意思<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（整除号不是竖线）</span></div>
+<p>整除 <code>∣</code>（<code>\mid</code>）和键盘上的竖线 <code>|</code> 长得几乎一样，但它们是两个不同的字符。<code>a ∣ b</code> 表示 <span class="math inline">\(a\)</span> 整除 <span class="math inline">\(b\)</span>；<code>|x|</code> 是绝对值。从网上复制代码时最容易在这里出错。</p>
+</div>
+<p>下标数字在 Lean 里只是名字的一部分：<code>q₀</code>、<code>d₀</code>、<code>hd₀</code> 都是普通的变量名，和 <code>q0</code> 没有区别，只是好看。<code>grh-lean</code> 喜欢用这样的名字来贴近论文里的记号。</p>
+<h2 id="s1-7">1.7 注释</h2>
+<p>最后认识两种注释，它们在 <code>grh-lean</code> 里非常多：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A--%20%E4%B8%A4%E4%B8%AA%E8%BF%9E%E5%AD%97%E7%AC%A6%E5%BC%80%E5%A4%B4%EF%BC%8C%E7%9B%B4%E5%88%B0%E8%A1%8C%E5%B0%BE%EF%BC%8C%E6%98%AF%E6%99%AE%E9%80%9A%E6%B3%A8%E9%87%8A%0A%2F-%20%E6%96%9C%E6%9D%A0%E5%8A%A0%E8%BF%9E%E5%AD%97%E7%AC%A6%EF%BC%8C%E5%8F%AF%E4%BB%A5%E8%B7%A8%E5%BE%88%E5%A4%9A%E8%A1%8C%EF%BC%8C%0A%20%20%20%E4%B9%9F%E6%98%AF%E6%99%AE%E9%80%9A%E6%B3%A8%E9%87%8A%20-%2F%0A%2F--%20%E8%BF%99%E6%98%AF%E6%96%87%E6%A1%A3%E6%B3%A8%E9%87%8A%EF%BC%8C%E5%86%99%E5%9C%A8%E4%B8%80%E4%B8%AA%E5%AE%9A%E4%B9%89%E6%88%96%E5%AE%9A%E7%90%86%E7%9A%84%E6%AD%A3%E4%B8%8A%E6%96%B9%EF%BC%8C%0A%E4%BC%9A%E6%88%90%E4%B8%BA%E5%AE%83%E7%9A%84%E8%AF%B4%E6%98%8E%E6%96%87%E5%AD%97%E3%80%82%E9%BC%A0%E6%A0%87%E6%82%AC%E5%81%9C%E5%9C%A8%E5%90%8D%E5%AD%97%E4%B8%8A%E6%97%B6%E6%98%BE%E7%A4%BA%E3%80%82%20-%2F%0Adef%20myFavoriteNumber%20%3A%20%E2%84%95%20%3A%3D%2017%0A%0A%23eval%20myFavoriteNumber" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="c">-- 两个连字符开头，直到行尾，是普通注释</span></span><span class="ln" data-l="2"><span class="c">/- 斜杠加连字符，可以跨很多行，</span></span><span class="ln" data-l="3"><span class="c">   也是普通注释 -/</span></span><span class="ln" data-l="4"><span class="c">/-- 这是文档注释，写在一个定义或定理的正上方，</span></span><span class="ln" data-l="5"><span class="c">会成为它的说明文字。鼠标悬停在名字上时显示。 -/</span></span><span class="ln" data-l="6"><span class="k">def</span> myFavoriteNumber : ℕ := <span class="n">17</span></span><span class="ln" data-l="7"> </span><span class="ln" data-l="8"><span class="h">#eval</span> myFavoriteNumber</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 8 行 ▸ 17</pre></div></div>
+<p><code>/-- ... -/</code>（注意是两个连字符）是<strong>文档注释</strong>（docstring），会和紧随其后的声明绑定在一起。<code>grh-lean</code> 的每个主要定理前面都有一段这样的英文说明，它是读代码时最好的向导。文件开头的 <code>/-! ... -/</code>（带感叹号）是<strong>模块文档</strong>，介绍整个文件。<code>def</code> 是定义，下一章讲。</p>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>#eval e</code> 计算并打印 <code>e</code> 的值；<code>#check e</code> 显示 <code>e</code> 的类型。<code>e : T</code> 读作“<code>e</code> 的类型是 <code>T</code>”。</li>
+<li>ℕ、ℤ、ℚ、ℝ、ℂ 是五个不同的类型；<code>(2 : ℝ)</code> 是类型标注。不标注时数字默认是 ℕ。</li>
+<li>自然数减法截断：<span class="math inline">\(7-10=0\)</span>。整数除法取商（向下取整）。除以零得零。这些是约定，相关定理都会带假设。</li>
+<li>实数和复数基本上不可计算（<code>#eval</code> 不出有意义的结果），但可以证明关于它们的定理。</li>
+<li>用 <code>\</code> 加缩写输入符号；整除号 <code>∣</code> 不是竖线 <code>|</code>。</li>
+<li><code>--</code> 与 <code>/- -/</code> 是注释，<code>/-- -/</code> 是文档注释，<code>/-! -/</code> 是模块文档。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>预测下面每行的输出，再用 Lean 验证：<code>#eval 10 - 3 - 4</code>，<code>#eval 10 - (3 - 4)</code>，<code>#eval (10 : ℤ) - (3 - 4)</code>。</li>
+<li>预测 <code>#eval (-1 : ℤ) / 3</code> 和 <code>#eval (-1 : ℤ) % 3</code> 的输出。它们满足 <span class="math inline">\(a = b\cdot(a/b) + a\%b\)</span> 吗？</li>
+<li><code>#check 1 / 2</code> 和 <code>#check (1 / 2 : ℝ)</code> 的输出分别是什么？在 <code>grh-lean</code> 里经常出现 <code>1 / 2 &lt; s.re</code>，这里的 <code>1 / 2</code> 是哪种类型？为什么它不会被算成 0？</li>
+<li>用 <code>#check</code> 查看 <code>Nat.Prime 7</code>、<code>2 + 2 = 5</code> 的类型。后者是一个错误的命题，Lean 会拒绝它吗？</li>
+<li>写出下列符号的输入方法：<code>∀ ε &gt; 0, ∃ δ &gt; 0, …</code>，<code>a ∣ b</code>，<code>x ∈ s</code>，<code>f ∘ g</code>。</li>
+<li>★ 在 ℕ 里，<code>(a - b) + b = a</code> 什么时候成立？试着给出一个“当且仅当”的条件。</li>
+<li>★ 为什么作者写 <code>∃ d₀ : ℕ, d₀ + 1 = 9240 * q</code>，而不是 <code>∃ d₀ : ℤ, d₀ = 9240 * q - 1</code>？（提示：后面要用 <span class="math inline">\(d_0\)</span> 当素数的同余类，也要说 <span class="math inline">\(d_0\)</span> 与 <span class="math inline">\(q_0\)</span> 互素，<code>Nat.Coprime</code> 需要什么类型的参数？）</li>
+</ol>
+</div>
+<h2 id="s1-8">习题提示与答案</h2>
+<p><strong>1.</strong> 先看输出：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%2010%20-%203%20-%204%0A%23eval%2010%20-%20%283%20-%204%29%0A%23eval%20%2810%20%3A%20%E2%84%A4%29%20-%20%283%20-%204%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> <span class="n">10</span> - <span class="n">3</span> - <span class="n">4</span></span><span class="ln" data-l="2"><span class="h">#eval</span> <span class="n">10</span> - (<span class="n">3</span> - <span class="n">4</span>)</span><span class="ln" data-l="3"><span class="h">#eval</span> (<span class="n">10</span> : ℤ) - (<span class="n">3</span> - <span class="n">4</span>)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 3
+第 2 行 ▸ 10
+第 3 行 ▸ 11</pre></div></div>
+<p>第一行从左到右结合，<span class="math inline">\((10-3)-4=3\)</span>。第二行 <span class="math inline">\(3-4\)</span> 截断为 0，得 10。第三行在整数里，<span class="math inline">\(3-4=-1\)</span>，得 11。</p>
+<p><strong>2.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23eval%20%28-1%20%3A%20%E2%84%A4%29%20%2F%203%0A%23eval%20%28-1%20%3A%20%E2%84%A4%29%20%25%203" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#eval</span> (-<span class="n">1</span> : ℤ) / <span class="n">3</span></span><span class="ln" data-l="2"><span class="h">#eval</span> (-<span class="n">1</span> : ℤ) % <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ -1
+第 2 行 ▸ 2</pre></div></div>
+<p><span class="math inline">\(-1=3\times(-1)+2\)</span>，所以商 <span class="math inline">\(-1\)</span>，余 <span class="math inline">\(2\)</span>，满足带余除法等式，余数在 <span class="math inline">\([0,3)\)</span> 里。</p>
+<p><strong>3.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%201%20%2F%202%0A%23check%20%281%20%2F%202%20%3A%20%E2%84%9D%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> <span class="n">1</span> / <span class="n">2</span></span><span class="ln" data-l="2"><span class="h">#check</span> (<span class="n">1</span> / <span class="n">2</span> : ℝ)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ 1 / 2 : ℕ
+第 2 行 ▸ 1 / 2 : ℝ</pre></div></div>
+<p>第一个是自然数，值是 0（<code>#eval 1 / 2</code> 会输出 0）。第二个是实数 <span class="math inline">\(\frac12\)</span>。<code>1 / 2 &lt; s.re</code> 里，<code>s.re</code> 是实数（复数 <code>s</code> 的实部），Lean 由类型推断知道左边也必须是实数，于是 <code>1 / 2</code> 被当作实数 <span class="math inline">\(\frac12\)</span>，不会被算成 0。这就是 Lean 的类型推断从“右边”影响“左边”的例子。</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0A%23check%20Nat.Prime%207%0A%23check%202%20%2B%202%20%3D%205" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="h">#check</span> Nat.Prime <span class="n">7</span></span><span class="ln" data-l="2"><span class="h">#check</span> <span class="n">2</span> + <span class="n">2</span> = <span class="n">5</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 1 行 ▸ Nat.Prime 7 : Prop
+第 2 行 ▸ 2 + 2 = 5 : Prop</pre></div></div>
+<p>两者都是 <code>Prop</code>。Lean 不会拒绝一个错误的命题：<strong>写下一个命题</strong>和<strong>证明一个命题</strong>是两回事。<code>2 + 2 = 5</code> 是一个合法的命题，只是它没有证明（它的否定有证明）。</p>
+<p><strong>5.</strong> <code>\forall ε &gt; 0, \exists δ &gt; 0</code>（ε 用 <code>\epsilon</code>，δ 用 <code>\delta</code>）；<code>a \mid b</code>；<code>x \in s</code>；<code>f \comp g</code>（也可用 <code>\o</code>）。</p>
+<p><strong>6.</strong> 当且仅当 <span class="math inline">\(b\le a\)</span>。若 <span class="math inline">\(b\le a\)</span>，减法没有截断，等式成立（Mathlib 的 <code>Nat.sub_add_cancel</code>）。若 <span class="math inline">\(b&gt;a\)</span>，左边是 <span class="math inline">\(0+b=b\ne a\)</span>。</p>
+<p><strong>7.</strong> <code>Nat.Coprime</code> 的两个参数都是自然数，同余 <code>≡ [MOD q₀]</code> 用的也是自然数版本 <code>Nat.ModEq</code>，后面还要把 <span class="math inline">\(d_0\)</span> 和素数 <span class="math inline">\(d\)</span>（自然数）比较。若把 <span class="math inline">\(d_0\)</span> 放在 ℤ 里，每次用都要在 ℤ 与 ℕ 之间来回转换。用“<span class="math inline">\(d_0+1=9240q\)</span>”这个刻画，<span class="math inline">\(d_0\)</span> 留在 ℕ 里，又避开了截断减法。</p>
+<div class="pn"><a href="ch00.html">← 导言 导言：为什么学 Lean，怎么读这本小书</a><span></span><a href="ch02.html">第 2 章 函数与定义：fun、def 与隐式参数 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>

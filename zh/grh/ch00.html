@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导言 导言：从高中数学到 GRH 证明的路线图 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="cur" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">导言</div><h1>导言：从高中数学到 GRH 证明的路线图</h1></div><nav class="ltoc"><a href="#s0-1">这本书要做什么</a><a href="#s0-2">三种标记</a><a href="#s0-3">全书地图</a><a href="#s0-4">怎样读</a><a href="#s0-5">参考书（按篇）</a></nav><h2 id="s0-1">这本书要做什么</h2>
+<p>2026 年 11 月，Levent Alpöge 与 Claude 公布了一个经 Lean 形式化验证的广义黎曼猜想（GRH）证明。社区整理出的可读版本在 GitHub 仓库 <code>lsernau/grh-lean</code>，B 站上有一部五小时的中文讲解视频（BV14n1gzBEbq），社区教程《从素数分布到广义黎曼猜想》（下称“GRH 教程”）从大学工科数学出发讲到了证明的入口。</p>
+<p>这本书往前再退一步：<strong>从高中数学出发</strong>，一层一层补齐读懂上述材料所需要的东西。目标读者是学过高中数学（函数、数列、三角、向量、导数初步、复数初步）的人。</p>
+<p>我们不假装这是一条短路。完整理解证明，大约需要数学系本科全部核心课程，再加解析数论、代数数论、自守形式和 Galois 表示的研究生内容。这本书的做法是：</p>
+<ol type="1">
+<li><strong>前半程（第一至四篇）认真讲透</strong>：定义、例子、证明、习题都有，读完能独立读 GRH 教程第一、二篇。</li>
+<li><strong>后半程（第五至七篇）讲到“能看懂陈述、知道为什么需要它”</strong>：给出准确定义和关键例子，证明多用概要或引用，并标明出处。</li>
+<li><strong>最后（第八篇）回到证明</strong>：逐章对照视频与 <code>grh-lean</code> 的文件，说明每一块用到了前面哪些知识。</li>
+</ol>
+<h2 id="s0-2">三种标记</h2>
+<p>书中会反复出现三种来源标记：</p>
+<ul>
+<li><strong>【标准】</strong> 教科书里的标准结果，可在所列参考书中找到。</li>
+<li><strong>【代码】</strong> 直接读自 <code>grh-lean</code> 仓库（提交 <code>72fead1</code>）的内容。</li>
+<li><strong>【推断】</strong> 我们对证明结构的理解或简化说法，可能不精确，读者应以代码和原文为准。</li>
+</ul>
+<h2 id="s0-3">全书地图</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>篇</th>
+<th>章</th>
+<th>内容</th>
+<th>对接</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>第一篇 桥梁</td>
+<td>1</td>
+<td>数学语言：集合、函数、量词、证明方法</td>
+<td>全书</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>2</td>
+<td>极限、数列与级数</td>
+<td>ζ 函数的定义</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>3</td>
+<td>微积分速成：导数、积分、Taylor 展开、大 O 记号</td>
+<td>素数定理、误差项</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>4</td>
+<td>复数：几何、欧拉公式、单位根、复数次方</td>
+<td>视频序章“复平面与复数次方”</td>
+</tr>
+<tr class="odd">
+<td>第二篇 初等数论</td>
+<td>5</td>
+<td>整除、素数、算术基本定理、同余</td>
+<td>视频序章、GRH 教程 1.2</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>6</td>
+<td>群的初步：剩余类群、阶、费马–欧拉定理、原根</td>
+<td>视频第一章“时钟算术”</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>7</td>
+<td>二次剩余、Legendre 符号与二次互反律</td>
+<td>视频第二章“二次域与 χ_K”</td>
+</tr>
+<tr class="even">
+<td>第三篇 分析</td>
+<td>8</td>
+<td>无穷乘积与欧拉乘积，素数无穷多的解析证明</td>
+<td>视频序章“ζ 函数与 Euler 乘积”</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>9</td>
+<td>复变函数：全纯、幂级数、Cauchy 积分、留数</td>
+<td>GRH 教程第 4–5 章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>10</td>
+<td>解析延拓、Γ 函数、函数方程</td>
+<td>视频序章、第一章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>11</td>
+<td>Mellin 变换、显式公式与素数定理</td>
+<td>视频第二章、GRH 教程第 2–5 章</td>
+</tr>
+<tr class="even">
+<td>第四篇 特征与 L 函数</td>
+<td>12</td>
+<td>有限交换群的特征与正交关系</td>
+<td>GRH 教程第 1 章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>13</td>
+<td>Dirichlet L 函数、L(1,χ)≠0、GRH 的陈述</td>
+<td>视频第一章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>14</td>
+<td>单侧判据导读（衔接 GRH 教程第一篇）</td>
+<td>视频第二章，<code>New/Reduction/Zeros</code></td>
+</tr>
+<tr class="odd">
+<td>第五篇 线性代数与格</td>
+<td>15</td>
+<td>向量空间、矩阵、行列式、内积</td>
+<td>GRH 教程第 6–7 章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>16</td>
+<td>格、Gram 行列式、余体积、指数（衔接 GRH 教程第二篇）</td>
+<td>视频第四章，<code>Lattices</code></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>17</td>
+<td>Hermite 型与酉群</td>
+<td>视频第五章，GRH 教程第 13 章</td>
+</tr>
+<tr class="even">
+<td>第六篇 代数数论</td>
+<td>18</td>
+<td>环、域、多项式与域扩张</td>
+<td>全书后半</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>19</td>
+<td>二次域：整数环、素数的分裂与惰性、类群</td>
+<td>视频第二、三章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>20</td>
+<td>Galois 理论初步与分圆域、CM 域、Frobenius</td>
+<td>视频第三章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>21</td>
+<td>p 进数、绝对值与乘积公式</td>
+<td>视频第四章“乘积公式”</td>
+</tr>
+<tr class="even">
+<td>第七篇 模形式与自守形式</td>
+<td>22</td>
+<td>上半平面、SL₂(ℤ) 与模形式；Eisenstein 级数、Δ 与 691</td>
+<td>视频第五、九章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>23</td>
+<td>theta 函数、二次型与 Hecke 算子</td>
+<td>视频第三、五、六章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>24</td>
+<td>定号酉群上的代数模形式（“有限表格”）</td>
+<td>视频第五章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>25</td>
+<td>theta 对应、Weil 表示与 seesaw（概念）</td>
+<td>视频第五章</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>26</td>
+<td>Galois 表示、Ribet 方法与 Selmer 群（概念）</td>
+<td>视频第九、十章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>27</td>
+<td>Langlands 纲领鸟瞰</td>
+<td>视频第十章</td>
+</tr>
+<tr class="even">
+<td>第八篇 回到证明</td>
+<td>28</td>
+<td>主不等式与定理 A、B、C：逐块对照</td>
+<td>视频第四、六至九章</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>29</td>
+<td>全证明回放与 <code>grh-lean</code> 阅读指南</td>
+<td>视频第十一章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s0-4">怎样读</h2>
+<ul>
+<li>每章开头有“本章目标”和“前置”，结尾有“小结”和“习题”（带 ★ 的较难）。</li>
+<li>网页版每章配有交互演示，PDF 版在相应位置注明“见网页版”。</li>
+<li>已有的两个页面可以配合使用：高中版的《黎曼零点黑板课》讲 ζ 函数与零点的直观图像；《GRH 证明逐章导读》把视频每一节对应到 Lean 代码。本书负责补它们之间的知识。</li>
+<li>写作采用分批发布：先发前几章，再逐步扩充。每章写完后由另一位审稿者独立核对数学。</li>
+</ul>
+<h2 id="s0-5">参考书（按篇）</h2>
+<ul>
+<li>第一、三篇：华东师大《数学分析》；Stein–Shakarchi, <em>Complex Analysis</em>。</li>
+<li>第二、四篇：Ireland–Rosen, <em>A Classical Introduction to Modern Number Theory</em>；Apostol, <em>Introduction to Analytic Number Theory</em>；Davenport, <em>Multiplicative Number Theory</em>。</li>
+<li>第五篇：Axler, <em>Linear Algebra Done Right</em>；Cassels, <em>An Introduction to the Geometry of Numbers</em>。</li>
+<li>第六篇：Marcus, <em>Number Fields</em>；Neukirch, <em>Algebraic Number Theory</em>；Gouvêa, <em>p-adic Numbers</em>。</li>
+<li>第七篇：Diamond–Shurman, <em>A First Course in Modular Forms</em>；Serre, <em>A Course in Arithmetic</em>；Bump, <em>Automorphic Forms and Representations</em>。</li>
+</ul>
+<div class="pn"><a href="index.html">← 首页</a><span></span><a href="ch01.html">第 1 章 数学语言：集合、函数、量词与证明 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

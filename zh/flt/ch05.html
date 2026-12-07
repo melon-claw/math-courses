@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 5 章 椭圆曲线与弦切法群律 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="cur" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 5 章</div><h1>椭圆曲线与弦切法群律</h1></div><nav class="ltoc"><a href="#s5-1">5.1 Weierstrass 方程</a><a href="#s5-2">5.2 无穷远点</a><a href="#s5-3">5.3 弦切法</a><a href="#s5-5">5.4 群律</a><a href="#s5-6">5.5 为什么叫“椭圆”：复数点与环面</a><a href="#s5-7">5.6 Frey 型曲线</a><a href="#s5-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>认识 Weierstrass 方程 <span class="math inline">\(y^2=x^3+ax+b\)</span>、判别式和“光滑”的意义。</li>
+<li>理解射影平面和无穷远点 <span class="math inline">\(O\)</span>，以及为什么需要它。</li>
+<li>掌握弦切法：三点共线 ⇒ 和为零；会用公式计算 <span class="math inline">\(P+Q\)</span> 与 <span class="math inline">\(2P\)</span>。</li>
+<li>知道这种加法构成交换群（结合律的含义与验证方法）。</li>
+<li>知道“椭圆”二字的来历：复数点构成一个环面 <span class="math inline">\(\C/\Lambda\)</span>，这条线索通往模形式（第 8 章）。</li>
+<li>第一次见到 Frey 型曲线 <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> 并算出它的判别式。</li>
+</ul>
+<p>前置：第 1 章 1.6 节（亏格与弦切法的想法）、第 2 章 2.4 节、第 3 章 3.6 节。</p>
+</div>
+<p>在前面几章里，椭圆曲线已经出现了三次：同余数曲线 <span class="math inline">\(y^2=x^3-N^2x\)</span>（第 2 章），<span class="math inline">\(n=3\)</span> 对应的 <span class="math inline">\(Y^2=X^3-432\)</span>（第 3 章），以及路线图里的 Frey 曲线（第 0 章）。从本章起它成为主角。本章只做一件事：让你熟练掌握“曲线上的点可以相加”。</p>
+<h2 id="s5-1">5.1 Weierstrass 方程</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（椭圆曲线）</span></div>
+<p>设 <span class="math inline">\(a,b\)</span> 是有理数。方程 <span class="math display">\[E:\ y^2=x^3+ax+b\]</span> 称为（短）<strong>Weierstrass 方程</strong>。若右边的三次多项式没有重根，即 <span class="math display">\[\Delta=-16(4a^3+27b^2)\neq0,\]</span> 则称 <span class="math inline">\(E\)</span> 是一条（定义在 <span class="math inline">\(\Q\)</span> 上的）<strong>椭圆曲线</strong>（elliptic curve）。<span class="math inline">\(\Delta\)</span> 称为<strong>判别式</strong>（discriminant）。</p>
+</div>
+<p>为什么要求无重根？若 <span class="math inline">\(x^3+ax+b=(x-r)^2(x-s)\)</span>，曲线在 <span class="math inline">\((r,0)\)</span> 处会出现一个尖点或自交点（“奇点”），那里没有唯一的切线，弦切法会失灵。<span class="math inline">\(4a^3+27b^2\)</span> 正是三次多项式 <span class="math inline">\(x^3+ax+b\)</span> 的判别式（差一个符号），它为 0 当且仅当有重根；前面的 <span class="math inline">\(-16\)</span> 是历史约定，在第 6 章讨论模 2 时有用。</p>
+<p>更一般的 Weierstrass 方程是 <span class="math display">\[y^2+a_1xy+a_3y=x^3+a_2x^2+a_4x+a_6,\]</span> 在特征不是 2、3 的情况下可以通过配方化成短形式。数论里常用一般形式，因为它在模 2、模 3 时更好用。例如第 6 章的曲线 <span class="math inline">\(y^2+y=x^3-x^2\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（几条曲线）</span></div>
+<table>
+<thead>
+<tr class="header">
+<th>曲线</th>
+<th><span class="math inline">\(\Delta\)</span></th>
+<th>来历</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-x\)</span></td>
+<td><span class="math inline">\(64\)</span></td>
+<td>同余数 <span class="math inline">\(N=1\)</span>，费马 <span class="math inline">\(n=4\)</span>（第 2 章）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3-36x\)</span></td>
+<td><span class="math inline">\(2985984=2^{12}3^6\)</span></td>
+<td>同余数 <span class="math inline">\(N=6\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3-432\)</span></td>
+<td><span class="math inline">\(-2^{12}3^9\)</span></td>
+<td>费马 <span class="math inline">\(n=3\)</span>（第 3 章）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3+17\)</span></td>
+<td><span class="math inline">\(-16\cdot27\cdot289=-124848\)</span></td>
+<td>本章的主要例子</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y^2=x^3\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td>尖点，不是椭圆曲线</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y^2=x^3+x^2\)</span></td>
+<td>一般形式下为 <span class="math inline">\(0\)</span></td>
+<td>自交点，不是椭圆曲线</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>实数点的图像有两种形状：<span class="math inline">\(x^3+ax+b\)</span> 有三个实根时，曲线分成两支（一个“蛋”加一条无限的枝）；只有一个实根时，只有一支。</p>
+<div class="widget" data-wid="ch05-shape"><div class="wcap">交互演示：拖动 a、b 看曲线 y² = x³ + ax + b 的形状；判别式为 0 时出现奇点<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s5-2">5.2 无穷远点</h2>
+<p>画一条竖直的直线 <span class="math inline">\(x=c\)</span>，它和曲线最多交于两点 <span class="math inline">\((c,\pm y)\)</span>。如果我们想要“每条直线都恰好与曲线交于三点（计重数）”，就必须承认竖直线还交于第三个点：一个在无穷远处、所有竖直线都经过的点，记为 <span class="math inline">\(O\)</span>。</p>
+<p>严格的说法是使用<strong>射影平面</strong>：用齐次坐标 <span class="math inline">\([X:Y:Z]\)</span>（不全为 0，且 <span class="math inline">\([X:Y:Z]=[\lambda X:\lambda Y:\lambda Z]\)</span>）表示点，<span class="math inline">\(Z\neq0\)</span> 的点对应普通的 <span class="math inline">\((x,y)=(X/Z,Y/Z)\)</span>。曲线方程变成齐次的 <span class="math display">\[Y^2Z=X^3+aXZ^2+bZ^3.\]</span> 令 <span class="math inline">\(Z=0\)</span>，得 <span class="math inline">\(X^3=0\)</span>，所以 <span class="math inline">\(Z=0\)</span> 上只有一个点 <span class="math inline">\([0:1:0]\)</span>，这就是 <span class="math inline">\(O\)</span>。所有竖直线 <span class="math inline">\(X=cZ\)</span> 都经过它。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（Bézout 定理）</span></div>
+<p>射影平面上一条 <span class="math inline">\(m\)</span> 次曲线和一条 <span class="math inline">\(n\)</span> 次曲线（没有公共分支）恰好交于 <span class="math inline">\(mn\)</span> 个点（在复数中、计重数）。直线与三次曲线交于 3 个点，这是弦切法的基础。第 1 章里直线与圆交于 2 点，同样是 Bézout 定理的特例。</p>
+</div>
+<h2 id="s5-3">5.3 弦切法</h2>
+<p>设 <span class="math inline">\(P,Q\)</span> 是 <span class="math inline">\(E\)</span> 上的点。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（加法）</span></div>
+<ol type="1">
+<li>过 <span class="math inline">\(P,Q\)</span> 作直线（若 <span class="math inline">\(P=Q\)</span>，作 <span class="math inline">\(P\)</span> 处的切线），它与 <span class="math inline">\(E\)</span> 交于第三点 <span class="math inline">\(R\)</span>。</li>
+<li>定义 <span class="math inline">\(P+Q\)</span> 为 <span class="math inline">\(R\)</span> 关于 <span class="math inline">\(x\)</span> 轴的对称点（即过 <span class="math inline">\(R\)</span> 和 <span class="math inline">\(O\)</span> 的直线与 <span class="math inline">\(E\)</span> 的第三个交点）。</li>
+</ol>
+<p><span class="math inline">\(O\)</span> 是零元：<span class="math inline">\(P+O=P\)</span>。点 <span class="math inline">\(P=(x,y)\)</span> 的负元是 <span class="math inline">\(-P=(x,-y)\)</span>。</p>
+</div>
+<p>等价的、更对称的说法：<strong><span class="math inline">\(P+Q+R=O\)</span> 当且仅当 <span class="math inline">\(P,Q,R\)</span> 共线</strong>（计重数）。</p>
+<figure>
+<svg viewBox="0 0 520 330" font-family="sans-serif" font-size="12">
+<line x1="20" y1="165" x2="500" y2="165" stroke="#bbb"/><line x1="200" y1="10" x2="200" y2="320" stroke="#bbb"/> <path d="M 147.2,165 C 147.2,120 175,95 200,96 C 240,98 270,70 330,20" fill="none" stroke="#1f2328" stroke-width="1.6"/> <path d="M 147.2,165 C 147.2,210 175,235 200,234 C 240,232 270,260 330,310" fill="none" stroke="#1f2328" stroke-width="1.6"/> <line x1="60" y1="252" x2="480" y2="40" stroke="#c2620c" stroke-width="1.4"/> <circle cx="157" cy="203" r="4.5" fill="#1d4ed8"/><text x="125" y="223">P</text> <circle cx="214" cy="174" r="4.5" fill="#1d4ed8"/><text x="220" y="192">Q</text> <circle cx="313" cy="124" r="4.5" fill="#8a3b12"/><text x="320" y="118">R</text> <line x1="313" y1="124" x2="313" y2="206" stroke="#8a3b12" stroke-dasharray="4 3"/> <circle cx="313" cy="206" r="4.5" fill="#2f8f46"/><text x="320" y="222">P + Q = −R</text>
+</svg>
+<figcaption>
+图 5.1　弦切法（示意）：过 <span class="math inline">\(P,Q\)</span> 的直线交曲线于 <span class="math inline">\(R\)</span>，<span class="math inline">\(P+Q\)</span> 是 <span class="math inline">\(R\)</span> 关于 <span class="math inline">\(x\)</span> 轴的对称点。
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch05-add"><div class="wcap">交互演示：在曲线上点选 P 和 Q，看弦（或切线）、第三个交点 R 和 P + Q<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s5-4">公式</h3>
+<p>设 <span class="math inline">\(P=(x_1,y_1)\)</span>，<span class="math inline">\(Q=(x_2,y_2)\)</span>，都不是 <span class="math inline">\(O\)</span>，且 <span class="math inline">\(Q\neq-P\)</span>。令斜率 <span class="math display">\[\lambda=\begin{cases}\dfrac{y_2-y_1}{x_2-x_1}, &amp; P\neq Q,\\[2mm] \dfrac{3x_1^2+a}{2y_1}, &amp; P=Q.\end{cases}\]</span> （切线斜率由隐函数求导 <span class="math inline">\(2y\,y&#39;=3x^2+a\)</span> 得到。）直线 <span class="math inline">\(y=\lambda(x-x_1)+y_1\)</span> 代入 <span class="math inline">\(y^2=x^3+ax+b\)</span>，得到三次方程 <span class="math display">\[x^3-\lambda^2x^2+\dots=0,\]</span> 它的三个根是 <span class="math inline">\(x_1,x_2,x_3\)</span>。由 Vieta 定理三根之和为 <span class="math inline">\(\lambda^2\)</span>，所以 <span class="math display">\[x_3=\lambda^2-x_1-x_2,\qquad y_3=\lambda(x_1-x_3)-y_1,\qquad P+Q=(x_3,y_3).\]</span> （<span class="math inline">\(R=(x_3,\lambda(x_3-x_1)+y_1)\)</span>，取反得 <span class="math inline">\(y_3\)</span>。）</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（有理性）</span></div>
+<p>若 <span class="math inline">\(a,b\)</span> 和 <span class="math inline">\(P,Q\)</span> 的坐标都是有理数，则 <span class="math inline">\(P+Q\)</span> 的坐标也是有理数。所以 <span class="math inline">\(E\)</span> 的有理点集合 <span class="math inline">\(E(\Q)=\{(x,y)\in\Q^2\text{ 在 }E\text{ 上}\}\cup\{O\}\)</span> 对加法封闭。</p>
+</div>
+<p>这是第 1 章“第二个交点自动有理”的三次版本：三根之和是有理数，减去两个有理根，第三个也有理。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（y² = x³ + 17）</span></div>
+<p>这条曲线上有许多整数点：<span class="math inline">\((-2,\pm3)\)</span>，<span class="math inline">\((-1,\pm4)\)</span>，<span class="math inline">\((2,\pm5)\)</span>，<span class="math inline">\((4,\pm9)\)</span>，<span class="math inline">\((8,\pm23)\)</span>，<span class="math inline">\((43,\pm282)\)</span>，<span class="math inline">\((52,\pm375)\)</span>，<span class="math inline">\((5234,\pm378661)\)</span>。（Nagell 证明这就是全部整数点。）</p>
+<p>取 <span class="math inline">\(P=(-2,3)\)</span>，<span class="math inline">\(Q=(-1,4)\)</span>：<span class="math inline">\(\lambda=\dfrac{4-3}{-1+2}=1\)</span>，<span class="math inline">\(x_3=1+2+1=4\)</span>，<span class="math inline">\(y_3=1\cdot(-2-4)-3=-9\)</span>。所以 <span class="math inline">\(P+Q=(4,-9)\)</span>。✓（<span class="math inline">\(4^3+17=81=9^2\)</span>）</p>
+<p><span class="math inline">\(2P\)</span>：<span class="math inline">\(\lambda=\dfrac{3\cdot4}{2\cdot3}=2\)</span>，<span class="math inline">\(x_3=4+4=8\)</span>，<span class="math inline">\(y_3=2(-2-8)-3=-23\)</span>。所以 <span class="math inline">\(2P=(8,-23)\)</span>。✓</p>
+<p>继续：<span class="math inline">\(3P=\big(\tfrac{19}{25},\tfrac{522}{125}\big)\)</span>，<span class="math inline">\(4P=\big(\tfrac{752}{529},-\tfrac{54239}{12167}\big)\)</span>，<span class="math inline">\(5P=\big(\tfrac{174598}{32761},\tfrac{76943337}{5929741}\big)\)</span>。分母的位数大约按 <span class="math inline">\(k^2\)</span> 增长：这就是第 2 章 2.5 节提到的“高度”。</p>
+</div>
+<div class="widget" data-wid="ch05-multiples"><div class="wcap">交互演示：在 y² = x³ + 17 上计算 P, 2P, 3P, …：看坐标的分子分母如何爆炸式增长<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s5-5">5.4 群律</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（椭圆曲线的群结构）</span></div>
+<p><span class="math inline">\(E(\Q)\)</span> 在弦切法加法下构成一个<strong>交换群</strong>（Abel 群）：</p>
+<ol type="1">
+<li>封闭：<span class="math inline">\(P+Q\in E(\Q)\)</span>；</li>
+<li>零元：<span class="math inline">\(P+O=P\)</span>；</li>
+<li>负元：<span class="math inline">\(P+(-P)=O\)</span>；</li>
+<li>交换律：<span class="math inline">\(P+Q=Q+P\)</span>（过 <span class="math inline">\(P,Q\)</span> 的直线与顺序无关）；</li>
+<li><strong>结合律</strong>：<span class="math inline">\((P+Q)+R=P+(Q+R)\)</span>。</li>
+</ol>
+</div>
+<p>前四条从定义立刻可见。结合律<strong>一点也不显然</strong>：它说的是两种完全不同的作图方法得到同一个点。证明方法有几种：</p>
+<ul>
+<li><strong>直接代数验证</strong>：把公式代进去展开。这是一个巨大但有限的多项式恒等式，计算机代数系统几秒钟就能验证，手算则要几页纸（还要分情况处理 <span class="math inline">\(P=Q\)</span> 等特殊情形）。</li>
+<li><strong>Cayley–Bacharach 定理</strong>：两条三次曲线的 9 个交点中，经过其中 8 个的任何三次曲线必然经过第 9 个。把它用在“三条直线之积”构成的两组三次曲线上即可。</li>
+<li><strong>Riemann–Roch 定理</strong>（现代方法）：把点 <span class="math inline">\(P\)</span> 对应到除子类 <span class="math inline">\([P]-[O]\)</span>，群律就是除子类群的加法，结合律自动成立。</li>
+</ul>
+<div class="box rem"><div class="bl">注<span class="bt">（形式化的视角）</span></div>
+<p>结合律是一个“人类觉得显然、计算机觉得困难”的例子。在 Lean 的 Mathlib 中，椭圆曲线群律的结合律起初就因为代数计算太大而难以直接证明；Angdinata 与 Xu（2023）给出了一个基于“理想类群”的初等证明并完成了形式化，绕开了暴力展开。这呼应了第 4 章：把点看成理想（或除子）后，结合律来自理想乘法的结合律。第 17 章会讲到，2026 年的完整形式化需要大量这类“基础设施”。</p>
+</div>
+<h2 id="s5-6">5.5 为什么叫“椭圆”：复数点与环面</h2>
+<p>椭圆曲线和椭圆的关系很间接。计算椭圆的周长会遇到积分 <span class="math display">\[\int\frac{dx}{\sqrt{x^3+ax+b}},\]</span> 这类积分叫<strong>椭圆积分</strong>。它的反函数就是 <strong>Weierstrass <span class="math inline">\(\wp\)</span> 函数</strong>，满足微分方程 <span class="math display">\[(\wp&#39;)^2=4\wp^3-g_2\wp-g_3.\]</span> 所以 <span class="math inline">\((x,y)=(\wp(z),\wp&#39;(z)/2)\)</span>（适当调整系数后）就是椭圆曲线上的点。</p>
+<p><span class="math inline">\(\wp\)</span> 是<strong>双周期</strong>的：存在两个在实数上线性无关的复数 <span class="math inline">\(\omega_1,\omega_2\)</span>，使 <span class="math inline">\(\wp(z+\omega_1)=\wp(z+\omega_2)=\wp(z)\)</span>。它们生成一个<strong>格</strong> <span class="math display">\[\Lambda=\Z\omega_1+\Z\omega_2\subset\C.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（复椭圆曲线是环面）</span></div>
+<p>映射 <span class="math inline">\(z\mapsto(\wp(z),\wp&#39;(z)/2)\)</span> 给出群同构 <span class="math display">\[\C/\Lambda\ \xrightarrow{\ \sim\ }\ E(\C).\]</span> 左边的加法是复数的普通加法（模 <span class="math inline">\(\Lambda\)</span>），右边是弦切法。</p>
+</div>
+<p><span class="math inline">\(\C/\Lambda\)</span> 是把平行四边形的对边粘起来，得到一个<strong>甜甜圈</strong>（环面）。所以椭圆曲线的复数点形如一个环面，弦切法在环面上就是“平移”。这立即解释了结合律（复数加法是结合的），也解释了 <span class="math inline">\(n\)</span> 倍点的结构：方程 <span class="math inline">\(nP=O\)</span> 在 <span class="math inline">\(\C/\Lambda\)</span> 中的解是 <span class="math inline">\(\frac{1}{n}\Lambda/\Lambda\)</span>，共 <span class="math inline">\(n^2\)</span> 个点，构成 <span class="math inline">\((\Z/n)^2\)</span>。这个事实是第 12 章 Galois 表示的出发点。</p>
+<figure>
+<svg viewBox="0 0 560 200" font-family="sans-serif" font-size="12">
+<g transform="translate(20,20)"><polygon points="0,150 160,150 220,40 60,40" fill="#eef4ff" stroke="#1d4ed8"/> <g fill="#1f2328"><circle cx="0" cy="150" r="3"/><circle cx="160" cy="150" r="3"/><circle cx="60" cy="40" r="3"/><circle cx="220" cy="40" r="3"/></g> <text x="-5" y="170">0</text><text x="150" y="170">ω₁</text><text x="45" y="32">ω₂</text> <g fill="#c2620c"><circle cx="53.3" cy="150" r="2.5"/><circle cx="106.7" cy="150" r="2.5"/><circle cx="20" cy="113.3" r="2.5"/><circle cx="73.3" cy="113.3" r="2.5"/><circle cx="126.7" cy="113.3" r="2.5"/><circle cx="40" cy="76.7" r="2.5"/><circle cx="93.3" cy="76.7" r="2.5"/><circle cx="146.7" cy="76.7" r="2.5"/></g> <text x="60" y="195" fill="#c2620c">橙点：3 等分点（3-挠点），共 9 个</text></g> <g transform="translate(330,100)"><ellipse cx="90" cy="0" rx="110" ry="50" fill="#eef4ff" stroke="#1d4ed8"/><path d="M50,0 Q90,22 130,0" fill="none" stroke="#1d4ed8"/><path d="M58,6 Q90,-14 122,6" fill="none" stroke="#1d4ed8"/><text x="40" y="75">对边粘合 → 环面</text></g> <text x="270" y="105" font-size="20" fill="#8a3b12">→</text>
+</svg>
+<figcaption>
+图 5.2　<span class="math inline">\(\C/\Lambda\)</span>：平行四边形对边粘合成环面。<span class="math inline">\(n\)</span> 等分点构成 <span class="math inline">\((\Z/n)^2\)</span>，共 <span class="math inline">\(n^2\)</span> 个。
+</figcaption>
+</figure>
+<p>格 <span class="math inline">\(\Lambda\)</span> 可以缩放和旋转成 <span class="math inline">\(\Z+\Z\tau\)</span> 的形式，其中 <span class="math inline">\(\tau=\omega_2/\omega_1\)</span> 在上半平面。不同的 <span class="math inline">\(\tau\)</span> 给出不同的椭圆曲线，而 <span class="math inline">\(\tau\)</span> 和 <span class="math inline">\(\gamma\tau=\frac{a\tau+b}{c\tau+d}\)</span>（<span class="math inline">\(\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z)\)</span>）给出<strong>同一条</strong>曲线（同一个格的不同基）。所以复椭圆曲线由“上半平面模 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>”中的一个点决定，这个点的坐标就是 <strong><span class="math inline">\(j\)</span> 不变量</strong> <span class="math display">\[j(E)=1728\cdot\frac{4a^3}{4a^3+27b^2}.\]</span> 上半平面和 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 正是第 8 章模形式的舞台。<strong>椭圆曲线和模形式从这里开始就是一体的两面</strong>，只是这种复解析的联系还不足以推出模性定理；模性定理要求的是<strong>算术</strong>上的联系（第 10 章）。</p>
+<h2 id="s5-7">5.6 Frey 型曲线</h2>
+<p>第 0 章的 Frey 曲线是 <span class="math inline">\(y^2=x(x-A)(x+B)\)</span>，其中 <span class="math inline">\(A=a^p\)</span>，<span class="math inline">\(B=b^p\)</span>，<span class="math inline">\(A+B=c^p\)</span>。它的右边已经分解好了，三个根是 <span class="math inline">\(0,A,-B\)</span>。对任何形如 <span class="math inline">\(y^2=(x-e_1)(x-e_2)(x-e_3)\)</span> 的曲线，判别式是 <span class="math display">\[\Delta=16\,(e_1-e_2)^2(e_2-e_3)^2(e_3-e_1)^2.\]</span> 代入 <span class="math inline">\(e_1=0,e_2=A,e_3=-B\)</span>： <span class="math display">\[\Delta=16\,A^2B^2(A+B)^2.\]</span></p>
+<p>对 Frey 曲线，<span class="math inline">\(\Delta=16\,a^{2p}b^{2p}c^{2p}=16\,(abc)^{2p}\)</span>。<strong>除了 16 以外，判别式是一个完美的 <span class="math inline">\(2p\)</span> 次方</strong>。正常的椭圆曲线判别式不会长这样。Frey 的直觉就是：这样的曲线太“怪”了，不可能存在。第 13 章会把这个直觉变成定理。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>用一组“假”数据感受一下：<span class="math inline">\(A=1\)</span>，<span class="math inline">\(B=8\)</span>，<span class="math inline">\(A+B=9\)</span>（<span class="math inline">\(1+2^3=3^2\)</span>，虽然不是 <span class="math inline">\(p\)</span> 次方的关系）。曲线 <span class="math inline">\(y^2=x(x-1)(x+8)\)</span>，<span class="math inline">\(\Delta=16\cdot1\cdot64\cdot81=82944\)</span>。</p>
+</div>
+<p>另一个重要的事实：Frey 曲线的 2-挠点 <span class="math inline">\((0,0)\)</span>、<span class="math inline">\((A,0)\)</span>、<span class="math inline">\((-B,0)\)</span> 都是有理点（<span class="math inline">\(y=0\)</span> 的点满足 <span class="math inline">\(2P=O\)</span>，因为切线竖直）。这个“满 2-挠”的性质在第 7 章 Mazur 定理和第 13 章 Ribet 定理中都很关键。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】弦切法和群律是 Frey 曲线、Galois 表示、Tate 模的全部基础。第 12 章的 <span class="math inline">\(\rho_{E,p}\)</span> 就是 Galois 群在 <span class="math inline">\(p\)</span>-挠点群 <span class="math inline">\(E[p]\cong(\Z/p)^2\)</span> 上的作用。</li>
+<li>【标准】<span class="math inline">\(E(\C)\cong\C/\Lambda\)</span> 和 <span class="math inline">\(j\)</span> 不变量把椭圆曲线带到上半平面，是第 8 章的入口。姊妹教程第 22 章从同一个上半平面出发讲模形式。</li>
+<li>【标准】Frey 曲线判别式 <span class="math inline">\(16(abc)^{2p}\)</span> 是第 13 章计算“导子”和“降水平”时的核心数据。</li>
+<li>【标准】Mathlib 中的 <code>WeierstrassCurve</code>、<code>EllipticCurve</code> 及其点群（<code>WeierstrassCurve.Affine.Point</code>）提供了这些定义；群律的结合律证明见上面 5.4 节的注。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>椭圆曲线：<span class="math inline">\(y^2=x^3+ax+b\)</span>，<span class="math inline">\(\Delta=-16(4a^3+27b^2)\neq0\)</span>，加上无穷远点 <span class="math inline">\(O\)</span>。</li>
+<li>弦切法：三点共线 ⇒ <span class="math inline">\(P+Q+R=O\)</span>；公式 <span class="math inline">\(x_3=\lambda^2-x_1-x_2\)</span>，<span class="math inline">\(y_3=\lambda(x_1-x_3)-y_1\)</span>。</li>
+<li><span class="math inline">\(E(\Q)\)</span> 是交换群；结合律不显然，有代数、几何、除子三种证明。</li>
+<li><span class="math inline">\(E(\C)\cong\C/\Lambda\)</span> 是环面；<span class="math inline">\(n\)</span>-挠点构成 <span class="math inline">\((\Z/n)^2\)</span>；<span class="math inline">\(j\)</span> 不变量把曲线放到上半平面模 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span>。</li>
+<li>Frey 型曲线 <span class="math inline">\(y^2=x(x-A)(x+B)\)</span> 的判别式是 <span class="math inline">\(16A^2B^2(A+B)^2\)</span>；Frey 曲线的判别式几乎是完美的 <span class="math inline">\(2p\)</span> 次方。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>计算 <span class="math inline">\(y^2=x^3-x\)</span>、<span class="math inline">\(y^2=x^3+17\)</span> 的判别式，验证表中的数值。</li>
+<li>证明 <span class="math inline">\(y^2=x^3+ax+b\)</span> 上 <span class="math inline">\(y=0\)</span> 的点 <span class="math inline">\(P\)</span> 满足 <span class="math inline">\(2P=O\)</span>。</li>
+<li>在 <span class="math inline">\(y^2=x^3+17\)</span> 上计算 <span class="math inline">\((2,5)+(4,9)\)</span> 和 <span class="math inline">\((-1,4)+(2,5)\)</span>。</li>
+<li>在 <span class="math inline">\(y^2=x^3+17\)</span> 上，<span class="math inline">\(P=(-2,3)\)</span>，验证 <span class="math inline">\(3P=\big(\tfrac{19}{25},\tfrac{522}{125}\big)\)</span>。</li>
+<li>在同余数曲线 <span class="math inline">\(y^2=x^3-36x\)</span> 上，<span class="math inline">\(P=(-3,9)\)</span>。计算 <span class="math inline">\(2P\)</span>，并由第 2 章 2.4 节的对应找出一个新的面积为 6 的有理直角三角形。</li>
+<li>证明 <span class="math inline">\(y^2=(x-e_1)(x-e_2)(x-e_3)\)</span> 的判别式是 <span class="math inline">\(16\prod_{i&lt;j}(e_i-e_j)^2\)</span>。（提示：展开成短形式需要先平移 <span class="math inline">\(x\)</span>；或者直接用“判别式 = 根差平方积”的定义。）</li>
+<li>★ 用计算机代数（或耐心）验证一组具体数值的结合律：在 <span class="math inline">\(y^2=x^3+17\)</span> 上取 <span class="math inline">\(P=(-2,3)\)</span>，<span class="math inline">\(Q=(-1,4)\)</span>，<span class="math inline">\(R=(2,5)\)</span>，计算 <span class="math inline">\((P+Q)+R\)</span> 与 <span class="math inline">\(P+(Q+R)\)</span>。</li>
+<li>★ 对 <span class="math inline">\(y^2=x^3+ax+b\)</span> 计算 <span class="math inline">\(j\)</span> 不变量，证明 <span class="math inline">\(y^2=x^3-x\)</span> 的 <span class="math inline">\(j=1728\)</span>，<span class="math inline">\(y^2=x^3+17\)</span> 的 <span class="math inline">\(j=0\)</span>。</li>
+</ol>
+</div>
+<h2 id="s5-8">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(y^2=x^3-x\)</span>：<span class="math inline">\(a=-1,b=0\)</span>，<span class="math inline">\(\Delta=-16(-4)=64\)</span>。<span class="math inline">\(y^2=x^3+17\)</span>：<span class="math inline">\(\Delta=-16\cdot27\cdot289=-124848\)</span>。</li>
+<li>切线斜率 <span class="math inline">\(\lambda=(3x^2+a)/(2y)\)</span> 的分母为 0，切线竖直，第三个交点是 <span class="math inline">\(O\)</span>，所以 <span class="math inline">\(P+P=-O=O\)</span>。</li>
+<li><span class="math inline">\((2,5)+(4,9)\)</span>：<span class="math inline">\(\lambda=2\)</span>，<span class="math inline">\(x_3=4-6=-2\)</span>，<span class="math inline">\(y_3=2(2+2)-5=3\)</span>，得 <span class="math inline">\((-2,3)\)</span>。<span class="math inline">\((-1,4)+(2,5)\)</span>：<span class="math inline">\(\lambda=1/3\)</span>，<span class="math inline">\(x_3=1/9-1=-8/9\)</span>，<span class="math inline">\(y_3=\tfrac13(-1+\tfrac89)-4=-\tfrac{109}{27}\)</span>，得 <span class="math inline">\(\big(-\tfrac89,-\tfrac{109}{27}\big)\)</span>。验证：<span class="math inline">\(-\tfrac{512}{729}+17=\tfrac{11881}{729}=\big(\tfrac{109}{27}\big)^2\)</span>。</li>
+<li><span class="math inline">\(3P=2P+P=(8,-23)+(-2,3)\)</span>：<span class="math inline">\(\lambda=\tfrac{3+23}{-10}=-\tfrac{13}{5}\)</span>，<span class="math inline">\(x_3=\tfrac{169}{25}-6=\tfrac{19}{25}\)</span>，<span class="math inline">\(y_3=-\tfrac{13}5(8-\tfrac{19}{25})+23=\tfrac{522}{125}\)</span>。</li>
+<li><span class="math inline">\(\lambda=\tfrac{27-36}{18}=-\tfrac12\)</span>，<span class="math inline">\(x_3=\tfrac14+6=\tfrac{25}4\)</span>，<span class="math inline">\(y_3=-\tfrac12(-3-\tfrac{25}4)-9=-\tfrac{35}8\)</span>。<span class="math inline">\(2P=(\tfrac{25}4,-\tfrac{35}8)\)</span>，这正是 2.4 节中由 <span class="math inline">\((3,4,5)\)</span> 得到的点。由它还原的三角形就是 <span class="math inline">\((3,4,5)\)</span>；要得到新三角形，需再算 <span class="math inline">\(3P\)</span> 或 <span class="math inline">\(P+(12,36)\)</span> 等。</li>
+<li>判别式 <span class="math inline">\(=\prod_{i&lt;j}(e_i-e_j)^2\)</span> 乘以约定的常数 16。</li>
+<li>两者都等于同一点（用 5.3 节公式依次计算即可；答案是 <span class="math inline">\((P+Q)+R=(4,-9)+(2,5)\)</span>，<span class="math inline">\(\lambda=-7\)</span>，<span class="math inline">\(x=49-6=43\)</span>，<span class="math inline">\(y=-7(4-43)+9=282\)</span>，即 <span class="math inline">\((43,282)\)</span>）。</li>
+<li><span class="math inline">\(y^2=x^3-x\)</span>：<span class="math inline">\(a=-1\)</span>，<span class="math inline">\(j=1728\cdot\frac{-4}{-4}=1728\)</span>。<span class="math inline">\(y^2=x^3+17\)</span>：<span class="math inline">\(a=0\)</span>，<span class="math inline">\(j=0\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch04.html">← 第 4 章 Kummer、理想与正则素数</a><span></span><a href="ch06.html">第 6 章 模 p 约化、点数 a_p 与 Hasse 界 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch05.js"></script><script>GRHW.mountAll()</script></body></html>

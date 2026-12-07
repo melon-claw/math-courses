@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从高中数学出发：黎曼猜想、费马大定理、后量子密码与 Lean</title>
+<style>
+body{margin:0;font:16px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#222;background:#faf8f3}
+main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:1.9em;margin:.2em 0}.lead{color:#555;margin-bottom:2em}
+h2{font-size:1.15em;margin:2.2em 0 .8em;color:#7a4a00;border-bottom:1px solid #e3d9c6;padding-bottom:.3em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #e6dfd1;border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 .3em;font-size:1.05em}.card p{margin:0 0 .6em;color:#555;font-size:.93em}
+.card a{color:#a0520a;text-decoration:none;margin-right:1em;font-size:.93em}.card a:hover{text-decoration:underline}
+footer{margin-top:3em;color:#888;font-size:.85em}
+</style></head><body><main>
+<h1>从高中数学出发</h1>
+<p class="lead">一组中文数学讲义与交互网页：从高中数学讲到 Alpöge–Claude 的广义黎曼猜想证明、Wiles 的费马大定理证明、后量子密码，以及读懂这些机器证明所需的 Lean 4。每本书都有可拖动、可点击的网页版和可打印的 PDF。</p>
+
+<h2>教程（网页 + PDF）</h2>
+<div class="grid">
+<div class="card"><h3>从高中数学到 GRH</h3><p>30 章，读懂广义黎曼猜想证明所需的全部前置知识，对照 grh-lean 的 Lean 代码。</p><a href="grh/">网页版</a><a href="pdf/grh-from-high-school.pdf">PDF</a></div>
+<div class="card"><h3>从高中数学到费马大定理</h3><p>19 章，从勾股数到 Ribet、R = T 和 2026 年的 Lean 形式化。</p><a href="flt/">网页版</a><a href="pdf/flt-from-high-school.pdf">PDF</a></div>
+<div class="card"><h3>Lean 4 入门：从零读懂 grh-lean</h3><p>14 章，每段代码都用真实的 Lean 4.35 + Mathlib 编译过，附逐行证明状态。</p><a href="lean/">网页版</a><a href="pdf/lean4-intro.pdf">PDF</a></div>
+<div class="card"><h3>从高中数学到后量子密码</h3><p>四册：模运算与 Shor 算法；格、LWE 与 NIST 标准；Anthropic 的格算法论文；256 位椭圆曲线。</p><a href="pqc/">黑板课网页</a><a href="pdf/pqc-1.pdf">第一册</a><a href="pdf/pqc-2.pdf">第二册</a><a href="pdf/pqc-3.pdf">第三册</a><a href="pdf/pqc-4-ecc.pdf">第四册</a></div>
+</div>
+
+<h2>单页讲解</h2>
+<div class="grid">
+<div class="card"><h3>黎曼零点黑板课</h3><p>高中版的 ζ 函数、解析延拓、零点与素数，每个公式都能拖动。</p><a href="riemann/">打开</a></div>
+<div class="card"><h3>GRH 证明逐章导读</h3><p>把 B 站五小时讲解视频的每一节对应到 grh-lean 的文件和定理。</p><a href="grh-lean-guide/">打开</a></div>
+<div class="card"><h3>费马大定理证明的故事</h3><p>1637 年的页边批注、1993 年的漏洞、审稿与修补，以及之后三十年。</p><a href="fermat-story/">打开</a></div>
+<div class="card"><h3>TLA+ 入门</h3><p>用模型检查找出并发 bug，再和 Lean 对照。所有规约都用 TLC 真跑过。</p><a href="tla/">打开</a></div>
+</div>
+
+<footer>内容写于 2026 年 12 月，由 Claude 撰写。源文件与构建脚本见 GitHub 仓库。文中标【推断】的地方是作者的理解，可能有误；欢迎在仓库里提 issue 指正。</footer>
+</main></body></html>

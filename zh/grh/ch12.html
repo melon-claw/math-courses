@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 12 章 有限交换群的特征与正交关系 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="cur" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 12 章</div><h1>有限交换群的特征与正交关系</h1></div><nav class="ltoc"><a href="#s12-1">12.1 从单位根到特征</a><a href="#s12-5">12.2 对偶群：循环群、直积与 <span class="math inline">\(|\widehat G|=|G|\)</span></a><a href="#s12-9">12.3 特征分离点</a><a href="#s12-10">12.4 两条正交关系</a><a href="#s12-14">12.5 有限 Fourier 分析</a><a href="#s12-17">12.6 用特征筛出一个元素</a><a href="#s12-20">12.7 Dirichlet 特征</a><a href="#s12-25">12.8 模 3、4、5、7、8 的全部特征表</a><a href="#s12-26">12.9 把特征提升到更大的钟面：诱导、导子与本原特征</a><a href="#s12-32">12.10 Gauss 和</a><a href="#s12-37">小结</a><a href="#s12-38">习题</a><a href="#s12-39">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>掌握有限交换群 <span class="math inline">\(G\)</span> 的<strong>特征</strong>（同态 <span class="math inline">\(G\to\C^\times\)</span>）与<strong>对偶群</strong> <span class="math inline">\(\widehat G\)</span>：会写出循环群、直积的全部特征，理解 <span class="math inline">\(|\widehat G|=|G|\)</span>。</li>
+<li>完整证明两条<strong>正交关系</strong>，并把它们看成“特征表是一个（缩放的）酉矩阵”；会做有限群上的 <strong>Fourier 展开</strong>，知道 Plancherel 等式。</li>
+<li>会用特征“筛出”一个剩余类：<span class="math inline">\(\mathbf 1_{n\equiv a}=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\chi(n)\)</span>，并由此把 <span class="math inline">\(\psi(x;q,a)\)</span> 写成各个 <span class="math inline">\(\psi(x,\chi)\)</span> 的组合。</li>
+<li>弄清 <strong>Dirichlet 特征</strong>的两种定义及其等价性，熟悉主特征、实特征与复特征、奇偶性，能写出模 <span class="math inline">\(3,4,5,7,8\)</span> 的全部特征表。</li>
+<li>理解特征的<strong>提升</strong>（诱导）、<strong>导子</strong>与<strong>本原特征</strong>，以及 <strong>Gauss 和</strong> <span class="math inline">\(\tau(\chi)\)</span> 和 <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>。</li>
+</ol>
+<p>前置：第 4 章（复数、欧拉公式、4.6 节单位根求和）；第 6 章（群、同态、Lagrange 定理、原根、中国剩余定理、6.8 节结构定理、6.9 节特征预告）。第 7 章的 Legendre 符号会作为例子出现。</p>
+</div>
+<p>为什么 GRH 需要这一章？GRH 说的是：对<strong>每一个</strong> Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 没有零点。<code>grh-lean</code> 的最终定理 <code>grh</code> 正是这句话【代码】。“每一个 <span class="math inline">\(\chi\)</span>”到底指哪些函数？一共有多少个？为什么要对所有 <span class="math inline">\(\chi\)</span> 一起研究，而不是只研究一个？这些问题的答案都在本章。具体地说，证明会在三个地方用到本章的工具。第一，单侧判据（第 14 章）研究的素数和只取 <span class="math inline">\(n\equiv1\pmod{q_0}\)</span> 的项，把这个同余条件变成可以用 <span class="math inline">\(L\)</span> 函数处理的东西，靠的是 12.6 节的“特征筛子”，它把一个剩余类写成全部模 <span class="math inline">\(q_0\)</span> 特征的平均（GRH 教程 1.5 节式 (5)）。第二，<code>grh</code> 的证明把单侧判据用于“由 <span class="math inline">\(\chi\)</span> 诱导的模 <span class="math inline">\(q_0=18480\,q\)</span> 的特征”，即把任意模 <span class="math inline">\(q\)</span> 的特征“提升”到模 <span class="math inline">\(q_0\)</span>（12.9 节）【代码】；而判据本身对模 <span class="math inline">\(q_0\)</span> 的全部特征一起论证（12.6 节末）。第三，<span class="math inline">\(L\)</span> 函数的函数方程（第 10 章预告、第 13 章）只对<strong>本原</strong>特征干净，其中的常数由 <strong>Gauss 和</strong>给出（12.9、12.10 节）。GRH 教程第 1 章把这些都当作已知，本章负责把它们一一讲透。</p>
+<h2 id="s12-1">12.1 从单位根到特征</h2>
+<h3 id="s12-2">两个已经见过的例子</h3>
+<p>第 4 章 4.6 节的单位根求和公式说：设 <span class="math inline">\(\zeta=e^{2\pi i/n}\)</span>，则 <span class="math display">\[\sum_{k=0}^{n-1}\zeta^{jk}=\begin{cases}n,&amp; n\mid j,\\0,&amp;n\nmid j.\end{cases}\]</span> 那里的 link 盒子已经点破：对固定的 <span class="math inline">\(j\)</span>，函数 <span class="math inline">\(m\mapsto\zeta^{jm}\)</span> 把模 <span class="math inline">\(n\)</span> 的<strong>加法</strong>变成复数的<strong>乘法</strong>，<span class="math inline">\(\zeta^{j(a+b)}=\zeta^{ja}\zeta^{jb}\)</span>。第 6 章 6.9 节又在模 <span class="math inline">\(5\)</span> 的<strong>乘法</strong>群上写出了四个函数 <span class="math inline">\(\chi_0,\chi_1,\chi_2,\chi_3\)</span>，它们把模 <span class="math inline">\(5\)</span> 的乘法变成复数的乘法。第 7 章的 Legendre 符号 <span class="math inline">\(a\mapsto\left(\frac ap\right)\)</span> 也是这样一个函数（7.3 节的推论）。</p>
+<p>这三个例子有一个共同的骨架：一个有限交换群，一个从它到非零复数的映射，映射把群运算变成乘法。本章就研究这个骨架。</p>
+<h3 id="s12-3">定义</h3>
+<p>本章的群都是<strong>有限交换群</strong>，运算写成乘法，单位元记作 <span class="math inline">\(e\)</span>，元素个数（阶）记作 <span class="math inline">\(|G|\)</span>。非零复数在乘法下成群，记作 <span class="math inline">\(\C^\times\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（特征）</span></div>
+<p>有限交换群 <span class="math inline">\(G\)</span> 的一个<strong>特征</strong>（character）是一个群同态 <span class="math inline">\(\chi:G\to\C^\times\)</span>，即对一切 <span class="math inline">\(g,h\in G\)</span>， <span class="math display">\[\chi(gh)=\chi(g)\chi(h).\]</span> 恒等于 <span class="math inline">\(1\)</span> 的特征叫<strong>平凡特征</strong>（trivial character），记作 <span class="math inline">\(\chi_0\)</span> 或 <span class="math inline">\(\mathbf 1\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（特征的基本性质）</span></div>
+<p>设 <span class="math inline">\(\chi\)</span> 是 <span class="math inline">\(G\)</span> 的特征，<span class="math inline">\(n=|G|\)</span>。则</p>
+<ol type="1">
+<li><span class="math inline">\(\chi(e)=1\)</span>，<span class="math inline">\(\chi(g^{-1})=\chi(g)^{-1}\)</span>；</li>
+<li><span class="math inline">\(\chi(g)^n=1\)</span>，所以每个 <span class="math inline">\(\chi(g)\)</span> 都是 <span class="math inline">\(n\)</span> 次单位根，<span class="math inline">\(|\chi(g)|=1\)</span>；更精确地，<span class="math inline">\(\chi(g)\)</span> 是 <span class="math inline">\(\operatorname{ord}(g)\)</span> 次单位根；</li>
+<li><span class="math inline">\(\chi(g^{-1})=\overline{\chi(g)}\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>(1)</strong> 是同态的一般性质（第 6 章 6.5 节）。(2) 由 Lagrange 定理的推论 <span class="math inline">\(g^n=e\)</span>（第 6 章 6.4 节），得 <span class="math inline">\(\chi(g)^n=\chi(g^n)=\chi(e)=1\)</span>；同理 <span class="math inline">\(\chi(g)^{\operatorname{ord}g}=1\)</span>。<span class="math inline">\(n\)</span> 次单位根的模为 <span class="math inline">\(1\)</span>（第 4 章 4.6 节）。(3) 对模为 <span class="math inline">\(1\)</span> 的复数 <span class="math inline">\(z\)</span>，<span class="math inline">\(z\bar z=|z|^2=1\)</span>，所以 <span class="math inline">\(z^{-1}=\bar z\)</span>。于是 <span class="math inline">\(\chi(g^{-1})=\chi(g)^{-1}=\overline{\chi(g)}\)</span>。</p>
+</div>
+<p>性质 3 在计算里用得最多：<strong>特征的倒数就是它的共轭</strong>。所以凡是要“除以 <span class="math inline">\(\chi(a)\)</span>”的地方，都可以改成“乘以 <span class="math inline">\(\overline{\chi(a)}\)</span>”，这是后面所有公式里那根横线的来历。</p>
+<h3 id="s12-4">对偶群</h3>
+<p>两个特征可以逐点相乘：<span class="math inline">\((\chi\psi)(g)=\chi(g)\psi(g)\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（对偶群）</span></div>
+<p><span class="math inline">\(G\)</span> 的全体特征在逐点乘法下构成一个有限交换群，称为 <span class="math inline">\(G\)</span> 的<strong>对偶群</strong>（dual group），记作 <span class="math inline">\(\widehat G\)</span>。它的单位元是平凡特征 <span class="math inline">\(\chi_0\)</span>，<span class="math inline">\(\chi\)</span> 的逆元是共轭特征 <span class="math inline">\(\overline\chi\)</span>（<span class="math inline">\(\overline\chi(g)=\overline{\chi(g)}\)</span>）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(\chi\psi\)</span> 仍是同态：<span class="math inline">\((\chi\psi)(gh)=\chi(g)\chi(h)\psi(g)\psi(h)=(\chi\psi)(g)\,(\chi\psi)(h)\)</span>，这里用了复数乘法的交换律。结合律、交换律从复数乘法继承。<span class="math inline">\(\chi\chi_0=\chi\)</span>。<span class="math inline">\(\overline\chi\)</span> 是同态（共轭保持乘法），且 <span class="math inline">\(\chi(g)\overline{\chi(g)}=|\chi(g)|^2=1\)</span>，所以 <span class="math inline">\(\chi\overline\chi=\chi_0\)</span>。有限性：每个 <span class="math inline">\(\chi(g)\)</span> 只能取 <span class="math inline">\(|G|\)</span> 个 <span class="math inline">\(|G|\)</span> 次单位根之一，所以从 <span class="math inline">\(G\)</span> 到这些值的映射至多 <span class="math inline">\(|G|^{|G|}\)</span> 个，<span class="math inline">\(\widehat G\)</span> 是有限集。</p>
+</div>
+<p>“有限”这个上界非常粗。下一节会看到 <span class="math inline">\(\widehat G\)</span> 的元素个数恰好等于 <span class="math inline">\(|G|\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（最小的例子）</span></div>
+<ul>
+<li><span class="math inline">\(G=\{e\}\)</span>：只有平凡特征，<span class="math inline">\(\widehat G=\{\chi_0\}\)</span>。</li>
+<li><span class="math inline">\(G=\{1,-1\}\)</span>（乘法）：<span class="math inline">\(\chi(-1)^2=\chi(1)=1\)</span>，所以 <span class="math inline">\(\chi(-1)=\pm1\)</span>，共两个特征：平凡特征与恒等映射 <span class="math inline">\(\chi(\pm1)=\pm1\)</span>。</li>
+<li><span class="math inline">\(G=\Z/n\Z\)</span>（加法）：第 4 章的 <span class="math inline">\(\chi_j(m)=\zeta_n^{jm}\)</span>，<span class="math inline">\(j=0,1,\dots,n-1\)</span>。注意这里群运算是加法，所以同态条件写作 <span class="math inline">\(\chi(a+b)=\chi(a)\chi(b)\)</span>。</li>
+</ul>
+</div>
+<h2 id="s12-5">12.2 对偶群：循环群、直积与 <span class="math inline">\(|\widehat G|=|G|\)</span></h2>
+<h3 id="s12-6">循环群</h3>
+<p>第 6 章 6.9 节已经做过这件事，这里用对偶群的语言再说一遍。设 <span class="math inline">\(C_n=\langle g\rangle\)</span> 是 <span class="math inline">\(n\)</span> 阶循环群。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（循环群的特征）</span></div>
+<p><span class="math inline">\(C_n\)</span> 恰有 <span class="math inline">\(n\)</span> 个特征。取定 <span class="math inline">\(\zeta_n=e^{2\pi i/n}\)</span>，对 <span class="math inline">\(j=0,1,\dots,n-1\)</span> 令 <span class="math display">\[\chi_j(g^k)=\zeta_n^{jk}.\]</span> 则 <span class="math inline">\(\chi_0,\dots,\chi_{n-1}\)</span> 就是全部特征，且 <span class="math inline">\(\chi_j\chi_l=\chi_{j+l}\)</span>（下标模 <span class="math inline">\(n\)</span>）。因此 <span class="math inline">\(j\mapsto\chi_j\)</span> 是同构 <span class="math inline">\(\Z/n\Z\to\widehat{C_n}\)</span>，<span class="math inline">\(\widehat{C_n}\cong C_n\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>任一特征 <span class="math inline">\(\chi\)</span> 由 <span class="math inline">\(\chi(g)\)</span> 决定（<span class="math inline">\(\chi(g^k)=\chi(g)^k\)</span>），而 <span class="math inline">\(\chi(g)^n=1\)</span>，所以 <span class="math inline">\(\chi(g)=\zeta_n^j\)</span> 对某个 <span class="math inline">\(j\in\{0,\dots,n-1\}\)</span>，即 <span class="math inline">\(\chi=\chi_j\)</span>。反过来，<span class="math inline">\(\chi_j\)</span> 定义良好：若 <span class="math inline">\(g^k=g^l\)</span>，则 <span class="math inline">\(n\mid k-l\)</span>，于是 <span class="math inline">\(\zeta_n^{jk}=\zeta_n^{jl}\)</span>；它显然保持乘法。不同的 <span class="math inline">\(j\)</span> 给出不同的 <span class="math inline">\(\chi_j(g)\)</span>，所以恰好 <span class="math inline">\(n\)</span> 个。最后 <span class="math inline">\(\chi_j(g^k)\chi_l(g^k)=\zeta_n^{(j+l)k}=\chi_{j+l}(g^k)\)</span>。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（同构 Ĉₙ ≅ Cₙ 不是“天然”的）</span></div>
+<p>上面的同构依赖两个选择：生成元 <span class="math inline">\(g\)</span> 和本原单位根 <span class="math inline">\(\zeta_n\)</span>。如果改用生成元 <span class="math inline">\(g^u\)</span>（<span class="math inline">\(\gcd(u,n)=1\)</span>），同一个特征的“编号” <span class="math inline">\(j\)</span> 就会变成另一个数。所以我们只说 <span class="math inline">\(\widehat G\)</span> 与 <span class="math inline">\(G\)</span> <strong>同构</strong>，而不说某个具体的对应是“标准”的。数学上称之为<strong>非典范同构</strong>（non-canonical isomorphism）。与之相对，12.3 节末尾会看到 <span class="math inline">\(G\)</span> 与 <span class="math inline">\(\widehat{\widehat G}\)</span> 之间有一个不需要任何选择的典范同构。</p>
+</div>
+<h3 id="s12-7">直积</h3>
+<p>第 6 章 6.5 节定义了直积 <span class="math inline">\(G\times H\)</span>。它的特征可以由两个因子的特征拼出来。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（直积的特征）</span></div>
+<p>设 <span class="math inline">\(G,H\)</span> 是有限交换群。对 <span class="math inline">\(\chi_1\in\widehat G\)</span>，<span class="math inline">\(\chi_2\in\widehat H\)</span>，令 <span class="math inline">\((\chi_1\otimes\chi_2)(g,h)=\chi_1(g)\chi_2(h)\)</span>。则 <span class="math inline">\(\chi_1\otimes\chi_2\)</span> 是 <span class="math inline">\(G\times H\)</span> 的特征，而且 <span class="math inline">\(G\times H\)</span> 的每个特征都唯一地写成这种形式。于是 <span class="math display">\[\widehat{G\times H}\cong\widehat G\times\widehat H,\qquad |\widehat{G\times H}|=|\widehat G|\cdot|\widehat H|.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>同态性：<span class="math inline">\((\chi_1\otimes\chi_2)\big((g,h)(g&#39;,h&#39;)\big)=\chi_1(gg&#39;)\chi_2(hh&#39;)=\chi_1(g)\chi_2(h)\cdot\chi_1(g&#39;)\chi_2(h&#39;)\)</span>。反过来，设 <span class="math inline">\(\chi\)</span> 是 <span class="math inline">\(G\times H\)</span> 的特征，令 <span class="math inline">\(\chi_1(g)=\chi(g,e)\)</span>，<span class="math inline">\(\chi_2(h)=\chi(e,h)\)</span>，它们分别是 <span class="math inline">\(G\)</span>、<span class="math inline">\(H\)</span> 的特征，而且由 <span class="math inline">\((g,h)=(g,e)(e,h)\)</span> 得 <span class="math inline">\(\chi(g,h)=\chi_1(g)\chi_2(h)\)</span>。唯一性：若 <span class="math inline">\(\chi_1\otimes\chi_2=\chi_1&#39;\otimes\chi_2&#39;\)</span>，代入 <span class="math inline">\((g,e)\)</span> 得 <span class="math inline">\(\chi_1=\chi_1&#39;\)</span>，代入 <span class="math inline">\((e,h)\)</span> 得 <span class="math inline">\(\chi_2=\chi_2&#39;\)</span>。映射 <span class="math inline">\((\chi_1,\chi_2)\mapsto\chi_1\otimes\chi_2\)</span> 保持乘法，所以是同构。</p>
+</div>
+<h3 id="s12-8">特征的个数等于群的阶</h3>
+<p>把两件事拼起来。第 6 章 6.8 节的结构定理说：每个有限交换群都同构于循环群的直积 <span class="math display">\[G\cong C_{d_1}\times C_{d_2}\times\cdots\times C_{d_r}.\]</span> 同构的群有“同样的”特征（若 <span class="math inline">\(\Phi:G\to G&#39;\)</span> 是同构，<span class="math inline">\(\chi\mapsto\chi\circ\Phi\)</span> 是 <span class="math inline">\(\widehat{G&#39;}\)</span> 到 <span class="math inline">\(\widehat G\)</span> 的一一对应），所以只需数直积的特征。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（|Ĝ| = |G|）</span></div>
+<p>对每个有限交换群 <span class="math inline">\(G\)</span>，<span class="math inline">\(\widehat G\cong G\)</span>（非典范），特别地 <span class="math inline">\(|\widehat G|=|G|\)</span>。具体地，若 <span class="math inline">\(G\cong C_{d_1}\times\cdots\times C_{d_r}\)</span>，<span class="math inline">\(g_i\)</span> 是第 <span class="math inline">\(i\)</span> 个因子的生成元，则 <span class="math inline">\(G\)</span> 的特征与指数组 <span class="math inline">\((j_1,\dots,j_r)\)</span>（<span class="math inline">\(0\le j_i&lt;d_i\)</span>）一一对应： <span class="math display">\[\chi_{(j_1,\dots,j_r)}\big(g_1^{k_1}\cdots g_r^{k_r}\big)=\zeta_{d_1}^{j_1k_1}\cdots\zeta_{d_r}^{j_rk_r}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>反复用直积定理和循环群定理：<span class="math inline">\(\widehat G\cong\widehat{C_{d_1}}\times\cdots\times\widehat{C_{d_r}}\cong C_{d_1}\times\cdots\times C_{d_r}\cong G\)</span>。个数是 <span class="math inline">\(d_1\cdots d_r=|G|\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（(ℤ/8ℤ)ˣ 与 (ℤ/15ℤ)ˣ）</span></div>
+<ul>
+<li><span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}\cong C_2\times C_2\)</span>，取生成元 <span class="math inline">\(-1\equiv7\)</span> 与 <span class="math inline">\(5\)</span>（第 6 章 6.7 节：每个奇数模 <span class="math inline">\(8\)</span> 唯一地写成 <span class="math inline">\(\pm5^j\)</span>）。特征由 <span class="math inline">\(\chi(7),\chi(5)\in\{\pm1\}\)</span> 决定，共 <span class="math inline">\(4\)</span> 个，全部取实值。第 6 章习题 10 已经把它们列出来了，12.8 节会给它们起名字。</li>
+<li><span class="math inline">\((\Z/15\Z)^\times\cong(\Z/3\Z)^\times\times(\Z/5\Z)^\times\cong C_2\times C_4\)</span>。特征由“模 <span class="math inline">\(3\)</span> 的部分”上的 <span class="math inline">\(\pm1\)</span> 和“模 <span class="math inline">\(5\)</span> 的部分”上的 <span class="math inline">\(1,i,-1,-i\)</span> 拼成，共 <span class="math inline">\(2\times4=8=\varphi(15)\)</span> 个。</li>
+</ul>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（特征就是“读坐标再转圈”）</span></div>
+<p>把 <span class="math inline">\(G\)</span> 的元素写成“坐标” <span class="math inline">\((k_1,\dots,k_r)\)</span>，<span class="math inline">\(k_i\)</span> 是模 <span class="math inline">\(d_i\)</span> 的整数。一个特征先把每个坐标 <span class="math inline">\(k_i\)</span> 乘以一个固定的“频率” <span class="math inline">\(j_i\)</span>，再把 <span class="math inline">\(\frac{j_1k_1}{d_1}+\cdots+\frac{j_rk_r}{d_r}\)</span> 当作“转了几圈”，输出单位圆上对应的点。频率组 <span class="math inline">\((j_1,\dots,j_r)\)</span> 有 <span class="math inline">\(d_1\cdots d_r\)</span> 种选法，这就是特征的个数。这和物理里“平面波 <span class="math inline">\(e^{i\langle k,x\rangle}\)</span> 由波矢 <span class="math inline">\(k\)</span> 决定”是同一个图像，只是空间换成了有限的“格点环面”。</p>
+</div>
+<h2 id="s12-9">12.3 特征分离点</h2>
+<p>证明第二条正交关系需要一个看起来很朴素的事实。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（特征分离点）</span></div>
+<p>设 <span class="math inline">\(G\)</span> 是有限交换群，<span class="math inline">\(g\in G\)</span>，<span class="math inline">\(g\ne e\)</span>。则存在特征 <span class="math inline">\(\chi\in\widehat G\)</span> 使 <span class="math inline">\(\chi(g)\ne1\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>用结构定理把 <span class="math inline">\(G\)</span> 等同于 <span class="math inline">\(C_{d_1}\times\cdots\times C_{d_r}\)</span>（同构把 <span class="math inline">\(e\)</span> 送到 <span class="math inline">\(e\)</span>，把 <span class="math inline">\(g\ne e\)</span> 送到非单位元，所以可以这样等同）。写 <span class="math inline">\(g=g_1^{k_1}\cdots g_r^{k_r}\)</span>，<span class="math inline">\(0\le k_i&lt;d_i\)</span>。因为 <span class="math inline">\(g\ne e\)</span>，某个 <span class="math inline">\(k_i\ne0\)</span>。取 12.2 节中只有第 <span class="math inline">\(i\)</span> 个频率为 <span class="math inline">\(1\)</span>、其余频率为 <span class="math inline">\(0\)</span> 的特征 <span class="math inline">\(\chi\)</span>，则 <span class="math display">\[\chi(g)=\zeta_{d_i}^{k_i}\ne1,\]</span> 因为 <span class="math inline">\(0&lt;k_i&lt;d_i\)</span>。</p>
+</div>
+<p>换句话说：<span class="math inline">\(G\)</span> 中两个不同的元素 <span class="math inline">\(g\ne h\)</span> 总能被某个特征区分开（对 <span class="math inline">\(gh^{-1}\ne e\)</span> 用引理，<span class="math inline">\(\chi(g)\ne\chi(h)\)</span>）。“分离点”（separate points）这个名字就是这个意思。特征越多，区分能力越强；引理说特征多到足以区分 <span class="math inline">\(G\)</span> 的所有元素。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（不用结构定理也能证明）</span></div>
+<p>上面的证明借用了第 6 章只陈述未证明的结构定理。也可以绕开它：先在循环子群 <span class="math inline">\(\langle g\rangle\)</span> 上取一个使 <span class="math inline">\(g\)</span> 不映到 <span class="math inline">\(1\)</span> 的特征，再一步一步地把它“延拓”到整个 <span class="math inline">\(G\)</span>（每次添加一个元素）。习题 9 带你完成这个证明，它同时给出 <span class="math inline">\(|\widehat G|=|G|\)</span> 的一个不依赖结构定理的证明。</p>
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（典范同构 G ≅ Ĝ̂）</span></div>
+<p>每个 <span class="math inline">\(g\in G\)</span> 给出 <span class="math inline">\(\widehat G\)</span> 上的一个函数 <span class="math inline">\(\mathrm{ev}_g:\chi\mapsto\chi(g)\)</span>，它是 <span class="math inline">\(\widehat G\)</span> 的特征（<span class="math inline">\((\chi\psi)(g)=\chi(g)\psi(g)\)</span>）。映射 <span class="math inline">\(g\mapsto\mathrm{ev}_g\)</span> 是同态 <span class="math inline">\(G\to\widehat{\widehat G}\)</span>，分离点引理说它的核只有 <span class="math inline">\(e\)</span>，即它是单射；两边都有 <span class="math inline">\(|G|\)</span> 个元素，所以是同构。这个同构没有用到任何生成元的选择，所以叫<strong>典范的</strong>。这个现象叫 <strong>Pontryagin 对偶</strong>，在第 16 章的对偶格、第 25 章的 Weil 表示里还会以别的面貌出现【标准】。</p>
+</div>
+<h2 id="s12-10">12.4 两条正交关系</h2>
+<h3 id="s12-11">第一条：对群元素求和</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（第一正交关系）</span></div>
+<p>对 <span class="math inline">\(\chi\in\widehat G\)</span>， <span class="math display">\[\sum_{g\in G}\chi(g)=\begin{cases}|G|,&amp;\chi=\chi_0,\\0,&amp;\chi\ne\chi_0.\end{cases}\]</span> 更一般地，对 <span class="math inline">\(\chi,\psi\in\widehat G\)</span>， <span class="math display">\[\sum_{g\in G}\chi(g)\overline{\psi(g)}=\begin{cases}|G|,&amp;\chi=\psi,\\0,&amp;\chi\ne\psi.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(\chi=\chi_0\)</span>，每一项都是 <span class="math inline">\(1\)</span>，和为 <span class="math inline">\(|G|\)</span>。若 <span class="math inline">\(\chi\ne\chi_0\)</span>，取 <span class="math inline">\(h\)</span> 使 <span class="math inline">\(\chi(h)\ne1\)</span>。记 <span class="math inline">\(S=\sum_g\chi(g)\)</span>。当 <span class="math inline">\(g\)</span> 跑遍 <span class="math inline">\(G\)</span> 时，<span class="math inline">\(hg\)</span> 也恰好跑遍 <span class="math inline">\(G\)</span> 一次（左乘 <span class="math inline">\(h\)</span> 是 <span class="math inline">\(G\)</span> 到自身的一一对应，逆映射是左乘 <span class="math inline">\(h^{-1}\)</span>）。所以 <span class="math display">\[\chi(h)S=\sum_{g\in G}\chi(hg)=\sum_{g&#39;\in G}\chi(g&#39;)=S,\]</span> 即 <span class="math inline">\((\chi(h)-1)S=0\)</span>，而 <span class="math inline">\(\chi(h)\ne1\)</span>，故 <span class="math inline">\(S=0\)</span>。第二个式子：<span class="math inline">\(\chi(g)\overline{\psi(g)}=(\chi\overline\psi)(g)\)</span>，而 <span class="math inline">\(\chi\overline\psi=\chi_0\)</span> 当且仅当 <span class="math inline">\(\chi=\psi\)</span>，套用第一个式子即可。</p>
+</div>
+<p>这和第 4 章单位根求和的“几何证明”（把一组点整体转一个角度，集合不变）是同一个想法：乘以 <span class="math inline">\(\chi(h)\)</span> 只是把 <span class="math inline">\(\chi\)</span> 的值重新排了个序。</p>
+<h3 id="s12-12">第二条：对特征求和</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（第二正交关系）</span></div>
+<p>对 <span class="math inline">\(g\in G\)</span>， <span class="math display">\[\sum_{\chi\in\widehat G}\chi(g)=\begin{cases}|G|,&amp;g=e,\\0,&amp;g\ne e.\end{cases}\]</span> 更一般地，对 <span class="math inline">\(g,h\in G\)</span>， <span class="math display">\[\sum_{\chi\in\widehat G}\chi(g)\overline{\chi(h)}=\begin{cases}|G|,&amp;g=h,\\0,&amp;g\ne h.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(g=e\)</span>，每一项是 <span class="math inline">\(\chi(e)=1\)</span>，共 <span class="math inline">\(|\widehat G|=|G|\)</span> 项。若 <span class="math inline">\(g\ne e\)</span>，由分离点引理取 <span class="math inline">\(\eta\in\widehat G\)</span> 使 <span class="math inline">\(\eta(g)\ne1\)</span>。记 <span class="math inline">\(S=\sum_\chi\chi(g)\)</span>。当 <span class="math inline">\(\chi\)</span> 跑遍 <span class="math inline">\(\widehat G\)</span> 时，<span class="math inline">\(\eta\chi\)</span> 也恰好跑遍 <span class="math inline">\(\widehat G\)</span> 一次（在群 <span class="math inline">\(\widehat G\)</span> 里左乘 <span class="math inline">\(\eta\)</span> 是一一对应）。所以 <span class="math display">\[\eta(g)S=\sum_{\chi}(\eta\chi)(g)=\sum_{\chi&#39;}\chi&#39;(g)=S,\]</span> 从而 <span class="math inline">\(S=0\)</span>。第二个式子：<span class="math inline">\(\chi(g)\overline{\chi(h)}=\chi(g)\chi(h^{-1})=\chi(gh^{-1})\)</span>，而 <span class="math inline">\(gh^{-1}=e\)</span> 当且仅当 <span class="math inline">\(g=h\)</span>。</p>
+</div>
+<p>两个证明是完全对称的：第一条在 <span class="math inline">\(G\)</span> 里平移，第二条在 <span class="math inline">\(\widehat G\)</span> 里平移。唯一不对称的地方是：第一条需要“非平凡特征在某处不等于 <span class="math inline">\(1\)</span>”（这是定义），第二条需要“非单位元在某个特征下不等于 <span class="math inline">\(1\)</span>”（这是分离点引理，需要真正的工作）。GRH 教程 1.5 节对正交关系 (5) 给的“简明理由”正是这个第二条的证明，它说“存在性可由有限交换群的循环群分解得到”，指的就是 12.3 节的引理。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（在模 5 的特征表上验证）</span></div>
+<p>沿用第 6 章 6.9 节的表（原根 <span class="math inline">\(2\)</span>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th><span class="math inline">\(a=4\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>行</strong>正交（第一条）：<span class="math inline">\(\chi_1\)</span> 与 <span class="math inline">\(\chi_3\)</span> 的内积是 <span class="math inline">\(1\cdot1+i\cdot\overline{(-i)}+(-i)\cdot\overline{i}+(-1)(-1)=1+i\cdot i+(-i)(-i)+1=1-1-1+1=0\)</span>；每个非平凡行加起来为 <span class="math inline">\(0\)</span>。<strong>列</strong>正交（第二条）：<span class="math inline">\(a=4\)</span> 这一列是 <span class="math inline">\(1,-1,1,-1\)</span>，和为 <span class="math inline">\(0\)</span>；<span class="math inline">\(a=2\)</span> 与 <span class="math inline">\(a=3\)</span> 两列的内积 <span class="math inline">\(1+i\cdot\overline{(-i)}+(-1)(-1)+(-i)\overline{i}=1-1+1-1=0\)</span>（这正是 6.9 节算过的那个例子）。</p>
+</div>
+<h3 id="s12-13">特征表是一个缩放的酉矩阵</h3>
+<p>把特征排成行、群元素排成列，得到一个 <span class="math inline">\(|G|\times|G|\)</span> 的方阵 <span class="math inline">\(A\)</span>，<span class="math inline">\(A_{\chi,g}=\chi(g)\)</span>，叫<strong>特征表</strong>（character table）。记 <span class="math inline">\(A^*\)</span> 为 <span class="math inline">\(A\)</span> 的共轭转置（先转置再每个元素取共轭）。两条正交关系可以写得极其简洁： <span class="math display">\[AA^*=|G|\,I\quad(\text{行正交，第一条}),\qquad A^*A=|G|\,I\quad(\text{列正交，第二条}).\]</span> 令 <span class="math inline">\(U=\frac1{\sqrt{|G|}}A\)</span>，就是 <span class="math inline">\(UU^*=U^*U=I\)</span>。满足这个条件的复方阵叫<strong>酉矩阵</strong>（unitary matrix），它是“旋转”在复数世界里的推广：保持长度、保持内积（第 15 章讲矩阵乘法，第 17 章讲酉群）。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（有了线性代数，第二条可以从第一条推出）</span></div>
+<p>对方阵而言，<span class="math inline">\(AB=I\)</span> 推出 <span class="math inline">\(BA=I\)</span>（第 15 章会证明）。所以只要知道 <span class="math inline">\(A\)</span> 是方阵（即 <span class="math inline">\(|\widehat G|=|G|\)</span>）和行正交，列正交就自动成立。上面的直接证明避开了这个线性代数事实，代价是要用分离点引理。两条路殊途同归：都需要“特征足够多”。</p>
+</div>
+<p>对 <span class="math inline">\(G=\Z/n\Z\)</span>（加法），<span class="math inline">\(A_{j,k}=\zeta_n^{jk}\)</span>，<span class="math inline">\(U\)</span> 就是著名的<strong>离散 Fourier 变换</strong>（DFT）矩阵，快速 Fourier 变换（FFT）算法计算的就是它乘以一个向量。所以“有限交换群的特征理论”也叫<strong>有限 Fourier 分析</strong>，这是下一节的主题。</p>
+<figure>
+<svg viewBox="0 0 680 380" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><text x="240.0" y="32.0" font-size="12" fill="#1f2328" text-anchor="end" >a =</text><text x="291.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >1</text><text x="353.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >2</text><text x="415.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >3</text><text x="477.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >4</text><text x="539.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >5</text><text x="601.0" y="32.0" font-size="13" fill="#1f2328" text-anchor="middle" >6</text><text x="240.0" y="79.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₀ 主特征（阶 1，偶）</text><circle cx="291.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="75.0" x2="308.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="75.0" x2="370.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="75.0" x2="432.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="75.0" x2="494.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="75.0" x2="556.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="75.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="75.0" x2="618.1" y2="75.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="129.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₁（阶 6，奇）</text><circle cx="291.0" cy="125.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="125.0" x2="308.1" y2="125.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="125.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="125.0" x2="344.4" y2="110.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="125.0" r="18" fill="hsl(55,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="125.0" x2="423.6" y2="110.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="125.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="125.0" x2="468.4" y2="139.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="125.0" r="18" fill="hsl(275,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="125.0" x2="547.5" y2="139.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="125.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="125.0" x2="583.9" y2="125.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="179.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₂（阶 3，偶）</text><circle cx="291.0" cy="175.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="175.0" x2="308.1" y2="175.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="175.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="175.0" x2="344.4" y2="189.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="175.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="175.0" x2="406.4" y2="160.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="175.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="175.0" x2="468.4" y2="160.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="175.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="175.0" x2="530.5" y2="189.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="175.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="175.0" x2="618.1" y2="175.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="229.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₃ = (·/7)（阶 2，奇）</text><circle cx="291.0" cy="225.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="225.0" x2="308.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="225.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="225.0" x2="370.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="225.0" x2="397.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="225.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="225.0" x2="494.1" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="225.0" x2="521.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="225.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="225.0" x2="583.9" y2="225.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="279.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₄（阶 3，偶）</text><circle cx="291.0" cy="275.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="275.0" x2="308.1" y2="275.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="275.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="275.0" x2="344.4" y2="260.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="275.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="275.0" x2="406.4" y2="289.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="275.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="275.0" x2="468.4" y2="289.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="275.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="275.0" x2="530.5" y2="260.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="275.0" r="18" fill="hsl(330,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="275.0" x2="618.1" y2="275.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="240.0" y="329.0" font-size="12" fill="#1f2328" text-anchor="end" >χ₅ = χ̄₁（阶 6，奇）</text><circle cx="291.0" cy="325.0" r="18" fill="hsl(0,62%,80%)" stroke="#bbb"/><line x1="291.0" y1="325.0" x2="308.1" y2="325.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="353.0" cy="325.0" r="18" fill="hsl(220,62%,80%)" stroke="#bbb"/><line x1="353.0" y1="325.0" x2="344.4" y2="339.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="415.0" cy="325.0" r="18" fill="hsl(275,62%,80%)" stroke="#bbb"/><line x1="415.0" y1="325.0" x2="423.6" y2="339.8" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="477.0" cy="325.0" r="18" fill="hsl(110,62%,80%)" stroke="#bbb"/><line x1="477.0" y1="325.0" x2="468.4" y2="310.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="539.0" cy="325.0" r="18" fill="hsl(55,62%,80%)" stroke="#bbb"/><line x1="539.0" y1="325.0" x2="547.5" y2="310.2" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="601.0" cy="325.0" r="18" fill="hsl(165,62%,80%)" stroke="#bbb"/><line x1="601.0" y1="325.0" x2="583.9" y2="325.0" stroke="#1f2328" stroke-width="1.6" marker-end="url(#m1)"/><text x="340.0" y="370.0" font-size="11" fill="#555" text-anchor="middle" >每格箭头指向 χ(a) 在单位圆上的位置（向右 = 1，向上 = i）；颜色按辐角着色</text>
+</svg>
+<figcaption>
+图 12.1　模 7 的特征表：六个特征（行）在六个与 7 互素的剩余类（列）上的值。任意两行逐项“相乘取共轭”再求和为 0，任意两列也是
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch12-table"><div class="wcap">交互演示：特征表浏览器：调 q，看 (ℤ/qℤ)ˣ 的结构与全部 φ(q) 个特征；点两行看它们的内积（验证正交关系）<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>图 12.1 是演示在 <span class="math inline">\(q=7\)</span> 时的样子。试着在演示里点 <span class="math inline">\(\chi_1\)</span> 和 <span class="math inline">\(\chi_5\)</span> 两行：它们互为共轭，内积为 <span class="math inline">\(0\)</span>；再点同一行两次，内积为 <span class="math inline">\(1\)</span>（演示里的内积已经除以 <span class="math inline">\(\varphi(q)\)</span>）。把 <span class="math inline">\(q\)</span> 调到 <span class="math inline">\(8,12,24\)</span>，所有箭头都只指向左右：这些群里每个元素都满足 <span class="math inline">\(a^2=1\)</span>，所以特征值只能是 <span class="math inline">\(\pm1\)</span>。</p>
+<h2 id="s12-14">12.5 有限 Fourier 分析</h2>
+<h3 id="s12-15">函数空间与内积</h3>
+<p>考虑 <span class="math inline">\(G\)</span> 上的所有复值函数 <span class="math inline">\(f:G\to\C\)</span>。它们可以相加、可以乘以常数，像向量一样（一个函数就是 <span class="math inline">\(|G|\)</span> 个复数排成的一列）。定义两个函数的<strong>内积</strong> <span class="math display">\[\langle f_1,f_2\rangle=\frac1{|G|}\sum_{g\in G}f_1(g)\overline{f_2(g)}.\]</span> 前面的 <span class="math inline">\(\frac1{|G|}\)</span> 使它成为“平均值”。第一正交关系翻译过来就是： <span class="math display">\[\langle\chi,\psi\rangle=\begin{cases}1,&amp;\chi=\psi,\\0,&amp;\chi\ne\psi,\end{cases}\]</span> 即全体特征是一组<strong>两两正交的单位向量</strong>（标准正交组）。</p>
+<p>在平面上，两个互相垂直的单位向量 <span class="math inline">\(\mathbf e_1,\mathbf e_2\)</span> 能表示所有向量：<span class="math inline">\(\mathbf v=\langle\mathbf v,\mathbf e_1\rangle\mathbf e_1+\langle\mathbf v,\mathbf e_2\rangle\mathbf e_2\)</span>。<span class="math inline">\(G\)</span> 上的函数空间是“<span class="math inline">\(|G|\)</span> 维”的，而我们恰好有 <span class="math inline">\(|G|\)</span> 个两两正交的特征，所以期待它们能表示所有函数。下面的定理说确实如此，而且证明只用到第二正交关系，不需要任何线性代数。</p>
+<h3 id="s12-16">Fourier 展开</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（Fourier 系数）</span></div>
+<p>对 <span class="math inline">\(f:G\to\C\)</span> 和 <span class="math inline">\(\chi\in\widehat G\)</span>，定义 <span class="math inline">\(f\)</span> 的 <strong>Fourier 系数</strong> <span class="math display">\[\widehat f(\chi)=\langle f,\chi\rangle=\frac1{|G|}\sum_{g\in G}f(g)\overline{\chi(g)}.\]</span></p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（有限 Fourier 展开）</span></div>
+<p>对 <span class="math inline">\(G\)</span> 上任意函数 <span class="math inline">\(f\)</span>， <span class="math display">\[f(g)=\sum_{\chi\in\widehat G}\widehat f(\chi)\,\chi(g)\qquad(g\in G),\]</span> 并且这种表示是唯一的：若 <span class="math inline">\(f=\sum_\chi c_\chi\chi\)</span>，则必有 <span class="math inline">\(c_\chi=\widehat f(\chi)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把 <span class="math inline">\(\widehat f(\chi)\)</span> 的定义代入右边，交换两个有限和： <span class="math display">\[\sum_\chi\widehat f(\chi)\chi(g)=\frac1{|G|}\sum_{h\in G}f(h)\sum_\chi\overline{\chi(h)}\chi(g).\]</span> 由第二正交关系，内层和在 <span class="math inline">\(h=g\)</span> 时为 <span class="math inline">\(|G|\)</span>，否则为 <span class="math inline">\(0\)</span>，所以右边等于 <span class="math inline">\(f(g)\)</span>。唯一性：若 <span class="math inline">\(f=\sum_\chi c_\chi\chi\)</span>，两边与 <span class="math inline">\(\psi\)</span> 作内积，由第一正交关系 <span class="math inline">\(\langle f,\psi\rangle=\sum_\chi c_\chi\langle\chi,\psi\rangle=c_\psi\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Plancherel 等式）</span></div>
+<p>对 <span class="math inline">\(G\)</span> 上的函数 <span class="math inline">\(f_1,f_2\)</span>， <span class="math display">\[\frac1{|G|}\sum_{g\in G}f_1(g)\overline{f_2(g)}=\sum_{\chi\in\widehat G}\widehat{f_1}(\chi)\overline{\widehat{f_2}(\chi)};\qquad\text{特别地}\quad\frac1{|G|}\sum_{g\in G}|f(g)|^2=\sum_{\chi\in\widehat G}|\widehat f(\chi)|^2.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把 <span class="math inline">\(f_1=\sum_\chi\widehat{f_1}(\chi)\chi\)</span>，<span class="math inline">\(f_2=\sum_\psi\widehat{f_2}(\psi)\psi\)</span> 代入左边 <span class="math inline">\(\langle f_1,f_2\rangle\)</span>，展开得 <span class="math inline">\(\sum_{\chi,\psi}\widehat{f_1}(\chi)\overline{\widehat{f_2}(\psi)}\langle\chi,\psi\rangle\)</span>，由第一正交关系只剩 <span class="math inline">\(\chi=\psi\)</span> 的项。</p>
+</div>
+<p>Plancherel 等式就是“勾股定理”：一个向量长度的平方，等于它在各个正交方向上分量的平方和。在“时间域”（群元素）上算能量，和在“频率域”（特征）上算能量，结果一样。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（模 5 上的一个函数）</span></div>
+<p>在 <span class="math inline">\((\Z/5\Z)^\times\)</span> 上取 <span class="math inline">\(f(a)=a\)</span>（取代表元 <span class="math inline">\(1,2,3,4\)</span>）。用上面的表算 Fourier 系数，注意要乘的是 <span class="math inline">\(\overline{\chi(a)}\)</span>： <span class="math display">\[\begin{aligned}
+\widehat f(\chi_0)&amp;=\tfrac14(1+2+3+4)=\tfrac52,\\
+\widehat f(\chi_1)&amp;=\tfrac14\big(1\cdot1+2\cdot(-i)+3\cdot i+4\cdot(-1)\big)=\tfrac{-3+i}4,\\
+\widehat f(\chi_2)&amp;=\tfrac14(1-2-3+4)=0,\\
+\widehat f(\chi_3)&amp;=\tfrac14\big(1+2i-3i-4\big)=\tfrac{-3-i}4.
+\end{aligned}\]</span> 验算 <span class="math inline">\(a=2\)</span> 处的展开：<span class="math inline">\(\tfrac52+\tfrac{-3+i}4\cdot i+0+\tfrac{-3-i}4\cdot(-i)=\tfrac52+\tfrac{-3i-1}4+\tfrac{3i-1}4=\tfrac52-\tfrac12=2\)</span>。Plancherel：左边 <span class="math inline">\(\frac14(1+4+9+16)=\frac{15}2\)</span>，右边 <span class="math inline">\(\frac{25}4+\frac{10}{16}+0+\frac{10}{16}=\frac{15}2\)</span>。</p>
+</div>
+<h2 id="s12-17">12.6 用特征筛出一个元素</h2>
+<h3 id="s12-18">指示函数的 Fourier 展开</h3>
+<p>最重要的一个例子是<strong>指示函数</strong>（indicator function）。对 <span class="math inline">\(a\in G\)</span>，令 <span class="math inline">\(\mathbf 1_{a}(g)\)</span> 在 <span class="math inline">\(g=a\)</span> 时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>。它的 Fourier 系数是 <span class="math display">\[\widehat{\mathbf 1_a}(\chi)=\frac1{|G|}\overline{\chi(a)},\]</span> （和式里只有 <span class="math inline">\(g=a\)</span> 一项），于是 Fourier 展开给出：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（特征筛子）</span></div>
+<p>对 <span class="math inline">\(a,g\in G\)</span>， <span class="math display">\[\mathbf 1_{g=a}=\frac1{|G|}\sum_{\chi\in\widehat G}\overline{\chi(a)}\,\chi(g).\]</span></p>
+</div>
+<p>这其实就是第二正交关系换个写法（<span class="math inline">\(\overline{\chi(a)}\chi(g)=\chi(a^{-1}g)\)</span>）。但换个角度看，意义完全不同：左边是一个只会回答“是/否”的条件，右边是若干个<strong>乘法函数</strong>的线性组合。乘法函数很好对付：它们与乘积、Euler 乘积、Dirichlet 级数都相容（第 8 章）。“<span class="math inline">\(g=a\)</span>”这个条件本身却和乘法毫不相容。特征筛子把一个不好对付的条件，拆成了 <span class="math inline">\(|G|\)</span> 个好对付的部分。</p>
+<h3 id="s12-19">按余数分开素数</h3>
+<p>现在让 <span class="math inline">\(G=(\Z/q\Z)^\times\)</span>。12.7 节会把模 <span class="math inline">\(q\)</span> 的特征延拓成整数上的函数 <span class="math inline">\(\chi(n)\)</span>（<span class="math inline">\(\gcd(n,q)&gt;1\)</span> 时取 <span class="math inline">\(0\)</span>），这里先承认这一点。对 <span class="math inline">\(\gcd(a,q)=1\)</span> 和任意整数 <span class="math inline">\(n\)</span>： <span class="math display">\[\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\,\chi(n)=\begin{cases}1,&amp;n\equiv a\pmod q,\\0,&amp;\text{否则}.\end{cases}\tag{12.1}\]</span> （<span class="math inline">\(\gcd(n,q)&gt;1\)</span> 时每一项都是 <span class="math inline">\(0\)</span>，与右边一致；<span class="math inline">\(\gcd(n,q)=1\)</span> 时就是上面的定理。）记号 <span class="math inline">\(\sum_{\chi\bmod q}\)</span> 表示对全部模 <span class="math inline">\(q\)</span> 的特征求和，这是 GRH 教程的写法。取 <span class="math inline">\(a=1\)</span>，<span class="math inline">\(\overline{\chi(1)}=1\)</span>，就得到 GRH 教程 1.4 节的式 (5)： <span class="math display">\[\mathbf 1_{n\equiv1\ (\mathrm{mod}\ q)}=\frac1{\varphi(q)}\sum_{\chi\bmod q}\chi(n).\]</span></p>
+<figure>
+<svg viewBox="0 0 680 270" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><line x1="40" y1="120" x2="665" y2="120" stroke="#999"/><line x1="40" y1="120" x2="40" y2="30" stroke="#999"/><text x="34.0" y="44.0" font-size="11" fill="#1f2328" text-anchor="end" >1</text><text x="34.0" y="124.0" font-size="11" fill="#1f2328" text-anchor="end" >0</text><circle cx="50.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="50.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >1</text><line x1="71.0" y1="120" x2="71.0" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="71.0" cy="40.0" r="3.2" fill="#2f8f46"/><text x="71.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >2</text><circle cx="91.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="91.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >3</text><circle cx="112.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="112.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >4</text><circle cx="133.0" cy="120.0" r="3.2" fill="#bbb"/><text x="133.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >5</text><circle cx="153.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="153.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >6</text><line x1="174.3" y1="120" x2="174.3" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="174.3" cy="40.0" r="3.2" fill="#2f8f46"/><text x="174.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >7</text><circle cx="195.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="195.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >8</text><circle cx="215.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="215.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >9</text><circle cx="236.3" cy="120.0" r="3.2" fill="#bbb"/><text x="236.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >10</text><circle cx="257.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="257.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >11</text><line x1="277.7" y1="120" x2="277.7" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="277.7" cy="40.0" r="3.2" fill="#2f8f46"/><text x="277.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >12</text><circle cx="298.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="298.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >13</text><circle cx="319.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="319.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >14</text><circle cx="339.7" cy="120.0" r="3.2" fill="#bbb"/><text x="339.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >15</text><circle cx="360.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="360.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >16</text><line x1="381.0" y1="120" x2="381.0" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="381.0" cy="40.0" r="3.2" fill="#2f8f46"/><text x="381.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >17</text><circle cx="401.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="401.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >18</text><circle cx="422.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="422.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >19</text><circle cx="443.0" cy="120.0" r="3.2" fill="#bbb"/><text x="443.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >20</text><circle cx="463.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="463.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >21</text><line x1="484.3" y1="120" x2="484.3" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="484.3" cy="40.0" r="3.2" fill="#2f8f46"/><text x="484.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >22</text><circle cx="505.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="505.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >23</text><circle cx="525.7" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="525.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >24</text><circle cx="546.3" cy="120.0" r="3.2" fill="#bbb"/><text x="546.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >25</text><circle cx="567.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="567.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >26</text><line x1="587.7" y1="120" x2="587.7" y2="40.0" stroke="#2f8f46" stroke-width="3"/><circle cx="587.7" cy="40.0" r="3.2" fill="#2f8f46"/><text x="587.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >27</text><circle cx="608.3" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="608.3" y="135.0" font-size="9" fill="#555" text-anchor="middle" >28</text><circle cx="629.0" cy="120.0" r="3.2" fill="#1d4ed8"/><text x="629.0" y="135.0" font-size="9" fill="#555" text-anchor="middle" >29</text><circle cx="649.7" cy="120.0" r="3.2" fill="#bbb"/><text x="649.7" y="135.0" font-size="9" fill="#555" text-anchor="middle" >30</text><text x="340.0" y="22.0" font-size="12" fill="#1f2328" text-anchor="middle" >q = 5，a = 2：(1/4)·Σ_χ χ(n)/χ(2) 在 n = 2, 7, 12, 17, 22, 27 处为 1，其余为 0</text><line x1="150.0" y1="195.0" x2="176.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="176.0" y1="195.0" x2="202.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="202.0" y1="195.0" x2="228.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="228.0" y1="195.0" x2="254.0" y2="195.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><circle cx="150.0" cy="195.0" r="3" fill="#1f2328"/><text x="190.0" y="243.0" font-size="11" fill="#1f2328" text-anchor="middle" >n = 7 ≡ 2：四个 1 排成直线，和 = 4</text><line x1="470.0" y1="210.0" x2="496.0" y2="210.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="496.0" y1="210.0" x2="496.0" y2="184.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="496.0" y1="184.0" x2="470.0" y2="184.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><line x1="470.0" y1="184.0" x2="470.0" y2="210.0" stroke="#8a3b12" stroke-width="1.8" marker-end="url(#m1)"/><circle cx="470.0" cy="210.0" r="3" fill="#1f2328"/><text x="510.0" y="258.0" font-size="11" fill="#1f2328" text-anchor="middle" >n = 4：四个箭头围成正方形，和 = 0</text>
+</svg>
+<figcaption>
+图 12.2　特征筛子（q = 5，a = 2）。上：(1/4)Σ<sub>χ</sub> χ̄(2)χ(n) 恰在 n ≡ 2 (mod 5) 处为 1，灰点是 5 的倍数（所有 χ(n) = 0）。下：和式的四项画成单位向量首尾相接
+</figcaption>
+</figure>
+<p>用 (12.1) 乘以 <span class="math inline">\(\Lambda(n)\)</span> 再对 <span class="math inline">\(n\le x\)</span> 求和（<span class="math inline">\(\Lambda\)</span> 与 <span class="math inline">\(\psi(x)\)</span> 见第 5 章），得到 <span class="math display">\[\psi(x;q,a):=\sum_{\substack{n\le x\\ n\equiv a\ (\mathrm{mod}\ q)}}\Lambda(n)=\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\,\psi(x,\chi),\qquad\psi(x,\chi):=\sum_{n\le x}\chi(n)\Lambda(n).\tag{12.2}\]</span> 这正是第 11 章 11.7 节用过的公式，现在它有了完整的证明。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（模 4，x = 1000）</span></div>
+<p>模 <span class="math inline">\(4\)</span> 只有两个特征：主特征 <span class="math inline">\(\chi_0\)</span>（奇数上取 <span class="math inline">\(1\)</span>）和 <span class="math inline">\(\chi_4\)</span>（<span class="math inline">\(\chi_4(n)=1,-1\)</span> 分别对应 <span class="math inline">\(n\equiv1,3\pmod 4\)</span>）。用 python 算得 <span class="math display">\[\psi(1000,\chi_0)\approx990.44,\qquad\psi(1000,\chi_4)\approx-8.71.\]</span> 由 (12.2)，<span class="math inline">\(\psi(1000;4,1)=\frac12(990.44-8.71)\approx490.86\)</span>，<span class="math inline">\(\psi(1000;4,3)=\frac12(990.44+8.71)\approx499.58\)</span>，与直接求和的结果一致。主特征贡献了“主项”，差不多就是 <span class="math inline">\(\frac{x}{\varphi(4)}=500\)</span>（<span class="math inline">\(\psi(x,\chi_0)\)</span> 与 <span class="math inline">\(\psi(x)\approx996.68\)</span> 只差 <span class="math inline">\(2\)</span> 的幂那几项 <span class="math inline">\(9\ln2\)</span>）；非主特征 <span class="math inline">\(\chi_4\)</span> 贡献了一个小得多的“偏差”，它决定了余 <span class="math inline">\(1\)</span> 和余 <span class="math inline">\(3\)</span> 两类谁多谁少。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么 GRH 必须对每一个 χ 成立）</span></div>
+<p>(12.2) 告诉我们：要知道素数在模 <span class="math inline">\(q\)</span> 的<strong>某一个</strong>剩余类里分布得多均匀，必须同时控制<strong>所有</strong>模 <span class="math inline">\(q\)</span> 的特征的 <span class="math inline">\(\psi(x,\chi)\)</span>。主特征给出主项 <span class="math inline">\(\frac{x}{\varphi(q)}\)</span>；每个非主特征的 <span class="math inline">\(\psi(x,\chi)\)</span> 没有主项，它的大小由 <span class="math inline">\(L(s,\chi)\)</span> 的零点决定（第 11 章 11.5、11.7 节的“零点与误差一一对应”）。只要有一个 <span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 有零点 <span class="math inline">\(\rho\)</span>，相应的 <span class="math inline">\(\psi(x,\chi)\)</span> 就会出现大小约为 <span class="math inline">\(x^{\operatorname{Re}\rho}\)</span> 的波动（第 4 章 4.9 节、第 11 章），它以权重 <span class="math inline">\(\overline{\chi(a)}\)</span>（模为 <span class="math inline">\(1\)</span>，从不为零）进入 (12.2) 中每一个剩余类的计数。这就是 GRH 要对每一个 <span class="math inline">\(\chi\)</span> 都成立的原因。</p>
+</div>
+<div class="widget" data-wid="ch12-sieve"><div class="wcap">交互演示：特征筛子：调 q 和 a，上图看 (1/φ(q))Σ χ̄(a)χ(n) 恰在 n ≡ a 处为 1；左下看所有特征的向量首尾相接；右下用特征算出 ψ(x;q,a)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>演示的左下角把和式 <span class="math inline">\(\sum_\chi\overline{\chi(a)}\chi(n)\)</span> 的每一项画成一个单位向量，首尾相接。<span class="math inline">\(n\equiv a\)</span> 时所有向量都指向正右方，排成长度 <span class="math inline">\(\varphi(q)\)</span> 的直线；否则它们绕成若干个闭合的多边形，回到原点。右下角先对每个特征算出 <span class="math inline">\(\psi(x,\chi)\)</span>，再按 (12.2) 组合，画出 <span class="math inline">\(\psi(x;q,b)\)</span> 对所有 <span class="math inline">\(b\)</span> 的曲线（橙色是选中的 <span class="math inline">\(a\)</span>），虚线是 <span class="math inline">\(\frac{x}{\varphi(q)}\)</span>。各条曲线都紧贴虚线，这就是等差数列中的素数定理（第 13 章、GRH 教程式 (12)）。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（特征筛子在证明中的位置）</span></div>
+<ul>
+<li>【标准】(12.1) 是 Dirichlet 1837 年证明“等差数列中有无穷多素数”的出发点：把 <span class="math inline">\(\sum_{p\equiv a}p^{-s}\)</span> 写成 <span class="math inline">\(\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\sum_p\chi(p)p^{-s}\)</span>，再分别研究每个 <span class="math inline">\(L(s,\chi)\)</span>。第 13 章完成这个证明（关键是 <span class="math inline">\(L(1,\chi)\ne0\)</span>）。视频第一章 40:55“时钟算术与 Dirichlet 特征”及其后一节（44:59 起）讲的就是这一步。</li>
+<li>【代码】单侧判据 <code>New.LFunction_ne_zero_of_primeRemainder_le</code> 研究的余项 <span class="math inline">\(R_q(x)=\sum_{n\le x}\lambda(n)(\frac1n-\frac1x)-\frac{\ln x}{\varphi(q)}-c_q\)</span> 中，<span class="math inline">\(\lambda(n)=\Lambda(n)(1-(\frac nd))\)</span> 只在 <span class="math inline">\(n\equiv1\pmod q\)</span> 时非零（grh/src/New/Reduction/Zeros/Criterion.lean 的说明）。</li>
+<li>【推断】正是 <span class="math inline">\(a=1\)</span> 的特征筛子 <span class="math inline">\(\mathbf 1_{n\equiv1}=\frac1{\varphi(q)}\sum_\chi\chi(n)\)</span> 把这个余项和全部模 <span class="math inline">\(q_0\)</span> 特征的 <span class="math inline">\(L\)</span> 函数联系起来：判据的证明里出现的量 <span class="math inline">\(n(s)=\sum_{\chi}\operatorname{ord}_s(\ldots)\)</span> 是对全部模 <span class="math inline">\(q_0\)</span> 特征求和（代码中 <code>∑ χ : DirichletCharacter ℂ q₀</code>），结论也是对每个模 <span class="math inline">\(q_0\)</span> 的特征 <span class="math inline">\(\psi\)</span> 成立。细节见第 14 章与 GRH 教程 4.5 节。</li>
+</ul>
+</div>
+<h2 id="s12-20">12.7 Dirichlet 特征</h2>
+<h3 id="s12-21">定义：把乘法群的特征延拓到整数</h3>
+<p><span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征只在“与 <span class="math inline">\(q\)</span> 互素的剩余类”上有定义。为了能写 <span class="math inline">\(\sum_n\chi(n)n^{-s}\)</span>，需要一个定义在全体整数上的函数。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Dirichlet 特征（延拓定义））</span></div>
+<p>设 <span class="math inline">\(q\in\Z_{&gt;0}\)</span>，<span class="math inline">\(\chi^\flat\)</span> 是 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的一个特征。定义 <span class="math inline">\(\chi:\Z\to\C\)</span>， <span class="math display">\[\chi(n)=\begin{cases}\chi^\flat(n\bmod q),&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1.\end{cases}\]</span> 这样得到的函数叫<strong>模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征</strong>（Dirichlet character modulo <span class="math inline">\(q\)</span>），简称“模 <span class="math inline">\(q\)</span> 的特征”，记作 <span class="math inline">\(\chi\bmod q\)</span>。</p>
+</div>
+<p>以后我们不再区分 <span class="math inline">\(\chi^\flat\)</span> 和 <span class="math inline">\(\chi\)</span>，都写 <span class="math inline">\(\chi\)</span>。GRH 教程 1.2 节用另一种方式定义 Dirichlet 特征，它不提群，只列三条性质。这两种定义是一回事：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（两种定义等价）</span></div>
+<p>函数 <span class="math inline">\(\chi:\Z\to\C\)</span> 是模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征（按上面的延拓定义），当且仅当它满足：</p>
+<ol type="1">
+<li><strong>周期性</strong>：<span class="math inline">\(\chi(n+q)=\chi(n)\)</span>；</li>
+<li><strong>完全积性</strong>：<span class="math inline">\(\chi(mn)=\chi(m)\chi(n)\)</span> 对一切整数 <span class="math inline">\(m,n\)</span> 成立（不要求互素）；</li>
+<li><strong>零值条件</strong>：<span class="math inline">\(\chi(n)=0\)</span> 当且仅当 <span class="math inline">\(\gcd(n,q)&gt;1\)</span>。</li>
+</ol>
+<p>而且这个对应是一一的：模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征与 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征一一对应。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>延拓定义 ⇒ 三条性质。</strong> (1)：<span class="math inline">\(n\)</span> 与 <span class="math inline">\(n+q\)</span> 和 <span class="math inline">\(q\)</span> 的最大公因数相同，模 <span class="math inline">\(q\)</span> 的余数也相同，所以两种情形下都有 <span class="math inline">\(\chi(n+q)=\chi(n)\)</span>。(3)：<span class="math inline">\(\chi^\flat\)</span> 取值是单位根，不为 <span class="math inline">\(0\)</span>，所以 <span class="math inline">\(\chi(n)=0\)</span> 恰好发生在 <span class="math inline">\(\gcd(n,q)&gt;1\)</span> 时。(2)：若 <span class="math inline">\(m,n\)</span> 都与 <span class="math inline">\(q\)</span> 互素，则 <span class="math inline">\(mn\)</span> 也与 <span class="math inline">\(q\)</span> 互素，<span class="math inline">\(\chi(mn)=\chi^\flat(\overline{mn})=\chi^\flat(\bar m)\chi^\flat(\bar n)\)</span>；若 <span class="math inline">\(m,n\)</span> 中有一个与 <span class="math inline">\(q\)</span> 不互素（比如素数 <span class="math inline">\(p\)</span> 同时整除 <span class="math inline">\(m\)</span> 和 <span class="math inline">\(q\)</span>），则 <span class="math inline">\(p\)</span> 也整除 <span class="math inline">\(mn\)</span>，两边都是 <span class="math inline">\(0\)</span>。</p>
+<p><strong>三条性质 ⇒ 延拓定义。</strong> 设 <span class="math inline">\(\chi\)</span> 满足 (1)(2)(3)。由 (1)，<span class="math inline">\(\chi(n)\)</span> 只依赖 <span class="math inline">\(n\bmod q\)</span>，所以 <span class="math inline">\(\chi^\flat(\bar n):=\chi(n)\)</span> 是 <span class="math inline">\((\Z/q\Z)^\times\)</span> 上定义良好的函数；由 (3)，它取值非零，即落在 <span class="math inline">\(\C^\times\)</span> 里；由 (2)，它保持乘法。所以 <span class="math inline">\(\chi^\flat\)</span> 是 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征，而 <span class="math inline">\(\chi\)</span> 恰好是它的延拓（与 <span class="math inline">\(q\)</span> 不互素处由 (3) 取 <span class="math inline">\(0\)</span>）。</p>
+<p>两个方向的构造互逆，所以是一一对应。</p>
+</div>
+<p>GRH 教程在定义之后补了一句：由完全积性和 <span class="math inline">\(\chi(1)\ne0\)</span> 得 <span class="math inline">\(\chi(1)=1\)</span>（<span class="math inline">\(\chi(1)=\chi(1)^2\)</span>）；与 <span class="math inline">\(q\)</span> 互素的 <span class="math inline">\(n\)</span> 有有限阶，所以 <span class="math inline">\(\chi(n)\)</span> 是单位根。在延拓定义下这两件事是 12.1 节的基本性质。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（模 1 的特征）</span></div>
+<p><span class="math inline">\(q=1\)</span> 时 <span class="math inline">\(\gcd(n,1)=1\)</span> 对一切 <span class="math inline">\(n\)</span> 成立，<span class="math inline">\((\Z/1\Z)^\times\)</span> 是只有一个元素的群，唯一的特征延拓成恒等于 <span class="math inline">\(1\)</span> 的函数，相应的 <span class="math inline">\(L\)</span> 函数就是 <span class="math inline">\(\zeta(s)\)</span>。所以 GRH 包含黎曼猜想（GRH 教程 1.1 节）。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 里的 Dirichlet 特征）</span></div>
+<p>【代码】<code>grh/src/Statements.lean</code> 里 GRH 的陈述 <code>DirichletLNonvanishingRightOfHalf</code> 写作：对一切 <span class="math inline">\(N\)</span>、一切 <code>χ : DirichletCharacter ℂ N</code> 和 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span>（<span class="math inline">\(\chi\ne1\)</span> 或 <span class="math inline">\(s\ne1\)</span>），<code>DirichletCharacter.LFunction χ s ≠ 0</code>。【推断】Mathlib 中 <code>DirichletCharacter ℂ N</code> 定义为 <code>ZMod N</code> 上的“乘法特征”：一个保持乘法、把非单位元送到 <span class="math inline">\(0\)</span> 的映射，这正是本节的延拓定义，只是把整数换成了模 <span class="math inline">\(N\)</span> 的剩余类。</p>
+</div>
+<h3 id="s12-22">共有 φ(q) 个；主特征</h3>
+<p>由 12.2 节，<span class="math inline">\(|\widehat{(\Z/q\Z)^\times}|=|(\Z/q\Z)^\times|=\varphi(q)\)</span>，所以<strong>模 <span class="math inline">\(q\)</span> 的 Dirichlet 特征恰有 <span class="math inline">\(\varphi(q)\)</span> 个</strong>（GRH 教程 1.5 节“模 <span class="math inline">\(q\)</span> 的特征共有 <span class="math inline">\(\varphi(q)\)</span> 个”）。它们在逐点乘法下组成一个群，与 <span class="math inline">\((\Z/q\Z)^\times\)</span> 同构。</p>
+<p>平凡特征的延拓叫<strong>主特征</strong>（principal character），记作 <span class="math inline">\(\chi_0\)</span>（模数要强调时写 <span class="math inline">\(\chi_{0,q}\)</span>）： <span class="math display">\[\chi_0(n)=\begin{cases}1,&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1.\end{cases}\]</span> 它的 <span class="math inline">\(L\)</span> 函数是 <span class="math inline">\(L(s,\chi_0)=\zeta(s)\prod_{p\mid q}(1-p^{-s})\)</span>（由 Euler 乘积，第 8 章 8.8 节），例如模 <span class="math inline">\(4\)</span> 时 <span class="math inline">\(L(s,\chi_0)=(1-2^{-s})\zeta(s)\)</span>（GRH 教程例 1）。注意模 <span class="math inline">\(q\)</span> 的主特征不是常数 <span class="math inline">\(1\)</span>，它在与 <span class="math inline">\(q\)</span> 不互素处为 <span class="math inline">\(0\)</span>。</p>
+<p>用 Dirichlet 特征的语言，两条正交关系写成：对 <span class="math inline">\(\chi,\psi\bmod q\)</span> 和整数 <span class="math inline">\(m,n\)</span>， <span class="math display">\[\sum_{n=1}^{q}\chi(n)\overline{\psi(n)}=\begin{cases}\varphi(q),&amp;\chi=\psi,\\0,&amp;\chi\ne\psi;\end{cases}\qquad\sum_{\chi\bmod q}\chi(m)\overline{\chi(n)}=\begin{cases}\varphi(q),&amp;\gcd(mn,q)=1,\ m\equiv n\pmod q,\\0,&amp;\text{否则}.\end{cases}\]</span> （与 <span class="math inline">\(q\)</span> 不互素的 <span class="math inline">\(n\)</span> 贡献 <span class="math inline">\(0\)</span>，所以第一个和可以对完整的 <span class="math inline">\(1,\dots,q\)</span> 求。）特别地，非主特征在任意连续 <span class="math inline">\(q\)</span> 个整数上的和为 <span class="math inline">\(0\)</span>。这一点在第 13 章证明 <span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 收敛时要用。</p>
+<h3 id="s12-23">实特征与复特征</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（实特征、二次特征、特征的阶）</span></div>
+<p>取值全为实数的特征叫<strong>实特征</strong>（real character），否则叫<strong>复特征</strong>（complex character）。非主的实特征叫<strong>二次特征</strong>（quadratic character）。使 <span class="math inline">\(\chi^k=\chi_0\)</span> 的最小正整数 <span class="math inline">\(k\)</span> 叫 <span class="math inline">\(\chi\)</span> 的<strong>阶</strong>（order），此时 <span class="math inline">\(\chi\)</span> 的非零值都是 <span class="math inline">\(k\)</span> 次单位根。</p>
+</div>
+<p>实特征的值是实的单位根，只能是 <span class="math inline">\(\pm1\)</span>（或 <span class="math inline">\(0\)</span>）。所以 <span class="math inline">\(\chi\)</span> 是实特征 <span class="math inline">\(\iff\chi=\overline\chi\iff\chi^2=\chi_0\iff\)</span> <span class="math inline">\(\chi\)</span> 的阶为 <span class="math inline">\(1\)</span> 或 <span class="math inline">\(2\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（实特征的个数）</span></div>
+<p>模 <span class="math inline">\(q\)</span> 的实特征的个数，等于同余方程 <span class="math inline">\(x^2\equiv1\pmod q\)</span> 在 <span class="math inline">\((\Z/q\Z)^\times\)</span> 中的解数。特别地，对奇素数 <span class="math inline">\(p\)</span>，模 <span class="math inline">\(p\)</span> 恰有两个实特征：主特征和 Legendre 符号 <span class="math inline">\(\left(\frac{\cdot}{p}\right)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>实特征就是 <span class="math inline">\(\widehat G\)</span> 中满足 <span class="math inline">\(\chi^2=\chi_0\)</span> 的元素，<span class="math inline">\(G=(\Z/q\Z)^\times\)</span>。同构 <span class="math inline">\(\widehat G\cong G\)</span> 把满足 <span class="math inline">\(y^2=e\)</span> 的元素一一送到满足 <span class="math inline">\(y^2=e\)</span> 的元素（同构保持“平方等于单位元”这个性质），所以两边个数相同。</p>
+<p>对 <span class="math inline">\(q=p\)</span>：<span class="math inline">\(G=\langle g\rangle\)</span> 是 <span class="math inline">\(p-1\)</span> 阶循环群（原根，第 6 章 6.6 节），特征 <span class="math inline">\(\chi_j(g^k)=\zeta_{p-1}^{jk}\)</span> 为实当且仅当 <span class="math inline">\(\zeta_{p-1}^j=\pm1\)</span>，即 <span class="math inline">\(j=0\)</span> 或 <span class="math inline">\(j=\frac{p-1}2\)</span>。<span class="math inline">\(j=\frac{p-1}2\)</span> 时 <span class="math inline">\(\chi(g^k)=(-1)^k\)</span>：指标为偶数的元素取 <span class="math inline">\(1\)</span>，指标为奇数的取 <span class="math inline">\(-1\)</span>。由第 7 章 7.2 节，指标为偶数的恰是二次剩余，所以这个特征就是 Legendre 符号。</p>
+</div>
+<p>这补上了第 7 章 7.8 节末尾留下的说明：模 <span class="math inline">\(d\)</span> 的非平凡实特征只有 <span class="math inline">\(\left(\frac{\cdot}{d}\right)\)</span>，而证明里的 <span class="math inline">\(\chi_K\)</span> 就是它。</p>
+<h3 id="s12-24">奇偶性</h3>
+<p>由 <span class="math inline">\(\chi(-1)^2=\chi(1)=1\)</span>，<span class="math inline">\(\chi(-1)=\pm1\)</span>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（奇特征与偶特征）</span></div>
+<p><span class="math inline">\(\chi(-1)=1\)</span> 的特征叫<strong>偶特征</strong>（even character），<span class="math inline">\(\chi(-1)=-1\)</span> 的叫<strong>奇特征</strong>（odd character）。偶特征满足 <span class="math inline">\(\chi(-n)=\chi(n)\)</span>，奇特征满足 <span class="math inline">\(\chi(-n)=-\chi(n)\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（奇偶各半）</span></div>
+<p>若 <span class="math inline">\(q\ge3\)</span>，模 <span class="math inline">\(q\)</span> 的特征中恰有一半是奇特征，一半是偶特征。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>映射 <span class="math inline">\(\widehat G\to\{\pm1\}\)</span>，<span class="math inline">\(\chi\mapsto\chi(-1)\)</span> 是群同态（<span class="math inline">\((\chi\psi)(-1)=\chi(-1)\psi(-1)\)</span>）。<span class="math inline">\(q\ge3\)</span> 时 <span class="math inline">\(-1\not\equiv1\pmod q\)</span>，即 <span class="math inline">\(-1\)</span> 不是单位元，由分离点引理存在 <span class="math inline">\(\chi\)</span> 使 <span class="math inline">\(\chi(-1)\ne1\)</span>，即 <span class="math inline">\(\chi(-1)=-1\)</span>。所以这个同态是满射，由第 6 章 6.5 节的计数定理，核（偶特征）恰有 <span class="math inline">\(|\widehat G|/2\)</span> 个。</p>
+</div>
+<p>奇偶性决定了 <span class="math inline">\(L(s,\chi)\)</span> 的函数方程里出现 <span class="math inline">\(\Gamma(\frac s2)\)</span> 还是 <span class="math inline">\(\Gamma(\frac{s+1}2)\)</span>（第 10 章末的预告，第 13 章）。证明中的 <span class="math inline">\(\chi_K\)</span> 是奇特征（第 7 章 7.8 节）。</p>
+<h2 id="s12-25">12.8 模 3、4、5、7、8 的全部特征表</h2>
+<p>下面五张表都用 python 逐项验算过（包括同态性、正交关系、导子与 Gauss 和）。表中只列与 <span class="math inline">\(q\)</span> 互素的 <span class="math inline">\(a\)</span>；在其余整数上特征取 <span class="math inline">\(0\)</span>。“导子”一列在 12.9 节解释，这里可以先跳过。</p>
+<p><strong>模 3</strong>：<span class="math inline">\((\Z/3\Z)^\times=\{1,2\}=\langle2\rangle\cong C_2\)</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th>阶</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-3}=\left(\frac{\cdot}{3}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>奇</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模 4</strong>：<span class="math inline">\((\Z/4\Z)^\times=\{1,3\}=\langle3\rangle\cong C_2\)</span>。非主特征沿用 GRH 教程例 1 的名字 <span class="math inline">\(\chi_4\)</span>，它就是 <span class="math inline">\(\chi_4(n)=(-1)^{(n-1)/2}\)</span>（<span class="math inline">\(n\)</span> 奇），<span class="math inline">\(L(s,\chi_4)=1-3^{-s}+5^{-s}-7^{-s}+\cdots\)</span> 是 Dirichlet <span class="math inline">\(\beta\)</span> 函数。按下面模 <span class="math inline">\(8\)</span> 处的“判别式”命名法，它也常记作 <span class="math inline">\(\chi_{-4}\)</span>（第 13 章就用这个名字）；本章为了区分模 <span class="math inline">\(4\)</span> 的特征和它在模 <span class="math inline">\(8\)</span> 的提升，用 <span class="math inline">\(\chi_4\)</span> 指模 <span class="math inline">\(4\)</span> 的这一个。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th>阶</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>奇</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模 5</strong>：原根 <span class="math inline">\(2\)</span>，<span class="math inline">\((\Z/5\Z)^\times\cong C_4\)</span>，<span class="math inline">\(\chi_j(2)=i^j\)</span>（12.4 节的表）。</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(a=1\)</span></th>
+<th><span class="math inline">\(a=2\)</span></th>
+<th><span class="math inline">\(a=3\)</span></th>
+<th><span class="math inline">\(a=4\)</span></th>
+<th>阶</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>4</td>
+<td>奇</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2=\left(\frac{\cdot}{5}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>2</td>
+<td>偶</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3=\overline{\chi_1}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-i\)</span></td>
+<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>4</td>
+<td>奇</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模 7</strong>：原根 <span class="math inline">\(3\)</span>，指标 <span class="math inline">\(\operatorname{ind}_3(1,2,3,4,5,6)=(0,2,1,4,5,3)\)</span>。令 <span class="math inline">\(\omega=e^{2\pi i/6}=e^{i\pi/3}\)</span>，<span class="math inline">\(\chi_j(3)=\omega^j\)</span>，于是 <span class="math inline">\(\chi_j(a)=\omega^{j\cdot\operatorname{ind}_3a}\)</span>。注意 <span class="math inline">\(\omega^3=-1\)</span>，<span class="math inline">\(\omega^2=e^{2\pi i/3}\)</span>。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(6\)</span></th>
+<th>阶</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>奇</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>偶</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3=\left(\frac{\cdot}{7}\right)\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>奇</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_4=\overline{\chi_2}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>偶</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_5=\overline{\chi_1}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>奇</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\chi_3\)</span> 在二次剩余 <span class="math inline">\(1,2,4\)</span> 上取 <span class="math inline">\(1\)</span>，它就是第 7 章 <span class="math inline">\(d=7\)</span> 时的 <span class="math inline">\(\chi_K\)</span>，奇特征。<span class="math inline">\(\chi_2,\chi_4\)</span> 的值是三次单位根，叫<strong>三次特征</strong>（cubic character）。<span class="math inline">\(\chi_j(6)=\omega^{3j}=(-1)^j\)</span>，所以 <span class="math inline">\(j\)</span> 奇时为奇特征，恰好一半，符合 12.7 节的定理。</p>
+<p><strong>模 8</strong>：<span class="math inline">\((\Z/8\Z)^\times=\{1,3,5,7\}\cong C_2\times C_2\)</span>，所有特征都是实的。三个非主特征按惯例用 Kronecker 符号的“判别式”命名（第 7 章 7.7 节；这里只把它当名字用）。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(3\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th>公式（<span class="math inline">\(n\)</span> 奇）</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td></td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-4}\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\((-1)^{(n-1)/2}\)</span></td>
+<td>奇</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_8\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\((-1)^{(n^2-1)/8}\)</span></td>
+<td>偶</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-8}=\chi_{-4}\chi_8\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td>奇</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\chi_8(p)=\left(\frac2p\right)\)</span> 是第 7 章的第二补充律，<span class="math inline">\(\chi_{-4}(p)=\left(\frac{-1}{p}\right)\)</span> 是第一补充律。<span class="math inline">\(\chi_{-4}\)</span> 与模 <span class="math inline">\(4\)</span> 的 <span class="math inline">\(\chi_4\)</span> 在奇数上取值相同，下一节会说它是由 <span class="math inline">\(\chi_4\)</span> “提升”来的。<span class="math inline">\(d\equiv7\pmod8\)</span> 这个条件说的是 <span class="math inline">\(\chi_{-4}(d)=-1\)</span> 且 <span class="math inline">\(\chi_8(d)=1\)</span>。</p>
+<h2 id="s12-26">12.9 把特征提升到更大的钟面：诱导、导子与本原特征</h2>
+<h3 id="s12-27">约化映射是满射</h3>
+<p>视频第一章讲过“把特征提升到更大的钟面”。钟面越大，刻度越细：一个模 <span class="math inline">\(q\)</span> 的剩余类，在模 <span class="math inline">\(qq&#39;\)</span> 的钟面上分裂成 <span class="math inline">\(q&#39;\)</span> 个更细的类。反过来，从细钟面到粗钟面有一个自然的“约化”映射。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（约化映射）</span></div>
+<p>设 <span class="math inline">\(d\mid q\)</span>。映射 <span class="math display">\[\pi:(\Z/q\Z)^\times\to(\Z/d\Z)^\times,\qquad n\bmod q\mapsto n\bmod d\]</span> 是定义良好的满同态，每个元素恰有 <span class="math inline">\(\varphi(q)/\varphi(d)\)</span> 个原像。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>定义良好</strong>：<span class="math inline">\(n\equiv n&#39;\pmod q\)</span> 推出 <span class="math inline">\(n\equiv n&#39;\pmod d\)</span>；<span class="math inline">\(\gcd(n,q)=1\)</span> 推出 <span class="math inline">\(\gcd(n,d)=1\)</span>。<strong>同态</strong>显然。<strong>满射</strong>：给定 <span class="math inline">\(\gcd(b,d)=1\)</span>，要找 <span class="math inline">\(t\)</span> 使 <span class="math inline">\(b+td\)</span> 与 <span class="math inline">\(q\)</span> 互素。设 <span class="math inline">\(p_1,\dots,p_s\)</span> 是整除 <span class="math inline">\(q\)</span> 但不整除 <span class="math inline">\(d\)</span> 的素数。对每个 <span class="math inline">\(p_i\)</span>，<span class="math inline">\(d\)</span> 模 <span class="math inline">\(p_i\)</span> 可逆，<span class="math inline">\(b+td\equiv0\pmod{p_i}\)</span> 只排除 <span class="math inline">\(t\)</span> 的一个剩余类，所以可以选 <span class="math inline">\(t_i\)</span> 使 <span class="math inline">\(p_i\nmid b+t_id\)</span>。由中国剩余定理（第 5 章）取 <span class="math inline">\(t\equiv t_i\pmod{p_i}\)</span>（对所有 <span class="math inline">\(i\)</span>）。检查 <span class="math inline">\(q\)</span> 的每个素因子 <span class="math inline">\(p\)</span>：若 <span class="math inline">\(p\mid d\)</span>，则 <span class="math inline">\(p\nmid b\)</span> 而 <span class="math inline">\(p\mid td\)</span>，故 <span class="math inline">\(p\nmid b+td\)</span>；若 <span class="math inline">\(p\nmid d\)</span>，则 <span class="math inline">\(p\)</span> 是某个 <span class="math inline">\(p_i\)</span>，由选法 <span class="math inline">\(p\nmid b+td\)</span>。所以 <span class="math inline">\(\gcd(b+td,q)=1\)</span>，它模 <span class="math inline">\(d\)</span> 余 <span class="math inline">\(b\)</span>。<strong>原像个数</strong>：由第 6 章 6.5 节，每个原像集合都是核的陪集，有 <span class="math inline">\(|\ker\pi|=\varphi(q)/\varphi(d)\)</span> 个元素。</p>
+</div>
+<p>例如 <span class="math inline">\(q=12\)</span>，<span class="math inline">\(d=4\)</span>：<span class="math inline">\(3\bmod4\)</span> 的代表 <span class="math inline">\(3\)</span> 与 <span class="math inline">\(12\)</span> 不互素，但 <span class="math inline">\(3+4=7\)</span> 互素；<span class="math inline">\(3\bmod 4\)</span> 的原像是 <span class="math inline">\(\{7,11\}\)</span>，恰 <span class="math inline">\(\varphi(12)/\varphi(4)=2\)</span> 个。</p>
+<h3 id="s12-28">提升（诱导）</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（诱导特征）</span></div>
+<p>设 <span class="math inline">\(d\mid q\)</span>，<span class="math inline">\(\chi^*\)</span> 是模 <span class="math inline">\(d\)</span> 的特征。模 <span class="math inline">\(q\)</span> 的特征 <span class="math display">\[\chi(n)=\begin{cases}\chi^*(n),&amp;\gcd(n,q)=1,\\0,&amp;\gcd(n,q)&gt;1\end{cases}\]</span> （即 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征 <span class="math inline">\(\chi^*\circ\pi\)</span> 的延拓）叫做<strong>由 <span class="math inline">\(\chi^*\)</span> 诱导</strong>（induced）的特征，也说 <span class="math inline">\(\chi\)</span> 是 <span class="math inline">\(\chi^*\)</span> <strong>提升</strong>（lift）到模 <span class="math inline">\(q\)</span> 的结果。</p>
+</div>
+<p><span class="math inline">\(\chi^*\circ\pi\)</span> 是同态的复合，所以确实是特征。由于 <span class="math inline">\(\pi\)</span> 是满射，不同的 <span class="math inline">\(\chi^*\)</span> 给出不同的 <span class="math inline">\(\chi\)</span>，所以模 <span class="math inline">\(d\)</span> 的 <span class="math inline">\(\varphi(d)\)</span> 个特征原封不动地“嵌入”模 <span class="math inline">\(q\)</span> 的 <span class="math inline">\(\varphi(q)\)</span> 个特征之中。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（提升后在少数地方会变成 0）</span></div>
+<p><span class="math inline">\(\chi\)</span> 与 <span class="math inline">\(\chi^*\)</span> 只在“与 <span class="math inline">\(d\)</span> 互素、却与 <span class="math inline">\(q\)</span> 不互素”的 <span class="math inline">\(n\)</span> 上不同。例如把模 <span class="math inline">\(4\)</span> 的 <span class="math inline">\(\chi_4\)</span> 提升到模 <span class="math inline">\(12\)</span>：<span class="math inline">\(\chi_4(3)=-1\)</span>，提升后的特征在 <span class="math inline">\(3\)</span> 处却是 <span class="math inline">\(0\)</span>。而把 <span class="math inline">\(\chi_4\)</span> 提升到模 <span class="math inline">\(8\)</span> 不改变任何值（与 <span class="math inline">\(4\)</span> 互素等价于与 <span class="math inline">\(8\)</span> 互素，都是“奇数”），得到的正是 12.8 节的 <span class="math inline">\(\chi_{-4}\)</span>。</p>
+</div>
+<p>提升只改变有限多个素数上的值，所以对 <span class="math inline">\(L\)</span> 函数的影响也只是有限多个 Euler 因子。设 <span class="math inline">\(\chi\)</span> 是 <span class="math inline">\(\chi^*\)</span> 的提升。对素数 <span class="math inline">\(p\nmid q\)</span>，<span class="math inline">\(\chi(p)=\chi^*(p)\)</span>；对 <span class="math inline">\(p\mid q\)</span>，<span class="math inline">\(\chi(p)=0\)</span>；对 <span class="math inline">\(p\mid d\)</span>，<span class="math inline">\(\chi^*(p)=0\)</span>。由 Euler 乘积（第 8 章 8.8 节），在 <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>， <span class="math display">\[L(s,\chi)=\prod_{p\nmid q}\frac1{1-\chi^*(p)p^{-s}}=L(s,\chi^*)\prod_{p\mid q,\ p\nmid d}\big(1-\chi^*(p)p^{-s}\big).\tag{12.3}\]</span> 右边多出的是有限个因子 <span class="math inline">\(1-\chi^*(p)p^{-s}\)</span>，它为零需要 <span class="math inline">\(|p^{-s}|=p^{-\operatorname{Re}s}=1\)</span>，即 <span class="math inline">\(\operatorname{Re}s=0\)</span>。所以（解析延拓之后，第 13 章）在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 的范围内，<span class="math inline">\(L(s,\chi)\)</span> 与 <span class="math inline">\(L(s,\chi^*)\)</span> <strong>有完全相同的零点</strong>。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean：先提升到模 q₀ = 18480 q）</span></div>
+<ul>
+<li>【代码】<code>grh/src/New/Reduction/OneSidedBound.lean</code> 中 <code>grh</code> 的证明一开头就说：把单侧判据用于“由 <span class="math inline">\(\chi\)</span> 诱导的模 <span class="math inline">\(q_0=18480\,q\)</span> 的特征”，取 <span class="math inline">\(d_0=q_0/2-1=9240q-1\)</span>。代码里这个提升写作 <code>χ.changeLevel (dvd_mul_left q 18480)</code>，最后一步的注释是“诱导把 <span class="math inline">\(L(s,\chi)\)</span> 乘以有限多个因子 <span class="math inline">\(1-\chi(p)p^{-s}\)</span>”（Mathlib 引理 <code>LFunction_changeLevel</code>），这就是 (12.3)，于是提升后的 <span class="math inline">\(L\)</span> 函数不为零推出原来的 <span class="math inline">\(L(s,\chi)\)</span> 不为零。</li>
+<li>【代码】单侧判据 <code>New.LFunction_ne_zero_of_primeRemainder_le</code> 要求 <span class="math inline">\(q_0\)</span> 是 <span class="math inline">\(8\)</span> 的正倍数，结论对每个模 <span class="math inline">\(q_0\)</span> 的特征成立；<code>Parameters</code> 要求 <span class="math inline">\(q_0\)</span> 是 <span class="math inline">\(18480\)</span> 的倍数。<span class="math inline">\(q_0=18480\,q\)</span> 同时满足这两条，又是 <span class="math inline">\(q\)</span> 的倍数，所以任意模 <span class="math inline">\(q\)</span> 的特征都能提升上去。</li>
+<li>【推断】这就是“只需对一族特殊的模 <span class="math inline">\(q_0\)</span> 证明，其他模由提升得到”的全部道理。第 14 章会细讲判据本身。</li>
+<li>视频第一章 51:21「把特征提升到更大的钟面」讲的就是本节的提升（诱导）：模 <span class="math inline">\(q\)</span> 的特征搬到更大的模上，<span class="math inline">\(L\)</span> 函数只差有限个欧拉因子 (12.3)，零点在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 里不变。</li>
+</ul>
+</div>
+<h3 id="s12-29">导子与本原特征</h3>
+<p>同一个特征可能是从好几个不同的模提升来的。例如模 <span class="math inline">\(24\)</span> 的某个特征也许来自模 <span class="math inline">\(12\)</span>，而模 <span class="math inline">\(12\)</span> 的那个又来自模 <span class="math inline">\(4\)</span>。我们想找到“最原始”的那个。先给出一个不必构造 <span class="math inline">\(\chi^*\)</span> 就能判断的准则。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（诱导的判别准则）</span></div>
+<p>设 <span class="math inline">\(d\mid q\)</span>，<span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(q\)</span> 的特征。则 <span class="math inline">\(\chi\)</span> 可以由某个模 <span class="math inline">\(d\)</span> 的特征诱导，当且仅当 <span class="math display">\[\chi(n)=1\quad\text{对一切满足}\ \gcd(n,q)=1,\ n\equiv1\pmod d\ \text{的}\ n.\]</span> 此时诱导它的模 <span class="math inline">\(d\)</span> 特征 <span class="math inline">\(\chi^*\)</span> 是唯一的。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>“⇒”：若 <span class="math inline">\(\chi=\chi^*\circ\pi\)</span>，则 <span class="math inline">\(n\equiv1\pmod d\)</span> 时 <span class="math inline">\(\chi(n)=\chi^*(1)=1\)</span>。“⇐”：先证明 <span class="math inline">\(\chi\)</span> 在与 <span class="math inline">\(q\)</span> 互素的数上只依赖于模 <span class="math inline">\(d\)</span> 的余数。设 <span class="math inline">\(m,n\)</span> 都与 <span class="math inline">\(q\)</span> 互素且 <span class="math inline">\(m\equiv n\pmod d\)</span>。取 <span class="math inline">\(m&#39;\)</span> 使 <span class="math inline">\(mm&#39;\equiv1\pmod q\)</span>，由 <span class="math inline">\(d\mid q\)</span> 得 <span class="math inline">\(mm&#39;\equiv1\pmod d\)</span>，所以 <span class="math inline">\(nm&#39;\equiv mm&#39;\equiv1\pmod d\)</span>，且 <span class="math inline">\(nm&#39;\)</span> 与 <span class="math inline">\(q\)</span> 互素。由条件 <span class="math inline">\(\chi(nm&#39;)=1\)</span>，即 <span class="math inline">\(\chi(n)\chi(m&#39;)=1=\chi(m)\chi(m&#39;)\)</span>，所以 <span class="math inline">\(\chi(n)=\chi(m)\)</span>。于是对 <span class="math inline">\(b\in(\Z/d\Z)^\times\)</span>，可以定义 <span class="math inline">\(\chi^*(b)=\chi(n)\)</span>，<span class="math inline">\(n\)</span> 是 <span class="math inline">\(b\)</span> 的任一与 <span class="math inline">\(q\)</span> 互素的原像（约化映射引理保证存在）。它保持乘法（取原像的乘积作 <span class="math inline">\(bb&#39;\)</span> 的原像），所以是模 <span class="math inline">\(d\)</span> 的特征，而且 <span class="math inline">\(\chi=\chi^*\circ\pi\)</span>。唯一性来自 <span class="math inline">\(\pi\)</span> 是满射。</p>
+</div>
+<div class="box def"><div class="bl">定义<span class="bt">（导子与本原特征）</span></div>
+<p>模 <span class="math inline">\(q\)</span> 的特征 <span class="math inline">\(\chi\)</span> 的<strong>导子</strong>（conductor）<span class="math inline">\(f(\chi)\)</span> 是使 <span class="math inline">\(\chi\)</span> 可以由模 <span class="math inline">\(d\)</span> 的特征诱导的最小正因数 <span class="math inline">\(d\mid q\)</span>。若 <span class="math inline">\(f(\chi)=q\)</span>，即 <span class="math inline">\(\chi\)</span> 不能由任何更小的模诱导，就称 <span class="math inline">\(\chi\)</span> 为<strong>本原特征</strong>（primitive character）。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（每个特征来自唯一的本原特征）</span></div>
+<p>设 <span class="math inline">\(\chi\bmod q\)</span> 的导子为 <span class="math inline">\(f\)</span>。则</p>
+<ol type="1">
+<li><span class="math inline">\(\chi\)</span> 可以由模 <span class="math inline">\(d\)</span> 诱导，当且仅当 <span class="math inline">\(f\mid d\mid q\)</span>；</li>
+<li>诱导 <span class="math inline">\(\chi\)</span> 的模 <span class="math inline">\(f\)</span> 特征 <span class="math inline">\(\chi^*\)</span> 唯一，而且 <span class="math inline">\(\chi^*\)</span> 是本原特征。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>关键一步：若 <span class="math inline">\(\chi\)</span> 可以由模 <span class="math inline">\(d_1\)</span> 和模 <span class="math inline">\(d_2\)</span> 诱导，则也可以由模 <span class="math inline">\(d=\gcd(d_1,d_2)\)</span> 诱导。</strong> 用判别准则，设 <span class="math inline">\(\gcd(n,q)=1\)</span>，<span class="math inline">\(n\equiv1\pmod d\)</span>，要证 <span class="math inline">\(\chi(n)=1\)</span>。由 Bézout 等式（第 5 章 5.3 节）写 <span class="math inline">\(d=ud_1+vd_2\)</span>，再写 <span class="math inline">\(n-1=kd\)</span>。令 <span class="math inline">\(m=1+kud_1=n-kvd_2\)</span>，则 <span class="math inline">\(m\equiv1\pmod{d_1}\)</span>，<span class="math inline">\(m\equiv n\pmod{d_2}\)</span>。<span class="math inline">\(m\)</span> 未必与 <span class="math inline">\(q\)</span> 互素，用约化映射引理证明里的办法修正：记 <span class="math inline">\(L=\operatorname{lcm}(d_1,d_2)\)</span>，考虑 <span class="math inline">\(m+tL\)</span>。对 <span class="math inline">\(q\)</span> 的素因子 <span class="math inline">\(p\)</span>：若 <span class="math inline">\(p\mid d_1\)</span>，则 <span class="math inline">\(m+tL\equiv1\pmod p\)</span>；若 <span class="math inline">\(p\mid d_2\)</span>，则 <span class="math inline">\(m+tL\equiv n\not\equiv0\pmod p\)</span>；其余的 <span class="math inline">\(p\)</span> 不整除 <span class="math inline">\(L\)</span>，可以用中国剩余定理选 <span class="math inline">\(t\)</span> 避开 <span class="math inline">\(p\mid m+tL\)</span>。于是得到 <span class="math inline">\(m&#39;=m+tL\)</span>，与 <span class="math inline">\(q\)</span> 互素，<span class="math inline">\(m&#39;\equiv1\pmod{d_1}\)</span>，<span class="math inline">\(m&#39;\equiv n\pmod{d_2}\)</span>。由“可由 <span class="math inline">\(d_1\)</span> 诱导”得 <span class="math inline">\(\chi(m&#39;)=1\)</span>；由“可由 <span class="math inline">\(d_2\)</span> 诱导”，<span class="math inline">\(\chi\)</span> 只依赖于模 <span class="math inline">\(d_2\)</span> 的余数，所以 <span class="math inline">\(\chi(n)=\chi(m&#39;)=1\)</span>。</p>
+<p><strong>(1)</strong> 若 <span class="math inline">\(d\)</span> 可以，由关键一步 <span class="math inline">\(\gcd(f,d)\)</span> 也可以，而 <span class="math inline">\(\gcd(f,d)\le f\)</span>，由 <span class="math inline">\(f\)</span> 的最小性 <span class="math inline">\(\gcd(f,d)=f\)</span>，即 <span class="math inline">\(f\mid d\)</span>。反过来，若 <span class="math inline">\(f\mid d\mid q\)</span>，则 <span class="math inline">\(n\equiv1\pmod d\)</span> 推出 <span class="math inline">\(n\equiv1\pmod f\)</span>，判别准则的条件对 <span class="math inline">\(d\)</span> 也成立。</p>
+<p><strong>(2)</strong> 唯一性见判别准则。若 <span class="math inline">\(\chi^*\)</span> 不是本原的，它可以由某个模 <span class="math inline">\(e\)</span>（<span class="math inline">\(e\mid f\)</span>，<span class="math inline">\(e&lt;f\)</span>）诱导，那么对 <span class="math inline">\(\gcd(n,q)=1\)</span>、<span class="math inline">\(n\equiv1\pmod e\)</span> 有 <span class="math inline">\(\chi(n)=\chi^*(n)=1\)</span>，即 <span class="math inline">\(\chi\)</span> 可以由模 <span class="math inline">\(e\)</span> 诱导，与 <span class="math inline">\(f\)</span> 的最小性矛盾。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（导子的例子）</span></div>
+<ul>
+<li><p><strong>主特征</strong>：<span class="math inline">\(\chi_0\bmod q\)</span> 是模 <span class="math inline">\(1\)</span> 的唯一特征的提升，导子为 <span class="math inline">\(1\)</span>。它是本原的当且仅当 <span class="math inline">\(q=1\)</span>。</p></li>
+<li><p><strong>素数模</strong>：<span class="math inline">\(q=p\)</span> 的因数只有 <span class="math inline">\(1,p\)</span>；能由模 <span class="math inline">\(1\)</span> 诱导的只有主特征。所以模 <span class="math inline">\(p\)</span> 的每个非主特征都是本原的，导子为 <span class="math inline">\(p\)</span>。</p></li>
+<li><p><strong>模 8</strong>：<span class="math inline">\(\chi_{-4}\)</span> 的导子是 <span class="math inline">\(4\)</span>（由 <span class="math inline">\(\chi_4\)</span> 提升）；<span class="math inline">\(\chi_8\)</span>、<span class="math inline">\(\chi_{-8}\)</span> 的导子是 <span class="math inline">\(8\)</span>（检验：<span class="math inline">\(5\equiv1\pmod4\)</span>，而 <span class="math inline">\(\chi_8(5)=\chi_{-8}(5)=-1\ne1\)</span>，所以不能由模 <span class="math inline">\(4\)</span> 诱导）。</p></li>
+<li><p><strong>模 12</strong>：<span class="math inline">\((\Z/12\Z)^\times=\{1,5,7,11\}\cong(\Z/3\Z)^\times\times(\Z/4\Z)^\times\)</span>。四个特征是</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(11\)</span></th>
+<th>来源</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>模 1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_{-3}\)</span> 的提升</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>模 3</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_4\)</span> 的提升</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>模 4</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>两者之积</td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>本原</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p>第二行的值就是 <span class="math inline">\(n\bmod3\)</span> 处的 <span class="math inline">\(\chi_{-3}\)</span>（<span class="math inline">\(5\equiv2\)</span>，<span class="math inline">\(7\equiv1\)</span>，<span class="math inline">\(11\equiv2\pmod 3\)</span>），第三行是 <span class="math inline">\(n\bmod 4\)</span> 处的 <span class="math inline">\(\chi_4\)</span>。只有最后一个是本原的。</p></li>
+</ul>
+</div>
+<h3 id="s12-30">不同模的特征相乘</h3>
+<p>12.7 节的公理式定义有一个立竿见影的用处。设 <span class="math inline">\(\chi_1\bmod q_1\)</span>，<span class="math inline">\(\chi_2\bmod q_2\)</span>，把它们当作整数上的函数逐点相乘：<span class="math inline">\((\chi_1\chi_2)(n)=\chi_1(n)\chi_2(n)\)</span>。令 <span class="math inline">\(Q=\operatorname{lcm}(q_1,q_2)\)</span>。则 <span class="math inline">\(\chi_1\chi_2\)</span> 以 <span class="math inline">\(Q\)</span> 为周期，完全积性，并且 <span class="math inline">\((\chi_1\chi_2)(n)=0\)</span> 当且仅当 <span class="math inline">\(\gcd(n,q_1)&gt;1\)</span> 或 <span class="math inline">\(\gcd(n,q_2)&gt;1\)</span>，即当且仅当 <span class="math inline">\(\gcd(n,Q)&gt;1\)</span>。三条性质都满足，所以<strong><span class="math inline">\(\chi_1\chi_2\)</span> 是模 <span class="math inline">\(Q\)</span> 的 Dirichlet 特征</strong>，不必再去构造任何群同态。模 <span class="math inline">\(12\)</span> 表的最后一行就是 <span class="math inline">\(\chi_{-3}\chi_4\)</span>。若 <span class="math inline">\(q_1,q_2\)</span> 互素且 <span class="math inline">\(\chi_1,\chi_2\)</span> 都本原，则 <span class="math inline">\(\chi_1\chi_2\)</span> 也本原（习题 6）。</p>
+<p>这正是证明里“二次扭曲”的来历。GRH 教程 4.5 节（以及第 11 章 11.7 节的对照表）中出现的 <span class="math inline">\(L(s,\eta\chi_d)\)</span>，<span class="math inline">\(\eta\)</span> 是模 <span class="math inline">\(q\)</span> 的特征，<span class="math inline">\(\chi_d=\left(\frac{\cdot}{d}\right)\)</span> 是模 <span class="math inline">\(d\)</span> 的特征，<span class="math inline">\(\eta\chi_d\)</span> 就是一个模 <span class="math inline">\(qd\)</span> 的特征。【代码】<code>grh/src/Lib/Analytic/QuadraticTwist.lean</code> 的说明写道：<code>quadTwist χ d</code> 是模 <span class="math inline">\(Nd\)</span> 的特征 <span class="math inline">\(\chi\cdot(\cdot/d)\)</span>（<span class="math inline">\(\chi\)</span> 模 <span class="math inline">\(N\)</span>，<span class="math inline">\(d\)</span> 为素数）；<code>grh/src/Lib/Analytic/EntireLFunction.lean</code> 的引理 <code>quadTwist_apply</code> 说它在 <span class="math inline">\(n\)</span> 处的值是 <span class="math inline">\(\chi(n)\left(\frac nd\right)\)</span>。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（本原特征的个数）</span></div>
+<p>每个模 <span class="math inline">\(q\)</span> 的特征恰好对应一对（导子 <span class="math inline">\(f\mid q\)</span>，模 <span class="math inline">\(f\)</span> 的本原特征），反过来每一对都提升出一个模 <span class="math inline">\(q\)</span> 的特征。记 <span class="math inline">\(\varphi^*(f)\)</span> 为模 <span class="math inline">\(f\)</span> 的本原特征个数，则 <span class="math inline">\(\varphi(q)=\sum_{f\mid q}\varphi^*(f)\)</span>。由 Möbius 反演（第 5 章）， <span class="math display">\[\varphi^*(q)=\sum_{d\mid q}\mu(q/d)\varphi(d).\]</span> 例如 <span class="math inline">\(\varphi^*(8)=\varphi(8)-\varphi(4)=2\)</span>，<span class="math inline">\(\varphi^*(12)=\varphi(12)-\varphi(6)-\varphi(4)+\varphi(2)=1\)</span>，与上面的例子一致。<span class="math inline">\(q\equiv2\pmod4\)</span> 时 <span class="math inline">\(\varphi^*(q)=0\)</span>（习题 7）。</p>
+</div>
+<h3 id="s12-31">为什么要本原特征</h3>
+<p>本原特征是“没有多余因子”的特征。(12.3) 说，非本原特征的 <span class="math inline">\(L\)</span> 函数等于本原特征的 <span class="math inline">\(L\)</span> 函数乘上有限个“多余”的 Euler 因子。这些多余因子在虚轴 <span class="math inline">\(\operatorname{Re}s=0\)</span> 上有无穷多个零点，并且不满足 <span class="math inline">\(s\leftrightarrow1-s\)</span> 的对称性。所以 <span class="math inline">\(L\)</span> 函数漂亮的<strong>函数方程</strong> <span class="math inline">\(\xi(s,\chi)=\varepsilon(\chi)\xi(1-s,\overline\chi)\)</span>（第 10 章末的预告）只对本原特征成立，第 13 章会在这个前提下讲它。下一节会看到，Gauss 和的漂亮性质 <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span> 同样只对本原特征成立。好在 (12.3) 告诉我们，关于 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 内零点的问题，本原与否毫无区别。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 中的本原特征）</span></div>
+<ul>
+<li>【代码】<code>grh/src/Lib/Analytic/ZeroSymmetry.lean</code> 的引理 <code>New.exists_isPrimitive_changeLevel_eq</code>：每个模 <span class="math inline">\(N\)</span>（<span class="math inline">\(N\ge1\)</span>）的复 Dirichlet 特征都由一个本原特征诱导，取的正是导子 <code>χ.conductor</code> 和 <code>χ.primitiveCharacter</code>。同一文件用它把函数方程给出的零点对称性从本原特征推广到所有特征；其中一步 <code>gammaFactor_changeLevel</code> 用到提升不改变 <span class="math inline">\(\chi(-1)\)</span>，即<strong>提升保持奇偶性</strong>（<span class="math inline">\(-1\)</span> 与任何 <span class="math inline">\(q\)</span> 互素，所以 <span class="math inline">\(\chi(-1)=\chi^*(-1)\)</span>）。</li>
+<li>【代码】<code>grh/src/Statements.lean</code> 单独陈述了 <code>PrimitiveDirichletLZerosOnLine</code>（本原特征的 GRH），<code>grh/src/Main.lean</code> 把它作为一般情形的特例得到。</li>
+</ul>
+</div>
+<h2 id="s12-32">12.10 Gauss 和</h2>
+<h3 id="s12-33">定义与第一批例子</h3>
+<p>到目前为止我们用过两种特征：<span class="math inline">\(\Z/q\Z\)</span> 的<strong>加法</strong>特征 <span class="math inline">\(a\mapsto e^{2\pi iab/q}\)</span>（第 4 章），和 <span class="math inline">\((\Z/q\Z)^\times\)</span> 的<strong>乘法</strong>特征 <span class="math inline">\(\chi\)</span>。Gauss 和把两者揉在一起。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Gauss 和）</span></div>
+<p>设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(q\)</span> 的特征。它的 <strong>Gauss 和</strong>（Gauss sum）是 <span class="math display">\[\tau(\chi)=\sum_{a=1}^{q}\chi(a)\,e^{2\pi ia/q}.\]</span> 更一般地，对整数 <span class="math inline">\(n\)</span> 记 <span class="math inline">\(\tau(\chi,n)=\sum_{a=1}^{q}\chi(a)e^{2\pi ian/q}\)</span>，于是 <span class="math inline">\(\tau(\chi)=\tau(\chi,1)\)</span>。</p>
+</div>
+<p>几何上，<span class="math inline">\(\tau(\chi)\)</span> 是 <span class="math inline">\(q\)</span> 次单位根 <span class="math inline">\(e^{2\pi ia/q}\)</span> 按“权重” <span class="math inline">\(\chi(a)\)</span> 旋转后相加：把向量 <span class="math inline">\(\chi(a)e^{2\pi ia/q}\)</span> 首尾相接，终点就是 <span class="math inline">\(\tau(\chi)\)</span>（图 12.3）。</p>
+<figure>
+<svg viewBox="0 0 680 330" font-family="sans-serif">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a3b12"/></marker><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f46"/></marker><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs><circle cx="115.0" cy="135.0" r="90.0" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="13.0" y1="135.0" x2="217.0" y2="135.0" stroke="#ddd"/><line x1="115.0" y1="33.0" x2="115.0" y2="237.0" stroke="#ddd"/><line x1="115.0" y1="135.0" x2="136.2" y2="108.4" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="136.2" y1="108.4" x2="128.6" y2="75.3" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="128.6" y1="75.3" x2="159.3" y2="90.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="159.3" y1="90.0" x2="128.6" y2="104.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="128.6" y1="104.8" x2="136.2" y2="71.6" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="136.2" y1="71.6" x2="115.0" y2="45.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="115.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="115.0" cy="45.0" r="4" fill="#1d4ed8"/><text x="115.0" y="263.0" font-size="12" fill="#1f2328" text-anchor="middle" >模 7，χ = (·/7)</text><text x="115.0" y="279.0" font-size="11" fill="#555" text-anchor="middle" >终点 τ = i√7，落在圆上</text><circle cx="340.0" cy="135.0" r="90.0" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="238.0" y1="135.0" x2="442.0" y2="135.0" stroke="#ddd"/><line x1="340.0" y1="33.0" x2="340.0" y2="237.0" stroke="#ddd"/><line x1="340.0" y1="135.0" x2="361.2" y2="108.4" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="361.2" y1="108.4" x2="336.3" y2="131.5" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="336.3" y1="131.5" x2="308.2" y2="150.7" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="308.2" y1="150.7" x2="310.7" y2="116.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="310.7" y1="116.8" x2="278.2" y2="126.8" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="278.2" y1="126.8" x2="257.0" y2="100.2" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="340.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="257.0" cy="100.2" r="4" fill="#1d4ed8"/><text x="340.0" y="263.0" font-size="12" fill="#1f2328" text-anchor="middle" >模 7，χ₁（阶 6）</text><text x="340.0" y="279.0" font-size="11" fill="#555" text-anchor="middle" >|τ| = √7 ≈ 2.646</text><circle cx="565.0" cy="135.0" r="90.1" fill="none" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="462.9" y1="135.0" x2="667.1" y2="135.0" stroke="#ddd"/><line x1="565.0" y1="32.9" x2="565.0" y2="237.1" stroke="#ddd"/><line x1="565.0" y1="135.0" x2="587.5" y2="122.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="587.5" y1="122.0" x2="610.0" y2="135.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="610.0" y1="135.0" x2="587.5" y2="148.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><line x1="587.5" y1="148.0" x2="565.0" y2="135.0" stroke="#8a3b12" stroke-width="1.6" marker-end="url(#m1)"/><circle cx="565.0" cy="135.0" r="3" fill="#1f2328"/><circle cx="565.0" cy="135.0" r="4" fill="#1d4ed8"/><text x="565.0" y="263.1" font-size="12" fill="#1f2328" text-anchor="middle" >模 12，由模 3 诱导</text><text x="565.0" y="279.1" font-size="11" fill="#555" text-anchor="middle" >非本原：τ = 0，回到原点</text><text x="340.0" y="20.0" font-size="12" fill="#1f2328" text-anchor="middle" >把 χ(a)e^(2πia/q)（a = 1,…,q）首尾相接；绿色虚线圆半径 √q</text>
+</svg>
+<figcaption>
+图 12.3　Gauss 和 τ(χ) 是向量 χ(a)e<sup>2πia/q</sup> 首尾相接的终点（蓝点）。本原特征的终点落在半径 √q 的圆上；右图模 12 中由模 3 诱导的特征不是本原的，路径回到原点
+</figcaption>
+</figure>
+<div class="box ex"><div class="bl">例<span class="bt">（几个小模数）</span></div>
+<ul>
+<li>模 <span class="math inline">\(3\)</span>，<span class="math inline">\(\chi_{-3}\)</span>：<span class="math inline">\(\tau=e^{2\pi i/3}-e^{4\pi i/3}=2i\sin\frac{2\pi}3=i\sqrt3\)</span>。</li>
+<li>模 <span class="math inline">\(4\)</span>，<span class="math inline">\(\chi_4\)</span>：<span class="math inline">\(\tau=i-(-i)=2i=i\sqrt4\)</span>。</li>
+<li>模 <span class="math inline">\(5\)</span>，<span class="math inline">\(\chi_2=\left(\frac\cdot5\right)\)</span>：记 <span class="math inline">\(\zeta=e^{2\pi i/5}\)</span>，<span class="math inline">\(\tau=\zeta-\zeta^2-\zeta^3+\zeta^4=2\cos72^\circ-2\cos144^\circ\approx0.618+1.618=2.236\approx\sqrt5\)</span>。</li>
+<li>模 <span class="math inline">\(4\)</span>，主特征：<span class="math inline">\(\tau=i+(-i)=0\)</span>。</li>
+</ul>
+</div>
+<p>前三个例子的模长都是 <span class="math inline">\(\sqrt q\)</span>，最后一个却是 <span class="math inline">\(0\)</span>。区别在于：前三个是本原特征，模 <span class="math inline">\(4\)</span> 的主特征导子为 <span class="math inline">\(1\)</span>，不是本原的。</p>
+<h3 id="s12-34">|τ(χ)| = √q</h3>
+<div class="box lem"><div class="bl">引理<span class="bt">（平移引理（Gauss 和的分离性质））</span></div>
+<p>设 <span class="math inline">\(\chi\bmod q\)</span>。</p>
+<ol type="1">
+<li>若 <span class="math inline">\(\gcd(n,q)=1\)</span>，则 <span class="math inline">\(\tau(\chi,n)=\overline{\chi(n)}\,\tau(\chi)\)</span>。</li>
+<li>若 <span class="math inline">\(\chi\)</span> 是本原特征且 <span class="math inline">\(\gcd(n,q)&gt;1\)</span>，则 <span class="math inline">\(\tau(\chi,n)=0\)</span>。</li>
+</ol>
+<p>两种情形合起来：<span class="math inline">\(\chi\)</span> 本原时，对一切整数 <span class="math inline">\(n\)</span> 都有 <span class="math inline">\(\tau(\chi,n)=\overline{\chi(n)}\,\tau(\chi)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>(1)</strong> 当 <span class="math inline">\(a\)</span> 跑遍模 <span class="math inline">\(q\)</span> 的完全剩余系时，<span class="math inline">\(b=an\)</span> 也跑遍（<span class="math inline">\(n\)</span> 模 <span class="math inline">\(q\)</span> 可逆），而 <span class="math inline">\(\chi(a)=\chi(b)\overline{\chi(n)}\)</span>（因为 <span class="math inline">\(\chi(b)=\chi(a)\chi(n)\)</span>，<span class="math inline">\(|\chi(n)|=1\)</span>）。所以 <span class="math display">\[\tau(\chi,n)=\sum_{b}\chi(b)\overline{\chi(n)}e^{2\pi ib/q}=\overline{\chi(n)}\tau(\chi).\]</span> <strong>(2)</strong> 设 <span class="math inline">\(g=\gcd(n,q)&gt;1\)</span>，<span class="math inline">\(q_1=q/g&lt;q\)</span>，<span class="math inline">\(n=gn_1\)</span>，则 <span class="math inline">\(e^{2\pi ian/q}=e^{2\pi ian_1/q_1}\)</span> 只依赖于 <span class="math inline">\(a\bmod q_1\)</span>。因为 <span class="math inline">\(\chi\)</span> 本原，它不能由模 <span class="math inline">\(q_1\)</span> 诱导，由判别准则存在 <span class="math inline">\(c\)</span> 满足 <span class="math inline">\(\gcd(c,q)=1\)</span>、<span class="math inline">\(c\equiv1\pmod{q_1}\)</span>、<span class="math inline">\(\chi(c)\ne1\)</span>。把求和变量 <span class="math inline">\(a\)</span> 换成 <span class="math inline">\(ac\)</span>（同样跑遍完全剩余系）： <span class="math display">\[\tau(\chi,n)=\sum_a\chi(ac)e^{2\pi iacn_1/q_1}=\chi(c)\sum_a\chi(a)e^{2\pi ian_1/q_1}=\chi(c)\tau(\chi,n),\]</span> 这里用了 <span class="math inline">\(ac\equiv a\pmod{q_1}\)</span>。由 <span class="math inline">\(\chi(c)\ne1\)</span> 得 <span class="math inline">\(\tau(\chi,n)=0\)</span>。最后一句：<span class="math inline">\(\gcd(n,q)&gt;1\)</span> 时 <span class="math inline">\(\chi(n)=0\)</span>，两边都是 <span class="math inline">\(0\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（本原特征的 Gauss 和）</span></div>
+<p>若 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(q\)</span> 的本原特征，则 <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>用两种方法计算 <span class="math inline">\(T=\sum_{n=1}^{q}|\tau(\chi,n)|^2\)</span>。</p>
+<p><strong>方法一</strong>（平移引理）：<span class="math inline">\(|\tau(\chi,n)|^2=|\chi(n)|^2|\tau(\chi)|^2\)</span>，它在 <span class="math inline">\(\gcd(n,q)=1\)</span> 时是 <span class="math inline">\(|\tau(\chi)|^2\)</span>，否则是 <span class="math inline">\(0\)</span>。所以 <span class="math inline">\(T=\varphi(q)|\tau(\chi)|^2\)</span>。</p>
+<p><strong>方法二</strong>（直接展开）：<span class="math inline">\(|z|^2=z\bar z\)</span>， <span class="math display">\[T=\sum_{n=1}^{q}\sum_{a=1}^{q}\sum_{b=1}^{q}\chi(a)\overline{\chi(b)}e^{2\pi i(a-b)n/q}=\sum_{a,b}\chi(a)\overline{\chi(b)}\sum_{n=1}^{q}e^{2\pi i(a-b)n/q}.\]</span> 由第 4 章 4.6 节的单位根求和，最内层和在 <span class="math inline">\(a\equiv b\pmod q\)</span> 时为 <span class="math inline">\(q\)</span>，否则为 <span class="math inline">\(0\)</span>（<span class="math inline">\(1\le a,b\le q\)</span> 时 <span class="math inline">\(a\equiv b\)</span> 就是 <span class="math inline">\(a=b\)</span>）。所以 <span class="math inline">\(T=q\sum_{a=1}^{q}|\chi(a)|^2=q\varphi(q)\)</span>。</p>
+<p>比较两式，<span class="math inline">\(|\tau(\chi)|^2=q\)</span>。</p>
+</div>
+<p>证明的方法二就是 <span class="math inline">\(\Z/q\Z\)</span> 上加法特征的 Plancherel 等式（12.5 节）：<span class="math inline">\(n\mapsto\tau(\chi,n)\)</span> 本质上是函数 <span class="math inline">\(\chi\)</span> 的 Fourier 变换，平移引理说这个 Fourier 变换就是 <span class="math inline">\(\overline\chi\)</span> 乘以常数 <span class="math inline">\(\tau(\chi)\)</span>。<code>grh-lean</code> 的证明思路相同，只是把 Plancherel 换成了它的近亲 Fourier 反演：先用平移引理（代码中调用 Mathlib 的 <code>IsPrimitive.fourierTransform_eq_inv_mul_gaussSum</code>）把 <span class="math inline">\(\chi\)</span> 的 Fourier 变换写成 <span class="math inline">\(\chi^{-1}(-k)\,\tau(\chi)\)</span>，再在 <span class="math inline">\(-1\)</span> 处做 Fourier 反演，注释写着“Gauss 和乘以它的共轭等于 <span class="math inline">\(q\)</span>”【代码】（<code>grh/src/Lib/Analytic/PolyaVinogradov.lean</code> 的 <code>New.norm_gaussSum_of_isPrimitive</code>）。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（非本原时 |τ| 可以是任何东西）</span></div>
+<p>图 12.3 右边：模 <span class="math inline">\(12\)</span> 中由 <span class="math inline">\(\chi_{-3}\)</span> 诱导的特征，<span class="math inline">\(\tau=0\)</span>。而模 <span class="math inline">\(12\)</span> 中由 <span class="math inline">\(\chi_4\)</span> 诱导的特征，python 算得 <span class="math inline">\(\tau=2i\)</span>，<span class="math inline">\(|\tau|=2\ne\sqrt{12}\)</span>。毛病出在平移引理的第 2 条：非本原时 <span class="math inline">\(\tau(\chi,n)\)</span> 在 <span class="math inline">\(\gcd(n,q)&gt;1\)</span> 处未必为 <span class="math inline">\(0\)</span>（对上面由 <span class="math inline">\(\chi_4\)</span> 诱导的模 <span class="math inline">\(12\)</span> 特征，<span class="math inline">\(\tau(\chi,3)=4i\)</span>），方法一的计数就不对了。</p>
+</div>
+<h3 id="s12-35">实特征：τ² = χ(−1)q</h3>
+<p>对一般的 <span class="math inline">\(\chi\)</span>，取共轭： <span class="math display">\[\overline{\tau(\chi)}=\sum_a\overline{\chi(a)}e^{-2\pi ia/q}=\sum_b\overline{\chi(-b)}e^{2\pi ib/q}=\chi(-1)\,\tau(\overline\chi),\]</span> 这里令 <span class="math inline">\(b=-a\)</span>，并用了 <span class="math inline">\(\overline{\chi(-b)}=\overline{\chi(-1)}\,\overline{\chi(b)}=\chi(-1)\overline{\chi(b)}\)</span>（<span class="math inline">\(\chi(-1)=\pm1\)</span> 是实数）。若 <span class="math inline">\(\chi\)</span> 是<strong>实</strong>的本原特征，<span class="math inline">\(\overline\chi=\chi\)</span>，于是 <span class="math inline">\(\overline{\tau(\chi)}=\chi(-1)\tau(\chi)\)</span>，结合 <span class="math inline">\(\tau\overline\tau=q\)</span> 得 <span class="math display">\[\tau(\chi)^2=\chi(-1)\,q.\]</span> 偶的实特征 <span class="math inline">\(\tau=\pm\sqrt q\)</span>，奇的实特征 <span class="math inline">\(\tau=\pm i\sqrt q\)</span>。上面的例子 <span class="math inline">\(i\sqrt3\)</span>、<span class="math inline">\(2i\)</span>、<span class="math inline">\(\sqrt5\)</span> 都符合，模 <span class="math inline">\(7\)</span> 的 <span class="math inline">\(\left(\frac\cdot7\right)\)</span> 给出 <span class="math inline">\(i\sqrt7\)</span>，模 <span class="math inline">\(8\)</span> 的 <span class="math inline">\(\chi_8\)</span>、<span class="math inline">\(\chi_{-8}\)</span> 给出 <span class="math inline">\(2\sqrt2\)</span>、<span class="math inline">\(2\sqrt2\,i\)</span>。符号<strong>总是取正号</strong>，这是 Gauss 的一个著名而困难的定理【标准】，本书不证。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（Gauss 和与二次互反律、函数方程（预告））</span></div>
+<ul>
+<li>【标准】对奇素数 <span class="math inline">\(p\)</span> 和 Legendre 符号，<span class="math inline">\(\tau^2=\left(\frac{-1}p\right)p\)</span>。这说明 <span class="math inline">\(\sqrt{\pm p}\)</span> 可以写成 <span class="math inline">\(p\)</span> 次单位根的整系数组合，二次互反律的“Gauss 和证明”就从这里出发：在模 <span class="math inline">\(\ell\)</span> 的意义下计算 <span class="math inline">\(\tau^{\ell}\)</span>（<span class="math inline">\(\ell\)</span> 是另一个奇素数），比较两种算法即得 <span class="math inline">\(\left(\frac{\ell}{p}\right)\)</span> 与 <span class="math inline">\(\left(\frac{p}{\ell}\right)\)</span> 的关系。第 7 章用的是格点计数证明，第 20 章讲分圆域时会回到这个观点。</li>
+<li>【标准】本原特征 <span class="math inline">\(\chi\bmod q\)</span> 的函数方程 <span class="math inline">\(\xi(s,\chi)=\varepsilon(\chi)\xi(1-s,\overline\chi)\)</span> 中的常数是 <span class="math inline">\(\varepsilon(\chi)=\frac{\tau(\chi)}{i^{a}\sqrt q}\)</span>，<span class="math inline">\(a=0\)</span>（偶）或 <span class="math inline">\(1\)</span>（奇）。<span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span> 恰好保证 <span class="math inline">\(|\varepsilon(\chi)|=1\)</span>（第 10 章末的预告，第 13 章）。【代码】<code>grh/src/Lib/Analytic/DirichletTheta.lean</code> 证明本原特征 theta 级数的对称性时直接调用了 <code>norm_gaussSum_of_isPrimitive</code>。</li>
+</ul>
+</div>
+<div class="widget" data-wid="ch12-gauss"><div class="wcap">交互演示：Gauss 和：选 q 和特征，把 χ(a)·e^(2πia/q) 首尾相接；本原特征的终点落在半径 √q 的圆上，非本原的则不然<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h3 id="s12-36">应用：Pólya–Vinogradov 不等式</h3>
+<p>特征和 <span class="math inline">\(\sum_{n\le X}\chi(n)\)</span> 能有多大？非主特征在每 <span class="math inline">\(q\)</span> 个连续整数上和为 <span class="math inline">\(0\)</span>，所以显然 <span class="math inline">\(\big|\sum_{n\le X}\chi(n)\big|\le q\)</span>。Gauss 和给出好得多的界。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Pólya–Vinogradov 不等式（本原情形））</span></div>
+<p>设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(q&gt;1\)</span> 的本原特征。则对一切 <span class="math inline">\(X\ge1\)</span>， <span class="math display">\[\Big|\sum_{1\le n\le X}\chi(n)\Big|\le\sqrt q\,(1+\ln q).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对 <span class="math inline">\(\overline\chi\)</span>（它也是本原的）用平移引理：<span class="math inline">\(\tau(\overline\chi,n)=\chi(n)\tau(\overline\chi)\)</span> 对一切 <span class="math inline">\(n\)</span> 成立。由于 <span class="math inline">\(|\tau(\overline\chi)|=\sqrt q\ne0\)</span>， <span class="math display">\[\chi(n)=\frac1{\tau(\overline\chi)}\sum_{a=1}^{q}\overline{\chi(a)}e^{2\pi ian/q}.\]</span> 这把 <span class="math inline">\(\chi\)</span> 写成了加法特征的组合（又一次 Fourier 展开）。对 <span class="math inline">\(1\le n\le X\)</span> 求和并交换次序（<span class="math inline">\(a=q\)</span> 的项因 <span class="math inline">\(\chi(q)=0\)</span> 消失）： <span class="math display">\[\sum_{n\le X}\chi(n)=\frac1{\tau(\overline\chi)}\sum_{a=1}^{q-1}\overline{\chi(a)}\sum_{n\le X}z_a^n,\qquad z_a=e^{2\pi ia/q}\ne1.\]</span> 几何级数 <span class="math inline">\(\big|\sum_{n=1}^{X}z^n\big|=\frac{|z^{X+1}-z|}{|z-1|}\le\frac{2}{|z-1|}\)</span>，而 <span class="math inline">\(|z_a-1|=2\sin\frac{\pi a}{q}\)</span>。对 <span class="math inline">\(1\le a\le q/2\)</span>，由 <span class="math inline">\(\sin\)</span> 在 <span class="math inline">\([0,\frac\pi2]\)</span> 上的凹性，<span class="math inline">\(\sin\frac{\pi a}q\ge\frac{2a}q\)</span>；<span class="math inline">\(a\)</span> 与 <span class="math inline">\(q-a\)</span> 的项相同。所以 <span class="math display">\[\Big|\sum_{n\le X}\chi(n)\Big|\le\frac1{\sqrt q}\sum_{a=1}^{q-1}\frac1{\sin(\pi a/q)}\le\frac1{\sqrt q}\cdot2\sum_{1\le a\le q/2}\frac q{2a}\le\sqrt q\,\Big(1+\ln\frac q2\Big)\le\sqrt q\,(1+\ln q),\]</span> 倒数第二步用了 <span class="math inline">\(\sum_{a\le N}\frac1a\le1+\ln N\)</span>（第 3 章）。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（grh-lean 的 Pólya–Vinogradov）</span></div>
+<p>【代码】<code>grh/src/Lib/Analytic/PolyaVinogradov.lean</code>：<code>New.norm_gaussSum_of_isPrimitive</code>（本原特征 <span class="math inline">\(\|\tau\|=\sqrt q\)</span>），本原情形的引理 <code>norm_sum_le_of_isPrimitive</code> 给出 <span class="math inline">\(\big|\sum_{1\le v\le X}\chi(v)\big|\le\sqrt q(1+\log q)\)</span>（文件里的 <span class="math inline">\(\log\)</span> 就是本书的 <span class="math inline">\(\ln\)</span>），定理 <code>New.polya_vinogradov</code> 对一切非主特征给出 <span class="math inline">\(2\sqrt q(1+\log q)\)</span>。一般情形通过诱导它的本原特征和一个 Möbius 筛法化归到本原情形，这正是 12.9 节“每个特征来自唯一的本原特征”的用武之地。【代码】<code>grh/src/Lib/Analytic/QuadraticTwist.lean</code> 的说明指出，证明中“选一个好素数 <span class="math inline">\(d\)</span>，使所有二次扭曲 <span class="math inline">\(L(s,\xi\cdot(\cdot/d))\)</span> 在某个方框里没有零点”这一步（零点密度估计）也可以用实特征的大筛法得到，但这里的证明只需要 Pólya–Vinogradov 不等式，并且要“从 <span class="math inline">\(\xi\)</span> 过渡到诱导它的本原特征”。【推断】所以本节的 Gauss 和、本原特征与 Pólya–Vinogradov 在证明里是真正干活的工具，第 14 章讲判据时还会遇到这一步。</p>
+</div>
+<h2 id="s12-37">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>有限交换群 <span class="math inline">\(G\)</span> 的<strong>特征</strong>是同态 <span class="math inline">\(\chi:G\to\C^\times\)</span>；它的值是单位根，<span class="math inline">\(\chi(g^{-1})=\overline{\chi(g)}\)</span>。全体特征在逐点乘法下组成<strong>对偶群</strong> <span class="math inline">\(\widehat G\)</span>。</li>
+<li><span class="math inline">\(\widehat{C_n}\cong C_n\)</span>（特征由生成元的像决定），<span class="math inline">\(\widehat{G\times H}\cong\widehat G\times\widehat H\)</span>；由结构定理得 <span class="math inline">\(\widehat G\cong G\)</span>（非典范），<span class="math inline">\(|\widehat G|=|G|\)</span>。<strong>分离点引理</strong>：<span class="math inline">\(g\ne e\)</span> 时存在 <span class="math inline">\(\chi\)</span> 使 <span class="math inline">\(\chi(g)\ne1\)</span>。</li>
+<li><strong>正交关系</strong>：<span class="math inline">\(\sum_g\chi(g)=|G|\cdot[\chi=\chi_0]\)</span>，<span class="math inline">\(\sum_\chi\chi(g)=|G|\cdot[g=e]\)</span>。特征表除以 <span class="math inline">\(\sqrt{|G|}\)</span> 是酉矩阵。<strong>Fourier 展开</strong> <span class="math inline">\(f=\sum_\chi\widehat f(\chi)\chi\)</span>，<span class="math inline">\(\widehat f(\chi)=\frac1{|G|}\sum_gf(g)\overline{\chi(g)}\)</span>，以及 Plancherel 等式。</li>
+<li><strong>特征筛子</strong>：<span class="math inline">\(\mathbf 1_{n\equiv a\ (q)}=\frac1{\varphi(q)}\sum_{\chi\bmod q}\overline{\chi(a)}\chi(n)\)</span>（<span class="math inline">\(\gcd(a,q)=1\)</span>），于是 <span class="math inline">\(\psi(x;q,a)=\frac1{\varphi(q)}\sum_\chi\overline{\chi(a)}\psi(x,\chi)\)</span>。要控制任何一个剩余类，必须控制每一个 <span class="math inline">\(\chi\)</span>。</li>
+<li><strong>Dirichlet 特征</strong> = <span class="math inline">\((\Z/q\Z)^\times\)</span> 的特征延拓到 <span class="math inline">\(\Z\)</span>（不互素处取 <span class="math inline">\(0\)</span>）<span class="math inline">\(\iff\)</span> 周期 <span class="math inline">\(q\)</span>、完全积性、<span class="math inline">\(\chi(n)=0\iff\gcd(n,q)&gt;1\)</span>。共 <span class="math inline">\(\varphi(q)\)</span> 个；主特征 <span class="math inline">\(\chi_0\)</span>；实特征个数 = <span class="math inline">\(x^2\equiv1\)</span> 的解数（模 <span class="math inline">\(p\)</span> 只有 <span class="math inline">\(\chi_0\)</span> 和 Legendre 符号）；<span class="math inline">\(q\ge3\)</span> 时奇偶各半。</li>
+<li><strong>提升</strong>：模 <span class="math inline">\(d\)</span> 的特征经满射 <span class="math inline">\((\Z/q\Z)^\times\to(\Z/d\Z)^\times\)</span> 拉回为模 <span class="math inline">\(q\)</span> 的特征，<span class="math inline">\(L\)</span> 函数只差有限个 Euler 因子，<span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 内零点相同；<code>grh</code> 把任意 <span class="math inline">\(\chi\bmod q\)</span> 提升到模 <span class="math inline">\(18480\,q\)</span>。<strong>导子</strong> <span class="math inline">\(f(\chi)\)</span> 是最小的诱导模；每个特征来自唯一的本原特征。</li>
+<li><strong>Gauss 和</strong> <span class="math inline">\(\tau(\chi)=\sum_a\chi(a)e^{2\pi ia/q}\)</span>；本原时 <span class="math inline">\(|\tau(\chi)|=\sqrt q\)</span>，实本原特征 <span class="math inline">\(\tau^2=\chi(-1)q\)</span>；它给出函数方程的常数和 Pólya–Vinogradov 不等式 <span class="math inline">\(|\sum_{n\le X}\chi(n)|\le\sqrt q(1+\ln q)\)</span>。</li>
+</ul>
+</div>
+<h2 id="s12-38">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li><span class="math inline">\((\Z/9\Z)^\times=\{1,2,4,5,7,8\}\)</span> 以 <span class="math inline">\(2\)</span> 为生成元。写出它的全部 <span class="math inline">\(6\)</span> 个特征（用 <span class="math inline">\(\omega=e^{2\pi i/6}\)</span> 表示），标出每个特征的阶、奇偶与导子，并验证某两个不同特征的内积为 <span class="math inline">\(0\)</span>。</li>
+<li>模 <span class="math inline">\(15\)</span> 的特征一共有几个？其中实特征、奇特征、本原特征各有几个？</li>
+<li>给第一正交关系另一个证明：设 <span class="math inline">\(\chi\ne\chi_0\)</span>，证明像 <span class="math inline">\(\chi(G)\)</span> 是某个 <span class="math inline">\(\mu_k\)</span>（<span class="math inline">\(k&gt;1\)</span>），每个值恰好被取 <span class="math inline">\(|\ker\chi|\)</span> 次，再用单位根求和。</li>
+<li>设 <span class="math inline">\(H\)</span> 是 <span class="math inline">\(G\)</span> 的子群。(a) 证明 <span class="math inline">\(\widehat{\mathbf 1_H}(\chi)=\frac{|H|}{|G|}\)</span>（若 <span class="math inline">\(\chi\)</span> 在 <span class="math inline">\(H\)</span> 上恒为 <span class="math inline">\(1\)</span>），否则为 <span class="math inline">\(0\)</span>。(b) 推出在 <span class="math inline">\(H\)</span> 上恒为 <span class="math inline">\(1\)</span> 的特征恰有 <span class="math inline">\([G:H]\)</span> 个。(c) 取 <span class="math inline">\(G=(\Z/p\Z)^\times\)</span>，<span class="math inline">\(H\)</span> 为二次剩余组成的子群，推出 <span class="math inline">\(\mathbf 1_{\text{二次剩余}}(a)=\frac12\big(1+\left(\frac ap\right)\big)\)</span>。</li>
+<li>用模 <span class="math inline">\(3\)</span> 与模 <span class="math inline">\(5\)</span> 的特征表，把 <span class="math inline">\(\mathbf 1_{n\equiv2\ (\mathrm{mod}\ 3)}\)</span> 和 <span class="math inline">\(\mathbf 1_{n\equiv3\ (\mathrm{mod}\ 5)}\)</span> 写成特征的线性组合，并在 <span class="math inline">\(n=2,3\)</span> 处验算后者。</li>
+<li>★ 设 <span class="math inline">\(\gcd(q_1,q_2)=1\)</span>，<span class="math inline">\(\chi_1\bmod q_1\)</span> 与 <span class="math inline">\(\chi_2\bmod q_2\)</span> 都是本原特征。证明 <span class="math inline">\(\chi_1\chi_2\)</span>（模 <span class="math inline">\(q_1q_2\)</span> 的特征）是本原的。由此解释模 <span class="math inline">\(12\)</span> 的特征表最后一行为什么本原。</li>
+<li>★ 证明：若 <span class="math inline">\(q\equiv2\pmod 4\)</span>，则模 <span class="math inline">\(q\)</span> 没有本原特征。（提示：<span class="math inline">\(q=2m\)</span>，<span class="math inline">\(m\)</span> 奇，比较 <span class="math inline">\((\Z/q\Z)^\times\)</span> 与 <span class="math inline">\((\Z/m\Z)^\times\)</span> 的大小。）</li>
+<li>设 <span class="math inline">\(\chi_1\)</span> 是模 <span class="math inline">\(5\)</span> 的特征，<span class="math inline">\(\chi_1(2)=i\)</span>。证明 <span class="math inline">\(\tau(\chi_1)=-2\sin36^\circ+2i\sin72^\circ\)</span>，验证 <span class="math inline">\(|\tau(\chi_1)|^2=5\)</span>，并验证 <span class="math inline">\(\overline{\tau(\chi_1)}=\chi_1(-1)\tau(\overline{\chi_1})\)</span>。</li>
+<li>★（不用结构定理）设 <span class="math inline">\(H\le G\)</span>，<span class="math inline">\(g\in G\)</span>，<span class="math inline">\(H&#39;=\{hg^k:h\in H,k\in\Z\}\)</span>，<span class="math inline">\(m\)</span> 是使 <span class="math inline">\(g^m\in H\)</span> 的最小正整数。(a) 证明 <span class="math inline">\(H\)</span> 的每个特征 <span class="math inline">\(\lambda\)</span> 恰有 <span class="math inline">\(m=[H&#39;:H]\)</span> 种方式延拓为 <span class="math inline">\(H&#39;\)</span> 的特征。(b) 由此推出 <span class="math inline">\(G\)</span> 的子群的每个特征恰有 <span class="math inline">\([G:H]\)</span> 种延拓到 <span class="math inline">\(G\)</span>，进而 <span class="math inline">\(|\widehat G|=|G|\)</span>，并重新证明分离点引理。</li>
+<li>设 <span class="math inline">\(q\ge3\)</span>，<span class="math inline">\(\gcd(n,q)=1\)</span>。证明 <span class="math inline">\(\sum_{\chi\ \text{奇}}\chi(n)=\frac{\varphi(q)}2\big(\mathbf 1_{n\equiv1}-\mathbf 1_{n\equiv-1}\big)\)</span>（同余都是模 <span class="math inline">\(q\)</span>）。（提示：<span class="math inline">\(\frac{1-\chi(-1)}2\)</span> 是“<span class="math inline">\(\chi\)</span> 为奇”的指示。）</li>
+</ol>
+</div>
+<h2 id="s12-39">习题提示与答案</h2>
+<ol type="1">
+<li><p>指标 <span class="math inline">\(\operatorname{ind}_2(1,2,4,5,7,8)=(0,1,2,5,4,3)\)</span>，<span class="math inline">\(\chi_j(a)=\omega^{j\cdot\operatorname{ind}_2a}\)</span>。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><span class="math inline">\(1\)</span></th>
+<th><span class="math inline">\(2\)</span></th>
+<th><span class="math inline">\(4\)</span></th>
+<th><span class="math inline">\(5\)</span></th>
+<th><span class="math inline">\(7\)</span></th>
+<th><span class="math inline">\(8\)</span></th>
+<th>阶</th>
+<th>奇偶</th>
+<th>导子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>1</td>
+<td>偶</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>奇</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>偶</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>2</td>
+<td>奇</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\chi_4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td>3</td>
+<td>偶</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\chi_5\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(\omega^5\)</span></td>
+<td><span class="math inline">\(\omega^4\)</span></td>
+<td><span class="math inline">\(\omega\)</span></td>
+<td><span class="math inline">\(\omega^2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>6</td>
+<td>奇</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>奇偶：<span class="math inline">\(\chi_j(8)=\chi_j(-1)=\omega^{3j}=(-1)^j\)</span>。导子：能由模 <span class="math inline">\(3\)</span> 诱导当且仅当在 <span class="math inline">\(\{n\equiv1\pmod3\}=\{1,4,7\}\)</span> 上为 <span class="math inline">\(1\)</span>；<span class="math inline">\(\chi_j(4)=\omega^{2j}=1\)</span> 当且仅当 <span class="math inline">\(j\in\{0,3\}\)</span>。<span class="math inline">\(\chi_3\)</span> 就是 <span class="math inline">\(\chi_{-3}\)</span> 的提升（<span class="math inline">\(n\equiv1\pmod 3\)</span> 时取 <span class="math inline">\(1\)</span>，<span class="math inline">\(n\equiv2\)</span> 时取 <span class="math inline">\(-1\)</span>）。内积例：<span class="math inline">\(\chi_3\)</span> 与 <span class="math inline">\(\chi_0\)</span> 的内积 <span class="math inline">\(\frac16(1-1+1-1+1-1)=0\)</span>。</p></li>
+<li><p><span class="math inline">\(\varphi(15)=8\)</span> 个。实特征个数等于 <span class="math inline">\(x^2\equiv1\pmod{15}\)</span> 的解数，解为 <span class="math inline">\(1,4,11,14\)</span>，共 <span class="math inline">\(4\)</span> 个。奇特征 <span class="math inline">\(4\)</span> 个（奇偶各半）。本原特征 <span class="math inline">\(\varphi^*(15)=\varphi(15)-\varphi(5)-\varphi(3)+\varphi(1)=8-4-2+1=3\)</span> 个。（python 核对：导子依次为 <span class="math inline">\(1,3,5,5,5,15,15,15\)</span>。）</p></li>
+<li><p><span class="math inline">\(\chi(G)\)</span> 是 <span class="math inline">\(\C^\times\)</span> 的有限子群（同态的像是子群），设它有 <span class="math inline">\(k\)</span> 个元素；由 Lagrange，每个元素的 <span class="math inline">\(k\)</span> 次方为 <span class="math inline">\(1\)</span>，而 <span class="math inline">\(k\)</span> 次单位根恰有 <span class="math inline">\(k\)</span> 个，所以 <span class="math inline">\(\chi(G)=\mu_k\)</span>；<span class="math inline">\(\chi\ne\chi_0\)</span> 意味着 <span class="math inline">\(k&gt;1\)</span>。由第 6 章 6.5 节，<span class="math inline">\(\chi(g)=\chi(g&#39;)\iff g\ker\chi=g&#39;\ker\chi\)</span>，所以每个值恰被取 <span class="math inline">\(|\ker\chi|\)</span> 次。于是 <span class="math inline">\(\sum_g\chi(g)=|\ker\chi|\sum_{z\in\mu_k}z=0\)</span>。</p></li>
+<li><p><strong>(a)</strong> <span class="math inline">\(\widehat{\mathbf 1_H}(\chi)=\frac1{|G|}\sum_{h\in H}\overline{\chi(h)}\)</span>；<span class="math inline">\(\chi\)</span> 限制在 <span class="math inline">\(H\)</span> 上是 <span class="math inline">\(H\)</span> 的特征，由第一正交关系（对 <span class="math inline">\(H\)</span> 用），和是 <span class="math inline">\(|H|\)</span> 或 <span class="math inline">\(0\)</span>。(b) 由 Fourier 展开 <span class="math inline">\(\mathbf 1_H=\frac{|H|}{|G|}\sum_{\chi|_H=1}\chi\)</span>，在 <span class="math inline">\(g=e\)</span> 处取值：<span class="math inline">\(1=\frac{|H|}{|G|}\cdot\#\{\chi:\chi|_H=1\}\)</span>。(c) 二次剩余子群的指数为 <span class="math inline">\(2\)</span>，所以在其上恒为 <span class="math inline">\(1\)</span> 的特征恰有 <span class="math inline">\(2\)</span> 个：<span class="math inline">\(\chi_0\)</span> 和 Legendre 符号（它在剩余上为 <span class="math inline">\(1\)</span>）。代入 (b) 的展开式，<span class="math inline">\(\frac{|H|}{|G|}=\frac12\)</span>。</p></li>
+<li><p><span class="math inline">\(\mathbf 1_{n\equiv2\ (3)}=\frac12\big(\chi_0(n)-\chi_{-3}(n)\big)\)</span>（<span class="math inline">\(\overline{\chi_{-3}(2)}=-1\)</span>）。模 <span class="math inline">\(5\)</span>：<span class="math inline">\(\overline{\chi_j(3)}\)</span> 依次为 <span class="math inline">\(1,\ i,\ -1,\ -i\)</span>，所以 <span class="math inline">\(\mathbf 1_{n\equiv3\ (5)}=\frac14\big(\chi_0+i\chi_1-\chi_2-i\chi_3\big)(n)\)</span>。<span class="math inline">\(n=3\)</span>：<span class="math inline">\(\frac14\big(1+i(-i)-(-1)-i\cdot i\big)=\frac14(1+1+1+1)=1\)</span>；<span class="math inline">\(n=2\)</span>：<span class="math inline">\(\frac14\big(1+i\cdot i-(-1)-i(-i)\big)=\frac14(1-1+1-1)=0\)</span>。</p></li>
+<li><p>设 <span class="math inline">\(\chi=\chi_1\chi_2\)</span> 可由模 <span class="math inline">\(d\mid q_1q_2\)</span> 诱导，<span class="math inline">\(d&lt;q_1q_2\)</span>。写 <span class="math inline">\(d=d_1d_2\)</span>，<span class="math inline">\(d_i=\gcd(d,q_i)\)</span>，则 <span class="math inline">\(d_1&lt;q_1\)</span> 或 <span class="math inline">\(d_2&lt;q_2\)</span>，不妨 <span class="math inline">\(d_1&lt;q_1\)</span>。<span class="math inline">\(\chi_1\)</span> 本原，所以存在 <span class="math inline">\(c\)</span> 与 <span class="math inline">\(q_1\)</span> 互素、<span class="math inline">\(c\equiv1\pmod{d_1}\)</span>、<span class="math inline">\(\chi_1(c)\ne1\)</span>。由中国剩余定理取 <span class="math inline">\(n\equiv c\pmod{q_1}\)</span>，<span class="math inline">\(n\equiv1\pmod{q_2}\)</span>。则 <span class="math inline">\(n\)</span> 与 <span class="math inline">\(q_1q_2\)</span> 互素，<span class="math inline">\(n\equiv1\pmod{d_1}\)</span> 且 <span class="math inline">\(n\equiv1\pmod{d_2}\)</span>，故 <span class="math inline">\(n\equiv1\pmod d\)</span>；但 <span class="math inline">\(\chi(n)=\chi_1(c)\chi_2(1)\ne1\)</span>，与判别准则矛盾。模 <span class="math inline">\(12\)</span> 的最后一行是本原的 <span class="math inline">\(\chi_{-3}\)</span>（模 3）与本原的 <span class="math inline">\(\chi_4\)</span>（模 4）之积。</p></li>
+<li><p><span class="math inline">\(q=2m\)</span>，<span class="math inline">\(m\)</span> 奇。约化映射 <span class="math inline">\((\Z/q\Z)^\times\to(\Z/m\Z)^\times\)</span> 是满射，而 <span class="math inline">\(\varphi(q)=\varphi(2)\varphi(m)=\varphi(m)\)</span>，两边一样大，所以是双射，核只有 <span class="math inline">\(1\)</span>：<span class="math inline">\(\gcd(n,q)=1\)</span> 且 <span class="math inline">\(n\equiv1\pmod m\)</span> 推出 <span class="math inline">\(n\equiv1\pmod q\)</span>，从而 <span class="math inline">\(\chi(n)=1\)</span>。由判别准则，每个模 <span class="math inline">\(q\)</span> 的特征都可以由模 <span class="math inline">\(m&lt;q\)</span> 诱导。</p></li>
+<li><p>记 <span class="math inline">\(\zeta=e^{2\pi i/5}\)</span>。<span class="math inline">\(\tau(\chi_1)=\zeta+i\zeta^2-i\zeta^3-\zeta^4\)</span>。<span class="math inline">\(\zeta-\zeta^4=2i\sin72^\circ\)</span>，<span class="math inline">\(\zeta^2-\zeta^3=2i\sin144^\circ=2i\sin36^\circ\)</span>，所以 <span class="math inline">\(\tau=2i\sin72^\circ+i\cdot2i\sin36^\circ=-2\sin36^\circ+2i\sin72^\circ\approx-1.1756+1.9021i\)</span>。<span class="math inline">\(|\tau|^2=4(\sin^236^\circ+\sin^272^\circ)=2(1-\cos72^\circ)+2(1-\cos144^\circ)=4-2(\cos72^\circ+\cos144^\circ)=4+1=5\)</span>，这里 <span class="math inline">\(\cos72^\circ+\cos144^\circ=-\frac12\)</span>（五次单位根之和为零取实部：<span class="math inline">\(1+2\cos72^\circ+2\cos144^\circ=0\)</span>）。同理 <span class="math inline">\(\tau(\chi_3)=\zeta-i\zeta^2+i\zeta^3-\zeta^4=2\sin36^\circ+2i\sin72^\circ\)</span>；<span class="math inline">\(\chi_1(-1)=\chi_1(4)=-1\)</span>，<span class="math inline">\(-\tau(\chi_3)=-2\sin36^\circ-2i\sin72^\circ=\overline{\tau(\chi_1)}\)</span>。</p></li>
+<li><p><strong>(a)</strong> 使 <span class="math inline">\(g^t\in H\)</span> 的整数 <span class="math inline">\(t\)</span> 组成 <span class="math inline">\(\Z\)</span> 的子群，即 <span class="math inline">\(m\Z\)</span>。<span class="math inline">\(H,Hg,\dots,Hg^{m-1}\)</span> 两两不同且并起来是 <span class="math inline">\(H&#39;\)</span>，所以 <span class="math inline">\(|H&#39;|=m|H|\)</span>。延拓 <span class="math inline">\(\lambda&#39;\)</span> 必须满足 <span class="math inline">\(\lambda&#39;(g)^m=\lambda(g^m)\)</span>，这样的 <span class="math inline">\(w=\lambda&#39;(g)\)</span> 恰有 <span class="math inline">\(m\)</span> 个（非零复数的 <span class="math inline">\(m\)</span> 次方根，第 4 章 4.6 节）。反过来，对每个这样的 <span class="math inline">\(w\)</span> 定义 <span class="math inline">\(\lambda&#39;(hg^k)=\lambda(h)w^k\)</span>：若 <span class="math inline">\(hg^k=h&#39;g^{k&#39;}\)</span>，则 <span class="math inline">\(g^{k-k&#39;}\in H\)</span>，<span class="math inline">\(k-k&#39;=mt\)</span>，<span class="math inline">\(h&#39;=h(g^m)^t\)</span>，<span class="math inline">\(\lambda(h&#39;)w^{k&#39;}=\lambda(h)\lambda(g^m)^tw^{k&#39;}=\lambda(h)w^{mt+k&#39;}=\lambda(h)w^k\)</span>，定义良好；保持乘法显然。(b) 从 <span class="math inline">\(H\)</span> 出发每次添加一个不在当前子群里的元素，有限步后得到 <span class="math inline">\(G\)</span>，延拓个数相乘得 <span class="math inline">\([G:H]\)</span>。取 <span class="math inline">\(H=\{e\}\)</span> 得 <span class="math inline">\(|\widehat G|=|G|\)</span>。分离点：<span class="math inline">\(g\ne e\)</span>，阶 <span class="math inline">\(k&gt;1\)</span>，在 <span class="math inline">\(\langle g\rangle\)</span> 上取 <span class="math inline">\(\lambda(g^j)=e^{2\pi ij/k}\)</span>，<span class="math inline">\(\lambda(g)\ne1\)</span>，再延拓到 <span class="math inline">\(G\)</span>。</p></li>
+<li><p><span class="math inline">\(\sum_{\chi\ \text{奇}}\chi(n)=\sum_\chi\frac{1-\chi(-1)}2\chi(n)=\frac12\Big(\sum_\chi\chi(n)-\sum_\chi\chi(-n)\Big)\)</span>，由第二正交关系等于 <span class="math inline">\(\frac{\varphi(q)}2\big(\mathbf 1_{n\equiv1}-\mathbf 1_{-n\equiv1}\big)\)</span>。<span class="math inline">\(q\ge3\)</span> 时 <span class="math inline">\(1\not\equiv-1\)</span>，两个指示不会同时为 <span class="math inline">\(1\)</span>。</p></li>
+</ol>
+<div class="pn"><a href="ch11.html">← 第 11 章 Mellin 变换、显式公式与素数定理</a><span></span><a href="ch13.html">第 13 章 Dirichlet L 函数、L(1,χ)≠0 与 GRH 的陈述 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch12.js"></script><script>GRHW.mountAll()</script></body></html>

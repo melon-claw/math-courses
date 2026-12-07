@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章 上半平面、模群与模形式 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="cur" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 8 章</div><h1>上半平面、模群与模形式</h1></div><nav class="ltoc"><a href="#s8-1">8.1 上半平面与模群</a><a href="#s8-2">8.2 模形式的定义</a><a href="#s8-3">8.3 Eisenstein 级数</a><a href="#s8-4">8.4 判别式函数 Δ 与 τ(n)</a><a href="#s8-5">8.5 有限维的威力</a><a href="#s8-6">8.6 <span class="math inline">\(j\)</span> 函数</a><a href="#s8-7">8.7 权 2 的问题</a><a href="#s8-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>认识上半平面 <span class="math inline">\(\mathbb H\)</span>、模群 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 的作用和基本区域。</li>
+<li>准确定义权 <span class="math inline">\(k\)</span> 的模形式、<span class="math inline">\(q\)</span> 展开和尖点形式。</li>
+<li>构造 Eisenstein 级数 <span class="math inline">\(E_4,E_6\)</span> 和判别式函数 <span class="math inline">\(\Delta=q\prod(1-q^n)^{24}\)</span>，计算 Ramanujan 的 <span class="math inline">\(\tau(n)\)</span>。</li>
+<li>理解“模形式空间是有限维的”这一事实的威力：它把看似无关的数论恒等式变成线性代数。</li>
+<li>看到权 2 在水平 1 上没有模形式，从而明白为什么费马大定理需要“水平 <span class="math inline">\(N\)</span>”（第 9 章）。</li>
+</ul>
+<p>前置：复数（姊妹教程第 4 章）；第 4 章 4.5 节的 Bernoulli 数；第 5 章 5.5 节（格与 <span class="math inline">\(j\)</span> 不变量）。</p>
+</div>
+<blockquote>
+<p>“数学中有五种基本运算：加法、减法、乘法、除法，以及模形式。” 这句常被归于 Eichler 的玩笑话，说的是模形式在数论中无处不在。</p>
+</blockquote>
+<p>第 6 章末尾，我们看到一个无穷乘积 <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> 的系数竟然等于一条椭圆曲线的 <span class="math inline">\(a_p\)</span>。这个无穷乘积是一个“模形式”。本章和下一章讲清楚模形式是什么，为什么它们的系数会携带如此多的算术信息。姊妹教程第 22 章从同一个起点出发，讲到了 691 和 Ramanujan 同余；本章侧重费马大定理需要的那些部分。</p>
+<h2 id="s8-1">8.1 上半平面与模群</h2>
+<p><strong>上半平面</strong> <span class="math inline">\(\mathbb H=\{\tau\in\C:\Im\tau&gt;0\}\)</span>。整数矩阵群 <span class="math display">\[\mathrm{SL}_2(\Z)=\left\{\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}:\ a,b,c,d\in\Z,\ ad-bc=1\right\}\]</span> 通过<strong>分式线性变换</strong>作用在 <span class="math inline">\(\mathbb H\)</span> 上： <span class="math display">\[\gamma\tau=\frac{a\tau+b}{c\tau+d}.\]</span> 它确实把 <span class="math inline">\(\mathbb H\)</span> 映到自身，因为 <span class="math display">\[\Im(\gamma\tau)=\frac{\Im\tau}{|c\tau+d|^2}&gt;0.\]</span> （<span class="math inline">\(-I\)</span> 作用平凡，所以真正起作用的是 <span class="math inline">\(\mathrm{PSL}_2(\Z)=\mathrm{SL}_2(\Z)/\{\pm I\}\)</span>，称为<strong>模群</strong>。）</p>
+<p>两个特殊元素生成整个群： <span class="math display">\[T=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}:\ \tau\mapsto\tau+1,\qquad S=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}:\ \tau\mapsto-\frac1\tau.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（基本区域）</span></div>
+<p>集合 <span class="math display">\[\mathcal F=\{\tau\in\mathbb H:\ |\Re\tau|\le\tfrac12,\ |\tau|\ge1\}\]</span> 是模群的<strong>基本区域</strong>：<span class="math inline">\(\mathbb H\)</span> 中每个点都能用 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 中的某个元素移到 <span class="math inline">\(\mathcal F\)</span> 里，并且 <span class="math inline">\(\mathcal F\)</span> 内部的两个不同点不在同一轨道上。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（约化算法）</span></div>
+<p>给定 <span class="math inline">\(\tau\)</span>，重复下面两步：(1) 用 <span class="math inline">\(T^n\)</span> 把 <span class="math inline">\(\Re\tau\)</span> 平移到 <span class="math inline">\([-\frac12,\frac12]\)</span>；(2) 若 <span class="math inline">\(|\tau|&lt;1\)</span>，用 <span class="math inline">\(S\)</span> 把 <span class="math inline">\(\tau\)</span> 换成 <span class="math inline">\(-1/\tau\)</span>，此时 <span class="math inline">\(\Im(-1/\tau)=\Im\tau/|\tau|^2&gt;\Im\tau\)</span>。<span class="math inline">\(\Im\tau\)</span> 每次严格增大，而 <span class="math inline">\(\{c\tau+d\}\)</span> 是一个格，<span class="math inline">\(|c\tau+d|&lt;1\)</span> 的选择只有有限个，所以过程必然停止，停在 <span class="math inline">\(\mathcal F\)</span> 里。（这又是一次“不能无穷下降”的论证！）</p>
+</div>
+<div class="widget" data-wid="ch08-domain"><div class="wcap">交互演示：模群的镶嵌：拖动一个点，看约化算法用 T 和 S 一步步把它送回基本区域<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>第 5 章 5.5 节说：复椭圆曲线对应格 <span class="math inline">\(\Z+\Z\tau\)</span>，而 <span class="math inline">\(\tau\)</span> 与 <span class="math inline">\(\gamma\tau\)</span> 给出同一条曲线。所以<strong>基本区域 <span class="math inline">\(\mathcal F\)</span> 中的每个点恰好对应一条复椭圆曲线</strong>（在同构意义下），它的坐标就是 <span class="math inline">\(j(\tau)\)</span>。</p>
+<h2 id="s8-2">8.2 模形式的定义</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（权 k 的模形式（水平 1））</span></div>
+<p>函数 <span class="math inline">\(f:\mathbb H\to\C\)</span> 称为<strong>权 <span class="math inline">\(k\)</span> 的模形式</strong>（modular form of weight <span class="math inline">\(k\)</span>），如果</p>
+<ol type="1">
+<li><span class="math inline">\(f\)</span> 是全纯的（复可导）；</li>
+<li>对所有 <span class="math inline">\(\gamma=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\in\mathrm{SL}_2(\Z)\)</span>， <span class="math display">\[f\Big(\frac{a\tau+b}{c\tau+d}\Big)=(c\tau+d)^k f(\tau);\]</span></li>
+<li><span class="math inline">\(f\)</span> 在“<span class="math inline">\(i\infty\)</span> 处全纯”：当 <span class="math inline">\(\Im\tau\to\infty\)</span> 时 <span class="math inline">\(f(\tau)\)</span> 有界。</li>
+</ol>
+<p>若还满足 <span class="math inline">\(f(\tau)\to0\)</span>（<span class="math inline">\(\Im\tau\to\infty\)</span>），称 <span class="math inline">\(f\)</span> 为<strong>尖点形式</strong>（cusp form）。权 <span class="math inline">\(k\)</span> 的模形式全体记为 <span class="math inline">\(M_k\)</span>，尖点形式记为 <span class="math inline">\(S_k\)</span>。</p>
+</div>
+<p>取 <span class="math inline">\(\gamma=T\)</span> 得 <span class="math inline">\(f(\tau+1)=f(\tau)\)</span>：<span class="math inline">\(f\)</span> 是周期为 1 的函数。于是可以展开成 Fourier 级数，用变量 <span class="math display">\[q=e^{2\pi i\tau},\qquad |q|=e^{-2\pi\Im\tau}&lt;1,\]</span> 写成 <span class="math display">\[f(\tau)=\sum_{n\ge0}a_n q^n.\]</span> 这叫 <strong><span class="math inline">\(q\)</span> 展开</strong>。条件 3 是说没有负次幂；尖点形式还要求 <span class="math inline">\(a_0=0\)</span>。“<span class="math inline">\(i\infty\)</span>”对应 <span class="math inline">\(q=0\)</span>，称为<strong>尖点</strong>（cusp）。</p>
+<p>取 <span class="math inline">\(\gamma=-I\)</span>：<span class="math inline">\(f(\tau)=(-1)^kf(\tau)\)</span>，所以 <span class="math inline">\(k\)</span> 为奇数时 <span class="math inline">\(f=0\)</span>。只需考虑偶数权。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（为什么要乘 (cτ + d)^k）</span></div>
+<p>如果要求 <span class="math inline">\(f(\gamma\tau)=f(\tau)\)</span>（权 0），全纯性加上在尖点有界会迫使 <span class="math inline">\(f\)</span> 是常数。因子 <span class="math inline">\((c\tau+d)^k\)</span> 给了函数“扭转”的余地。几何上，<span class="math inline">\(f(\tau)(d\tau)^{k/2}\)</span> 是一个不变的“<span class="math inline">\(k/2\)</span> 次微分形式”，因为 <span class="math inline">\(d(\gamma\tau)=(c\tau+d)^{-2}d\tau\)</span>。权 2 的模形式就是不变的 1-形式 <span class="math inline">\(f(\tau)\,d\tau\)</span>，这在第 10 章模参数化时很关键。</p>
+</div>
+<h2 id="s8-3">8.3 Eisenstein 级数</h2>
+<p>最自然的构造是对格求和。对偶数 <span class="math inline">\(k\ge4\)</span>，令 <span class="math display">\[G_k(\tau)=\sum_{(m,n)\neq(0,0)}\frac1{(m\tau+n)^k}.\]</span> <span class="math inline">\(k\ge4\)</span> 保证绝对收敛（姊妹教程第 2 章的 <span class="math inline">\(p\)</span>-级数判别法的二维版本）。对 <span class="math inline">\(\gamma\in\mathrm{SL}_2(\Z)\)</span>，<span class="math inline">\((m,n)\mapsto(m,n)\gamma\)</span> 只是重新排列求和，于是 <span class="math inline">\(G_k(\gamma\tau)=(c\tau+d)^kG_k(\tau)\)</span>。</p>
+<p>计算它的 <span class="math inline">\(q\)</span> 展开（用 <span class="math inline">\(\pi\cot\pi z\)</span> 的部分分式展开，见姊妹教程第 22 章）得到 <span class="math inline">\(G_k=2\zeta(k)E_k\)</span>，其中 <span class="math display">\[E_k(\tau)=1-\frac{2k}{B_k}\sum_{n\ge1}\sigma_{k-1}(n)q^n,\qquad \sigma_{k-1}(n)=\sum_{d\mid n}d^{k-1}.\]</span></p>
+<p><span class="math display">\[E_4=1+240\sum\sigma_3(n)q^n=1+240q+2160q^2+6720q^3+\cdots\]</span> <span class="math display">\[E_6=1-504\sum\sigma_5(n)q^n=1-504q-16632q^2-122976q^3-\cdots\]</span></p>
+<p>系数 <span class="math inline">\(240=-8/B_4\)</span>、<span class="math inline">\(-504=-12/B_6\)</span> 来自 Bernoulli 数（第 4 章 4.5 节）。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（与椭圆曲线的联系）</span></div>
+<p>第 5 章 5.5 节的 Weierstrass 方程 <span class="math inline">\((\wp&#39;)^2=4\wp^3-g_2\wp-g_3\)</span> 中，<span class="math inline">\(g_2=60G_4(\Lambda)\)</span>，<span class="math inline">\(g_3=140G_6(\Lambda)\)</span>。所以<strong>格 <span class="math inline">\(\Z+\Z\tau\)</span> 对应的椭圆曲线的系数就是 Eisenstein 级数的值</strong>。椭圆曲线和模形式在复解析层面本来就是一体的。</p>
+</div>
+<h2 id="s8-4">8.4 判别式函数 Δ 与 τ(n)</h2>
+<p>令 <span class="math display">\[\Delta=\frac{E_4^3-E_6^2}{1728}.\]</span> <span class="math inline">\(E_4^3\)</span> 和 <span class="math inline">\(E_6^2\)</span> 都是权 12，常数项都是 1，相减后常数项消失，所以 <span class="math inline">\(\Delta\in S_{12}\)</span> 是一个尖点形式。（1728 来自 <span class="math inline">\(3\cdot240+2\cdot504=1728\)</span>，使 <span class="math inline">\(q\)</span> 的系数为 1。）Jacobi 证明了一个惊人的乘积公式： <span class="math display">\[\Delta(\tau)=q\prod_{n\ge1}(1-q^n)^{24}=\sum_{n\ge1}\tau(n)q^n.\]</span></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\tau(n)\)</span></td>
+<td>1</td>
+<td><span class="math inline">\(-24\)</span></td>
+<td>252</td>
+<td><span class="math inline">\(-1472\)</span></td>
+<td>4830</td>
+<td><span class="math inline">\(-6048\)</span></td>
+<td><span class="math inline">\(-16744\)</span></td>
+<td>84480</td>
+</tr>
+</tbody>
+</table>
+<p>表 8.1　Ramanujan 的 <span class="math inline">\(\tau\)</span> 函数（两种公式都已用计算机展开核对）。</p>
+<p>Ramanujan 在 1916 年观察到三个性质：</p>
+<ol type="1">
+<li><strong>积性</strong>：<span class="math inline">\(\gcd(m,n)=1\)</span> 时 <span class="math inline">\(\tau(mn)=\tau(m)\tau(n)\)</span>。例如 <span class="math inline">\(\tau(6)=-6048=(-24)(252)\)</span>。</li>
+<li><strong>素数幂递推</strong>：<span class="math inline">\(\tau(p^{r+1})=\tau(p)\tau(p^r)-p^{11}\tau(p^{r-1})\)</span>。例如 <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}=576-2048=-1472\)</span>。</li>
+<li><strong>Ramanujan 猜想</strong>：<span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>。</li>
+</ol>
+<p>(1)(2) 由 Mordell 在 1917 年用 <strong>Hecke 算子</strong>的前身证明（第 9 章）。(3) 由 Deligne 在 1974 年证明，用的是 Weil 猜想（第 6 章 6.2 节“曲线上的黎曼猜想”的高维版本）。对比第 6 章的 Hasse 界 <span class="math inline">\(|a_p|\le2p^{1/2}\)</span>：<strong>它们是同一个现象，权 <span class="math inline">\(k\)</span> 时界是 <span class="math inline">\(2p^{(k-1)/2}\)</span></strong>。权 2 的模形式对应椭圆曲线，界恰好是 Hasse 界。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（691 再次登场）</span></div>
+<p><span class="math inline">\(E_{12}=1+\frac{65520}{691}\sum\sigma_{11}(n)q^n\)</span>，分母里的 691 来自 <span class="math inline">\(B_{12}=-691/2730\)</span>。<span class="math inline">\(E_{12}\)</span> 和 <span class="math inline">\(E_4^3\)</span>、<span class="math inline">\(\Delta\)</span> 都在 <span class="math inline">\(M_{12}\)</span> 里，而 <span class="math inline">\(M_{12}\)</span> 是二维的（下一节），比较系数得到 <span class="math display">\[\tau(n)\equiv\sigma_{11}(n)\pmod{691}.\]</span> 这是<strong>一个尖点形式与一个 Eisenstein 级数模 691 同余</strong>。第 4 章 4.7 节的 Ribet 1976 正是从这类同余出发，构造出类群中的元素；第 13 章的 Ribet 1986 是“两个尖点形式之间的同余”。（姊妹教程第 22 章有这个同余的详细推导。）</p>
+</div>
+<h2 id="s8-5">8.5 有限维的威力</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（维数公式）</span></div>
+<p>对偶数 <span class="math inline">\(k\ge0\)</span>， <span class="math display">\[\dim M_k=\begin{cases}\lfloor k/12\rfloor, &amp; k\equiv2\pmod{12},\\ \lfloor k/12\rfloor+1, &amp; \text{其他}.\end{cases}\qquad \dim S_k=\dim M_k-1\ (k\ge4).\]</span> 并且 <span class="math inline">\(M_k\)</span> 由 <span class="math inline">\(E_4^aE_6^b\)</span>（<span class="math inline">\(4a+6b=k\)</span>）张成。</p>
+</div>
+<p>证明的核心是<strong>价公式</strong>（valence formula）：非零的权 <span class="math inline">\(k\)</span> 模形式在基本区域中的零点个数（按适当的权重计数）恰为 <span class="math inline">\(k/12\)</span>。它来自沿着 <span class="math inline">\(\mathcal F\)</span> 的边界做围道积分（姊妹教程第 9 章的辐角原理）。</p>
+<p>前几个维数：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th>0</th>
+<th>2</th>
+<th>4</th>
+<th>6</th>
+<th>8</th>
+<th>10</th>
+<th>12</th>
+<th>14</th>
+<th>16</th>
+<th>24</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\dim M_k\)</span></td>
+<td>1</td>
+<td><strong>0</strong></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\dim S_k\)</span></td>
+<td>0</td>
+<td><strong>0</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>表 8.2　水平 1 的模形式空间的维数。</p>
+<p><strong>有限维意味着：两个模形式只要前几个系数相同，就完全相同。</strong>例如 <span class="math inline">\(M_8\)</span> 是一维的，<span class="math inline">\(E_4^2\)</span> 和 <span class="math inline">\(E_8\)</span> 都在里面且常数项为 1，所以 <span class="math inline">\(E_4^2=E_8\)</span>。比较 <span class="math inline">\(q^n\)</span> 的系数： <span class="math display">\[\sigma_7(n)=\sigma_3(n)+120\sum_{m=1}^{n-1}\sigma_3(m)\sigma_3(n-m).\]</span> 这是一个纯粹关于因子和的恒等式，初等证明非常困难，用模形式却一行就够了。</p>
+<div class="widget" data-wid="ch08-delta"><div class="wcap">交互演示：热图：y⁶|Δ(τ)| 在上半平面上的图案，看模群的对称性<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="widget" data-wid="ch08-qexp"><div class="wcap">交互演示：q 展开计算器：E₄、E₆、Δ 的系数；验证 E₄² = E₈ 与 τ(n) ≡ σ₁₁(n) (mod 691)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Sturm 界）</span></div>
+<p>若两个权 <span class="math inline">\(k\)</span> 水平 <span class="math inline">\(N\)</span> 的模形式的前 <span class="math inline">\(\frac{k}{12}[\mathrm{SL}_2(\Z):\Gamma_0(N)]\)</span> 个系数相同，则它们相等。</p>
+</div>
+<p>这把“验证两个模形式相等”变成了<strong>有限的计算</strong>。第 6 章 6.5 节说曲线 <span class="math inline">\(y^2+y=x^3-x^2\)</span> 的 <span class="math inline">\(a_p\)</span> 与 <span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> 的系数相同。我们只检查了有限个 <span class="math inline">\(p\)</span>，Sturm 界告诉我们：一旦知道曲线的 <span class="math inline">\(a_p\)</span> 也来自某个水平 11 的模形式，只需比较前两个系数就能确定它们相等。真正的难点在于“一旦知道”，那正是模性定理。</p>
+<h2 id="s8-6">8.6 <span class="math inline">\(j\)</span> 函数</h2>
+<p><span class="math display">\[j(\tau)=\frac{E_4(\tau)^3}{\Delta(\tau)}=\frac1q+744+196884q+21493760q^2+\cdots\]</span> 是权 0 的（亚纯）模函数：在 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 下完全不变。它给出基本区域 <span class="math inline">\(\mathcal F\)</span>（边界粘合后）与 <span class="math inline">\(\C\)</span> 之间的双射，并且 <span class="math inline">\(j(\tau)\)</span> 恰好是格 <span class="math inline">\(\Z+\Z\tau\)</span> 对应的椭圆曲线的 <span class="math inline">\(j\)</span> 不变量（第 5 章）。</p>
+<p>两个著名的数值：<span class="math inline">\(j(i)=1728\)</span>（对应 <span class="math inline">\(y^2=x^3-x\)</span>，第 5 章习题 8），<span class="math inline">\(j\big(e^{2\pi i/3}\big)=0\)</span>（对应 <span class="math inline">\(y^2=x^3+17\)</span> 这类 <span class="math inline">\(j=0\)</span> 的曲线）。而 <span class="math inline">\(196884=196883+1\)</span>，其中 196883 是“魔群”的最小非平凡表示的维数，这一巧合引出了 Conway 与 Norton 的“魔群月光”猜想（Borcherds 1992 年证明）。Conway 本人出现在本书用户提到的 1993 年 MSRI 费马大定理座谈会上。</p>
+<h2 id="s8-7">8.7 权 2 的问题</h2>
+<p>表 8.2 中 <span class="math inline">\(\dim M_2=0\)</span>：<strong>水平 1 上不存在权 2 的模形式</strong>。可是第 6 章 6.5 节的那个“影子”，以及模性定理要用的，正是权 2 的形式（权 2 ↔︎ 椭圆曲线，因为 Hasse 界 <span class="math inline">\(2p^{1/2}=2p^{(2-1)/2}\)</span>）。</p>
+<p>出路是放宽对称性：不要求对整个 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 不变，只要求对一个子群 <span class="math inline">\(\Gamma_0(N)\)</span> 不变。子群越小，条件越弱，模形式越多。<span class="math inline">\(q\prod(1-q^n)^2(1-q^{11n})^2\)</span> 就是对 <span class="math inline">\(\Gamma_0(11)\)</span> 不变的权 2 尖点形式。这就是下一章的内容，<strong>水平 <span class="math inline">\(N\)</span></strong> 就是这个 <span class="math inline">\(N\)</span>。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>顺带一提，<span class="math inline">\(E_2=1-24\sum\sigma_1(n)q^n\)</span> 有定义（级数用适当的求和顺序），但它<strong>不是</strong>模形式：<span class="math inline">\(E_2(-1/\tau)=\tau^2E_2(\tau)+\frac{12\tau}{2\pi i}\)</span>，多了一个修正项。它叫“准模形式”。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】模形式的定义、<span class="math inline">\(q\)</span> 展开、Eisenstein 级数、<span class="math inline">\(\Delta\)</span> 与 691：姊妹教程第 22 章；那里也讲了 GRH 证明为何需要模形式。</li>
+<li>【标准】维数有限 + Sturm 界：这是 Wiles 证明中“Hecke 代数是有限生成 <span class="math inline">\(\Z\)</span>-模”的根源（第 14 章），也是第 13 章“水平 2 没有权 2 尖点形式”的来源。</li>
+<li>【标准】Ramanujan 同余 <span class="math inline">\(\tau\equiv\sigma_{11}\pmod{691}\)</span> 是“模形式同余”的原型；Ribet 的两次工作和 Wiles 的 <span class="math inline">\(R=T\)</span> 都建立在模形式同余之上。</li>
+<li>【标准】<span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span> 与 Hasse 界是同一个“黎曼猜想型”估计；GRH 证明的姊妹教程第 27 章把它放进 Langlands 纲领的 Ramanujan 猜想里。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 以分式线性变换作用于 <span class="math inline">\(\mathbb H\)</span>；基本区域 <span class="math inline">\(|\Re\tau|\le\frac12,|\tau|\ge1\)</span> 参数化复椭圆曲线。</li>
+<li>模形式：<span class="math inline">\(f(\gamma\tau)=(c\tau+d)^kf(\tau)\)</span>，全纯，在尖点有界；<span class="math inline">\(q\)</span> 展开 <span class="math inline">\(\sum a_nq^n\)</span>。</li>
+<li><span class="math inline">\(E_k=1-\frac{2k}{B_k}\sum\sigma_{k-1}(n)q^n\)</span>；<span class="math inline">\(\Delta=q\prod(1-q^n)^{24}=\sum\tau(n)q^n\)</span>。</li>
+<li><span class="math inline">\(\tau\)</span> 积性、满足递推、<span class="math inline">\(|\tau(p)|\le2p^{11/2}\)</span>（Deligne），与 Hasse 界同源。</li>
+<li>空间有限维：比较有限个系数就能证明恒等式（<span class="math inline">\(E_4^2=E_8\)</span>，691 同余，Sturm 界）。</li>
+<li>水平 1 没有权 2 形式，必须引入 <span class="math inline">\(\Gamma_0(N)\)</span>。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>验证 <span class="math inline">\(\Im(\gamma\tau)=\Im\tau/|c\tau+d|^2\)</span>。</li>
+<li>用约化算法把 <span class="math inline">\(\tau=0.3+0.2i\)</span> 送回基本区域，写出所用的 <span class="math inline">\(T^n\)</span>、<span class="math inline">\(S\)</span> 序列。</li>
+<li>由 <span class="math inline">\(f(\tau+1)=f(\tau)\)</span> 和 <span class="math inline">\(f(-1/\tau)=\tau^kf(\tau)\)</span> 推出 <span class="math inline">\(f\)</span> 对 <span class="math inline">\(\mathrm{SL}_2(\Z)\)</span> 全体满足模性。（提示：<span class="math inline">\(S,T\)</span> 生成。）</li>
+<li>用 <span class="math inline">\(E_4=1+240q+2160q^2+\cdots\)</span> 和 <span class="math inline">\(E_6=1-504q-16632q^2-\cdots\)</span> 计算 <span class="math inline">\(\Delta\)</span> 的前三个系数。</li>
+<li>验证 <span class="math inline">\(\tau(2)\tau(3)=\tau(6)\)</span> 和 <span class="math inline">\(\tau(4)=\tau(2)^2-2^{11}\)</span>。</li>
+<li>检查 <span class="math inline">\(|\tau(2)|\le2\cdot2^{11/2}\)</span> 和 <span class="math inline">\(|\tau(7)|\le2\cdot7^{11/2}\)</span>。</li>
+<li>用 <span class="math inline">\(E_4E_6=E_{10}\)</span> 推出一个关于 <span class="math inline">\(\sigma_3,\sigma_5,\sigma_9\)</span> 的恒等式，并对 <span class="math inline">\(n=2\)</span> 验证。</li>
+<li>★ 验证 <span class="math inline">\(\tau(5)\equiv\sigma_{11}(5)\pmod{691}\)</span>。</li>
+</ol>
+</div>
+<h2 id="s8-8">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(\Im\frac{a\tau+b}{c\tau+d}=\Im\frac{(a\tau+b)(c\bar\tau+d)}{|c\tau+d|^2}=\frac{(ad-bc)\Im\tau}{|c\tau+d|^2}\)</span>。</li>
+<li><span class="math inline">\(|\tau|^2=0.13&lt;1\)</span>，用 <span class="math inline">\(S\)</span>：<span class="math inline">\(-1/\tau=-\bar\tau/|\tau|^2=(-0.3+0.2i)/0.13\approx-2.308+1.538i\)</span>；用 <span class="math inline">\(T^2\)</span>：<span class="math inline">\(-0.308+1.538i\)</span>，<span class="math inline">\(|\cdot|&gt;1\)</span>，完成。</li>
+<li>模性条件对乘积封闭：若对 <span class="math inline">\(\gamma_1,\gamma_2\)</span> 成立，则对 <span class="math inline">\(\gamma_1\gamma_2\)</span> 成立（“自守因子” <span class="math inline">\((c\tau+d)^k\)</span> 满足链式法则）。</li>
+<li><span class="math inline">\(E_4^3=1+720q+179280q^2+\cdots\)</span>，<span class="math inline">\(E_6^2=1-1008q+220752q^2+\cdots\)</span>，差除以 1728 得 <span class="math inline">\(q-24q^2+\cdots\)</span>，第三个系数 252 需展开到 <span class="math inline">\(q^3\)</span>。</li>
+<li><span class="math inline">\((-24)(252)=-6048\)</span>；<span class="math inline">\(576-2048=-1472\)</span>。</li>
+<li><span class="math inline">\(2\cdot2^{5.5}\approx90.5\ge24\)</span>；<span class="math inline">\(7^{5.5}\approx44\,467\)</span>，<span class="math inline">\(2\cdot44\,467\approx88\,934\ge16\,744\)</span>。</li>
+<li><span class="math inline">\(M_{10}\)</span> 一维。<span class="math inline">\(E_{10}=1-264\sum\sigma_9(n)q^n\)</span>。比较 <span class="math inline">\(q^n\)</span>：<span class="math inline">\(-264\sigma_9(n)=240\sigma_3(n)-504\sigma_5(n)-240\cdot504\sum_{m=1}^{n-1}\sigma_3(m)\sigma_5(n-m)\)</span>。<span class="math inline">\(n=2\)</span>：<span class="math inline">\(-264\cdot513=-135432\)</span>；右边 <span class="math inline">\(240\cdot9-504\cdot33-120960=2160-16632-120960=-135432\)</span>。✓</li>
+<li><span class="math inline">\(\sigma_{11}(5)=1+5^{11}=48828126\)</span>；<span class="math inline">\(48828126-4830=48823296=691\cdot70656\)</span>。✓</li>
+</ol>
+<div class="pn"><a href="ch07.html">← 第 7 章 有理点的结构：Mordell、挠点与 Mazur</a><span></span><a href="ch09.html">第 9 章 同余子群、Hecke 算子与新形式 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch08.js"></script><script>GRHW.mountAll()</script></body></html>

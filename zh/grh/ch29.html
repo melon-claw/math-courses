@@ -1,0 +1,1239 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 29 章 全证明回放与 grh-lean 阅读指南 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="cur" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 29 章</div><h1>全证明回放与 grh-lean 阅读指南</h1></div><nav class="ltoc"><a href="#s29-1">29.1 从最后一行读起：Main.lean 与 Statements.lean</a><a href="#s29-2">29.2 第一层：镜像与提升（第 12、13、14 章）</a><a href="#s29-5">29.3 第二层：单侧判据（第 11、14 章）</a><a href="#s29-6">29.4 第三层：单侧上界与“除以 m”（第 14 章 14.5 节、第 28 章）</a><a href="#s29-7">29.5 第四层：主不等式与定理 A、B、C（第 28 章）</a><a href="#s29-8">29.6 第五层：A、B、C 的输入，以及它们在本书哪里</a><a href="#s29-9">29.7 依赖图</a><a href="#s29-10">29.8 一句话版与一页纸版</a><a href="#s29-13">29.9 grh-lean 仓库的结构</a><a href="#s29-17">29.10 GUIDE、INDEX、CONTENTS 三份说明书</a><a href="#s29-18">29.11 Lean 4 速成：只够读懂本书引用的声明</a><a href="#s29-23">29.12 推荐阅读顺序：Lean 文件与本书章节对照</a><a href="#s29-24">29.13 三条公理与形式化现状</a><a href="#s29-29">29.14 接下来读什么</a><a href="#s29-32">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>从 <code>Main.lean</code> 的最后一行出发，自上而下把整条证明链倒推一遍：GRH 由提升与镜像得到，提升后的问题由单侧判据接管，判据要的单侧上界来自主不等式，主不等式由定理 A、B、C 合成，A、B、C 各有自己的输入。每一步都能说出数学陈述、Lean 定理名、本书哪一章讲了前置知识、视频哪一段讲了它。</li>
+<li>能画出（并在网页版里点开）全证明的依赖图，能用一句话、也能用一页纸复述整个证明。</li>
+<li>知道 <code>grh-lean</code> 仓库怎样组织（<code>New</code>、<code>Lib</code>、<code>Main.lean</code>、<code>Statements.lean</code>），会用 <code>GUIDE.md</code>、<code>INDEX.md</code>、<code>CONTENTS.md</code> 三份说明书查找任何一个名字。</li>
+<li>掌握够用的 Lean 4 语法，能逐行读懂本书引用过的声明，例如单侧判据的陈述；知道 <code>#print axioms</code> 检查的是什么，三条公理是什么。</li>
+<li>拿到一份后续学习的书单和几条“只读三章”的路线。</li>
+</ol>
+<p>前置：第 13 章（13.7 节 GRH 的陈述与五个定理）、第 14 章（单侧判据，14.5 节从判据到 <code>grh</code>）、第 27 章（27.9 节背景定理清单）、第 28 章（主不等式与定理 A、B、C）。其余各章在回放中按需引用。</p>
+</div>
+<p>这一章不引入新的数学。前面 28 章像是在山脚下一块一块地备料：素数和、特征、L 函数、格、二次域、<span class="math inline">\(p\)</span> 进数、模形式、theta 对应、Galois 表示。第 28 章把料搬上山，组装出主不等式。现在我们站在山顶往下看：从 Lean 里证明 RH 的那一行代码开始，沿着“这一步用到了什么”一路往下走，直到每一条线都落到本书的某一章。</p>
+<p>视频第十一章“回放：完整证明”（4:44:05 起）走的是反方向：从工具箱讲到定理 C（4:44:50），再讲定理 B 与 A（4:47:11），然后两边夹逼、把可除性变回素数和（4:48:53），最后是单侧判据、提升与镜像（4:50:54）。自下而上适合“建造”，自上而下适合“核对”：每走一步，你都可以问“这里的前提从哪来”，答案总在下一层。两种顺序都值得走一遍，本章做的是自上而下这一遍。</p>
+<p>本章第二部分是阅读指南。读完它，你应该能打开 <code>grh-lean</code> 仓库，知道先看哪个文件、遇到不认识的名字去哪里查、看到 <code>∀ᶠ x in atTop</code> 不慌。</p>
+<h2 id="s29-1">29.1 从最后一行读起：Main.lean 与 Statements.lean</h2>
+<p><code>grh-lean</code> 的“合同”写在两个很短的文件里。<code>Statements.lean</code> 只导入 Mathlib，用 Mathlib 的定义写出四个命题；<code>Main.lean</code> 证明五个定理【代码】。第 13 章 13.7 节已经逐条翻译过，这里只把它们按“谁推出谁”排一下：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>定理（<code>Main.lean</code>）</th>
+<th>类型（命题）</th>
+<th>证明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>riemannHypothesis</code></td>
+<td>Mathlib 的 <code>RiemannHypothesis</code></td>
+<td><code>New.zeta_zeros_on_line New.grh</code></td>
+</tr>
+<tr class="even">
+<td><code>riemannZeta_eq_zero_re</code></td>
+<td><code>RiemannZetaZerosOnLine</code></td>
+<td>就是 <code>riemannHypothesis</code></td>
+</tr>
+<tr class="odd">
+<td><code>LFunction_ne_zero_of_half_lt_re</code></td>
+<td><code>DirichletLNonvanishingRightOfHalf</code></td>
+<td>就是 <code>New.grh</code></td>
+</tr>
+<tr class="even">
+<td><code>LFunction_eq_zero_re</code></td>
+<td><code>DirichletLZerosOnLine</code></td>
+<td><code>New.zeros_on_line New.grh</code></td>
+</tr>
+<tr class="odd">
+<td><code>LFunction_eq_zero_re_of_isPrimitive</code></td>
+<td><code>PrimitiveDirichletLZerosOnLine</code></td>
+<td>上一条的特例</td>
+</tr>
+</tbody>
+</table>
+<p>五行里有四行直接或间接地写着 <code>New.grh</code>。所以整个证明的数学内容集中在一个定理上：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（grh（GRH 的半平面形式））</span></div>
+<p>对每个正整数 <span class="math inline">\(N\)</span>、每个模 <span class="math inline">\(N\)</span> 的 Dirichlet 特征 <span class="math inline">\(\chi\)</span> 和每个满足 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 的复数 <span class="math inline">\(s\)</span>，只要 <span class="math inline">\(\chi\)</span> 不是主特征或者 <span class="math inline">\(s\ne1\)</span>，就有 <span class="math inline">\(L(s,\chi)\ne0\)</span>。</p>
+</div>
+<p>【代码】Lean 名 <code>New.grh : DirichletLNonvanishingRightOfHalf</code>，在 <code>New/Reduction/OneSidedBound</code> 的最后。GUIDE 第 1 节的第一段话是读者最该记住的一句：要信任结果，读 <code>Statements.lean</code>、<code>Main.lean</code> 的五个陈述和 <code>#print axioms</code> 给出的公理清单；其他定义都只出现在证明内部【代码】。换句话说，<code>New</code> 和 <code>Lib</code> 里几十万行代码，你可以一行都不读，只要相信 Lean 的核检查器、确认命题写对了、确认公理清单干净（29.13 节）。本章其余的内容，是写给想读懂“为什么对”的人。</p>
+<p>视频 4:53:42 一节的标题是“一句话版与 Lean 里的最后一句话”，说的就是这一层。</p>
+<h2 id="s29-2">29.2 第一层：镜像与提升（第 12、13、14 章）</h2>
+<p><code>New.grh</code> 往下有两条线：一条往上走到临界线（镜像），一条往下走到单侧判据（提升）。</p>
+<h3 id="s29-3">镜像：从半平面到临界线</h3>
+<div class="box lem"><div class="bl">引理<span class="bt">（镜像（零点对称））</span></div>
+<p>若 <span class="math inline">\(L(s,\chi)=0\)</span>，<span class="math inline">\(\operatorname{Re}s\ne0\)</span>，<span class="math inline">\(s\ne1\)</span>，则 <span class="math inline">\(s\)</span> 是 Γ 因子的极点，或者 <span class="math inline">\(L(1-s,\overline\chi)=0\)</span>。</p>
+</div>
+<p>【代码】Lean 名 <code>New.gammaFactor_eq_zero_or_LFunction_one_sub_eq_zero</code>（<code>Lib/Analytic/ZeroSymmetry</code>，文件头注明是函数方程的已知推论，出处 Montgomery–Vaughan 推论 10.3、10.8）。前置知识：函数方程（第 10 章 10.6 节、第 13 章 13.5 节），零点对称（13.6 节）。有了它，“右半边没有零点”就推出“左半边也没有”，于是临界带里的零点只能在 <span class="math inline">\(\operatorname{Re}s=\frac12\)</span> 上，完整论证见第 13 章 13.7 节的定理“(H) 推出 GRH”。</p>
+<p>这一步在 Lean 里由 <code>New/Main</code> 的两个引理 <code>New.zeros_on_line</code>、<code>New.zeta_zeros_on_line</code> 完成（GUIDE 第 1 节）。<code>CONTENTS.md</code> 列出 <code>New/Main</code> 只有 32 行，标题是 “From non-vanishing in Re s &gt; 1/2 to zeros on the critical line”【代码】。它的源文件不在本书的 ref 里，所以“它用的就是 <code>ZeroSymmetry</code>”是【推断】，但从标题和行数看，它不可能藏着别的大论证。视频：55:05“L 函数的镜像：从目标推出 GRH”。</p>
+<h3 id="s29-4">提升：任何模都搬到 18480 的倍数上</h3>
+<p><code>grh</code> 的证明本身只有二十几行（第 14 章 14.5 节逐步讲过）。它做三件事：</p>
+<ol type="1">
+<li><span class="math inline">\(\rho=1\)</span> 的情形是 Dirichlet 定理 <span class="math inline">\(L(1,\chi)\ne0\)</span>（第 13 章 13.3 节；Mathlib 的 <code>LFunction_ne_zero_of_one_le_re</code>）。</li>
+<li>否则取 <span class="math inline">\(\beta\)</span> 使 <span class="math inline">\(\frac12&lt;\beta&lt;\operatorname{Re}\rho\)</span>，令 <span class="math inline">\(q_0=18480q\)</span>、<span class="math inline">\(d_0=9240q-1\)</span>，把单侧判据用到 <span class="math inline">\(\chi\)</span> 诱导的模 <span class="math inline">\(q_0\)</span> 的特征 <span class="math inline">\(\chi&#39;\)</span> 上（代码 <code>χ.changeLevel</code>）。</li>
+<li>诱导只乘上有限个欧拉因子（Mathlib 的 <code>LFunction_changeLevel</code>）： <span class="math display">\[L(s,\chi&#39;)=L(s,\chi)\prod_{p\mid q_0,\ p\nmid q}\bigl(1-\chi(p)p^{-s}\bigr).\]</span> 左边不为零，所以 <span class="math inline">\(L(\rho,\chi)\ne0\)</span>。</li>
+</ol>
+<p>前置知识：诱导与本原特征（第 12 章 12.9 节）。视频：51:21“把特征提升到更大的钟面”，49:10“目标：右半平面无零点，整家一起证”。</p>
+<p>为什么偏偏是 <span class="math inline">\(18480q\)</span>？判据要求 <span class="math inline">\(8\mid q_0\)</span>、<span class="math inline">\(d_0\equiv7\pmod 8\)</span>、<span class="math inline">\(\gcd(d_0,q_0)=1\)</span>；单侧上界（29.4 节）要求 <span class="math inline">\(18480\mid q_0\)</span>、素数 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>。取 <span class="math inline">\(q_0=18480q\)</span> 则 <span class="math inline">\(q_0/2-1=9240q-1=d_0\)</span>：它是奇数；<span class="math inline">\(d_0+1=9240q\)</span> 与 <span class="math inline">\(d_0\)</span> 互素，而 <span class="math inline">\(q_0=2(d_0+1)\)</span>，所以 <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>；<span class="math inline">\(8\mid9240\)</span> 给出 <span class="math inline">\(d_0\equiv-1\equiv7\pmod8\)</span>。下表是几个具体例子（python 验算）。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(q\)</span></th>
+<th><span class="math inline">\(q_0=18480q\)</span></th>
+<th><span class="math inline">\(d_0=q_0/2-1\)</span></th>
+<th>类 <span class="math inline">\(d\equiv d_0\)</span> 中最小的三个素数</th>
+<th>多出的欧拉因子 <span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(\varphi(q_0)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>18480</td>
+<td>9239</td>
+<td>9239, 46199, 64679</td>
+<td>2, 3, 5, 7, 11</td>
+<td>3840</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>36960</td>
+<td>18479</td>
+<td>55439, 92399, 166319</td>
+<td>3, 5, 7, 11</td>
+<td>7680</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>55440</td>
+<td>27719</td>
+<td>138599, 415799, 526679</td>
+<td>2, 5, 7, 11</td>
+<td>11520</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>92400</td>
+<td>46199</td>
+<td>46199, 138599, 230999</td>
+<td>2, 3, 7, 11</td>
+<td>19200</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>129360</td>
+<td>64679</td>
+<td>64679, 452759, 582119</td>
+<td>2, 3, 5, 11</td>
+<td>26880</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>221760</td>
+<td>110879</td>
+<td>110879, 776159, 1219679</td>
+<td>5, 7, 11</td>
+<td>46080</td>
+</tr>
+</tbody>
+</table>
+<p>注意 <span class="math inline">\(q=2\)</span> 时 <span class="math inline">\(d_0=18479=17\cdot1087\)</span> 本身不是素数（<span class="math inline">\(q=3\)</span> 时 <span class="math inline">\(d_0=27719=53\cdot523\)</span> 也是），这没有关系：判据要的是“类 <span class="math inline">\(d\equiv d_0\)</span> 中的每个素数”，而这个类里有无穷多个素数（第 13 章的 Dirichlet 定理）。每一个欧拉因子在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 时满足 <span class="math inline">\(|1-\chi(p)p^{-s}|\ge1-p^{-\operatorname{Re}s}&gt;0\)</span>，所以提升既不制造也不消灭右半平面的零点。</p>
+<div class="widget" data-wid="ch29-lift"><div class="wcap">交互演示：输入原来的模 q，看提升后的 q₀、d₀、条件检查、类 d ≡ d₀ 里的素数，以及多出来的欧拉因子在 Re s = σ 上离零有多远<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s29-5">29.3 第二层：单侧判据（第 11、14 章）</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（单侧判据）</span></div>
+<p>设 <span class="math inline">\(q_0\)</span> 是 <span class="math inline">\(8\)</span> 的正倍数，<span class="math inline">\(d_0\equiv7\pmod 8\)</span> 与 <span class="math inline">\(q_0\)</span> 互素，<span class="math inline">\(\beta&gt;\frac12\)</span>。若对每个素数 <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>，对充分大的 <span class="math inline">\(x\)</span> 都有 <span class="math display">\[R_{q_0}(x)=\sum_{n\le x}\lambda(n)\Bigl(\frac1n-\frac1x\Bigr)-\frac{\ln x}{\varphi(q_0)}-c_{q_0}\ \le\ x^{\beta-1},\]</span> 其中 <span class="math inline">\(\lambda(n)=\Lambda(n)\bigl(1-(\tfrac nd)\bigr)\)</span>（<span class="math inline">\(n\equiv1\pmod{q_0}\)</span>），否则 <span class="math inline">\(\lambda(n)=0\)</span>，则对每个模 <span class="math inline">\(q_0\)</span> 的特征 <span class="math inline">\(\psi\)</span> 和每个 <span class="math inline">\(\rho\ne1\)</span>、<span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span>，<span class="math inline">\(L(\rho,\psi)\ne0\)</span>。</p>
+</div>
+<p>【代码】Lean 名 <code>New.LFunction_ne_zero_of_primeRemainder_le</code>（<code>New/Reduction/Zeros/Criterion</code>，整个文件只有 53 行代码）。证明的五步在第 14 章 14.4 节。它有三个输入，各自对应本书的一节：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>输入</th>
+<th>Lean 名（文件）</th>
+<th>数学内容</th>
+<th>本书</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Landau 引理</td>
+<td><code>New.IsPolar.landau</code>（<code>Lib/Analytic/Landau</code>）</td>
+<td>余项的变换有亚纯延拓、最终 <span class="math inline">\(E(v)\le e^{(\beta-1)v}\)</span>、实点残数非负，则 <span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span> 处残数为 0</td>
+<td>第 14 章 14.2 节</td>
+</tr>
+<tr class="even">
+<td>残数公式</td>
+<td><code>New.isPolar_primeRemainder</code>（<code>New/Reduction/Zeros/PrimeError</code>）</td>
+<td><span class="math inline">\(v\mapsto R_q(e^v)\)</span> 的变换在 <span class="math inline">\(\rho\)</span> 处残数为 <span class="math inline">\(\frac{n(\rho)-n&#39;(\rho)}{\varphi(q)\rho(1-\rho)}\)</span></td>
+<td>第 11 章 11.1–11.4 节，第 14 章 14.3 节</td>
+</tr>
+<tr class="odd">
+<td>选 <span class="math inline">\(d\)</span></td>
+<td><code>New.exists_entireL_quadTwist_ne_zero</code>（<code>Lib/Analytic/QuadraticTwist</code>）</td>
+<td>有素数 <span class="math inline">\(d\equiv d_0\)</span>，使全部二次扭曲 <span class="math inline">\(L(s,\psi\cdot(\frac\cdot d))\)</span> 在盒子 <span class="math inline">\(\beta\le\operatorname{Re}s\)</span>、<span class="math inline">\(\lvert\operatorname{Im}s\rvert\le T\)</span> 里无零点</td>
+<td>第 12 章 12.10 节（Pólya–Vinogradov），第 14 章 14.4 节</td>
+</tr>
+</tbody>
+</table>
+<p>这里要再强调一次全书约定过的那句话：Landau 引理需要“最终非负”的函数，非负性来自假定的单侧上界本身，即 <span class="math inline">\(x^{\beta-1}-R_{q_0}(x)\ge0\)</span>；权 <span class="math inline">\(\Lambda(1-\chi_K)\ge0\)</span> 用在别处（得到理论主项）。判据不是“权非负所以单侧就够”。</p>
+<p>还有一个容易漏看的细节：判据的假设是对类中<strong>每个</strong>素数 <span class="math inline">\(d\)</span> 都成立的上界，而证明内部根据 <span class="math inline">\(\rho\)</span> 的虚部去挑一个“好的” <span class="math inline">\(d\)</span>。所以 29.4 节的单侧上界必须对所有满足条件的素数 <span class="math inline">\(d\)</span> 证明，不能只对一个。视频：58:11 起的第二章，尤其 1:08:47“Landau 引理与单侧判据”、1:12:53“为什么要换权”、1:20:09“选 d：二次扭曲的零点很稀少”。</p>
+<h2 id="s29-6">29.4 第三层：单侧上界与“除以 m”（第 14 章 14.5 节、第 28 章）</h2>
+<p>判据要的上界由文件 <code>New/Reduction/OneSidedBound</code> 提供，分三级【代码】：</p>
+<ol type="1">
+<li><code>New.eventually_primeRemainder_le_rpow</code>：<span class="math inline">\(18480\mid q_0\)</span>，素数 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，<span class="math inline">\(\varepsilon&gt;0\)</span>，则对充分大的实数 <span class="math inline">\(y\)</span>，<span class="math inline">\(R_{q_0}(y)\le y^{-1/2+\varepsilon}\)</span>。<code>grh</code> 里取 <span class="math inline">\(\varepsilon=\beta-\frac12\)</span> 正好得到 <span class="math inline">\(x^{\beta-1}\)</span>。</li>
+<li><code>New.eventually_primeRemainder_natCast_le</code>：对 <span class="math inline">\(0&lt;\varepsilon&lt;\frac1{100}\)</span> 和充分大的整数 <span class="math inline">\(x\)</span>，<span class="math inline">\(R_{q_0}(x)\le\bigl(64\varphi(q_0)+3\bigr)x^{-1/2+6\varepsilon}\)</span>。</li>
+<li><code>New.Data.primeRemainder_le</code>：对一组数据 <span class="math inline">\(D\)</span>（尺度 <span class="math inline">\(x&lt;x_1&lt;b\)</span>，lift 次数 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>）， <span class="math display">\[R_{q_0}(x)\le\frac{\varphi(q_0)(\ln b)^6}{m}+|R_{q_0}(x_1)|+\ln b\cdot|R_1(x_1)|.\tag{29.1}\]</span></li>
+</ol>
+<p>从 2 到 1 只是把整数换成实数（<span class="math inline">\(R_q(y)-R_q(\lfloor y\rfloor)\le26/y\)</span>）并把常数吸收进 <span class="math inline">\(y^\delta\)</span>（取 <span class="math inline">\(7\delta\le\varepsilon\)</span>）；从 3 到 2 要三样东西：数据存在（<code>New.eventually_exists_data_scales</code>，可以取 <span class="math inline">\(\ln b\le2x^\varepsilon\)</span>、<span class="math inline">\(\sqrt x\le m\)</span>、<span class="math inline">\(\ln x_1\ge x^{\varepsilon/12}\)</span>），<span class="math inline">\(R_q\)</span> 的素数定理（<code>New.eventually_abs_primeRemainder_le</code>：<span class="math inline">\(|R_q(y)|\le(\ln y)^{-B}\)</span>，于是 <span class="math inline">\(|R(x_1)|\le x^{-2}\)</span>），以及算术 <span class="math display">\[\varphi(q_0)\frac{(2x^\varepsilon)^6}{\sqrt x}=64\varphi(q_0)\,x^{-1/2+6\varepsilon}.\]</span> 这些第 14 章 14.5 节已经列过，第 28 章 28.9 节“第二步”逐项算过。<strong>指数 <span class="math inline">\(\frac12\)</span> 来自除以 <span class="math inline">\(m\ge\sqrt x\)</span></strong>（第 28 章 28.9 节“二分之一从哪里来”；代码只规定 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>，没有讨论更大的 <span class="math inline">\(m\)</span> 是否可行）。</p>
+<p>(29.1) 本身的推导是初等的，第 28 章 28.9 节“第一步”已经完整做过，这里不再重复，只列出它用到的四个事实【代码】，方便对照 Lean 原文。记 <span class="math inline">\(\Phi_a,\Phi_b\)</span> 为 a-places 与 b-places 的集合，<span class="math inline">\(f\)</span> 为无穷位个数，<span class="math inline">\(a=xb\)</span>，<span class="math inline">\(\mathrm{rem}\)</span> 为总余项：</p>
+<ul>
+<li><code>totalRemainder_eq</code>：<span class="math inline">\(\mathrm{rem}=a\bigl(\#\Phi_b\,(R_{q_0}(x)-R_{q_0}(x_1))+\#\Phi_a\,R_1(x_1)\bigr)\)</span>；</li>
+<li><code>star_inequality</code>（主不等式）：<span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span>；</li>
+<li><code>f_eq_card_aPlaces_mul</code>：<span class="math inline">\(f=\#\Phi_a\cdot\varphi(q_0)\)</span>；</li>
+<li><code>towerDeg_le_card_bPlaces_mul</code>：<span class="math inline">\(\#\Phi_a\le\#\Phi_b\cdot\ln b\)</span>（b-places 至少有 <span class="math inline">\(T/\ln b\)</span> 个，GUIDE 第 3 节）。</li>
+</ul>
+<p>第一个等式解出 <span class="math inline">\(R_{q_0}(x)\)</span>，第一项用后三个事实估计，后两项用 <span class="math inline">\(t\le|t|\)</span>、<span class="math inline">\(-t\le|t|\)</span>，就得到 (29.1)（第 28 章 28.9 节）。</p>
+<p>这段推导对照 Lean 原文（<code>Data.primeRemainder_le</code> 的 <code>calc</code> 链）几乎一行对一行，是练习读 Lean 的好材料（习题 2）。</p>
+<h2 id="s29-7">29.5 第四层：主不等式与定理 A、B、C（第 28 章）</h2>
+<p>第 28 章已经把这一层完整组装过，这里只回顾骨架。主不等式 <code>New.star_inequality</code>（<code>New/Reduction/MainInequality</code>）说 <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span>【代码】。它的文件头用一行话概括了证明：一族目标形式的“余体积加两倍指数”被从两边夹住， <span class="math display">\[\text{mainAmount}\ \lesssim\ \frac{V+2\delta}{\dim}\ \lesssim\ \text{mainAmount}-\frac{n}{\dim}\,m\,\mathrm{rem},\]</span> 下界是定理 C，上界由定理 A、B 给出，主量 mainAmount 两边相消【代码】。三个定理各用一句话：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>定理</th>
+<th>Lean 名</th>
+<th>一句话（INDEX.md 第一张表）</th>
+<th>本书</th>
+<th>视频</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A（短形式）</td>
+<td><code>D.span_short_integralRamified_eq_top</code>、<code>D.indexLe_normalizedPoincare</code></td>
+<td>投影后的 Poincaré 级数的一个倍数有短的 lift，且指数小</td>
+<td>第 28 章 28.5 节</td>
+<td>2:41:21 起，2:59:21</td>
+</tr>
+<tr class="even">
+<td>B（形式够多）</td>
+<td><code>D.enough_forms</code></td>
+<td>少数几个平移就张成几乎全部目标形式</td>
+<td>第 28 章 28.6 节</td>
+<td>3:02:10 起，3:26:17</td>
+</tr>
+<tr class="odd">
+<td>C（整形式必然长）</td>
+<td><code>D.integral_forms_long</code></td>
+<td>余体积加两倍指数至少约为主量</td>
+<td>第 28 章 28.7 节</td>
+<td>3:28:33 起，3:48:48</td>
+</tr>
+</tbody>
+</table>
+<p>误差的大小（文件头的表格）是：大小 <span class="math inline">\(f\,a\ln^4b\)</span>，指数 <span class="math inline">\(20\ln(1+2b^2)\cdot f\,a\ln^3b\)</span>，余体积 <span class="math inline">\(3f\,a\ln^4b\)</span>，全部小于 <span class="math inline">\(f\,a\ln^5b\)</span>【代码】。视频：2:03:47“定理 A、B、C 各说什么”，2:05:59“两边夹逼，主量相消”，2:09:03“主不等式”，4:48:53“两边夹逼，把可除性变回素数和”。</p>
+<h2 id="s29-8">29.6 第五层：A、B、C 的输入，以及它们在本书哪里</h2>
+<p>再往下一层，就散开成第五到第七篇的各个专题了。下表的“输入”一栏按 <code>ShortAndEnough</code> 和 <code>LongForms</code> 两个文件的 <code>import</code> 行与证明中直接调用的定理整理【代码】；“本书”一栏是我们的配对，指向讲前置知识的地方。</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>定理</th>
+<th>输入（Lean 名，文件）</th>
+<th>它说什么</th>
+<th>本书</th>
+<th>视频</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A(a)</td>
+<td><code>D.seesaw_identity</code>（<code>New/UpperBound/Seesaw/SeesawIdentity</code>），经 <code>exists_lowerChain_poincare_eq</code> 调用</td>
+<td>下链 ∘ Poincaré 级数 = 常数 × 复合 lift</td>
+<td>第 25 章 25.6–25.7 节</td>
+<td>2:37:29</td>
+</tr>
+<tr class="even">
+<td>A(a)</td>
+<td><code>D.weylNormSq_compositeLift_le</code>（<code>New/UpperBound/Size/ArchimedeanSize</code>）</td>
+<td>复合 lift 的复大小；<span class="math inline">\(j\)</span> 阶导数收费 <span class="math inline">\(s_\infty(j)=\ln j!+j\ln(M/\Omega)\)</span></td>
+<td>第 3 章，第 19 章 19.10 节（Chowla–Selberg），第 21 章 21.7 节，第 23 章 23.8 节</td>
+<td>1:27:31，1:36:58，2:43:18</td>
+</tr>
+<tr class="odd">
+<td>A(a)</td>
+<td><code>D.exists_err_gaugeLe_compositeLift</code>（<code>New/UpperBound/Divisibility/LocalDivisibility</code>）</td>
+<td>每个素数 <span class="math inline">\(p\)</span> 处的可除性至少 gain<span class="math inline">\((p)\)</span> 减去允许的损失</td>
+<td>第 5 章 5.9 节（Legendre），第 20 章 20.10 节（惰性素数），第 23 章 23.8 节，第 24 章 24.10 节</td>
+<td>1:31:19，2:45:35，2:51:12，2:55:11</td>
+</tr>
+<tr class="even">
+<td>A(b)</td>
+<td><code>TwistedLattice.indexLe_card_mul</code>（<code>New/Reduction/Lattices/TwistedLattice</code>）</td>
+<td>指数对一族的并可加</td>
+<td>第 16 章 16.5–16.7、16.10 节</td>
+<td>1:54:10</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td><code>D.isSpread_goodPoincare</code>（<code>New/Spanning/SecondMoment/SpanningTheorem</code>）</td>
+<td>Poincaré 映射的平移近等距，二阶矩小</td>
+<td>第 23 章 23.7 节，第 24 章 24.6 节，第 27 章 27.6 节</td>
+<td>3:04:22，3:16:05，3:18:39</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td><code>TwistedLattice.covolume_add_index_nonneg</code></td>
+<td>每个素数一副眼镜：乘积公式给出余体积加指数的下界</td>
+<td>第 15 章 15.12–15.13 节，第 16 章 16.10 节，第 21 章 21.4、21.9 节</td>
+<td>1:51:49，1:57:19</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><code>D.heightLe_chainDeterminant_one_div</code>、<code>D.exists_hasSmallRatios_heightLe_liftDeterminant_div</code></td>
+<td>链行列式之比的高度界，由 Hecke <span class="math inline">\(L\)</span> 值之比偿还</td>
+<td>第 25 章 25.5、25.8 节</td>
+<td>3:37:18，3:39:36，3:43:46</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td><code>D.exists_span_isAuxiliaryForm_eq_top</code></td>
+<td>辅助形式把一族补成一组基</td>
+<td>第 28 章 28.7 节</td>
+<td>3:48:48</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><code>D.HasSmallRatios</code>，<code>New/Congruences/FitTwistsExist</code></td>
+<td>正则扭族存在：分母小、<span class="math inline">\(L\)</span> 值比可控</td>
+<td>第 22 章 22.8 节，第 26 章 26.7–26.10 节</td>
+<td>3:51:09 起，4:14:01</td>
+</tr>
+<tr class="even">
+<td>全部</td>
+<td><code>Lib</code> 中的背景定理</td>
+<td>类域论、Galois 表示（弱化版）、<span class="math inline">\(p\)</span> 进 Hodge 理论、Siegel–Weil 与 Rallis 公式、简单迹公式</td>
+<td>第 27 章 27.9 节</td>
+<td>4:18:41 起</td>
+</tr>
+</tbody>
+</table>
+<p>最底下还有一层“数据”：参数 <span class="math inline">\(q_0,d\)</span>、域 <span class="math inline">\(E=K(\zeta)\)</span>、a-places 与 b-places、尺度 <span class="math inline">\(x,x_1,b\)</span> 与秩 <span class="math inline">\(m,r,k,t\)</span>（<code>New/Reduction/Data/*</code>，第 18 章 18.11 节、第 19 章、第 20 章 20.9 节、GUIDE 第 3 节）。它们被每一个定理用到，图里不再单独画线。</p>
+<p>表里“同余→Galois 表示→Selmer 群”这条线，有根据的部分是：<code>LongForms</code> 导入 <code>New/Congruences/FitTwistsExist</code>（标题“All data have regular families of m-fold twists”），GUIDE 术语表说“正则”是用分母 <code>Selmer.DenominatorLe</code>（一个同余数）定义的，<code>New/Congruences</code> 的 <code>GaloisRepresentations</code>、<code>Selmer</code> 两个文件夹里的文件分别导入 <code>Lib/GaloisRep</code> 与 <code>Lib/ClassField</code> 的文件【代码】。但具体哪个定理调用哪个，ref 里没有完整的调用链，所以“定理 C 的正则扭族最终靠 Selmer 群的上界”是【推断】（第 26 章 26.10 节也这样标）。</p>
+<p>表的最后一行不是从 <code>ShortAndEnough</code>、<code>LongForms</code> 的 <code>import</code> 行读出的。图 29.1 里从 <code>Lib</code> 画出的三条边各有 ref 中的 <code>import</code> 作根据【代码】：二阶矩一侧 <code>New/Spanning/Multiplicities/HeckeEigensystems</code> 导入 <code>Lib/Adelic/TraceFormula</code>（简单迹公式），<span class="math inline">\(L\)</span> 值一侧 <code>New/Determinant/Norms/AdjointThetaLift</code> 导入 <code>Lib/SiegelWeil/RallisInner</code>（Rallis 内积公式），同余一侧见上一段。</p>
+<h2 id="s29-9">29.7 依赖图</h2>
+<p>把 29.1–29.6 节的五层画在一张图上，就是图 29.1。它自上而下是本章回放的顺序，自下而上是证明“推出”的方向。</p>
+<figure>
+<svg viewBox="0 0 720 600" font-family="sans-serif">
+<defs><marker id="ar29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs> <line x1="200" y1="94" x2="360" y2="56" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="480" y1="94" x2="360" y2="56" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="80" y1="170" x2="200" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="434.0" y1="113.0" x2="246.0" y2="113.0" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="250" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="400" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="520" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="640" y1="170" x2="480" y2="132" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="90" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="200" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="310" y1="246" x2="250" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="440" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="670" y1="246" x2="640" y2="208" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="580" y1="322" x2="560" y2="284" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="420" y1="322" x2="560" y2="284" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="520" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="660" y1="398" x2="580" y2="360" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="60" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="160" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="260" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="474" x2="360" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="460" y1="474" x2="520" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="360" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="565" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="665" y1="474" x2="660" y2="436" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="460" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="565" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <line x1="560" y1="550" x2="665" y2="512" stroke="#999" stroke-width="1" marker-end="url(#ar29)"/> <rect x="314.0" y="18" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="360" y="33" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Main.lean</text> <text x="360" y="48" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">五个最终定理</text> <rect x="154.0" y="94" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="200" y="109" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">镜像</text> <text x="200" y="124" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">zeros_on_line</text> <rect x="434.0" y="94" width="92" height="38" rx="6" fill="#fdf3ec" stroke="#8a3b12" stroke-width="1.2"/> <text x="480" y="109" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">GRH 半平面形式</text> <text x="480" y="124" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">grh</text> <rect x="34.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="80" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">零点对称</text> <text x="80" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">ZeroSymmetry</text> <rect x="204.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="250" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">单侧判据</text> <text x="250" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Criterion</text> <rect x="354.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="400" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">提升到 18480q</text> <text x="400" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">changeLevel</text> <rect x="474.0" y="170" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="520" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">L(1,χ)≠0</text> <text x="520" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Dirichlet</text> <rect x="594.0" y="170" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="640" y="185" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">单侧上界</text> <text x="640" y="200" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">OneSidedBound</text> <rect x="44.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="90" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Landau 引理</text> <text x="90" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">IsPolar.landau</text> <rect x="154.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="200" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">残数公式</text> <text x="200" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">PrimeError</text> <rect x="264.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="310" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">选 d</text> <text x="310" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">QuadraticTwist</text> <rect x="394.0" y="246" width="92" height="38" rx="6" fill="#eef3fd" stroke="#1d4ed8" stroke-width="1.2"/> <text x="440" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">R_q 的素数定理</text> <text x="440" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">PrimeNumberTheorem</text> <rect x="514.0" y="246" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="560" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">除以 m</text> <text x="560" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">primeRemainder_le</text> <rect x="624.0" y="246" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="670" y="261" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">数据存在</text> <text x="670" y="276" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Data/Existence</text> <rect x="374.0" y="322" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="420" y="337" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">素数和</text> <text x="420" y="352" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">PrimeSums</text> <rect x="534.0" y="322" width="92" height="38" rx="6" fill="#fff8e6" stroke="#c2620c" stroke-width="1.2"/> <text x="580" y="337" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">主不等式</text> <text x="580" y="352" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">star_inequality</text> <rect x="314.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="360" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">定理 A</text> <text x="360" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">短，指数小</text> <rect x="474.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="520" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">定理 B</text> <text x="520" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">形式够多</text> <rect x="614.0" y="398" width="92" height="38" rx="6" fill="#fde9dc" stroke="#8a3b12" stroke-width="1.2"/> <text x="660" y="413" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">定理 C</text> <text x="660" y="428" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">整形式必然长</text> <rect x="14.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="60" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">seesaw</text> <text x="60" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">SeesawIdentity</text> <rect x="114.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="160" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">复大小</text> <text x="160" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">ArchimedeanSize</text> <rect x="214.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="260" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">可除性</text> <text x="260" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace" textLength="86" lengthAdjust="spacingAndGlyphs">LocalDivisibility</text> <rect x="314.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="360" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">扭格与乘积公式</text> <text x="360" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">TwistedLattice</text> <rect x="414.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="460" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">二阶矩</text> <text x="460" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">SpanningTheorem</text> <rect x="519.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="565" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">L 值与行列式</text> <text x="565" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Determinant</text> <rect x="619.0" y="474" width="92" height="38" rx="6" fill="#eaf6ed" stroke="#2f8f46" stroke-width="1.2"/> <text x="665" y="489" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">同余与 Selmer</text> <text x="665" y="504" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Congruences</text> <rect x="514.0" y="550" width="92" height="38" rx="6" fill="#f1f1f1" stroke="#777" stroke-width="1.2"/> <text x="560" y="565" font-size="11" text-anchor="middle" fill="#1f2328" font-weight="bold">Lib 背景定理</text> <text x="560" y="580" font-size="9" text-anchor="middle" fill="#555" font-family="monospace">Lib/*</text>
+</svg>
+<figcaption>
+图 29.1　整个证明的依赖图（箭头从前提指向结论，自下而上就是“推出”的方向，自上而下就是本章回放的顺序）。蓝框是解析数论的部分（第 10–14 章），橙框是从数据到单侧上界的归约（第 14、28 章），深橙是定理 A、B、C（第 28 章），绿框是它们的输入（第 15–26 章），灰框是 Lib 的背景定理（第 27 章）。每个框下行是 Lean 文件名或定理名的简写
+</figcaption>
+</figure>
+<p>网页版的演示把同一张图做成可以点的：点一个节点，右边显示它的数学陈述、Lean 名、所在文件、本书章节（带链接）和视频时间点；它的全部前提（往下能走到的节点）和全部后果（往上能走到的节点）会分别高亮。按“回放”按钮，图会按本章的顺序一层层点亮。</p>
+<div class="widget" data-wid="ch29-graph"><div class="wcap">交互演示：全证明依赖图浏览器：点击节点看陈述、Lean 名、章节与视频时间点；高亮它的全部前提与后果；“回放”按本章顺序逐层点亮<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>读图时有三件事值得注意。</p>
+<p>第一，<strong>主不等式以下的整块只经过一个节点通向上面</strong>：“除以 m”（<code>Data.primeRemainder_le</code>）。它上面几乎全是第 10–14 章的复分析和解析数论（“数据存在”一格是例外，它负责在每个大的 <span class="math inline">\(x\)</span> 处把尺度选好）；它下面全是格、自守形式和 Galois 表示。两半之间传递的只有一个实数不等式 (29.1)。视频序章 22:47“证明思路：L 函数家族、可除性与夹逼”讲的就是这个分工。</p>
+<p>第二，<strong>定理 A 和定理 C 共用“扭格”节点</strong>。A 用它说指数小，C 用它说余体积加指数大。这正是“大小对可除性”在格论里的形式（第 16 章 16.10 节）：同一个量被从两边估计。</p>
+<p>第三，<strong>灰色的 <code>Lib</code> 节点只画了三条边</strong>，连到二阶矩、<span class="math inline">\(L\)</span> 值与行列式、同余三个输入（根据见 29.6 节末）。它代表第 27 章 27.9 节那几门大理论。要注意这只是图的简化：<code>Lib</code> 的文件处处被导入，例如蓝框里的 Landau 引理、零点对称、选 <span class="math inline">\(d\)</span> 本身就是 <code>Lib/Analytic</code> 的文件，<code>TwistedLattice</code> 导入 <code>Lib/General/LinearAlgebra/GramDeterminant</code>，<code>SeesawIdentity</code> 导入 <code>Lib/DiscreteSeries</code> 的一个文件【代码】。方向是单向的：<code>Lib</code> 不导入 <code>New</code> 的任何东西（GUIDE 第 4 节）【代码】。</p>
+<h2 id="s29-10">29.8 一句话版与一页纸版</h2>
+<h3 id="s29-11">一句话版</h3>
+<p><strong>把每个模的特征都提升到 18480 的倍数上，GRH 就归结为一个带权素数和余项 <span class="math inline">\(R_{q_0}(x)\)</span> 的单侧上界 <span class="math inline">\(x^{-1/2+\varepsilon}\)</span>；这个上界来自比较 CM 点处 theta 函数高阶导数的可除性与复大小，两者在乘积公式下相互夹逼，主项相消，剩下的余项除以 lift 的次数 <span class="math inline">\(m\approx\sqrt x\)</span>，就得到了 <span class="math inline">\(\frac12\)</span>。</strong></p>
+<h3 id="s29-12">一页纸版</h3>
+<ol type="1">
+<li><strong>目标。</strong> 对每个 Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;\frac12\)</span> 无零点（<code>grh</code>）。由零点对称，这推出临界带的零点都在 <span class="math inline">\(\operatorname{Re}s=\frac12\)</span> 上，<span class="math inline">\(q=1\)</span> 时就是 RH（第 13 章）。</li>
+<li><strong>提升。</strong> 模 <span class="math inline">\(q\)</span> 的特征提升到模 <span class="math inline">\(q_0=18480q\)</span>，只多出有限个在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 不为零的欧拉因子（第 12 章）。</li>
+<li><strong>换权。</strong> 取素数 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，于是 <span class="math inline">\(d\equiv7\pmod 8\)</span>，<span class="math inline">\(K=\Q(\sqrt{-d})\)</span>。用权 <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span> 只数 <span class="math inline">\(n\equiv1\pmod{q_0}\)</span> 的素数幂，得到余项 <span class="math inline">\(R_{q_0}(x)\)</span>（第 7、14 章）。对素数来说，权只在惰性素数上亮灯（取 <span class="math inline">\(2\Lambda(p)\)</span>），在分裂素数上为 <span class="math inline">\(0\)</span>。</li>
+<li><strong>单侧判据。</strong> 若对类中每个素数 <span class="math inline">\(d\)</span>，最终 <span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span>，则模 <span class="math inline">\(q_0\)</span> 的 <span class="math inline">\(L\)</span> 函数在 <span class="math inline">\(\operatorname{Re}s&gt;\beta\)</span> 无零点。证明：余项的 Mellin 变换的残数由 <span class="math inline">\(L\)</span> 函数的零点给出，挑一个使二次扭曲在盒子里无零点的 <span class="math inline">\(d\)</span>，实轴上残数都非负，Landau 引理逼出 <span class="math inline">\(\rho\)</span> 处残数为 0（第 11、14 章）。</li>
+<li><strong>素数变成可除性。</strong> 由 Legendre 公式，<span class="math inline">\(\ln j!=\sum_p v_p(j!)\ln p\)</span>。CM 椭圆曲线的 theta 函数在 CM 点的高阶 Taylor 系数（jet），在惰性素数 <span class="math inline">\(p\)</span> 处被 <span class="math inline">\(p\)</span> 的高次幂整除，被整除的量恰好是一个素数和（第 5、19–21、23 章）。</li>
+<li><strong>搬运到酉群。</strong> 用 theta 对应把定号酉群上的代数模形式沿一条 <span class="math inline">\(m\)</span> 次 lift 的链搬运；seesaw 恒等式把“Poincaré 级数再 lift”变成“复合 lift”，它的值是 jet 的有限组合（第 24、25 章）。</li>
+<li><strong>上界（定理 A、B）。</strong> 复合 lift 的复大小可以估计（Chowla–Selberg、<span class="math inline">\(s_\infty\)</span>），可除性已知，除掉保证的可除性后得到“又整又短”的形式；少数几个平移就张成几乎全部目标形式（二阶矩、Petersson 型公式）（第 28 章）。</li>
+<li><strong>下界（定理 C）。</strong> 整的形式组成的扭格，余体积加两倍指数至少是主量：每个素数配一个扭，用乘积公式；所需的 <span class="math inline">\(L\)</span> 值比由 Rallis 型内积公式、交换恒等式与同余（Galois 表示、Selmer 群）控制（第 21、25、26、28 章）。</li>
+<li><strong>夹逼。</strong> 上下界相减，主量相消：<span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\,(\ln b)^5\)</span>（主不等式）。</li>
+<li><strong>收尾。</strong> 总余项就是 <span class="math inline">\(R_{q_0}(x)\)</span> 的倍数（加上大截断 <span class="math inline">\(x_1\)</span> 处由素数定理控制的小量），除以 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span> 得 <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span>。回到第 4 步，取 <span class="math inline">\(\beta=\frac12+\varepsilon\)</span>，任意 <span class="math inline">\(\varepsilon&gt;0\)</span>。<span class="math inline">\(\blacksquare\)</span></li>
+</ol>
+<p>第 5 步到第 8 步每一步背后都有成百上千行 Lean 代码和一批研究级的背景定理；第 1 步到第 4 步和第 9、10 步则是本书前半程可以完整证明的。这本身就说明了证明的形状：一个解析数论的“漏斗”，接在一台代数–几何的“发动机”上。</p>
+<h2 id="s29-13">29.9 grh-lean 仓库的结构</h2>
+<p>下面开始第二部分。仓库的 Lean 源码在 <code>grh/src/</code> 下，指南 <code>GUIDE.md</code>、<code>INDEX.md</code>、<code>CONTENTS.md</code> 与之并列（本书 ref 目录里的 <code>.lean</code> 文件就是从 <code>grh/src/</code> 下载的，文件名里的 <code>_</code> 对应路径里的 <code>/</code>）。</p>
+<h3 id="s29-14">四个部分</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>部分</th>
+<th>规模</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Statements.lean</code></td>
+<td>16 行</td>
+<td>用 Mathlib 的定义写出要证的命题，只导入 Mathlib</td>
+</tr>
+<tr class="even">
+<td><code>Main.lean</code></td>
+<td>22 行</td>
+<td>五个最终定理</td>
+</tr>
+<tr class="odd">
+<td><code>New/</code></td>
+<td>与上两者合计 308 个文件、122,410 行代码</td>
+<td>论证的各步、数据的设定、陈述在数据上的已知结果</td>
+</tr>
+<tr class="even">
+<td><code>Lib/</code></td>
+<td>495 个文件、177,492 行代码</td>
+<td>文献中已知、Mathlib 里没有的结果及其证明</td>
+</tr>
+</tbody>
+</table>
+<p>前两行是文件本身的行数，后两行的数字取自 <code>INDEX.md</code> 开头。</p>
+<p>GUIDE 第 4 节说明了分工【代码】：<code>Lib</code> 放“文献中被归为已知、Mathlib 缺少的结果，连同证明的各步”，它不导入 <code>New</code> 的任何东西；<code>New</code> 放设定、论证各步，以及“陈述在数据上的已知结果”。这是一种“工作分类”，文件夹名和命名空间名都不宣称新颖性；两个文件夹都用命名空间 <code>New</code>。</p>
+<h3 id="s29-15">New：按论证顺序排列</h3>
+<p>GUIDE 第 1 节的表格把 <code>New</code> 的八个文件夹按论证顺序排好【代码】。我们加上本书的对应章节：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>文件夹</th>
+<th>GUIDE 的标题</th>
+<th>主要子文件夹</th>
+<th>本书</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>New/Reduction</code></td>
+<td>定理及其归约</td>
+<td><code>Zeros</code>、<code>Lattices</code>、<code>Data</code>，以及 <code>PrimeSums</code>、<code>IntegralTargetForms</code>、<code>ShortAndEnough</code>、<code>MainInequality</code>、<code>OneSidedBound</code></td>
+<td>第 14、16、21、28 章</td>
+</tr>
+<tr class="even">
+<td><code>New/Derivatives</code></td>
+<td>theta 函数的导数</td>
+<td><code>Divisibility</code>、<code>Field</code>、<code>FormalGroup</code>、<code>Vacuum</code>、<code>Sharpness</code></td>
+<td>第 5、19–21、23 章</td>
+</tr>
+<tr class="odd">
+<td><code>New/UpperBound</code></td>
+<td>上界：复合 lift</td>
+<td><code>Kernels</code>、<code>Objects</code>、<code>Seesaw</code>、<code>Divisibility</code>、<code>Size</code>、<code>ElementaryDivisors</code></td>
+<td>第 24、25、28 章</td>
+</tr>
+<tr class="even">
+<td><code>New/Spanning</code></td>
+<td>张成：二阶矩</td>
+<td><code>SecondMoment</code>、<code>Multiplicities</code>、<code>Bessel</code>、<code>Unfolding</code>、<code>RemainingTerms</code>、<code>MainTerm</code>、<code>Frames</code></td>
+<td>第 23、24、27、28 章</td>
+</tr>
+<tr class="odd">
+<td><code>New/Determinant</code></td>
+<td>下界：行列式</td>
+<td><code>Twist</code>、<code>Norms</code>、<code>Exchange</code>、<code>Chain</code>、<code>AuxiliaryForms</code></td>
+<td>第 16、25、28 章</td>
+</tr>
+<tr class="even">
+<td><code>New/OneLift</code></td>
+<td>下界：一次 lift</td>
+<td><code>TestedForms</code>、<code>LiftVolumeHeight</code>、<code>ComparisonOperator</code>、<code>FalseLifts</code>、<code>HeckeValues</code></td>
+<td>第 25、28 章</td>
+</tr>
+<tr class="odd">
+<td><code>New/Congruences</code></td>
+<td>下界：同余</td>
+<td><code>FitTwistsExist</code>、<code>GaloisRepresentations</code>、<code>FirstOrder</code>、<code>Selmer</code>、<code>LocalLoss</code>、<code>Lifting</code></td>
+<td>第 22、26 章</td>
+</tr>
+<tr class="even">
+<td><code>New/Appendix</code></td>
+<td>补充</td>
+<td><code>DiscreteSeries</code></td>
+<td>（本书未涉及）</td>
+</tr>
+</tbody>
+</table>
+<p>按 <code>CONTENTS.md</code> 数一数各文件夹的文件数：<code>Spanning</code> 91 个，<code>UpperBound</code> 55 个，<code>Congruences</code> 53 个，<code>Determinant</code> 33 个，<code>OneLift</code> 24 个，<code>Derivatives</code> 23 个，<code>Reduction</code> 只有 17 个，<code>Appendix</code> 9 个。本书花了最多篇幅的 <code>Reduction</code>，在代码里是最小的一块：它是漏斗的嘴，发动机在下面。</p>
+<p>GUIDE 特别提醒：文件夹<strong>不是分层</strong>，不同文件夹的文件会双向互相导入【代码】。所以“按文件夹顺序读”只是一个大致的阅读顺序，不是依赖顺序。</p>
+<h3 id="s29-16">Lib：按学科排列</h3>
+<p><code>CONTENTS.md</code> 的 <code>Lib</code> 部分按学科分成 16 个文件夹（另有 <code>Lib/Speed</code>、<code>Lib/Base</code> 两个单文件）【代码】：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>文件夹</th>
+<th>副标题（CONTENTS）</th>
+<th>本书</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Adelic</code></td>
+<td>Adeles, unitary groups and automorphic forms</td>
+<td>第 17、21、24 章</td>
+</tr>
+<tr class="even">
+<td><code>Analytic</code></td>
+<td>Analytic number theory</td>
+<td>第 11–14 章</td>
+</tr>
+<tr class="odd">
+<td><code>CM</code></td>
+<td>Complex multiplication</td>
+<td>第 19、22、23 章</td>
+</tr>
+<tr class="even">
+<td><code>ClassField</code></td>
+<td>Class field theory and Galois cohomology</td>
+<td>第 20、27 章</td>
+</tr>
+<tr class="odd">
+<td><code>Cohomology</code></td>
+<td>Cohomology of schemes</td>
+<td>第 27 章</td>
+</tr>
+<tr class="even">
+<td><code>Cyclotomic</code></td>
+<td>Cyclotomic fields</td>
+<td>第 20、26 章</td>
+</tr>
+<tr class="odd">
+<td><code>DiscreteSeries</code></td>
+<td>Discrete series of U(p,q)</td>
+<td>（未涉及）</td>
+</tr>
+<tr class="even">
+<td><code>GLn</code></td>
+<td>Polynomial representations of GL(n)</td>
+<td>第 24 章 24.8 节</td>
+</tr>
+<tr class="odd">
+<td><code>GaloisRep</code></td>
+<td>Galois representations</td>
+<td>第 26、27 章</td>
+</tr>
+<tr class="even">
+<td><code>General</code></td>
+<td>General lemmas</td>
+<td>第 15、16 章</td>
+</tr>
+<tr class="odd">
+<td><code>LocalGL</code></td>
+<td>GL(n) over finite and local fields</td>
+<td>（未涉及）</td>
+</tr>
+<tr class="even">
+<td><code>PadicComparison</code></td>
+<td>p-adic comparison theorems</td>
+<td>第 27 章 27.8 节</td>
+</tr>
+<tr class="odd">
+<td><code>PadicHodge</code></td>
+<td>p-adic Hodge theory</td>
+<td>第 27 章 27.8 节</td>
+</tr>
+<tr class="even">
+<td><code>Shimura</code></td>
+<td>Moduli of abelian varieties</td>
+<td>第 27 章 27.7 节</td>
+</tr>
+<tr class="odd">
+<td><code>SiegelWeil</code></td>
+<td>Siegel–Weil and Rallis formulas</td>
+<td>第 23、25 章</td>
+</tr>
+<tr class="even">
+<td><code>Weil</code></td>
+<td>The Weil representation and theta lifts</td>
+<td>第 25 章</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s29-17">29.10 GUIDE、INDEX、CONTENTS 三份说明书</h2>
+<p>三份文件分工明确，用对了能省下大量时间。</p>
+<p><strong><code>GUIDE.md</code>（阅读指南）</strong> 分五节【代码】：</p>
+<ol type="1">
+<li><em>Where to start</em>：信任结果读什么、读证明从哪些文件开始、三个主定理叫什么、<code>New</code> 的目录表、<code>Lib</code> 的弱化版本说明。</li>
+<li><em>Glossary</em>：术语表，每行一个词、它的 Lean 名、含义与标准对应物；后面附一张“字母 ↔︎ Lean 名”对照表（<span class="math inline">\(q_0\)</span> 是 <code>P.q₀</code>，<span class="math inline">\(\Phi_a\)</span> 是 <code>D.aPlaces</code>，<span class="math inline">\(R_q\)</span> 是 <code>primeRemainder</code>，等等）。</li>
+<li><em>Sizes</em>：所有尺度的大小（<span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>，<span class="math inline">\(r\in[x^5,3x^5]\)</span>，<span class="math inline">\(\Delta=2r^8\)</span>，<span class="math inline">\(a=xb\)</span>……）和五条尺度不等式 <code>D.scale_inequalities</code>。</li>
+<li><em>Conventions</em>：<code>Lib</code> 与 <code>New</code> 的分工、命名空间、<code>choose</code> 与 <code>epsilon</code> 造出的对象、反复出现的字母（Φ、ι、θ 各有几种意思）。</li>
+<li><em>Global settings</em>：全局设置（<code>Lib/Speed</code>）只影响自动化，不加公理，也影响不到五个定理的陈述。</li>
+</ol>
+<p><strong><code>INDEX.md</code>（结果与出处）</strong> 有四张表：“最后一步”（九个关键定理各一行，29.5 节的表就取自这里），“论证的步骤”（每个结果、所在文件、相关文献），“已知结果”（<code>Lib</code> 与 <code>New</code> 中标为已知的定理及其出处），“一般引理”。想知道某个结果在文献里叫什么、出自哪本书，查它。</p>
+<p><strong><code>CONTENTS.md</code>（全部文件清单）</strong> 列出每个文件的路径、代码行数和一句话标题；<code>New</code> 按论证顺序，<code>Lib</code> 按学科；同一文件夹内，被导入的文件排在前面【代码】。它的第 5 行还列出八个“总览文件”，它们的文件头是一整套理论的综述（第 27 章 27.9 节）。</p>
+<p>三个常用的查法：</p>
+<ul>
+<li><strong>见到一个陌生的名字</strong>，比如 <code>D.gain</code>：先查 GUIDE 术语表（“prime sum, gain”一行告诉你它是“要求复合 lift 在 <span class="math inline">\(p\)</span> 处被整除的指数”），再查 INDEX 看它属于哪个定理，最后在 CONTENTS 里找到文件。</li>
+<li><strong>见到一个字母</strong>，比如注释里的 <span class="math inline">\(\kappa_j\)</span>：查 GUIDE 第 2 节末的字母表（<code>D.liftWeight</code>），再到第 3 节看它的大小（<span class="math inline">\(\kappa_j(\tau)=\kappa(\tau)+(j+\frac12)\Delta\)</span>）。</li>
+<li><strong>想知道某个文件干什么</strong>：在 CONTENTS 里搜文件名，读一句话标题；再打开文件读它的文件头（<code>/-! … -/</code> 块），文件头通常有“Notions from other files”和“Relation to the literature”两段。</li>
+</ul>
+<h2 id="s29-18">29.11 Lean 4 速成：只够读懂本书引用的声明</h2>
+<p>这一节不教你写 Lean，只教你读本书引用过的那种声明。</p>
+<h3 id="s29-19">声明的四种形状</h3>
+<pre><code>theorem 名字 (参数) : 命题 := 证明
+lemma   名字 (参数) : 命题 := 证明
+def     名字 (参数) : 类型 := 定义
+structure 名字 (参数) : Prop where
+  字段名 (参数) : 命题</code></pre>
+<ul>
+<li><code>theorem</code> 与 <code>lemma</code> 在 Mathlib 里是一回事，只是习惯上重要的叫 theorem。冒号后面是<strong>命题</strong>，<code>:=</code> 后面是<strong>证明</strong>。证明常以 <code>by</code> 开头，后面是一串策略（tactic），读陈述时可以完全跳过。</li>
+<li><code>def</code> 定义一个对象，例如 <code>def gainExponent (l : ℕ) : ℤ := ⌊D.gain l - D.divisibilityError l⌋</code>（<code>ShortAndEnough</code>）：对自然数 <span class="math inline">\(l\)</span>，返回整数 <span class="math inline">\(\lfloor\mathrm{gain}(l)-\mathrm{err}(l)\rfloor\)</span>。</li>
+<li><code>structure … : Prop where</code> 把几个条件打包成一个命题，例如 <code>LongForms</code> 里的 <code>IsAuxiliaryForm</code>：一个目标形式是“辅助的”，当且仅当它满足两个字段 <code>smul_lift_mem_integralForms</code>（某些倍数的 lift 是整的）和 <code>normSqAt_lift_le</code>（lift 的平方范数有上界）。构造一个结构的实例用花括号写出每个字段，例如 <code>eventually_primeRemainder_le_rpow</code> 的证明里 <code>{ q₀ := q₀  d := d  dvd_q₀ := hq₀ … }</code> 就是在搭一个 <code>Parameters</code>。</li>
+</ul>
+<h3 id="s29-20">读命题要认识的符号</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>读作</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x : ℝ</code></td>
+<td><span class="math inline">\(x\)</span> 是实数（类型标注）</td>
+<td><code>{β : ℝ}</code></td>
+</tr>
+<tr class="even">
+<td><code>A → B</code></td>
+<td>若 <span class="math inline">\(A\)</span> 则 <span class="math inline">\(B\)</span>；也表示函数类型</td>
+<td><code>ρ ≠ 1 → …</code></td>
+</tr>
+<tr class="odd">
+<td><code>∀ x, P x</code>、<code>∃ x, P x</code></td>
+<td>对一切 <span class="math inline">\(x\)</span>；存在 <span class="math inline">\(x\)</span></td>
+<td><code>∀ d : Primes, …</code></td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x in atTop, P x</code></td>
+<td>对一切充分大的 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span> 成立</td>
+<td>单侧上界的“最终”</td>
+</tr>
+<tr class="odd">
+<td><code>fun x ↦ e</code></td>
+<td>函数 <span class="math inline">\(x\mapsto e\)</span></td>
+<td><code>fun N _ χ _ ↦ …</code></td>
+</tr>
+<tr class="even">
+<td><code>(h : P)</code></td>
+<td>一个名叫 <code>h</code> 的假设，内容是 <span class="math inline">\(P\)</span></td>
+<td><code>(hβ : 1 / 2 &lt; β)</code></td>
+</tr>
+<tr class="odd">
+<td><code>{x : T}</code></td>
+<td>隐式参数，Lean 自己推断</td>
+<td><code>{q₀ : ℕ}</code></td>
+</tr>
+<tr class="even">
+<td><code>[C x]</code></td>
+<td>类型类参数（实例），例如 <code>[NeZero N]</code> 表示 <span class="math inline">\(N\ne0\)</span></td>
+<td><code>[NeZero q₀]</code></td>
+</tr>
+<tr class="odd">
+<td><code>∑ i ∈ s, f i</code></td>
+<td>有限和 <span class="math inline">\(\sum_{i\in s}f(i)\)</span>（<code>Finset.sum</code>）</td>
+<td><code>∑ τ ∈ D.aPlaces, …</code></td>
+</tr>
+<tr class="even">
+<td><code>#s</code></td>
+<td>有限集 <span class="math inline">\(s\)</span> 的元素个数</td>
+<td><code>#D.aPlaces</code></td>
+</tr>
+<tr class="odd">
+<td><code>a ∣ b</code>、<code>a ≡ b [MOD n]</code></td>
+<td>整除；同余</td>
+<td><code>8 ∣ q₀</code></td>
+</tr>
+<tr class="even">
+<td><code>x.re</code>、<code>d₀.Coprime q₀</code></td>
+<td>点记法（见下）</td>
+<td><code>ρ.re</code> 是 <span class="math inline">\(\operatorname{Re}\rho\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(d : ℕ)</code></td>
+<td>类型转换：把素数 <code>d</code> 看成自然数</td>
+<td><code>(d : ℕ) ≡ d₀ [MOD q₀]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>命名空间与点记法。</strong> <code>namespace New</code> 到 <code>end New</code> 之间定义的名字都自动带前缀 <code>New.</code>。GUIDE 约定省略这个前缀，并且固定 <code>P : Parameters</code>、<code>D : Data P</code>【代码】。点记法是说：若 <code>D</code> 的类型是 <code>New.Data P</code>，那么 <code>D.targetForms</code> 就是 <code>New.Data.targetForms D</code>，<code>D.m</code> 是数据里的 lift 次数。同理 <code>ρ.re</code> 是 <code>Complex.re ρ</code>，<code>ψ.LFunction ρ</code> 是 <code>DirichletCharacter.LFunction ψ ρ</code>，<code>d₀.Coprime q₀</code> 是 <code>Nat.Coprime d₀ q₀</code>。看到一个名字前面带 <code>D.</code>，就去 <code>New.Data</code> 里找它。</p>
+<p><strong><code>sorry</code> 与 <code>#print axioms</code>。</strong> Lean 里 <code>sorry</code> 是一张“欠条”：任何命题都可以先用它搪塞过去，编译器会警告，而且依赖它的定理在 <code>#print axioms</code> 的输出里会多出 <code>sorryAx</code>。同样，用 <code>axiom</code> 关键字随手添加的假设也会出现在那张清单里。<code>#print axioms riemannHypothesis</code> 列出这个定理（经过所有引用的引理）最终依赖的全部公理，所以它是检查“证明里有没有欠条”的最后一道关口。本书 ref 中的 67 个 <code>.lean</code> 文件我们都搜过，没有 <code>sorry</code>，也没有 <code>axiom</code> 声明；整个仓库是否如此，以 <code>#print axioms</code> 的输出为准（29.13 节）。</p>
+<h3 id="s29-21">逐行读一个定理：单侧判据</h3>
+<p>下面是 <code>New/Reduction/Zeros/Criterion</code> 主定理的陈述部分，照抄原文：</p>
+<pre><code>theorem New.LFunction_ne_zero_of_primeRemainder_le {q₀ : ℕ} [NeZero q₀] (hq₀ : 8 ∣ q₀) {d₀ : ℕ}
+    (hd₀_mod : d₀ % 8 = 7) (hd₀_cop : d₀.Coprime q₀) {β : ℝ} (hβ : 1 / 2 &lt; β)
+    (h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →
+      ∀ᶠ x : ℝ in atTop, primeRemainder d q₀ x ≤ x ^ (β - 1))
+    (ψ : DirichletCharacter ℂ q₀) {ρ : ℂ} (hρ_ne : ρ ≠ 1) (hρ_re : β &lt; ρ.re) :
+    ψ.LFunction ρ ≠ 0 := by</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>片段</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>theorem New.LFunction_ne_zero_of_primeRemainder_le</code></td>
+<td>定理名：“由 primeRemainder 的上界推出 L 函数不为零”。Mathlib 风格的名字就是结论的拼读</td>
+</tr>
+<tr class="even">
+<td><code>{q₀ : ℕ} [NeZero q₀]</code></td>
+<td>自然数 <span class="math inline">\(q_0\)</span>，且 <span class="math inline">\(q_0\ne0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(hq₀ : 8 ∣ q₀)</code></td>
+<td>假设：<span class="math inline">\(8\mid q_0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{d₀ : ℕ} (hd₀_mod : d₀ % 8 = 7)</code></td>
+<td>自然数 <span class="math inline">\(d_0\)</span>，<span class="math inline">\(d_0\)</span> 除以 8 余 7</td>
+</tr>
+<tr class="odd">
+<td><code>(hd₀_cop : d₀.Coprime q₀)</code></td>
+<td><span class="math inline">\(\gcd(d_0,q_0)=1\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{β : ℝ} (hβ : 1 / 2 &lt; β)</code></td>
+<td>实数 <span class="math inline">\(\beta&gt;\frac12\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>(h_bound : ∀ d : Primes, (d : ℕ) ≡ d₀ [MOD q₀] →</code></td>
+<td>假设：对每个素数 <span class="math inline">\(d\)</span>，若 <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span>，则……</td>
+</tr>
+<tr class="even">
+<td><code>∀ᶠ x : ℝ in atTop, primeRemainder d q₀ x ≤ x ^ (β - 1))</code></td>
+<td>……对一切充分大的实数 <span class="math inline">\(x\)</span>，<span class="math inline">\(R_{q_0}(x)\le x^{\beta-1}\)</span>（<span class="math inline">\(R\)</span> 依赖于 <span class="math inline">\(d\)</span>，所以 <span class="math inline">\(d\)</span> 是 <code>primeRemainder</code> 的第一个参数）</td>
+</tr>
+<tr class="odd">
+<td><code>(ψ : DirichletCharacter ℂ q₀)</code></td>
+<td>任取一个模 <span class="math inline">\(q_0\)</span> 的复 Dirichlet 特征 <span class="math inline">\(\psi\)</span></td>
+</tr>
+<tr class="even">
+<td><code>{ρ : ℂ} (hρ_ne : ρ ≠ 1) (hρ_re : β &lt; ρ.re)</code></td>
+<td>任取复数 <span class="math inline">\(\rho\ne1\)</span>，<span class="math inline">\(\operatorname{Re}\rho&gt;\beta\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>: ψ.LFunction ρ ≠ 0</code></td>
+<td>结论：<span class="math inline">\(L(\rho,\psi)\ne0\)</span></td>
+</tr>
+<tr class="even">
+<td><code>:= by</code></td>
+<td>以下是证明（第 14 章 14.4 节的五步）</td>
+</tr>
+</tbody>
+</table>
+<p>和 29.3 节的数学陈述逐项对照，一个不多一个不少。注意 Lean 把“对每个 <span class="math inline">\(\psi\)</span>、每个 <span class="math inline">\(\rho\)</span>”写成了参数：一个带参数 <code>(ψ : …)</code> 的定理，等于一个“对一切 <span class="math inline">\(\psi\)</span>”的命题。这是 Lean 读者最需要适应的一点：<strong>冒号左边的参数，就是命题里的“对一切”和“若……”</strong>。</p>
+<h3 id="s29-22">逐行读一个证明：grh</h3>
+<p>陈述读懂了，有时也想看看证明在做什么。<code>grh</code> 的证明是读 tactic 证明的好入门，因为它的数学第 14 章 14.5 节和本章 29.2 节都讲过。原文如下（<code>New/Reduction/OneSidedBound</code> 末尾）：</p>
+<pre><code>/-- **Main theorem**, in half-plane form: no Dirichlet `L`-function vanishes in `re s &gt; 1/2`
+(with `s ≠ 1` for a principal character). -/
+theorem grh : DirichletLNonvanishingRightOfHalf := by
+  -- Apply the one-sided criterion to the character modulo `q₀ = 18480 q` induced by `χ`, with
+  -- `d₀ = q₀ / 2 - 1 = 9240 q - 1` and an exponent `β` between `1 / 2` and `re ρ`.
+  intro q _ χ ρ hρ h_pole
+  -- The case `ρ = 1` is Dirichlet&#39;s theorem.
+  obtain rfl | hρ_ne := eq_or_ne ρ 1
+  · exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl
+  obtain ⟨β, hβ, hβρ⟩ : ∃ β : ℝ, 1 / 2 &lt; β ∧ β &lt; ρ.re := exists_between hρ
+  have hq_pos : 0 &lt; q := NeZero.pos q
+  obtain ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + 1 = 9240 * q := ⟨9240 * q - 1, by omega⟩
+  -- `d₀` is odd and `q₀ = 2 (d₀ + 1)`.
+  have hd₀_cop : d₀.Coprime (18480 * q) := by
+    have h_two : d₀.Coprime 2 := (Nat.odd_iff.2 (by omega)).coprime_two_right
+    have h_eq : 18480 * q = 2 * (d₀ + 1) := by omega
+    rw [h_eq]
+    exact h_two.mul_right (by simp)
+  -- The one-sided bound is the hypothesis of the criterion.
+  have h_bound (d : Nat.Primes) (hd : (d : ℕ) ≡ d₀ [MOD 18480 * q]) :
+      ∀ᶠ x : ℝ in atTop, primeRemainder d (18480 * q) x ≤ x ^ (β - 1) := by
+    have hd₀_eq : d₀ = 18480 * q / 2 - 1 := by omega
+    have h_exp : β - 1 = -1 / 2 + (β - 1 / 2) := by ring
+    rw [hd₀_eq] at hd
+    rw [h_exp]
+    exact eventually_primeRemainder_le_rpow (dvd_mul_right 18480 q) hd (sub_pos.2 hβ)
+  have h_induced : (χ.changeLevel (dvd_mul_left q 18480)).LFunction ρ ≠ 0 :=
+    LFunction_ne_zero_of_primeRemainder_le (by omega) (by omega) hd₀_cop hβ h_bound _ hρ_ne hβρ
+  -- Inducing multiplies `L(s, χ)` by finitely many factors `1 - χ(p) p ^ (-s)`.
+  rw [LFunction_changeLevel _ χ h_pole] at h_induced
+  exact left_ne_zero_of_mul h_induced</code></pre>
+<p>读 tactic 证明的诀窍是：每一行都在改变“当前要证的目标”和“手头的假设”，你只需要跟踪这两样。</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>行</th>
+<th>做了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/-- … -/</code></td>
+<td>文档注释，显示在定理的说明里；<code>--</code> 开头的是普通注释，作者用它们写出每一段的数学意思</td>
+</tr>
+<tr class="even">
+<td><code>intro q _ χ ρ hρ h_pole</code></td>
+<td>把命题里的“对一切”和“若”依次引入为变量和假设：模 <span class="math inline">\(q\)</span>、实例 <span class="math inline">\(q\ne0\)</span>（不起名）、特征 <span class="math inline">\(\chi\)</span>、点 <span class="math inline">\(\rho\)</span>、假设 <span class="math inline">\(\operatorname{Re}\rho&gt;\frac12\)</span>、假设“<span class="math inline">\(\chi\ne1\)</span> 或 <span class="math inline">\(\rho\ne1\)</span>”。目标变成 <span class="math inline">\(L(\rho,\chi)\ne0\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>obtain … := eq_or_ne ρ 1</code></td>
+<td>分情况：<span class="math inline">\(\rho=1\)</span>（用 <code>rfl</code> 把 <span class="math inline">\(\rho\)</span> 直接换成 <span class="math inline">\(1\)</span>），或 <span class="math inline">\(\rho\ne1\)</span>（记作假设 <code>hρ_ne</code>）</td>
+</tr>
+<tr class="even">
+<td><code>· exact χ.LFunction_ne_zero_of_one_le_re h_pole le_rfl</code></td>
+<td>第一种情况直接引用 Mathlib：<span class="math inline">\(\operatorname{Re}s\ge1\)</span> 时 <span class="math inline">\(L\ne0\)</span>（<code>le_rfl</code> 证明 <span class="math inline">\(1\le\operatorname{Re}1\)</span>）</td>
+</tr>
+<tr class="odd">
+<td><code>obtain ⟨β, hβ, hβρ⟩ : … := exists_between hρ</code></td>
+<td>在 <span class="math inline">\(\frac12\)</span> 与 <span class="math inline">\(\operatorname{Re}\rho\)</span> 之间取一个 <span class="math inline">\(\beta\)</span></td>
+</tr>
+<tr class="even">
+<td><code>obtain ⟨d₀, hd₀⟩ : ∃ d₀ : ℕ, d₀ + 1 = 9240 * q := …</code></td>
+<td>取 <span class="math inline">\(d_0=9240q-1\)</span>；在 ℕ 里减法会截断，所以用“<span class="math inline">\(d_0+1=9240q\)</span>”来刻画它，<code>omega</code> 自动验证算术</td>
+</tr>
+<tr class="odd">
+<td><code>have hd₀_cop : d₀.Coprime (18480 * q) := by …</code></td>
+<td>证明 <span class="math inline">\(\gcd(d_0,18480q)=1\)</span>：<span class="math inline">\(d_0\)</span> 是奇数，<span class="math inline">\(18480q=2(d_0+1)\)</span></td>
+</tr>
+<tr class="even">
+<td><code>have h_bound (d : Nat.Primes) (hd : …) : … := by …</code></td>
+<td>对类中每个素数 <span class="math inline">\(d\)</span>，从单侧上界 <code>eventually_primeRemainder_le_rpow</code> 取 <span class="math inline">\(\varepsilon=\beta-\frac12\)</span>，得到判据要的 <span class="math inline">\(R\le x^{\beta-1}\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>have h_induced : … := LFunction_ne_zero_of_primeRemainder_le …</code></td>
+<td>调用单侧判据，结论是提升后的 <span class="math inline">\(L(\rho,\chi&#39;)\ne0\)</span>。参数里的 <code>(by omega)</code> 证明 <span class="math inline">\(8\mid18480q\)</span> 和 <span class="math inline">\(d_0\bmod 8=7\)</span></td>
+</tr>
+<tr class="even">
+<td><code>rw [LFunction_changeLevel _ χ h_pole] at h_induced</code></td>
+<td>把 <span class="math inline">\(L(\rho,\chi&#39;)\)</span> 改写成 <span class="math inline">\(L(\rho,\chi)\cdot\prod(1-\chi(p)p^{-\rho})\)</span></td>
+</tr>
+<tr class="odd">
+<td><code>exact left_ne_zero_of_mul h_induced</code></td>
+<td>乘积不为零，所以左边的因子 <span class="math inline">\(L(\rho,\chi)\)</span> 不为零。证毕</td>
+</tr>
+</tbody>
+</table>
+<p>常见的 tactic 就这么几个：<code>intro</code>（引入）、<code>obtain</code>（拆开一个“存在”或“或”）、<code>have</code>（先证一个中间结论）、<code>exact</code>（目标正好是这个）、<code>rw</code>（按等式改写）、<code>calc</code>（一串等式与不等式，29.4 节的 (29.1) 在代码里就是一条 <code>calc</code> 链）、<code>linarith</code>、<code>omega</code>、<code>positivity</code>、<code>grind</code>（自动完成线性不等式、整数算术、正性等杂事）。读的时候，自动化 tactic 可以当作“显然”跳过。</p>
+<p>网页版的对照阅读器收了九条声明：<code>Statements.lean</code> 的两个定义、<code>Main.lean</code> 的两行、单侧判据、单侧上界、(29.1)、主不等式、定理 B 与定理 C 的陈述。点左边的任何一行，右边显示这一行的中文解释。纸面读者可以把上面单侧判据的表格当作样板，自己对其余几条做同样的练习（习题 4、8）。</p>
+<div class="widget" data-wid="ch29-reader"><div class="wcap">交互演示：Lean 声明对照阅读器：选一条声明，点左边的任意一行，右边显示逐行的中文解释<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s29-23">29.12 推荐阅读顺序：Lean 文件与本书章节对照</h2>
+<p>GUIDE 第 1 节给出了读证明的顺序【代码】：先读固定数据的文件，再读高度与扭格，再读被比较的量，然后是定理 A、B、C 和主不等式，最后 <code>OneSidedBound</code> 以 <code>grh</code> 结束。我们把它和本书章节排在一起，并补上 <code>Zeros</code> 三个文件（GUIDE 没有把它们列进这段顺序，但它们是 <code>OneSidedBound</code> 的前提）。行数取自 <code>CONTENTS.md</code>。</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>顺序</th>
+<th>文件</th>
+<th>行数</th>
+<th>读什么</th>
+<th>本书</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><code>Statements.lean</code>、<code>Main.lean</code></td>
+<td>16、22</td>
+<td>要证的命题与五个定理</td>
+<td>第 13 章 13.7 节，本章 29.1 节</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><code>New/Reduction/Data/FieldsAndPlaces</code></td>
+<td>267</td>
+<td><span class="math inline">\(q_0\)</span>、<span class="math inline">\(d\)</span>、<span class="math inline">\(E=K(\zeta)\)</span>、无穷位</td>
+<td>第 18 章 18.11 节，第 20 章 20.9 节</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><code>New/Reduction/Data/AdmissibleData</code></td>
+<td>162</td>
+<td>可容许数据；文件开头有字母与名字的对照表</td>
+<td>第 20、24 章</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><code>New/Reduction/Data/LevelAndTwists</code></td>
+<td>177</td>
+<td>权的界、水平 <span class="math inline">\(N\)</span>、扭与 <span class="math inline">\(m\)</span> 重扭</td>
+<td>第 24、26 章</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><code>New/Reduction/Data/Sizes</code></td>
+<td>113</td>
+<td>数据的大小</td>
+<td>第 3 章 3.5 节，GUIDE 第 3 节</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td><code>New/Reduction/Lattices/Heights</code></td>
+<td>128</td>
+<td>高度与乘积公式</td>
+<td>第 21 章 21.9 节</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td><code>New/Reduction/Lattices/TwistedLattice</code></td>
+<td>291</td>
+<td>扭格、指数、余体积</td>
+<td>第 16 章 16.10 节</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td><code>New/Reduction/PrimeSums</code></td>
+<td>185</td>
+<td>主量、期望值、总余项</td>
+<td>第 7 章 7.10 节，第 28 章</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td><code>New/Reduction/IntegralTargetForms</code></td>
+<td>51</td>
+<td>目标形式作为扭格</td>
+<td>第 24 章 24.9 节，第 28 章</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td><code>New/Reduction/ShortAndEnough</code></td>
+<td>273</td>
+<td>定理 A、B</td>
+<td>第 28 章</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td><code>New/Determinant/Twist/LongForms</code></td>
+<td>151</td>
+<td>定理 C</td>
+<td>第 28 章</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td><code>New/Reduction/MainInequality</code></td>
+<td>65</td>
+<td>主不等式；文件头列出输入、相消项与误差</td>
+<td>第 28 章，本章 29.5 节</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td><code>New/Reduction/Zeros/PrimeError</code>、<code>Criterion</code>、<code>PrimeNumberTheorem</code></td>
+<td>293、53、151</td>
+<td>余项、单侧判据、<span class="math inline">\(R_q\)</span> 的素数定理</td>
+<td>第 11、14 章</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td><code>New/Reduction/OneSidedBound</code></td>
+<td>199</td>
+<td>单侧上界与 <code>grh</code></td>
+<td>第 14 章 14.5 节，本章 29.4 节</td>
+</tr>
+</tbody>
+</table>
+<p>读完这 14 步，你就读完了证明的“骨架”：每个大定理的陈述，以及它们怎样拼在一起。再往下读，就是按 29.6 节的表格选一个输入，钻进对应的文件夹。几条建议：</p>
+<ul>
+<li><strong>先读文件头，再读陈述，最后（也许永远不必）读证明。</strong> <code>grh-lean</code> 的文件头写得很用心，“Notions from other files”一段会把本文件用到的外来概念各用一句话说清。</li>
+<li><strong>把 GUIDE 术语表开在旁边。</strong> 证明里的词（row、column、volume、thick、fit）有时是别的词的同义词，GUIDE 第 2 节末专门列了这些替换。</li>
+<li><strong>遇到 <code>choose</code> 造出的对象</strong>（例如 <code>D.seesawConst</code> 是 <code>seesaw_identity</code> 给出的那个常数），去看它旁边的引理，那里写着它的性质（GUIDE 第 4 节）。</li>
+</ul>
+<h2 id="s29-24">29.13 三条公理与形式化现状</h2>
+<h3 id="s29-25">GUIDE 第 7 行</h3>
+<p>GUIDE 第 1 节第一段（文件第 7 行）的原文是：</p>
+<blockquote>
+<p>To trust the result, read <code>Statements.lean</code>, the five statements of <code>Main.lean</code> and the list of axioms that <code>#print axioms</code> gives. All other definitions occur only inside the proof.</p>
+</blockquote>
+<p>意思是：要信任结果，读 <code>Statements.lean</code>、<code>Main.lean</code> 的五个陈述，以及 <code>#print axioms</code> 给出的公理清单；其他定义都只出现在证明内部。</p>
+<p>为什么这三样就够了？因为 Lean 的核会逐步检查每一个证明。只要（1）命题写对了，也就是 <code>Statements.lean</code> 用 Mathlib 的定义准确表达了 RH 与 GRH；（2）证明依赖的公理都是大家接受的；（3）Lean 的核本身没有错误，那么定理就成立。中间几十万行代码写得好不好、名字起得对不对、注释说得准不准，都不影响结论的正确性，只影响可读性。GUIDE 第 5 节还专门说明：全局设置 <code>Lib/Speed</code> 不添加任何公理，而且影响不到五个定理，因为它们的类型是 Mathlib 和 <code>Statements.lean</code> 中的常量，而 <code>Statements.lean</code> 不导入这些设置【代码】。</p>
+<h3 id="s29-26">三条公理是什么</h3>
+<p>【标准】Lean 4 和 Mathlib 的标准数学建立在三条公理之上，<code>#print axioms</code> 对一个普通的 Mathlib 定理通常列出的就是它们：</p>
+<ul>
+<li><code>propext</code>（命题外延性）：两个互相蕴含的命题相等；</li>
+<li><code>Quot.sound</code>（商的可靠性）：商类型中等价的元素相等，函数外延性由它推出；</li>
+<li><code>Classical.choice</code>（选择公理）：非空类型里可以“选出”一个元素，排中律由它推出。</li>
+</ul>
+<p>这三条对应的是普通数学家每天都在用的推理（命题的等价可以互换、等价类、选择公理与排中律）。它们和 ZFC 的公理不是一一对应的：Lean 的基础是带宇宙层级的类型论，逻辑强度一般认为略高于 ZFC，但这个差别不影响普通数学。视频序章 30:49 一节的标题是“形式化验证、三条公理与现状”，第十章 4:41:55 一节的标题是“书架总览与三条公理”；ref 里没有这两段的内容，也没有 <code>#print axioms</code> 的实际输出。所以“<code>grh-lean</code> 五个定理的公理清单恰好就是这三条”是我们根据视频标题作的【推断】（GUIDE 第 7 行只说要读这份清单，没有写出清单的内容），读者若要确认，应自己编译仓库并运行 <code>#print axioms</code>。</p>
+<h3 id="s29-27">Lib 证明的是弱化版本</h3>
+<p>“形式化”不等于“形式化了教科书上的全部理论”。GUIDE 第 30 行说，<code>Lib</code> 证明的是若干标准理论的一部分，常常是够用的较弱形式，并有自己的定义；例如 Galois 表示只对大多数 Frobenius 元与 Hecke 多项式匹配（对每个 <span class="math inline">\(\eta&gt;0\)</span>，<code>GaloisRep.Attached</code>），局部多项式只“杀死”表示、不必是特征多项式，也不构造 Weil–Deligne 表示【代码】。第 27 章 27.9 节把八个理论逐一列成了表。要分清两件事：</p>
+<ul>
+<li>弱化的是<strong>陈述</strong>，不是严格性。每个弱化陈述都在 Lean 里完整证明了，只证到 GRH 够用为止（第 27 章的提醒盒）。</li>
+<li>弱化的陈述<strong>不能</strong>被当作教科书版本引用。读 <code>grh-lean</code> 看到一个熟悉的名字（“Galois 表示”“crystalline”“类域论”），要先查它的定义。</li>
+</ul>
+<h3 id="s29-28">现状</h3>
+<p>关于现状，我们只说 ref 里有根据的事。本书依据的是仓库提交 <code>72fead1</code>（第 0 章）；GUIDE 第 5 节说，在清空 <code>Lib/Speed</code> 后每个文件仍在 Lean v4.33.1 上编译通过【代码】；<code>INDEX.md</code> 与 GUIDE 第 4 节说，<code>REFERENCES.md</code> 列出引用文献并说明哪些已与原文核对过【代码】。视频最后一节 4:55:30 的标题是“现状与结语”，内容我们不清楚，不作转述。数学界对这个证明的审阅和接受情况，不在本书 ref 的范围内，读者应查阅最新的公开资料。</p>
+<h2 id="s29-29">29.14 接下来读什么</h2>
+<h3 id="s29-30">书单</h3>
+<p>下面都是各领域的标准教材，按本书的篇章排列。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>方向</th>
+<th>书</th>
+<th>接本书哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>解析数论</td>
+<td>Apostol, <em>Introduction to Analytic Number Theory</em>；Davenport, <em>Multiplicative Number Theory</em>；Montgomery–Vaughan, <em>Multiplicative Number Theory I: Classical Theory</em>；Iwaniec–Kowalski, <em>Analytic Number Theory</em></td>
+<td>第 8–14 章；INDEX 多次引用 Montgomery–Vaughan</td>
+</tr>
+<tr class="even">
+<td>复分析</td>
+<td>Stein–Shakarchi, <em>Complex Analysis</em>；Ahlfors, <em>Complex Analysis</em></td>
+<td>第 9–10 章</td>
+</tr>
+<tr class="odd">
+<td>代数数论</td>
+<td>Ireland–Rosen, <em>A Classical Introduction to Modern Number Theory</em>；Marcus, <em>Number Fields</em>；Neukirch, <em>Algebraic Number Theory</em>；Cox, <em>Primes of the Form x²+ny²</em>；Washington, <em>Introduction to Cyclotomic Fields</em></td>
+<td>第 18–20 章；Cox 被 <code>ChowlaSelberg</code> 引用</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p\)</span> 进数与高度</td>
+<td>Gouvêa, <em>p-adic Numbers</em>；Koblitz, <em>p-adic Numbers, p-adic Analysis, and Zeta-Functions</em>；Bombieri–Gubler, <em>Heights in Diophantine Geometry</em></td>
+<td>第 21 章；Bombieri–Gubler 被 <code>Heights</code> 引用</td>
+</tr>
+<tr class="odd">
+<td>格与数的几何</td>
+<td>Cassels, <em>An Introduction to the Geometry of Numbers</em>；Conway–Sloane, <em>Sphere Packings, Lattices and Groups</em></td>
+<td>第 16 章</td>
+</tr>
+<tr class="even">
+<td>模形式</td>
+<td>Serre, <em>A Course in Arithmetic</em>；Diamond–Shurman, <em>A First Course in Modular Forms</em>；Iwaniec, <em>Topics in Classical Automorphic Forms</em></td>
+<td>第 22–23 章</td>
+</tr>
+<tr class="odd">
+<td>自守形式与表示</td>
+<td>Bump, <em>Automorphic Forms and Representations</em>；Gelbart, <em>Automorphic Forms on Adele Groups</em></td>
+<td>第 24–25、27 章</td>
+</tr>
+<tr class="even">
+<td>椭圆曲线与 CM</td>
+<td>Silverman, <em>The Arithmetic of Elliptic Curves</em>；Silverman, <em>Advanced Topics in the Arithmetic of Elliptic Curves</em></td>
+<td>第 22–23 章</td>
+</tr>
+<tr class="odd">
+<td>Galois 表示与类域论</td>
+<td>Serre, <em>Local Fields</em>；Milne, <em>Class Field Theory</em>（讲义）；Cassels–Fröhlich, <em>Algebraic Number Theory</em></td>
+<td>第 26–27 章；INDEX 引用 Milne 与 Cassels–Fröhlich</td>
+</tr>
+<tr class="even">
+<td>Lean</td>
+<td>Avigad 等, <em>Theorem Proving in Lean 4</em>；Avigad–Massot, <em>Mathematics in Lean</em></td>
+<td>本章 29.11 节</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s29-31">如果只读三章</h3>
+<p>不同的读者有不同的目的。下面几条路线各只用三章，其余的需要时再回头查。</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>你想要</th>
+<th>读这三章</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>相信结果、知道它说了什么</td>
+<td>第 13、14、29 章</td>
+<td>GRH 的陈述与五个定理；GRH 怎样等价于一个单侧不等式；仓库与公理</td>
+</tr>
+<tr class="even">
+<td>懂证明的核心想法“大小对可除性”</td>
+<td>第 16、21、28 章</td>
+<td>格的指数与余体积；乘积公式；夹逼与主不等式</td>
+</tr>
+<tr class="odd">
+<td>懂解析的一半</td>
+<td>第 11、13、14 章</td>
+<td>显式公式与零点；L 函数；单侧判据</td>
+</tr>
+<tr class="even">
+<td>懂素数怎样变成可除性</td>
+<td>第 5、19、23 章</td>
+<td>Legendre 公式；惰性素数；CM 格的 theta 函数</td>
+</tr>
+<tr class="odd">
+<td>懂代数的一半在搬运什么</td>
+<td>第 24、25、26 章</td>
+<td>代数模形式；theta 对应与 seesaw；Galois 表示与同余</td>
+</tr>
+</tbody>
+</table>
+<p>每条路线读完，都建议回到本章的依赖图，看看自己读过的三章点亮了哪些节点、离 <code>Main.lean</code> 还有多远。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（本章与 GRH 证明、视频、grh-lean 的对接）</span></div>
+<ul>
+<li>【代码】回放的每一步都对应 <code>grh-lean</code> 中一个具体的定理：<code>riemannHypothesis</code>、<code>New.zeros_on_line</code>、<code>New.grh</code>、<code>New.gammaFactor_eq_zero_or_LFunction_one_sub_eq_zero</code>、<code>New.LFunction_ne_zero_of_primeRemainder_le</code>、<code>New.IsPolar.landau</code>、<code>New.isPolar_primeRemainder</code>、<code>New.exists_entireL_quadTwist_ne_zero</code>、<code>New.eventually_primeRemainder_le_rpow</code>、<code>New.eventually_primeRemainder_natCast_le</code>、<code>New.Data.primeRemainder_le</code>、<code>New.eventually_abs_primeRemainder_le</code>、<code>New.eventually_exists_data</code>、<code>New.Data.totalRemainder_eq</code>、<code>New.star_inequality</code>、<code>New.Data.span_short_integralRamified_eq_top</code>、<code>New.Data.indexLe_normalizedPoincare</code>、<code>New.Data.enough_forms</code>、<code>New.Data.integral_forms_long</code>。这些名字都已在 ref 的 <code>.lean</code> 文件中核对过。</li>
+<li>【推断】<code>New/Main</code> 的两个引理用的是 <code>Lib/Analytic/ZeroSymmetry</code>（源文件不在 ref 中）；“同余→Galois 表示→Selmer 群”这条线的具体调用链；<code>#print axioms</code> 的输出恰为三条标准公理。</li>
+<li>视频第十一章“回放：完整证明”（4:44:05 起）的六节，本章逆序走了一遍：4:50:54 对应 29.2–29.3 节，4:48:53 对应 29.4–29.5 节，4:47:11 与 4:44:50 对应 29.6 节，4:53:42 对应 29.1 与 29.8 节，4:55:30 与 29.13 节的“现状”同题，内容我们不转述。</li>
+<li>GRH 教程第一篇（第 1–5 章）对应 29.2–29.3 节的解析部分，第二篇（第 6–13 章）是 29.6 节格论输入的前置。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><code>grh-lean</code> 的合同是 <code>Statements.lean</code>（命题）、<code>Main.lean</code>（五个定理）和 <code>#print axioms</code>（公理清单）。五个定理都由 <code>New.grh</code>（GRH 的半平面形式）推出：临界线形式靠零点对称（镜像），RH 是 <span class="math inline">\(N=1\)</span> 的情形。</li>
+<li><code>grh</code> 的证明：<span class="math inline">\(\rho=1\)</span> 用 <span class="math inline">\(L(1,\chi)\ne0\)</span>；否则把 <span class="math inline">\(\chi\)</span> 提升到模 <span class="math inline">\(q_0=18480q\)</span>，取 <span class="math inline">\(d_0=9240q-1\equiv7\pmod8\)</span>，用单侧判据；提升只乘上在 <span class="math inline">\(\operatorname{Re}s&gt;0\)</span> 不为零的欧拉因子。</li>
+<li>单侧判据由 Landau 引理、余项变换的残数公式和“选 <span class="math inline">\(d\)</span>”三件事组成；它要求对类中每个素数 <span class="math inline">\(d\)</span> 都有上界。</li>
+<li>单侧上界 <span class="math inline">\(R_{q_0}(x)\le(64\varphi(q_0)+3)x^{-1/2+6\varepsilon}\)</span> 来自 (29.1)：总余项等于 <span class="math inline">\(R_{q_0}(x)\)</span> 的倍数加上大截断处的小量，主不等式 <span class="math inline">\(m\cdot\mathrm{rem}\le f\,a\ln^5b\)</span> 除以 <span class="math inline">\(m\ge\sqrt x\)</span> 给出 <span class="math inline">\(\frac12\)</span>。</li>
+<li>主不等式由定理 A（短、指数小）、B（形式够多）、C（整形式必然长）夹逼得到；它们的输入分散在第 15–27 章：seesaw、复大小、可除性、扭格与乘积公式、二阶矩、<span class="math inline">\(L\)</span> 值与行列式、同余与 Selmer、<code>Lib</code> 的背景定理。</li>
+<li>仓库：<code>New</code>（论证，按顺序）与 <code>Lib</code>（已知结果，按学科，常是弱化版本）；GUIDE 讲怎么读与术语，INDEX 讲结果与出处，CONTENTS 列出全部文件。Lean 声明冒号左边的参数就是“对一切”和“若……”，点记法 <code>D.x</code> 就是 <code>New.Data.x D</code>。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>（提升）设 <span class="math inline">\(\chi\)</span> 是模 <span class="math inline">\(7\)</span> 的特征。写出 <code>grh</code> 证明中的 <span class="math inline">\(q_0\)</span>、<span class="math inline">\(d_0\)</span>，验证判据的三个条件 <span class="math inline">\(8\mid q_0\)</span>、<span class="math inline">\(d_0\equiv7\pmod8\)</span>、<span class="math inline">\(\gcd(d_0,q_0)=1\)</span>，写出 <span class="math inline">\(L(s,\chi&#39;)\)</span> 与 <span class="math inline">\(L(s,\chi)\)</span> 之间多出来的欧拉因子，并对 <span class="math inline">\(\operatorname{Re}s=\frac12\)</span> 给出每个因子绝对值的下界。</li>
+<li>（读 calc 链）<code>Data.primeRemainder_le</code> 的证明最后是一条四步的 <code>calc</code> 链。对照第 28 章 28.9 节“第一步”与 29.4 节列出的四个事实，说出每一步用了哪个事实（<code>totalRemainder_eq</code>、<code>star_inequality</code>、<code>f_eq_card_aPlaces_mul</code>、<span class="math inline">\(\#\Phi_a\le\#\Phi_b\ln b\)</span>、<span class="math inline">\(t\le|t|\)</span> 中的哪些）。</li>
+<li>（“充分大”有多大）取 <span class="math inline">\(q_0=18480\)</span>、<span class="math inline">\(\varepsilon=\frac1{200}\)</span>。(a) 求使 <span class="math inline">\((64\varphi(q_0)+3)x^{-1/2+6\varepsilon}&lt;1\)</span> 的 <span class="math inline">\(x\)</span> 的范围。(b) GUIDE 第 3 节要求 <span class="math inline">\(\ln\ln b\ge10^{12}\cdot\)</span><code>P.constantBound</code>，而数据取 <span class="math inline">\(\ln b\approx x^\varepsilon\)</span>。假设 <code>P.constantBound</code> <span class="math inline">\(\ge1\)</span>，估计 <span class="math inline">\(x\)</span> 至少要多大。两个答案相比说明了什么？</li>
+<li>（读 Statements）把 <code>DirichletLZerosOnLine</code> 的定义逐个符号翻译成中文。为什么要写 <code>[NeZero N]</code>？若去掉条件 <code>0 &lt; s.re</code>，命题还对吗？</li>
+<li>（下划线）<code>Main.lean</code> 里 <code>LFunction_eq_zero_re_of_isPrimitive</code> 的证明是 <code>fun N _ χ _ ↦ LFunction_eq_zero_re N χ</code>。说明两个下划线分别代表什么，为什么可以不用它们。</li>
+<li>（依赖图）在图 29.1 中，(a) 列出定理 A 的全部前提节点；(b) 假如定理 B 不成立，图中哪些节点会失去支撑？(c) 主不等式以下的部分经过哪个节点通向上半部分？</li>
+<li>（为什么是每个 <span class="math inline">\(d\)</span>）判据的假设 <code>h_bound</code> 要求对类 <span class="math inline">\(d\equiv d_0\pmod{q_0}\)</span> 中<strong>每个</strong>素数 <span class="math inline">\(d\)</span> 成立上界。从判据的证明（第 14 章 14.4 节）说明，为什么不能只对某一个固定的 <span class="math inline">\(d\)</span> 假设上界。</li>
+<li>（点记法）把下列 Lean 表达式写成不用点记法的形式，并说出数学意思：<code>D.m</code>、<code>ρ.re</code>、<code>ψ.LFunction ρ</code>、<code>d₀.Coprime q₀</code>、<code>P.q₀.totient</code>。</li>
+<li>★（公理清单）(a) 若某人在 <code>Lib</code> 的某个引理里写了 <code>sorry</code>，而这个引理最终被 <code>riemannHypothesis</code> 用到，<code>#print axioms riemannHypothesis</code> 的输出会有什么变化？(b) GUIDE 第 5 节为什么要专门说明 <code>Statements.lean</code> 不导入 <code>Lib/Speed</code>？</li>
+<li>★（查文件）只用 <code>CONTENTS.md</code>（或本章 29.9–29.12 节的表格），回答：Landau 引理在哪个文件？它有多少行代码？Pólya–Vinogradov 不等式在哪个文件？若你想读“定理 B 的谱平坦性”，应进哪个文件夹？</li>
+</ol>
+</div>
+<h2 id="s29-32">习题提示与答案</h2>
+<ol type="1">
+<li><p><span class="math inline">\(q_0=18480\cdot7=129360=2^4\cdot3\cdot5\cdot7^2\cdot11\)</span>，<span class="math inline">\(d_0=9240\cdot7-1=64679\)</span>（它本身是素数）。<span class="math inline">\(129360/8=16170\)</span>，所以 <span class="math inline">\(8\mid q_0\)</span>；<span class="math inline">\(64679=8\cdot8084+7\)</span>；<span class="math inline">\(d_0\)</span> 是奇数且 <span class="math inline">\(q_0=2(d_0+1)\)</span>，<span class="math inline">\(\gcd(d_0,d_0+1)=1\)</span>，所以 <span class="math inline">\(\gcd(d_0,q_0)=1\)</span>。多出的因子来自 <span class="math inline">\(p\mid q_0\)</span>、<span class="math inline">\(p\nmid7\)</span>，即 <span class="math inline">\(p=2,3,5,11\)</span>：<span class="math inline">\(L(s,\chi&#39;)=L(s,\chi)(1-\chi(2)2^{-s})(1-\chi(3)3^{-s})(1-\chi(5)5^{-s})(1-\chi(11)11^{-s})\)</span>。<span class="math inline">\(|\chi(p)p^{-s}|=p^{-1/2}\)</span>，所以每个因子 <span class="math inline">\(\ge1-p^{-1/2}\)</span>：分别约为 <span class="math inline">\(0.293\)</span>、<span class="math inline">\(0.423\)</span>、<span class="math inline">\(0.553\)</span>、<span class="math inline">\(0.698\)</span>，都大于 <span class="math inline">\(0\)</span>。</p></li>
+<li><p>第一步（等号）：用 <code>totalRemainder_eq</code> 把 <span class="math inline">\(R_{q_0}(x)\)</span> 写成 <span class="math inline">\(\mathrm{rem}/(a\#\Phi_b)+R_{q_0}(x_1)-\frac{\#\Phi_a}{\#\Phi_b}R_1(x_1)\)</span>（代码用 <code>field</code> 化简）。第二步（不等号）：对第一项用主不等式（代码里 <code>h_main</code> 是 <span class="math inline">\(\mathrm{rem}\le f\,a\ln^5b/m\)</span>），对第二项用 <span class="math inline">\(t\le|t|\)</span>，对第三项用 <span class="math inline">\(-t\le|t|\)</span>。第三步（等号）：用 <code>f_eq_card_aPlaces_mul</code> 把 <span class="math inline">\(f\)</span> 换成 <span class="math inline">\(\#\Phi_a\varphi(q_0)\)</span>，约去 <span class="math inline">\(a\)</span>。第四步（不等号）：用 <span class="math inline">\(\#\Phi_a/\#\Phi_b\le\ln b\)</span>（代码里的 <code>h_ratio</code>），两处都用，<span class="math inline">\(\ln^5b\cdot\ln b=\ln^6b\)</span>。</p></li>
+<li><ol type="a">
+<li><span class="math inline">\(\varphi(18480)=3840\)</span>，常数 <span class="math inline">\(C=64\cdot3840+3=245763\)</span>；指数 <span class="math inline">\(-\frac12+\frac6{200}=-0.47\)</span>。<span class="math inline">\(Cx^{-0.47}&lt;1\iff x&gt;C^{1/0.47}\approx2.9\times10^{11}\)</span>。(b) <span class="math inline">\(\ln\ln b\ge10^{12}\)</span> 意味着 <span class="math inline">\(\ln b\ge e^{10^{12}}\)</span>，而 <span class="math inline">\(\ln b\approx x^{1/200}\)</span>，所以 <span class="math inline">\(x\gtrsim e^{2\times10^{14}}\)</span>，即 <span class="math inline">\(x\)</span> 大约有 <span class="math inline">\(10^{14}\)</span> 位数量级以上（<span class="math inline">\(2\times10^{14}/\ln10\approx8.7\times10^{13}\)</span> 位）。对比说明：Lean 证明里的“充分大”是一个存在性的陈述，证明为了让各种误差可以忽略，把尺度取得极其巨大；上界“看起来开始有意义”的地方和证明真正生效的地方相差悬殊。这对 GRH 没有影响，因为判据只需要“最终”成立的上界。</li>
+</ol></li>
+<li><p>对一切自然数 <span class="math inline">\(N\)</span>（且 <span class="math inline">\(N\ne0\)</span>）、一切模 <span class="math inline">\(N\)</span> 的复 Dirichlet 特征 <span class="math inline">\(\chi\)</span>、一切复数 <span class="math inline">\(s\)</span>：若 <span class="math inline">\(0&lt;\operatorname{Re}s\)</span> 且 <span class="math inline">\(\operatorname{Re}s&lt;1\)</span> 且 <span class="math inline">\(L(s,\chi)=0\)</span>，则 <span class="math inline">\(\operatorname{Re}s=\frac12\)</span>。<code>[NeZero N]</code> 排除 <span class="math inline">\(N=0\)</span>（<code>ZMod 0</code> 是 <span class="math inline">\(\Z\)</span>，“模 0 的特征”不是我们要的对象）。去掉 <code>0 &lt; s.re</code> 后命题为假：例如对 <span class="math inline">\(\zeta\)</span>（<span class="math inline">\(N=1\)</span>），平凡零点 <span class="math inline">\(s=-2\)</span> 满足 <span class="math inline">\(\operatorname{Re}s&lt;1\)</span> 和 <span class="math inline">\(\zeta(s)=0\)</span>，但 <span class="math inline">\(\operatorname{Re}s\ne\frac12\)</span>；非本原特征在 <span class="math inline">\(\operatorname{Re}s=0\)</span> 上还有额外的零点（第 13 章 13.5、13.6 节）。</p></li>
+<li><p><code>PrimitiveDirichletLZerosOnLine</code> 展开后依次要四样东西：<span class="math inline">\(N\)</span>、<code>[NeZero N]</code> 的实例、<span class="math inline">\(\chi\)</span>、<code>χ.IsPrimitive</code> 的证明，然后才是 <span class="math inline">\(s\)</span> 等。第一个下划线是 <code>NeZero N</code> 的实例，第二个是“<span class="math inline">\(\chi\)</span> 本原”的证明。一般情形 <code>LFunction_eq_zero_re N χ</code> 不需要本原性，实例又会被 Lean 自动找到，所以这两个参数用不着，写成 <code>_</code> 即可。剩下的 <span class="math inline">\(s\)</span> 和各个假设由 <code>LFunction_eq_zero_re N χ</code> 直接接收。</p></li>
+<li><ol type="a">
+<li>seesaw、复大小、可除性、扭格与乘积公式（直接前提）；再往下没有了（这四个节点在图里没有更下层的前提，<code>Lib</code> 只连到二阶矩、L 值与行列式、同余三个节点）。(b) B 的后果：主不等式、除以 m、单侧上界、GRH 半平面形式、镜像、Main.lean。也就是从 B 往上的整条链都会断，因为主不等式要同时用到 A、B、C。(c) “除以 m”（<code>Data.primeRemainder_le</code>）。</li>
+</ol></li>
+<li><p>判据的证明先由 <span class="math inline">\(\rho\)</span> 定出高度 <span class="math inline">\(T=|\operatorname{Im}\rho|\)</span>，再调用 <code>exists_entireL_quadTwist_ne_zero</code> 找一个素数 <span class="math inline">\(d\)</span>，使全部二次扭曲在盒子 <span class="math inline">\(\beta\le\operatorname{Re}s\)</span>、<span class="math inline">\(|\operatorname{Im}s|\le T\)</span> 里无零点；这样实轴上的残数才都非负。这个 <span class="math inline">\(d\)</span> 依赖于 <span class="math inline">\(\rho\)</span>，事先不知道是哪一个，所以上界必须对类中所有素数 <span class="math inline">\(d\)</span> 都可用。若只对一个固定的 <span class="math inline">\(d\)</span> 有上界，扭曲 <span class="math inline">\(L\)</span> 函数可能恰好在盒子里有零点，带负残数，Landau 引理的符号条件就失效了（第 14 章 14.4 节）。</p></li>
+<li><p><code>New.Data.m D</code>：数据 <span class="math inline">\(D\)</span> 中 lift 的次数 <span class="math inline">\(m\)</span>。<code>Complex.re ρ</code>：<span class="math inline">\(\operatorname{Re}\rho\)</span>。<code>DirichletCharacter.LFunction ψ ρ</code>：<span class="math inline">\(L(\rho,\psi)\)</span>。<code>Nat.Coprime d₀ q₀</code>：<span class="math inline">\(\gcd(d_0,q_0)=1\)</span>。<code>Nat.totient (New.Parameters.q₀ P)</code>：<span class="math inline">\(\varphi(q_0)\)</span>，其中 <span class="math inline">\(q_0\)</span> 是参数 <span class="math inline">\(P\)</span> 的模。</p></li>
+<li><ol type="a">
+<li>清单里会出现 <code>sorryAx</code>，表明证明依赖一个未证明的断言，定理不能被认为已证。(b) 因为全局设置会改变实例搜索和 <code>simp</code> 的行为，可能让一个陈述“选中”不同的实例，从而在不知不觉中改变陈述的意思。<code>Statements.lean</code> 不导入它们，五个定理的类型就是 Mathlib 意义下的标准命题，不受这些设置影响（GUIDE 第 5 节）。</li>
+</ol></li>
+<li><p><code>Lib/Analytic/Landau</code>，179 行（CONTENTS 中的数字是代码行数）；Pólya–Vinogradov 在 <code>Lib/Analytic/PolyaVinogradov</code>（146 行）。定理 B 的张成论证在 <code>New/Spanning</code>（GUIDE 第 1 节表格：Spanning: a second moment），视频 3:07:31 一节的标题是“一个群的平移与谱平坦”；二阶矩与张成定理在其中的 <code>SecondMoment</code> 子文件夹，<code>New/Spanning/SecondMoment/SpanningTheorem</code> 给出 <code>isSpread_goodPoincare</code>。</p></li>
+</ol>
+<div class="pn"><a href="ch28.html">← 第 28 章 主不等式与定理 A、B、C</a><span></span></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch29.js"></script><script>GRHW.mountAll()</script></body></html>

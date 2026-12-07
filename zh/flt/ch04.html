@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 Kummer、理想与正则素数 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="cur" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 4 章</div><h1>Kummer、理想与正则素数</h1></div><nav class="ltoc"><a href="#s4-1">4.1 1847 年 3 月的巴黎科学院</a><a href="#s4-2">4.2 唯一分解失败的最简单例子</a><a href="#s4-3">4.3 理想：把丢失的素因子找回来</a><a href="#s4-4">4.4 类群与类数</a><a href="#s4-5">4.5 正则素数与 Kummer 定理</a><a href="#s4-7">4.6 Kummer 的路线为什么走不到底</a><a href="#s4-8">4.7 Kummer 的遗产：从类群到 Galois 表示</a><a href="#s4-9">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>理解 1847 年 Lamé 的“一般证明”及其漏洞：在分圆整数 <span class="math inline">\(\Z[\zeta_p]\)</span> 里唯一分解可能失败。</li>
+<li>用 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中的 <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> 亲手看到唯一分解的失败。</li>
+<li>认识 Kummer 的“理想数”和 Dedekind 的<strong>理想</strong>：用理想恢复唯一分解；用<strong>类群</strong>和<strong>类数</strong> <span class="math inline">\(h\)</span> 度量失败的程度。</li>
+<li>理解正则素数与 Kummer 定理；用 Bernoulli 数判别正则性，并看到 691 这个数字第一次出现。</li>
+<li>明白为什么 Kummer 的路线最终无法证明全部 <span class="math inline">\(p\)</span>，以及它留下了哪些深远的遗产（Herbrand–Ribet 定理正是 Ribet 1986 年工作的前身）。</li>
+</ul>
+<p>前置：第 3 章（<span class="math inline">\(\Z[\omega]\)</span>、范数、单位、唯一分解）。</p>
+</div>
+<p>第 3 章的证明可以浓缩为一句话：<strong>在 <span class="math inline">\(\Z[\omega]\)</span> 里把 <span class="math inline">\(x^3+y^3\)</span> 分解成三个因子，用唯一分解推出每个因子都是立方，然后递降。</strong>对一般的奇素数 <span class="math inline">\(p\)</span>，自然的做法是在 <span class="math inline">\(\Z[\zeta_p]\)</span> 里分解 <span class="math display">\[x^p+y^p=\prod_{k=0}^{p-1}(x+\zeta_p^k y),\qquad \zeta_p=e^{2\pi i/p}.\]</span> 这一章讲这条路走到了哪里、在哪里断掉。</p>
+<h2 id="s4-1">4.1 1847 年 3 月的巴黎科学院</h2>
+<p>1847 年 3 月 1 日，Gabriel Lamé 在巴黎科学院宣布他证明了费马大定理。他的思路正是上面的分解：若 <span class="math inline">\(x^p+y^p=z^p\)</span>，右边是 <span class="math inline">\(p\)</span> 次方，左边的 <span class="math inline">\(p\)</span> 个因子“两两互素”，所以每个因子都是 <span class="math inline">\(p\)</span> 次方，然后像 Euler 那样推出矛盾。</p>
+<p>Joseph Liouville 当场指出：这个论证需要 <span class="math inline">\(\Z[\zeta_p]\)</span> 中的唯一分解，而 Lamé 没有证明它。随后几周 Lamé 和 Cauchy 都在尝试补上这一点。5 月，Liouville 宣读了德国数学家 Ernst Kummer 的来信：Kummer 早在 1844 年就发现唯一分解在 <span class="math inline">\(\Z[\zeta_p]\)</span> 中<strong>确实会失败</strong>，最早的例子是 <span class="math inline">\(p=23\)</span>；他还发展了一套“理想数”理论来补救，并且对一大类素数（正则素数）证明了费马大定理。</p>
+<p>这是数学史上的一个转折点。“唯一分解”从一个人人默认的常识，变成了一个需要证明、而且常常不成立的性质。为了处理它，Kummer 和后来的 Dedekind 创造了<strong>理想</strong>（ideal）的概念，它成为整个现代代数的基础语言。</p>
+<h2 id="s4-2">4.2 唯一分解失败的最简单例子</h2>
+<p>分圆整数的例子太大，我们先看一个小例子。考虑 <span class="math display">\[\Z[\sqrt{-5}]=\{a+b\sqrt{-5}:\ a,b\in\Z\},\qquad N(a+b\sqrt{-5})=a^2+5b^2.\]</span> 范数可乘，单位只有 <span class="math inline">\(\pm1\)</span>（<span class="math inline">\(a^2+5b^2=1\)</span> 只有 <span class="math inline">\(a=\pm1,b=0\)</span>）。</p>
+<p><span class="math display">\[6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5}).\]</span></p>
+<div class="box lem"><div class="bl">引理</div>
+<p><span class="math inline">\(2,\ 3,\ 1+\sqrt{-5},\ 1-\sqrt{-5}\)</span> 都是 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中的<strong>不可约元</strong>（不能写成两个非单位之积），而且两两不相伴（不只差一个单位）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>它们的范数分别是 <span class="math inline">\(4,9,6,6\)</span>。若其中一个能分解为两个非单位之积，那么因子的范数是 <span class="math inline">\(2\)</span> 或 <span class="math inline">\(3\)</span>。但 <span class="math inline">\(a^2+5b^2=2\)</span> 和 <span class="math inline">\(a^2+5b^2=3\)</span> 都没有整数解（<span class="math inline">\(b\ne0\)</span> 时左边 <span class="math inline">\(\ge5\)</span>，<span class="math inline">\(b=0\)</span> 时 <span class="math inline">\(a^2\)</span> 不是 2 或 3）。所以它们都不可约。单位只有 <span class="math inline">\(\pm1\)</span>，而 <span class="math inline">\(2\neq\pm(1\pm\sqrt{-5})\)</span>，所以两种分解本质不同。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>不可约 ≠ 素。在 <span class="math inline">\(\Z\)</span> 中两者一致，在 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中不一致：<span class="math inline">\(2\)</span> 不可约，但 <span class="math inline">\(2\mid(1+\sqrt{-5})(1-\sqrt{-5})\)</span>，而 <span class="math inline">\(2\)</span> 不整除任何一个因子。“素元整除乘积则整除某个因子”这条性质的失败，就是唯一分解的失败。</p>
+</div>
+<p>后果立刻显现：第 1 章的“互素之积为平方 ⇒ 各自为平方”在这里会出问题。例如 <span class="math inline">\(\mathfrak p^2=(2)\)</span>：理想 <span class="math inline">\(\mathfrak p\)</span> 的平方是主理想，但 <span class="math inline">\(\mathfrak p\)</span> 本身不对应任何元素（4.3 节）；在元素层面，这表现为某些乘积是平方、因子却不是平方。</p>
+<div class="widget" data-wid="ch04-norms"><div class="wcap">交互演示：在 Z[√−d] 中找唯一分解的失败：哪些素数的素因子不是主理想，哪些数有两种分解<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s4-3">4.3 理想：把丢失的素因子找回来</h2>
+<p>Kummer 的想法是：分解 <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span> 之所以“不唯一”，是因为真正的素因子<strong>不在这个数系里</strong>。如果存在“理想的”素因子 <span class="math inline">\(\mathfrak p,\mathfrak q,\mathfrak q&#39;\)</span> 使 <span class="math display">\[2=\mathfrak p^2,\quad 3=\mathfrak q\mathfrak q&#39;,\quad 1+\sqrt{-5}=\mathfrak p\mathfrak q,\quad 1-\sqrt{-5}=\mathfrak p\mathfrak q&#39;,\]</span> 那么两种分解都是 <span class="math inline">\(6=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>，只是分组方式不同。Dedekind 后来发现，这些“理想数”可以用一个具体的对象来实现：<strong>理想</strong>。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（理想）</span></div>
+<p>设 <span class="math inline">\(R\)</span> 是一个数系（交换环）。<span class="math inline">\(R\)</span> 的子集 <span class="math inline">\(I\)</span> 称为<strong>理想</strong>，如果它对加减法封闭，并且对“乘以 <span class="math inline">\(R\)</span> 中任意元素”封闭。由 <span class="math inline">\(\alpha_1,\dots,\alpha_k\)</span> 生成的理想记作 <span class="math display">\[(\alpha_1,\dots,\alpha_k)=\{r_1\alpha_1+\dots+r_k\alpha_k:\ r_i\in R\}.\]</span> 只由一个元素生成的理想 <span class="math inline">\((\alpha)=\alpha R\)</span> 称为<strong>主理想</strong>。两个理想的乘积 <span class="math inline">\(IJ\)</span> 是所有 <span class="math inline">\(\sum a_ib_i\)</span>（<span class="math inline">\(a_i\in I\)</span>，<span class="math inline">\(b_i\in J\)</span>）组成的理想。</p>
+</div>
+<p>直观上，理想 <span class="math inline">\(I\)</span> 代表“<span class="math inline">\(I\)</span> 的所有元素的公因子”。主理想 <span class="math inline">\((\alpha)\)</span> 就是“<span class="math inline">\(\alpha\)</span> 的所有倍数”。一个理想不是主理想，意味着这个“公因子”在 <span class="math inline">\(R\)</span> 里找不到对应的元素：它是一个“理想数”。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（Z[√−5] 中的理想分解）</span></div>
+<p>令 <span class="math inline">\(\mathfrak p=(2,\,1+\sqrt{-5})\)</span>，<span class="math inline">\(\mathfrak q=(3,\,1+\sqrt{-5})\)</span>，<span class="math inline">\(\mathfrak q&#39;=(3,\,1-\sqrt{-5})\)</span>。</p>
+<ul>
+<li><span class="math inline">\(\mathfrak p^2=(4,\ 2+2\sqrt{-5},\ (1+\sqrt{-5})^2)=(4,\ 2+2\sqrt{-5},\ -4+2\sqrt{-5})\)</span>。其中 <span class="math inline">\((2+2\sqrt{-5})-(-4+2\sqrt{-5})=6\)</span>，而 <span class="math inline">\(6-4=2\)</span>，所以 <span class="math inline">\(2\in\mathfrak p^2\)</span>；又每个生成元都是 2 的倍数。所以 <span class="math inline">\(\mathfrak p^2=(2)\)</span>。</li>
+<li><span class="math inline">\(\mathfrak p\mathfrak q=(6,\ 2+2\sqrt{-5},\ 3+3\sqrt{-5},\ (1+\sqrt{-5})^2)\)</span>。其中 <span class="math inline">\((3+3\sqrt{-5})-(2+2\sqrt{-5})=1+\sqrt{-5}\)</span>；而 <span class="math inline">\(6=(1+\sqrt{-5})(1-\sqrt{-5})\)</span>、<span class="math inline">\((1+\sqrt{-5})^2\)</span> 都是 <span class="math inline">\(1+\sqrt{-5}\)</span> 的倍数。所以 <span class="math inline">\(\mathfrak p\mathfrak q=(1+\sqrt{-5})\)</span>。</li>
+<li>同理 <span class="math inline">\(\mathfrak p\mathfrak q&#39;=(1-\sqrt{-5})\)</span>，<span class="math inline">\(\mathfrak q\mathfrak q&#39;=(3)\)</span>。</li>
+</ul>
+<p>于是两种分解在理想的层面上合而为一：<span class="math inline">\((6)=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>。<span class="math inline">\(\mathfrak p,\mathfrak q,\mathfrak q&#39;\)</span> 都不是主理想（否则它的生成元范数为 2 或 3，不存在）。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Dedekind）</span></div>
+<p>在任何数域的整数环（例如 <span class="math inline">\(\Z[\omega]\)</span>、<span class="math inline">\(\Z[\sqrt{-5}]\)</span>、<span class="math inline">\(\Z[\zeta_p]\)</span>）中，每个非零理想都能唯一地分解为素理想的乘积。</p>
+</div>
+<p>唯一分解在“理想”的层面上永远成立！代价是：理想不一定是主理想，也就是说“理想数”不一定是真正的数。</p>
+<h2 id="s4-4">4.4 类群与类数</h2>
+<p>如何度量“理想离主理想有多远”？把两个理想看成“同类”，如果它们只差一个主理想因子（<span class="math inline">\(I\sim J\)</span> 当且仅当存在非零 <span class="math inline">\(\alpha,\beta\)</span> 使 <span class="math inline">\(\alpha I=\beta J\)</span>）。所有理想的等价类在乘法下构成一个群，称为<strong>理想类群</strong>（ideal class group），记作 <span class="math inline">\(\mathrm{Cl}(K)\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（类数有限）</span></div>
+<p>数域的理想类群是有限群。它的阶 <span class="math inline">\(h_K=\#\mathrm{Cl}(K)\)</span> 称为<strong>类数</strong>（class number）。<span class="math inline">\(h_K=1\)</span> 当且仅当所有理想都是主理想，当且仅当整数环有唯一分解。</p>
+</div>
+<ul>
+<li><span class="math inline">\(\Z\)</span>、<span class="math inline">\(\Z[i]\)</span>、<span class="math inline">\(\Z[\omega]\)</span>：<span class="math inline">\(h=1\)</span>。</li>
+<li><span class="math inline">\(\Z[\sqrt{-5}]\)</span>：<span class="math inline">\(h=2\)</span>。类群是 <span class="math inline">\(\{[(1)],[\mathfrak p]\}\)</span>，<span class="math inline">\(\mathfrak q,\mathfrak q&#39;\)</span> 都和 <span class="math inline">\(\mathfrak p\)</span> 同类。</li>
+<li><span class="math inline">\(\Q(\zeta_p)\)</span>：<span class="math inline">\(p\le19\)</span> 时 <span class="math inline">\(h=1\)</span>；<span class="math inline">\(p=23\)</span> 时 <span class="math inline">\(h=3\)</span>，这是 Kummer 发现的第一个失败；<span class="math inline">\(p=37\)</span> 时 <span class="math inline">\(h=37\)</span>。</li>
+</ul>
+<p>类数为什么重要？因为它控制了“<span class="math inline">\(p\)</span> 次方”能否从理想下降到元素：</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（p 不整除类数时）</span></div>
+<p>若 <span class="math inline">\(p\nmid h_K\)</span>，理想 <span class="math inline">\(I\)</span> 满足 <span class="math inline">\(I^p\)</span> 是主理想，则 <span class="math inline">\(I\)</span> 本身是主理想。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\([I]\)</span> 在有限群 <span class="math inline">\(\mathrm{Cl}(K)\)</span> 中满足 <span class="math inline">\([I]^p=1\)</span>，所以 <span class="math inline">\([I]\)</span> 的阶整除 <span class="math inline">\(p\)</span>。由 Lagrange 定理它也整除 <span class="math inline">\(h_K\)</span>。<span class="math inline">\(p\)</span> 是素数且 <span class="math inline">\(p\nmid h_K\)</span>，所以阶为 1，<span class="math inline">\([I]\)</span> 平凡。</p>
+</div>
+<p>这正是 Lamé 缺的那一环：在 <span class="math inline">\(\Z[\zeta_p]\)</span> 中，若 <span class="math inline">\(p\nmid h\)</span>，那么“两两互素的理想之积是 <span class="math inline">\(p\)</span> 次方 ⇒ 每个理想是 <span class="math inline">\(p\)</span> 次方 ⇒（由引理）每个都是主理想，生成元是一个 <span class="math inline">\(p\)</span> 次方乘单位”。</p>
+<h2 id="s4-5">4.5 正则素数与 Kummer 定理</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（正则素数）</span></div>
+<p>奇素数 <span class="math inline">\(p\)</span> 称为<strong>正则的</strong>（regular），如果 <span class="math inline">\(p\nmid h(\Q(\zeta_p))\)</span>。否则称为<strong>非正则的</strong>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（Kummer，1847）</span></div>
+<p>若 <span class="math inline">\(p\)</span> 是正则素数，则 <span class="math inline">\(x^p+y^p=z^p\)</span> 没有正整数解。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（第一种情形的思路）</span></div>
+<p>设 <span class="math inline">\(p\nmid xyz\)</span>，<span class="math inline">\(x,y,z\)</span> 两两互素，<span class="math inline">\(p\ge5\)</span>。</p>
+<ol type="1">
+<li>在 <span class="math inline">\(\Z[\zeta]\)</span>（<span class="math inline">\(\zeta=\zeta_p\)</span>）中，<span class="math inline">\(\prod_{k=0}^{p-1}(x+\zeta^ky)=z^p\)</span>。可以证明在第一种情形下，理想 <span class="math inline">\((x+\zeta^k y)\)</span> 两两互素。</li>
+<li>由理想的唯一分解，每个 <span class="math inline">\((x+\zeta^k y)\)</span> 是某个理想的 <span class="math inline">\(p\)</span> 次方。</li>
+<li>因为 <span class="math inline">\(p\)</span> 正则，由 4.4 节的引理，那个理想是主理想。所以 <span class="math inline">\(x+\zeta y=u\,\alpha^p\)</span>，<span class="math inline">\(u\)</span> 是单位，<span class="math inline">\(\alpha\in\Z[\zeta]\)</span>。</li>
+<li><strong>Kummer 关于单位的引理</strong>：<span class="math inline">\(\Z[\zeta]\)</span> 的单位都形如 <span class="math inline">\(\zeta^k\cdot r\)</span>，<span class="math inline">\(r\)</span> 是实单位（<span class="math inline">\(\bar r=r\)</span>）。并且对任何 <span class="math inline">\(\alpha\)</span>，<span class="math inline">\(\alpha^p\)</span> 模 <span class="math inline">\(p\)</span> 同余于一个普通整数。</li>
+<li>于是 <span class="math inline">\(x+\zeta y\equiv\zeta^k r a\pmod p\)</span>，取复共轭得 <span class="math inline">\(x+\zeta^{-1}y\equiv\zeta^{-k}ra\pmod p\)</span>。两式消去 <span class="math inline">\(ra\)</span>： <span class="math display">\[x+\zeta y-\zeta^{2k}x-\zeta^{2k-1}y\equiv0\pmod p.\]</span></li>
+<li>因为 <span class="math inline">\(1,\zeta,\dots,\zeta^{p-2}\)</span> 构成 <span class="math inline">\(\Z[\zeta]\)</span> 的一组基，且 <span class="math inline">\(p\ge5\)</span>，逐一检查 <span class="math inline">\(k\)</span> 的取值，可得 <span class="math inline">\(p\mid x\)</span> 或 <span class="math inline">\(p\mid y\)</span> 或 <span class="math inline">\(x\equiv y\)</span>，后者可通过对称性换成另一组也排除。矛盾。</li>
+</ol>
+<p>第二种情形更难，需要 Kummer 引理的完整形式：若 <span class="math inline">\(p\)</span> 正则，一个单位模 <span class="math inline">\(p\)</span> 同余于整数，则它是某个单位的 <span class="math inline">\(p\)</span> 次方。（第 3 章 3.4 节第 5 步是 <span class="math inline">\(p=3\)</span> 的特例。）</p>
+</div>
+<h3 id="s4-6">怎样判断一个素数是否正则</h3>
+<p>直接计算 <span class="math inline">\(h(\Q(\zeta_p))\)</span> 非常困难（<span class="math inline">\(p=37\)</span> 时类数已是 37，<span class="math inline">\(p=100\)</span> 左右时是很多位的数）。Kummer 找到了一个惊人的判别法，用到 <strong>Bernoulli 数</strong>： <span class="math display">\[\frac{x}{e^x-1}=\sum_{k\ge0}B_k\frac{x^k}{k!},\qquad B_0=1,\ B_1=-\tfrac12,\ B_2=\tfrac16,\ B_4=-\tfrac1{30},\ B_6=\tfrac1{42},\ \dots,\ B_{12}=-\tfrac{691}{2730}.\]</span> （奇数下标 <span class="math inline">\(k\ge3\)</span> 时 <span class="math inline">\(B_k=0\)</span>。）Bernoulli 数也出现在 <span class="math inline">\(\zeta(2k)=\dfrac{(-1)^{k+1}(2\pi)^{2k}B_{2k}}{2\,(2k)!}\)</span> 中，例如 <span class="math inline">\(\zeta(2)=\pi^2/6\)</span>（姊妹教程第 8、10 章）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Kummer 判别法）</span></div>
+<p>奇素数 <span class="math inline">\(p\)</span> 正则，当且仅当 <span class="math inline">\(p\)</span> 不整除 <span class="math inline">\(B_2,B_4,\dots,B_{p-3}\)</span> 中任何一个的分子。</p>
+</div>
+<div class="widget" data-wid="ch04-bernoulli"><div class="wcap">交互演示：计算 Bernoulli 数并找出非正则素数：每个格子是一个素数，点开看是哪个 B_k 的分子被它整除<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>非正则素数 <span class="math inline">\(p\)</span></th>
+<th>37</th>
+<th>59</th>
+<th>67</th>
+<th>101</th>
+<th>103</th>
+<th>131</th>
+<th>149</th>
+<th>157</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p\)</span> 整除哪个 <span class="math inline">\(B_k\)</span> 的分子</td>
+<td><span class="math inline">\(B_{32}\)</span></td>
+<td><span class="math inline">\(B_{44}\)</span></td>
+<td><span class="math inline">\(B_{58}\)</span></td>
+<td><span class="math inline">\(B_{68}\)</span></td>
+<td><span class="math inline">\(B_{24}\)</span></td>
+<td><span class="math inline">\(B_{22}\)</span></td>
+<td><span class="math inline">\(B_{130}\)</span></td>
+<td><span class="math inline">\(B_{62},B_{110}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 4.1　200 以内的非正则素数（用精确有理数运算验证）。200 以内 45 个奇素数中 37 个是正则的。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（691 的第一次登场）</span></div>
+<p><span class="math inline">\(B_{12}=-691/2730\)</span>，691 是素数，所以 691 是非正则素数（<span class="math inline">\(691\mid B_{12}\)</span>）。这个 691 在姊妹教程第 22 章也出现过：Ramanujan 的 <span class="math inline">\(\tau\)</span> 函数满足同余 <span class="math inline">\(\tau(n)\equiv\sigma_{11}(n)\pmod{691}\)</span>，因为权 12 的 Eisenstein 级数的常数项里有 <span class="math inline">\(B_{12}\)</span>。“Bernoulli 数的分子 ↔︎ 模形式的同余 ↔︎ 类群”，这三者之间的联系是 20 世纪数论的一条主线，见下面 4.7 节。</p>
+</div>
+<h2 id="s4-7">4.6 Kummer 的路线为什么走不到底</h2>
+<ul>
+<li><strong>非正则素数有无穷多个</strong>（Jensen，1915）。所以 Kummer 定理永远不可能覆盖全部 <span class="math inline">\(p\)</span>。</li>
+<li>正则素数是否有无穷多个，<strong>至今未知</strong>。启发式估计认为大约 <span class="math inline">\(e^{-1/2}\approx60.65\%\)</span> 的素数是正则的。</li>
+<li>19 世纪末到 20 世纪，人们不断加强 Kummer 的方法（Mirimanoff、Vandiver 等），并用计算机验证：1993 年 Buhler 等人验证了 <span class="math inline">\(p&lt;4\,000\,000\)</span> 的全部素数。但这仍然只是有限个。</li>
+<li>第一种情形也有许多漂亮的部分结果，例如 Wieferich（1909）：若第一种情形对 <span class="math inline">\(p\)</span> 有解，则 <span class="math inline">\(2^{p-1}\equiv1\pmod{p^2}\)</span>。满足这个同余的素数（Wieferich 素数）目前只知道 1093 和 3511 两个。</li>
+</ul>
+<p>到 20 世纪中叶，大多数数学家已经认为费马大定理是一个“孤立的难题”：即使证明了，也不会对数学的其他部分有多大影响。这个判断后来被彻底推翻，原因是 Frey 把它和整个数学的中心问题（模性猜想、Langlands 纲领）连在了一起。</p>
+<h2 id="s4-8">4.7 Kummer 的遗产：从类群到 Galois 表示</h2>
+<p>Kummer 的工作虽然没有完成费马大定理，却开辟了<strong>代数数论</strong>这个学科。几个与本书后半部分直接相关的发展：</p>
+<ol type="1">
+<li><strong>Herbrand–Ribet 定理</strong>。Herbrand（1932）证明：若 <span class="math inline">\(\Q(\zeta_p)\)</span> 的类群的某个“特征分量”非平凡，则 <span class="math inline">\(p\)</span> 整除某个 Bernoulli 数 <span class="math inline">\(B_k\)</span>。反过来的方向由 <strong>Ken Ribet 在 1976 年</strong>证明。他的方法是：用 <span class="math inline">\(p\mid B_k\)</span> 构造一个模形式的同余（Eisenstein 级数和一个尖点形式模 <span class="math inline">\(p\)</span> 同余，正如 691 的现象），再从这个尖点形式的 <strong>Galois 表示</strong>（第 12 章）中“取出”一个类域扩张。这正是姊妹教程第 26 章讲的“Ribet 方法”。</li>
+<li><strong>十年后的同一个人</strong>。1986 年，同一位 Ribet 证明了把 Frey 曲线和费马大定理联系起来的关键定理（第 13 章）。两次工作的核心技巧都是：<strong>模形式的同余 ↔︎ Galois 表示的模 <span class="math inline">\(p\)</span> 约化</strong>。</li>
+<li><strong>Iwasawa 理论与 Mazur–Wiles</strong>。1984 年，Mazur 和 Wiles 证明了 Iwasawa 主猜想（对 <span class="math inline">\(\Q\)</span>），它是 Herbrand–Ribet 定理的极大加强。Wiles 在这个项目中积累了处理 Galois 表示和 Hecke 代数的功力，后来直接用到了费马大定理的证明上。</li>
+</ol>
+<p>所以，Kummer 的类群、Bernoulli 数和 691，经由 Ribet 和 Wiles，最终流入了费马大定理的现代证明。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】理想、素理想分解、类群、类数：姊妹教程第 19 章在二次域上详细讲过（包括 Chowla–Selberg 与奇类数）；GRH 证明中的 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 有奇类数，这与本章的“<span class="math inline">\(p\nmid h\)</span>”是同一类考虑。</li>
+<li>【标准】Bernoulli 数与 691、Eisenstein 级数的常数项：姊妹教程第 22 章；本书第 8 章。</li>
+<li>【标准】Herbrand–Ribet 与 Ribet 方法：姊妹教程第 26 章；本书第 12–13 章。</li>
+<li>【代码】Kummer 对正则素数的定理已经在 Lean 中完全形式化：Best、Birkbeck、Brasca、Rodriguez Boidi、van de Velde、Yang，“A complete formalization of Fermat’s Last Theorem for regular primes in Lean”（arXiv 2410.01466，2024）。他们没有用类域论证明 Kummer 引理，而是用 Hilbert 的第 90–94 定理，因为更容易形式化。Anthropic 2026 年的完整形式化也借用了这个 flt-regular 项目的部分内容（第 17 章）。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>Lamé 的“一般证明”假设 <span class="math inline">\(\Z[\zeta_p]\)</span> 有唯一分解；Kummer 发现 <span class="math inline">\(p=23\)</span> 时它就失败了。</li>
+<li><span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中 <span class="math inline">\(6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})\)</span>，不可约 ≠ 素。</li>
+<li>理想恢复了唯一分解：<span class="math inline">\((6)=\mathfrak p^2\mathfrak q\mathfrak q&#39;\)</span>；类群度量非主理想，类数 <span class="math inline">\(h\)</span> 是它的大小。</li>
+<li><span class="math inline">\(p\nmid h\)</span> 时“理想的 <span class="math inline">\(p\)</span> 次方是主理想 ⇒ 理想是主理想”，由此 Kummer 对正则素数证明了费马大定理。</li>
+<li>正则性可由 Bernoulli 数判断；非正则素数有无穷多个，Kummer 路线无法完成证明。</li>
+<li>Kummer 的遗产经由 Herbrand–Ribet、Mazur–Wiles 流入了 Wiles 的证明。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>在 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中验证 <span class="math inline">\((1+\sqrt{-5})(1-\sqrt{-5})=6\)</span>，并证明 <span class="math inline">\(3\)</span> 不可约。</li>
+<li>证明 <span class="math inline">\(\mathfrak p\mathfrak q&#39;=(1-\sqrt{-5})\)</span> 和 <span class="math inline">\(\mathfrak q\mathfrak q&#39;=(3)\)</span>。</li>
+<li>在 <span class="math inline">\(\Z[\sqrt{-5}]\)</span> 中找出另一个“两种分解”的例子。（提示：试 <span class="math inline">\(9=3\cdot3=(2+\sqrt{-5})(2-\sqrt{-5})\)</span>。）</li>
+<li>证明 <span class="math inline">\(\mathfrak p=(2,1+\sqrt{-5})\)</span> 不是主理想。</li>
+<li>用递推公式 <span class="math inline">\(\sum_{k=0}^{m}\binom{m+1}{k}B_k=0\)</span>（<span class="math inline">\(m\ge1\)</span>）计算 <span class="math inline">\(B_2,B_4,B_6\)</span>。</li>
+<li>根据表 4.1，<span class="math inline">\(p=37\)</span> 时 Kummer 判别法要检查哪些 <span class="math inline">\(B_k\)</span>？</li>
+<li>检验 <span class="math inline">\(1093\)</span> 是 Wieferich 素数，即 <span class="math inline">\(2^{1092}\equiv1\pmod{1093^2}\)</span>。（用计算机或分步快速幂。）</li>
+<li>★ 证明 4.5 节的事实：对 <span class="math inline">\(\alpha\in\Z[\zeta_p]\)</span>，<span class="math inline">\(\alpha^p\)</span> 模 <span class="math inline">\(p\)</span> 同余于一个普通整数。（提示：<span class="math inline">\(\alpha=\sum a_i\zeta^i\)</span>，用 <span class="math inline">\((u+v)^p\equiv u^p+v^p\pmod p\)</span>。）</li>
+</ol>
+</div>
+<h2 id="s4-9">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\((1+\sqrt{-5})(1-\sqrt{-5})=1+5=6\)</span>。<span class="math inline">\(N(3)=9\)</span>，若可约则因子范数为 3，<span class="math inline">\(a^2+5b^2=3\)</span> 无解。</li>
+<li>注意 <span class="math inline">\(\mathfrak p=\overline{\mathfrak p}\)</span>（因为 <span class="math inline">\(1-\sqrt{-5}=2-(1+\sqrt{-5})\in\mathfrak p\)</span>），所以 <span class="math inline">\(\mathfrak p\mathfrak q&#39;=\overline{\mathfrak p\mathfrak q}=(1-\sqrt{-5})\)</span>。<span class="math inline">\(\mathfrak q\mathfrak q&#39;=(9,\,3+3\sqrt{-5},\,3-3\sqrt{-5},\,6)\)</span>，含 <span class="math inline">\(9-6=3\)</span>，且每个生成元都是 3 的倍数，故 <span class="math inline">\(=(3)\)</span>。</li>
+<li><span class="math inline">\((2+\sqrt{-5})(2-\sqrt{-5})=4+5=9\)</span>；<span class="math inline">\(N(2\pm\sqrt{-5})=9\)</span>，若可约则因子范数为 3，不存在；且 <span class="math inline">\(2+\sqrt{-5}\neq\pm3\)</span>。</li>
+<li>若 <span class="math inline">\(\mathfrak p=(\alpha)\)</span>，则 <span class="math inline">\(\mathfrak p^2=(2)\)</span> 给出 <span class="math inline">\(N(\alpha)^2=N(2)=4\)</span>，<span class="math inline">\(N(\alpha)=2\)</span>，但 <span class="math inline">\(a^2+5b^2=2\)</span> 无解。</li>
+<li><span class="math inline">\(m=1\)</span>：<span class="math inline">\(B_0+2B_1=0\)</span>，<span class="math inline">\(B_1=-1/2\)</span>。<span class="math inline">\(m=2\)</span>：<span class="math inline">\(B_0+3B_1+3B_2=0\)</span>，<span class="math inline">\(B_2=1/6\)</span>。<span class="math inline">\(m=4\)</span>：<span class="math inline">\(1+5B_1+10B_2+10B_3+5B_4=0\)</span>，<span class="math inline">\(B_3=0\)</span>，得 <span class="math inline">\(B_4=-1/30\)</span>。<span class="math inline">\(m=6\)</span> 得 <span class="math inline">\(B_6=1/42\)</span>。</li>
+<li><span class="math inline">\(B_2,B_4,\dots,B_{34}\)</span>；其中 <span class="math inline">\(B_{32}\)</span> 的分子被 37 整除。</li>
+<li>用 Python：<code>pow(2,1092,1093**2)</code> 等于 1。</li>
+<li><span class="math inline">\(\alpha^p=(\sum a_i\zeta^i)^p\equiv\sum a_i^p\zeta^{ip}=\sum a_i^p\pmod p\)</span>，因为 <span class="math inline">\(\zeta^p=1\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch03.html">← 第 3 章 n = 3、Euler 与 Eisenstein 整数</a><span></span><a href="ch05.html">第 5 章 椭圆曲线与弦切法群律 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch04.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,21 @@
+[
+ {"n":0,"part":"导言","title":"导言：一个页边空白里的猜想与 358 年","short":"路线图","deps":[]},
+ {"n":1,"part":"第一篇 初等方法","title":"勾股数与单位圆上的有理点","short":"勾股数","deps":[0]},
+ {"n":2,"part":"第一篇 初等方法","title":"无穷递降：n = 4 与费马自己的证明","short":"无穷递降","deps":[1]},
+ {"n":3,"part":"第一篇 初等方法","title":"n = 3、Euler 与 Eisenstein 整数","short":"n = 3","deps":[2]},
+ {"n":4,"part":"第一篇 初等方法","title":"Kummer、理想与正则素数","short":"Kummer","deps":[3]},
+ {"n":5,"part":"第二篇 椭圆曲线","title":"椭圆曲线与弦切法群律","short":"群律","deps":[1]},
+ {"n":6,"part":"第二篇 椭圆曲线","title":"模 p 约化、点数 a_p 与 Hasse 界","short":"模 p 点数","deps":[5]},
+ {"n":7,"part":"第二篇 椭圆曲线","title":"有理点的结构：Mordell、挠点与 Mazur","short":"Mazur","deps":[6]},
+ {"n":8,"part":"第三篇 模形式","title":"上半平面、模群与模形式","short":"模形式","deps":[6]},
+ {"n":9,"part":"第三篇 模形式","title":"同余子群、Hecke 算子与新形式","short":"Hecke","deps":[8]},
+ {"n":10,"part":"第三篇 模形式","title":"L 函数与模性定理","short":"模性定理","deps":[7,9]},
+ {"n":11,"part":"第四篇 Galois 表示","title":"Galois 群、p 进数与 Frobenius","short":"Frobenius","deps":[4]},
+ {"n":12,"part":"第四篇 Galois 表示","title":"椭圆曲线与模形式的 Galois 表示","short":"Galois 表示","deps":[10,11]},
+ {"n":13,"part":"第五篇 证明","title":"Frey 曲线、Serre 猜想与 Ribet 定理","short":"Ribet","deps":[12]},
+ {"n":14,"part":"第五篇 证明","title":"Wiles：形变环、Hecke 代数与 R = T","short":"R = T","deps":[13]},
+ {"n":15,"part":"第五篇 证明","title":"漏洞与修补：Taylor–Wiles 方法","short":"漏洞与修补","deps":[14]},
+ {"n":16,"part":"第五篇 证明","title":"全证明回放","short":"全证明回放","deps":[15]},
+ {"n":17,"part":"第六篇 机器与证明","title":"Lean 形式化：从 n = 4 到一千三百万行","short":"Lean 形式化","deps":[16]},
+ {"n":18,"part":"第六篇 机器与证明","title":"费马与 GRH：两次证明的对照","short":"对照 GRH","deps":[17]}
+]

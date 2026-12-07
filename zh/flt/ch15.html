@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 章 漏洞与修补：Taylor–Wiles 方法 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="cur" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 15 章</div><h1>漏洞与修补：Taylor–Wiles 方法</h1></div><nav class="ltoc"><a href="#s15-1">15.1 1993 年秋天：审稿</a><a href="#s15-2">15.2 Taylor–Wiles 的想法：让两边一起长大</a><a href="#s15-3">15.3 拼接（patching）与维数计数</a><a href="#s15-4">15.4 从“极小”到一般：Wiles 的归纳</a><a href="#s15-5">15.5 遗产：模性提升的三十年</a><a href="#s15-6">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>知道 1993 年的手稿缺了什么：一个控制 Selmer 群大小的 <strong>Euler 系统</strong>。</li>
+<li>了解当时的审稿方式，以及数学界如何、在什么时候被说服证明是对的。</li>
+<li>理解 Taylor–Wiles 的修补：添加辅助素数 <span class="math inline">\(Q\)</span>，让 <span class="math inline">\(R_Q\)</span> 和 <span class="math inline">\(\mathbb T_Q\)</span> 同时“长大”，再“拼接”（patching）成幂级数环，靠<strong>维数计数</strong>得到 <span class="math inline">\(R=\mathbb T\)</span>。</li>
+<li>体会这个方法的力量：三十年来几乎所有模性提升定理都是它的后代。</li>
+</ul>
+<p>前置：第 14 章（<span class="math inline">\(R\)</span>、<span class="math inline">\(\mathbb T\)</span>、切空间、数值判据），第 11 章（<span class="math inline">\(\Z_\ell\)</span>、Chebotarev）。第 0 章和本系列的“费马大定理证明的故事”页面讲了更多人物与细节；本章只保留与数学直接相关的部分。</p>
+</div>
+<h2 id="s15-1">15.1 1993 年秋天：审稿</h2>
+<p>1993 年 6 月剑桥的演讲之后，Wiles 把约 200 页的手稿投给 <em>Inventiones Mathematicae</em>。据 Singh 的书，编辑 Barry Mazur 罕见地请了<strong>六位</strong>审稿人，把手稿分成六部分。Nick Katz 负责第 3 章（约 70 页），那年夏天他在巴黎高等科学研究所，坚持请 Luc Illusie 一起审。</p>
+<p>审稿的方式很朴素：逐行读，有不明白的地方就写信问作者。Katz 和 Wiles 几乎每天通电子邮件，大多数问题当天就能回答。8 月下旬 Katz 提出的一个问题，Wiles 的回答却始终不能让他满意。到 9 月，Wiles 意识到这不是一个笔误，而是 Kolyvagin–Flach 部分的根本缺陷。</p>
+<p><strong>缺了什么。</strong> 第 14 章说过，<span class="math inline">\(R=\mathbb T\)</span> 归结为 Selmer 群的一个上界。Wiles 的计划是推广 Flach 的构造：对每个辅助素数造一个 Galois 上同调类，这些类彼此相容，形成一个 <strong>Euler 系统</strong>；有了 Euler 系统，就有一套标准机器（Kolyvagin 的方法）给出 Selmer 群的上界。Flach 的原始构造只给出“一层”的类，Wiles 需要把它扩展成整套相容的系统，而这个扩展在一般情形下并不成立。</p>
+<p>1993 年 12 月 4 日，Wiles 在电子邮件中公开承认证明中有一个问题，并说相信很快能修好。接下来的几个月，压力越来越大。1994 年 1 月起，他的前学生、也是审稿人之一的 Richard Taylor 来到普林斯顿与他一起工作。</p>
+<p><strong>1994 年 9 月 19 日。</strong> 按 Wiles 自己的叙述，那天上午他在试图理解 Kolyvagin–Flach 方法为什么失败，突然意识到：Kolyvagin–Flach 的方法虽然不足以单独完成证明，却恰好能让他三年前放弃的 <strong>Iwasawa 理论</strong>路线行得通。两条都失败的路，合起来走通了。10 月，两篇手稿完成并送出：Wiles 的长文，和 Taylor–Wiles 的短文（后者完成了修补的核心论证）。1995 年 5 月，两篇论文同时发表于 <em>Annals of Mathematics</em> 第 141 卷。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（人们如何被说服）</span></div>
+<p>1994 年的修补版本比 1993 年的短，也更“干净”：它完全避开了 Euler 系统。有几个因素使数学界很快接受了它：</p>
+<ul>
+<li>新论证的核心（第 15.3 节）是代数交换代数加上 Galois 上同调的计数，没有那么长的技术链条，专家可以独立检查。</li>
+<li>很快就出现了简化与推广：Faltings 给出了 Taylor–Wiles 论证的简化；Diamond（1997）和 Fujiwara 把它改写成今天通行的“patching”形式；Diamond（1996）、Conrad–Diamond–Taylor（1999）去掉了部分半稳定条件。别人能在一个证明上<strong>继续盖楼</strong>，是最强的检验。</li>
+<li>1995 年 8 月在 Boston 大学有一次为期十天的教学会议，讲义后来出版为 <em>Modular Forms and Fermat’s Last Theorem</em>（1997），把整个证明逐章讲给研究生。</li>
+<li>三十年后，2026 年的 Lean 形式化让机器逐行检查了整个证明（沿 Darmon–Diamond–Taylor 的路线，第 17 章）。</li>
+</ul>
+</div>
+<h2 id="s15-2">15.2 Taylor–Wiles 的想法：让两边一起长大</h2>
+<p>直接比较 <span class="math inline">\(R\)</span> 和 <span class="math inline">\(\mathbb T\)</span> 很难，因为我们不知道它们“长什么样”。Taylor–Wiles 的想法是：</p>
+<blockquote>
+<p>选一些辅助素数集合 <span class="math inline">\(Q\)</span>，在 <span class="math inline">\(Q\)</span> 处<strong>放宽</strong>条件（允许一定的分歧），得到更大的 <span class="math inline">\(R_Q\)</span> 和 <span class="math inline">\(\mathbb T_Q\)</span>。放宽之后，两边都变成了“有很多自由度”的环，在极限里它们都是幂级数环，而两个都是幂级数环、变量数相同的东西之间的满射，只能是同构。</p>
+</blockquote>
+<p>具体地，选整数 <span class="math inline">\(n\ge1\)</span>，取素数集合 <span class="math inline">\(Q=\{q_1,\dots,q_r\}\)</span>，满足：</p>
+<ol type="1">
+<li><span class="math inline">\(q_i\equiv1\pmod{\ell^n}\)</span>；</li>
+<li><span class="math inline">\(\bar\rho(\mathrm{Frob}_{q_i})\)</span> 有两个<strong>不同的</strong>特征值（必要时把系数域 <span class="math inline">\(\F\)</span> 扩大，例如 <span class="math inline">\(\F_3\subset\F_9\)</span>）；</li>
+<li><span class="math inline">\(r\)</span> 等于某个固定的数（一个“对偶 Selmer 群”的维数），与 <span class="math inline">\(n\)</span> 无关。</li>
+</ol>
+<p>条件 1、2 由 Chebotarev 密度定理保证有无穷多个候选（需要 <span class="math inline">\(\bar\rho\)</span> 限制到 <span class="math inline">\(\Q(\zeta_\ell)\)</span> 上仍不可约：这正是第 14 章那条技术假设）。条件 3 是 Galois 上同调（Poitou–Tate 对偶）的计算：可以选 <span class="math inline">\(Q\)</span> 把对偶 Selmer 群“杀掉”，杀干净所需的素数个数恰好是它的维数 <span class="math inline">\(r\)</span>。</p>
+<div class="widget" data-wid="ch15-aux"><div class="wcap">交互演示：寻找 Taylor–Wiles 辅助素数：对一条曲线和 ℓ、n，列出 q ≡ 1 (mod ℓⁿ) 且 a_q² ≢ 4 (mod ℓ)（Frobenius 有两个不同特征值）的素数 q；比较它们的比例与 Chebotarev 的预测<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s15-3">15.3 拼接（patching）与维数计数</h2>
+<p>对这样的 <span class="math inline">\(Q\)</span>，记 <span class="math inline">\(\Delta_Q=\prod_i(\Z/q_i)^\times\)</span> 的 <span class="math inline">\(\ell\)</span> 部分，它有一个商 <span class="math inline">\((\Z/\ell^n)^r\)</span>。现在看两边：</p>
+<p><strong>Galois 一侧。</strong> <span class="math inline">\(R_Q\)</span> 是允许在 <span class="math inline">\(Q\)</span> 处“有一点分歧”的形变环。分歧在 <span class="math inline">\(q_i\)</span> 处的惯性群通过 <span class="math inline">\((\Z/q_i)^\times\)</span> 作用，于是 <span class="math inline">\(R_Q\)</span> 自然是 <span class="math inline">\(\mathcal O[\Delta_Q]\)</span>-代数。Galois 上同调的计算给出： <span class="math display">\[R_Q\ \text{可以由}\ r\ \text{个元素生成（作为完备 }\mathcal O\text{-代数）}.\]</span></p>
+<p><strong>模形式一侧。</strong> <span class="math inline">\(\mathbb T_Q\)</span> 是水平 <span class="math inline">\(N\prod q_i\)</span>（带 <span class="math inline">\(\Gamma_1\)</span> 型结构）上的局部化 Hecke 代数，它也是 <span class="math inline">\(\mathcal O[\Delta_Q]\)</span>-代数。模曲线的几何（关键是：<span class="math inline">\(\Delta_Q\)</span> 在模形式空间上<strong>自由</strong>地作用）给出： <span class="math display">\[M_Q\ \text{（相应的模形式空间）是自由的}\ \mathcal O[\Delta_Q]\text{-模，秩与 }Q\text{ 无关};\quad M_Q/\mathfrak a_Q\cong M_\emptyset.\]</span></p>
+<p>于是有一列图 <span class="math display">\[\mathcal O[\Delta_Q]\ \longrightarrow\ R_Q\ \twoheadrightarrow\ \mathbb T_Q\ \curvearrowright\ M_Q.\]</span></p>
+<p><strong>拼接。</strong> 让 <span class="math inline">\(n\to\infty\)</span>。每个 <span class="math inline">\(n\)</span> 给一个 <span class="math inline">\(Q_n\)</span>。所有这些数据都是有限对象（模掉足够高的幂之后），只有有限多种可能的“同构类型”；由<strong>鸽笼原理</strong>（或紧性），可以挑出一个子序列，使它们在每一个有限层上都相容。取极限，得到 <span class="math display">\[\Lambda=\mathcal O[[S_1,\dots,S_r]]\ \longrightarrow\ R_\infty\ \twoheadrightarrow\ \mathbb T_\infty\ \curvearrowright\ M_\infty,\]</span> 其中 <span class="math inline">\(\Lambda\)</span> 来自 <span class="math inline">\(\mathcal O[\Delta_{Q_n}]\)</span> 的极限（<span class="math inline">\(\mathcal O[(\Z/\ell^n)^r]\)</span> 的极限就是 <span class="math inline">\(r\)</span> 个变量的幂级数环），并且：</p>
+<ul>
+<li><span class="math inline">\(R_\infty\)</span> 由 <span class="math inline">\(r\)</span> 个元素生成，所以是 <span class="math inline">\(\mathcal O[[x_1,\dots,x_r]]\)</span> 的商；</li>
+<li><span class="math inline">\(M_\infty\)</span> 是<strong>自由</strong>的 <span class="math inline">\(\Lambda\)</span>-模。</li>
+</ul>
+<p><strong>维数计数。</strong> 自由 <span class="math inline">\(\Lambda\)</span>-模 <span class="math inline">\(M_\infty\)</span> 的“维数”是 <span class="math inline">\(\dim\Lambda=r+1\)</span>；它是 <span class="math inline">\(R_\infty\)</span> 上的忠实模，所以 <span class="math inline">\(\dim R_\infty\ge r+1\)</span>。但 <span class="math inline">\(R_\infty\)</span> 是 <span class="math inline">\(\mathcal O[[x_1,\dots,x_r]]\)</span>（维数 <span class="math inline">\(r+1\)</span>，而且是整环）的商，维数 <span class="math inline">\(\ge r+1\)</span> 的商只能是它自己： <span class="math display">\[\mathcal O[[x_1,\dots,x_r]]\ \xrightarrow{\ \sim\ }\ R_\infty\ \xrightarrow{\ \sim\ }\ \mathbb T_\infty.\]</span> 最后把辅助变量“设成 0”（模掉 <span class="math inline">\(\Lambda\)</span> 的增广理想），回到原来的水平：<span class="math inline">\(R=\mathbb T\)</span>，而且二者是完全交。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（一个类比）</span></div>
+<p>要证明一个满射 <span class="math inline">\(f:A\to B\)</span> 是同构，如果 <span class="math inline">\(A\)</span>、<span class="math inline">\(B\)</span> 是有限维向量空间，只需比较维数。<span class="math inline">\(R\)</span> 和 <span class="math inline">\(\mathbb T\)</span> 本身的“维数”是 1（它们是有限 <span class="math inline">\(\mathcal O\)</span>-代数），比较不出什么。Taylor–Wiles 的办法是把问题“加厚” <span class="math inline">\(r\)</span> 个维度：在加厚后的世界里，<span class="math inline">\(R_\infty\)</span> 的大小<strong>最多</strong>是 <span class="math inline">\(r\)</span> 个变量的幂级数环（生成元个数的上界，来自 Galois 一侧），<span class="math inline">\(\mathbb T_\infty\)</span> 的大小<strong>至少</strong>是 <span class="math inline">\(r\)</span> 个变量的幂级数环（自由性，来自模形式一侧）。上下界相遇，夹出同构。</p>
+</div>
+<h2 id="s15-4">15.4 从“极小”到一般：Wiles 的归纳</h2>
+<p>Taylor–Wiles 的论证直接处理的是<strong>极小</strong>情形：<span class="math inline">\(R\)</span> 的局部条件取得最严（<span class="math inline">\(\bar\rho\)</span> 在哪里不分歧，提升就在哪里不分歧）。但 <span class="math inline">\(\rho_{E,\ell}\)</span> 可能在 <span class="math inline">\(\bar\rho\)</span> 非分歧的素数处分歧（例如第 13 章里，Frey 型曲线在 <span class="math inline">\(\ell\mid abc\)</span> 处）。</p>
+<p>Wiles 用第 14 章的数值判据完成了归纳：每多允许一个素数 <span class="math inline">\(q\)</span> 处的分歧，</p>
+<ul>
+<li>Selmer 群（Galois 一侧）最多增大一个可以显式计算的因子；</li>
+<li>同余模（模形式一侧）恰好增大同样的因子。这一步用到 <strong>Ihara 引理</strong>（第 13 章 Ribet 也用过）和“升水平”的同余。</li>
+</ul>
+<p>两边增长相同，数值判据就从极小情形传递到一般情形。所以 <span class="math inline">\(R=\mathbb T\)</span> 对一般的半稳定型条件也成立。</p>
+<div class="widget" data-wid="ch15-timeline"><div class="wcap">交互演示：1986–1995：从 Ribet 到 Annals 第 141 卷；点击事件查看与数学内容的对应（第几章、哪一步）<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s15-5">15.5 遗产：模性提升的三十年</h2>
+<p>Taylor–Wiles 方法后来成为数论中最有力的工具之一：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>年份</th>
+<th>结果</th>
+<th>与 Taylor–Wiles 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2001</td>
+<td>Breuil–Conrad–Diamond–Taylor：<span class="math inline">\(\Q\)</span> 上所有椭圆曲线都是模的</td>
+<td>在 <span class="math inline">\(\ell=3\)</span> 处做细致的局部分析</td>
+</tr>
+<tr class="even">
+<td>2008–2011</td>
+<td>Sato–Tate 猜想（Clozel、Harris、Shepherd-Barron、Taylor 等）</td>
+<td>对 <span class="math inline">\(\mathrm{GL}_n\)</span> 的推广，需要对称幂的“潜在模性”</td>
+</tr>
+<tr class="odd">
+<td>2009</td>
+<td>Khare–Wintenberger：Serre 模性猜想</td>
+<td>用模性提升做归纳</td>
+</tr>
+<tr class="even">
+<td>2010</td>
+<td>Kisin：<span class="math inline">\(\ell\)</span> 处的局部条件、“框架形变环”的通用方法</td>
+<td>现代 patching 的标准形式</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>Freitas–Le Hung–Siksek：实二次域上的椭圆曲线是模的</td>
+<td>推广到全实域</td>
+</tr>
+<tr class="even">
+<td>2018–</td>
+<td>Calegari–Geraghty，以及“十位作者”论文（Allen 等）对虚二次域等情形的突破</td>
+<td>当 <span class="math inline">\(R\)</span>、<span class="math inline">\(\mathbb T\)</span> 的维数不再相等时，patching 的新变体</td>
+</tr>
+</tbody>
+</table>
+<p>这个表格里的每一行都可以看作“<span class="math inline">\(R=\mathbb T\)</span> 的又一次应用”。费马大定理只是第一块骨牌。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】Taylor–Wiles 的 patching 的现代写法：Diamond, <em>The Taylor–Wiles construction and multiplicity one</em>（Invent. Math. 1997）。</li>
+<li>【标准】Anthropic 的 Lean 形式化必须把 patching 的极限论证（鸽笼原理 + 逆向极限）完整写出来；这类“有限但巨大”的组合论证恰恰是机器擅长核对、人类容易略写的地方（第 17 章）。</li>
+<li>【GRH 对照】GRH 证明的核心也是一种“夹逼”：素数和给出上界，整性（非零整数 ≥ 1）给出下界，二者不相容。Taylor–Wiles 是“上界（生成元个数）与下界（自由性）恰好相等”，于是得到同构，而不是矛盾。两者的气质一个是“相撞”，一个是“相遇”。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>1993 年的缺口：Euler 系统（推广 Kolyvagin–Flach）无法构造，Selmer 群缺少上界。审稿人 Katz（与 Illusie）发现。</li>
+<li>1994 年 9 月的修补：Taylor–Wiles 方法。辅助素数 <span class="math inline">\(q\equiv1\pmod{\ell^n}\)</span> 让 <span class="math inline">\(R_Q\)</span>、<span class="math inline">\(\mathbb T_Q\)</span> 一起长大；拼接得到 <span class="math inline">\(\Lambda\to R_\infty\to\mathbb T_\infty\)</span>；生成元个数 ≤ <span class="math inline">\(r\)</span> 与自由性夹出同构。</li>
+<li>极小情形 + 数值判据的归纳（Ihara 引理）⇒ 一般的半稳定情形。</li>
+<li>方法的后代：BCDT、Sato–Tate、Serre 猜想、全实域模性……</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>解释为什么 <span class="math inline">\(q\equiv1\pmod{\ell^n}\)</span> 时，<span class="math inline">\((\Z/q)^\times\)</span> 有一个 <span class="math inline">\(\Z/\ell^n\)</span> 商。</li>
+<li>用 Dirichlet 定理说明满足 <span class="math inline">\(q\equiv1\pmod{3^n}\)</span> 的素数有无穷多个，其密度是 <span class="math inline">\(1/\varphi(3^n)\)</span>。</li>
+<li>设 <span class="math inline">\(q\equiv1\pmod\ell\)</span>，于是 <span class="math inline">\(\det\bar\rho(\mathrm{Frob}_q)=q\equiv1\)</span>。证明：特征值互不相同 <span class="math inline">\(\iff a_q^2\not\equiv4\pmod\ell\)</span>。在 <span class="math inline">\(\mathrm{SL}_2(\F_\ell)\)</span> 中这样的矩阵占多大比例？（<span class="math inline">\(\ell=3,5\)</span>。）</li>
+<li>证明 <span class="math inline">\(\mathcal O[\Z/\ell^n]\cong\mathcal O[S]/((1+S)^{\ell^n}-1)\)</span>，并说明 <span class="math inline">\(n\to\infty\)</span> 时它“趋于” <span class="math inline">\(\mathcal O[[S]]\)</span>。</li>
+<li>设 <span class="math inline">\(A=k[[x_1,\dots,x_r]]\)</span>，<span class="math inline">\(I\ne0\)</span> 是理想。为什么 <span class="math inline">\(\dim A/I&lt;r\)</span>？（这是维数计数中“整环的真商维数严格变小”的版本。）</li>
+<li>为什么“别人能在证明上继续盖楼”是比“审稿人读完了”更强的检验？</li>
+<li>★ 在交互演示中比较 ℓ = 3、5、7 时辅助素数的实际比例与第 3 题的预测。</li>
+<li>★ 为什么 Taylor–Wiles 方法需要 <span class="math inline">\(\bar\rho\)</span> 限制到 <span class="math inline">\(\Q(\zeta_\ell)\)</span> 上仍不可约？（提示：否则条件 1、2 可能互相矛盾。）</li>
+</ol>
+</div>
+<h2 id="s15-6">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\((\Z/q)^\times\)</span> 是 <span class="math inline">\(q-1\)</span> 阶循环群，<span class="math inline">\(\ell^n\mid q-1\)</span>。</li>
+<li>Dirichlet：每个与模数互素的剩余类中素数的密度都是 <span class="math inline">\(1/\varphi(m)\)</span>。</li>
+<li>特征多项式 <span class="math inline">\(x^2-a_qx+1\)</span> 的判别式 <span class="math inline">\(a_q^2-4\)</span> 非零即两根不同。<span class="math inline">\(\mathrm{SL}_2(\F_\ell)\)</span> 有 <span class="math inline">\(\ell(\ell^2-1)\)</span> 个元素，迹为 <span class="math inline">\(2\)</span> 的有 <span class="math inline">\(\ell^2\)</span> 个（单位矩阵加上 <span class="math inline">\(\ell^2-1\)</span> 个非平凡幂幺元），迹为 <span class="math inline">\(-2\)</span> 的同样 <span class="math inline">\(\ell^2\)</span> 个。所以比例是 <span class="math inline">\(1-\frac{2\ell}{\ell^2-1}\)</span>：<span class="math inline">\(\ell=3\)</span> 时为 <span class="math inline">\(\frac14\)</span>（只有迹 0 的元素，特征值 <span class="math inline">\(\pm i\in\F_9\)</span>，所以要把 <span class="math inline">\(\F_3\)</span> 扩到 <span class="math inline">\(\F_9\)</span>），<span class="math inline">\(\ell=5\)</span> 时为 <span class="math inline">\(\frac7{12}\)</span>。</li>
+<li><span class="math inline">\(\Z/\ell^n\)</span> 由 <span class="math inline">\(g\)</span> 生成，令 <span class="math inline">\(S=g-1\)</span>。<span class="math inline">\(n\to\infty\)</span> 时 <span class="math inline">\((1+S)^{\ell^n}-1\to0\)</span>（在 <span class="math inline">\((\ell,S)\)</span>-进拓扑中）。</li>
+<li><span class="math inline">\(A\)</span> 是 <span class="math inline">\(r\)</span> 维整环，非零理想包含非零因子，模掉它维数下降。</li>
+<li>继续使用需要真正理解并依赖每一步；若有错误，往往会在推广时暴露出来。</li>
+<li>对像为整个 <span class="math inline">\(\mathrm{GL}_2(\F_\ell)\)</span> 的曲线，比例接近 <span class="math inline">\(\frac14,\frac7{12},\frac{17}{24}\)</span>；对 <span class="math inline">\(\bar\rho\)</span> 可约的情形（如 11a 取 <span class="math inline">\(\ell=5\)</span>）会明显偏离。</li>
+<li>若 <span class="math inline">\(\bar\rho|_{G_{\Q(\zeta_\ell)}}\)</span> 可约，可能所有 <span class="math inline">\(q\equiv1\pmod\ell\)</span>（在 <span class="math inline">\(\Q(\zeta_\ell)\)</span> 中完全分裂）的 Frobenius 都落在一个 Borel 或特殊子群里，没有“两个不同特征值”的元素。 :::</li>
+</ol>
+<div class="pn"><a href="ch14.html">← 第 14 章 Wiles：形变环、Hecke 代数与 R = T</a><span></span><a href="ch16.html">第 16 章 全证明回放 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch15.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章 无穷递降：n = 4 与费马自己的证明 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="cur" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 2 章</div><h1>无穷递降：n = 4 与费马自己的证明</h1></div><nav class="ltoc"><a href="#s2-1">2.1 热身：<span class="math inline">\(\sqrt2\)</span> 是无理数</a><a href="#s2-2">2.2 主定理：<span class="math inline">\(x^4+y^4=z^2\)</span> 无解</a><a href="#s2-3">2.3 费马的直角三角形定理</a><a href="#s2-4">2.4 同余数与第一条椭圆曲线</a><a href="#s2-5">2.5 递降：从费马到 Mordell–Weil</a><a href="#s2-6">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>理解“无穷递降”（infinite descent）：从一个假想的解造出一个更小的解，从而推出矛盾。</li>
+<li>完整证明 <span class="math inline">\(x^4+y^4=z^2\)</span> 没有正整数解，由此得到 <span class="math inline">\(n=4\)</span> 的费马大定理。</li>
+<li>认识费马的“直角三角形定理”和同余数问题，并第一次看到椭圆曲线 <span class="math inline">\(y^2=x^3-n^2x\)</span> 自然地出现。</li>
+<li>明白递降为什么是现代 Mordell–Weil 定理的祖先，也明白它为什么无法单独解决一般的 <span class="math inline">\(p\)</span>。</li>
+</ul>
+<p>前置：第 1 章（勾股数公式、“互素之积为平方”）。</p>
+</div>
+<p>费马留下的唯一一个与“最后定理”有关的完整论证，写在《算术》第六卷第 26 题旁边：直角三角形的面积不能是平方数。由它立即推出 <span class="math inline">\(n=4\)</span>。这个论证用的方法他称为“无穷递降”，他本人很为之得意。本章把它完整地讲一遍，因为它是全书第一个真正的证明，也是后来所有“下降”思想的原型。</p>
+<h2 id="s2-1">2.1 热身：<span class="math inline">\(\sqrt2\)</span> 是无理数</h2>
+<div class="box thm"><div class="bl">定理</div>
+<p>不存在正整数 <span class="math inline">\(p,q\)</span> 使 <span class="math inline">\(p^2=2q^2\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>假设有，取 <span class="math inline">\(q\)</span> 最小的一组。由 <span class="math inline">\(1&lt;p/q&lt;2\)</span>（因为 <span class="math inline">\(1&lt;2&lt;4\)</span>）得 <span class="math inline">\(q&lt;p&lt;2q\)</span>。令 <span class="math display">\[p&#39;=2q-p,\qquad q&#39;=p-q.\]</span> 则 <span class="math inline">\(0&lt;q&#39;&lt;q\)</span>，并且 <span class="math display">\[p&#39;^2-2q&#39;^2=(2q-p)^2-2(p-q)^2=4q^2-4pq+p^2-2p^2+4pq-2q^2=2q^2-p^2=0.\]</span> 于是 <span class="math inline">\((p&#39;,q&#39;)\)</span> 也是一组解，而 <span class="math inline">\(q&#39;&lt;q\)</span>，与 <span class="math inline">\(q\)</span> 的最小性矛盾。</p>
+</div>
+<p>这个证明的结构就是<strong>无穷递降</strong>：</p>
+<ol type="1">
+<li>从一组解出发，<strong>构造</strong>一组新的解；</li>
+<li>新解在某个正整数度量（这里是 <span class="math inline">\(q\)</span>）下<strong>严格更小</strong>；</li>
+<li>正整数不能无穷递减（<strong>良序原理</strong>：每个非空正整数集合都有最小元），所以原来的假设不成立。</li>
+</ol>
+<p>等价的说法是“取最小解，造出更小的，矛盾”。两种写法是一回事。</p>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（递降保持什么，丢掉什么）</span></div>
+<p>映射 <span class="math inline">\((p,q)\mapsto(2q-p,\,p-q)\)</span> 保持 <span class="math inline">\(p^2-2q^2\)</span> 不变（上面的计算对任何 <span class="math inline">\(p,q\)</span> 都成立，只是符号翻转：<span class="math inline">\(p&#39;^2-2q&#39;^2=-(p^2-2q^2)\)</span>）。所以如果从 <span class="math inline">\(p^2-2q^2=\pm1\)</span> 的点（比如 <span class="math inline">\((17,12)\)</span>）出发，一路递降，最后会落到 <span class="math inline">\((1,1)\)</span>，那里 <span class="math inline">\(1-2=-1\neq0\)</span>。如果真有 <span class="math inline">\(p^2-2q^2=0\)</span> 的点，递降永远停不下来。下面的演示让你亲眼看这条“下楼梯”的路。</p>
+</div>
+<div class="widget" data-wid="ch02-sqrt2"><div class="wcap">交互演示：递降 (p,q) → (2q−p, p−q)：不变量 p²−2q² 只变号，q 严格变小<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s2-2">2.2 主定理：<span class="math inline">\(x^4+y^4=z^2\)</span> 无解</h2>
+<div class="box thm"><div class="bl">定理<span class="bt">（费马）</span></div>
+<p>方程 <span class="math inline">\(x^4+y^4=z^2\)</span> 没有正整数解。</p>
+</div>
+<p>注意右边是 <span class="math inline">\(z^2\)</span> 而不是 <span class="math inline">\(z^4\)</span>。这是一个<strong>更强</strong>的命题：若 <span class="math inline">\(x^4+y^4=w^4\)</span>，令 <span class="math inline">\(z=w^2\)</span> 就得到 <span class="math inline">\(x^4+y^4=z^2\)</span> 的解。所以</p>
+<div class="box cor"><div class="bl">推论<span class="bt">（n = 4 的费马大定理）</span></div>
+<p><span class="math inline">\(x^4+y^4=w^4\)</span> 没有正整数解；从而对所有被 4 整除的 <span class="math inline">\(n\)</span>，费马大定理成立。</p>
+</div>
+<p>为什么要证明更强的命题？因为递降过程中造出来的新解只能保证是 <span class="math inline">\(u^4+v^4=w^2\)</span> 的形式，而不是 <span class="math inline">\(w^4\)</span>。<strong>把命题加强到“递降封闭”的形状</strong>，是使用归纳法和递降法的常见诀窍。</p>
+<div class="box proof"><div class="bl">证明</div>
+<p>假设有正整数解，在所有解中取 <span class="math inline">\(z\)</span> 最小的一组 <span class="math inline">\((x,y,z)\)</span>。</p>
+<p><strong>第 1 步：可以假设 <span class="math inline">\(\gcd(x,y)=1\)</span>。</strong> 若素数 <span class="math inline">\(q\)</span> 整除 <span class="math inline">\(x,y\)</span>，则 <span class="math inline">\(q^4\mid z^2\)</span>，所以 <span class="math inline">\(q^2\mid z\)</span>，<span class="math inline">\((x/q,y/q,z/q^2)\)</span> 是一组 <span class="math inline">\(z\)</span> 更小的解，矛盾。</p>
+<p><strong>第 2 步：<span class="math inline">\((x^2,y^2,z)\)</span> 是本原勾股数。</strong> 因为 <span class="math inline">\((x^2)^2+(y^2)^2=z^2\)</span>，而 <span class="math inline">\(\gcd(x^2,y^2)=1\)</span>。由第 1 章，不妨设 <span class="math inline">\(x\)</span> 奇、<span class="math inline">\(y\)</span> 偶，存在互素、一奇一偶的 <span class="math inline">\(m&gt;n&gt;0\)</span> 使 <span class="math display">\[x^2=m^2-n^2,\qquad y^2=2mn,\qquad z=m^2+n^2.\]</span></p>
+<p><strong>第 3 步：再用一次勾股数公式。</strong> 由 <span class="math inline">\(x^2+n^2=m^2\)</span>，且 <span class="math inline">\(\gcd(m,n)=1\)</span>，<span class="math inline">\((x,n,m)\)</span> 也是本原勾股数。<span class="math inline">\(x\)</span> 是奇数，所以 <span class="math inline">\(n\)</span> 是偶数、<span class="math inline">\(m\)</span> 是奇数。于是存在互素、一奇一偶的 <span class="math inline">\(r&gt;s&gt;0\)</span> 使 <span class="math display">\[x=r^2-s^2,\qquad n=2rs,\qquad m=r^2+s^2.\]</span></p>
+<p><strong>第 4 步：用“互素之积为平方”。</strong> 由 <span class="math inline">\(y^2=2mn=4rsm\)</span>，得 <span class="math display">\[\Big(\frac y2\Big)^2=r\cdot s\cdot m.\]</span> （<span class="math inline">\(y\)</span> 是偶数，所以 <span class="math inline">\(y/2\)</span> 是整数。）三个因子两两互素：<span class="math inline">\(\gcd(r,s)=1\)</span>；若素数 <span class="math inline">\(q\)</span> 整除 <span class="math inline">\(r\)</span> 和 <span class="math inline">\(m=r^2+s^2\)</span>，则 <span class="math inline">\(q\mid s^2\)</span>，<span class="math inline">\(q\mid s\)</span>，矛盾；<span class="math inline">\(s\)</span> 与 <span class="math inline">\(m\)</span> 同理。把第 1 章的引理用两次（先看 <span class="math inline">\(r\)</span> 与 <span class="math inline">\(sm\)</span>，再看 <span class="math inline">\(s\)</span> 与 <span class="math inline">\(m\)</span>），得到 <span class="math display">\[r=u^2,\qquad s=v^2,\qquad m=w^2\]</span> 其中 <span class="math inline">\(u,v,w\)</span> 是正整数。</p>
+<p><strong>第 5 步：新的解。</strong> 代入 <span class="math inline">\(m=r^2+s^2\)</span>： <span class="math display">\[w^2=u^4+v^4.\]</span> 所以 <span class="math inline">\((u,v,w)\)</span> 是原方程的一组正整数解。比较大小： <span class="math display">\[w\le w^2=m\le m^2&lt;m^2+n^2=z.\]</span> 这与 <span class="math inline">\(z\)</span> 的最小性矛盾。</p>
+</div>
+<figure>
+<svg viewBox="0 0 700 170" font-family="sans-serif" font-size="13">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a3b12"/></marker></defs> <g fill="#fff4e8" stroke="#c2620c"><rect x="10" y="20" width="150" height="50" rx="6"/><rect x="190" y="20" width="150" height="50" rx="6"/><rect x="370" y="20" width="150" height="50" rx="6"/><rect x="550" y="20" width="140" height="50" rx="6"/></g> <g text-anchor="middle" fill="#1f2328"><text x="85" y="42">x⁴ + y⁴ = z²</text><text x="85" y="60" font-size="11">假设 z 最小</text> <text x="265" y="42">(x², y², z) 勾股数</text><text x="265" y="60" font-size="11">得 m, n</text> <text x="445" y="42">(x, n, m) 勾股数</text><text x="445" y="60" font-size="11">得 r, s；r·s·m = □</text> <text x="620" y="42">u⁴ + v⁴ = w²</text><text x="620" y="60" font-size="11">w &lt; z</text></g> <g stroke="#8a3b12" fill="none" stroke-width="1.4" marker-end="url(#a2)"><path d="M160,45 L188,45"/><path d="M340,45 L368,45"/><path d="M520,45 L548,45"/><path d="M620,72 C620,140 85,140 85,74"/></g> <text x="350" y="155" text-anchor="middle" fill="#8a3b12" font-size="12">得到更小的解：与最小性矛盾</text>
+</svg>
+<figcaption>
+图 2.1　<span class="math inline">\(x^4+y^4=z^2\)</span> 的递降：两次使用勾股数公式，一次使用“互素之积为平方”。
+</figcaption>
+</figure>
+<div class="box rem"><div class="bl">注<span class="bt">（这个证明用了什么）</span></div>
+<p>回头看，整个证明只用了三样东西：(1) 模 4 判断奇偶（藏在勾股数公式里）；(2) 算术基本定理（藏在“互素之积为平方”里）；(3) 良序原理。第 3、4 章会看到，对 <span class="math inline">\(n=3\)</span> 和更大的素数，我们必须在<strong>更大的数系</strong>里使用 (2)，而那里 (2) 可能失效。</p>
+</div>
+<h2 id="s2-3">2.3 费马的直角三角形定理</h2>
+<p>费马在页边写下的其实是下面这个命题。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（费马的直角三角形定理）</span></div>
+<p>三边都是有理数的直角三角形，面积不可能是有理数的平方。等价地：本原勾股三角形的面积不是完全平方数。</p>
+</div>
+<div class="box proof"><div class="bl">证明<span class="bt">（思路）</span></div>
+<p>设 <span class="math inline">\((a,b,c)\)</span> 是勾股数，面积 <span class="math inline">\(ab/2=k^2\)</span>。那么 <span class="math display">\[c^4-(a^2-b^2)^2\ \text{的计算}\colon\quad c^2+2ab=(a+b)^2,\quad c^2-2ab=(a-b)^2,\]</span> 相乘得 <span class="math inline">\(c^4-16k^4=(a^2-b^2)^2\)</span>，即 <span class="math inline">\(c^4-(2k)^4=(a^2-b^2)^2\)</span>。于是方程 <span class="math inline">\(X^4-Y^4=Z^2\)</span> 有正整数解（若 <span class="math inline">\(a\ne b\)</span>；<span class="math inline">\(a=b\)</span> 时 <span class="math inline">\(c=a\sqrt2\)</span> 不是有理数）。对 <span class="math inline">\(X^4-Y^4=Z^2\)</span> 也可以做和 2.2 节完全平行的递降，证明它无正整数解（习题 4）。</p>
+</div>
+<p>从直角三角形定理也能直接推出 <span class="math inline">\(x^4+y^4=z^4\)</span> 无解（习题 5），这就是费马自己的路线。</p>
+<h2 id="s2-4">2.4 同余数与第一条椭圆曲线</h2>
+<p>费马的定理是一个古老问题的特例：</p>
+<div class="box def"><div class="bl">定义<span class="bt">（同余数）</span></div>
+<p>正整数 <span class="math inline">\(N\)</span> 称为<strong>同余数</strong>（congruent number），如果存在三边都是有理数的直角三角形，面积恰为 <span class="math inline">\(N\)</span>。</p>
+</div>
+<ul>
+<li><span class="math inline">\(6\)</span> 是同余数：<span class="math inline">\((3,4,5)\)</span> 的面积是 6。</li>
+<li><span class="math inline">\(5\)</span> 是同余数：<span class="math inline">\(\big(\tfrac32,\tfrac{20}3,\tfrac{41}6\big)\)</span> 的面积是 5。（Fibonacci 在 1225 年就知道。）</li>
+<li><span class="math inline">\(1\)</span> 不是同余数：这正是费马的直角三角形定理（面积 <span class="math inline">\(1=1^2\)</span> 是平方数）。同理 <span class="math inline">\(4,9,\dots\)</span> 都不是。</li>
+<li><span class="math inline">\(157\)</span> 是同余数，但最简单的三角形的斜边分母有四十多位。</li>
+</ul>
+<p>把面积乘以平方数不改变“是否同余”（三边同乘 <span class="math inline">\(\lambda\)</span>，面积乘 <span class="math inline">\(\lambda^2\)</span>），所以只需考虑无平方因子的 <span class="math inline">\(N\)</span>。由勾股数公式，有理直角三角形都相似于 <span class="math inline">\((m^2-n^2,2mn,m^2+n^2)\)</span>，面积为 <span class="math inline">\(mn(m^2-n^2)\)</span>。所以：</p>
+<p><span class="math display">\[N\text{ 是同余数}\iff N\cdot(\text{某个平方数})=mn(m^2-n^2)\ \text{对某对}\ m&gt;n&gt;0.\]</span></p>
+<div class="widget" data-wid="ch02-congruent"><div class="wcap">交互演示：搜索同余数：枚举 (m,n)，把面积 mn(m²−n²) 的平方因子去掉，看能得到哪些 N<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>现在是本章最重要的观察。设 <span class="math inline">\((a,b,c)\)</span> 是面积为 <span class="math inline">\(N\)</span> 的有理直角三角形，令 <span class="math inline">\(x=\dfrac{c^2}{4}\)</span>，则 <span class="math display">\[x-N=\Big(\frac{a-b}{2}\Big)^2,\qquad x+N=\Big(\frac{a+b}{2}\Big)^2,\]</span> （因为 <span class="math inline">\(a^2+b^2=c^2\)</span>，<span class="math inline">\(ab=2N\)</span>）。于是 <span class="math inline">\(x(x-N)(x+N)=\Big(\dfrac{c(a^2-b^2)}{8}\Big)^2\)</span> 是有理数的平方。也就是说，点 <span class="math display">\[\Big(x,\ y\Big)=\Big(\frac{c^2}{4},\ \frac{c(a^2-b^2)}{8}\Big)\]</span> 落在曲线 <span class="math display">\[E_N:\ y^2=x^3-N^2x\]</span> 上。反过来，这条曲线上 <span class="math inline">\(y\ne0\)</span> 的有理点也能还原出面积为 <span class="math inline">\(N\)</span> 的直角三角形。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（同余数与椭圆曲线）</span></div>
+<p><span class="math inline">\(N\)</span> 是同余数，当且仅当曲线 <span class="math inline">\(y^2=x^3-N^2x\)</span> 上有 <span class="math inline">\(y\neq0\)</span> 的有理点。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(N=6\)</span>，三角形 <span class="math inline">\((3,4,5)\)</span>：<span class="math inline">\(x=25/4\)</span>，<span class="math inline">\(y=5\cdot(9-16)/8=-35/8\)</span>。验证：<span class="math inline">\((25/4)^3-36\cdot25/4=15625/64-225=(15625-14400)/64=1225/64=(35/8)^2\)</span>。✓</p>
+<p>另一个点：<span class="math inline">\((12,36)\)</span>，<span class="math inline">\(12^3-36\cdot12=1728-432=1296=36^2\)</span>。✓</p>
+</div>
+<p>形如 <span class="math inline">\(y^2=x^3+ax+b\)</span> 的曲线叫<strong>椭圆曲线</strong>（第 5 章）。所以费马的 <span class="math inline">\(n=4\)</span> 证明，用今天的话说，就是证明了椭圆曲线 <span class="math inline">\(y^2=x^3-x\)</span> 上只有 <span class="math inline">\(y=0\)</span> 的有理点（以及无穷远点）。<strong>费马大定理的历史上，椭圆曲线从一开始就在场。</strong></p>
+<div class="box rem"><div class="bl">注<span class="bt">（Tunnell 定理与 BSD）</span></div>
+<p>1983 年 Tunnell 给出了一个简单的判别法：对无平方因子的奇数 <span class="math inline">\(N\)</span>，若 <span class="math inline">\(N\)</span> 是同余数，则 <span class="math display">\[\#\{(x,y,z)\in\Z^3: 2x^2+y^2+8z^2=N\}=2\cdot\#\{(x,y,z)\in\Z^3: 2x^2+y^2+32z^2=N\}.\]</span> 反方向（等式成立 ⇒ <span class="math inline">\(N\)</span> 是同余数）依赖于 Birch–Swinnerton-Dyer 猜想，至今未完全证明。BSD 猜想把 <span class="math inline">\(E_N\)</span> 的有理点和它的 <strong>L 函数</strong>联系在一起；L 函数在第 10 章登场，它也是 GRH 的主角。</p>
+</div>
+<h2 id="s2-5">2.5 递降：从费马到 Mordell–Weil</h2>
+<p>费马在给 Carcavi 的信中（1659 年）描述过他的方法：如果对一个正整数成立的性质总能推出它对一个更小的正整数成立，那么这个性质对任何正整数都不成立。他说用这个方法证明了许多“否定性”命题，也试图用它证明“肯定性”命题（比如每个 <span class="math inline">\(4k+1\)</span> 型素数是两个平方之和）。</p>
+<p>在现代数学里，递降的思想变成了两个工具：</p>
+<ol type="1">
+<li><strong>高度</strong>（height）。给有理点 <span class="math inline">\(P=(x,y)\)</span>，<span class="math inline">\(x=a/b\)</span> 既约，定义 <span class="math inline">\(h(P)=\ln\max(|a|,|b|)\)</span>。它度量点的“算术复杂度”。高度有界的点只有有限多个，所以“高度不能无穷下降”取代了“正整数不能无穷下降”。</li>
+<li><strong>2-递降</strong>。在椭圆曲线上，“除以 2”这个操作（找 <span class="math inline">\(Q\)</span> 使 <span class="math inline">\(2Q=P\)</span>）会让高度大约变成四分之一。2.2 节两次分解平方的过程，本质上就是在 <span class="math inline">\(y^2=x^3-x\)</span> 上做“除以 2”。第 7 章的 Mordell–Weil 定理就是用这种办法证明的：椭圆曲线的有理点群由有限个点生成。</li>
+</ol>
+<div class="box warn"><div class="bl">注意<span class="bt">（递降的极限）</span></div>
+<p>递降依赖一个能“往下走”的代数恒等式，而这个恒等式需要在某个数系里做唯一分解。<span class="math inline">\(n=4\)</span> 时这个数系就是 <span class="math inline">\(\Z\)</span> 本身。对 <span class="math inline">\(n=3\)</span>，我们要在 <span class="math inline">\(\Z[\omega]\)</span>（<span class="math inline">\(\omega\)</span> 是三次单位根）里分解；对一般的 <span class="math inline">\(p\)</span>，要在 <span class="math inline">\(\Z[\zeta_p]\)</span> 里分解，而那里唯一分解常常失败（第 4 章）。这就是为什么费马的方法没能延伸到一般情形，也是为什么 20 世纪的证明完全换了一条路。</p>
+</div>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】<span class="math inline">\(n=4\)</span> 的证明让我们在 Wiles 的论证中只需处理奇素数 <span class="math inline">\(p\)</span>（实际上 Frey–Ribet–Wiles 链条要求 <span class="math inline">\(p\ge5\)</span>，<span class="math inline">\(p=3\)</span> 由 Euler 的结果补上，见第 3、13 章）。</li>
+<li>【标准】同余数曲线 <span class="math inline">\(y^2=x^3-N^2x\)</span> 是本书第一条具体的椭圆曲线；第 5–7 章会在它上面演示群律、模 <span class="math inline">\(p\)</span> 点数和挠点。</li>
+<li>【标准】“高度不能无穷下降”的思想在 GRH 证明中也有回声：姊妹教程第 21 章的乘积公式与高度（Heights.lean）说的是“非零整数的大小至少是 1”，这与递降中“正整数不能无穷递减”是同一种朴素但锋利的事实。</li>
+<li>【标准】形式化：Mathlib 早已包含 <span class="math inline">\(n=4\)</span> 的证明（定理名 <code>fermatLastTheoremFour</code>），第 17 章会展示它。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>无穷递降：从解造出更小的解，与良序原理矛盾。</li>
+<li><span class="math inline">\(x^4+y^4=z^2\)</span> 无解：两次勾股数公式 + 一次“互素之积为平方” + 递降。由此 <span class="math inline">\(n=4\)</span> 成立。</li>
+<li>费马的直角三角形定理：有理直角三角形的面积不是平方数。它等价于 <span class="math inline">\(y^2=x^3-x\)</span> 上没有非平凡有理点。</li>
+<li>同余数 <span class="math inline">\(N\)</span> ⇔ 椭圆曲线 <span class="math inline">\(y^2=x^3-N^2x\)</span> 上有 <span class="math inline">\(y\ne0\)</span> 的有理点。</li>
+<li>现代版的递降是“高度 + 2-递降”，它证明了 Mordell–Weil 定理；但在唯一分解失效的数系里，朴素的递降走不通。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用递降证明 <span class="math inline">\(\sqrt3\)</span> 是无理数。（提示：<span class="math inline">\(1&lt;p/q&lt;2\)</span>，试 <span class="math inline">\((p,q)\mapsto(3q-p,\,p-q)\)</span>。）</li>
+<li>从 <span class="math inline">\((p,q)=(99,70)\)</span> 出发，用映射 <span class="math inline">\((p,q)\mapsto(2q-p,p-q)\)</span> 递降，写出每一步并验证 <span class="math inline">\(p^2-2q^2\)</span> 只变号。</li>
+<li>证明：若 <span class="math inline">\(x^4+y^4=z^2\)</span> 的一组解满足 <span class="math inline">\(\gcd(x,y)=1\)</span>，那么 <span class="math inline">\(z\)</span> 是奇数。</li>
+<li>★ 仿照 2.2 节，用递降证明 <span class="math inline">\(x^4-y^4=z^2\)</span> 没有正整数解。</li>
+<li>由直角三角形定理推出 <span class="math inline">\(x^4+y^4=z^4\)</span> 无解。（提示：若有解，考虑勾股三角形 <span class="math inline">\((x^4 \text{ 和 } \ldots)\)</span>；更直接的办法是取三角形 <span class="math inline">\((z^4-y^4,\ 2z^2y^2,\ z^4+y^4)\)</span> 看它的面积。）</li>
+<li>验证 <span class="math inline">\(\big(\tfrac32,\tfrac{20}3,\tfrac{41}6\big)\)</span> 是面积为 5 的直角三角形，并求出它在 <span class="math inline">\(y^2=x^3-25x\)</span> 上对应的点。</li>
+<li>证明 <span class="math inline">\(N=1\)</span> 时曲线 <span class="math inline">\(y^2=x^3-x\)</span> 上 <span class="math inline">\(y=0\)</span> 的有理点恰有 3 个，并说明它们对应的“三角形”为何退化。</li>
+<li>★ 证明：<span class="math inline">\(N\)</span> 是同余数当且仅当存在有理数 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(x-N\)</span>、<span class="math inline">\(x\)</span>、<span class="math inline">\(x+N\)</span> 都是有理数的平方。（这就是 Fibonacci 的提法：三个成等差数列、公差为 <span class="math inline">\(N\)</span> 的有理平方数。）</li>
+</ol>
+</div>
+<h2 id="s2-6">习题提示与答案</h2>
+<ol type="1">
+<li>若 <span class="math inline">\(p^2=3q^2\)</span>，取 <span class="math inline">\(q\)</span> 最小。因 <span class="math inline">\(1&lt;3&lt;4\)</span>，有 <span class="math inline">\(q&lt;p&lt;2q\)</span>。令 <span class="math inline">\(p&#39;=3q-p&gt;0\)</span>，<span class="math inline">\(q&#39;=p-q\)</span>，则 <span class="math inline">\(0&lt;q&#39;&lt;q\)</span>，且展开得 <span class="math inline">\(p&#39;^2-3q&#39;^2=2(3q^2-p^2)=0\)</span>，得到更小的解，矛盾。</li>
+<li><span class="math inline">\((99,70)\to(41,29)\to(17,12)\to(7,5)\to(3,2)\to(1,1)\)</span>，不变量依次为 <span class="math inline">\(1,-1,1,-1,1,-1\)</span>。</li>
+<li><span class="math inline">\((x^2,y^2,z)\)</span> 是本原勾股数，斜边是奇数。</li>
+<li>设 <span class="math inline">\(z\)</span>（或 <span class="math inline">\(x\)</span>）最小。<span class="math inline">\(x^4=y^4+z^2\)</span> 说明 <span class="math inline">\((y^2,z,x^2)\)</span> 是本原勾股数。分 <span class="math inline">\(y\)</span> 奇、<span class="math inline">\(y\)</span> 偶两种情形，分别用勾股数公式并像 2.2 节一样两次化归，得到 <span class="math inline">\(x\)</span> 更小的解。</li>
+<li>若 <span class="math inline">\(x^4+y^4=z^4\)</span>，则三角形 <span class="math inline">\((z^4-y^4,\,2z^2y^2,\,z^4+y^4)\)</span> 是勾股三角形（<span class="math inline">\(m=z^2,n=y^2\)</span>），面积 <span class="math inline">\(z^2y^2(z^4-y^4)=z^2y^2x^4=(zyx^2)^2\)</span> 是平方数，与定理矛盾。</li>
+<li><span class="math inline">\((3/2)(20/3)/2=5\)</span>；<span class="math inline">\(9/4+400/9=1681/36\)</span>。<span class="math inline">\(x=c^2/4=1681/144\)</span>，<span class="math inline">\(y=c(a^2-b^2)/8=\tfrac{41}6\cdot(\tfrac94-\tfrac{400}9)/8=-\tfrac{62279}{1728}\)</span>。</li>
+<li><span class="math inline">\(x^3-x=x(x-1)(x+1)=0\)</span> 给出 <span class="math inline">\(x=0,\pm1\)</span>。它们对应 <span class="math inline">\(c=0\)</span> 或 <span class="math inline">\(a=b\)</span> 等退化情形。</li>
+<li>2.4 节已给出“⇒”；“⇐”：若 <span class="math inline">\(x-N=r^2\)</span>，<span class="math inline">\(x=s^2\)</span>，<span class="math inline">\(x+N=t^2\)</span>，令 <span class="math inline">\(a=t-r\)</span>，<span class="math inline">\(b=t+r\)</span>，<span class="math inline">\(c=2s\)</span>，则 <span class="math inline">\(a^2+b^2=2(r^2+t^2)=4x=c^2\)</span>，面积 <span class="math inline">\(ab/2=(t^2-r^2)/2=N\)</span>。</li>
+</ol>
+<div class="pn"><a href="ch01.html">← 第 1 章 勾股数与单位圆上的有理点</a><span></span><a href="ch03.html">第 3 章 n = 3、Euler 与 Eisenstein 整数 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch02.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章 勾股数与单位圆上的有理点 · 从高中数学到费马大定理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到费马大定理</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 初等方法</div>
+<a class="cur" href="ch01.html"><b>1</b> 勾股数</a>
+<a class="" href="ch02.html"><b>2</b> 无穷递降</a>
+<a class="" href="ch03.html"><b>3</b> n = 3</a>
+<a class="" href="ch04.html"><b>4</b> Kummer</a>
+<div class="sp">第二篇 椭圆曲线</div>
+<a class="" href="ch05.html"><b>5</b> 群律</a>
+<a class="" href="ch06.html"><b>6</b> 模 p 点数</a>
+<a class="" href="ch07.html"><b>7</b> Mazur</a>
+<div class="sp">第三篇 模形式</div>
+<a class="" href="ch08.html"><b>8</b> 模形式</a>
+<a class="" href="ch09.html"><b>9</b> Hecke</a>
+<a class="" href="ch10.html"><b>10</b> 模性定理</a>
+<div class="sp">第四篇 Galois 表示</div>
+<a class="" href="ch11.html"><b>11</b> Frobenius</a>
+<a class="" href="ch12.html"><b>12</b> Galois 表示</a>
+<div class="sp">第五篇 证明</div>
+<a class="" href="ch13.html"><b>13</b> Ribet</a>
+<a class="" href="ch14.html"><b>14</b> R = T</a>
+<a class="" href="ch15.html"><b>15</b> 漏洞与修补</a>
+<a class="" href="ch16.html"><b>16</b> 全证明回放</a>
+<div class="sp">第六篇 机器与证明</div>
+<a class="" href="ch17.html"><b>17</b> Lean 形式化</a>
+<a class="" href="ch18.html"><b>18</b> 对照 GRH</a></aside>
+<main><div class="chhead"><div class="chn">第 1 章</div><h1>勾股数与单位圆上的有理点</h1></div><nav class="ltoc"><a href="#s1-1">1.1 从泥板到 Diophantus</a><a href="#s1-2">1.2 模 4 看平方数</a><a href="#s1-3">1.3 勾股数的完整公式</a><a href="#s1-4">1.4 换个角度：单位圆上的有理点</a><a href="#s1-5">1.5 勾股数长什么样</a><a href="#s1-6">1.6 为什么这个方法对三次方失效</a><a href="#s1-7">1.7 第一次模 <span class="math inline">\(p\)</span> 数点</a><a href="#s1-8">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>求出 <span class="math inline">\(x^2+y^2=z^2\)</span> 的全部正整数解（勾股数），并给出完整证明。</li>
+<li>学会两个贯穿全书的工具：“互素的两数之积是平方，则各自是平方”，以及“模 4 看平方数”。</li>
+<li>把整数解问题翻译成<strong>曲线上的有理点</strong>问题，用“过一个点画直线”求出圆上所有有理点。</li>
+<li>看到同一个方法为什么对三次曲线失效，以及失效的地方如何孕育出椭圆曲线的群律（第 5 章）。</li>
+<li>第一次“模 <span class="math inline">\(p\)</span> 数点”：圆 <span class="math inline">\(x^2+y^2=1\)</span> 在模 <span class="math inline">\(p\)</span> 下恰有 <span class="math inline">\(p\mp1\)</span> 个点。</li>
+</ul>
+<p>前置：高中数学（整除、最大公约数、解析几何中的直线与圆）。</p>
+</div>
+<p>为什么讲费马大定理要先讲 <span class="math inline">\(n=2\)</span>？有三个理由。第一，费马的页边注就写在 Diophantus 讨论 <span class="math inline">\(x^2+y^2=z^2\)</span> 的那一页旁边。第二，<span class="math inline">\(n=4\)</span> 的证明（第 2 章）要直接调用本章的勾股数公式。第三，也是最重要的：本章“把方程看成曲线、在曲线上找有理点”的视角，正是通往 Frey 曲线和 Wiles 证明的入口。</p>
+<h2 id="s1-1">1.1 从泥板到 Diophantus</h2>
+<p>满足 <span class="math inline">\(a^2+b^2=c^2\)</span> 的正整数三元组 <span class="math inline">\((a,b,c)\)</span> 叫<strong>勾股数</strong>（Pythagorean triple）。中国古代有“勾三股四弦五”；更早，约公元前 1800 年的巴比伦泥板 Plimpton 322 上就刻着一列这样的数，其中有 <span class="math inline">\(119^2+120^2=169^2\)</span>，也有 <span class="math inline">\(4601^2+4800^2=6649^2\)</span> 这样大的组合。显然巴比伦人掌握了某种生成规则。</p>
+<p>公元 3 世纪，亚历山大的 Diophantus 在《算术》第二卷第 8 题问：如何把一个给定的平方数拆成两个平方数之和？他的方法今天看来就是 1.4 节的“过一点作直线”。1637 年前后费马在这一题旁边写下了那段著名的页边注。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（本原勾股数）</span></div>
+<p>若勾股数 <span class="math inline">\((a,b,c)\)</span> 满足 <span class="math inline">\(\gcd(a,b,c)=1\)</span>，称它是<strong>本原的</strong>（primitive）。</p>
+</div>
+<p>任何勾股数都是某个本原勾股数的整数倍：设 <span class="math inline">\(d=\gcd(a,b,c)\)</span>，则 <span class="math inline">\((a/d,b/d,c/d)\)</span> 仍是勾股数且本原。所以只需找出全部本原勾股数。</p>
+<div class="box lem"><div class="bl">引理</div>
+<p>本原勾股数 <span class="math inline">\((a,b,c)\)</span> 中，<span class="math inline">\(a,b,c\)</span> 两两互素。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若素数 <span class="math inline">\(q\)</span> 同时整除 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span>，则 <span class="math inline">\(q^2\mid a^2+b^2=c^2\)</span>，所以 <span class="math inline">\(q\mid c^2\)</span>，由素数的性质 <span class="math inline">\(q\mid c\)</span>，与 <span class="math inline">\(\gcd(a,b,c)=1\)</span> 矛盾。若 <span class="math inline">\(q\mid a\)</span> 且 <span class="math inline">\(q\mid c\)</span>，则 <span class="math inline">\(q\mid c^2-a^2=b^2\)</span>，于是 <span class="math inline">\(q\mid b\)</span>，同样矛盾。<span class="math inline">\(b,c\)</span> 同理。</p>
+</div>
+<h2 id="s1-2">1.2 模 4 看平方数</h2>
+<div class="box lem"><div class="bl">引理<span class="bt">（平方数模 4）</span></div>
+<p>任何整数的平方模 4 余 0 或 1：偶数的平方 <span class="math inline">\(\equiv0\)</span>，奇数的平方 <span class="math inline">\(\equiv1\pmod 4\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\((2k)^2=4k^2\)</span>；<span class="math inline">\((2k+1)^2=4k^2+4k+1\)</span>。</p>
+</div>
+<p>现在设 <span class="math inline">\((a,b,c)\)</span> 本原。<span class="math inline">\(a,b\)</span> 互素，不能都是偶数。如果都是奇数，<span class="math inline">\(a^2+b^2\equiv1+1=2\pmod4\)</span>，但 <span class="math inline">\(c^2\)</span> 模 4 只能是 0 或 1，矛盾。所以：</p>
+<div class="box cor"><div class="bl">推论</div>
+<p>本原勾股数中 <span class="math inline">\(a,b\)</span> 恰好一奇一偶，<span class="math inline">\(c\)</span> 是奇数。</p>
+</div>
+<p>以后我们约定 <span class="math inline">\(a\)</span> 奇、<span class="math inline">\(b\)</span> 偶。这一步看似平凡，却展示了一个基本手法：<strong>整数等式在模 <span class="math inline">\(m\)</span> 下仍然成立，于是可以用有限的计算排除可能性。</strong>第 0 章揭穿《辛普森一家》的“反例”用的就是它；第 6 章的“模 <span class="math inline">\(p\)</span> 约化”是它的高级版本。</p>
+<h2 id="s1-3">1.3 勾股数的完整公式</h2>
+<p>关键引理来自算术基本定理（每个正整数唯一地分解为素数的乘积）：</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（互素之积为平方）</span></div>
+<p>设 <span class="math inline">\(u,v\)</span> 是互素的正整数，且 <span class="math inline">\(uv\)</span> 是完全平方数，则 <span class="math inline">\(u\)</span> 和 <span class="math inline">\(v\)</span> 都是完全平方数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>把 <span class="math inline">\(uv=w^2\)</span> 写成素数分解。<span class="math inline">\(w^2\)</span> 中每个素数的指数都是偶数。因为 <span class="math inline">\(u,v\)</span> 互素，每个素数 <span class="math inline">\(q\)</span> 要么只出现在 <span class="math inline">\(u\)</span> 中，要么只出现在 <span class="math inline">\(v\)</span> 中；于是 <span class="math inline">\(q\)</span> 在 <span class="math inline">\(u\)</span>（或 <span class="math inline">\(v\)</span>）中的指数就等于它在 <span class="math inline">\(w^2\)</span> 中的指数，是偶数。所有指数都是偶数的数是平方数。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>这个引理<strong>依赖唯一分解</strong>。第 4 章我们会看到，在某些更大的数系里唯一分解失败，这个引理也随之失败。1847 年 Lamé 的“一般证明”就栽在这里。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（勾股数公式）</span></div>
+<p>全部本原勾股数（<span class="math inline">\(a\)</span> 奇、<span class="math inline">\(b\)</span> 偶）由 <span class="math display">\[a=m^2-n^2,\qquad b=2mn,\qquad c=m^2+n^2\]</span> 给出，其中 <span class="math inline">\(m&gt;n&gt;0\)</span> 是互素的整数，且一奇一偶。不同的 <span class="math inline">\((m,n)\)</span> 给出不同的三元组。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong>这些确实是本原勾股数。</strong> 直接展开：<span class="math inline">\((m^2-n^2)^2+(2mn)^2=m^4-2m^2n^2+n^4+4m^2n^2=(m^2+n^2)^2\)</span>。若素数 <span class="math inline">\(q\)</span> 整除 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(c\)</span>，则 <span class="math inline">\(q\mid c+a=2m^2\)</span>，<span class="math inline">\(q\mid c-a=2n^2\)</span>。由于 <span class="math inline">\(m,n\)</span> 一奇一偶，<span class="math inline">\(c\)</span> 是奇数，所以 <span class="math inline">\(q\neq2\)</span>，于是 <span class="math inline">\(q\mid m^2\)</span> 且 <span class="math inline">\(q\mid n^2\)</span>，即 <span class="math inline">\(q\mid m,n\)</span>，与互素矛盾。</p>
+<p><strong>每个本原勾股数都是这种形式。</strong> 把方程改写成 <span class="math display">\[b^2=c^2-a^2=(c-a)(c+a).\]</span> <span class="math inline">\(a,c\)</span> 都是奇数，所以 <span class="math inline">\(c\pm a\)</span> 都是偶数。令 <span class="math display">\[u=\frac{c+a}{2},\qquad v=\frac{c-a}{2},\qquad\text{则}\qquad \Big(\frac b2\Big)^2=uv.\]</span> <span class="math inline">\(u,v\)</span> 互素：若 <span class="math inline">\(q\mid u\)</span> 且 <span class="math inline">\(q\mid v\)</span>，则 <span class="math inline">\(q\mid u+v=c\)</span> 且 <span class="math inline">\(q\mid u-v=a\)</span>，与 <span class="math inline">\(\gcd(a,c)=1\)</span> 矛盾。由上面的引理，<span class="math inline">\(u=m^2\)</span>，<span class="math inline">\(v=n^2\)</span>，<span class="math inline">\(m,n\)</span> 是正整数，且互素。于是 <span class="math inline">\(c=u+v=m^2+n^2\)</span>，<span class="math inline">\(a=u-v=m^2-n^2\)</span>，<span class="math inline">\(b=2mn\)</span>。<span class="math inline">\(a&gt;0\)</span> 给出 <span class="math inline">\(m&gt;n\)</span>；<span class="math inline">\(c\)</span> 奇给出 <span class="math inline">\(m,n\)</span> 一奇一偶。</p>
+<p><strong>唯一性。</strong> 由 <span class="math inline">\((a,c)\)</span> 可以反解出 <span class="math inline">\(m^2=(c+a)/2\)</span>，<span class="math inline">\(n^2=(c-a)/2\)</span>，所以不同的 <span class="math inline">\((m,n)\)</span> 给出不同的 <span class="math inline">\((a,c)\)</span>。</p>
+</div>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\((m,n)\)</span></th>
+<th><span class="math inline">\((2,1)\)</span></th>
+<th><span class="math inline">\((3,2)\)</span></th>
+<th><span class="math inline">\((4,1)\)</span></th>
+<th><span class="math inline">\((4,3)\)</span></th>
+<th><span class="math inline">\((5,2)\)</span></th>
+<th><span class="math inline">\((5,4)\)</span></th>
+<th><span class="math inline">\((6,1)\)</span></th>
+<th><span class="math inline">\((6,5)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(a\)</span></td>
+<td>3</td>
+<td>5</td>
+<td>15</td>
+<td>7</td>
+<td>21</td>
+<td>9</td>
+<td>35</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b\)</span></td>
+<td>4</td>
+<td>12</td>
+<td>8</td>
+<td>24</td>
+<td>20</td>
+<td>40</td>
+<td>12</td>
+<td>60</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(c\)</span></td>
+<td>5</td>
+<td>13</td>
+<td>17</td>
+<td>25</td>
+<td>29</td>
+<td>41</td>
+<td>37</td>
+<td>61</td>
+</tr>
+</tbody>
+</table>
+<p>表 1.1　由 <span class="math inline">\((m,n)\)</span> 生成的本原勾股数。<span class="math inline">\(c&lt;100\)</span> 的本原勾股数一共 16 组。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（Plimpton 322）</span></div>
+<p><span class="math inline">\(119^2+120^2=169^2\)</span>：<span class="math inline">\(b=120=2mn\)</span>，<span class="math inline">\(c=169=m^2+n^2\)</span>，<span class="math inline">\(a=119=m^2-n^2\)</span>。由 <span class="math inline">\(m^2=(169+119)/2=144\)</span>，<span class="math inline">\(n^2=(169-119)/2=25\)</span> 得 <span class="math inline">\((m,n)=(12,5)\)</span>。</p>
+</div>
+<h2 id="s1-4">1.4 换个角度：单位圆上的有理点</h2>
+<p>把 <span class="math inline">\(a^2+b^2=c^2\)</span> 两边除以 <span class="math inline">\(c^2\)</span>，令 <span class="math inline">\(x=a/c\)</span>，<span class="math inline">\(y=b/c\)</span>： <span class="math display">\[x^2+y^2=1.\]</span> 本原勾股数（不计正负和顺序）和<strong>单位圆上坐标都是有理数的点</strong>（有理点，rational point）一一对应。这样，一个数论问题就变成了一个几何问题：<strong>单位圆上有哪些有理点？</strong></p>
+<p>我们已经认识一个有理点：<span class="math inline">\(P_0=(-1,0)\)</span>。过 <span class="math inline">\(P_0\)</span> 作一条斜率为 <span class="math inline">\(t\)</span> 的直线 <span class="math inline">\(y=t(x+1)\)</span>。它和圆交于 <span class="math inline">\(P_0\)</span> 和另一个点 <span class="math inline">\(P_t\)</span>。代入： <span class="math display">\[x^2+t^2(x+1)^2=1\iff (1+t^2)x^2+2t^2x+(t^2-1)=0.\]</span> 这个二次方程的一个根是 <span class="math inline">\(x=-1\)</span>。由 Vieta 定理两根之积为 <span class="math inline">\((t^2-1)/(1+t^2)\)</span>，所以另一个根是 <span class="math display">\[x=\frac{1-t^2}{1+t^2},\qquad y=t(x+1)=\frac{2t}{1+t^2}.\]</span></p>
+<div class="box thm"><div class="bl">定理<span class="bt">（圆的有理参数化）</span></div>
+<p>单位圆上除 <span class="math inline">\((-1,0)\)</span> 以外的有理点，恰好是 <span class="math display">\[\left(\frac{1-t^2}{1+t^2},\ \frac{2t}{1+t^2}\right),\qquad t\in\Q.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(t\)</span> 有理，上式显然是有理数。反之，若 <span class="math inline">\(P=(x,y)\neq(-1,0)\)</span> 是有理点，则 <span class="math inline">\(x\neq-1\)</span>（否则 <span class="math inline">\(y=0\)</span>），直线 <span class="math inline">\(P_0P\)</span> 的斜率 <span class="math inline">\(t=y/(x+1)\)</span> 是有理数，而 <span class="math inline">\(P\)</span> 就是这条直线与圆的第二个交点。</p>
+</div>
+<p><strong>关键之处在于“第二个交点自动是有理的”</strong>：直线和圆的方程都是有理系数，联立后的二次方程有一个有理根 <span class="math inline">\(-1\)</span>，另一个根等于“两根之和减去 <span class="math inline">\(-1\)</span>”，也是有理数。</p>
+<p>令 <span class="math inline">\(t=n/m\)</span>（既约），代入得 <span class="math display">\[x=\frac{m^2-n^2}{m^2+n^2},\qquad y=\frac{2mn}{m^2+n^2},\]</span> 这正是 1.3 节的公式！几何和代数给出了同一个答案。</p>
+<figure>
+<svg viewBox="0 0 400 300" font-family="sans-serif" font-size="12">
+<line x1="20" y1="150" x2="380" y2="150" stroke="#bbb"/><line x1="200" y1="20" x2="200" y2="290" stroke="#bbb"/> <circle cx="200" cy="150" r="110" fill="none" stroke="#1f2328" stroke-width="1.5"/> <line x1="60" y1="190" x2="370" y2="20" stroke="#c2620c" stroke-width="1.5"/> <circle cx="90" cy="150" r="4" fill="#1d4ed8"/><text x="58" y="168">P₀(−1,0)</text> <circle cx="266" cy="62" r="4" fill="#8a3b12"/><text x="274" y="58">P = (3/5, 4/5)</text> <text x="300" y="100" fill="#c2620c">斜率 t = 1/2</text>
+</svg>
+<figcaption>
+图 1.1　过 <span class="math inline">\((-1,0)\)</span> 斜率为 <span class="math inline">\(t=1/2\)</span> 的直线交单位圆于 <span class="math inline">\((3/5,4/5)\)</span>，对应勾股数 <span class="math inline">\((3,4,5)\)</span>。
+</figcaption>
+</figure>
+<div class="widget" data-wid="ch01-circle"><div class="wcap">交互演示：拖动斜率 t = n/m，看直线与单位圆的第二个交点和它对应的勾股数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<div class="box intuition"><div class="bl">直觉<span class="bt">（和万能公式的关系）</span></div>
+<p>令 <span class="math inline">\(t=\tan(\theta/2)\)</span>，则 <span class="math inline">\(\cos\theta=\dfrac{1-t^2}{1+t^2}\)</span>，<span class="math inline">\(\sin\theta=\dfrac{2t}{1+t^2}\)</span>。这就是高中三角里的“万能公式”。几何上，圆心角 <span class="math inline">\(\theta\)</span> 对应的圆周角是 <span class="math inline">\(\theta/2\)</span>，所以从 <span class="math inline">\((-1,0)\)</span> 看去，点 <span class="math inline">\(P\)</span> 的方向角恰好是 <span class="math inline">\(\theta/2\)</span>。</p>
+</div>
+<h2 id="s1-5">1.5 勾股数长什么样</h2>
+<p>把所有本原勾股数 <span class="math inline">\((a,b)\)</span> 画在平面上（<span class="math inline">\(c\le N\)</span>），会看到它们排在一族族抛物线上：固定 <span class="math inline">\(n\)</span>，让 <span class="math inline">\(m\)</span> 变化，点 <span class="math inline">\((m^2-n^2,2mn)\)</span> 满足 <span class="math inline">\(a=\dfrac{b^2}{4n^2}-n^2\)</span>，是一条抛物线。</p>
+<div class="widget" data-wid="ch01-scatter"><div class="wcap">交互演示：本原勾股数的分布：调节上限 N，并高亮固定 n 的一条抛物线<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p><span class="math inline">\(c\le N\)</span> 的本原勾股数大约有 <span class="math inline">\(N/(2\pi)\)</span> 个（Lehmer, 1900）。也就是说，勾股数不但无穷多，还相当“密”。和下一章对比：<span class="math inline">\(x^4+y^4=z^4\)</span> 一个都没有。</p>
+<h2 id="s1-6">1.6 为什么这个方法对三次方失效</h2>
+<p>试着对 <span class="math inline">\(x^3+y^3=1\)</span> 照搬：它上面有有理点 <span class="math inline">\((1,0)\)</span> 和 <span class="math inline">\((0,1)\)</span>。过 <span class="math inline">\((1,0)\)</span> 作斜率为 <span class="math inline">\(t\)</span> 的直线 <span class="math inline">\(y=t(x-1)\)</span>，代入得到一个关于 <span class="math inline">\(x\)</span> 的<strong>三次</strong>方程。它有一个已知根 <span class="math inline">\(x=1\)</span>，于是剩下的两个根满足一个二次方程，它们一般是共轭的无理数。<strong>“第二个交点自动有理”这个魔法消失了。</strong></p>
+<p>但三次曲线也有自己的魔法：如果直线经过曲线上的<strong>两个</strong>有理点，那么第三个交点就自动是有理的（三根之和是有理数，减去两个有理根，剩下的也是有理数）。从两个点得到第三个点，这就是“弦切法”。Newton 已经注意到它，Poincaré 把它整理成一个群运算，第 5 章会详细讲。对 <span class="math inline">\(x^3+y^3=1\)</span>，弦切法从 <span class="math inline">\((1,0)\)</span> 和 <span class="math inline">\((0,1)\)</span> 出发却兜不出新的点：这条曲线上的有理点只有这两个（以及一个“无穷远点”），这恰好就是 <span class="math inline">\(n=3\)</span> 的费马大定理（第 3 章）。</p>
+<div class="box rem"><div class="bl">注<span class="bt">（曲线的“亏格”）</span></div>
+<p>数学家把代数曲线按一个叫<strong>亏格</strong>（genus）的整数分类。光滑平面曲线的次数为 <span class="math inline">\(d\)</span> 时，亏格 <span class="math inline">\(g=(d-1)(d-2)/2\)</span>：</p>
+<ul>
+<li><span class="math inline">\(g=0\)</span>（直线、圆锥曲线）：只要有一个有理点，就有无穷多个，而且可以像 1.4 节那样全部写出来。</li>
+<li><span class="math inline">\(g=1\)</span>（光滑三次曲线，即椭圆曲线）：有理点构成一个有限生成的群（Mordell 定理，第 7 章），可能有限，也可能无限。</li>
+<li><span class="math inline">\(g\ge2\)</span>：有理点只有有限多个（Faltings 定理，1983）。</li>
+</ul>
+<p>费马曲线 <span class="math inline">\(x^n+y^n=1\)</span> 的次数是 <span class="math inline">\(n\)</span>，亏格 <span class="math inline">\((n-1)(n-2)/2\)</span>。<span class="math inline">\(n=2\)</span> 时 <span class="math inline">\(g=0\)</span>，<span class="math inline">\(n=3\)</span> 时 <span class="math inline">\(g=1\)</span>，<span class="math inline">\(n\ge4\)</span> 时 <span class="math inline">\(g\ge3\)</span>。所以 Faltings 定理告诉我们：每个 <span class="math inline">\(n\ge4\)</span> 的费马方程只有<strong>有限多组</strong>本原解。但“有限多”离“零个”还很远，这正是费马大定理的难处。</p>
+</div>
+<h2 id="s1-7">1.7 第一次模 <span class="math inline">\(p\)</span> 数点</h2>
+<p>最后，换一个世界：不在有理数里，而在<strong>模 <span class="math inline">\(p\)</span> 的剩余类</strong>里找圆上的点。设 <span class="math inline">\(p\)</span> 是奇素数，问 <span class="math display">\[x^2+y^2\equiv1\pmod p\]</span> 有多少组解 <span class="math inline">\((x,y)\)</span>，<span class="math inline">\(0\le x,y&lt;p\)</span>？</p>
+<p>1.4 节的方法原封不动地适用！过 <span class="math inline">\(P_0=(-1,0)\)</span> 作“斜率”为 <span class="math inline">\(t\)</span> 的直线（<span class="math inline">\(t\in\{0,1,\dots,p-1\}\)</span>），第二个交点是 <span class="math inline">\(\big((1-t^2)/(1+t^2),\,2t/(1+t^2)\big)\)</span>，只要分母 <span class="math inline">\(1+t^2\not\equiv0\)</span>。每个不是 <span class="math inline">\(P_0\)</span> 的点恰好对应一个 <span class="math inline">\(t\)</span>。所以 <span class="math display">\[\#\{(x,y)\} = 1 + \#\{t:\ 1+t^2\not\equiv0\pmod p\}.\]</span> 方程 <span class="math inline">\(t^2\equiv-1\pmod p\)</span> 在 <span class="math inline">\(p\equiv1\pmod4\)</span> 时有 2 个解，在 <span class="math inline">\(p\equiv3\pmod4\)</span> 时没有解（这是二次剩余的基本事实，见《从高中数学到 GRH》第 7 章）。于是：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（圆在模 p 下的点数）</span></div>
+<p>对奇素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(x^2+y^2\equiv1\pmod p\)</span> 的解数为 <span class="math display">\[\begin{cases}p-1, &amp; p\equiv1\pmod4,\\ p+1, &amp; p\equiv3\pmod4.\end{cases}\]</span></p>
+</div>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>点数</td>
+<td>4</td>
+<td>4</td>
+<td>8</td>
+<td>12</td>
+<td>12</td>
+<td>16</td>
+<td>20</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p-\)</span>点数</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>表 1.2　模 <span class="math inline">\(p\)</span> 下圆上的点数（已用计算机逐一验证）。</p>
+<div class="widget" data-wid="ch01-modp"><div class="wcap">交互演示：模 p 的“圆”：在 p×p 的格子里标出 x²+y²≡1 的点，数一数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>注意最后一行：“<span class="math inline">\(p\)</span> 减去点数”只取 <span class="math inline">\(\pm1\)</span>，而且它的规律由 <span class="math inline">\(p\)</span> 模 4 决定。这个看似简单的现象将在第 6 章变成本书的主角：对椭圆曲线 <span class="math inline">\(E\)</span>，令 <span class="math display">\[a_p=p+1-\#E(\F_p)\quad(\text{约定把无穷远点也数进去}),\]</span> 这串整数 <span class="math inline">\(a_2,a_3,a_5,a_7,\dots\)</span> 的规律可就没那么简单了。模性定理（第 10 章）说的是：<span class="math inline">\(a_p\)</span> 的规律恰好由一个模形式控制。对圆来说，“<span class="math inline">\(p-\)</span>点数”由一个模 4 的特征 <span class="math inline">\(\chi_{-4}(p)\)</span> 控制；对椭圆曲线，控制它的是模形式。从这个角度看，<strong>模性定理是二次互反律的远房后代</strong>。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（对接证明）</span></div>
+<ul>
+<li>【标准】“互素之积为平方 ⇒ 各自为平方”是第 2 章 <span class="math inline">\(n=4\)</span> 的核心工具，也是第 3、4 章推广到更大数系时要面对的问题。</li>
+<li>【标准】“过已知有理点作直线”的思路在第 5 章发展为椭圆曲线的群律。Frey 曲线（第 13 章）是一条椭圆曲线，整个现代证明都在研究它。</li>
+<li>【标准】“模 <span class="math inline">\(p\)</span> 数点”在第 6 章定义 <span class="math inline">\(a_p\)</span>，第 10 章与模形式的系数比较，第 12 章解释为 Frobenius 的迹。</li>
+<li>【标准】与 GRH 教程的重叠：模 4 的特征 <span class="math inline">\(\chi_{-4}\)</span> 就是姊妹教程第 7 章的 Kronecker 符号 <span class="math inline">\((-4/p)\)</span>，也是最简单的 Dirichlet 特征（第 12–13 章）。</li>
+</ul>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>本原勾股数 <span class="math inline">\(=(m^2-n^2,\,2mn,\,m^2+n^2)\)</span>，<span class="math inline">\(m&gt;n\)</span> 互素、一奇一偶。证明用到“模 4”与“互素之积为平方”。</li>
+<li>勾股数 ↔︎ 单位圆上的有理点；过 <span class="math inline">\((-1,0)\)</span> 的有理斜率直线扫出全部有理点。</li>
+<li>对三次曲线，一条线上已知两个有理点才能得到第三个，这引出弦切法与椭圆曲线。</li>
+<li>亏格 0、1、≥2 的曲线有理点的行为截然不同；Faltings 定理只给出“有限”。</li>
+<li>模 <span class="math inline">\(p\)</span> 下圆上的点数 <span class="math inline">\(=p-\chi_{-4}(p)\)</span>；椭圆曲线对应的偏差 <span class="math inline">\(a_p\)</span> 是全书主角。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>用公式列出 <span class="math inline">\(c&lt;100\)</span> 的全部 16 组本原勾股数，并与表 1.1 核对。</li>
+<li>证明：任何勾股数中，<span class="math inline">\(a,b\)</span> 至少有一个被 3 整除，至少有一个被 4 整除，<span class="math inline">\(a,b,c\)</span> 中至少有一个被 5 整除。（提示：平方数模 3、模 8、模 5。）</li>
+<li>证明：勾股三角形的面积 <span class="math inline">\(ab/2\)</span> 总是 6 的倍数。</li>
+<li>用 1.4 节的方法求双曲线 <span class="math inline">\(x^2-2y^2=1\)</span> 上的全部有理点。</li>
+<li>证明：圆 <span class="math inline">\(x^2+y^2=3\)</span> 上没有有理点。（提示：化成整数方程 <span class="math inline">\(a^2+b^2=3c^2\)</span>，看模 3 或模 4。）</li>
+<li>计算 <span class="math inline">\(x^2+y^2\equiv1\pmod{29}\)</span> 的点数，并与定理核对。</li>
+<li>★ 证明 Lehmer 结论的弱形式：<span class="math inline">\(c\le N\)</span> 的本原勾股数个数不超过 <span class="math inline">\(N\)</span>。</li>
+<li>★ 求 <span class="math inline">\(x^3+y^3\equiv1\pmod 7\)</span> 的全部解，数一数有多少个。和 <span class="math inline">\(p+1=8\)</span> 比较。</li>
+</ol>
+</div>
+<h2 id="s1-8">习题提示与答案</h2>
+<ol type="1">
+<li>见 1.5 节的演示，或直接枚举 <span class="math inline">\(m\le9\)</span>。</li>
+<li>平方模 3 为 0 或 1，若 <span class="math inline">\(a,b\)</span> 都不被 3 整除，则 <span class="math inline">\(a^2+b^2\equiv2\)</span>，不是平方。模 8 时奇数平方 <span class="math inline">\(\equiv1\)</span>；用本原公式 <span class="math inline">\(b=2mn\)</span>，<span class="math inline">\(m,n\)</span> 一奇一偶，<span class="math inline">\(4\mid b\)</span>。模 5 平方为 0、1、4，若 <span class="math inline">\(a,b\)</span> 都不被 5 整除，则 <span class="math inline">\(a^2+b^2\in\{2,0,3\}\pmod 5\)</span>，若为 0 则 <span class="math inline">\(5\mid c\)</span>，否则不是平方。</li>
+<li>由第 2 题，<span class="math inline">\(ab\)</span> 被 3 和 4 整除，所以 <span class="math inline">\(ab/2\)</span> 被 6 整除。</li>
+<li>过 <span class="math inline">\((1,0)\)</span> 作 <span class="math inline">\(y=t(x-1)\)</span>：<span class="math inline">\(x=\dfrac{2t^2+1}{2t^2-1}\)</span>，<span class="math inline">\(y=\dfrac{2t}{2t^2-1}\)</span>（<span class="math inline">\(t\in\Q\)</span>），外加 <span class="math inline">\((1,0)\)</span> 本身。</li>
+<li>若 <span class="math inline">\(a^2+b^2=3c^2\)</span> 有非零整数解，取 <span class="math inline">\(\gcd=1\)</span> 的一组。模 3：平方为 0 或 1，<span class="math inline">\(a^2+b^2\equiv0\)</span> 迫使 <span class="math inline">\(3\mid a,b\)</span>，于是 <span class="math inline">\(9\mid3c^2\)</span>，<span class="math inline">\(3\mid c\)</span>，矛盾。</li>
+<li><span class="math inline">\(29\equiv1\pmod4\)</span>，点数 28。</li>
+<li>每组本原勾股数由一对 <span class="math inline">\(m&gt;n\ge1\)</span> 且 <span class="math inline">\(m^2+n^2\le N\)</span> 决定，这样的对数不超过 <span class="math inline">\(\pi N/8&lt;N\)</span>。</li>
+<li>模 7 的非零立方只有 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(6\equiv-1\)</span>（<span class="math inline">\(1^3,2^3,4^3\equiv1\)</span>；<span class="math inline">\(3^3,5^3,6^3\equiv6\)</span>）。两个都非零时 <span class="math inline">\(x^3+y^3\in\{2,0,5\}\)</span>，都不是 1，所以必有一个为 0：<span class="math inline">\(x=0\)</span>，<span class="math inline">\(y\in\{1,2,4\}\)</span>，或 <span class="math inline">\(y=0\)</span>，<span class="math inline">\(x\in\{1,2,4\}\)</span>，共 6 个解。射影闭包里还有 3 个无穷远点（方向 <span class="math inline">\(y\equiv3x,5x,6x\)</span>，即 <span class="math inline">\(y^3\equiv-x^3\)</span>），总数 9，所以“<span class="math inline">\(p+1-\)</span>点数”<span class="math inline">\(=8-9=-1\)</span>。这条曲线（亏格 1）在第 5 章会被变换成一条椭圆曲线。</li>
+</ol>
+<div class="pn"><a href="ch00.html">← 导言 导言：一个页边空白里的猜想与 358 年</a><span></span><a href="ch02.html">第 2 章 无穷递降：n = 4 与费马自己的证明 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>

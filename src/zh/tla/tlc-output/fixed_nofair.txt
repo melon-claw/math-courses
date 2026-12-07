@@ -1,0 +1,43 @@
+Error: Temporal property EventuallyBalanced was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ alice = 10
+/\ bob = 0
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Check", "Check", "Check">>
+
+State 2: <Check(1)>
+/\ alice = 9
+/\ bob = 0
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Deposit", "Check", "Check">>
+
+State 3: <Check(2)>
+/\ alice = 8
+/\ bob = 0
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Deposit", "Deposit", "Check">>
+
+State 4: <Deposit(2)>
+/\ alice = 8
+/\ bob = 1
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Deposit", "Done", "Check">>
+
+State 5: <Check(3)>
+/\ alice = 7
+/\ bob = 1
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Deposit", "Done", "Deposit">>
+
+State 6: <Deposit(3)>
+/\ alice = 7
+/\ bob = 2
+/\ amount = <<1, 1, 1>>
+/\ pc = <<"Deposit", "Done", "Done">>
+
+State 7: Stuttering
+48053 states generated, 25763 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 7.

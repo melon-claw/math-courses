@@ -1,0 +1,759 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章 数学语言：集合、函数、量词与证明 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="cur" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 1 章</div><h1>数学语言：集合、函数、量词与证明</h1></div><nav class="ltoc"><a href="#s1-1">1.1 集合与记号</a><a href="#s1-7">1.2 函数与映射</a><a href="#s1-14">1.3 命题与逻辑</a><a href="#s1-19">1.4 量词</a><a href="#s1-25">1.5 证明方法</a><a href="#s1-31">1.6 求和号与乘积号</a><a href="#s1-37">1.7 取整、绝对值、max/min 与正部</a><a href="#s1-41">1.8 等价关系与等价类</a><a href="#s1-45">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>会读写集合记号（<span class="math inline">\(\in\)</span>、<span class="math inline">\(\subseteq\)</span>、并、交、差、补、笛卡尔积），知道数系 <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span> 和区间的写法。</li>
+<li>理解函数的定义域、值域、单射、满射、双射、复合与反函数，并把数列、Dirichlet 特征都看成函数。</li>
+<li>能把“对任意 <span class="math inline">\(\varepsilon&gt;0\)</span> 存在 <span class="math inline">\(N\)</span> ……”这类带量词的句子正确地否定，明白量词顺序为什么不能随便交换。</li>
+<li>掌握四种基本证明方法：直接证明、反证法、数学归纳法（含强归纳）、构造性证明。</li>
+<li>熟练使用 <span class="math inline">\(\sum\)</span>、<span class="math inline">\(\prod\)</span>、取整 <span class="math inline">\(\lfloor x\rfloor\)</span>、正部 <span class="math inline">\((y)_+\)</span>，尤其是“交换求和次序”这一招；理解等价关系与等价类。</li>
+</ol>
+<p>前置：高中数学即可。本章不依赖其他章节。</p>
+</div>
+<p>翻开 GRH 证明的任何一页，你看到的不是“很难的数学”，而是“很密的数学语言”。比如证明的出发点可以这样写：</p>
+<blockquote>
+<p>对<strong>每一个</strong> Dirichlet 特征 <span class="math inline">\(\chi\)</span>，在区域 <span class="math inline">\(\{s\in\C : \operatorname{Re} s&gt;1/2\}\)</span> 中<strong>不存在</strong> <span class="math inline">\(s\)</span> 使 <span class="math inline">\(L(s,\chi)=0\)</span>。</p>
+</blockquote>
+<p>这一句里就有集合记号（花括号那个区域）、函数（<span class="math inline">\(\chi\)</span> 是一个从整数到复数的函数，<span class="math inline">\(L(\cdot,\chi)\)</span> 是另一个函数）、两个量词（“每一个”和“不存在”）。证明的中段要估计一个加权素数和，处理这类和离不开 <span class="math inline">\(\sum_{n\le x}\)</span>、<span class="math inline">\(\sum_{d\mid n}\)</span> 和交换求和次序；用到的 Legendre 公式 <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span> 里有取整函数；那个关键的单侧上界“对每个足够小的 <span class="math inline">\(\varepsilon&gt;0\)</span>，对所有充分大的 <span class="math inline">\(x\)</span> 都有 <span class="math inline">\(R(x)\le C x^{-1/2+6\varepsilon}\)</span>（<span class="math inline">\(C\)</span> 是不依赖 <span class="math inline">\(x\)</span> 的常数）”是一串量词的嵌套，量词顺序一换意思就全变了。</p>
+<p>所以第一章不讲新的“数学对象”，而是把这套语言讲清楚、练熟。它像学外语时的语法课：枯燥一点，但后面每一章都靠它。好消息是这套语法很小，规则也很少，大部分你在高中已经见过，只是没被要求用得这么严格。</p>
+<h2 id="s1-1">1.1 集合与记号</h2>
+<h3 id="s1-2">什么是集合</h3>
+<p><strong>集合</strong>（set）就是把一些东西放在一起看成一个整体，这些东西叫它的<strong>元素</strong>（element）。我们不追究“东西”的哲学含义，只要求对任何一个对象，能说清它“在”还是“不在”这个集合里。</p>
+<p>记号 <span class="math inline">\(a\in A\)</span> 读作“<span class="math inline">\(a\)</span> 属于 <span class="math inline">\(A\)</span>”，<span class="math inline">\(a\notin A\)</span> 读作“<span class="math inline">\(a\)</span> 不属于 <span class="math inline">\(A\)</span>”。写出一个集合有两种方式：</p>
+<ul>
+<li><strong>列举法</strong>：<span class="math inline">\(\{2,3,5,7\}\)</span>。元素的顺序和重复都不算数，<span class="math inline">\(\{3,2,2,5,7\}\)</span> 和它是同一个集合。</li>
+<li><strong>描述法</strong>：<span class="math inline">\(\{x : x \text{ 满足某条件}\}\)</span>，读作“所有满足某条件的 <span class="math inline">\(x\)</span> 组成的集合”。冒号也常写成竖线 <span class="math inline">\(\{x\mid \cdots\}\)</span>。例如 <span class="math inline">\(\{n\in\Z : n^2&lt;10\}=\{-3,-2,-1,0,1,2,3\}\)</span>。</li>
+</ul>
+<p>不含任何元素的集合叫<strong>空集</strong>（empty set），记作 <span class="math inline">\(\varnothing\)</span>。</p>
+<h3 id="s1-3">子集、并、交、差、补</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（子集与相等）</span></div>
+<p>若 <span class="math inline">\(A\)</span> 的每个元素都是 <span class="math inline">\(B\)</span> 的元素，就说 <span class="math inline">\(A\)</span> 是 <span class="math inline">\(B\)</span> 的<strong>子集</strong>（subset），记作 <span class="math inline">\(A\subseteq B\)</span>。若 <span class="math inline">\(A\subseteq B\)</span> 且 <span class="math inline">\(B\subseteq A\)</span>，则 <span class="math inline">\(A=B\)</span>。若 <span class="math inline">\(A\subseteq B\)</span> 但 <span class="math inline">\(A\ne B\)</span>，称 <span class="math inline">\(A\)</span> 是 <span class="math inline">\(B\)</span> 的<strong>真子集</strong>，记作 <span class="math inline">\(A\subsetneq B\)</span>。</p>
+</div>
+<p>“证明两个集合相等”几乎总是按定义拆成两步：先证 <span class="math inline">\(A\subseteq B\)</span>（任取 <span class="math inline">\(a\in A\)</span>，推出 <span class="math inline">\(a\in B\)</span>），再证 <span class="math inline">\(B\subseteq A\)</span>。这个套路以后会反复出现。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>有些书用 <span class="math inline">\(A\subset B\)</span> 表示子集（允许相等），有些书用它表示真子集。本书用 <span class="math inline">\(\subseteq\)</span> 表示子集，用 <span class="math inline">\(\subsetneq\)</span> 强调真子集；写数系包含链 <span class="math inline">\(\N\subset\Z\subset\cdots\)</span> 时用 <span class="math inline">\(\subset\)</span>，此时既是子集也是真子集，不会引起误会。</p>
+</div>
+<div class="box def"><div class="bl">定义<span class="bt">（集合运算）</span></div>
+<p>设 <span class="math inline">\(A,B\)</span> 都是某个“全集” <span class="math inline">\(U\)</span> 的子集。</p>
+<ul>
+<li><strong>并</strong>（union）：<span class="math inline">\(A\cup B=\{x : x\in A \text{ 或 } x\in B\}\)</span>；</li>
+<li><strong>交</strong>（intersection）：<span class="math inline">\(A\cap B=\{x : x\in A \text{ 且 } x\in B\}\)</span>；</li>
+<li><strong>差</strong>（difference）：<span class="math inline">\(A\setminus B=\{x : x\in A \text{ 且 } x\notin B\}\)</span>；</li>
+<li><strong>补</strong>（complement）：<span class="math inline">\(A^c=U\setminus A\)</span>。</li>
+</ul>
+</div>
+<p>注意数学里的“或”是<strong>可兼的</strong>：<span class="math inline">\(x\)</span> 同时在 <span class="math inline">\(A\)</span> 和 <span class="math inline">\(B\)</span> 里，也算 <span class="math inline">\(x\in A\cup B\)</span>。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>取 <span class="math inline">\(U=\{1,2,\dots,10\}\)</span>，<span class="math inline">\(A=\{n\in U: n \text{ 是偶数}\}=\{2,4,6,8,10\}\)</span>，<span class="math inline">\(B=\{n\in U : n \text{ 是素数}\}=\{2,3,5,7\}\)</span>。那么 <span class="math inline">\(A\cup B=\{2,3,4,5,6,7,8,10\}\)</span>，<span class="math inline">\(A\cap B=\{2\}\)</span>，<span class="math inline">\(A\setminus B=\{4,6,8,10\}\)</span>，<span class="math inline">\(B\setminus A=\{3,5,7\}\)</span>，<span class="math inline">\((A\cup B)^c=\{1,9\}\)</span>。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（De Morgan 律）</span></div>
+<p><span class="math inline">\((A\cup B)^c=A^c\cap B^c\)</span>，<span class="math inline">\((A\cap B)^c=A^c\cup B^c\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>只证第一个。任取 <span class="math inline">\(x\in(A\cup B)^c\)</span>，即 <span class="math inline">\(x\notin A\cup B\)</span>，于是“<span class="math inline">\(x\in A\)</span> 或 <span class="math inline">\(x\in B\)</span>”不成立，也就是 <span class="math inline">\(x\notin A\)</span> 且 <span class="math inline">\(x\notin B\)</span>，即 <span class="math inline">\(x\in A^c\cap B^c\)</span>。这证明了 <span class="math inline">\((A\cup B)^c\subseteq A^c\cap B^c\)</span>。上面每一步都可以倒过来走，所以反向包含也成立。第二个同理。在上例中可以核对：<span class="math inline">\(A^c\cap B^c=\{1,3,5,7,9\}\cap\{1,4,6,8,9,10\}=\{1,9\}\)</span>。</p>
+</div>
+<p>De Morgan 律的本质是“‘或’的否定是‘且’，‘且’的否定是‘或’”。到 1.4 节讨论量词的否定时，你会看到同一个现象的升级版。</p>
+<h3 id="s1-4">笛卡尔积</h3>
+<div class="box def"><div class="bl">定义<span class="bt">（笛卡尔积）</span></div>
+<p><span class="math inline">\(A\times B=\{(a,b): a\in A,\ b\in B\}\)</span>，元素是<strong>有序对</strong>（ordered pair）。有序的意思是 <span class="math inline">\((a,b)=(a&#39;,b&#39;)\)</span> 当且仅当 <span class="math inline">\(a=a&#39;\)</span> 且 <span class="math inline">\(b=b&#39;\)</span>。</p>
+</div>
+<p>平面直角坐标系就是 <span class="math inline">\(\R\times\R=\R^2\)</span>。若 <span class="math inline">\(A\)</span> 有 <span class="math inline">\(m\)</span> 个元素，<span class="math inline">\(B\)</span> 有 <span class="math inline">\(n\)</span> 个元素，则 <span class="math inline">\(A\times B\)</span> 有 <span class="math inline">\(mn\)</span> 个元素：这正是“乘法原理”。我们用 <span class="math inline">\(|A|\)</span> 表示有限集 <span class="math inline">\(A\)</span> 的元素个数，于是 <span class="math inline">\(|A\times B|=|A|\cdot|B|\)</span>。</p>
+<p>在本章 1.6 节，我们会在 <span class="math inline">\(\{1,\dots,x\}\times\{1,\dots,x\}\)</span> 这张“格点表”上数满足 <span class="math inline">\(d\mid n\)</span> 的点对 <span class="math inline">\((d,n)\)</span>。数同一堆点，可以按行数也可以按列数，这就是交换求和次序的全部秘密。</p>
+<h3 id="s1-5">数系</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>记号</th>
+<th>名称</th>
+<th>元素举例</th>
+<th>本书说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\N\)</span></td>
+<td>自然数</td>
+<td><span class="math inline">\(0,1,2,3,\dots\)</span></td>
+<td>本书约定 <span class="math inline">\(0\in\N\)</span>（与 Lean 一致）</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\Z\)</span></td>
+<td>整数（integers）</td>
+<td><span class="math inline">\(\dots,-2,-1,0,1,2,\dots\)</span></td>
+<td>来自德语 Zahlen</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Q\)</span></td>
+<td>有理数（rationals）</td>
+<td><span class="math inline">\(\tfrac{p}{q}\)</span>，<span class="math inline">\(p,q\in\Z\)</span>，<span class="math inline">\(q\neq0\)</span></td>
+<td>来自 quotient</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R\)</span></td>
+<td>实数（reals）</td>
+<td><span class="math inline">\(\sqrt2,\ \pi,\ -1.5\)</span></td>
+<td>数轴上所有点</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\C\)</span></td>
+<td>复数（complex numbers）</td>
+<td><span class="math inline">\(3+4i\)</span></td>
+<td>第 4 章详细讲</td>
+</tr>
+</tbody>
+</table>
+<p>它们一层套一层：<span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span>。每扩充一次，都是为了让某种运算“永远能做”：<span class="math inline">\(\Z\)</span> 里减法总能做，<span class="math inline">\(\Q\)</span> 里除法（除数非零）总能做，<span class="math inline">\(\R\)</span> 里单调有界数列总有极限（实数的完备性，第 2 章），<span class="math inline">\(\C\)</span> 里任何非常数的多项式方程都有根（代数基本定理，第 4 章、第 9 章）。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>关于 <span class="math inline">\(0\)</span> 是否算自然数，各书不同：现行中国中小学教材把 <span class="math inline">\(0\)</span> 算作自然数，很多数论书则让 <span class="math inline">\(\N\)</span> 从 <span class="math inline">\(1\)</span> 开始。为避免歧义，本书需要正整数时写 <span class="math inline">\(\Z_{&gt;0}\)</span> 或 “<span class="math inline">\(n\ge1\)</span>”。Lean 的 <code>ℕ</code> 包含 <span class="math inline">\(0\)</span>。</p>
+</div>
+<p>常用的变体记号：<span class="math inline">\(\Z_{&gt;0}\)</span> 是正整数，<span class="math inline">\(\R_{\ge0}\)</span> 是非负实数，<span class="math inline">\(\Z/m\Z\)</span> 是模 <span class="math inline">\(m\)</span> 的剩余类（第 5 章）。描述法也常把条件写进下标，如 <span class="math inline">\(\{p\le 20 : p \text{ 素数}\}=\{2,3,5,7,11,13,17,19\}\)</span>。</p>
+<h3 id="s1-6">区间</h3>
+<p>对实数 <span class="math inline">\(a&lt;b\)</span>：</p>
+<p><span class="math display">\[
+[a,b]=\{x\in\R: a\le x\le b\},\quad (a,b)=\{x\in\R: a&lt;x&lt;b\},\quad [a,b)=\{x\in\R : a\le x&lt;b\},
+\]</span></p>
+<p>以及 <span class="math inline">\((a,b]\)</span>、<span class="math inline">\([a,\infty)\)</span>、<span class="math inline">\((-\infty,b)\)</span> 等。方括号表示端点包含在内，圆括号表示不包含；<span class="math inline">\(\infty\)</span> 不是实数，所以那一侧永远用圆括号。注意 <span class="math inline">\((a,b)\)</span> 既可以表示开区间也可以表示有序对，要靠上下文区分。</p>
+<p>在复数里，“区间”的角色由区域来扮演。GRH 关心的区域 <span class="math inline">\(\{s\in\C:\operatorname{Re}s&gt;1/2\}\)</span> 就是复平面上直线 <span class="math inline">\(\operatorname{Re}s=1/2\)</span> 右边的开半平面。</p>
+<h2 id="s1-7">1.2 函数与映射</h2>
+<h3 id="s1-8">定义</h3>
+<p>高中把函数定义为“非空数集之间的对应”。大学里把“数集”放宽为任意集合，并强调三样东西缺一不可。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（函数（映射））</span></div>
+<p>一个<strong>函数</strong>（function）或<strong>映射</strong>（map）<span class="math inline">\(f:A\to B\)</span> 由三部分组成：<strong>定义域</strong>（domain）<span class="math inline">\(A\)</span>、<strong>陪域</strong>（codomain）<span class="math inline">\(B\)</span>，以及一条规则，它给 <span class="math inline">\(A\)</span> 中<strong>每一个</strong>元素 <span class="math inline">\(a\)</span> 指定 <span class="math inline">\(B\)</span> 中<strong>唯一一个</strong>元素 <span class="math inline">\(f(a)\)</span>。集合 <span class="math display">\[
+f(A)=\{f(a): a\in A\}\subseteq B
+\]</span> 叫做 <span class="math inline">\(f\)</span> 的<strong>值域</strong>或<strong>像</strong>（image）。</p>
+</div>
+<p>函数也可以完全用集合来描述：<span class="math inline">\(f\)</span> 的<strong>图像</strong>（graph）是笛卡尔积的子集 <span class="math inline">\(\{(a,f(a)):a\in A\}\subseteq A\times B\)</span>。“每个 <span class="math inline">\(a\)</span> 恰对应一个 <span class="math inline">\(f(a)\)</span>”翻译成图像的语言就是：对每个 <span class="math inline">\(a\in A\)</span>，图像里第一个坐标为 <span class="math inline">\(a\)</span> 的点恰有一个。高中画函数图像时的“竖线检验”（每条竖线与图像恰交于一点）就是这句话。</p>
+<p>陪域和值域不同：<span class="math inline">\(f:\R\to\R\)</span>，<span class="math inline">\(f(x)=x^2\)</span> 的陪域是 <span class="math inline">\(\R\)</span>，值域是 <span class="math inline">\([0,\infty)\)</span>。陪域是“声明要落到哪里”，值域是“实际落到哪里”。</p>
+<p>定义里有两个关键词：“每一个”说的是 <span class="math inline">\(A\)</span> 中不能有元素被落下，“唯一一个”说的是不能一对多。比如“把正实数 <span class="math inline">\(y\)</span> 对应到满足 <span class="math inline">\(x^2=y\)</span> 的 <span class="math inline">\(x\)</span>”不是函数，因为 <span class="math inline">\(y=4\)</span> 时 <span class="math inline">\(x=\pm2\)</span> 有两个；规定取正的那个，就得到函数 <span class="math inline">\(\sqrt{\cdot}:\R_{\ge0}\to\R\)</span>。</p>
+<h3 id="s1-9">单射、满射、双射</h3>
+<div class="box def"><div class="bl">定义</div>
+<p>设 <span class="math inline">\(f:A\to B\)</span>。</p>
+<ul>
+<li><span class="math inline">\(f\)</span> 是<strong>单射</strong>（injective）：若 <span class="math inline">\(f(a)=f(a&#39;)\)</span>，则 <span class="math inline">\(a=a&#39;\)</span>。也就是不同的输入给出不同的输出。</li>
+<li><span class="math inline">\(f\)</span> 是<strong>满射</strong>（surjective）：对每个 <span class="math inline">\(b\in B\)</span>，存在 <span class="math inline">\(a\in A\)</span> 使 <span class="math inline">\(f(a)=b\)</span>。也就是值域等于陪域。</li>
+<li><span class="math inline">\(f\)</span> 是<strong>双射</strong>（bijective）：既单又满。也就是 <span class="math inline">\(A\)</span> 和 <span class="math inline">\(B\)</span> 的元素一一配对。</li>
+</ul>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（同一条规则，不同的定义域和陪域）</span></div>
+<p>规则都是 <span class="math inline">\(x\mapsto x^2\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>映射</th>
+<th>单射？</th>
+<th>满射？</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\R\to\R\)</span></td>
+<td>否：<span class="math inline">\((-2)^2=2^2\)</span></td>
+<td>否：<span class="math inline">\(-1\)</span> 不是平方</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R\to\R_{\ge0}\)</span></td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\R_{\ge0}\to\R\)</span></td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\R_{\ge0}\to\R_{\ge0}\)</span></td>
+<td>是</td>
+<td>是，双射</td>
+</tr>
+</tbody>
+</table>
+<p>这张表说明：单射、满射是<strong>映射</strong>的性质，不只是“公式”的性质。改了定义域或陪域，答案就变了。</p>
+</div>
+<p>再看两个整数上的例子。<span class="math inline">\(f:\Z\to\Z\)</span>，<span class="math inline">\(f(n)=2n\)</span> 是单射（<span class="math inline">\(2n=2n&#39;\)</span> 推出 <span class="math inline">\(n=n&#39;\)</span>）但不是满射（<span class="math inline">\(3\)</span> 不在值域里）。<span class="math inline">\(g:\Z\to\{0,1,2\}\)</span>，<span class="math inline">\(g(n)=n\)</span> 除以 <span class="math inline">\(3\)</span> 的余数，是满射但不是单射（<span class="math inline">\(g(0)=g(3)=0\)</span>）。这个 <span class="math inline">\(g\)</span> 在 1.8 节还会出现。</p>
+<h3 id="s1-10">复合与反函数</h3>
+<div class="box def"><div class="bl">定义</div>
+<p>设 <span class="math inline">\(f:A\to B\)</span>，<span class="math inline">\(g:B\to C\)</span>。它们的<strong>复合</strong>（composition）<span class="math inline">\(g\circ f:A\to C\)</span> 定义为 <span class="math inline">\((g\circ f)(a)=g(f(a))\)</span>，先做 <span class="math inline">\(f\)</span> 再做 <span class="math inline">\(g\)</span>。集合 <span class="math inline">\(A\)</span> 上的<strong>恒等映射</strong> <span class="math inline">\(\mathrm{id}_A:A\to A\)</span> 是 <span class="math inline">\(\mathrm{id}_A(a)=a\)</span>。若存在 <span class="math inline">\(g:B\to A\)</span> 使 <span class="math inline">\(g\circ f=\mathrm{id}_A\)</span> 且 <span class="math inline">\(f\circ g=\mathrm{id}_B\)</span>，就说 <span class="math inline">\(g\)</span> 是 <span class="math inline">\(f\)</span> 的<strong>反函数</strong>（inverse），记作 <span class="math inline">\(f^{-1}\)</span>。</p>
+</div>
+<p>复合一般不交换：<span class="math inline">\(f(x)=x+1\)</span>，<span class="math inline">\(g(x)=x^2\)</span>，则 <span class="math inline">\((g\circ f)(x)=(x+1)^2\)</span>，<span class="math inline">\((f\circ g)(x)=x^2+1\)</span>，在 <span class="math inline">\(x=1\)</span> 处分别是 <span class="math inline">\(4\)</span> 和 <span class="math inline">\(2\)</span>。</p>
+<div class="box thm"><div class="bl">定理</div>
+<p><span class="math inline">\(f:A\to B\)</span> 有反函数，当且仅当 <span class="math inline">\(f\)</span> 是双射。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>（<span class="math inline">\(\Rightarrow\)</span>）设 <span class="math inline">\(g\)</span> 是反函数。若 <span class="math inline">\(f(a)=f(a&#39;)\)</span>，两边用 <span class="math inline">\(g\)</span> 作用得 <span class="math inline">\(a=g(f(a))=g(f(a&#39;))=a&#39;\)</span>，故 <span class="math inline">\(f\)</span> 单。对任意 <span class="math inline">\(b\in B\)</span>，取 <span class="math inline">\(a=g(b)\)</span>，则 <span class="math inline">\(f(a)=f(g(b))=b\)</span>，故 <span class="math inline">\(f\)</span> 满。</p>
+<p>（<span class="math inline">\(\Leftarrow\)</span>）设 <span class="math inline">\(f\)</span> 是双射。对每个 <span class="math inline">\(b\in B\)</span>，由满射性存在 <span class="math inline">\(a\)</span> 使 <span class="math inline">\(f(a)=b\)</span>，由单射性这样的 <span class="math inline">\(a\)</span> 只有一个；定义 <span class="math inline">\(g(b)\)</span> 就是这个 <span class="math inline">\(a\)</span>。这确实是一个函数（每个 <span class="math inline">\(b\)</span> 都有唯一的像）。按构造 <span class="math inline">\(f(g(b))=b\)</span>；又对任意 <span class="math inline">\(a\in A\)</span>，<span class="math inline">\(g(f(a))\)</span> 是那个唯一被 <span class="math inline">\(f\)</span> 送到 <span class="math inline">\(f(a)\)</span> 的元素，即 <span class="math inline">\(a\)</span> 本身。</p>
+</div>
+<p>例如 <span class="math inline">\(\exp:\R\to\R_{&gt;0}\)</span> 是双射，反函数是自然对数 <span class="math inline">\(\ln:\R_{&gt;0}\to\R\)</span>（本章的 <span class="math inline">\(\ln\)</span> 都指以 <span class="math inline">\(e\)</span> 为底的自然对数）。注意如果把陪域写成 <span class="math inline">\(\R\)</span>，<span class="math inline">\(\exp\)</span> 就不是满射，也就没有反函数。</p>
+<h3 id="s1-11">数列是定义在 ℕ 上的函数</h3>
+<p>高中说“数列是按顺序排成的一列数 <span class="math inline">\(a_1,a_2,a_3,\dots\)</span>”。用函数的语言，一个实数<strong>数列</strong>（sequence）就是一个函数 <span class="math inline">\(a:\Z_{&gt;0}\to\R\)</span>，只不过习惯把 <span class="math inline">\(a(n)\)</span> 写成 <span class="math inline">\(a_n\)</span>，把整个数列写成 <span class="math inline">\((a_n)_{n\ge1}\)</span>。从 <span class="math inline">\(0\)</span> 开始编号也可以，那就是 <span class="math inline">\(\N\to\R\)</span> 的函数。</p>
+<p>这个观点看似只是换个说法，好处是一切关于函数的语言都能直接用于数列：数列的“值域”、两个数列的“复合”（子数列 <span class="math inline">\(a_{n_k}\)</span> 就是 <span class="math inline">\(a\)</span> 与 <span class="math inline">\(k\mapsto n_k\)</span> 的复合）。数论里大量的函数，如 <span class="math inline">\(n\)</span> 的正因数个数 <span class="math inline">\(\tau(n)\)</span>、因数和 <span class="math inline">\(\sigma(n)\)</span>、后面的 von Mangoldt 函数 <span class="math inline">\(\Lambda(n)\)</span>，本质上都是数列，数论学家称之为<strong>算术函数</strong>（arithmetic function）。</p>
+<h3 id="s1-12">指示函数：把“数个数”变成“求和”</h3>
+<p>还有一类极其朴素却极其有用的函数。对集合 <span class="math inline">\(A\subseteq U\)</span>，定义它的<strong>指示函数</strong>（indicator function）<span class="math inline">\(\mathbf 1_A:U\to\{0,1\}\)</span>：</p>
+<p><span class="math display">\[
+\mathbf 1_A(u)=\begin{cases}1,&amp;u\in A,\\ 0,&amp;u\notin A.\end{cases}
+\]</span></p>
+<p>它的用处是把“数一数 <span class="math inline">\(A\)</span> 里有多少个元素”写成一个和：若 <span class="math inline">\(A\)</span> 是正整数的子集，则 <span class="math inline">\(A\)</span> 中不超过 <span class="math inline">\(x\)</span> 的元素个数等于 <span class="math inline">\(\sum_{n\le x}\mathbf 1_A(n)\)</span>。最重要的例子是素数计数函数（prime-counting function）</p>
+<p><span class="math display">\[
+\pi(x)=\#\{p\le x: p\text{ 素数}\}=\sum_{n\le x}\mathbf 1_{\text{素数}}(n),
+\]</span></p>
+<p>例如 <span class="math inline">\(\pi(10)=4\)</span>，<span class="math inline">\(\pi(20)=8\)</span>。（<span class="math inline">\(\#\)</span> 和 <span class="math inline">\(|\cdot|\)</span> 一样表示元素个数。）一旦计数变成求和，1.6 节的所有求和技巧就都能用上。整个解析数论可以说就是从这一步开始的：素数的分布问题，被翻译成了某个算术函数的求和问题。证明中实际处理的不是 <span class="math inline">\(\mathbf 1_{\text{素数}}\)</span>，而是给素数幂加了权 <span class="math inline">\(\ln p\)</span> 的 von Mangoldt 函数 <span class="math inline">\(\Lambda\)</span>，它在 1.6 节末尾会再出现一次。</p>
+<p>指示函数和集合运算配合得很好：<span class="math inline">\(\mathbf 1_{A\cap B}=\mathbf 1_A\mathbf 1_B\)</span>，<span class="math inline">\(\mathbf 1_{A^c}=1-\mathbf 1_A\)</span>，以及 <span class="math inline">\(\mathbf 1_{A\cup B}=\mathbf 1_A+\mathbf 1_B-\mathbf 1_A\mathbf 1_B\)</span>。最后一个等式两边对 <span class="math inline">\(n\le x\)</span> 求和，就是容斥原理 <span class="math inline">\(|A\cup B|=|A|+|B|-|A\cap B|\)</span>。你可以逐一代入 <span class="math inline">\(u\)</span> 属于或不属于 <span class="math inline">\(A\)</span>、<span class="math inline">\(B\)</span> 的四种情况来验证它们。</p>
+<h3 id="s1-13">预告：特征是 ℤ → ℂ 的函数</h3>
+<p>GRH 里的主角 Dirichlet 特征（Dirichlet character）也是一个函数 <span class="math inline">\(\chi:\Z\to\C\)</span>。最小的非平凡例子是模 <span class="math inline">\(4\)</span> 的那个：</p>
+<p><span class="math display">\[
+\chi_4(n)=\begin{cases} 1, &amp; n\equiv1\pmod 4,\\ -1, &amp; n\equiv 3\pmod4,\\ 0, &amp; n \text{ 为偶数}.\end{cases}
+\]</span></p>
+<p>于是 <span class="math inline">\(\chi_4(1),\chi_4(2),\dots,\chi_4(8)\)</span> 依次是 <span class="math inline">\(1,0,-1,0,1,0,-1,0\)</span>。它有两个漂亮的性质：周期为 <span class="math inline">\(4\)</span>，即 <span class="math inline">\(\chi_4(n+4)=\chi_4(n)\)</span>；完全积性，即 <span class="math inline">\(\chi_4(mn)=\chi_4(m)\chi_4(n)\)</span> 对所有整数 <span class="math inline">\(m,n\)</span> 成立。比如 <span class="math inline">\(\chi_4(3\cdot7)=\chi_4(21)=1=(-1)(-1)\)</span>。</p>
+<p>这个函数的值域是 <span class="math inline">\(\{-1,0,1\}\subseteq\C\)</span>。一般的特征会取到 <span class="math inline">\(\pm i\)</span> 或其他单位根，所以陪域要写成 <span class="math inline">\(\C\)</span>。证明里出现的二次特征 <span class="math inline">\(\chi_K\)</span>（<span class="math inline">\(K=\Q(\sqrt{-d})\)</span>）取值也在 <span class="math inline">\(\{-1,0,1\}\)</span> 中。特征的定义要等到第 6、12 章，二次特征要到第 7、19 章。这里只需要记住：<strong>它就是一个函数</strong>，适用本节的一切语言。</p>
+<h2 id="s1-14">1.3 命题与逻辑</h2>
+<h3 id="s1-15">命题与联结词</h3>
+<p><strong>命题</strong>（proposition）是能判断真假的陈述句。“<span class="math inline">\(7\)</span> 是素数”是真命题，“<span class="math inline">\(2+2=5\)</span>”是假命题，“<span class="math inline">\(x&gt;3\)</span>”在不知道 <span class="math inline">\(x\)</span> 时不是命题，它是一个关于 <span class="math inline">\(x\)</span> 的<strong>谓词</strong>，代入具体的 <span class="math inline">\(x\)</span> 才变成命题。</p>
+<p>用 <span class="math inline">\(P,Q\)</span> 表示命题，有几种基本的组合方式：<span class="math inline">\(\neg P\)</span>（非 <span class="math inline">\(P\)</span>）、<span class="math inline">\(P\wedge Q\)</span>（<span class="math inline">\(P\)</span> 且 <span class="math inline">\(Q\)</span>）、<span class="math inline">\(P\vee Q\)</span>（<span class="math inline">\(P\)</span> 或 <span class="math inline">\(Q\)</span>，可兼）。</p>
+<h3 id="s1-16">蕴含</h3>
+<p>最重要也最容易误解的是<strong>蕴含</strong>（implication）<span class="math inline">\(P\Rightarrow Q\)</span>，读作“若 <span class="math inline">\(P\)</span> 则 <span class="math inline">\(Q\)</span>”。它的真值表是：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(P\)</span></th>
+<th><span class="math inline">\(Q\)</span></th>
+<th><span class="math inline">\(P\Rightarrow Q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>真</td>
+<td>真</td>
+<td>真</td>
+</tr>
+<tr class="even">
+<td>真</td>
+<td>假</td>
+<td><strong>假</strong></td>
+</tr>
+<tr class="odd">
+<td>假</td>
+<td>真</td>
+<td>真</td>
+</tr>
+<tr class="even">
+<td>假</td>
+<td>假</td>
+<td>真</td>
+</tr>
+</tbody>
+</table>
+<p>只有“前提真而结论假”这一种情况蕴含才是假的。后两行常让初学者不舒服：前提为假时，蕴含自动为真（称为<strong>空真</strong>，vacuous truth）。可以这样理解：“若 <span class="math inline">\(n\)</span> 是 <span class="math inline">\(4\)</span> 的倍数，则 <span class="math inline">\(n\)</span> 是偶数”是一个对所有整数 <span class="math inline">\(n\)</span> 都成立的承诺。代入 <span class="math inline">\(n=3\)</span> 时前提假、结论假；代入 <span class="math inline">\(n=6\)</span> 时前提假、结论真。这两种情况都没有违背承诺。只有找到一个“是 <span class="math inline">\(4\)</span> 的倍数但不是偶数”的 <span class="math inline">\(n\)</span>，承诺才被打破。</p>
+<p>空真在数学里随处可见：“空集的每个元素都是素数”是真的，因为找不到反例。后面写 <span class="math inline">\(\sum_{n\in\varnothing}a_n=0\)</span>、<span class="math inline">\(\prod_{n\in\varnothing}a_n=1\)</span>（空和、空积），也是同一类约定。</p>
+<h3 id="s1-17">逆命题、否命题、逆否命题</h3>
+<p>对 <span class="math inline">\(P\Rightarrow Q\)</span>：</p>
+<ul>
+<li><strong>逆命题</strong>（converse）：<span class="math inline">\(Q\Rightarrow P\)</span>；</li>
+<li><strong>逆否命题</strong>（contrapositive）：<span class="math inline">\(\neg Q\Rightarrow\neg P\)</span>。</li>
+</ul>
+<div class="box thm"><div class="bl">定理</div>
+<p><span class="math inline">\(P\Rightarrow Q\)</span> 与它的逆否命题 <span class="math inline">\(\neg Q\Rightarrow \neg P\)</span> 同真同假；与它的逆命题则没有必然联系。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>两者为假都恰好发生在“<span class="math inline">\(P\)</span> 真且 <span class="math inline">\(Q\)</span> 假”时：<span class="math inline">\(\neg Q\Rightarrow\neg P\)</span> 为假，当且仅当 <span class="math inline">\(\neg Q\)</span> 真且 <span class="math inline">\(\neg P\)</span> 假，即 <span class="math inline">\(Q\)</span> 假且 <span class="math inline">\(P\)</span> 真。逆命题的反例：“<span class="math inline">\(n\)</span> 是 <span class="math inline">\(4\)</span> 的倍数 <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n\)</span> 是偶数”为真，而逆命题“<span class="math inline">\(n\)</span> 是偶数 <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(n\)</span> 是 <span class="math inline">\(4\)</span> 的倍数”在 <span class="math inline">\(n=2\)</span> 时为假。</p>
+</div>
+<p>这条定理很实用。要证“若 <span class="math inline">\(n^2\)</span> 是偶数，则 <span class="math inline">\(n\)</span> 是偶数”，直接证不太好下手；改证逆否命题“若 <span class="math inline">\(n\)</span> 是奇数，则 <span class="math inline">\(n^2\)</span> 是奇数”就很容易：<span class="math inline">\(n=2k+1\)</span> 时 <span class="math inline">\(n^2=4k^2+4k+1=2(2k^2+2k)+1\)</span>。</p>
+<p>顺便说一句，<span class="math inline">\(P\Rightarrow Q\)</span> 的<strong>否定</strong>是“<span class="math inline">\(P\)</span> 且非 <span class="math inline">\(Q\)</span>”（<span class="math inline">\(P\wedge\neg Q\)</span>），不是“<span class="math inline">\(P\Rightarrow\neg Q\)</span>”。“若下雨则带伞”的否定是“下了雨但没带伞”。</p>
+<h3 id="s1-18">充分条件、必要条件、充要条件</h3>
+<p><span class="math inline">\(P\Rightarrow Q\)</span> 为真时，说 <span class="math inline">\(P\)</span> 是 <span class="math inline">\(Q\)</span> 的<strong>充分条件</strong>（sufficient），<span class="math inline">\(Q\)</span> 是 <span class="math inline">\(P\)</span> 的<strong>必要条件</strong>（necessary）。若 <span class="math inline">\(P\Rightarrow Q\)</span> 与 <span class="math inline">\(Q\Rightarrow P\)</span> 都成立，写作 <span class="math inline">\(P\Leftrightarrow Q\)</span>，说 <span class="math inline">\(P\)</span> 是 <span class="math inline">\(Q\)</span> 的<strong>充要条件</strong>，英文写作 “<span class="math inline">\(P\)</span> if and only if <span class="math inline">\(Q\)</span>”，常缩写为 iff，中文常说“当且仅当”。</p>
+<p>证明一个充要条件，几乎总是分两个方向分别证明，就像上一节“有反函数 <span class="math inline">\(\Leftrightarrow\)</span> 双射”那样。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（必要而不充分）</span></div>
+<p>形如 <span class="math inline">\(2^n-1\)</span> 的素数叫 Mersenne 素数。“<span class="math inline">\(n\)</span> 是素数”是“<span class="math inline">\(2^n-1\)</span> 是素数”的<strong>必要条件</strong>：若 <span class="math inline">\(n=ab\)</span>，<span class="math inline">\(1&lt;a&lt;n\)</span>，则由 <span class="math inline">\(y^b-1=(y-1)(y^{b-1}+\cdots+1)\)</span> 取 <span class="math inline">\(y=2^a\)</span> 知 <span class="math inline">\(2^a-1\)</span> 整除 <span class="math inline">\(2^n-1\)</span>，而 <span class="math inline">\(1&lt;2^a-1&lt;2^n-1\)</span>，所以 <span class="math inline">\(2^n-1\)</span> 是合数。这其实是在证逆否命题“<span class="math inline">\(n\)</span> 合数 <span class="math inline">\(\Rightarrow 2^n-1\)</span> 合数”。但它<strong>不充分</strong>：<span class="math inline">\(11\)</span> 是素数，<span class="math inline">\(2^{11}-1=2047=23\times89\)</span> 却不是。</p>
+</div>
+<div class="box link"><div class="bl">对接证明</div>
+<p>GRH 证明的总体策略是一串“要证 A，只需证 B”的转化。【代码】要证 GRH，等价于证明：对每个 Dirichlet 特征 <span class="math inline">\(\chi\)</span>，<span class="math inline">\(L(s,\chi)\)</span> 在 <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> 中无零点；再通过单侧判据（Landau 引理）把它归结为某个加权素数和余项的单侧上界。【推断】从逻辑上看，真正需要的只是“上界 <span class="math inline">\(\Rightarrow\)</span> 无零点”这一方向，也就是说上界是无零点的<strong>充分条件</strong>：证出上界，就推出了无零点。反方向“无零点 <span class="math inline">\(\Rightarrow\)</span> 上界”是否成立，并不影响证明的有效性。读第 14 章时，请留意每一步用的是哪一个方向。</p>
+</div>
+<h2 id="s1-19">1.4 量词</h2>
+<h3 id="s1-20">全称量词与存在量词</h3>
+<p>谓词加上<strong>量词</strong>（quantifier）就变成命题。</p>
+<ul>
+<li><strong>全称量词</strong> <span class="math inline">\(\forall\)</span>（for all）：<span class="math inline">\(\forall x\in A,\ P(x)\)</span> 表示“对 <span class="math inline">\(A\)</span> 中每一个 <span class="math inline">\(x\)</span>，<span class="math inline">\(P(x)\)</span> 成立”。</li>
+<li><strong>存在量词</strong> <span class="math inline">\(\exists\)</span>（there exists）：<span class="math inline">\(\exists x\in A,\ P(x)\)</span> 表示“<span class="math inline">\(A\)</span> 中至少有一个 <span class="math inline">\(x\)</span> 使 <span class="math inline">\(P(x)\)</span> 成立”。</li>
+</ul>
+<p>例如 <span class="math inline">\(\forall n\in\Z,\ n^2\ge0\)</span> 是真命题；<span class="math inline">\(\exists n\in\Z,\ n^2=2\)</span> 是假命题；<span class="math inline">\(\exists x\in\R,\ x^2=2\)</span> 是真命题。同一个谓词，换了取值的集合，真假就可能变化。</p>
+<h3 id="s1-21">否定：把量词翻过来</h3>
+<p>“所有乌鸦都是黑的”的否定是什么？不是“所有乌鸦都不是黑的”，而是“<strong>存在</strong>一只乌鸦不是黑的”。一般地：</p>
+<p><span class="math display">\[
+\neg\big(\forall x,\ P(x)\big)\iff \exists x,\ \neg P(x),\qquad \neg\big(\exists x,\ P(x)\big)\iff \forall x,\ \neg P(x).
+\]</span></p>
+<p>这正是 De Morgan 律的无穷版本：“对所有 <span class="math inline">\(x\)</span>”像是一个巨大的“且”，“存在 <span class="math inline">\(x\)</span>”像是一个巨大的“或”。</p>
+<p>对付多个量词的句子，规则是机械的：<strong>从左往右，每个 <span class="math inline">\(\forall\)</span> 换成 <span class="math inline">\(\exists\)</span>，每个 <span class="math inline">\(\exists\)</span> 换成 <span class="math inline">\(\forall\)</span>，最后把里面的命题否定掉</strong>。量词后面附带的范围条件（如“<span class="math inline">\(\varepsilon&gt;0\)</span>”“<span class="math inline">\(n\ge N\)</span>”）保持不动。</p>
+<h3 id="s1-22">重点练习：数列极限的定义及其否定</h3>
+<p>第 2 章会正式讲极限。这里先把定义当成一个逻辑句子来解剖。“数列 <span class="math inline">\((a_n)\)</span> 收敛到 <span class="math inline">\(L\)</span>”的定义是：</p>
+<p><span class="math display">\[
+\forall\varepsilon&gt;0,\ \exists N\in\Z_{&gt;0},\ \forall n\ge N,\quad |a_n-L|&lt;\varepsilon .
+\]</span></p>
+<p>用大白话说：无论你给出多么小的误差容许 <span class="math inline">\(\varepsilon\)</span>，我都能找到一个位置 <span class="math inline">\(N\)</span>，使得从第 <span class="math inline">\(N\)</span> 项起，所有项与 <span class="math inline">\(L\)</span> 的距离都小于 <span class="math inline">\(\varepsilon\)</span>。（第 2 章把定义写成“<span class="math inline">\(\exists N\in\N,\ \forall n&gt;N\)</span>”，与这里的“<span class="math inline">\(\exists N\in\Z_{&gt;0},\ \forall n\ge N\)</span>”只差一个下标平移，定义的是同一个概念，第 2 章会说明。本章只关心它的逻辑形状；怎样系统地找 <span class="math inline">\(N\)</span>、极限有哪些性质，都留给第 2 章。）</p>
+<p>可以把它想成一场<strong>两人游戏</strong>：挑战者先出 <span class="math inline">\(\varepsilon\)</span>，应战者看到 <span class="math inline">\(\varepsilon\)</span> 之后再出 <span class="math inline">\(N\)</span>；然后挑战者可以任选一个 <span class="math inline">\(n\ge N\)</span> 来检验。如果不管挑战者怎么出招，应战者总能赢，命题就为真。量词的顺序就是出招的顺序，<span class="math inline">\(\exists N\)</span> 写在 <span class="math inline">\(\forall\varepsilon\)</span> 后面，意味着 <span class="math inline">\(N\)</span> 可以依赖 <span class="math inline">\(\varepsilon\)</span>。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（1/n 收敛到 0）</span></div>
+<p>对 <span class="math inline">\(a_n=1/n\)</span>，<span class="math inline">\(L=0\)</span>。给定 <span class="math inline">\(\varepsilon&gt;0\)</span>，取 <span class="math inline">\(N=\lfloor 1/\varepsilon\rfloor+1\)</span>（<span class="math inline">\(\lfloor\cdot\rfloor\)</span> 是取整，见 1.7 节）。则 <span class="math inline">\(N&gt;1/\varepsilon\)</span>，于是对一切 <span class="math inline">\(n\ge N\)</span>， <span class="math display">\[
+|a_n-0|=\frac1n\le\frac1N&lt;\varepsilon .
+\]</span> 比如 <span class="math inline">\(\varepsilon=0.15\)</span> 时，<span class="math inline">\(1/\varepsilon\approx6.67\)</span>，<span class="math inline">\(N=7\)</span>：<span class="math inline">\(1/7\approx0.143&lt;0.15\)</span>，而 <span class="math inline">\(1/6\approx0.167\)</span> 还在带子外面。<span class="math inline">\(\varepsilon=0.01\)</span> 时 <span class="math inline">\(N=101\)</span>。<span class="math inline">\(\varepsilon\)</span> 越小，<span class="math inline">\(N\)</span> 越大，这正是“<span class="math inline">\(N\)</span> 依赖于 <span class="math inline">\(\varepsilon\)</span>”。注意证明的书写顺序和游戏的出招顺序一致：先写“给定 <span class="math inline">\(\varepsilon\)</span>”，再写“取 <span class="math inline">\(N=\cdots\)</span>”（一个用 <span class="math inline">\(\varepsilon\)</span> 表示的式子），最后写“对一切 <span class="math inline">\(n\ge N\)</span>”。</p>
+</div>
+<figure>
+<svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<rect x="40" y="153.33333333333331" width="500" height="44.44444444444446" fill="#2f8f46" opacity="0.13"/><line x1="40" y1="175.55555555555557" x2="540" y2="175.55555555555557" stroke="#1f2328"/><line x1="40" y1="153.33333333333331" x2="540" y2="153.33333333333331" stroke="#2f8f46" stroke-dasharray="4 3"/><line x1="40" y1="197.77777777777777" x2="540" y2="197.77777777777777" stroke="#2f8f46" stroke-dasharray="4 3"/><text x="36" y="157.33333333333331" text-anchor="end" fill="#2f8f46">ε</text><text x="36" y="201.77777777777777" text-anchor="end" fill="#2f8f46">−ε</text><text x="36" y="179.55555555555557" text-anchor="end">0</text><text x="36" y="31.407407407407412" text-anchor="end">1</text><line x1="190.0" y1="20" x2="190.0" y2="220" stroke="#8a3b12" stroke-dasharray="5 3"/><text x="194.0" y="30" fill="#8a3b12">N = 7</text><circle cx="52.5" cy="27.407407407407412" r="3.5" fill="#c2620c"/><text x="52.5" y="234" text-anchor="middle" fill="#555">1</text><circle cx="77.5" cy="101.4814814814815" r="3.5" fill="#c2620c"/><circle cx="102.5" cy="126.17283950617285" r="3.5" fill="#c2620c"/><text x="102.5" y="234" text-anchor="middle" fill="#555">3</text><circle cx="127.5" cy="138.5185185185185" r="3.5" fill="#c2620c"/><circle cx="152.5" cy="145.92592592592592" r="3.5" fill="#c2620c"/><text x="152.5" y="234" text-anchor="middle" fill="#555">5</text><circle cx="177.5" cy="150.8641975308642" r="3.5" fill="#c2620c"/><circle cx="202.5" cy="154.3915343915344" r="3.5" fill="#1d4ed8"/><text x="202.5" y="234" text-anchor="middle" fill="#555">7</text><circle cx="227.5" cy="157.037037037037" r="3.5" fill="#1d4ed8"/><circle cx="252.5" cy="159.0946502057613" r="3.5" fill="#1d4ed8"/><text x="252.5" y="234" text-anchor="middle" fill="#555">9</text><circle cx="277.5" cy="160.74074074074073" r="3.5" fill="#1d4ed8"/><circle cx="302.5" cy="162.0875420875421" r="3.5" fill="#1d4ed8"/><text x="302.5" y="234" text-anchor="middle" fill="#555">11</text><circle cx="327.5" cy="163.20987654320987" r="3.5" fill="#1d4ed8"/><circle cx="352.5" cy="164.15954415954417" r="3.5" fill="#1d4ed8"/><text x="352.5" y="234" text-anchor="middle" fill="#555">13</text><circle cx="377.5" cy="164.973544973545" r="3.5" fill="#1d4ed8"/><circle cx="402.5" cy="165.679012345679" r="3.5" fill="#1d4ed8"/><text x="402.5" y="234" text-anchor="middle" fill="#555">15</text><circle cx="427.5" cy="166.2962962962963" r="3.5" fill="#1d4ed8"/><circle cx="452.5" cy="166.8409586056645" r="3.5" fill="#1d4ed8"/><text x="452.5" y="234" text-anchor="middle" fill="#555">17</text><circle cx="477.5" cy="167.32510288065842" r="3.5" fill="#1d4ed8"/><circle cx="502.5" cy="167.75828460038986" r="3.5" fill="#1d4ed8"/><text x="502.5" y="234" text-anchor="middle" fill="#555">19</text><circle cx="527.5" cy="168.14814814814815" r="3.5" fill="#1d4ed8"/><text x="540" y="248" text-anchor="end" fill="#555">n</text>
+</svg>
+<figcaption>
+图 1.1　数列 <span class="math inline">\(a_n=1/n\)</span> 与宽度为 <span class="math inline">\(\varepsilon=0.15\)</span> 的带子（绿色）。从 <span class="math inline">\(N=7\)</span> 起所有点（蓝色）都落在带内，前 6 项（橙色）在带外。
+</figcaption>
+</figure>
+<p>现在来否定这个定义。按规则逐个翻转：</p>
+<p><span class="math display">\[
+\exists\varepsilon&gt;0,\ \forall N\in\Z_{&gt;0},\ \exists n\ge N,\quad |a_n-L|\ge\varepsilon .
+\]</span></p>
+<p>大白话：存在某个误差 <span class="math inline">\(\varepsilon\)</span>，无论你把起点 <span class="math inline">\(N\)</span> 推到多远，后面总有某一项与 <span class="math inline">\(L\)</span> 的距离至少是 <span class="math inline">\(\varepsilon\)</span>。也就是说，带外的点有无穷多个，永远甩不掉。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（(−1)ⁿ 不收敛到 0）</span></div>
+<p>取 <span class="math inline">\(a_n=(-1)^n\)</span>，<span class="math inline">\(L=0\)</span>。要证明否定形式，我们得<strong>拿出</strong>一个 <span class="math inline">\(\varepsilon\)</span>，比如 <span class="math inline">\(\varepsilon=1/2\)</span>。然后对<strong>任意</strong> <span class="math inline">\(N\)</span>，我们要<strong>找出</strong>一个 <span class="math inline">\(n\ge N\)</span>，取 <span class="math inline">\(n=N\)</span> 即可：<span class="math inline">\(|a_N-0|=1\ge 1/2\)</span>。证毕。注意这里 <span class="math inline">\(\varepsilon\)</span> 不能乱选：若选 <span class="math inline">\(\varepsilon=2\)</span>，则所有项都在带内，这个 <span class="math inline">\(\varepsilon\)</span> 证不出任何东西。否定句里的“存在 <span class="math inline">\(\varepsilon\)</span>”，就是要你挑出一个对自己有利的 <span class="math inline">\(\varepsilon\)</span>。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（常见错误的否定）</span></div>
+<p>下面几种写法都<strong>不是</strong>极限定义的否定：</p>
+<ul>
+<li>“<span class="math inline">\(\forall\varepsilon&gt;0,\ \exists N,\ \forall n\ge N,\ |a_n-L|\ge\varepsilon\)</span>”：只否定了最后的不等式，没有翻转量词。</li>
+<li>“<span class="math inline">\(\exists\varepsilon&gt;0,\ \forall N,\ \forall n\ge N,\ |a_n-L|\ge\varepsilon\)</span>”：要求<strong>所有</strong>后面的项都在带外，太强了。像 <span class="math inline">\(1,0,1,0,\dots\)</span> 这样一半在带内、一半在带外的数列，不收敛到 <span class="math inline">\(0\)</span>，却不满足这句话。</li>
+<li>把“<span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span>”的否定写成“<span class="math inline">\(|a_n-L|&gt;\varepsilon\)</span>”：漏掉了等号。</li>
+</ul>
+</div>
+<div class="widget" data-wid="ch01-epsilon"><div class="wcap">交互演示：量词游戏：按量词顺序轮流出招（你出 ε 和 n，程序出 N），切换量词顺序或数列，看谁有必胜策略<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>这个演示是一场真正按回合进行的游戏，重点是<strong>出招顺序</strong>。在“<span class="math inline">\(\forall\varepsilon\,\exists N\,\forall n\ge N\)</span>”模式下，你先出 <span class="math inline">\(\varepsilon\)</span>，程序看到 <span class="math inline">\(\varepsilon\)</span> 才出 <span class="math inline">\(N\)</span>，你再挑一个 <span class="math inline">\(n\ge N\)</span> 去检验。对 <span class="math inline">\(1/n\)</span>，你挑哪个 <span class="math inline">\(n\)</span> 都打不破带子：程序有必胜策略，命题为真。对 <span class="math inline">\((-1)^n\)</span>（声称极限是 <span class="math inline">\(0\)</span>），只要你出 <span class="math inline">\(\varepsilon\le1\)</span>，不管程序报哪个 <span class="math inline">\(N\)</span>，你挑任何 <span class="math inline">\(n\ge N\)</span> 都有 <span class="math inline">\(|a_n-0|=1\ge\varepsilon\)</span>，你就赢了：这正是否定句“<span class="math inline">\(\exists\varepsilon\,\forall N\,\exists n\ge N\)</span>”里你要做的事。再切换到“<span class="math inline">\(\exists N\,\forall\varepsilon\)</span>”模式：程序必须<strong>先</strong>报出 <span class="math inline">\(N\)</span>，你看到 <span class="math inline">\(N\)</span> 之后再出 <span class="math inline">\(\varepsilon\)</span>。这时连 <span class="math inline">\(1/n\)</span> 都守不住，你只要出一个不超过 <span class="math inline">\(1/N\)</span> 的 <span class="math inline">\(\varepsilon\)</span>，再挑 <span class="math inline">\(n=N\)</span>，就有 <span class="math inline">\(|a_N-0|=1/N\ge\varepsilon\)</span>。同一个数列，同样的三个量词，只换了顺序，赢家就换了人。至于“给定 <span class="math inline">\(\varepsilon\)</span> 最小的 <span class="math inline">\(N\)</span> 是多少、怎样随 <span class="math inline">\(\varepsilon\)</span> 变化”，是第 2 章 ε 带演示的主题。</p>
+<h3 id="s1-23">“无穷多”和“充分大”也是量词</h3>
+<p>日常数学语言里有几个短语，看起来不像量词，其实都是量词的缩写。把它们翻译出来，许多“显然”的事就变得可以检查了。</p>
+<ul>
+<li><strong>“有无穷多个 <span class="math inline">\(n\)</span> 满足 <span class="math inline">\(P(n)\)</span>”</strong>等价于 <span class="math inline">\(\forall N,\ \exists n\ge N,\ P(n)\)</span>：不管你走到多远，前面还有满足条件的 <span class="math inline">\(n\)</span>。于是“素数有无穷多个”就是 <span class="math inline">\(\forall N,\ \exists p\ge N,\ p\)</span> 是素数。</li>
+<li><strong>“对充分大的 <span class="math inline">\(n\)</span>，<span class="math inline">\(P(n)\)</span> 成立”</strong>（for sufficiently large <span class="math inline">\(n\)</span>）等价于 <span class="math inline">\(\exists N,\ \forall n\ge N,\ P(n)\)</span>：从某处开始，以后全都满足。</li>
+</ul>
+<p>这两个恰好互为否定（把 <span class="math inline">\(P\)</span> 换成 <span class="math inline">\(\neg P\)</span>）：“并非对充分大的 <span class="math inline">\(n\)</span> 都有 <span class="math inline">\(P(n)\)</span>”就是“有无穷多个 <span class="math inline">\(n\)</span> 使 <span class="math inline">\(P(n)\)</span> 不成立”。回头看极限定义的否定，“<span class="math inline">\(\exists n\ge N\)</span> 在带外”对每个 <span class="math inline">\(N\)</span> 成立，正是“带外的项有无穷多个”。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>“对充分大的 <span class="math inline">\(n\)</span>，<span class="math inline">\(2^n&gt;n^3\)</span>。”验证：<span class="math inline">\(n=9\)</span> 时 <span class="math inline">\(512&lt;729\)</span>，<span class="math inline">\(n=10\)</span> 时 <span class="math inline">\(1024&gt;1000\)</span>，此后用归纳法可以证明一直成立（归纳步：若 <span class="math inline">\(2^n&gt;n^3\)</span> 且 <span class="math inline">\(n\ge10\)</span>，则 <span class="math inline">\(2^{n+1}&gt;2n^3\ge(n+1)^3\)</span>，因为 <span class="math inline">\((1+1/n)^3\le1.1^3&lt;2\)</span>）。所以取 <span class="math inline">\(N=10\)</span>。注意 <span class="math inline">\(n=1\)</span> 时也有 <span class="math inline">\(2&gt;1\)</span>，但 <span class="math inline">\(n=2,\dots,9\)</span> 不成立；“充分大”只关心尾巴，不关心开头。</p>
+</div>
+<p>解析数论的结论几乎都带着“充分大”：素数定理说的是 <span class="math inline">\(x\)</span> 充分大时 <span class="math inline">\(\pi(x)\)</span> 与 <span class="math inline">\(x/\ln x\)</span> 的比值接近 <span class="math inline">\(1\)</span>，GRH 证明里的上界也只需要对充分大的 <span class="math inline">\(x\)</span> 成立。读到这类句子时，养成习惯问自己一句：“那个 <span class="math inline">\(N\)</span>（或 <span class="math inline">\(x_0\)</span>）依赖于哪些量？”</p>
+<h3 id="s1-24">量词的顺序为什么重要</h3>
+<p>同种量词可以交换顺序：<span class="math inline">\(\forall x\,\forall y\)</span> 与 <span class="math inline">\(\forall y\,\forall x\)</span> 一样，<span class="math inline">\(\exists x\,\exists y\)</span> 与 <span class="math inline">\(\exists y\,\exists x\)</span> 一样。<strong>不同种量词不能随便交换</strong>。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>比较两句话（<span class="math inline">\(x,y\)</span> 都取实数）：</p>
+<ul>
+<li><ol type="a">
+<li><span class="math inline">\(\forall x,\ \exists y,\ y&gt;x\)</span>：“对每个数，都有比它大的数。”真，取 <span class="math inline">\(y=x+1\)</span>。</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li><span class="math inline">\(\exists y,\ \forall x,\ y&gt;x\)</span>：“有一个数比所有数都大。”假，因为 <span class="math inline">\(x=y\)</span> 时 <span class="math inline">\(y&gt;x\)</span> 不成立。</li>
+</ol></li>
+</ul>
+<p>在 (a) 里，<span class="math inline">\(y\)</span> 可以随 <span class="math inline">\(x\)</span> 变；在 (b) 里，<span class="math inline">\(y\)</span> 必须先定下来，对所有 <span class="math inline">\(x\)</span> 通用。日常语言中的类比：“每个人都有一位母亲”是真的，“有一位女性是所有人的母亲”是假的。</p>
+</div>
+<p>一般地，<span class="math inline">\(\exists y\,\forall x\,P(x,y)\Rightarrow\forall x\,\exists y\,P(x,y)\)</span> 总成立（一个通用的 <span class="math inline">\(y\)</span> 当然可以拿来应付每个 <span class="math inline">\(x\)</span>），反过来不成立。</p>
+<p>在极限定义里，若把 <span class="math inline">\(\forall\varepsilon\,\exists N\)</span> 换成 <span class="math inline">\(\exists N\,\forall\varepsilon\)</span>，就要求一个 <span class="math inline">\(N\)</span> 对所有 <span class="math inline">\(\varepsilon\)</span> 通用：从第 <span class="math inline">\(N\)</span> 项起，<span class="math inline">\(|a_n-L|\)</span> 小于每一个正数，也就是 <span class="math inline">\(a_n=L\)</span>。这说的是“数列从某项起恒等于 <span class="math inline">\(L\)</span>”，比收敛强得多。<span class="math inline">\(1/n\)</span> 收敛到 <span class="math inline">\(0\)</span>，却没有一项等于 <span class="math inline">\(0\)</span>。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（单侧上界的量词结构）</span></div>
+<p>【代码】证明把 GRH 归结为余项的单侧上界：对 <span class="math inline">\(0&lt;\varepsilon&lt;1/100\)</span> 和大的 <span class="math inline">\(x\)</span>， <span class="math display">\[
+R_{q_0}(x)\le\big(64\,\varphi(q_0)+3\big)\cdot x^{-1/2+6\varepsilon},
+\]</span> 其中 <span class="math inline">\(\varphi\)</span> 是 Euler 函数（第 5 章），<span class="math inline">\(q_0\)</span> 是证明里固定的一个正整数（1.8 节末尾还会提到它）。</p>
+<p>【推断】把“对大的 <span class="math inline">\(x\)</span>”按本节的规则翻译出来，这句话的形状是 <span class="math display">\[
+\forall\varepsilon\in(0,\tfrac1{100}),\ \exists x_0,\ \forall x\ge x_0,\quad R_{q_0}(x)\le C\,x^{-1/2+6\varepsilon},\qquad C=64\,\varphi(q_0)+3 .
+\]</span> 有两处值得用量词的眼光看一看。</p>
+<ul>
+<li><strong>常数 <span class="math inline">\(C\)</span> 是事先给定的</strong>：它是一个明确的数，只和 <span class="math inline">\(q_0\)</span> 有关，既不依赖 <span class="math inline">\(\varepsilon\)</span>，也不随 <span class="math inline">\(x\)</span> 变。假如允许“对每个 <span class="math inline">\(x\)</span> 另选一个 <span class="math inline">\(C\)</span>”，上界就毫无内容，因为取 <span class="math inline">\(C=R_{q_0}(x)\,x^{1/2-6\varepsilon}\)</span> 总能让等号成立。</li>
+<li><strong>门槛 <span class="math inline">\(x_0\)</span> 跟在 <span class="math inline">\(\varepsilon\)</span> 后面</strong>：它可以依赖 <span class="math inline">\(\varepsilon\)</span>（和 <span class="math inline">\(q_0\)</span>），但必须在 <span class="math inline">\(x\)</span> 之前选定。若把 <span class="math inline">\(\exists x_0\)</span> 挪到 <span class="math inline">\(\forall x\)</span> 后面，写成“<span class="math inline">\(\forall x,\ \exists x_0,\ (x\ge x_0\Rightarrow\cdots)\)</span>”，只要取 <span class="math inline">\(x_0&gt;x\)</span>，蕴含的前提就是假的，整句空真，同样什么也没说。</li>
+</ul>
+<p>至于“单侧”：只要求上界 <span class="math inline">\(R\le\cdots\)</span>，不要求绝对值 <span class="math inline">\(|R|\le\cdots\)</span>，这比双侧估计弱，因而更容易证明。第 14 章会解释为什么单侧就够了。</p>
+</div>
+<h2 id="s1-25">1.5 证明方法</h2>
+<p>数学里的“证明”是一串从已知事实出发、每一步都有依据的推理。下面四种方法覆盖了本书前半部分几乎所有的证明。</p>
+<h3 id="s1-26">直接证明</h3>
+<p>从前提出发，一步步推出结论。</p>
+<div class="box thm"><div class="bl">定理</div>
+<p>若整数 <span class="math inline">\(a,b\)</span> 都是奇数，则 <span class="math inline">\(ab\)</span> 是奇数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>设 <span class="math inline">\(a=2k+1\)</span>，<span class="math inline">\(b=2l+1\)</span>，<span class="math inline">\(k,l\in\Z\)</span>。则 <span class="math inline">\(ab=4kl+2k+2l+1=2(2kl+k+l)+1\)</span>，是奇数。</p>
+</div>
+<p>直接证明的关键是<strong>把定义翻译成可以计算的形式</strong>（“奇数”翻译成“<span class="math inline">\(2k+1\)</span>”）。很多看起来无从下手的证明，在你把每个词按定义写出来以后就自己走完了。</p>
+<h3 id="s1-27">反证法</h3>
+<p>要证 <span class="math inline">\(P\)</span>，假设 <span class="math inline">\(\neg P\)</span>，推出矛盾。依据是：命题要么真要么假，假设它为假导致荒谬，它就只能是真的。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（√2 是无理数）</span></div>
+<p>不存在有理数 <span class="math inline">\(r\)</span> 使 <span class="math inline">\(r^2=2\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>假设存在，写 <span class="math inline">\(r=p/q\)</span>，<span class="math inline">\(p,q\in\Z\)</span>，<span class="math inline">\(q&gt;0\)</span>，并且已经约成最简分数，即 <span class="math inline">\(p,q\)</span> 没有大于 <span class="math inline">\(1\)</span> 的公因数。由 <span class="math inline">\(p^2=2q^2\)</span> 知 <span class="math inline">\(p^2\)</span> 是偶数，由上一节的逆否论证，<span class="math inline">\(p\)</span> 是偶数。写 <span class="math inline">\(p=2m\)</span>，代回得 <span class="math inline">\(4m^2=2q^2\)</span>，即 <span class="math inline">\(q^2=2m^2\)</span>，所以 <span class="math inline">\(q^2\)</span> 是偶数，<span class="math inline">\(q\)</span> 也是偶数。于是 <span class="math inline">\(2\)</span> 是 <span class="math inline">\(p,q\)</span> 的公因数，与“最简分数”矛盾。</p>
+</div>
+<div class="box thm"><div class="bl">定理<span class="bt">（欧几里得：素数有无穷多个）</span></div>
+<p>素数有无穷多个。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>假设素数只有有限个，列成 <span class="math inline">\(p_1,p_2,\dots,p_k\)</span>。令 <span class="math display">\[
+M=p_1p_2\cdots p_k+1 .
+\]</span> <span class="math inline">\(M\ge 3\)</span>，所以 <span class="math inline">\(M\)</span> 至少有一个素因数 <span class="math inline">\(p\)</span>（任何大于 <span class="math inline">\(1\)</span> 的整数都有素因数，见下面强归纳的例子）。<span class="math inline">\(p\)</span> 必是某个 <span class="math inline">\(p_i\)</span>。但 <span class="math inline">\(p_i\)</span> 整除 <span class="math inline">\(p_1\cdots p_k\)</span>，又整除 <span class="math inline">\(M\)</span>，于是整除它们的差 <span class="math inline">\(1\)</span>，这不可能。矛盾。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>常见误读：“<span class="math inline">\(p_1\cdots p_k+1\)</span> 总是素数”。不对。<span class="math inline">\(2\cdot3\cdot5\cdot7\cdot11\cdot13+1=30031=59\times509\)</span>。证明只用到“<span class="math inline">\(M\)</span> 的素因数不在原列表中”，而没有说 <span class="math inline">\(M\)</span> 本身是素数。</p>
+</div>
+<p>这个证明其实也可以不用反证法来叙述：任给有限个素数，<span class="math inline">\(M\)</span> 的任何素因数都是一个<strong>不在其中的新素数</strong>。这个说法更强，它告诉你怎样从已有的素数造出新的素数。以后会看到，第 8 章还有一个完全不同的“解析”证明（基于 <span class="math inline">\(\sum 1/p\)</span> 发散），那才是通往素数定理和 GRH 的道路。</p>
+<h3 id="s1-28">数学归纳法</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（数学归纳法）</span></div>
+<p>设 <span class="math inline">\(P(n)\)</span> 是关于整数 <span class="math inline">\(n\ge n_0\)</span> 的命题。若 (i) <span class="math inline">\(P(n_0)\)</span> 成立；(ii) 对每个 <span class="math inline">\(n\ge n_0\)</span>，<span class="math inline">\(P(n)\Rightarrow P(n+1)\)</span>。则 <span class="math inline">\(P(n)\)</span> 对所有 <span class="math inline">\(n\ge n_0\)</span> 成立。</p>
+</div>
+<p>想象一排多米诺骨牌：第一块倒下，并且每一块倒下都会推倒下一块，那么所有骨牌都会倒下。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>证明 <span class="math inline">\(1+2+\cdots+n=\dfrac{n(n+1)}2\)</span> 对所有 <span class="math inline">\(n\ge1\)</span> 成立。</p>
+<p><span class="math inline">\(n=1\)</span> 时左边 <span class="math inline">\(=1\)</span>，右边 <span class="math inline">\(=1\)</span>。设对 <span class="math inline">\(n\)</span> 成立，则 <span class="math display">\[
+1+\cdots+n+(n+1)=\frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}2,
+\]</span> 这正是 <span class="math inline">\(n+1\)</span> 时的公式。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（归纳步要对每个 n 都成立）</span></div>
+<p>著名的错误证明：“所有的马颜色相同。”对马的匹数 <span class="math inline">\(n\)</span> 归纳：一匹马时显然。设任意 <span class="math inline">\(n\)</span> 匹马同色，任取 <span class="math inline">\(n+1\)</span> 匹，去掉第一匹，剩下 <span class="math inline">\(n\)</span> 匹同色；去掉最后一匹，剩下 <span class="math inline">\(n\)</span> 匹也同色；两组有公共的马，所以全体同色。错在哪里？从 <span class="math inline">\(n=1\)</span> 到 <span class="math inline">\(n=2\)</span> 时，两组各只有一匹马，<strong>没有公共的马</strong>，论证断了。归纳步“<span class="math inline">\(P(n)\Rightarrow P(n+1)\)</span>”必须对<strong>每一个</strong> <span class="math inline">\(n\ge n_0\)</span> 成立，这里恰好在 <span class="math inline">\(n=1\)</span> 这一步失败：第一块骨牌倒了，却推不倒第二块，后面的自然也都不会倒。检查归纳证明时，务必用最小的几个 <span class="math inline">\(n\)</span> 走一遍归纳步。</p>
+</div>
+<p>有时推出 <span class="math inline">\(P(n+1)\)</span> 不仅需要 <span class="math inline">\(P(n)\)</span>，还需要更早的若干个 <span class="math inline">\(P(k)\)</span>。这时用强归纳法。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（强归纳法）</span></div>
+<p>若对每个 <span class="math inline">\(n\ge n_0\)</span>，“<span class="math inline">\(P(k)\)</span> 对所有 <span class="math inline">\(n_0\le k&lt;n\)</span> 成立”能推出 <span class="math inline">\(P(n)\)</span>，则 <span class="math inline">\(P(n)\)</span> 对所有 <span class="math inline">\(n\ge n_0\)</span> 成立。</p>
+</div>
+<p>注意强归纳不需要单独验证起点：当 <span class="math inline">\(n=n_0\)</span> 时，“所有 <span class="math inline">\(n_0\le k&lt;n_0\)</span>”是空的，前提空真，于是条件本身就要求你直接证明 <span class="math inline">\(P(n_0)\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（每个大于 1 的整数都能写成素数之积）</span></div>
+<p>每个整数 <span class="math inline">\(n\ge2\)</span> 都能写成有限个素数的乘积（一个素数本身也算）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对 <span class="math inline">\(n\)</span> 强归纳。设对所有 <span class="math inline">\(2\le k&lt;n\)</span> 结论成立。若 <span class="math inline">\(n\)</span> 是素数，结论已成立。否则 <span class="math inline">\(n=ab\)</span>，<span class="math inline">\(1&lt;a,b&lt;n\)</span>。由归纳假设 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span> 各是素数之积，把两个乘积拼起来就是 <span class="math inline">\(n\)</span> 的素数分解。</p>
+</div>
+<p>普通归纳法在这里不好用：从 <span class="math inline">\(P(n)\)</span> 推 <span class="math inline">\(P(n+1)\)</span> 时，<span class="math inline">\(n+1\)</span> 的因子跟 <span class="math inline">\(n\)</span> 毫无关系，我们需要的是“所有比 <span class="math inline">\(n+1\)</span> 小的数”的信息。至于分解的<strong>唯一性</strong>，那是算术基本定理，第 5 章证明。</p>
+<h3 id="s1-29">构造性证明</h3>
+<p>要证“存在某某”，最有说服力的方式是<strong>把它造出来</strong>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（任意长的合数串）</span></div>
+<p>对每个正整数 <span class="math inline">\(k\)</span>，存在 <span class="math inline">\(k\)</span> 个连续的正整数，它们都是合数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>取 <span class="math inline">\((k+1)!+2,\ (k+1)!+3,\ \dots,\ (k+1)!+(k+1)\)</span>，一共 <span class="math inline">\(k\)</span> 个连续整数。对 <span class="math inline">\(2\le j\le k+1\)</span>，<span class="math inline">\(j\)</span> 整除 <span class="math inline">\((k+1)!\)</span>，也整除 <span class="math inline">\(j\)</span>，所以整除 <span class="math inline">\((k+1)!+j\)</span>；而 <span class="math inline">\((k+1)!+j&gt;j\)</span>，所以它是合数。例如 <span class="math inline">\(k=4\)</span>：<span class="math inline">\(5!=120\)</span>，得到 <span class="math inline">\(122,123,124,125\)</span>，分别被 <span class="math inline">\(2,3,4,5\)</span> 整除。</p>
+</div>
+<p>与之相对的是<strong>非构造性</strong>证明：只证明“不存在是不可能的”，却不告诉你它是什么。经典例子：存在无理数 <span class="math inline">\(a,b\)</span> 使 <span class="math inline">\(a^b\)</span> 是有理数。考虑 <span class="math inline">\(\sqrt2^{\sqrt2}\)</span>。若它是有理数，取 <span class="math inline">\(a=b=\sqrt2\)</span>；若它是无理数，取 <span class="math inline">\(a=\sqrt2^{\sqrt2}\)</span>、<span class="math inline">\(b=\sqrt2\)</span>，则 <span class="math inline">\(a^b=\sqrt2^{\sqrt2\cdot\sqrt2}=\sqrt2^2=2\)</span>。无论哪种情况都找到了，但我们并不知道是哪一种。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（一个构造：区间里的 2 的幂）</span></div>
+<p>【代码】证明中有一个关键参数 <span class="math inline">\(m\)</span>（“lift 的次数”）：它是 <span class="math inline">\(2\)</span> 的幂，并且 <span class="math inline">\(m\in[\sqrt x,2\sqrt x]\)</span>；上界 <span class="math inline">\(x^{-1/2+6\varepsilon}\)</span> 里的指数 <span class="math inline">\(1/2\)</span> 正是来自除以这个 <span class="math inline">\(m\)</span>。为什么这样的 <span class="math inline">\(m\)</span> 一定存在？下面是一个构造性证明（【标准】，初等）。设 <span class="math inline">\(x\ge1\)</span>，令 <span class="math inline">\(k=\lceil\log_2\sqrt x\rceil\)</span>（<span class="math inline">\(\lceil t\rceil\)</span> 表示不小于 <span class="math inline">\(t\)</span> 的最小整数，1.7 节还会讲）。因为 <span class="math inline">\(\log_2\sqrt x\ge0\)</span>，所以 <span class="math inline">\(k\ge0\)</span>；由 <span class="math inline">\(\lceil\cdot\rceil\)</span> 的定义，<span class="math inline">\(k-1&lt;\log_2\sqrt x\le k\)</span>。函数 <span class="math inline">\(t\mapsto2^t\)</span> 严格递增，三边同时取 <span class="math inline">\(2\)</span> 的幂，不等号方向不变：<span class="math inline">\(2^{k-1}&lt;\sqrt x\le2^k\)</span>，即 <span class="math display">\[
+\sqrt x\le 2^k&lt;2\sqrt x .
+\]</span> 所以 <span class="math inline">\(m=2^k\)</span> 满足要求（它甚至落在半开区间 <span class="math inline">\([\sqrt x,2\sqrt x)\)</span> 里）。例如 <span class="math inline">\(x=1000\)</span> 时 <span class="math inline">\(\sqrt x\approx31.6\)</span>，<span class="math inline">\(\log_2 31.6\approx4.98\)</span>，<span class="math inline">\(k=5\)</span>，<span class="math inline">\(m=32\in[31.6,\,63.2]\)</span>。</p>
+</div>
+<h3 id="s1-30">读证明的几句行话</h3>
+<p>数学书里有一些固定说法，第一次见容易卡住：</p>
+<ul>
+<li><strong>“不妨设”</strong>（without loss of generality）：其余情况与这一种对称，或者可以化归为这一种，所以只写一种。比如证 <span class="math inline">\(\max(a,b)\)</span> 的公式时“不妨设 <span class="math inline">\(a\ge b\)</span>”，因为公式对 <span class="math inline">\(a,b\)</span> 对称。用之前要确认真的对称。</li>
+<li><strong>“记 / 令”</strong>：引入一个新名字，后面就固定指代它。</li>
+<li><strong>“由……知”</strong>：指出这一步的依据。读证明时，对每一步都问“依据是什么”，答不上来就是没读懂。</li>
+<li><strong>“当且仅当”</strong>：两个方向都要证。</li>
+<li><strong>“良定义”</strong>：见 1.8 节。</li>
+<li><strong>“证毕”</strong>或符号 <span class="math inline">\(\square\)</span>、<span class="math inline">\(\blacksquare\)</span>：证明到此结束。</li>
+</ul>
+<p>一个好习惯是：读一个证明之前，先用自己的话复述要证的命题，把量词写清楚，分清哪些是假设、哪些是结论；读完之后，找一个具体的数值例子（像我们在欧几里得证明里用的 <span class="math inline">\(30031\)</span>），检查每一步在这个例子里是什么样子。证明里的抽象符号，往往在一个小例子面前就变得透明了。</p>
+<h2 id="s1-31">1.6 求和号与乘积号</h2>
+<p>解析数论几乎可以说是“操纵求和号的艺术”。本节的技巧在第 8、11、13、14 章会被反复调用，值得多花时间。</p>
+<h3 id="s1-32">记号</h3>
+<p><span class="math display">\[
+\sum_{k=1}^{n}a_k=a_1+a_2+\cdots+a_n,\qquad \prod_{k=1}^{n}a_k=a_1a_2\cdots a_n .
+\]</span></p>
+<p><span class="math inline">\(k\)</span> 叫<strong>求和指标</strong>（summation index），它是“哑变量”，换成别的字母意思不变：<span class="math inline">\(\sum_{k=1}^n k^2=\sum_{j=1}^n j^2\)</span>。当 <span class="math inline">\(n&lt;1\)</span> 时求和范围是空的，约定空和为 <span class="math inline">\(0\)</span>，空积为 <span class="math inline">\(1\)</span>。例如 <span class="math inline">\(n!=\prod_{k=1}^n k\)</span>，于是 <span class="math inline">\(0!=1\)</span> 恰好是空积。</p>
+<p>更一般地，求和范围可以是任何有限集合，条件写在下标里：</p>
+<ul>
+<li><span class="math inline">\(\sum_{n\le x}a_n\)</span>：对满足 <span class="math inline">\(1\le n\le x\)</span> 的整数 <span class="math inline">\(n\)</span> 求和，这里 <span class="math inline">\(x\)</span> 可以是实数。解析数论惯例里，不特别说明时 <span class="math inline">\(n\)</span> 从 <span class="math inline">\(1\)</span> 开始。</li>
+<li><span class="math inline">\(\sum_{p\le x}\)</span>：对不超过 <span class="math inline">\(x\)</span> 的<strong>素数</strong> <span class="math inline">\(p\)</span> 求和。字母 <span class="math inline">\(p\)</span> 默认表示素数。</li>
+<li><span class="math inline">\(\sum_{d\mid n}\)</span>：对 <span class="math inline">\(n\)</span> 的所有<strong>正因数</strong> <span class="math inline">\(d\)</span> 求和。<span class="math inline">\(d\mid n\)</span> 读作“<span class="math inline">\(d\)</span> 整除 <span class="math inline">\(n\)</span>”。</li>
+</ul>
+<p>例：<span class="math inline">\(\sum_{d\mid 12}d=1+2+3+4+6+12=28\)</span>；<span class="math inline">\(\sum_{p\le 10}p=2+3+5+7=17\)</span>；<span class="math inline">\(\prod_{p\le10}p=210\)</span>。</p>
+<p>常用的基本规则（都只是加法交换律、结合律、分配律）：</p>
+<p><span class="math display">\[
+\sum_k(a_k+b_k)=\sum_k a_k+\sum_k b_k,\qquad \sum_k c\,a_k=c\sum_k a_k,\qquad \ln\prod_k a_k=\sum_k\ln a_k\ (a_k&gt;0).
+\]</span></p>
+<p>最后一条把乘积变成和，是第 8 章处理欧拉乘积 <span class="math inline">\(\zeta(s)=\prod_p(1-p^{-s})^{-1}\)</span> 的第一步。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p><span class="math inline">\(\sum_k a_kb_k\ne\left(\sum_k a_k\right)\left(\sum_k b_k\right)\)</span>。例如 <span class="math inline">\(a=b=(1,1)\)</span>：左边 <span class="math inline">\(2\)</span>，右边 <span class="math inline">\(4\)</span>。正确的展开是 <span class="math inline">\(\left(\sum_j a_j\right)\left(\sum_k b_k\right)=\sum_j\sum_k a_jb_k\)</span>，一个二重求和。</p>
+</div>
+<h3 id="s1-33">下标变换</h3>
+<p>把指标平移或反转，求和范围跟着变：</p>
+<p><span class="math display">\[
+\sum_{k=1}^{n}a_k=\sum_{j=0}^{n-1}a_{j+1}\quad(j=k-1),\qquad \sum_{k=1}^{n}a_k=\sum_{j=1}^{n}a_{n+1-j}\quad(j=n+1-k).
+\]</span></p>
+<p>高斯求 <span class="math inline">\(1+\cdots+100\)</span> 的故事就是反转：<span class="math inline">\(S=\sum_{k=1}^n k=\sum_{k=1}^n(n+1-k)\)</span>，两式相加得 <span class="math inline">\(2S=n(n+1)\)</span>。</p>
+<p>平移还能产生<strong>裂项相消</strong>（telescoping）：</p>
+<p><span class="math display">\[
+\sum_{k=1}^n(b_{k+1}-b_k)=\sum_{j=2}^{n+1}b_j-\sum_{k=1}^n b_k=b_{n+1}-b_1 .
+\]</span></p>
+<p>例如 <span class="math inline">\(\frac1{k(k+1)}=\frac1k-\frac1{k+1}\)</span>，所以 <span class="math inline">\(\sum_{k=1}^{n}\frac1{k(k+1)}=1-\frac1{n+1}\)</span>；<span class="math inline">\(n=4\)</span> 时为 <span class="math inline">\(\frac12+\frac16+\frac1{12}+\frac1{20}=\frac45\)</span>。</p>
+<p>因数和也有一个重要的“下标变换”：<span class="math inline">\(d\mapsto n/d\)</span> 是 <span class="math inline">\(n\)</span> 的正因数集合到自身的双射（<span class="math inline">\(d\)</span> 是因数当且仅当 <span class="math inline">\(n/d\)</span> 是因数），所以</p>
+<p><span class="math display">\[
+\sum_{d\mid n}f(d)=\sum_{d\mid n}f(n/d).
+\]</span></p>
+<p>比如 <span class="math inline">\(n=12\)</span>，<span class="math inline">\(f(d)=d\)</span>：左边列 <span class="math inline">\(1,2,3,4,6,12\)</span>，右边列 <span class="math inline">\(12,6,4,3,2,1\)</span>，同样是这几个数，只是顺序反过来，和都是 <span class="math inline">\(28\)</span>。一般原理是：<strong>用一个双射重新命名指标，和不变。</strong></p>
+<h3 id="s1-34">交换求和次序：行与列</h3>
+<p>二重求和 <span class="math inline">\(\sum_{i}\sum_{j}a_{ij}\)</span> 可以想成把数 <span class="math inline">\(a_{ij}\)</span> 填在一张表的第 <span class="math inline">\(i\)</span> 行第 <span class="math inline">\(j\)</span> 列。先对 <span class="math inline">\(j\)</span> 求和是“先算每行的和，再把行和加起来”，先对 <span class="math inline">\(i\)</span> 求和是“先算每列的和，再把列和加起来”。总和当然一样，都是表中所有数之和：</p>
+<p><span class="math display">\[
+\sum_{i=1}^{m}\sum_{j=1}^{n}a_{ij}=\sum_{j=1}^{n}\sum_{i=1}^{m}a_{ij}.
+\]</span></p>
+<p>这对<strong>有限</strong>和永远成立。（无穷和交换次序需要条件，第 2 章讲绝对收敛时再说。）</p>
+<p>当求和范围不是矩形时，要特别小心上下限。比如三角形区域 <span class="math inline">\(\{(i,j):1\le j\le i\le n\}\)</span>：按行看，第 <span class="math inline">\(i\)</span> 行的 <span class="math inline">\(j\)</span> 从 <span class="math inline">\(1\)</span> 到 <span class="math inline">\(i\)</span>；按列看，第 <span class="math inline">\(j\)</span> 列的 <span class="math inline">\(i\)</span> 从 <span class="math inline">\(j\)</span> 到 <span class="math inline">\(n\)</span>。于是</p>
+<p><span class="math display">\[
+\sum_{i=1}^{n}\sum_{j=1}^{i}a_{ij}=\sum_{j=1}^{n}\sum_{i=j}^{n}a_{ij}.
+\]</span></p>
+<p>窍门是<strong>先把指标对所在的集合写出来</strong>，再决定先固定哪个指标。</p>
+<h3 id="s1-35">整除格点与 <span class="math inline">\(\sum_{n\le x}\sum_{d\mid n}\)</span></h3>
+<p>下面是本章最重要的技巧，它在解析数论里几乎每页都出现。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（交换因数和的次序）</span></div>
+<p>对任意函数 <span class="math inline">\(f:\Z_{&gt;0}\to\C\)</span> 和实数 <span class="math inline">\(x\ge1\)</span>， <span class="math display">\[
+\sum_{n\le x}\sum_{d\mid n}f(d)=\sum_{d\le x}f(d)\left\lfloor\frac{x}{d}\right\rfloor .
+\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>两边都是对集合 <span class="math inline">\(S=\{(d,n): 1\le n\le x,\ d\mid n\}\)</span> 中的点求 <span class="math inline">\(f(d)\)</span> 的和。左边先固定 <span class="math inline">\(n\)</span>（一列），再对它的因数 <span class="math inline">\(d\)</span> 求和。右边先固定 <span class="math inline">\(d\)</span>（一行），问：有哪些 <span class="math inline">\(n\le x\)</span> 是 <span class="math inline">\(d\)</span> 的倍数？它们是 <span class="math inline">\(d,2d,3d,\dots,qd\)</span>，其中 <span class="math inline">\(qd\le x&lt;(q+1)d\)</span>，即 <span class="math inline">\(q=\lfloor x/d\rfloor\)</span>。这一行里每个点贡献的都是同一个 <span class="math inline">\(f(d)\)</span>，共 <span class="math inline">\(\lfloor x/d\rfloor\)</span> 个，所以行和是 <span class="math inline">\(f(d)\lfloor x/d\rfloor\)</span>。另外 <span class="math inline">\(d\mid n\)</span> 且 <span class="math inline">\(n\le x\)</span> 推出 <span class="math inline">\(d\le x\)</span>，所以 <span class="math inline">\(d\)</span> 的范围是 <span class="math inline">\(d\le x\)</span>。</p>
+</div>
+<p>取 <span class="math inline">\(f\equiv1\)</span>，<span class="math inline">\(\sum_{d\mid n}1=\tau(n)\)</span> 是 <span class="math inline">\(n\)</span> 的因数个数，定理变成</p>
+<p><span class="math display">\[
+\sum_{n\le x}\tau(n)=\sum_{d\le x}\left\lfloor\frac xd\right\rfloor .
+\]</span></p>
+<p><span class="math inline">\(x=12\)</span> 时：左边 <span class="math inline">\(1+2+2+3+2+4+2+4+3+4+2+6=35\)</span>，右边 <span class="math inline">\(12+6+4+3+2+2+1+1+1+1+1+1=35\)</span>。见下图。</p>
+<figure>
+<svg viewBox="0 0 412 392" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<text x="53.0" y="14" text-anchor="middle" fill="#555">1</text><text x="53.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">1</text><text x="79.0" y="14" text-anchor="middle" fill="#555">2</text><text x="79.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="105.0" y="14" text-anchor="middle" fill="#555">3</text><text x="105.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="131.0" y="14" text-anchor="middle" fill="#555">4</text><text x="131.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">3</text><text x="157.0" y="14" text-anchor="middle" fill="#555">5</text><text x="157.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="183.0" y="14" text-anchor="middle" fill="#555">6</text><text x="183.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="209.0" y="14" text-anchor="middle" fill="#555">7</text><text x="209.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="235.0" y="14" text-anchor="middle" fill="#555">8</text><text x="235.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="261.0" y="14" text-anchor="middle" fill="#555">9</text><text x="261.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">3</text><text x="287.0" y="14" text-anchor="middle" fill="#555">10</text><text x="287.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">4</text><text x="313.0" y="14" text-anchor="middle" fill="#555">11</text><text x="313.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">2</text><text x="339.0" y="14" text-anchor="middle" fill="#555">12</text><text x="339.0" y="348" text-anchor="middle" fill="#1d4ed8" font-weight="bold">6</text><text x="32" y="37.0" text-anchor="end" fill="#555">1</text><text x="362" y="37.0" fill="#c2620c" font-weight="bold">12</text><circle cx="53.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="79.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="105.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="131.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="183.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="235.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="33.0" r="6" fill="#1f2328"/><circle cx="339.0" cy="33.0" r="6" fill="#1f2328"/><text x="32" y="63.0" text-anchor="end" fill="#555">2</text><text x="362" y="63.0" fill="#c2620c" font-weight="bold">6</text><circle cx="53.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="105.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="59.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="59.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="59.0" r="6" fill="#1f2328"/><text x="32" y="89.0" text-anchor="end" fill="#555">3</text><text x="362" y="89.0" fill="#c2620c" font-weight="bold">4</text><circle cx="53.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="131.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="85.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="85.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="85.0" r="6" fill="#1f2328"/><text x="32" y="115.0" text-anchor="end" fill="#555">4</text><text x="362" y="115.0" fill="#c2620c" font-weight="bold">3</text><circle cx="53.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="111.0" r="6" fill="#1f2328"/><circle cx="157.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="111.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="111.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="111.0" r="6" fill="#1f2328"/><text x="32" y="141.0" text-anchor="end" fill="#555">5</text><text x="362" y="141.0" fill="#c2620c" font-weight="bold">2</text><circle cx="53.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="137.0" r="6" fill="#1f2328"/><circle cx="183.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="137.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="137.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="137.0" r="1.5" fill="#ccc"/><text x="32" y="167.0" text-anchor="end" fill="#555">6</text><text x="362" y="167.0" fill="#c2620c" font-weight="bold">2</text><circle cx="53.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="163.0" r="6" fill="#1f2328"/><circle cx="209.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="163.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="163.0" r="6" fill="#1f2328"/><text x="32" y="193.0" text-anchor="end" fill="#555">7</text><text x="362" y="193.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="189.0" r="6" fill="#1f2328"/><circle cx="235.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="189.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="189.0" r="1.5" fill="#ccc"/><text x="32" y="219.0" text-anchor="end" fill="#555">8</text><text x="362" y="219.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="215.0" r="6" fill="#1f2328"/><circle cx="261.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="215.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="215.0" r="1.5" fill="#ccc"/><text x="32" y="245.0" text-anchor="end" fill="#555">9</text><text x="362" y="245.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="241.0" r="6" fill="#1f2328"/><circle cx="287.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="241.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="241.0" r="1.5" fill="#ccc"/><text x="32" y="271.0" text-anchor="end" fill="#555">10</text><text x="362" y="271.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="267.0" r="6" fill="#1f2328"/><circle cx="313.0" cy="267.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="267.0" r="1.5" fill="#ccc"/><text x="32" y="297.0" text-anchor="end" fill="#555">11</text><text x="362" y="297.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="293.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="293.0" r="6" fill="#1f2328"/><circle cx="339.0" cy="293.0" r="1.5" fill="#ccc"/><text x="32" y="323.0" text-anchor="end" fill="#555">12</text><text x="362" y="323.0" fill="#c2620c" font-weight="bold">1</text><circle cx="53.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="79.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="105.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="131.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="157.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="183.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="209.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="235.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="261.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="287.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="313.0" cy="319.0" r="1.5" fill="#ccc"/><circle cx="339.0" cy="319.0" r="6" fill="#1f2328"/><text x="196.0" y="366" text-anchor="middle" fill="#1d4ed8">列和 τ(n)，合计 35</text><text x="362" y="348" fill="#c2620c">⌊12/d⌋</text><text x="362" y="366" fill="#c2620c">合计 35</text><text x="12" y="14" fill="#555">d  n</text>
+</svg>
+<figcaption>
+图 1.2　<span class="math inline">\(x=12\)</span> 时的整除格点：第 <span class="math inline">\(d\)</span> 行第 <span class="math inline">\(n\)</span> 列有黑点当且仅当 <span class="math inline">\(d\mid n\)</span>。列和是因数个数 <span class="math inline">\(\tau(n)\)</span>（蓝），行和是 <span class="math inline">\(\lfloor 12/d\rfloor\)</span>（橙）。两种数法都得到 35 个点。
+</figcaption>
+</figure>
+<p>为什么要这样换？左边的 <span class="math inline">\(\tau(n)\)</span> 跳来跳去毫无规律（素数处为 <span class="math inline">\(2\)</span>，<span class="math inline">\(12\)</span> 处为 <span class="math inline">\(6\)</span>），很难直接求和；右边的 <span class="math inline">\(\lfloor x/d\rfloor\)</span> 却非常接近光滑的 <span class="math inline">\(x/d\)</span>，误差不超过 <span class="math inline">\(1\)</span>。于是</p>
+<p><span class="math display">\[
+\sum_{n\le x}\tau(n)=\sum_{d\le x}\frac xd+(\text{误差，绝对值不超过 } x)=x\sum_{d\le x}\frac1d+(\text{同上}).
+\]</span></p>
+<p>而 <span class="math inline">\(\sum_{d\le x}1/d\)</span> 大约是 <span class="math inline">\(\ln x\)</span>（第 3 章）。结论是：<span class="math inline">\(1\)</span> 到 <span class="math inline">\(x\)</span> 的整数平均有大约 <span class="math inline">\(\ln x\)</span> 个因数。一个关于“不规则函数之和”的问题，通过交换次序变成了关于“光滑函数之和”的问题。这就是这个技巧的威力。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（预告：von Mangoldt 函数与 log n!）</span></div>
+<p>定义 von Mangoldt 函数（本书写 <span class="math inline">\(\ln\)</span>；解析数论文献习惯把自然对数写作 <span class="math inline">\(\log\)</span>，读原文时注意）：<span class="math inline">\(\Lambda(n)=\ln p\)</span>，若 <span class="math inline">\(n=p^k\)</span> 是某个素数 <span class="math inline">\(p\)</span> 的正整数次幂；否则 <span class="math inline">\(\Lambda(n)=0\)</span>。比如 <span class="math inline">\(\Lambda(8)=\ln2\)</span>，<span class="math inline">\(\Lambda(9)=\ln3\)</span>，<span class="math inline">\(\Lambda(6)=\Lambda(1)=0\)</span>。它满足</p>
+<p><span class="math display">\[
+\sum_{d\mid n}\Lambda(d)=\ln n .
+\]</span></p>
+<p>以 <span class="math inline">\(n=12=2^2\cdot3\)</span> 为例：因数中的素数幂是 <span class="math inline">\(2,4,3\)</span>，左边 <span class="math inline">\(=\ln2+\ln2+\ln3=\ln12\)</span>。一般情形的证明需要算术基本定理（第 5 章）：若 <span class="math inline">\(n=\prod p^{a}\)</span>，因数中 <span class="math inline">\(p\)</span> 的幂恰是 <span class="math inline">\(p,p^2,\dots,p^{a}\)</span>，贡献 <span class="math inline">\(a\ln p\)</span>，加起来就是 <span class="math inline">\(\ln n\)</span>。在交换次序定理中取 <span class="math inline">\(f=\Lambda\)</span>，得到</p>
+<p><span class="math display">\[
+\ln\lfloor x\rfloor!=\sum_{n\le x}\ln n=\sum_{d\le x}\Lambda(d)\left\lfloor\frac xd\right\rfloor .
+\]</span></p>
+<p>左边是一个完全“光滑”、可以用微积分估计的量，右边则包含了所有素数的信息。这个恒等式是 Chebyshev 研究素数分布的出发点【标准】，第 11 章会再见到它。GRH 证明中的权 <span class="math inline">\(\Lambda(n)(1-\chi_K(n))\)</span> 也是以 <span class="math inline">\(\Lambda\)</span> 为基础的。</p>
+</div>
+<div class="widget" data-wid="ch01-divisor-grid"><div class="wcap">交互演示：整除格点：按列求和（先 n 后 d）与按行求和（先 d 后 n）得到同一个数<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>演示里可以把 <span class="math inline">\(f(d)\)</span> 换成 <span class="math inline">\(d\)</span>（此时列和是因数和 <span class="math inline">\(\sigma(n)\)</span>），或者换成“<span class="math inline">\(d\)</span> 是素数时为 <span class="math inline">\(1\)</span>，否则为 <span class="math inline">\(0\)</span>”（此时列和是 <span class="math inline">\(n\)</span> 的不同素因数个数，行只剩素数行）。把鼠标移到格点区域可以看某一列的明细（<span class="math inline">\(n\)</span> 的因数有哪些），移到左侧行号或右侧行和上可以看某一行的明细（<span class="math inline">\(d\)</span> 的倍数有哪些）。</p>
+<h3 id="s1-36">一个预告：Legendre 公式</h3>
+<p>交换次序还能给出证明里要用的 Legendre 公式。对素数 <span class="math inline">\(p\)</span> 和正整数 <span class="math inline">\(m\)</span>，记 <span class="math inline">\(v_p(m)\)</span> 为 <span class="math inline">\(m\)</span> 的素因数分解中 <span class="math inline">\(p\)</span> 出现的次数（如 <span class="math inline">\(v_2(12)=2\)</span>）。那么 <span class="math inline">\(p^k\mid m\)</span> 当且仅当 <span class="math inline">\(k\le v_p(m)\)</span>，所以 <span class="math inline">\(v_p(m)=\sum_{k\ge1,\ p^k\mid m}1\)</span>。<span class="math inline">\(n!\)</span> 中 <span class="math inline">\(p\)</span> 的次数是</p>
+<p><span class="math display">\[
+v_p(n!)=\sum_{m=1}^{n}v_p(m)=\sum_{m=1}^{n}\ \sum_{k\ge1,\ p^k\mid m}1=\sum_{k\ge1}\ \sum_{\substack{m\le n\\ p^k\mid m}}1=\sum_{k\ge1}\left\lfloor\frac n{p^k}\right\rfloor .
+\]</span></p>
+<p>第一个等号用到“乘积的 <span class="math inline">\(v_p\)</span> 等于各因子的 <span class="math inline">\(v_p\)</span> 之和”，这要等第 5 章的算术基本定理才算严格。第三个等号就是交换次序：点集是 <span class="math inline">\(\{(m,k):p^k\mid m\}\)</span>，先固定 <span class="math inline">\(m\)</span> 数 <span class="math inline">\(k\)</span>，改成先固定 <span class="math inline">\(k\)</span> 数 <span class="math inline">\(m\)</span>。<span class="math inline">\(k\)</span> 的范围看似无穷，但 <span class="math inline">\(p^k&gt;n\)</span> 时 <span class="math inline">\(\lfloor n/p^k\rfloor=0\)</span>，实际是有限和。</p>
+<p>例：<span class="math inline">\(v_2(10!)=\lfloor10/2\rfloor+\lfloor10/4\rfloor+\lfloor10/8\rfloor=5+2+1=8\)</span>。核对：<span class="math inline">\(10!=3628800=2^8\times14175\)</span>，而 <span class="math inline">\(14175\)</span> 是奇数。</p>
+<div class="box link"><div class="bl">对接证明</div>
+<p>【代码】证明的核心方法是比较 theta 函数 Taylor 系数的 <span class="math inline">\(p\)</span> 进大小与复大小，其中“阶乘里的素数指数”通过 Legendre 公式 <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span> 把一个<strong>素数和</strong>变成<strong>可除性</strong>问题（视频第三章 1:25:15）。上面的推导告诉你，这个公式本身就是一次交换求和次序加上一次“数倍数”。第 5 章会严格证明它，第 21、28 章会看到它如何进入主不等式。</p>
+</div>
+<h2 id="s1-37">1.7 取整、绝对值、max/min 与正部</h2>
+<h3 id="s1-38">取整函数</h3>
+<div class="box def"><div class="bl">定义</div>
+<p>对实数 <span class="math inline">\(x\)</span>，<span class="math inline">\(\lfloor x\rfloor\)</span>（floor）是不超过 <span class="math inline">\(x\)</span> 的最大整数；<span class="math inline">\(\lceil x\rceil\)</span>（ceiling）是不小于 <span class="math inline">\(x\)</span> 的最小整数。<span class="math inline">\(\{x\}=x-\lfloor x\rfloor\)</span> 叫 <span class="math inline">\(x\)</span> 的<strong>小数部分</strong>（fractional part）。</p>
+</div>
+<p>例：<span class="math inline">\(\lfloor 3.7\rfloor=3\)</span>，<span class="math inline">\(\lfloor 5\rfloor=5\)</span>，<span class="math inline">\(\lfloor-2.5\rfloor=-3\)</span>（不是 <span class="math inline">\(-2\)</span>！），<span class="math inline">\(\lceil-2.5\rceil=-2\)</span>，<span class="math inline">\(\{-2.5\}=0.5\)</span>。高中有的教材写作 <span class="math inline">\([x]\)</span>，本书统一用 <span class="math inline">\(\lfloor x\rfloor\)</span>，因为方括号另有他用。</p>
+<p>最常用的性质：</p>
+<ol type="1">
+<li><span class="math inline">\(\lfloor x\rfloor\le x&lt;\lfloor x\rfloor+1\)</span>，等价地 <span class="math inline">\(x-1&lt;\lfloor x\rfloor\le x\)</span>，以及 <span class="math inline">\(0\le\{x\}&lt;1\)</span>。</li>
+<li>对整数 <span class="math inline">\(k\)</span>，<span class="math inline">\(\lfloor x+k\rfloor=\lfloor x\rfloor+k\)</span>。</li>
+<li>对正整数 <span class="math inline">\(d\)</span> 和实数 <span class="math inline">\(x\ge0\)</span>，区间 <span class="math inline">\([1,x]\)</span> 中 <span class="math inline">\(d\)</span> 的倍数恰有 <span class="math inline">\(\lfloor x/d\rfloor\)</span> 个。</li>
+</ol>
+<p>第 3 条在上一节已经用过：<span class="math inline">\(d\)</span> 的倍数 <span class="math inline">\(d,2d,\dots,qd\)</span> 都 <span class="math inline">\(\le x\)</span>，当且仅当 <span class="math inline">\(q\le x/d\)</span>，最大的这样的整数 <span class="math inline">\(q\)</span> 就是 <span class="math inline">\(\lfloor x/d\rfloor\)</span>。性质 1 则是“<span class="math inline">\(\lfloor x/d\rfloor\)</span> 与 <span class="math inline">\(x/d\)</span> 相差不到 <span class="math inline">\(1\)</span>”的来源，上一节把 <span class="math inline">\(\sum_{d\le x}\lfloor x/d\rfloor\)</span> 换成 <span class="math inline">\(x\sum_{d\le x} 1/d\)</span> 时，正是逐项用了它。</p>
+<h3 id="s1-39">绝对值与三角不等式</h3>
+<p><span class="math inline">\(|a|=a\)</span>（<span class="math inline">\(a\ge0\)</span>）或 <span class="math inline">\(-a\)</span>（<span class="math inline">\(a&lt;0\)</span>）。几何意义：<span class="math inline">\(|a-b|\)</span> 是数轴上 <span class="math inline">\(a\)</span> 到 <span class="math inline">\(b\)</span> 的距离。所以 <span class="math inline">\(|a_n-L|&lt;\varepsilon\)</span> 读作“<span class="math inline">\(a_n\)</span> 到 <span class="math inline">\(L\)</span> 的距离小于 <span class="math inline">\(\varepsilon\)</span>”，等价于 <span class="math inline">\(a_n\in(L-\varepsilon,L+\varepsilon)\)</span>，这就是图 1.1 里的那条带子。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（三角不等式）</span></div>
+<p>对实数 <span class="math inline">\(a,b\)</span>：<span class="math inline">\(|a+b|\le|a|+|b|\)</span>，以及 <span class="math inline">\(\big||a|-|b|\big|\le|a-b|\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由 <span class="math inline">\(-|a|\le a\le|a|\)</span> 和 <span class="math inline">\(-|b|\le b\le|b|\)</span> 相加得 <span class="math inline">\(-(|a|+|b|)\le a+b\le|a|+|b|\)</span>，即 <span class="math inline">\(|a+b|\le|a|+|b|\)</span>。第二个：<span class="math inline">\(|a|=|(a-b)+b|\le|a-b|+|b|\)</span>，所以 <span class="math inline">\(|a|-|b|\le|a-b|\)</span>；交换 <span class="math inline">\(a,b\)</span> 得 <span class="math inline">\(|b|-|a|\le|a-b|\)</span>；两者合起来就是结论。</p>
+</div>
+<p>三角不等式是分析里最常用的工具，它对复数同样成立（第 4 章），那时“三角”二字有真正的几何含义。</p>
+<h3 id="s1-40">max、min 与正部</h3>
+<p><span class="math inline">\(\max(a,b)\)</span> 是两者中较大的，<span class="math inline">\(\min(a,b)\)</span> 是较小的。一个有用的公式：</p>
+<p><span class="math display">\[
+\max(a,b)=\frac{a+b+|a-b|}{2},\qquad \min(a,b)=\frac{a+b-|a-b|}{2}.
+\]</span></p>
+<p>（验证：若 <span class="math inline">\(a\ge b\)</span>，第一式右边为 <span class="math inline">\(\frac{a+b+a-b}{2}=a\)</span>。）</p>
+<div class="box def"><div class="bl">定义<span class="bt">（正部与负部）</span></div>
+<p>实数 <span class="math inline">\(y\)</span> 的<strong>正部</strong>（positive part）是 <span class="math inline">\(y_+=(y)_+=\max(y,0)\)</span>，<strong>负部</strong>是 <span class="math inline">\(y_-=\max(-y,0)\)</span>。</p>
+</div>
+<p>例：<span class="math inline">\((3)_+=3\)</span>，<span class="math inline">\((-2)_+=0\)</span>，<span class="math inline">\((-2)_-=2\)</span>。立刻可以验证</p>
+<p><span class="math display">\[
+y=y_+-y_-,\qquad |y|=y_++y_-,\qquad y_+=\frac{y+|y|}{2}.
+\]</span></p>
+<p>正部有两个在估计中非常顺手的性质：</p>
+<ul>
+<li><strong>非负</strong>：<span class="math inline">\(y_+\ge0\)</span> 总成立；</li>
+<li><strong>单调</strong>：若 <span class="math inline">\(y\le z\)</span> 则 <span class="math inline">\(y_+\le z_+\)</span>。（若 <span class="math inline">\(z\le0\)</span>，两边都是 <span class="math inline">\(0\)</span>；若 <span class="math inline">\(z&gt;0\)</span>，则 <span class="math inline">\(y_+\le\max(z,0)=z=z_+\)</span>，因为 <span class="math inline">\(y\le z\)</span> 且 <span class="math inline">\(0&lt;z\)</span>。）</li>
+</ul>
+<p>把正部套在一次函数外面，就得到“斜坡函数”（ramp）。比如对正数 <span class="math inline">\(\nu\)</span> 和实数 <span class="math inline">\(\kappa\)</span>，</p>
+<p><span class="math display">\[
+g(y)=\left(\frac y\nu-\kappa\right)_+ =\begin{cases}0, &amp; y\le\nu\kappa,\\[2pt] \dfrac y\nu-\kappa, &amp; y&gt;\nu\kappa.\end{cases}
+\]</span></p>
+<p>它在 <span class="math inline">\(y=\nu\kappa\)</span> 之前恒为 <span class="math inline">\(0\)</span>，之后以斜率 <span class="math inline">\(1/\nu\)</span> 线性增长。</p>
+<figure>
+<svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="11">
+<line x1="40" y1="145.0" x2="460" y2="145.0" stroke="#999"/><line x1="100.0" y1="15" x2="100.0" y2="165" stroke="#999"/><text x="100.0" y="159.0" text-anchor="middle" fill="#555">0</text><text x="160.0" y="159.0" text-anchor="middle" fill="#555">1</text><text x="220.0" y="159.0" text-anchor="middle" fill="#555">2</text><text x="280.0" y="159.0" text-anchor="middle" fill="#555">3</text><text x="340.0" y="159.0" text-anchor="middle" fill="#555">4</text><text x="400.0" y="159.0" text-anchor="middle" fill="#555">5</text><text x="460.0" y="159.0" text-anchor="middle" fill="#555">6</text><polyline points="40.0,219.99999999999997 460.0,45.00000000000001" fill="none" stroke="#999" stroke-dasharray="4 3"/><polyline points="40.0,145.0 220.0,145.0 460.0,45.00000000000001" fill="none" stroke="#8a3b12" stroke-width="2.5"/><text x="412.00000000000006" y="39.00000000000001" fill="#8a3b12">(y/2 − 1)₊</text><text x="160.0" y="196.5" fill="#999">y/2 − 1</text><circle cx="220.0" cy="145.0" r="3.5" fill="#8a3b12"/><text x="214.0" y="133.0" text-anchor="end" fill="#8a3b12">拐点 y = νκ = 2</text><text x="460" y="141.0" text-anchor="end" fill="#555">y</text>
+</svg>
+<figcaption>
+图 1.3　斜坡函数 <span class="math inline">\((y/\nu-\kappa)_+\)</span>，这里 <span class="math inline">\(\nu=2,\ \kappa=1\)</span>。虚线是一次函数 <span class="math inline">\(y/2-1\)</span> 本身，正部把它负的那一段“削平”成 <span class="math inline">\(0\)</span>。
+</figcaption>
+</figure>
+<div class="box link"><div class="bl">对接证明<span class="bt">（正部在证明中）</span></div>
+<p>【代码】证明里的素数和（prime sum）在阶 <span class="math inline">\(y\)</span>、位 <span class="math inline">\(\sigma\)</span> 处是 <span class="math display">\[
+\sum_{1\le\nu\le a}\Lambda(\nu)\big(1-\chi_K(\nu)\big)\Big(\frac y\nu-\kappa(-\nu\sigma)\Big)_+ ,
+\]</span> 其中 <span class="math inline">\((\cdot)_+\)</span> 就是本节的正部。这里求和变量是 <span class="math inline">\(\nu\)</span>，<span class="math inline">\(\kappa(-\nu\sigma)\)</span> 是一个随 <span class="math inline">\(\nu\)</span> 和 <span class="math inline">\(\sigma\)</span> 变化的量，它的定义和 <span class="math inline">\(a\)</span> 的含义本章不讨论。【推断】只从记号上就能读出两点：每一项的三个因子都非负（<span class="math inline">\(\Lambda\ge0\)</span>；<span class="math inline">\(\chi_K\)</span> 取值在 <span class="math inline">\(\{-1,0,1\}\)</span> 中，所以 <span class="math inline">\(1-\chi_K(\nu)\ge0\)</span>；正部 <span class="math inline">\(\ge0\)</span>），所以整个和非负；并且当 <span class="math inline">\(y\le\nu\,\kappa(-\nu\sigma)\)</span> 时，正部让这一项直接为 <span class="math inline">\(0\)</span>，不必另写分情况讨论。</p>
+</div>
+<h2 id="s1-41">1.8 等价关系与等价类</h2>
+<h3 id="s1-42">动机：按余数分类</h3>
+<p>把整数按除以 <span class="math inline">\(3\)</span> 的余数分成三堆：</p>
+<table>
+<thead>
+<tr class="header">
+<th>余数</th>
+<th>这一堆的整数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><span class="math inline">\(\dots,-6,-3,0,3,6,9,\dots\)</span></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><span class="math inline">\(\dots,-5,-2,1,4,7,10,\dots\)</span></td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><span class="math inline">\(\dots,-4,-1,2,5,8,11,\dots\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>（注意 <span class="math inline">\(-5=3\times(-2)+1\)</span>，余数是 <span class="math inline">\(1\)</span>；余数总取 <span class="math inline">\(0,1,2\)</span> 之一。）同一堆里的数在“模 3”的眼光下没有区别：它们的和、积除以 <span class="math inline">\(3\)</span> 的余数只取决于各自所在的堆。时钟上的“时”是模 12 的分类，星期是模 7 的分类。我们想把“分类”这件事抽象出来。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（等价关系）</span></div>
+<p>集合 <span class="math inline">\(A\)</span> 上的一个<strong>关系</strong> <span class="math inline">\(\sim\)</span> 就是对每对 <span class="math inline">\(a,b\in A\)</span> 规定“<span class="math inline">\(a\sim b\)</span>”成立与否（形式上，它是 <span class="math inline">\(A\times A\)</span> 的一个子集）。若它满足</p>
+<ul>
+<li><strong>自反性</strong>（reflexive）：<span class="math inline">\(a\sim a\)</span>；</li>
+<li><strong>对称性</strong>（symmetric）：<span class="math inline">\(a\sim b\Rightarrow b\sim a\)</span>；</li>
+<li><strong>传递性</strong>（transitive）：<span class="math inline">\(a\sim b\)</span> 且 <span class="math inline">\(b\sim c\)</span> <span class="math inline">\(\Rightarrow a\sim c\)</span>，</li>
+</ul>
+<p>则称为<strong>等价关系</strong>（equivalence relation）。<span class="math inline">\(a\)</span> 的<strong>等价类</strong>（equivalence class）是 <span class="math inline">\([a]=\{b\in A: b\sim a\}\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（模 m 同余）</span></div>
+<p>固定正整数 <span class="math inline">\(m\)</span>，规定 <span class="math inline">\(a\sim b\)</span> 当且仅当 <span class="math inline">\(m\mid(a-b)\)</span>，记作 <span class="math inline">\(a\equiv b\pmod m\)</span>。验证三条：<span class="math inline">\(m\mid0\)</span>，所以 <span class="math inline">\(a\equiv a\)</span>；<span class="math inline">\(m\mid(a-b)\Rightarrow m\mid(b-a)\)</span>；若 <span class="math inline">\(a-b=km\)</span>，<span class="math inline">\(b-c=lm\)</span>，则 <span class="math inline">\(a-c=(k+l)m\)</span>。所以这是等价关系。<span class="math inline">\(m=3\)</span> 时恰有三个等价类 <span class="math inline">\([0],[1],[2]\)</span>，就是上表的三堆。注意 <span class="math inline">\([1]=[4]=[-2]\)</span>：同一个类可以用它的任何一个元素作“代表”。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（不是等价关系的例子）</span></div>
+<ul>
+<li>实数上的 <span class="math inline">\(\le\)</span>：自反、传递，但不对称（<span class="math inline">\(1\le2\)</span> 而 <span class="math inline">\(2\not\le1\)</span>）。</li>
+<li>实数上的“<span class="math inline">\(|a-b|&lt;1\)</span>”（“离得近”）：自反、对称，但不传递：<span class="math inline">\(0\sim0.6\)</span>，<span class="math inline">\(0.6\sim1.2\)</span>，而 <span class="math inline">\(0\not\sim1.2\)</span>。所以“离得近”不能用来分类。</li>
+</ul>
+</div>
+<h3 id="s1-43">等价类构成一个划分</h3>
+<div class="box thm"><div class="bl">定理</div>
+<p>设 <span class="math inline">\(\sim\)</span> 是 <span class="math inline">\(A\)</span> 上的等价关系。则：(1) 每个 <span class="math inline">\(a\in A\)</span> 都在某个等价类里；(2) 任意两个等价类要么相等，要么不相交。换句话说，等价类把 <span class="math inline">\(A\)</span> 分割成互不重叠的若干块，称为一个<strong>划分</strong>（partition）。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>由自反性，<span class="math inline">\(a\in[a]\)</span>。</p></li>
+<li><p>设 <span class="math inline">\([a]\cap[b]\ne\varnothing\)</span>，取 <span class="math inline">\(c\)</span> 在交集中，即 <span class="math inline">\(c\sim a\)</span> 且 <span class="math inline">\(c\sim b\)</span>。我们证 <span class="math inline">\([a]\subseteq[b]\)</span>：任取 <span class="math inline">\(x\in[a]\)</span>，则 <span class="math inline">\(x\sim a\)</span>；由对称性 <span class="math inline">\(a\sim c\)</span>；由传递性 <span class="math inline">\(x\sim c\)</span>，再结合 <span class="math inline">\(c\sim b\)</span> 得 <span class="math inline">\(x\sim b\)</span>，即 <span class="math inline">\(x\in[b]\)</span>。对称地 <span class="math inline">\([b]\subseteq[a]\)</span>，所以 <span class="math inline">\([a]=[b]\)</span>。</p></li>
+</ol>
+</div>
+<p>三条公理各有分工：自反性保证没人落单，对称性和传递性保证“同类的同类还是同类”，于是各个类不会互相渗透。</p>
+<p>反过来，任给 <span class="math inline">\(A\)</span> 的一个划分，规定“<span class="math inline">\(a\sim b\)</span> 当且仅当 <span class="math inline">\(a,b\)</span> 在同一块里”，就得到一个等价关系，它的等价类恰好是这些块。所以“等价关系”和“划分”是同一件事的两种说法：一种说“谁和谁算一样”，一种说“怎么分堆”。所有等价类组成的集合记作 <span class="math inline">\(A/\!\sim\)</span>，叫做<strong>商集</strong>（quotient set）。在商集里，每一堆被当成一个“点”，堆内部的差别被有意忘掉了。<span class="math inline">\(\Z\)</span> 按模 <span class="math inline">\(m\)</span> 同余得到的商集就是 <span class="math inline">\(\Z/m\Z\)</span>，它恰有 <span class="math inline">\(m\)</span> 个元素。</p>
+<div class="widget" data-wid="ch01-mod-classes"><div class="wcap">交互演示：模 m 的等价类：调整 m，整数按余数上色并排成 m 列，每一列就是一个等价类<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<p>把整数排成每行 <span class="math inline">\(m\)</span> 个时，同一列的数恰好相差 <span class="math inline">\(m\)</span> 的倍数，所以<strong>每一列正好是一个等价类</strong>。改变 <span class="math inline">\(m\)</span>，列数随之改变：等价类的个数正好是 <span class="math inline">\(m\)</span>。点击某个数，可以高亮它所在的类。</p>
+<h3 id="s1-44">良定义：在等价类上定义函数</h3>
+<p>有了等价类，我们常想“在类上定义函数”。比如想定义 <span class="math inline">\(F([a])=a^2\)</span> 除以 <span class="math inline">\(3\)</span> 的余数。问题是：同一个类有许多代表，用不同代表算出来的结果必须一样，否则 <span class="math inline">\(F\)</span> 根本不是函数（违反了“唯一一个”）。这个检查叫做验证<strong>良定义</strong>（well-defined）。</p>
+<p>这里它确实良定义：若 <span class="math inline">\(a\equiv b\pmod 3\)</span>，写 <span class="math inline">\(a=b+3k\)</span>，则 <span class="math inline">\(a^2=b^2+3(2bk+3k^2)\)</span>，余数相同。于是 <span class="math inline">\(F([0])=0\)</span>，<span class="math inline">\(F([1])=1\)</span>，<span class="math inline">\(F([2])=1\)</span>（<span class="math inline">\(2^2=4\)</span> 余 <span class="math inline">\(1\)</span>）。反例：<span class="math inline">\(G([a])=a\)</span> 除以 <span class="math inline">\(2\)</span> 的余数，在模 3 的类上不是良定义的，因为 <span class="math inline">\([0]=[3]\)</span>，而 <span class="math inline">\(0\)</span> 和 <span class="math inline">\(3\)</span> 的奇偶不同。</p>
+<p>回头看 1.2 节的 <span class="math inline">\(\chi_4\)</span>：它的值只依赖 <span class="math inline">\(n\)</span> 模 <span class="math inline">\(4\)</span> 的余数，所以可以看成定义在 <span class="math inline">\(4\)</span> 个等价类上的函数。一般的 Dirichlet 特征 <span class="math inline">\(\chi\)</span> 模 <span class="math inline">\(q\)</span> 也是这样，它“真正”的定义域是模 <span class="math inline">\(q\)</span> 的剩余类。这些类的集合记作 <span class="math inline">\(\Z/q\Z\)</span>，它们之间还能做加法和乘法，第 5、6 章会仔细建立。</p>
+<div class="box link"><div class="bl">对接证明</div>
+<p>【标准】模 <span class="math inline">\(q\)</span> 剩余类 <span class="math inline">\(\Z/q\Z\)</span> 正是“模 <span class="math inline">\(q\)</span> 同余”这个等价关系的等价类集合。视频第一章“时钟算术与 Dirichlet 特征”（40:55）讲的就是它。【代码】证明中取素数 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，其中 <span class="math inline">\(18480\mid q_0\)</span>，由此推出 <span class="math inline">\(d\equiv 7\pmod 8\)</span>。这一步就是在等价类之间“换模”。先记住一个事实：若 <span class="math inline">\(a\equiv b\pmod{q}\)</span> 且 <span class="math inline">\(r\mid q\)</span>，则 <span class="math inline">\(a\equiv b\pmod r\)</span>（因为 <span class="math inline">\(r\mid q\)</span> 且 <span class="math inline">\(q\mid a-b\)</span> 推出 <span class="math inline">\(r\mid a-b\)</span>）。现在 <span class="math inline">\(18480=16\times1155\)</span>，所以 <span class="math inline">\(16\mid q_0\)</span>，特别地 <span class="math inline">\(8\mid q_0\)</span>，且 <span class="math inline">\(q_0/2\)</span> 是整数。由 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> 得 <span class="math inline">\(d\equiv q_0/2-1\pmod 8\)</span>；又 <span class="math inline">\(16\mid q_0\)</span> 说明 <span class="math inline">\(8\mid q_0/2\)</span>，即 <span class="math inline">\(q_0/2\equiv0\pmod 8\)</span>，故 <span class="math inline">\(d\equiv-1\equiv7\pmod 8\)</span>。你可以把它当作本章最后一个练习，确认每一步都只用了同余的定义。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li><strong>集合</strong>：<span class="math inline">\(\in\)</span>、<span class="math inline">\(\subseteq\)</span>、<span class="math inline">\(\cup\)</span>、<span class="math inline">\(\cap\)</span>、<span class="math inline">\(\setminus\)</span>、补、<span class="math inline">\(\times\)</span>。证集合相等就证两个方向的包含。数系 <span class="math inline">\(\N\subset\Z\subset\Q\subset\R\subset\C\)</span>，本书 <span class="math inline">\(0\in\N\)</span>。</li>
+<li><strong>函数</strong>：定义域、陪域、规则三要素。单射、满射、双射是映射的性质，依赖定义域和陪域。有反函数当且仅当双射。数列和 Dirichlet 特征都是函数。</li>
+<li><strong>逻辑</strong>：<span class="math inline">\(P\Rightarrow Q\)</span> 只在“<span class="math inline">\(P\)</span> 真 <span class="math inline">\(Q\)</span> 假”时为假；它与逆否命题等价，与逆命题无关；它的否定是 <span class="math inline">\(P\wedge\neg Q\)</span>。</li>
+<li><strong>量词</strong>：否定时 <span class="math inline">\(\forall\leftrightarrow\exists\)</span> 互换、最后否定内层命题。不同种量词不能交换，<span class="math inline">\(\exists y\,\forall x\)</span> 比 <span class="math inline">\(\forall x\,\exists y\)</span> 强。极限定义中 <span class="math inline">\(N\)</span> 依赖 <span class="math inline">\(\varepsilon\)</span>。</li>
+<li><strong>证明</strong>：直接证明、反证法（<span class="math inline">\(\sqrt2\)</span>、欧几里得）、归纳与强归纳（素因数分解的存在性）、构造性证明（连续合数，区间里的 2 的幂）。</li>
+<li><strong>求和</strong>：用双射换指标和不变；有限二重和可交换次序，关键是先写出指标所在的集合。<span class="math inline">\(\sum_{n\le x}\sum_{d\mid n}f(d)=\sum_{d\le x}f(d)\lfloor x/d\rfloor\)</span>，Legendre 公式是它的同类。</li>
+<li><strong>取整与正部</strong>：<span class="math inline">\(x-1&lt;\lfloor x\rfloor\le x\)</span>；<span class="math inline">\([1,x]\)</span> 中 <span class="math inline">\(d\)</span> 的倍数有 <span class="math inline">\(\lfloor x/d\rfloor\)</span> 个；<span class="math inline">\(y_+=\max(y,0)\)</span> 非负、单调。</li>
+<li><strong>等价关系</strong>：自反、对称、传递；等价类构成划分；在类上定义函数要验证良定义。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>设 <span class="math inline">\(U=\{1,\dots,12\}\)</span>，<span class="math inline">\(A\)</span> 为 <span class="math inline">\(U\)</span> 中 <span class="math inline">\(2\)</span> 的倍数，<span class="math inline">\(B\)</span> 为 <span class="math inline">\(U\)</span> 中 <span class="math inline">\(3\)</span> 的倍数。写出 <span class="math inline">\(A\cap B\)</span>、<span class="math inline">\(A\cup B\)</span>、<span class="math inline">\(U\setminus(A\cup B)\)</span>，并用 De Morgan 律核对 <span class="math inline">\(A^c\cap B^c\)</span>。</li>
+<li>判断下列映射是否单射、满射：(a) <span class="math inline">\(f:\Z\to\Z\)</span>，<span class="math inline">\(f(n)=n+5\)</span>；(b) <span class="math inline">\(g:\Z\to\Z\)</span>，<span class="math inline">\(g(n)=n^2\)</span>；(c) <span class="math inline">\(h:\R\to(0,1)\)</span>，<span class="math inline">\(h(x)=\dfrac{1}{1+2^{x}}\)</span>。对双射求出反函数。</li>
+<li>证明：若 <span class="math inline">\(f:A\to B\)</span> 与 <span class="math inline">\(g:B\to C\)</span> 都是单射，则 <span class="math inline">\(g\circ f\)</span> 是单射。若 <span class="math inline">\(g\circ f\)</span> 是单射，<span class="math inline">\(f\)</span> 一定是单射吗？<span class="math inline">\(g\)</span> 呢？</li>
+<li>写出下列命题的否定，并判断原命题真假：(a) <span class="math inline">\(\forall x\in\R,\ \exists y\in\R,\ x+y=0\)</span>；(b) <span class="math inline">\(\exists y\in\R,\ \forall x\in\R,\ x+y=0\)</span>；(c) <span class="math inline">\(\forall\varepsilon&gt;0,\ \exists N,\ \forall n\ge N,\ \left|\dfrac{n}{n+1}-1\right|&lt;\varepsilon\)</span>。</li>
+<li>函数 <span class="math inline">\(f:\R\to\R\)</span> 在点 <span class="math inline">\(a\)</span> <strong>连续</strong>的定义是：<span class="math inline">\(\forall\varepsilon&gt;0,\ \exists\delta&gt;0,\ \forall x,\ |x-a|&lt;\delta\Rightarrow|f(x)-f(a)|&lt;\varepsilon\)</span>。写出“<span class="math inline">\(f\)</span> 在 <span class="math inline">\(a\)</span> 不连续”的定义（注意蕴含的否定）。</li>
+<li>用数学归纳法证明 <span class="math inline">\(\sum_{k=1}^n k^3=\left(\dfrac{n(n+1)}2\right)^2\)</span>。</li>
+<li>设 <span class="math inline">\(x\ge1\)</span>。证明 <span class="math inline">\(\displaystyle\sum_{n\le x}\sigma(n)=\sum_{d\le x}d\left\lfloor\frac xd\right\rfloor\)</span>，其中 <span class="math inline">\(\sigma(n)=\sum_{d\mid n}d\)</span>，并在 <span class="math inline">\(x=6\)</span> 时验证两边。</li>
+<li>证明：对实数 <span class="math inline">\(x\ge0\)</span> 和正整数 <span class="math inline">\(a,b\)</span>，<span class="math inline">\(\left\lfloor\dfrac{\lfloor x/a\rfloor}{b}\right\rfloor=\left\lfloor\dfrac{x}{ab}\right\rfloor\)</span>。（提示：两边都在数 <span class="math inline">\([1,x]\)</span> 中某种数的个数。）</li>
+<li>★ 用 Legendre 公式求 <span class="math inline">\(100!\)</span> 末尾有多少个 <span class="math inline">\(0\)</span>。</li>
+<li>★ 在 <span class="math inline">\(\Z\times\Z_{&gt;0}\)</span> 上定义 <span class="math inline">\((a,b)\sim(c,d)\)</span> 当且仅当 <span class="math inline">\(ad=bc\)</span>。证明这是等价关系，并说明它的等价类与有理数的关系。（这就是“从整数构造有理数”。）</li>
+</ol>
+</div>
+<h2 id="s1-45">习题提示与答案</h2>
+<p><strong>1.</strong> <span class="math inline">\(A=\{2,4,6,8,10,12\}\)</span>，<span class="math inline">\(B=\{3,6,9,12\}\)</span>。<span class="math inline">\(A\cap B=\{6,12\}\)</span>，<span class="math inline">\(A\cup B=\{2,3,4,6,8,9,10,12\}\)</span>，<span class="math inline">\(U\setminus(A\cup B)=\{1,5,7,11\}\)</span>。<span class="math inline">\(A^c=\{1,3,5,7,9,11\}\)</span>，<span class="math inline">\(B^c=\{1,2,4,5,7,8,10,11\}\)</span>，交集为 <span class="math inline">\(\{1,5,7,11\}\)</span>，与前者一致。</p>
+<p><strong>2.</strong> (a) 双射，反函数 <span class="math inline">\(n\mapsto n-5\)</span>。(b) 既不单（<span class="math inline">\(g(-1)=g(1)\)</span>）也不满（<span class="math inline">\(2\)</span> 不是平方数）。(c) 双射：<span class="math inline">\(2^x\)</span> 从 <span class="math inline">\(0\)</span> 到 <span class="math inline">\(\infty\)</span> 严格递增，<span class="math inline">\(h\)</span> 严格递减地取遍 <span class="math inline">\((0,1)\)</span>。由 <span class="math inline">\(y=\frac1{1+2^x}\)</span> 解出 <span class="math inline">\(2^x=\frac1y-1\)</span>，反函数 <span class="math inline">\(h^{-1}(y)=\log_2\!\left(\frac{1-y}{y}\right)\)</span>。</p>
+<p><strong>3.</strong> 若 <span class="math inline">\(g(f(a))=g(f(a&#39;))\)</span>，由 <span class="math inline">\(g\)</span> 单得 <span class="math inline">\(f(a)=f(a&#39;)\)</span>，由 <span class="math inline">\(f\)</span> 单得 <span class="math inline">\(a=a&#39;\)</span>。若 <span class="math inline">\(g\circ f\)</span> 单，则 <span class="math inline">\(f\)</span> 必单（若 <span class="math inline">\(f(a)=f(a&#39;)\)</span>，则 <span class="math inline">\(g(f(a))=g(f(a&#39;))\)</span>，推出 <span class="math inline">\(a=a&#39;\)</span>）；<span class="math inline">\(g\)</span> 未必单：取 <span class="math inline">\(A=\{1\}\)</span>，<span class="math inline">\(B=\{1,2\}\)</span>，<span class="math inline">\(C=\{1\}\)</span>，<span class="math inline">\(f(1)=1\)</span>，<span class="math inline">\(g\)</span> 把 <span class="math inline">\(1,2\)</span> 都送到 <span class="math inline">\(1\)</span>。</p>
+<p><strong>4.</strong> (a) 否定：<span class="math inline">\(\exists x,\ \forall y,\ x+y\ne0\)</span>。原命题真（取 <span class="math inline">\(y=-x\)</span>）。(b) 否定：<span class="math inline">\(\forall y,\ \exists x,\ x+y\ne0\)</span>。原命题假（无论 <span class="math inline">\(y\)</span> 是多少，取 <span class="math inline">\(x=1-y\)</span> 则 <span class="math inline">\(x+y=1\)</span>）。(c) 否定：<span class="math inline">\(\exists\varepsilon&gt;0,\ \forall N,\ \exists n\ge N,\ \left|\frac n{n+1}-1\right|\ge\varepsilon\)</span>。原命题真：<span class="math inline">\(\left|\frac n{n+1}-1\right|=\frac1{n+1}&lt;\frac1n\)</span>，取 <span class="math inline">\(N=\lfloor1/\varepsilon\rfloor+1\)</span> 即可。</p>
+<p><strong>5.</strong> <span class="math inline">\(\exists\varepsilon&gt;0,\ \forall\delta&gt;0,\ \exists x,\ |x-a|&lt;\delta\ \text{且}\ |f(x)-f(a)|\ge\varepsilon\)</span>。内层“<span class="math inline">\(P\Rightarrow Q\)</span>”的否定是“<span class="math inline">\(P\)</span> 且非 <span class="math inline">\(Q\)</span>”。</p>
+<p><strong>6.</strong> <span class="math inline">\(n=1\)</span> 时两边都是 <span class="math inline">\(1\)</span>。设对 <span class="math inline">\(n\)</span> 成立，则 <span class="math inline">\(\sum_{k=1}^{n+1}k^3=\frac{n^2(n+1)^2}4+(n+1)^3=\frac{(n+1)^2(n^2+4n+4)}4=\left(\frac{(n+1)(n+2)}2\right)^2\)</span>。</p>
+<p><strong>7.</strong> 在 1.6 节的定理中取 <span class="math inline">\(f(d)=d\)</span>。<span class="math inline">\(x=6\)</span>：<span class="math inline">\(\sigma(1),\dots,\sigma(6)=1,3,4,7,6,12\)</span>，和为 <span class="math inline">\(33\)</span>；右边 <span class="math inline">\(1\cdot6+2\cdot3+3\cdot2+4\cdot1+5\cdot1+6\cdot1=6+6+6+4+5+6=33\)</span>。</p>
+<p><strong>8.</strong> 右边是 <span class="math inline">\([1,x]\)</span> 中 <span class="math inline">\(ab\)</span> 的倍数的个数。左边：<span class="math inline">\([1,x]\)</span> 中 <span class="math inline">\(a\)</span> 的倍数是 <span class="math inline">\(a,2a,\dots,qa\)</span>，<span class="math inline">\(q=\lfloor x/a\rfloor\)</span>；其中 <span class="math inline">\(ja\)</span> 是 <span class="math inline">\(ab\)</span> 的倍数当且仅当 <span class="math inline">\(b\mid j\)</span>，而 <span class="math inline">\(1\le j\le q\)</span> 中 <span class="math inline">\(b\)</span> 的倍数有 <span class="math inline">\(\lfloor q/b\rfloor\)</span> 个。两边数的是同一批数。</p>
+<p><strong>9.</strong> 末尾 <span class="math inline">\(0\)</span> 的个数是 <span class="math inline">\(\min(v_2(100!),v_5(100!))\)</span>。<span class="math inline">\(v_5(100!)=\lfloor100/5\rfloor+\lfloor100/25\rfloor=20+4=24\)</span>，<span class="math inline">\(v_2(100!)=50+25+12+6+3+1=97\)</span>。答案 <span class="math inline">\(24\)</span>。</p>
+<p><strong>10.</strong> 自反：<span class="math inline">\(ab=ba\)</span>。对称显然。传递：设 <span class="math inline">\(ad=bc\)</span>，<span class="math inline">\(cf=de\)</span>，要证 <span class="math inline">\(af=be\)</span>。两式相乘得 <span class="math inline">\(ad\cdot cf=bc\cdot de\)</span>，即 <span class="math inline">\(cd(af-be)=0\)</span>。<span class="math inline">\(d&gt;0\)</span>；若 <span class="math inline">\(c\ne0\)</span>，则 <span class="math inline">\(af=be\)</span>。若 <span class="math inline">\(c=0\)</span>，由 <span class="math inline">\(ad=bc=0\)</span> 且 <span class="math inline">\(d\ne0\)</span> 得 <span class="math inline">\(a=0\)</span>，由 <span class="math inline">\(de=cf=0\)</span> 得 <span class="math inline">\(e=0\)</span>，于是 <span class="math inline">\(af=0=be\)</span>。等价类 <span class="math inline">\([(a,b)]\)</span> 对应有理数 <span class="math inline">\(a/b\)</span>：例如 <span class="math inline">\((1,2)\sim(2,4)\sim(3,6)\)</span>，都代表 <span class="math inline">\(\frac12\)</span>；<span class="math inline">\((-1,3)\sim(-2,6)\)</span> 都代表 <span class="math inline">\(-\frac13\)</span>（第二个分量取正，所以符号由第一个分量承担）。“分数 <span class="math inline">\(\frac ab\)</span> 与 <span class="math inline">\(\frac cd\)</span> 相等”正是 <span class="math inline">\(ad=bc\)</span>，一个有理数就是一个等价类。</p>
+<div class="pn"><a href="ch00.html">← 导言 导言：从高中数学到 GRH 证明的路线图</a><span></span><a href="ch02.html">第 2 章 极限、数列与级数 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch01.js"></script><script>GRHW.mountAll()</script></body></html>

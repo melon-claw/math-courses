@@ -1,0 +1,1221 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 二次剩余、Legendre 符号与二次互反律 · 从高中数学到 GRH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">从高中数学到 GRH</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 路线图</a>
+<div class="sp">第一篇 桥梁</div>
+<a class="" href="ch01.html"><b>1</b> 数学语言</a>
+<a class="" href="ch02.html"><b>2</b> 极限与级数</a>
+<a class="" href="ch03.html"><b>3</b> 微积分</a>
+<a class="" href="ch04.html"><b>4</b> 复数</a>
+<div class="sp">第二篇 初等数论</div>
+<a class="" href="ch05.html"><b>5</b> 整除与同余</a>
+<a class="" href="ch06.html"><b>6</b> 剩余类群</a>
+<a class="cur" href="ch07.html"><b>7</b> 二次剩余</a>
+<div class="sp">第三篇 分析</div>
+<a class="" href="ch08.html"><b>8</b> 欧拉乘积</a>
+<a class="" href="ch09.html"><b>9</b> 复变函数</a>
+<a class="" href="ch10.html"><b>10</b> 解析延拓</a>
+<a class="" href="ch11.html"><b>11</b> 素数定理</a>
+<div class="sp">第四篇 特征与 L 函数</div>
+<a class="" href="ch12.html"><b>12</b> 群的特征</a>
+<a class="" href="ch13.html"><b>13</b> L 函数</a>
+<a class="" href="ch14.html"><b>14</b> 单侧判据</a>
+<div class="sp">第五篇 线性代数与格</div>
+<a class="" href="ch15.html"><b>15</b> 线性代数</a>
+<a class="" href="ch16.html"><b>16</b> 格</a>
+<a class="" href="ch17.html"><b>17</b> 酉群</a>
+<div class="sp">第六篇 代数数论</div>
+<a class="" href="ch18.html"><b>18</b> 环与域</a>
+<a class="" href="ch19.html"><b>19</b> 二次域</a>
+<a class="" href="ch20.html"><b>20</b> Galois 理论</a>
+<a class="" href="ch21.html"><b>21</b> p 进数</a>
+<div class="sp">第七篇 模形式与自守形式</div>
+<a class="" href="ch22.html"><b>22</b> 模形式</a>
+<a class="" href="ch23.html"><b>23</b> theta 与 Hecke</a>
+<a class="" href="ch24.html"><b>24</b> 代数模形式</a>
+<a class="" href="ch25.html"><b>25</b> theta 对应</a>
+<a class="" href="ch26.html"><b>26</b> Galois 表示</a>
+<a class="" href="ch27.html"><b>27</b> Langlands</a>
+<div class="sp">第八篇 回到证明</div>
+<a class="" href="ch28.html"><b>28</b> 定理 A B C</a>
+<a class="" href="ch29.html"><b>29</b> 全证明回放</a></aside>
+<main><div class="chhead"><div class="chn">第 7 章</div><h1>二次剩余、Legendre 符号与二次互反律</h1></div><nav class="ltoc"><a href="#s7-1">7.1 一个看似简单的问题</a><a href="#s7-3">7.2 二次剩余与非剩余</a><a href="#s7-5">7.3 Legendre 符号与 Euler 判别法</a><a href="#s7-8">7.4 两条补充律与 Gauss 引理</a><a href="#s7-12">7.5 二次互反律</a><a href="#s7-15">7.6 用互反律计算</a><a href="#s7-19">7.7 Jacobi 符号与 Kronecker 符号</a><a href="#s7-21">7.8 二次特征 <span class="math inline">\(\chi_K\)</span></a><a href="#s7-24">7.9 <span class="math inline">\(d=7\)</span>：一个完整的例子</a><a href="#s7-27">7.10 回到证明：权 <span class="math inline">\(1-\chi_K(n)\)</span> 与惰性素数</a><a href="#s7-28">小结</a><a href="#s7-29">习题</a><a href="#s7-30">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ol type="1">
+<li>弄清“模 <span class="math inline">\(p\)</span> 开平方”什么时候可行：二次剩余与非剩余各占一半，并能用原根（偶数指标）刻画它们。</li>
+<li>掌握 Legendre 符号 <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> 和 Euler 判别法，理解 <span class="math inline">\(a\mapsto\left(\frac{a}{p}\right)\)</span> 是一个取值 <span class="math inline">\(\pm1\)</span> 的同态，也就是一个“二次特征”。</li>
+<li>会用 Gauss 引理证明两条补充律，会用 Eisenstein 的格点计数证明二次互反律，并能熟练地用它们算出 <span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span> 这类符号。</li>
+<li>认识 Jacobi 符号与 Kronecker 符号，理解证明里的主角 <span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span>：它是一个模 <span class="math inline">\(d\)</span> 的奇的实 Dirichlet 特征，且 <span class="math inline">\(\chi_K(p)=\left(\frac{p}{d}\right)\)</span>。</li>
+<li>看懂 <span class="math inline">\(d=7\)</span> 的完整例子，提前认识“分裂、惰性、分歧”，并知道素数幂上的权 <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> 为什么（除 <span class="math inline">\(d\)</span> 的幂外）只在惰性素数（的奇次幂）上“亮灯”。</li>
+</ol>
+<p>前置：第 5 章（整除、素数、同余）；第 6 章（剩余类群 <span class="math inline">\((\Z/p\Z)^\times\)</span>、元素的阶、Fermat 小定理、原根）。</p>
+</div>
+<p>为什么 GRH 的证明需要这一章？在 Alpöge–Claude 证明的开头，作者选定一个素数 <span class="math inline">\(d\)</span>，考虑虚二次域 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，然后研究一个带权的素数和，权是 <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>。这里的 <span class="math inline">\(\chi_K\)</span> 就是本章要构造的“二次特征”，它的值 <span class="math inline">\(\chi_K(p)\)</span> 回答的正是一个初等问题：<span class="math inline">\(-d\)</span> 是不是模 <span class="math inline">\(p\)</span> 的平方数？视频第二章在 1:12:53 引入“二次域与 <span class="math inline">\(\chi_K\)</span>”，1:16:46 换上“新权 <span class="math inline">\(1-\chi_K(n)\)</span>”；第三章 1:31:19 讨论“惰性素数处的可除性”，而“惰性”就是 <span class="math inline">\(\chi_K(p)=-1\)</span> 的意思。要读懂这几步，必须先会算 <span class="math inline">\(\chi_K(p)\)</span>，并且知道它为什么是一个特征。这就是本章的任务。</p>
+<h2 id="s7-1">7.1 一个看似简单的问题</h2>
+<p>在实数里，<span class="math inline">\(x^2=a\)</span> 有解当且仅当 <span class="math inline">\(a\ge 0\)</span>。换到“时钟算术”里，问题变成：</p>
+<blockquote>
+<p>给定奇素数 <span class="math inline">\(p\)</span> 和整数 <span class="math inline">\(a\)</span>，同余方程 <span class="math inline">\(x^2\equiv a\pmod p\)</span> 有没有整数解？</p>
+</blockquote>
+<p>由于 <span class="math inline">\(x\)</span> 只需在 <span class="math inline">\(0,1,\dots,p-1\)</span> 中试，这个问题总能靠穷举回答。比如 <span class="math inline">\(p=11\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>9</th>
+<th>10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x^2 \bmod 11\)</span></td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+<td>9</td>
+<td>5</td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>9</td>
+<td>4</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>所以模 <span class="math inline">\(11\)</span> 时，<span class="math inline">\(a\equiv 1,3,4,5,9\)</span> 可以开方，<span class="math inline">\(a\equiv 2,6,7,8,10\)</span> 不行。可是如果 <span class="math inline">\(p=9907\)</span>，穷举就不现实了；更重要的是，我们想知道<strong>规律</strong>：给定 <span class="math inline">\(a\)</span>，哪些素数 <span class="math inline">\(p\)</span> 能让 <span class="math inline">\(a\)</span> 开方？这个规律就是本章的高潮“二次互反律”。</p>
+<h3 id="s7-2">一般的二次同余只需要会开平方</h3>
+<p>也许你会问：为什么只研究 <span class="math inline">\(x^2\equiv a\)</span>，而不研究一般的 <span class="math inline">\(ax^2+bx+c\equiv0\pmod p\)</span>？因为后者总能化成前者，方法和高中解一元二次方程完全一样：配方。设 <span class="math inline">\(p\)</span> 是奇素数，<span class="math inline">\(p\nmid a\)</span>。两边乘以 <span class="math inline">\(4a\)</span>（它模 <span class="math inline">\(p\)</span> 可逆，所以不改变解集）： <span class="math display">\[4a^2x^2+4abx+4ac\equiv0\iff(2ax+b)^2\equiv b^2-4ac\pmod p .\]</span> 令 <span class="math inline">\(y=2ax+b\)</span>。由于 <span class="math inline">\(2a\)</span> 模 <span class="math inline">\(p\)</span> 可逆，<span class="math inline">\(x\mapsto y\)</span> 是 <span class="math inline">\(\Z/p\Z\)</span> 上的一一对应，所以原方程的解与 <span class="math inline">\(y^2\equiv \Delta\)</span> 的解一一对应，其中 <span class="math inline">\(\Delta=b^2-4ac\)</span> 是熟悉的<strong>判别式</strong>（discriminant）。</p>
+<p>例如 <span class="math inline">\(x^2+x+2\equiv0\pmod{11}\)</span>：<span class="math inline">\(\Delta=1-8=-7\equiv4\)</span>，<span class="math inline">\(y\equiv\pm2\)</span>，<span class="math inline">\(2x+1\equiv\pm2\)</span>，得 <span class="math inline">\(x\equiv 6\)</span> 或 <span class="math inline">\(x\equiv 4\)</span>（<span class="math inline">\(2\)</span> 的逆元是 <span class="math inline">\(6\)</span>）。代入检验：<span class="math inline">\(36+6+2=44\)</span>，<span class="math inline">\(16+4+2=22\)</span>，都是 <span class="math inline">\(11\)</span> 的倍数。而 <span class="math inline">\(x^2+x+2\equiv0\pmod{13}\)</span> 无解，因为 <span class="math inline">\(-7\equiv6\)</span> 不是模 <span class="math inline">\(13\)</span> 的平方（见 7.2 节的列表）。</p>
+<p>所以“模 <span class="math inline">\(p\)</span> 的二次方程有几个根”完全由“判别式是不是模 <span class="math inline">\(p\)</span> 的平方”决定，就像实数里由 <span class="math inline">\(\Delta\)</span> 的正负决定一样。请记住多项式 <span class="math inline">\(x^2+x+2\)</span> 和它的判别式 <span class="math inline">\(-7\)</span>，它们会在 7.8、7.9 节再次出现。</p>
+<p>这个问题和另一个古老问题紧密相关：哪些素数能写成某种二次式的值？</p>
+<p><strong>两平方和。</strong> 试几个小素数： <span class="math display">\[2=1^2+1^2,\quad 5=1^2+2^2,\quad 13=2^2+3^2,\quad 17=1^2+4^2,\quad 29=2^2+5^2,\quad 37=1^2+6^2,\]</span> 而 <span class="math inline">\(3,7,11,19,23,31\)</span> 都写不成两平方和。规律是：奇素数 <span class="math inline">\(p\)</span> 能写成 <span class="math inline">\(x^2+y^2\)</span> 当且仅当 <span class="math inline">\(p\equiv 1\pmod 4\)</span>（Fermat 断言，Euler 证明）。“只有当”的一半很容易：平方数模 <span class="math inline">\(4\)</span> 只能是 <span class="math inline">\(0\)</span> 或 <span class="math inline">\(1\)</span>，两个平方相加模 <span class="math inline">\(4\)</span> 只能是 <span class="math inline">\(0,1,2\)</span>，不可能是 <span class="math inline">\(3\)</span>。“当”的一半要难得多。我们会看到，关键在于：<span class="math inline">\(p\equiv1\pmod 4\)</span> 恰好是 <span class="math inline">\(-1\)</span> 能模 <span class="math inline">\(p\)</span> 开平方的条件。</p>
+<p><strong>范数形式 <span class="math inline">\(x^2+xy+2y^2\)</span>。</strong> 再看一个不那么熟悉的二次式。用 python 穷举，<span class="math inline">\(p&lt;60\)</span> 中能写成 <span class="math inline">\(x^2+xy+2y^2\)</span>（<span class="math inline">\(x,y\)</span> 为整数）的素数是 <span class="math display">\[2,\ 7,\ 11,\ 23,\ 29,\ 37,\ 43,\ 53,\]</span> 例如 <span class="math inline">\(11=1^2+1\cdot2+2\cdot2^2\)</span>，<span class="math inline">\(23=3^2+3\cdot2+2\cdot2^2\)</span>，<span class="math inline">\(2=0^2+0+2\cdot1^2\)</span>。而 <span class="math inline">\(3,5,13,17,19,31,41,47,59\)</span> 写不出来。规律看上去很神秘，但本章结束时你会发现：除去 <span class="math inline">\(7\)</span> 本身，这些素数恰好是使 <span class="math inline">\(-7\)</span> 能模 <span class="math inline">\(p\)</span> 开平方的素数，也就是 <span class="math inline">\(p\equiv 1,2,4\pmod 7\)</span> 的素数。</p>
+<p>为什么偏偏是 <span class="math inline">\(-7\)</span>？因为 <span class="math display">\[x^2+xy+2y^2=\Bigl(x+\tfrac{1+\sqrt{-7}}{2}\,y\Bigr)\Bigl(x+\tfrac{1-\sqrt{-7}}{2}\,y\Bigr),\]</span> 它是数域 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 中元素的“范数”（norm）。素数 <span class="math inline">\(p\)</span> 能被这个二次式表示，意味着 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 里能拆成两个共轭因子的乘积。这正是第 19 章“二次域中素数的分解”的主题，也正是 GRH 证明里 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 的来历。本章先把所有“只用整数”能做的事做完。</p>
+<h2 id="s7-3">7.2 二次剩余与非剩余</h2>
+<div class="box def"><div class="bl">定义<span class="bt">（二次剩余）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 是奇素数，<span class="math inline">\(a\)</span> 是整数且 <span class="math inline">\(p\nmid a\)</span>。如果同余方程 <span class="math inline">\(x^2\equiv a\pmod p\)</span> 有解，就称 <span class="math inline">\(a\)</span> 是模 <span class="math inline">\(p\)</span> 的<strong>二次剩余</strong>（quadratic residue）；否则称 <span class="math inline">\(a\)</span> 是模 <span class="math inline">\(p\)</span> 的<strong>二次非剩余</strong>（quadratic nonresidue）。</p>
+</div>
+<p>注意两点。第一，<span class="math inline">\(a\equiv 0\)</span> 被单独排除在外：<span class="math inline">\(0\)</span> 当然是 <span class="math inline">\(0^2\)</span>，但它既不算剩余也不算非剩余。第二，是否为二次剩余只取决于 <span class="math inline">\(a\bmod p\)</span>，所以我们把它看成 <span class="math inline">\((\Z/p\Z)^\times\)</span> 中元素的性质。</p>
+<p>从上面 <span class="math inline">\(p=11\)</span> 的表可以看出一个现象：<span class="math inline">\(x\)</span> 和 <span class="math inline">\(p-x\)</span> 的平方相同（<span class="math inline">\(1\)</span> 和 <span class="math inline">\(10\)</span>、<span class="math inline">\(2\)</span> 和 <span class="math inline">\(9\)</span> ……），所以表格是左右对称的，非零的平方值恰好出现两次。这个现象对一切奇素数成立。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（剩余与非剩余各占一半）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 为奇素数。在 <span class="math inline">\(1,2,\dots,p-1\)</span> 中，恰有 <span class="math inline">\(\frac{p-1}{2}\)</span> 个二次剩余和 <span class="math inline">\(\frac{p-1}{2}\)</span> 个二次非剩余。二次剩余恰是 <span class="math inline">\(1^2,2^2,\dots,\left(\frac{p-1}{2}\right)^2\)</span> 模 <span class="math inline">\(p\)</span> 的余数，且这些余数两两不同。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>考虑平方映射 <span class="math inline">\(s:(\Z/p\Z)^\times\to(\Z/p\Z)^\times\)</span>，<span class="math inline">\(s(x)=x^2\)</span>。它的像就是全体二次剩余。</p>
+<p>若 <span class="math inline">\(x^2\equiv y^2\pmod p\)</span>，则 <span class="math inline">\(p\mid (x-y)(x+y)\)</span>。由于 <span class="math inline">\(p\)</span> 是素数（第 5 章 Euclid 引理），<span class="math inline">\(p\mid x-y\)</span> 或 <span class="math inline">\(p\mid x+y\)</span>，即 <span class="math inline">\(y\equiv \pm x\)</span>。反过来 <span class="math inline">\((\pm x)^2=x^2\)</span>。又因为 <span class="math inline">\(p\)</span> 是奇数，<span class="math inline">\(x\not\equiv -x\)</span>（否则 <span class="math inline">\(p\mid 2x\)</span>，不可能）。所以每个二次剩余恰有两个平方根 <span class="math inline">\(\pm x\)</span>，平方映射是“二对一”的，像的大小是 <span class="math inline">\(\frac{p-1}{2}\)</span>。</p>
+<p>在 <span class="math inline">\(1,\dots,p-1\)</span> 中，每一对 <span class="math inline">\(\{x,p-x\}\)</span> 恰有一个落在 <span class="math inline">\(1,\dots,\frac{p-1}{2}\)</span> 里，所以二次剩余恰是这 <span class="math inline">\(\frac{p-1}{2}\)</span> 个数的平方，而且由“二对一”知它们两两不同。剩下的 <span class="math inline">\(\frac{p-1}{2}\)</span> 个就是非剩余。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(p=13\)</span>：<span class="math inline">\(1^2,\dots,6^2\)</span> 模 <span class="math inline">\(13\)</span> 为 <span class="math inline">\(1,4,9,3,12,10\)</span>，所以模 <span class="math inline">\(13\)</span> 的二次剩余是 <span class="math inline">\(\{1,3,4,9,10,12\}\)</span>，非剩余是 <span class="math inline">\(\{2,5,6,7,8,11\}\)</span>。注意 <span class="math inline">\(12\equiv -1\)</span> 是二次剩余（<span class="math inline">\(5^2=25\equiv -1\)</span>），而模 <span class="math inline">\(11\)</span> 时 <span class="math inline">\(10\equiv-1\)</span> 是非剩余。<span class="math inline">\(-1\)</span> 的这种“看 <span class="math inline">\(p\)</span> 脸色”的行为，7.4 节会给出规律。</p>
+</div>
+<h3 id="s7-4">用原根刻画</h3>
+<p>第 6 章证明了：模素数 <span class="math inline">\(p\)</span> 存在原根 <span class="math inline">\(g\)</span>，即 <span class="math inline">\(g\)</span> 的阶恰为 <span class="math inline">\(p-1\)</span>，于是 <span class="math inline">\(1,g,g^2,\dots,g^{p-2}\)</span> 恰好跑遍 <span class="math inline">\((\Z/p\Z)^\times\)</span>。每个 <span class="math inline">\(a\)</span> 都能唯一地写成 <span class="math inline">\(a\equiv g^k\)</span>，<span class="math inline">\(0\le k\le p-2\)</span>，<span class="math inline">\(k\)</span> 叫做 <span class="math inline">\(a\)</span> 的<strong>指标</strong>（index）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（二次剩余就是偶指标）</span></div>
+<p>设 <span class="math inline">\(g\)</span> 是模奇素数 <span class="math inline">\(p\)</span> 的原根，<span class="math inline">\(a\equiv g^k\pmod p\)</span>。则 <span class="math inline">\(a\)</span> 是二次剩余当且仅当 <span class="math inline">\(k\)</span> 是偶数。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(k=2j\)</span>，则 <span class="math inline">\(a\equiv (g^j)^2\)</span>，是二次剩余。反过来，若 <span class="math inline">\(a\equiv x^2\)</span>，把 <span class="math inline">\(x\)</span> 写成 <span class="math inline">\(x\equiv g^j\)</span>，则 <span class="math inline">\(g^k\equiv g^{2j}\)</span>，所以 <span class="math inline">\(g^{k-2j}\equiv 1\)</span>。由于 <span class="math inline">\(g\)</span> 的阶是 <span class="math inline">\(p-1\)</span>，得 <span class="math inline">\(p-1\mid k-2j\)</span>。而 <span class="math inline">\(p-1\)</span> 是偶数，所以 <span class="math inline">\(k-2j\)</span> 是偶数，<span class="math inline">\(k\)</span> 也是偶数。</p>
+</div>
+<p>这给出了“各占一半”的第二个证明：<span class="math inline">\(0,1,\dots,p-2\)</span> 中偶数恰好 <span class="math inline">\(\frac{p-1}{2}\)</span> 个。</p>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(2\)</span> 是模 <span class="math inline">\(13\)</span> 的原根，它的幂依次是 <span class="math display">\[g^0,g^1,\dots,g^{11}\equiv 1,\ 2,\ 4,\ 8,\ 3,\ 6,\ 12,\ 11,\ 9,\ 5,\ 10,\ 7 .\]</span> 偶指标位置上的数是 <span class="math inline">\(1,4,3,12,9,10\)</span>，正是前面算出的二次剩余；奇指标位置上的 <span class="math inline">\(2,8,6,11,5,7\)</span> 是非剩余。</p>
+</div>
+<div class="box intuition"><div class="bl">直觉</div>
+<p>把 <span class="math inline">\((\Z/p\Z)^\times\)</span> 想成一个有 <span class="math inline">\(p-1\)</span> 格的钟面，原根是“走一格”。二次剩余就是从 <span class="math inline">\(1\)</span> 出发走偶数格能到的位置，它们组成一个子群（偶数加偶数还是偶数），恰好占一半。非剩余是另一半，两个非剩余相乘等于“奇数格加奇数格”，又回到偶数格。这个“奇偶”结构就是下一节 Legendre 符号乘法性的全部秘密。</p>
+</div>
+<p>下面的演示把 <span class="math inline">\(0,1,\dots,p-1\)</span> 排在圆周上，从每个 <span class="math inline">\(x\)</span> 画一条弦连到 <span class="math inline">\(x^2\bmod p\)</span>。拖动 <span class="math inline">\(p\)</span>，你会看到被弦指到的点（二次剩余，蓝色）总是恰好一半，而且每个蓝点恰好有两个平方根 <span class="math inline">\(x\)</span> 和 <span class="math inline">\(p-x\)</span>，即被两条弦指到（唯一的例外是 <span class="math inline">\(1\)</span>：它的平方根 <span class="math inline">\(1\)</span> 就是它自己，那条“弦”退化成一个点，所以图上只看到来自 <span class="math inline">\(p-1\)</span> 的一条）。</p>
+<div class="widget" data-wid="ch07-squares"><div class="wcap">交互演示：模 p 的平方表：圆周上标出 x² mod p，高亮二次剩余，并显示 Legendre 符号<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 520 360" style="max-width:560px;width:100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<circle cx="170" cy="165" r="125" fill="none" stroke="#d0d7de"/> <defs><marker id="a71" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#555"/></marker></defs> <line x1="282.1" y1="124.0" x2="266.0" y2="236.0" stroke="#c2620c" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="283.2" y1="179.7" x2="66.9" y2="116.2" stroke="#2f8f46" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="255.2" y1="252.8" x2="214.5" y2="279.0" stroke="#8a3b12" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="212.4" y1="276.6" x2="286.5" y2="191.1" stroke="#7c3aed" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="144.0" y1="279.0" x2="284.5" y2="188.7" stroke="#7c3aed" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="86.1" y1="250.0" x2="194.7" y2="281.8" stroke="#8a3b12" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="47.8" y1="171.9" x2="54.7" y2="124.0" stroke="#2f8f46" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="65.5" y1="119.0" x2="255.2" y2="240.9" stroke="#c2620c" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <line x1="113.4" y1="59.8" x2="226.6" y2="59.8" stroke="#1d4ed8" stroke-width="1.6" opacity="0.75" marker-end="url(#a71)"/> <circle cx="170.0" cy="40.0" r="9" fill="#e5e7eb" stroke="#888"/> <text x="170.0" y="23.0" text-anchor="middle" font-size="15" fill="#1f2328">0</text> <circle cx="237.6" cy="59.8" r="9" fill="#1d4ed8"/> <text x="249.5" y="46.3" text-anchor="middle" font-size="15" fill="#1f2328">1</text> <circle cx="283.7" cy="113.1" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="303.7" y="108.9" text-anchor="middle" font-size="15" fill="#1f2328">2</text> <circle cx="293.7" cy="182.8" r="9" fill="#1d4ed8"/> <text x="315.5" y="190.9" text-anchor="middle" font-size="15" fill="#1f2328">3</text> <circle cx="264.5" cy="246.9" r="9" fill="#1d4ed8"/> <text x="281.1" y="266.3" text-anchor="middle" font-size="15" fill="#1f2328">4</text> <circle cx="205.2" cy="284.9" r="9" fill="#1d4ed8"/> <text x="211.4" y="311.0" text-anchor="middle" font-size="15" fill="#1f2328">5</text> <circle cx="134.8" cy="284.9" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="128.6" y="311.0" text-anchor="middle" font-size="15" fill="#1f2328">6</text> <circle cx="75.5" cy="246.9" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="58.9" y="266.3" text-anchor="middle" font-size="15" fill="#1f2328">7</text> <circle cx="46.3" cy="182.8" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="24.5" y="190.9" text-anchor="middle" font-size="15" fill="#1f2328">8</text> <circle cx="56.3" cy="113.1" r="9" fill="#1d4ed8"/> <text x="36.3" y="108.9" text-anchor="middle" font-size="15" fill="#1f2328">9</text> <circle cx="102.4" cy="59.8" r="9" fill="#fff" stroke="#8a3b12" stroke-width="2"/> <text x="90.5" y="46.3" text-anchor="middle" font-size="15" fill="#1f2328">10</text> <text x="345" y="40" font-size="15" fill="#1f2328">x² mod 11</text> <text x="345" y="84" font-size="14" fill="#1f2328">1² = 1 ≡ <tspan fill="#1d4ed8" font-weight="bold">1</tspan></text> <text x="345" y="106" font-size="14" fill="#1f2328">2² = 4 ≡ <tspan fill="#1d4ed8" font-weight="bold">4</tspan></text> <text x="345" y="128" font-size="14" fill="#1f2328">3² = 9 ≡ <tspan fill="#1d4ed8" font-weight="bold">9</tspan></text> <text x="345" y="150" font-size="14" fill="#1f2328">4² = 16 ≡ <tspan fill="#1d4ed8" font-weight="bold">5</tspan></text> <text x="345" y="172" font-size="14" fill="#1f2328">5² = 25 ≡ <tspan fill="#1d4ed8" font-weight="bold">3</tspan></text> <text x="345" y="194" font-size="14" fill="#1f2328">6² = 36 ≡ <tspan fill="#1d4ed8" font-weight="bold">3</tspan></text> <text x="345" y="216" font-size="14" fill="#1f2328">7² = 49 ≡ <tspan fill="#1d4ed8" font-weight="bold">5</tspan></text> <text x="345" y="238" font-size="14" fill="#1f2328">8² = 64 ≡ <tspan fill="#1d4ed8" font-weight="bold">9</tspan></text> <text x="345" y="260" font-size="14" fill="#1f2328">9² = 81 ≡ <tspan fill="#1d4ed8" font-weight="bold">4</tspan></text> <text x="345" y="282" font-size="14" fill="#1f2328">10² = 100 ≡ <tspan fill="#1d4ed8" font-weight="bold">1</tspan></text> <text x="345" y="326" font-size="13" fill="#1f2328">剩余：1, 3, 4, 5, 9</text> <text x="345" y="344" font-size="13" fill="#8a3b12">非剩余：2, 6, 7, 8, 10</text>
+</svg>
+<figcaption>
+图 7.1　模 11 的平方映射。从 x 到 x² mod 11 画弦（同一颜色的两条弦来自 x 与 11−x；1² = 1 落回自身，故 1 只画出来自 10 的一条）。蓝色实心点 1, 3, 4, 5, 9 是二次剩余，棕色空心点是非剩余。
+</figcaption>
+</figure>
+<h2 id="s7-5">7.3 Legendre 符号与 Euler 判别法</h2>
+<p>为了把“是不是剩余”变成可以计算的数，Legendre 引入了一个记号。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Legendre 符号）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 为奇素数，<span class="math inline">\(a\)</span> 为整数。定义 <strong>Legendre 符号</strong>（Legendre symbol） <span class="math display">\[\left(\frac{a}{p}\right)=\begin{cases}\ \ 1, &amp; a \text{ 是模 } p \text{ 的二次剩余},\\ -1, &amp; a \text{ 是模 } p \text{ 的二次非剩余},\\ \ \ 0, &amp; p\mid a.\end{cases}\]</span></p>
+</div>
+<p>它长得像分数，但和除法毫无关系，读作“<span class="math inline">\(a\)</span> 对 <span class="math inline">\(p\)</span> 的 Legendre 符号”。由定义，它只依赖于 <span class="math inline">\(a\bmod p\)</span>：若 <span class="math inline">\(a\equiv b\pmod p\)</span>，则 <span class="math inline">\(\left(\frac{a}{p}\right)=\left(\frac{b}{p}\right)\)</span>。另一个有用的观察是：<span class="math inline">\(x^2\equiv a\pmod p\)</span> 的解的个数恰好是 <span class="math inline">\(1+\left(\frac{a}{p}\right)\)</span>（剩余有 2 个解，非剩余 0 个，<span class="math inline">\(a\equiv0\)</span> 有 1 个）。</p>
+<p>例如由 7.2 节：<span class="math inline">\(\left(\frac{3}{11}\right)=1\)</span>，<span class="math inline">\(\left(\frac{2}{11}\right)=-1\)</span>，<span class="math inline">\(\left(\frac{-1}{13}\right)=\left(\frac{12}{13}\right)=1\)</span>，<span class="math inline">\(\left(\frac{-1}{11}\right)=-1\)</span>。</p>
+<h3 id="s7-6">Euler 判别法</h3>
+<p>（第 6 章用指标的语言预告过这个结论，这里把它写成 Legendre 符号的计算工具。）Fermat 小定理说：<span class="math inline">\(p\nmid a\)</span> 时 <span class="math inline">\(a^{p-1}\equiv 1\pmod p\)</span>。把指数劈成两半，<span class="math inline">\(a^{p-1}=\bigl(a^{(p-1)/2}\bigr)^2\)</span>，所以 <span class="math inline">\(a^{(p-1)/2}\)</span> 是 <span class="math inline">\(1\)</span> 的平方根，只能是 <span class="math inline">\(\pm1\)</span>。Euler 发现，取哪个符号恰好告诉我们 <span class="math inline">\(a\)</span> 是不是剩余。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（Euler 判别法）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 为奇素数，<span class="math inline">\(a\)</span> 为任意整数。则 <span class="math display">\[\left(\frac{a}{p}\right)\equiv a^{\frac{p-1}{2}}\pmod p .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>若 <span class="math inline">\(p\mid a\)</span>，两边都是 <span class="math inline">\(0\)</span> 模 <span class="math inline">\(p\)</span>。下设 <span class="math inline">\(p\nmid a\)</span>。取原根 <span class="math inline">\(g\)</span>，记 <span class="math inline">\(h=\frac{p-1}{2}\)</span>。</p>
+<p>先看 <span class="math inline">\(g^h\)</span>。它满足 <span class="math inline">\((g^h)^2=g^{p-1}\equiv 1\)</span>，所以 <span class="math inline">\(p\mid (g^h-1)(g^h+1)\)</span>，即 <span class="math inline">\(g^h\equiv\pm1\)</span>。又因为 <span class="math inline">\(g\)</span> 的阶是 <span class="math inline">\(p-1&gt;h\)</span>，<span class="math inline">\(g^h\not\equiv 1\)</span>。所以 <span class="math inline">\(g^h\equiv -1\)</span>。</p>
+<p>现在写 <span class="math inline">\(a\equiv g^k\)</span>，则 <span class="math display">\[a^h\equiv (g^k)^h=(g^h)^k\equiv(-1)^k\pmod p.\]</span> 由 7.2 节的定理，<span class="math inline">\(k\)</span> 为偶数当且仅当 <span class="math inline">\(a\)</span> 是二次剩余。所以 <span class="math inline">\(a^h\equiv 1\)</span> 当且仅当 <span class="math inline">\(\left(\frac{a}{p}\right)=1\)</span>，<span class="math inline">\(a^h\equiv -1\)</span> 当且仅当 <span class="math inline">\(\left(\frac{a}{p}\right)=-1\)</span>。</p>
+</div>
+<p>因为 <span class="math inline">\(p\ge3\)</span>，<span class="math inline">\(1\)</span> 与 <span class="math inline">\(-1\)</span> 模 <span class="math inline">\(p\)</span> 不同余，所以“同余”其实决定了等式：<span class="math inline">\(\left(\frac{a}{p}\right)\)</span> 就是 <span class="math inline">\(a^{(p-1)/2}\)</span> 模 <span class="math inline">\(p\)</span> 后落在 <span class="math inline">\(\{1,p-1\}\)</span> 中的那个，把 <span class="math inline">\(p-1\)</span> 读作 <span class="math inline">\(-1\)</span>。</p>
+<div class="box ex"><div class="bl">例</div>
+<p>判断 <span class="math inline">\(5\)</span> 是否为模 <span class="math inline">\(13\)</span> 的二次剩余。<span class="math inline">\(h=6\)</span>，<span class="math inline">\(5^2=25\equiv -1\)</span>，所以 <span class="math inline">\(5^6=(5^2)^3\equiv(-1)^3=-1\pmod{13}\)</span>。故 <span class="math inline">\(\left(\frac{5}{13}\right)=-1\)</span>，与 7.2 节的列表一致（另一种看法：<span class="math inline">\(5\equiv 2^9\)</span>，指标 <span class="math inline">\(9\)</span> 是奇数）。</p>
+<p>再看 <span class="math inline">\(\left(\frac{2}{31}\right)\)</span>：<span class="math inline">\(2^5=32\equiv1\pmod{31}\)</span>，所以 <span class="math inline">\(2^{15}=(2^5)^3\equiv 1\)</span>，<span class="math inline">\(2\)</span> 是模 <span class="math inline">\(31\)</span> 的二次剩余。事实上 <span class="math inline">\(8^2=64\equiv 2\pmod{31}\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（p ≡ 3 (mod 4) 时怎样真正开方）</span></div>
+<p>Euler 判别法还顺带给出一个开平方公式。设 <span class="math inline">\(p\equiv3\pmod 4\)</span>，<span class="math inline">\(a\)</span> 是二次剩余，令 <span class="math inline">\(x\equiv a^{(p+1)/4}\)</span>（<span class="math inline">\(\frac{p+1}{4}\)</span> 是整数）。则 <span class="math display">\[x^2\equiv a^{\frac{p+1}{2}}=a\cdot a^{\frac{p-1}{2}}\equiv a\cdot 1=a\pmod p .\]</span> 例如 <span class="math inline">\(p=11\)</span>，<span class="math inline">\(a=3\)</span>：<span class="math inline">\(x\equiv3^3=27\equiv5\)</span>，确实 <span class="math inline">\(5^2=25\equiv3\pmod{11}\)</span>。对 <span class="math inline">\(p\equiv1\pmod 4\)</span> 没有这么简单的公式，需要更巧妙的算法（如 Tonelli–Shanks 算法），这里不展开。</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>Euler 判别法给出了一个<strong>不用找平方根</strong>就能判定可解性的算法：用“反复平方”计算 <span class="math inline">\(a^{(p-1)/2}\bmod p\)</span>，只需大约 <span class="math inline">\(2\log_2 p\)</span> 次乘法。但它只回答“有没有解”，不告诉你解是多少。另外，它要求 <span class="math inline">\(p\)</span> 是素数；对合数模数，类似的式子会出错（见 7.7 节）。</p>
+</div>
+<p>“反复平方”到底怎么做？关键是指数 <span class="math inline">\(\frac{p-1}{2}\)</span> 可能很大，但我们不必一次一次地乘 <span class="math inline">\(a\)</span>，而是先把 <span class="math inline">\(a\)</span> 连续平方，得到 <span class="math inline">\(a^1,a^2,a^4,a^8,\dots\)</span>，每一步都立刻模 <span class="math inline">\(p\)</span> 约小，再按指数的二进制展开挑出需要的几项相乘。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（反复平方：手算 (7/43)）</span></div>
+<p><span class="math inline">\(p=43\)</span>，<span class="math inline">\(h=\frac{p-1}{2}=21=16+4+1\)</span>。逐次平方并模 <span class="math inline">\(43\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>幂</th>
+<th><span class="math inline">\(7^1\)</span></th>
+<th><span class="math inline">\(7^2\)</span></th>
+<th><span class="math inline">\(7^4\)</span></th>
+<th><span class="math inline">\(7^8\)</span></th>
+<th><span class="math inline">\(7^{16}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>计算</td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(49-43\)</span></td>
+<td><span class="math inline">\(6^2\)</span></td>
+<td><span class="math inline">\(36^2=1296=30\cdot43+6\)</span></td>
+<td><span class="math inline">\(6^2\)</span></td>
+</tr>
+<tr class="even">
+<td>模 <span class="math inline">\(43\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(36\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(36\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>于是 <span class="math inline">\(7^{21}=7^{16}\cdot7^4\cdot7^1\equiv36\cdot36\cdot7\equiv6\cdot7=42\equiv-1\pmod{43}\)</span>，所以 <span class="math inline">\(\left(\frac{7}{43}\right)=-1\)</span>。整个过程只做了 4 次平方和 2 次乘法，而且每个中间数都不超过 <span class="math inline">\(42^2\)</span>。7.5 节学了二次互反律以后，可以用完全不同的方法核对：<span class="math inline">\(7\)</span> 与 <span class="math inline">\(43\)</span> 都 <span class="math inline">\(\equiv3\pmod 4\)</span>，所以 <span class="math inline">\(\left(\frac{7}{43}\right)=-\left(\frac{43}{7}\right)=-\left(\frac{1}{7}\right)=-1\)</span>。</p>
+</div>
+<h3 id="s7-7">完全积性与“二次特征”</h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（Legendre 符号是完全积性的）</span></div>
+<p>对任意整数 <span class="math inline">\(a,b\)</span>， <span class="math display">\[\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right).\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由 Euler 判别法，<span class="math inline">\(\left(\frac{ab}{p}\right)\equiv (ab)^{h}=a^h b^h\equiv \left(\frac{a}{p}\right)\left(\frac{b}{p}\right)\pmod p\)</span>。两边都属于 <span class="math inline">\(\{0,1,-1\}\)</span>，而这三个数两两之差的绝对值不超过 <span class="math inline">\(2&lt;p\)</span>，所以同余推出相等。</p>
+</div>
+<p>翻译成话：剩余乘剩余是剩余，剩余乘非剩余是非剩余，<strong>非剩余乘非剩余是剩余</strong>。最后一条并不显然，例如模 <span class="math inline">\(11\)</span>，<span class="math inline">\(2\)</span> 和 <span class="math inline">\(6\)</span> 都是非剩余，而 <span class="math inline">\(2\cdot 6=12\equiv 1\)</span> 是剩余。用原根的语言它一目了然：奇指标加奇指标得偶指标。</p>
+<p>把定理限制到 <span class="math inline">\(p\nmid a\)</span> 的情形，我们得到一句结构性的话：</p>
+<div class="box cor"><div class="bl">推论<span class="bt">（Legendre 符号是一个同态）</span></div>
+<p>映射 <span class="math display">\[(\Z/p\Z)^\times\longrightarrow\{1,-1\},\qquad a\longmapsto\left(\frac{a}{p}\right)\]</span> 是群同态（<span class="math inline">\(\{1,-1\}\)</span> 在乘法下成群）。它是满射，核恰是二次剩余组成的、指数为 <span class="math inline">\(2\)</span> 的子群。</p>
+</div>
+<p>从一个有限交换群到非零复数乘法群的同态叫做这个群的<strong>特征</strong>（character），第 12 章会系统研究。Legendre 符号是取值只有 <span class="math inline">\(\pm1\)</span> 的特征，所以称为<strong>二次特征</strong>（quadratic character）。再把它看成整数上的函数 <span class="math inline">\(n\mapsto\left(\frac{n}{p}\right)\)</span>：它以 <span class="math inline">\(p\)</span> 为周期、完全积性、在 <span class="math inline">\(p\mid n\)</span> 处取 <span class="math inline">\(0\)</span>。第 12 章会把具有这三条性质的函数叫做<strong>模 <span class="math inline">\(p\)</span> 的 Dirichlet 特征</strong>。所以 Legendre 符号是我们遇到的第一个非平凡的 Dirichlet 特征。</p>
+<div class="box cor"><div class="bl">推论<span class="bt">（特征和为零）</span></div>
+<p><span class="math display">\[\sum_{a=1}^{p-1}\left(\frac{a}{p}\right)=0 .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>剩余和非剩余各 <span class="math inline">\(\frac{p-1}{2}\)</span> 个，<span class="math inline">\(+1\)</span> 和 <span class="math inline">\(-1\)</span> 正好抵消。</p>
+</div>
+<p>这个看似平凡的事实在后面非常重要：它说明 <span class="math inline">\(1-\left(\frac{n}{p}\right)\)</span> 在非零剩余类上的平均值恰为 <span class="math inline">\(1\)</span>。GRH 教程第 3 章正是用这一点说明权 <span class="math inline">\(1-\chi_d(n)\)</span> “平均下来”和普通权一样大（教程里的 <span class="math inline">\(\chi_d(n)=\left(\frac nd\right)\)</span> 就是 7.8 节的 <span class="math inline">\(\chi_K\)</span>，见 7.10 节末的注）。</p>
+<h2 id="s7-8">7.4 两条补充律与 Gauss 引理</h2>
+<p>计算 <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> 时，由积性只需会算 <span class="math inline">\(a=-1\)</span>、<span class="math inline">\(a=2\)</span> 和 <span class="math inline">\(a=\)</span> 奇素数 <span class="math inline">\(q\)</span> 三种情形。前两种叫“补充律”，第三种由二次互反律处理。</p>
+<h3 id="s7-9">第一补充律：<span class="math inline">\(-1\)</span></h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（第一补充律）</span></div>
+<p>对奇素数 <span class="math inline">\(p\)</span>， <span class="math display">\[\left(\frac{-1}{p}\right)=(-1)^{\frac{p-1}{2}}=\begin{cases}\ \ 1,&amp; p\equiv 1\pmod 4,\\ -1,&amp; p\equiv 3\pmod 4.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>由 Euler 判别法，<span class="math inline">\(\left(\frac{-1}{p}\right)\equiv(-1)^{(p-1)/2}\pmod p\)</span>，两边都是 <span class="math inline">\(\pm1\)</span>，所以相等。<span class="math inline">\(p=4m+1\)</span> 时 <span class="math inline">\(\frac{p-1}{2}=2m\)</span> 是偶数；<span class="math inline">\(p=4m+3\)</span> 时 <span class="math inline">\(\frac{p-1}{2}=2m+1\)</span> 是奇数。</p>
+</div>
+<p>这正是两平方和问题里出现的条件：若奇素数 <span class="math inline">\(p=x^2+y^2\)</span>，则 <span class="math inline">\(p\nmid y\)</span>（否则 <span class="math inline">\(p\mid x\)</span>，<span class="math inline">\(p^2\mid p\)</span>），于是 <span class="math inline">\((xy^{-1})^2\equiv -1\pmod p\)</span>，<span class="math inline">\(-1\)</span> 是剩余，<span class="math inline">\(p\equiv1\pmod 4\)</span>。反方向（<span class="math inline">\(p\equiv1\pmod4\)</span> 时 <span class="math inline">\(p\)</span> 确实是两平方和）需要多一点工具，第 19 章会用 Gauss 整数 <span class="math inline">\(\Z[i]\)</span> 给出漂亮的证明。</p>
+<h3 id="s7-10">Gauss 引理</h3>
+<p>对 <span class="math inline">\(a=2\)</span>，Euler 判别法要我们算 <span class="math inline">\(2^{(p-1)/2}\bmod p\)</span>，看不出规律。Gauss 想出了一个巧妙的计数方法。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（Gauss 引理）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 为奇素数，<span class="math inline">\(p\nmid a\)</span>，<span class="math inline">\(h=\frac{p-1}{2}\)</span>。把 <span class="math display">\[a,\ 2a,\ 3a,\ \dots,\ ha\]</span> 各自模 <span class="math inline">\(p\)</span> 化到 <span class="math inline">\(1,\dots,p-1\)</span> 之间，设其中大于 <span class="math inline">\(\frac p2\)</span> 的有 <span class="math inline">\(\mu\)</span> 个。则 <span class="math display">\[\left(\frac{a}{p}\right)=(-1)^{\mu}.\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>对 <span class="math inline">\(k=1,\dots,h\)</span>，记 <span class="math inline">\(r_k\)</span> 为 <span class="math inline">\(ka\)</span> 模 <span class="math inline">\(p\)</span> 的余数（<span class="math inline">\(1\le r_k\le p-1\)</span>）。令 <span class="math display">\[r_k&#39;=\begin{cases} r_k, &amp; r_k&lt;\frac p2,\\ p-r_k, &amp; r_k&gt;\frac p2,\end{cases}\]</span> 则 <span class="math inline">\(1\le r_k&#39;\le h\)</span>，并且 <span class="math inline">\(ka\equiv \pm r_k&#39;\pmod p\)</span>，其中负号恰好出现 <span class="math inline">\(\mu\)</span> 次。</p>
+<p><strong>断言：<span class="math inline">\(r_1&#39;,\dots,r_h&#39;\)</span> 两两不同。</strong> 若 <span class="math inline">\(r_i&#39;=r_j&#39;\)</span>，则 <span class="math inline">\(ia\equiv\pm ja\)</span>，消去 <span class="math inline">\(a\)</span>（<span class="math inline">\(p\nmid a\)</span>）得 <span class="math inline">\(i\equiv\pm j\pmod p\)</span>。但 <span class="math inline">\(1\le i,j\le h\)</span>，所以 <span class="math inline">\(|i-j|&lt;p\)</span> 且 <span class="math inline">\(2\le i+j\le p-1\)</span>，<span class="math inline">\(i+j\)</span> 不可能是 <span class="math inline">\(p\)</span> 的倍数。只能 <span class="math inline">\(i=j\)</span>。</p>
+<p>于是 <span class="math inline">\(r_1&#39;,\dots,r_h&#39;\)</span> 是 <span class="math inline">\(h\)</span> 个落在 <span class="math inline">\(\{1,\dots,h\}\)</span> 里的不同的数，恰好是 <span class="math inline">\(1,2,\dots,h\)</span> 的一个排列。把 <span class="math inline">\(h\)</span> 个同余式 <span class="math inline">\(ka\equiv\pm r_k&#39;\)</span> 乘起来： <span class="math display">\[a^h\cdot h!\equiv(-1)^{\mu}\, r_1&#39;r_2&#39;\cdots r_h&#39;=(-1)^{\mu}\,h!\pmod p .\]</span> <span class="math inline">\(h!\)</span> 与 <span class="math inline">\(p\)</span> 互素，可以消去，得 <span class="math inline">\(a^h\equiv(-1)^\mu\)</span>。再由 Euler 判别法，<span class="math inline">\(\left(\frac{a}{p}\right)=(-1)^\mu\)</span>。</p>
+</div>
+<p>第一次读这个证明，最容易卡在“<span class="math inline">\(r_k&#39;\)</span> 恰好是 <span class="math inline">\(1,\dots,h\)</span> 的排列”这一步。不妨拿一个具体的例子把证明的每一行都填上数。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（把 Gauss 引理的证明走一遍：a = 5，p = 13）</span></div>
+<p><span class="math inline">\(h=6\)</span>。逐行计算 <span class="math inline">\(ka\)</span>、余数 <span class="math inline">\(r_k\)</span>、是否大于 <span class="math inline">\(\frac{13}{2}=6.5\)</span>，以及折回去的 <span class="math inline">\(r_k&#39;\)</span>：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(5k\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(15\)</span></td>
+<td><span class="math inline">\(20\)</span></td>
+<td><span class="math inline">\(25\)</span></td>
+<td><span class="math inline">\(30\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r_k\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(r_k&gt;6.5\)</span>？</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(r_k&#39;\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(6\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(5k\equiv\)</span></td>
+<td><span class="math inline">\(+5\)</span></td>
+<td><span class="math inline">\(-3\)</span></td>
+<td><span class="math inline">\(+2\)</span></td>
+<td><span class="math inline">\(-6\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+4\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(r_k&#39;\)</span> 那一行是 <span class="math inline">\(5,3,2,6,1,4\)</span>，确实是 <span class="math inline">\(1,\dots,6\)</span> 的一个排列；负号出现在 <span class="math inline">\(k=2,4,5\)</span>，所以 <span class="math inline">\(\mu=3\)</span>。把六个同余式乘起来，左边是 <span class="math inline">\(5^6\cdot6!\)</span>，右边是 <span class="math inline">\((-1)^3\cdot6!\)</span>，消去 <span class="math inline">\(6!\)</span> 得 <span class="math inline">\(5^6\equiv-1\pmod{13}\)</span>。于是 <span class="math inline">\(\left(\frac{5}{13}\right)=-1\)</span>，与 7.2 节的列表和 7.3 节 Euler 判别法的计算都一致。</p>
+</div>
+<div class="box rem"><div class="bl">注<span class="bt">（证明的思路从哪里来）</span></div>
+<p>这个证明和第 6 章 Fermat 小定理的一种证明如出一辙：那里把 <span class="math inline">\(a,2a,\dots,(p-1)a\)</span> 全部乘起来，利用它们是 <span class="math inline">\(1,\dots,p-1\)</span> 的一个排列，得到 <span class="math inline">\(a^{p-1}(p-1)!\equiv(p-1)!\)</span>。Gauss 只用了<strong>一半</strong>：<span class="math inline">\(a,2a,\dots,ha\)</span>。它们模 <span class="math inline">\(p\)</span> 不再是 <span class="math inline">\(1,\dots,h\)</span> 的排列，但“去掉正负号之后”是。被丢掉的那些负号，恰好记录了 <span class="math inline">\(a^h\)</span> 是 <span class="math inline">\(+1\)</span> 还是 <span class="math inline">\(-1\)</span>。所以 Gauss 引理可以看成“半个 Fermat 小定理”。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(a=3\)</span>，<span class="math inline">\(p=7\)</span>：<span class="math inline">\(h=3\)</span>，<span class="math inline">\(3,6,9\)</span> 模 <span class="math inline">\(7\)</span> 为 <span class="math inline">\(3,6,2\)</span>，大于 <span class="math inline">\(3.5\)</span> 的只有 <span class="math inline">\(6\)</span>，<span class="math inline">\(\mu=1\)</span>，所以 <span class="math inline">\(\left(\frac{3}{7}\right)=-1\)</span>。核对：模 <span class="math inline">\(7\)</span> 的平方是 <span class="math inline">\(1,4,2\)</span>，确实没有 <span class="math inline">\(3\)</span>。</p>
+<p><span class="math inline">\(a=5\)</span>，<span class="math inline">\(p=11\)</span>：<span class="math inline">\(h=5\)</span>，<span class="math inline">\(5,10,15,20,25\)</span> 模 <span class="math inline">\(11\)</span> 为 <span class="math inline">\(5,10,4,9,3\)</span>，大于 <span class="math inline">\(5.5\)</span> 的是 <span class="math inline">\(10,9\)</span>，<span class="math inline">\(\mu=2\)</span>，<span class="math inline">\(\left(\frac{5}{11}\right)=1\)</span>。核对：<span class="math inline">\(4^2=16\equiv5\)</span>。</p>
+</div>
+<h3 id="s7-11">第二补充律：<span class="math inline">\(2\)</span></h3>
+<div class="box thm"><div class="bl">定理<span class="bt">（第二补充律）</span></div>
+<p>对奇素数 <span class="math inline">\(p\)</span>， <span class="math display">\[\left(\frac{2}{p}\right)=(-1)^{\frac{p^2-1}{8}}=\begin{cases}\ \ 1,&amp; p\equiv \pm1\pmod 8,\\ -1,&amp; p\equiv \pm3\pmod 8.\end{cases}\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>用 Gauss 引理，<span class="math inline">\(a=2\)</span>。数列 <span class="math inline">\(2,4,6,\dots,2h=p-1\)</span> 都已经在 <span class="math inline">\(1\)</span> 到 <span class="math inline">\(p-1\)</span> 之间，不用约化。其中不超过 <span class="math inline">\(\frac p2\)</span> 的偶数 <span class="math inline">\(2k\)</span> 满足 <span class="math inline">\(k\le \frac p4\)</span>，共 <span class="math inline">\(\lfloor p/4\rfloor\)</span> 个，所以 <span class="math display">\[\mu=h-\left\lfloor \frac p4\right\rfloor .\]</span> 先用 <span class="math inline">\(p=13\)</span> 看看这个公式：<span class="math inline">\(2,4,6,8,10,12\)</span> 中不超过 <span class="math inline">\(6.5\)</span> 的是 <span class="math inline">\(2,4,6\)</span>，共 <span class="math inline">\(\lfloor13/4\rfloor=3\)</span> 个，所以 <span class="math inline">\(\mu=6-3=3\)</span>，<span class="math inline">\(\left(\frac{2}{13}\right)=-1\)</span>。为什么接下来要看 <span class="math inline">\(p\bmod 8\)</span>？因为我们只关心 <span class="math inline">\(\mu\)</span> 的奇偶，而 <span class="math inline">\(h=\frac{p-1}{2}\)</span> 的奇偶由 <span class="math inline">\(p\bmod 4\)</span> 决定，<span class="math inline">\(\lfloor p/4\rfloor\)</span> 的奇偶由 <span class="math inline">\(p\bmod 8\)</span> 决定（<span class="math inline">\(p\)</span> 每增加 <span class="math inline">\(8\)</span>，<span class="math inline">\(\lfloor p/4\rfloor\)</span> 恰好增加 <span class="math inline">\(2\)</span>）。所以按 <span class="math inline">\(p\bmod 8\)</span> 分类就足够了（只看 <span class="math inline">\(p\bmod4\)</span> 不够：<span class="math inline">\(p=5\)</span> 与 <span class="math inline">\(p=17\)</span> 都 <span class="math inline">\(\equiv1\pmod 4\)</span>，<span class="math inline">\(\mu\)</span> 却分别是 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(4\)</span>）。按 <span class="math inline">\(p\bmod 8\)</span> 分四种情况（<span class="math inline">\(m\)</span> 为非负整数）：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(h=\frac{p-1}{2}\)</span></th>
+<th><span class="math inline">\(\lfloor p/4\rfloor\)</span></th>
+<th><span class="math inline">\(\mu\)</span></th>
+<th>奇偶</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(8m+1\)</span></td>
+<td><span class="math inline">\(4m\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td>偶</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(8m+3\)</span></td>
+<td><span class="math inline">\(4m+1\)</span></td>
+<td><span class="math inline">\(2m\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td>奇</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(8m+5\)</span></td>
+<td><span class="math inline">\(4m+2\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td>奇</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(8m+7\)</span></td>
+<td><span class="math inline">\(4m+3\)</span></td>
+<td><span class="math inline">\(2m+1\)</span></td>
+<td><span class="math inline">\(2m+2\)</span></td>
+<td>偶</td>
+</tr>
+</tbody>
+</table>
+<p>所以 <span class="math inline">\(p\equiv\pm1\pmod 8\)</span> 时 <span class="math inline">\(\left(\frac{2}{p}\right)=1\)</span>，<span class="math inline">\(p\equiv\pm3\pmod8\)</span> 时为 <span class="math inline">\(-1\)</span>。最后，<span class="math inline">\(\frac{p^2-1}{8}\)</span> 在 <span class="math inline">\(p=8m\pm1\)</span> 时等于 <span class="math inline">\(8m^2\pm2m\)</span>（偶数），在 <span class="math inline">\(p=8m\pm3\)</span> 时等于 <span class="math inline">\(8m^2\pm6m+1\)</span>（奇数），与上表一致。</p>
+</div>
+<div class="box ex"><div class="bl">例</div>
+<p><span class="math inline">\(p=7\)</span>：<span class="math inline">\(2,4,6\)</span> 中大于 <span class="math inline">\(3.5\)</span> 的是 <span class="math inline">\(4,6\)</span>，<span class="math inline">\(\mu=2\)</span>，<span class="math inline">\(\left(\frac27\right)=1\)</span>；确实 <span class="math inline">\(3^2=9\equiv2\pmod 7\)</span>。<span class="math inline">\(p=11\)</span>：<span class="math inline">\(2,4,6,8,10\)</span> 中大于 <span class="math inline">\(5.5\)</span> 的有 3 个，<span class="math inline">\(\left(\frac{2}{11}\right)=-1\)</span>，与 7.1 节的表一致。<span class="math inline">\(p=17\equiv1\pmod 8\)</span>：<span class="math inline">\(6^2=36\equiv 2\pmod{17}\)</span>。<span class="math inline">\(p=29\equiv 5\pmod 8\)</span>：<span class="math inline">\(\left(\frac{2}{29}\right)=-1\)</span>，用 Euler 判别法可以核对 <span class="math inline">\(2^{14}\equiv 28\equiv-1\pmod{29}\)</span>。</p>
+</div>
+<div class="box ex"><div class="bl">例<span class="bt">（一个应用：Mersenne 数的因子）</span></div>
+<p>设 <span class="math inline">\(p\equiv3\pmod4\)</span> 是素数，并且 <span class="math inline">\(q=2p+1\)</span> 也是素数。那么 <span class="math inline">\(q\mid 2^p-1\)</span>。</p>
+<p>证明：<span class="math inline">\(q=2p+1\equiv 2\cdot3+1=7\pmod 8\)</span>，由第二补充律 <span class="math inline">\(\left(\frac2q\right)=1\)</span>。再由 Euler 判别法，<span class="math inline">\(2^{(q-1)/2}=2^p\equiv1\pmod q\)</span>。</p>
+<p>例如 <span class="math inline">\(p=11\)</span>，<span class="math inline">\(q=23\)</span>：<span class="math inline">\(2^{11}-1=2047=23\times89\)</span>。<span class="math inline">\(p=23\)</span>，<span class="math inline">\(q=47\)</span>：<span class="math inline">\(47\mid 2^{23}-1\)</span>。这类论证说明 Mersenne 数 <span class="math inline">\(2^p-1\)</span> 在这种情况下一定不是素数（只要 <span class="math inline">\(p&gt;3\)</span>，因为那时 <span class="math inline">\(2^p-1&gt;q\)</span>）。Legendre 符号在这里把一个关于“指数”的问题变成了关于“模 8 余数”的问题。</p>
+</div>
+<h2 id="s7-12">7.5 二次互反律</h2>
+<p>现在来到本章的中心。给定两个不同的奇素数 <span class="math inline">\(p,q\)</span>，有两个问题：<span class="math inline">\(q\)</span> 是不是模 <span class="math inline">\(p\)</span> 的平方？<span class="math inline">\(p\)</span> 是不是模 <span class="math inline">\(q\)</span> 的平方？表面上，一个问题关于“模 <span class="math inline">\(p\)</span> 的世界”，另一个关于“模 <span class="math inline">\(q\)</span> 的世界”，它们没有理由相关。Euler 通过大量计算猜到、Gauss 在 1796 年（18 岁）第一个证明了：它们几乎总是同一个答案。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（二次互反律（Gauss））</span></div>
+<p>设 <span class="math inline">\(p,q\)</span> 是不同的奇素数。则 <span class="math display">\[\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\cdot\frac{q-1}{2}}.\]</span> 换句话说：若 <span class="math inline">\(p,q\)</span> 中至少有一个 <span class="math inline">\(\equiv1\pmod4\)</span>，则 <span class="math inline">\(\left(\frac pq\right)=\left(\frac qp\right)\)</span>；若 <span class="math inline">\(p\equiv q\equiv 3\pmod 4\)</span>，则 <span class="math inline">\(\left(\frac pq\right)=-\left(\frac qp\right)\)</span>。</p>
+</div>
+<p>（二次互反律，英文 law of quadratic reciprocity。指数 <span class="math inline">\(\frac{p-1}{2}\cdot\frac{q-1}{2}\)</span> 为奇数当且仅当两个因子都是奇数，即 <span class="math inline">\(p\equiv q\equiv3\pmod4\)</span>。）</p>
+<p>这个定理有一段有趣的历史。Euler 通过大量数值计算，已经猜出了与之等价的规律；Legendre 在 1785 年和 1798 年两次给出证明，但都依赖于当时尚未证明的假设（例如“等差数列中有无穷多素数”的某些特例）；Gauss 在 1796 年给出第一个完整证明，并在 1801 年的《算术研究》（<em>Disquisitiones Arithmeticae</em>）中发表，称之为“基本定理”（theorema fundamentale）。他一生共找到八个不同的证明（其中六个生前发表），可见他认为这个定理背后藏着更深的东西。后来的发展证明他是对的：二次互反律的推广（高次互反律、类域论）一直通往 Langlands 纲领（第 27 章），而 GRH 证明中用到的很多工具都生长在这片土地上。</p>
+<p>下表列出 <span class="math inline">\(\left(\frac qp\right)\)</span>（行为 <span class="math inline">\(q\)</span>，列为 <span class="math inline">\(p\)</span>）。若两个素数中有一个 <span class="math inline">\(\equiv1\pmod 4\)</span>（即 <span class="math inline">\(5,13,17\)</span>），对应的行与列对称；若两个都 <span class="math inline">\(\equiv3\pmod 4\)</span>（<span class="math inline">\(3,7,11,19,23\)</span> 两两之间），对称位置恰好相反。</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(q\backslash p\)</span></th>
+<th>3</th>
+<th>5</th>
+<th>7</th>
+<th>11</th>
+<th>13</th>
+<th>17</th>
+<th>19</th>
+<th>23</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>5</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>7</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>11</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>13</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>17</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>19</strong></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>23</strong></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>比如第 3 行第 7 列是 <span class="math inline">\(\left(\frac37\right)=-1\)</span>，第 7 行第 3 列是 <span class="math inline">\(\left(\frac73\right)=\left(\frac13\right)=+1\)</span>，相反；第 5 行第 11 列与第 11 行第 5 列都是 <span class="math inline">\(+1\)</span>，相同。</p>
+<p>先验证几个例子。<span class="math inline">\(p=5,q=11\)</span>：<span class="math inline">\(5\equiv1\pmod 4\)</span>，应有 <span class="math inline">\(\left(\frac{5}{11}\right)=\left(\frac{11}{5}\right)\)</span>。左边由 7.4 节等于 <span class="math inline">\(1\)</span>；右边 <span class="math inline">\(11\equiv1\pmod5\)</span>，<span class="math inline">\(\left(\frac15\right)=1\)</span>。对上了。<span class="math inline">\(p=7,q=11\)</span> 都 <span class="math inline">\(\equiv3\pmod4\)</span>：<span class="math inline">\(\left(\frac{7}{11}\right)\)</span>，模 <span class="math inline">\(11\)</span> 的剩余是 <span class="math inline">\(1,3,4,5,9\)</span>，没有 <span class="math inline">\(7\)</span>，等于 <span class="math inline">\(-1\)</span>；<span class="math inline">\(\left(\frac{11}{7}\right)=\left(\frac{4}{7}\right)=1\)</span>。确实相差一个负号。</p>
+<p>二次互反律有数百个证明。我们讲 Eisenstein 的几何证明，它只用 Gauss 引理和数格点。</p>
+<h3 id="s7-13">第一步：把 Gauss 引理改写成整数部分之和</h3>
+<p>为什么要改写？Gauss 引理里的 <span class="math inline">\(\mu\)</span> 是“余数落在右半边的个数”，它要先求余数再比较大小，很难和别的量联系起来。而整数部分 <span class="math inline">\(\left\lfloor\frac{ka}{p}\right\rfloor\)</span> 有一个直观的几何意义：它数的是竖线 <span class="math inline">\(x=k\)</span> 上、横轴之上且不高于直线 <span class="math inline">\(y=\frac apx\)</span> 的整点 <span class="math inline">\((k,y)\)</span>（<span class="math inline">\(1\le y\le\frac{ka}{p}\)</span>）的个数。Eisenstein 的想法是：只要能把 <span class="math inline">\(\mu\)</span> 换成一串整数部分之和（我们只关心奇偶，所以允许差一个偶数），二次互反律就变成一个数格点的问题。</p>
+<div class="box lem"><div class="bl">引理<span class="bt">（Eisenstein 引理）</span></div>
+<p>设 <span class="math inline">\(p\)</span> 为奇素数，<span class="math inline">\(a\)</span> 为<strong>奇数</strong>且 <span class="math inline">\(p\nmid a\)</span>，<span class="math inline">\(h=\frac{p-1}{2}\)</span>。则 <span class="math display">\[\left(\frac{a}{p}\right)=(-1)^{T(a,p)},\qquad T(a,p)=\sum_{k=1}^{h}\left\lfloor\frac{ka}{p}\right\rfloor .\]</span></p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>沿用 Gauss 引理证明中的记号。做带余除法 <span class="math inline">\(ka=p\left\lfloor\frac{ka}{p}\right\rfloor+r_k\)</span>。把余数 <span class="math inline">\(r_k\)</span> 中小于 <span class="math inline">\(\frac p2\)</span> 的记为 <span class="math inline">\(s_1,\dots,s_\lambda\)</span>，大于 <span class="math inline">\(\frac p2\)</span> 的记为 <span class="math inline">\(t_1,\dots,t_\mu\)</span>（<span class="math inline">\(\lambda+\mu=h\)</span>）。对 <span class="math inline">\(k=1,\dots,h\)</span> 求和： <span class="math display">\[a\sum_{k=1}^h k=p\,T(a,p)+\sum_i s_i+\sum_j t_j. \tag{1}\]</span> 另一方面，Gauss 引理的证明告诉我们 <span class="math inline">\(\{s_1,\dots,s_\lambda,\ p-t_1,\dots,p-t_\mu\}\)</span> 恰好是 <span class="math inline">\(\{1,\dots,h\}\)</span>，所以 <span class="math display">\[\sum_{k=1}^h k=\sum_i s_i+\mu p-\sum_j t_j. \tag{2}\]</span> (1) 减 (2)： <span class="math display">\[(a-1)\sum_{k=1}^h k=p\,T(a,p)-\mu p+2\sum_j t_j .\]</span> 看模 <span class="math inline">\(2\)</span>：<span class="math inline">\(a\)</span> 是奇数，左边是偶数；<span class="math inline">\(2\sum t_j\)</span> 是偶数；<span class="math inline">\(p\)</span> 是奇数。所以 <span class="math inline">\(T(a,p)-\mu\)</span> 是偶数，<span class="math inline">\((-1)^{T(a,p)}=(-1)^\mu=\left(\frac ap\right)\)</span>。</p>
+</div>
+<p>把 (1)、(2) 两式代入一个具体例子，会看得更清楚每一项是什么。取 <span class="math inline">\(a=11\)</span>，<span class="math inline">\(p=7\)</span>，<span class="math inline">\(h=3\)</span>：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(k\)</span></th>
+<th><span class="math inline">\(11k\)</span></th>
+<th><span class="math inline">\(\left\lfloor\frac{11k}{7}\right\rfloor\)</span></th>
+<th>余数 <span class="math inline">\(r_k\)</span></th>
+<th>类别</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(t\)</span>（<span class="math inline">\(&gt;3.5\)</span>）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><span class="math inline">\(22\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(s\)</span>（<span class="math inline">\(&lt;3.5\)</span>）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><span class="math inline">\(33\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(t\)</span>（<span class="math inline">\(&gt;3.5\)</span>）</td>
+</tr>
+</tbody>
+</table>
+<p>于是 <span class="math inline">\(T(11,7)=1+3+4=8\)</span>，<span class="math inline">\(s_1=1\)</span>，<span class="math inline">\(t_1=4\)</span>，<span class="math inline">\(t_2=5\)</span>，<span class="math inline">\(\mu=2\)</span>。式 (1)：<span class="math inline">\(11\cdot(1+2+3)=66=7\cdot8+1+(4+5)\)</span>。式 (2)：<span class="math inline">\(1+2+3=6=1+2\cdot7-(4+5)\)</span>，也就是说 <span class="math inline">\(\{s_1,\,7-t_1,\,7-t_2\}=\{1,3,2\}\)</span> 正好是 <span class="math inline">\(\{1,2,3\}\)</span>。<span class="math inline">\(T=8\)</span> 与 <span class="math inline">\(\mu=2\)</span> 都是偶数，所以 <span class="math inline">\(\left(\frac{11}{7}\right)=1\)</span>；直接看，<span class="math inline">\(11\equiv4=2^2\pmod7\)</span>，确实是剩余。注意 <span class="math inline">\(T\)</span> 和 <span class="math inline">\(\mu\)</span> 本身并不相等，相等的只是它们的奇偶性，这对计算 <span class="math inline">\((-1)^{T}\)</span> 已经足够。</p>
+<p>（<span class="math inline">\(a\)</span> 为奇数的条件真的需要：<span class="math inline">\(a=2\)</span>，<span class="math inline">\(p=7\)</span> 时 <span class="math inline">\(T=\lfloor 2/7\rfloor+\lfloor4/7\rfloor+\lfloor 6/7\rfloor=0\)</span>，而 <span class="math inline">\(\mu=2\)</span>，奇偶性碰巧一致；但 <span class="math inline">\(p=11\)</span> 时 <span class="math inline">\(T=0\)</span> 而 <span class="math inline">\(\mu=3\)</span>，就不一致了。）</p>
+<h3 id="s7-14">第二步：数格点</h3>
+<p>现在取 <span class="math inline">\(a=q\)</span>（另一个奇素数），并记 <span class="math inline">\(h_p=\frac{p-1}{2}\)</span>，<span class="math inline">\(h_q=\frac{q-1}{2}\)</span>。于是 <span class="math display">\[\left(\frac{q}{p}\right)=(-1)^{T(q,p)},\qquad\left(\frac{p}{q}\right)=(-1)^{T(p,q)},\]</span> 只要证明 <span class="math display">\[T(q,p)+T(p,q)=h_p\,h_q. \tag{3}\]</span></p>
+<p>在平面上画矩形 <span class="math inline">\(0&lt;x&lt;\frac p2\)</span>，<span class="math inline">\(0&lt;y&lt;\frac q2\)</span>。其中的整点（坐标都是整数的点）是 <span class="math inline">\(1\le x\le h_p\)</span>，<span class="math inline">\(1\le y\le h_q\)</span>，共 <span class="math inline">\(h_ph_q\)</span> 个。用对角线 <span class="math inline">\(y=\frac qp x\)</span> 把矩形切成两个三角形。</p>
+<ul>
+<li><strong>线上没有整点。</strong> 若整点 <span class="math inline">\((x,y)\)</span> 满足 <span class="math inline">\(py=qx\)</span>，则 <span class="math inline">\(p\mid qx\)</span>，而 <span class="math inline">\(p\nmid q\)</span>，所以 <span class="math inline">\(p\mid x\)</span>，与 <span class="math inline">\(1\le x\le h_p&lt;p\)</span> 矛盾。</li>
+<li><strong>下三角形的整点数是 <span class="math inline">\(T(q,p)\)</span>。</strong> 固定 <span class="math inline">\(x=k\)</span>（<span class="math inline">\(1\le k\le h_p\)</span>），满足 <span class="math inline">\(1\le y&lt;\frac{qk}{p}\)</span> 的整数 <span class="math inline">\(y\)</span> 有 <span class="math inline">\(\left\lfloor\frac{qk}{p}\right\rfloor\)</span> 个（<span class="math inline">\(\frac{qk}p\)</span> 不是整数）。还要检查它们都在矩形里：<span class="math inline">\(\frac{qk}{p}\le\frac{q(p-1)}{2p}&lt;\frac q2\)</span>，所以 <span class="math inline">\(\left\lfloor\frac{qk}{p}\right\rfloor\le h_q\)</span>。对 <span class="math inline">\(k\)</span> 求和得 <span class="math inline">\(T(q,p)\)</span>。</li>
+<li><strong>上三角形的整点数是 <span class="math inline">\(T(p,q)\)</span>。</strong> 对称地，固定 <span class="math inline">\(y=k\)</span>（<span class="math inline">\(1\le k\le h_q\)</span>），满足 <span class="math inline">\(x&lt;\frac pq k\)</span> 的 <span class="math inline">\(x\)</span> 有 <span class="math inline">\(\left\lfloor\frac{pk}{q}\right\rfloor\)</span> 个。</li>
+</ul>
+<p>两部分合起来就是全部整点，(3) 得证，于是 <span class="math display">\[\left(\frac pq\right)\left(\frac qp\right)=(-1)^{T(p,q)+T(q,p)}=(-1)^{h_ph_q}. \qquad\blacksquare\]</span></p>
+<div class="box ex"><div class="bl">例<span class="bt">（p = 7, q = 11）</span></div>
+<p><span class="math inline">\(h_p=3\)</span>，<span class="math inline">\(h_q=5\)</span>，矩形里有 <span class="math inline">\(15\)</span> 个整点。下三角形：<span class="math inline">\(\lfloor 11/7\rfloor+\lfloor22/7\rfloor+\lfloor 33/7\rfloor=1+3+4=8\)</span>，所以 <span class="math inline">\(\left(\frac{11}{7}\right)=(-1)^8=1\)</span>。上三角形：<span class="math inline">\(\lfloor7/11\rfloor+\lfloor14/11\rfloor+\lfloor21/11\rfloor+\lfloor28/11\rfloor+\lfloor35/11\rfloor=0+1+1+2+3=7\)</span>，所以 <span class="math inline">\(\left(\frac{7}{11}\right)=(-1)^7=-1\)</span>。<span class="math inline">\(8+7=15=3\times5\)</span>，乘积 <span class="math inline">\(-1=(-1)^{15}\)</span>。见图 7.2。</p>
+</div>
+<figure>
+<svg viewBox="0 0 330 340" style="max-width:360px;width:100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<rect x="50" y="47.0" width="161.0" height="253.0" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/> <text x="50" y="318" text-anchor="middle" font-size="13" fill="#1f2328">0</text> <text x="96" y="318" text-anchor="middle" font-size="13" fill="#1f2328">1</text> <text x="142" y="318" text-anchor="middle" font-size="13" fill="#1f2328">2</text> <text x="188" y="318" text-anchor="middle" font-size="13" fill="#1f2328">3</text> <text x="38" y="304" text-anchor="end" font-size="13" fill="#1f2328">0</text> <text x="38" y="258" text-anchor="end" font-size="13" fill="#1f2328">1</text> <text x="38" y="212" text-anchor="end" font-size="13" fill="#1f2328">2</text> <text x="38" y="166" text-anchor="end" font-size="13" fill="#1f2328">3</text> <text x="38" y="120" text-anchor="end" font-size="13" fill="#1f2328">4</text> <text x="38" y="74" text-anchor="end" font-size="13" fill="#1f2328">5</text> <text x="211.0" y="318" text-anchor="middle" font-size="12" fill="#57606a">p/2</text> <text x="40" y="51.0" text-anchor="end" font-size="12" fill="#57606a">q/2</text> <line x1="50" y1="300" x2="211.0" y2="47.0" stroke="#1f2328" stroke-width="1.6"/> <text x="219.0" y="59.0" font-size="13" fill="#1f2328">y = 11x/7</text> <circle cx="96" cy="254" r="6" fill="#1d4ed8"/> <circle cx="96" cy="208" r="6" fill="#c2620c"/> <circle cx="96" cy="162" r="6" fill="#c2620c"/> <circle cx="96" cy="116" r="6" fill="#c2620c"/> <circle cx="96" cy="70" r="6" fill="#c2620c"/> <circle cx="142" cy="254" r="6" fill="#1d4ed8"/> <circle cx="142" cy="208" r="6" fill="#1d4ed8"/> <circle cx="142" cy="162" r="6" fill="#1d4ed8"/> <circle cx="142" cy="116" r="6" fill="#c2620c"/> <circle cx="142" cy="70" r="6" fill="#c2620c"/> <circle cx="188" cy="254" r="6" fill="#1d4ed8"/> <circle cx="188" cy="208" r="6" fill="#1d4ed8"/> <circle cx="188" cy="162" r="6" fill="#1d4ed8"/> <circle cx="188" cy="116" r="6" fill="#1d4ed8"/> <circle cx="188" cy="70" r="6" fill="#c2620c"/> <text x="220.20000000000002" y="254" font-size="13" fill="#1d4ed8">线下 8 个</text> <text x="59.2" y="37.0" font-size="13" fill="#c2620c">线上 7 个</text>
+</svg>
+<figcaption>
+图 7.2　Eisenstein 证明，p = 7，q = 11。矩形内 3×5 = 15 个整点被对角线 y = 11x/7 分成两组：线下（蓝色）8 个，线上（橙色）7 个。线上不会有整点。
+</figcaption>
+</figure>
+<p>下面的演示可以任选两个奇素数 <span class="math inline">\(p,q\)</span>，看格点如何被对角线分开，并核对两边的计数与 Legendre 符号。</p>
+<div class="widget" data-wid="ch07-eisenstein"><div class="wcap">交互演示：Eisenstein 格点证明：调 p、q，数对角线两侧的格点，验证 (p/q)(q/p) = (−1)^((p−1)/2 · (q−1)/2)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<h2 id="s7-15">7.6 用互反律计算</h2>
+<p>二次互反律的威力在于把 <span class="math inline">\(\left(\frac qp\right)\)</span> 换成 <span class="math inline">\(\left(\frac pq\right)\)</span>，而后者可以先把 <span class="math inline">\(p\)</span> 模 <span class="math inline">\(q\)</span> 约小。配合积性与两条补充律，任何 Legendre 符号都可以像辗转相除那样迅速算出。</p>
+<h3 id="s7-16">例：<span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span></h3>
+<p><span class="math inline">\(9907\)</span> 是素数，<span class="math inline">\(9907\equiv 3\pmod 4\)</span>。分解 <span class="math inline">\(1001=7\times11\times13\)</span>： <span class="math display">\[\left(\frac{1001}{9907}\right)=\left(\frac{7}{9907}\right)\left(\frac{11}{9907}\right)\left(\frac{13}{9907}\right).\]</span></p>
+<ul>
+<li><span class="math inline">\(\left(\frac{7}{9907}\right)\)</span>：<span class="math inline">\(7\)</span> 和 <span class="math inline">\(9907\)</span> 都 <span class="math inline">\(\equiv3\pmod4\)</span>，翻转要变号。<span class="math inline">\(9907=7\times1415+2\)</span>，所以 <span class="math inline">\(\left(\frac{7}{9907}\right)=-\left(\frac{9907}{7}\right)=-\left(\frac{2}{7}\right)=-1\)</span>（<span class="math inline">\(7\equiv-1\pmod8\)</span>，<span class="math inline">\(\left(\frac27\right)=1\)</span>）。</li>
+<li><span class="math inline">\(\left(\frac{11}{9907}\right)\)</span>：<span class="math inline">\(11\equiv3\pmod 4\)</span>，变号。<span class="math inline">\(9907=11\times900+7\)</span>，所以 <span class="math inline">\(\left(\frac{11}{9907}\right)=-\left(\frac{7}{11}\right)\)</span>。再翻转（又都 <span class="math inline">\(\equiv3\pmod4\)</span>）：<span class="math inline">\(\left(\frac{7}{11}\right)=-\left(\frac{11}{7}\right)=-\left(\frac{4}{7}\right)=-1\)</span>。于是 <span class="math inline">\(\left(\frac{11}{9907}\right)=+1\)</span>。</li>
+<li><span class="math inline">\(\left(\frac{13}{9907}\right)\)</span>：<span class="math inline">\(13\equiv1\pmod4\)</span>，不变号。<span class="math inline">\(9907=13\times762+1\)</span>，所以 <span class="math inline">\(\left(\frac{13}{9907}\right)=\left(\frac{1}{13}\right)=1\)</span>。</li>
+</ul>
+<p>所以 <span class="math inline">\(\left(\frac{1001}{9907}\right)=(-1)(+1)(+1)=-1\)</span>：<span class="math inline">\(x^2\equiv1001\pmod{9907}\)</span> 无解。（用计算机算 <span class="math inline">\(1001^{4953}\bmod 9907\)</span> 得 <span class="math inline">\(9906\)</span>，即 <span class="math inline">\(-1\)</span>，与 Euler 判别法一致。）</p>
+<h3 id="s7-17">例：<span class="math inline">\(3\)</span> 何时是二次剩余</h3>
+<p>设 <span class="math inline">\(p\ne 2,3\)</span> 是素数。由互反律，<span class="math inline">\(\left(\frac3p\right)=\left(\frac p3\right)(-1)^{\frac{p-1}{2}}\)</span>。第一个因子看 <span class="math inline">\(p\bmod 3\)</span>：<span class="math inline">\(\left(\frac p3\right)=1\)</span> 当且仅当 <span class="math inline">\(p\equiv1\pmod 3\)</span>。第二个因子看 <span class="math inline">\(p\bmod 4\)</span>。为什么要组合成模 <span class="math inline">\(12\)</span>？因为 <span class="math inline">\(p\ne2,3\)</span> 与 <span class="math inline">\(12\)</span> 互素，<span class="math inline">\(p\bmod 12\)</span> 只能是 <span class="math inline">\(1,5,7,11\)</span>；而知道 <span class="math inline">\(p\bmod 12\)</span> 就同时知道了 <span class="math inline">\(p\bmod 3\)</span> 和 <span class="math inline">\(p\bmod 4\)</span>（<span class="math inline">\(12=3\times4\)</span>，第 5 章的中国剩余定理保证这是一一对应：<span class="math inline">\(1\leftrightarrow(1,1)\)</span>，<span class="math inline">\(5\leftrightarrow(2,1)\)</span>，<span class="math inline">\(7\leftrightarrow(1,3)\)</span>，<span class="math inline">\(11\leftrightarrow(2,3)\)</span>）。所以两个因子合在一起只取决于 <span class="math inline">\(p\bmod 12\)</span>：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\bmod 12\)</span></th>
+<th><span class="math inline">\(\left(\frac p3\right)\)</span></th>
+<th><span class="math inline">\((-1)^{(p-1)/2}\)</span></th>
+<th><span class="math inline">\(\left(\frac 3p\right)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(11\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>结论：<span class="math inline">\(\left(\frac 3p\right)=1\iff p\equiv\pm1\pmod{12}\)</span>。例如 <span class="math inline">\(p=11\)</span>：<span class="math inline">\(5^2=25\equiv3\)</span>；<span class="math inline">\(p=13\)</span>：<span class="math inline">\(4^2=16\equiv 3\)</span>；<span class="math inline">\(p=23\)</span>：<span class="math inline">\(7^2=49\equiv3\)</span>。而 <span class="math inline">\(p=5,7,17,19\)</span> 时 <span class="math inline">\(3\)</span> 不是剩余。</p>
+<p>注意这件事的奇妙：“<span class="math inline">\(3\)</span> 是否为模 <span class="math inline">\(p\)</span> 的平方”原本是关于 <span class="math inline">\(p\)</span> 的一个看起来毫无规律的性质，互反律却说它只取决于 <span class="math inline">\(p\bmod 12\)</span>。</p>
+<h3 id="s7-18">例：<span class="math inline">\(-3\)</span> 与 <span class="math inline">\(-7\)</span></h3>
+<p>把第一补充律乘进来，符号 <span class="math inline">\((-1)^{(p-1)/2}\)</span> 会抵消： <span class="math display">\[\left(\frac{-3}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{3}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac p3\right)(-1)^{\frac{p-1}{2}}=\left(\frac p3\right).\]</span> 所以 <span class="math inline">\(-3\)</span> 是模 <span class="math inline">\(p\)</span> 的剩余当且仅当 <span class="math inline">\(p\equiv 1\pmod 3\)</span>。同样地，对 <span class="math inline">\(p\ne2,7\)</span>： <span class="math display">\[\left(\frac{-7}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{7}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{p}{7}\right)(-1)^{\frac{p-1}{2}\cdot 3}=\left(\frac p7\right).\]</span> 这里用到 <span class="math inline">\(\frac{7-1}{2}=3\)</span> 是奇数，所以 <span class="math inline">\((-1)^{\frac{p-1}{2}\cdot3}=(-1)^{\frac{p-1}{2}}\)</span>，两个 <span class="math inline">\((-1)^{\frac{p-1}{2}}\)</span> 相乘为 <span class="math inline">\(1\)</span>。模 <span class="math inline">\(7\)</span> 的二次剩余是 <span class="math inline">\(1,2,4\)</span>，所以 <span class="math display">\[\left(\frac{-7}{p}\right)=1\iff p\equiv 1,2,4\pmod 7 .\]</span> 这正是 7.1 节在 <span class="math inline">\(x^2+xy+2y^2\)</span> 中看到的规律。<span class="math inline">\(-3\)</span> 和 <span class="math inline">\(-7\)</span> 的共同点是 <span class="math inline">\(3\equiv7\equiv3\pmod4\)</span>；7.8 节会把这个计算推广到所有这样的素数。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>计算时最容易错的是<strong>忘记先把分子分解成素数</strong>：互反律只对两个奇素数成立（7.7 节的 Jacobi 符号会放宽这一点），对 <span class="math inline">\(\left(\frac{15}{p}\right)\)</span> 要拆成 <span class="math inline">\(\left(\frac3p\right)\left(\frac5p\right)\)</span>。第二容易错的是变号条件：只有两个数<strong>都</strong> <span class="math inline">\(\equiv3\pmod4\)</span> 时才变号。</p>
+</div>
+<div class="box warn"><div class="bl">注意<span class="bt">（不能翻转的符号）</span></div>
+<p>互反律只能翻转“两个奇素数”（7.7 节后放宽为两个互素的正奇数）。分子是 <span class="math inline">\(-1\)</span>、<span class="math inline">\(2\)</span> 或偶数时<strong>不能</strong>翻转，必须先用补充律把它们提出来。一个典型的错误算法是 <span class="math display">\[\left(\frac{6}{7}\right)\ \overset{?}{=}\ \left(\frac{7}{6}\right)=\left(\frac{1}{6}\right)=1 .\]</span> 这一步毫无根据：<span class="math inline">\(6\)</span> 是偶数，<span class="math inline">\(\left(\frac76\right)\)</span> 甚至没有定义。正确的做法是 <span class="math inline">\(\left(\frac67\right)=\left(\frac27\right)\left(\frac37\right)=1\cdot(-1)=-1\)</span>，或者直接看 <span class="math inline">\(6\equiv-1\)</span>，<span class="math inline">\(\left(\frac{-1}{7}\right)=-1\)</span>。核对：模 <span class="math inline">\(7\)</span> 的平方只有 <span class="math inline">\(1,2,4\)</span>，没有 <span class="math inline">\(6\)</span>。还要记住，翻转之后要立刻把新的分子模新的分母约小，否则数不会变小，计算也就停不下来。</p>
+</div>
+<h2 id="s7-19">7.7 Jacobi 符号与 Kronecker 符号</h2>
+<p>上面算 <span class="math inline">\(\left(\frac{1001}{9907}\right)\)</span> 时，我们先分解了 <span class="math inline">\(1001\)</span>。对很大的数，分解本身就很难。Jacobi 的推广让我们完全绕过分解。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Jacobi 符号）</span></div>
+<p>设 <span class="math inline">\(n\)</span> 是正奇数，<span class="math inline">\(n=p_1p_2\cdots p_r\)</span>（素数可以重复）。对整数 <span class="math inline">\(a\)</span> 定义 <strong>Jacobi 符号</strong>（Jacobi symbol） <span class="math display">\[\left(\frac{a}{n}\right)=\left(\frac{a}{p_1}\right)\left(\frac{a}{p_2}\right)\cdots\left(\frac{a}{p_r}\right),\]</span> 右边是 Legendre 符号。约定 <span class="math inline">\(\left(\frac a1\right)=1\)</span>。</p>
+</div>
+<p>【标准】可以证明（从 Legendre 符号的对应性质出发，对素因子逐个验证）：对正奇数 <span class="math inline">\(m,n\)</span>，</p>
+<ol type="1">
+<li><span class="math inline">\(\left(\frac{a}{n}\right)\)</span> 只依赖于 <span class="math inline">\(a\bmod n\)</span>，且对 <span class="math inline">\(a\)</span> 完全积性；</li>
+<li><span class="math inline">\(\left(\frac{-1}{n}\right)=(-1)^{\frac{n-1}{2}}\)</span>，<span class="math inline">\(\left(\frac{2}{n}\right)=(-1)^{\frac{n^2-1}{8}}\)</span>；</li>
+<li>若 <span class="math inline">\(\gcd(m,n)=1\)</span>，则 <span class="math inline">\(\left(\frac mn\right)\left(\frac nm\right)=(-1)^{\frac{m-1}{2}\cdot\frac{n-1}{2}}\)</span>。</li>
+</ol>
+<p>性质 2、3 的关键是：<span class="math inline">\(\frac{n-1}{2}\)</span> 和 <span class="math inline">\(\frac{n^2-1}{8}\)</span> 模 <span class="math inline">\(2\)</span> 对乘法是“可加”的（例如 <span class="math inline">\(\frac{ab-1}{2}\equiv\frac{a-1}{2}+\frac{b-1}{2}\pmod 2\)</span> 对奇数 <span class="math inline">\(a,b\)</span> 成立，因为两边之差是 <span class="math inline">\(\frac{(a-1)(b-1)}{2}\)</span>，为偶数）。习题 7 请你验证这一点。</p>
+<p>用一个例子看性质 3 是怎样从 Legendre 版本“拼”出来的。取 <span class="math inline">\(m=7\)</span>，<span class="math inline">\(n=15=3\cdot5\)</span>。按定义拆开分母，再把同一个素数配成一对： <span class="math display">\[\left(\frac{7}{15}\right)\left(\frac{15}{7}\right)=\left(\frac{7}{3}\right)\left(\frac{7}{5}\right)\left(\frac{3}{7}\right)\left(\frac{5}{7}\right)=\Bigl[\left(\tfrac{7}{3}\right)\left(\tfrac{3}{7}\right)\Bigr]\Bigl[\left(\tfrac{7}{5}\right)\left(\tfrac{5}{7}\right)\Bigr].\]</span> 每个方括号都是两个奇素数之间的互反律，分别等于 <span class="math inline">\((-1)^{3\cdot1}\)</span> 和 <span class="math inline">\((-1)^{3\cdot2}\)</span>，乘积是 <span class="math inline">\((-1)^{3\cdot(1+2)}=-1\)</span>。而公式要求的是 <span class="math inline">\((-1)^{3\cdot7}=-1\)</span>。两者一致，靠的正是 <span class="math inline">\(\frac{15-1}{2}=7\equiv1+2=\frac{3-1}{2}+\frac{5-1}{2}\pmod 2\)</span>，也就是上面那条“模 <span class="math inline">\(2\)</span> 可加”。直接核对：<span class="math inline">\(\left(\frac{15}{7}\right)=\left(\frac17\right)=1\)</span>，<span class="math inline">\(\left(\frac{7}{15}\right)=\left(\frac13\right)\left(\frac25\right)=1\cdot(-1)=-1\)</span>，乘积确实是 <span class="math inline">\(-1\)</span>。</p>
+<p>于是 Jacobi 符号的计算可以像辗转相除一样进行，每一步只需要“提出 2 的因子”和“翻转”，从不分解奇数。</p>
+<p>具体地，要算 <span class="math inline">\(\left(\frac an\right)\)</span>（<span class="math inline">\(n\)</span> 为正奇数），反复执行下面三步，直到分子变成 <span class="math inline">\(1\)</span>（答案是累积的符号）或者分子与分母有公因子（答案是 <span class="math inline">\(0\)</span>）：</p>
+<ol type="1">
+<li><strong>约化</strong>：把 <span class="math inline">\(a\)</span> 换成 <span class="math inline">\(a\bmod n\)</span>。</li>
+<li><strong>提出 2</strong>：若 <span class="math inline">\(a\)</span> 是偶数，写 <span class="math inline">\(a=2^e a&#39;\)</span>，乘上 <span class="math inline">\(\left(\frac2n\right)^e\)</span>，它由 <span class="math inline">\(n\bmod 8\)</span> 决定。负号同样可以用 <span class="math inline">\(\left(\frac{-1}{n}\right)\)</span> 提出。</li>
+<li><strong>翻转</strong>：<span class="math inline">\(a\)</span> 已是正奇数，把 <span class="math inline">\(\left(\frac an\right)\)</span> 换成 <span class="math inline">\(\left(\frac na\right)\)</span>，若 <span class="math inline">\(a\equiv n\equiv3\pmod4\)</span> 则乘以 <span class="math inline">\(-1\)</span>。</li>
+</ol>
+<p>每一轮分母都换成了比原来小的数（类似 Euclid 算法），所以步数大约是 <span class="math inline">\(\log n\)</span> 的量级。这就是计算机实际计算 Legendre 符号的方法：当 <span class="math inline">\(n=p\)</span> 是素数时，Jacobi 符号就是 Legendre 符号，而中间步骤从不需要知道中间的分母是不是素数。</p>
+<div class="box ex"><div class="bl">例<span class="bt">（不分解地计算 (1001/9907)）</span></div>
+<p><span class="math inline">\(1001\equiv1\pmod4\)</span>，翻转不变号：<span class="math inline">\(\left(\frac{1001}{9907}\right)=\left(\frac{9907}{1001}\right)=\left(\frac{898}{1001}\right)\)</span>（<span class="math inline">\(9907-9\times1001=898\)</span>）。<span class="math inline">\(898=2\times449\)</span>，<span class="math inline">\(1001\equiv1\pmod8\)</span>，<span class="math inline">\(\left(\frac{2}{1001}\right)=1\)</span>，所以等于 <span class="math inline">\(\left(\frac{449}{1001}\right)\)</span>。<span class="math inline">\(449\equiv1\pmod 4\)</span>：<span class="math inline">\(=\left(\frac{1001}{449}\right)=\left(\frac{103}{449}\right)=\left(\frac{449}{103}\right)=\left(\frac{37}{103}\right)=\left(\frac{103}{37}\right)=\left(\frac{29}{37}\right)=\left(\frac{37}{29}\right)=\left(\frac{8}{29}\right)=\left(\frac{2}{29}\right)^3\)</span>。<span class="math inline">\(29\equiv5\pmod 8\)</span>，<span class="math inline">\(\left(\frac2{29}\right)=-1\)</span>，结果 <span class="math inline">\(-1\)</span>，与 7.6 节一致。（每次翻转时都有一方 <span class="math inline">\(\equiv1\pmod4\)</span>，所以没有变号。）</p>
+</div>
+<div class="box warn"><div class="bl">注意</div>
+<p>Jacobi 符号<strong>不再</strong>判定可解性。若 <span class="math inline">\(\left(\frac an\right)=-1\)</span>，则 <span class="math inline">\(a\)</span> 模某个 <span class="math inline">\(p_i\)</span> 不是平方，当然模 <span class="math inline">\(n\)</span> 也不是；但 <span class="math inline">\(\left(\frac an\right)=1\)</span> 并不保证 <span class="math inline">\(a\)</span> 是模 <span class="math inline">\(n\)</span> 的平方。例如 <span class="math inline">\(\left(\frac{2}{15}\right)=\left(\frac23\right)\left(\frac25\right)=(-1)(-1)=1\)</span>，可是模 <span class="math inline">\(15\)</span> 的平方只有 <span class="math inline">\(0,1,4,6,9,10\)</span>，没有 <span class="math inline">\(2\)</span>。只有当分母是素数时，符号才回到“是否为平方”的原意。</p>
+</div>
+<h3 id="s7-20">Kronecker 符号</h3>
+<p>Jacobi 符号要求分母是正奇数。Kronecker 进一步允许分母为 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(-1\)</span>，从而对一切整数 <span class="math inline">\(n\)</span> 定义 <span class="math inline">\(\left(\frac{a}{n}\right)\)</span>。我们只需要分子 <span class="math inline">\(a\equiv 0,1\pmod 4\)</span> 的情形，此时定义如下。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（Kronecker 符号（简述））</span></div>
+<p>设整数 <span class="math inline">\(a\equiv0\)</span> 或 <span class="math inline">\(1\pmod 4\)</span>。对素数 <span class="math inline">\(p\)</span>：奇素数时 <span class="math inline">\(\left(\frac{a}{p}\right)\)</span> 是 Legendre 符号；<span class="math inline">\(p=2\)</span> 时 <span class="math display">\[\left(\frac{a}{2}\right)=\begin{cases}\ \ 0,&amp; a \text{ 为偶数},\\ \ \ 1,&amp; a\equiv \pm1\pmod 8,\\ -1,&amp; a\equiv\pm3\pmod 8.\end{cases}\]</span> 再约定 <span class="math inline">\(\left(\frac{a}{1}\right)=1\)</span>，<span class="math inline">\(\left(\frac{a}{-1}\right)=1\)</span>（<span class="math inline">\(a&gt;0\)</span>）或 <span class="math inline">\(-1\)</span>（<span class="math inline">\(a&lt;0\)</span>），并对分母完全积性地延拓：<span class="math inline">\(n=\pm p_1\cdots p_r\)</span> 时 <span class="math inline">\(\left(\frac an\right)=\left(\frac{a}{\pm1}\right)\prod\left(\frac{a}{p_i}\right)\)</span>。这就是 <strong>Kronecker 符号</strong>（Kronecker symbol）。</p>
+</div>
+<p><span class="math inline">\(p=2\)</span> 处的定义看起来很随意，其实它模仿的正是第二补充律：<span class="math inline">\(a\)</span> 为奇数时，<span class="math inline">\(\left(\frac a2\right)=\left(\frac 2{|a|}\right)\)</span>（习题 8 的一部分）。这样定义的好处在下一节就会看到：对合适的 <span class="math inline">\(a\)</span>，<span class="math inline">\(n\mapsto\left(\frac an\right)\)</span> 是一个关于 <span class="math inline">\(n\)</span> 的周期函数，也就是一个 Dirichlet 特征。</p>
+<h2 id="s7-21">7.8 二次特征 <span class="math inline">\(\chi_K\)</span></h2>
+<p>现在可以定义 GRH 证明里的主角了。全节设 <span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv3\pmod 4\)</span>。于是 <span class="math inline">\(-d\equiv1\pmod 4\)</span>，Kronecker 符号 <span class="math inline">\(\left(\frac{-d}{n}\right)\)</span> 有定义。</p>
+<div class="box def"><div class="bl">定义<span class="bt">（二次特征 χ_K）</span></div>
+<p>设 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>。对整数 <span class="math inline">\(n\)</span> 定义 <span class="math display">\[\chi_K(n)=\left(\frac{-d}{n}\right)\quad(\text{Kronecker 符号}).\]</span></p>
+</div>
+<p>（下标 <span class="math inline">\(K\)</span> 表示它依附于二次域 <span class="math inline">\(K\)</span>；第 19 章会说明 <span class="math inline">\(-d\)</span> 正是 <span class="math inline">\(K\)</span> 的“判别式”，<span class="math inline">\(\chi_K\)</span> 是 <span class="math inline">\(K\)</span> 的“二次特征”。本章只把它当作一个算术函数。）</p>
+<p>下面这个定理是整章的落脚点：它把“<span class="math inline">\(-d\)</span> 是不是模 <span class="math inline">\(p\)</span> 的平方”（关于模 <span class="math inline">\(p\)</span> 的问题）变成“<span class="math inline">\(p\)</span> 是不是模 <span class="math inline">\(d\)</span> 的平方”（关于模 <span class="math inline">\(d\)</span> 的问题）。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（χ_K 在素数上的值）</span></div>
+<p>设 <span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv 3\pmod 4\)</span>。则</p>
+<ol type="1">
+<li>对奇素数 <span class="math inline">\(p\ne d\)</span>：<span class="math inline">\(\chi_K(p)=\left(\frac{-d}{p}\right)=\left(\frac{p}{d}\right)\)</span>。</li>
+<li><span class="math inline">\(\chi_K(d)=0\)</span>。</li>
+<li><span class="math inline">\(\chi_K(2)=\left(\frac{2}{d}\right)\)</span>，即 <span class="math inline">\(d\equiv7\pmod8\)</span> 时 <span class="math inline">\(\chi_K(2)=1\)</span>，<span class="math inline">\(d\equiv3\pmod 8\)</span> 时 <span class="math inline">\(\chi_K(2)=-1\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<ol type="1">
+<li><p>由积性与第一补充律、二次互反律： <span class="math display">\[\left(\frac{-d}{p}\right)=\left(\frac{-1}{p}\right)\left(\frac{d}{p}\right)=(-1)^{\frac{p-1}{2}}\cdot\left(\frac{p}{d}\right)(-1)^{\frac{p-1}{2}\cdot\frac{d-1}{2}}.\]</span> 因为 <span class="math inline">\(d\equiv3\pmod4\)</span>，<span class="math inline">\(\frac{d-1}{2}\)</span> 是奇数，所以 <span class="math inline">\((-1)^{\frac{p-1}{2}\cdot\frac{d-1}{2}}=(-1)^{\frac{p-1}{2}}\)</span>。两个 <span class="math inline">\((-1)^{\frac{p-1}2}\)</span> 相乘为 <span class="math inline">\(1\)</span>，得 <span class="math inline">\(\left(\frac{-d}{p}\right)=\left(\frac pd\right)\)</span>。</p></li>
+<li><p><span class="math inline">\(d\mid -d\)</span>，Legendre 符号为 <span class="math inline">\(0\)</span>。</p></li>
+<li><p>由 Kronecker 符号在 <span class="math inline">\(2\)</span> 处的定义，看 <span class="math inline">\(-d\bmod 8\)</span>。<span class="math inline">\(d\equiv 3\pmod 4\)</span> 意味着 <span class="math inline">\(d\equiv3\)</span> 或 <span class="math inline">\(7\pmod 8\)</span>。若 <span class="math inline">\(d\equiv7\)</span>，则 <span class="math inline">\(-d\equiv1\pmod8\)</span>，<span class="math inline">\(\chi_K(2)=1\)</span>；若 <span class="math inline">\(d\equiv3\)</span>，则 <span class="math inline">\(-d\equiv5\equiv-3\pmod 8\)</span>，<span class="math inline">\(\chi_K(2)=-1\)</span>。对照第二补充律：<span class="math inline">\(d\equiv7\equiv-1\pmod8\)</span> 时 <span class="math inline">\(\left(\frac2d\right)=1\)</span>，<span class="math inline">\(d\equiv3\pmod8\)</span> 时 <span class="math inline">\(\left(\frac2d\right)=-1\)</span>。两者一致。</p></li>
+</ol>
+</div>
+<p>定理的第 1 条值得用手算感受一下它省了多少事。取 <span class="math inline">\(d=11\)</span>（模 <span class="math inline">\(11\)</span> 的二次剩余是 <span class="math inline">\(1,3,4,5,9\)</span>）。左边要在“模 <span class="math inline">\(p\)</span> 的世界”里逐个找平方根，每换一个 <span class="math inline">\(p\)</span> 就要重新做一遍；右边只需查同一张模 <span class="math inline">\(11\)</span> 的表：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(-11\bmod p\)</span></th>
+<th>模 <span class="math inline">\(p\)</span> 的平方根</th>
+<th><span class="math inline">\(\left(\frac{-11}{p}\right)\)</span></th>
+<th><span class="math inline">\(p\bmod 11\)</span></th>
+<th><span class="math inline">\(\left(\frac{p}{11}\right)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(1,2\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(4\)</span></td>
+<td><span class="math inline">\(2,3\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(5\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(3\)</span></td>
+<td>无（平方只有 <span class="math inline">\(1,2,4\)</span>）</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(7\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(13\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td>无（平方只有 <span class="math inline">\(1,3,4,9,10,12\)</span>）</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(2\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(23\)</span></td>
+<td><span class="math inline">\(12\)</span></td>
+<td><span class="math inline">\(9,14\)</span>（<span class="math inline">\(81=3\cdot23+12\)</span>）</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>两列逐行相同。对 <span class="math inline">\(p=10^6\)</span> 附近的素数，左边的“找平方根”已经很费力，右边仍然只是除以 <span class="math inline">\(11\)</span> 看余数。</p>
+<div class="box warn"><div class="bl">注意<span class="bt">（χ_K(2) 不是“−d 能否模 2 开方”）</span></div>
+<p>模 <span class="math inline">\(2\)</span> 只有 <span class="math inline">\(0,1\)</span> 两个余数，而 <span class="math inline">\(0=0^2\)</span>、<span class="math inline">\(1=1^2\)</span>，所以<strong>每个</strong>整数都是模 <span class="math inline">\(2\)</span> 的平方。如果天真地把 <span class="math inline">\(\left(\frac{-d}{2}\right)\)</span> 理解成“<span class="math inline">\(-d\)</span> 是不是模 <span class="math inline">\(2\)</span> 的平方”，它就永远等于 <span class="math inline">\(1\)</span>，什么信息也没有。Kronecker 在 <span class="math inline">\(2\)</span> 处的定义看的是 <span class="math inline">\(-d\bmod 8\)</span>：奇数的平方模 <span class="math inline">\(8\)</span> 总是 <span class="math inline">\(1\)</span>，所以真正有区分度的问题是“<span class="math inline">\(-d\)</span> 是不是模 <span class="math inline">\(8\)</span> 的平方”（习题 8）。例如 <span class="math inline">\(d=3\)</span> 时 <span class="math inline">\(-3\equiv5\pmod 8\)</span> 不是模 <span class="math inline">\(8\)</span> 的平方，<span class="math inline">\(\chi_K(2)=-1\)</span>；<span class="math inline">\(d=7\)</span> 时 <span class="math inline">\(-7\equiv1\pmod 8\)</span> 是，<span class="math inline">\(\chi_K(2)=1\)</span>。</p>
+</div>
+<h3 id="s7-22">另一种看法：一个二次多项式的根数</h3>
+<p>为什么 Kronecker 在 <span class="math inline">\(2\)</span> 处要那样定义？下面的定理给出一个统一的解释，它对 <span class="math inline">\(p=2\)</span> 和奇素数一视同仁。因为 <span class="math inline">\(d\equiv3\pmod4\)</span>，<span class="math inline">\(\frac{1+d}{4}\)</span> 是整数，考虑多项式 <span class="math display">\[f_d(x)=x^2+x+\frac{1+d}{4},\qquad\text{判别式 }1-(1+d)=-d .\]</span> <span class="math inline">\(d=7\)</span> 时 <span class="math inline">\(f_7(x)=x^2+x+2\)</span>，正是 7.1 节的那个多项式；<span class="math inline">\(d=3\)</span> 时 <span class="math inline">\(f_3=x^2+x+1\)</span>；<span class="math inline">\(d=11\)</span> 时 <span class="math inline">\(f_{11}=x^2+x+3\)</span>。</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（χ_K(p) 数出 f_d 模 p 的根）</span></div>
+<p>设 <span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv3\pmod4\)</span>。对每个素数 <span class="math inline">\(p\)</span>（包括 <span class="math inline">\(p=2\)</span> 与 <span class="math inline">\(p=d\)</span>），<span class="math inline">\(f_d(x)\equiv0\pmod p\)</span> 在 <span class="math inline">\(\Z/p\Z\)</span> 中的解数恰为 <span class="math inline">\(1+\chi_K(p)\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><strong><span class="math inline">\(p\)</span> 为奇素数。</strong> 由 7.1 节的配方，<span class="math inline">\(4f_d(x)=(2x+1)^2+d\)</span>，解数等于 <span class="math inline">\(y^2\equiv-d\pmod p\)</span> 的解数，即 <span class="math inline">\(1+\left(\frac{-d}{p}\right)=1+\chi_K(p)\)</span>（当 <span class="math inline">\(p=d\)</span> 时 <span class="math inline">\(y\equiv0\)</span> 是唯一解，<span class="math inline">\(\chi_K(d)=0\)</span>，也对）。</p>
+<p><strong><span class="math inline">\(p=2\)</span>。</strong> 模 <span class="math inline">\(2\)</span> 时 <span class="math inline">\(x^2\equiv x\)</span>，所以 <span class="math inline">\(f_d(x)\equiv 2x+\frac{1+d}4\equiv\frac{1+d}{4}\pmod 2\)</span> 对 <span class="math inline">\(x=0,1\)</span> 都成立。若 <span class="math inline">\(d\equiv7\pmod8\)</span>，<span class="math inline">\(\frac{1+d}4\)</span> 是偶数，<span class="math inline">\(x=0,1\)</span> 都是根，共 <span class="math inline">\(2\)</span> 个，而 <span class="math inline">\(\chi_K(2)=1\)</span>；若 <span class="math inline">\(d\equiv3\pmod8\)</span>，<span class="math inline">\(\frac{1+d}{4}\)</span> 是奇数，没有根，而 <span class="math inline">\(\chi_K(2)=-1\)</span>。两种情况都有解数 <span class="math inline">\(=1+\chi_K(2)\)</span>。</p>
+</div>
+<p>所以 <span class="math inline">\(\chi_K(p)\)</span> 有一个不依赖 <span class="math inline">\(p\)</span> 奇偶的定义：<strong><span class="math inline">\(f_d\)</span> 模 <span class="math inline">\(p\)</span> 有两个根、一个根、没有根，分别对应 <span class="math inline">\(\chi_K(p)=1,0,-1\)</span></strong>。配方法在 <span class="math inline">\(p=2\)</span> 失效（不能除以 <span class="math inline">\(2\)</span>），Kronecker 在 <span class="math inline">\(2\)</span> 处那个看似古怪的定义，恰好把这个统一的规律延续到了 <span class="math inline">\(p=2\)</span>。第 19 章会看到，<span class="math inline">\(f_d\)</span> 正是 <span class="math inline">\(\frac{-1+\sqrt{-d}}{2}\)</span> 满足的方程（它与整数环的生成元 <span class="math inline">\(\frac{1+\sqrt{-d}}{2}\)</span> 只差 <span class="math inline">\(1\)</span>，生成同一个环），“模 <span class="math inline">\(p\)</span> 的根”对应 <span class="math inline">\(p\)</span> 在 <span class="math inline">\(K\)</span> 中的素因子，这就是下一节“分裂、惰性、分歧”的由来。</p>
+<p>例如 <span class="math inline">\(d=7\)</span>：<span class="math inline">\(f_7=x^2+x+2\)</span> 模 <span class="math inline">\(2\)</span> 的根是 <span class="math inline">\(0,1\)</span>；模 <span class="math inline">\(7\)</span> 只有 <span class="math inline">\(x\equiv3\)</span>（<span class="math inline">\(9+3+2=14\)</span>）；模 <span class="math inline">\(11\)</span> 的根是 <span class="math inline">\(4,6\)</span>；模 <span class="math inline">\(23\)</span> 的根是 <span class="math inline">\(9,13\)</span>；模 <span class="math inline">\(3,5,13\)</span> 都没有根。与 7.9 节的表格一致。</p>
+<div class="box warn"><div class="bl">注意</div>
+<p>条件 <span class="math inline">\(d\equiv3\pmod4\)</span> 不能丢。若 <span class="math inline">\(d\equiv1\pmod4\)</span>（例如 <span class="math inline">\(d=5\)</span>），同样的计算给出 <span class="math inline">\(\left(\frac{-d}{p}\right)=(-1)^{\frac{p-1}{2}}\left(\frac pd\right)\)</span>，多出一个依赖 <span class="math inline">\(p\bmod4\)</span> 的因子，<span class="math inline">\(\left(\frac{-d}{\cdot}\right)\)</span> 就不再是模 <span class="math inline">\(d\)</span> 的周期函数了（此时 <span class="math inline">\(-d\equiv3\pmod4\)</span>，相应的二次域判别式是 <span class="math inline">\(-4d\)</span>，特征的模是 <span class="math inline">\(4d\)</span>）。证明里的 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv7\pmod 8\)</span>，自然落在 <span class="math inline">\(d\equiv 3\pmod 4\)</span> 的情形。</p>
+</div>
+<h3 id="s7-23"><span class="math inline">\(\chi_K\)</span> 是一个模 <span class="math inline">\(d\)</span> 的实 Dirichlet 特征</h3>
+<p>上面的定理说明，对正整数 <span class="math inline">\(n\)</span>，<span class="math inline">\(\chi_K(n)\)</span> 和 <span class="math inline">\(\left(\frac nd\right)\)</span> 在每个素数上都相等；两者都对 <span class="math inline">\(n\)</span> 完全积性（Kronecker 符号按定义对分母积性，Legendre 符号对分子积性），所以对一切正整数 <span class="math inline">\(n\)</span>： <span class="math display">\[\chi_K(n)=\left(\frac{n}{d}\right)\qquad(n\ge1).\]</span> （我们用 python 对 <span class="math inline">\(d=3,7,11,19,23,31,43,47\)</span> 和 <span class="math inline">\(1\le n&lt;2000\)</span> 逐一核对过这个等式。）</p>
+<p>这一步“从素数推到一切正整数”可能显得太快，看一个含因子 <span class="math inline">\(2\)</span> 的例子。取 <span class="math inline">\(d=7\)</span>，<span class="math inline">\(n=12=2^2\cdot3\)</span>。左边按 Kronecker 符号对分母的积性拆开： <span class="math display">\[\chi_K(12)=\left(\frac{-7}{2}\right)^2\left(\frac{-7}{3}\right)=(+1)^2\cdot\left(\frac{2}{3}\right)=-1,\]</span> 这里 <span class="math inline">\(-7\equiv1\pmod 8\)</span> 给出 <span class="math inline">\(\left(\frac{-7}{2}\right)=1\)</span>，<span class="math inline">\(-7\equiv2\pmod3\)</span> 而 <span class="math inline">\(2\)</span> 不是模 <span class="math inline">\(3\)</span> 的平方。右边按 Legendre 符号对分子的积性拆开： <span class="math display">\[\left(\frac{12}{7}\right)=\left(\frac{2}{7}\right)^2\left(\frac{3}{7}\right)=(+1)^2\cdot(-1)=-1 .\]</span> 两边在每个素因子上逐一相等（<span class="math inline">\(\chi_K(2)=\left(\frac27\right)\)</span>，<span class="math inline">\(\chi_K(3)=\left(\frac37\right)\)</span>），乘起来自然相等；直接算 <span class="math inline">\(12\equiv5\pmod 7\)</span>，<span class="math inline">\(\left(\frac57\right)=-1\)</span>，也对得上。</p>
+<p>由此立刻得到：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（χ_K 的基本性质）</span></div>
+<p>设 <span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv3\pmod4\)</span>。</p>
+<ol type="1">
+<li><strong>周期 <span class="math inline">\(d\)</span></strong>：<span class="math inline">\(\chi_K(n+d)=\chi_K(n)\)</span>。</li>
+<li><strong>完全积性</strong>：<span class="math inline">\(\chi_K(mn)=\chi_K(m)\chi_K(n)\)</span>。</li>
+<li><strong>支撑</strong>：<span class="math inline">\(\chi_K(n)=0\iff d\mid n\)</span>；其余 <span class="math inline">\(n\)</span> 上取 <span class="math inline">\(\pm1\)</span>。</li>
+<li><strong>奇特征</strong>：<span class="math inline">\(\chi_K(-1)=-1\)</span>。</li>
+<li><strong>特征和为零</strong>：<span class="math inline">\(\sum_{n=1}^{d}\chi_K(n)=0\)</span>。</li>
+</ol>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p>1–3 由 <span class="math inline">\(\chi_K(n)=\left(\frac nd\right)\)</span> 和 Legendre 符号的性质直接得到。对负的 <span class="math inline">\(n\)</span> 也成立：按 Kronecker 的约定和分母积性，<span class="math inline">\(\chi_K(-n)=\left(\frac{-d}{-1}\right)\chi_K(n)=-\chi_K(n)\)</span>（因为 <span class="math inline">\(-d&lt;0\)</span>）；而 <span class="math inline">\(\left(\frac{-n}{d}\right)=\left(\frac{-1}{d}\right)\left(\frac nd\right)=-\left(\frac nd\right)\)</span>（第一补充律，<span class="math inline">\(d\equiv3\pmod4\)</span>）。所以 <span class="math inline">\(\chi_K(n)=\left(\frac nd\right)\)</span> 对一切非零整数 <span class="math inline">\(n\)</span> 成立（<span class="math inline">\(n=0\)</span> 时两边都是 <span class="math inline">\(0\)</span>），周期性也就对负数成立。第 4 条有两种看法：按 Kronecker 的约定，<span class="math inline">\(-d&lt;0\)</span> 所以 <span class="math inline">\(\left(\frac{-d}{-1}\right)=-1\)</span>；按 Legendre 符号，<span class="math inline">\(\left(\frac{-1}{d}\right)=(-1)^{\frac{d-1}{2}}=-1\)</span>，因为 <span class="math inline">\(d\equiv3\pmod4\)</span>。两者一致。第 5 条就是 7.3 节的“特征和为零”。</p>
+</div>
+<p>周期、完全积性、在与 <span class="math inline">\(d\)</span> 不互素处为零，这三条正是第 12 章 <strong>Dirichlet 特征</strong>（Dirichlet character）的定义。所以 <span class="math inline">\(\chi_K\)</span> 是模 <span class="math inline">\(d\)</span> 的 Dirichlet 特征，取实值（实特征），而且是<strong>奇</strong>的（<span class="math inline">\(\chi(-1)=-1\)</span>）。奇偶性决定了它的 L 函数 <span class="math inline">\(L(s,\chi_K)\)</span> 的函数方程里出现哪一种 <span class="math inline">\(\Gamma\)</span> 因子（第 10、13 章）。模 <span class="math inline">\(d\)</span> 的 Dirichlet 特征共有 <span class="math inline">\(d-1\)</span> 个，其中取实值的非平凡特征只有这一个，即 Legendre 符号 <span class="math inline">\(\left(\frac{\cdot}{d}\right)\)</span>（原因：<span class="math inline">\((\Z/d\Z)^\times\)</span> 是循环群，同态到 <span class="math inline">\(\{\pm1\}\)</span> 只能看指标的奇偶，第 12 章会细讲）。</p>
+<div class="box intuition"><div class="bl">直觉</div>
+<p><span class="math inline">\(\chi_K(p)\)</span> 本来问的是“<span class="math inline">\(-d\)</span> 在模 <span class="math inline">\(p\)</span> 的世界里能否开方”，每换一个 <span class="math inline">\(p\)</span> 就要换一个世界。互反律把它变成“<span class="math inline">\(p\)</span> 落在模 <span class="math inline">\(d\)</span> 的哪个剩余类里”。于是 <span class="math inline">\(\chi_K\)</span> 变成了一个周期为 <span class="math inline">\(d\)</span> 的条形码：只要记住 <span class="math inline">\(1,\dots,d-1\)</span> 上的 <span class="math inline">\(\pm1\)</span> 图案，就知道所有素数的行为。</p>
+</div>
+<h2 id="s7-24">7.9 <span class="math inline">\(d=7\)</span>：一个完整的例子</h2>
+<p>取 <span class="math inline">\(d=7\)</span>，<span class="math inline">\(K=\Q(\sqrt{-7})\)</span>。由 7.8 节，<span class="math inline">\(\chi_K(n)=\left(\frac n7\right)\)</span> 对 <span class="math inline">\(n\ge1\)</span> 成立。模 <span class="math inline">\(7\)</span> 的二次剩余是 <span class="math inline">\(1,2,4\)</span>，所以条形码以 <span class="math inline">\(7\)</span> 为周期重复：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(n\bmod 7\)</span></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi_K(n)\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\(-1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>检验几条性质：一个周期内的和 <span class="math inline">\(0+1+1-1+1-1-1=0\)</span>；<span class="math inline">\(\chi_K(6)=\chi_K(-1)=-1\)</span>（奇特征）；<span class="math inline">\(\chi_K(2)=+1\)</span>，与 <span class="math inline">\(7\equiv7\pmod 8\)</span> 一致；<span class="math inline">\(\chi_K(3)\chi_K(5)=(-1)(-1)=1=\chi_K(15)=\chi_K(1)\)</span>（完全积性）。</p>
+<p>下表列出 <span class="math inline">\(p&lt;60\)</span> 的全部素数。“能否表示”一栏是用 python 对 <span class="math inline">\(|x|,|y|\le40\)</span> 穷举 <span class="math inline">\(x^2+xy+2y^2\)</span> 的结果（对 <span class="math inline">\(p&lt;60\)</span> 这个范围足够，因为 <span class="math inline">\(x^2+xy+2y^2=(x+\frac y2)^2+\frac74y^2\ge\frac74y^2\)</span>，表示 <span class="math inline">\(p\)</span> 时 <span class="math inline">\(|y|\le\sqrt{4p/7}\)</span>，<span class="math inline">\(|x|\)</span> 也随之有界）。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span></th>
+<th><span class="math inline">\(p\bmod7\)</span></th>
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th>类型</th>
+<th><span class="math inline">\(x^2+xy+2y^2=p\)</span>？</th>
+<th>例子 <span class="math inline">\((x,y)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((0,1)\)</span></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>0</td>
+<td><span class="math inline">\(0\)</span></td>
+<td>分歧</td>
+<td>能</td>
+<td><span class="math inline">\((1,-2)\)</span></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>4</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((1,2)\)</span></td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>6</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>19</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((3,2)\)</span></td>
+</tr>
+<tr class="even">
+<td>29</td>
+<td>1</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((1,-4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>31</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>37</td>
+<td>2</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((5,-4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>41</td>
+<td>6</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>43</td>
+<td>1</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((5,2)\)</span></td>
+</tr>
+<tr class="odd">
+<td>47</td>
+<td>5</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>53</td>
+<td>4</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td>分裂</td>
+<td>能</td>
+<td><span class="math inline">\((3,4)\)</span></td>
+</tr>
+<tr class="odd">
+<td>59</td>
+<td>3</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td>惰性</td>
+<td>不能</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>（例子逐个代入可验：<span class="math inline">\(1-2+8=7\)</span>，<span class="math inline">\(1+2+8=11\)</span>，<span class="math inline">\(9+6+8=23\)</span>，<span class="math inline">\(1-4+32=29\)</span>，<span class="math inline">\(25-20+32=37\)</span>，<span class="math inline">\(25+10+8=43\)</span>，<span class="math inline">\(9+12+32=53\)</span>。）</p>
+<p>结论：在 <span class="math inline">\(p&lt;60\)</span> 范围内，<strong><span class="math inline">\(p\)</span> 能被 <span class="math inline">\(x^2+xy+2y^2\)</span> 表示当且仅当 <span class="math inline">\(\chi_K(p)\ne-1\)</span></strong>，即 <span class="math inline">\(\chi_K(p)=+1\)</span> 或 <span class="math inline">\(p=7\)</span>。特别地，<span class="math inline">\(p=2\)</span> 也不例外：<span class="math inline">\(\chi_K(2)=\left(\frac{-7}{2}\right)=+1\)</span>（<span class="math inline">\(-7\equiv1\pmod 8\)</span>），而 <span class="math inline">\(2=0^2+0\cdot1+2\cdot1^2\)</span> 确实能被表示。</p>
+<p>这个规律对所有素数都成立【标准】。其中一个方向完全初等：</p>
+<div class="box thm"><div class="bl">定理<span class="bt">（能被表示的素数必有 χ_K(p) ≠ −1）</span></div>
+<p>若素数 <span class="math inline">\(p\ne7\)</span> 满足 <span class="math inline">\(p=x^2+xy+2y^2\)</span>（<span class="math inline">\(x,y\in\Z\)</span>），则 <span class="math inline">\(\chi_K(p)=1\)</span>。</p>
+</div>
+<div class="box proof"><div class="bl">证明</div>
+<p><span class="math inline">\(p=2\)</span> 时 <span class="math inline">\(\chi_K(2)=1\)</span> 已算过。设 <span class="math inline">\(p\)</span> 为奇素数。配方： <span class="math display">\[4p=4x^2+4xy+8y^2=(2x+y)^2+7y^2 .\]</span> 若 <span class="math inline">\(p\mid y\)</span>，则 <span class="math inline">\(p\mid(2x+y)^2\)</span>，从而 <span class="math inline">\(p\mid 2x+y\)</span>，<span class="math inline">\(p^2\)</span> 整除右边 <span class="math inline">\(=4p\)</span>，不可能。所以 <span class="math inline">\(y\)</span> 模 <span class="math inline">\(p\)</span> 可逆，由 <span class="math inline">\((2x+y)^2\equiv-7y^2\pmod p\)</span> 得 <span class="math display">\[\bigl((2x+y)y^{-1}\bigr)^2\equiv-7\pmod p,\]</span> 即 <span class="math inline">\(\left(\frac{-7}{p}\right)=1\)</span>。</p>
+</div>
+<p>反方向（<span class="math inline">\(\chi_K(p)=1\)</span> 时 <span class="math inline">\(p\)</span> 确实能被表示）不那么初等。它依赖于一个特殊事实：<span class="math inline">\(\Q(\sqrt{-7})\)</span> 的整数环是唯一分解整环（“类数为 1”）。第 19 章讲类群时会回来补上这个证明。对一般的 <span class="math inline">\(d\)</span>，类数大于 1 时，<span class="math inline">\(\chi_K(p)=1\)</span> 的素数可能需要好几个不同的二次式才能全部表示出来，这正是类群要记录的信息。（练手：<span class="math inline">\(d=11\)</span> 的类数也是 1，<span class="math inline">\(x^2+xy+3y^2\)</span> 能表示的素数恰是 <span class="math inline">\(11\)</span> 与 <span class="math inline">\(\chi(p)=\left(\frac{-11}{p}\right)=1\)</span> 的素数，见习题 9。）</p>
+<div class="box ex"><div class="bl">例<span class="bt">（类数不是 1 的时候：d = 23）</span></div>
+<p>取 <span class="math inline">\(d=23\)</span>。<span class="math inline">\(\chi_K(p)=\left(\frac{p}{23}\right)\)</span>，<span class="math inline">\(p&lt;120\)</span> 中 <span class="math inline">\(\chi_K(p)=1\)</span> 的素数是 <span class="math display">\[2,\ 3,\ 13,\ 29,\ 31,\ 41,\ 47,\ 59,\ 71,\ 73,\ 101 .\]</span> 与 <span class="math inline">\(d=7\)</span> 类比，自然的二次式是 <span class="math inline">\(x^2+xy+6y^2\)</span>（判别式 <span class="math inline">\(1-24=-23\)</span>）。可是穷举发现，它在这些素数中只能表示 <span class="math inline">\(59=5^2+5\cdot2+6\cdot2^2\)</span> 和 <span class="math inline">\(101=1^2+1\cdot4+6\cdot4^2\)</span>；其余的（如 <span class="math inline">\(2,3,13,29\)</span>）要用另一个判别式同为 <span class="math inline">\(-23\)</span> 的二次式 <span class="math inline">\(2x^2+xy+3y^2\)</span> 才能表示（例如 <span class="math inline">\(2=2\cdot1^2\)</span>，<span class="math inline">\(3=3\cdot1^2\)</span>，<span class="math inline">\(13=2\cdot2^2+2\cdot1+3\cdot1^2\)</span>）。也就是说，“<span class="math inline">\(\chi_K(p)=1\)</span>”仍然准确刻画了“分裂”，但分裂的素数被分成了几类，每类对应一个二次式。<span class="math inline">\(\Q(\sqrt{-23})\)</span> 的类数是 <span class="math inline">\(3\)</span>【标准】，这几类二次式正是类群的元素（第 19 章）。</p>
+</div>
+<h3 id="s7-25">分裂与惰性各占一半</h3>
+<p>上表中 <span class="math inline">\(p&lt;60\)</span> 的 <span class="math inline">\(16\)</span> 个素数（除去 <span class="math inline">\(7\)</span>）里，<span class="math inline">\(\chi_K(p)=+1\)</span> 的有 <span class="math inline">\(7\)</span> 个，<span class="math inline">\(-1\)</span> 的有 <span class="math inline">\(9\)</span> 个。范围扩大后比例如何？用 python 数出（<span class="math inline">\(p=7\)</span> 除外）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>范围</th>
+<th><span class="math inline">\(\chi_K(p)=+1\)</span> 的素数个数</th>
+<th><span class="math inline">\(\chi_K(p)=-1\)</span> 的素数个数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;100\)</span></td>
+<td><span class="math inline">\(10\)</span></td>
+<td><span class="math inline">\(14\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;1000\)</span></td>
+<td><span class="math inline">\(81\)</span></td>
+<td><span class="math inline">\(86\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(p&lt;10^4\)</span></td>
+<td><span class="math inline">\(608\)</span></td>
+<td><span class="math inline">\(620\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(p&lt;10^5\)</span></td>
+<td><span class="math inline">\(4778\)</span></td>
+<td><span class="math inline">\(4813\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>比例越来越接近 <span class="math inline">\(1:1\)</span>。这不是巧合：由 7.8 节，<span class="math inline">\(\chi_K(p)=1\)</span> 等价于 <span class="math inline">\(p\)</span> 落在模 <span class="math inline">\(7\)</span> 的三个剩余类 <span class="math inline">\(1,2,4\)</span> 之一（<span class="math inline">\(p=2\)</span> 也在其中），而 Dirichlet 定理的定量形式（第 13 章）说素数在模 <span class="math inline">\(d\)</span> 的 <span class="math inline">\(d-1\)</span> 个既约剩余类里均匀分布。所以<strong>大约一半素数分裂、一半惰性</strong>【标准】。证明 Dirichlet 定理的关键一步 <span class="math inline">\(L(1,\chi)\ne0\)</span>，对实特征 <span class="math inline">\(\chi_K\)</span> 恰恰是最难的情形，第 13 章会讲。</p>
+<p>细心的读者会发现表中惰性素数总是稍多一点。这种现象称为 Chebyshev 偏差（Chebyshev’s bias）：非剩余类中的素数往往“领先”。粗略的原因是每个素数的平方 <span class="math inline">\(p^2\)</span>（<span class="math inline">\(p\ne d\)</span>）都落在剩余类里：若像 <span class="math inline">\(\psi(x)\)</span> 那样用 <span class="math inline">\(\Lambda(n)\)</span> 把素数幂一起算，这个系统性的偏差就消失了，剩下的只是围绕 <span class="math inline">\(0\)</span> 的振荡。对素数个数本身的偏差的精确描述（例如惰性一方领先的“时间比例”，Rubinstein–Sarnak，1994）需要假设 GRH 以及 <span class="math inline">\(L\)</span> 函数零点虚部的线性无关性【标准】。</p>
+<h3 id="s7-26">预告：分裂、惰性、分歧</h3>
+<p>表中“类型”一栏用的是第 19 章的术语【标准】。在 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span> 的整数环中，素数 <span class="math inline">\(p\)</span> 的命运有三种，恰好由 <span class="math inline">\(\chi_K(p)\)</span> 的三个值区分：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th>名称</th>
+<th>含义（第 19 章精确化）</th>
+<th><span class="math inline">\(d=7\)</span> 的例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(+1\)</span></td>
+<td><strong>分裂</strong>（split）</td>
+<td><span class="math inline">\(p\)</span> 分解成两个不同的共轭素理想</td>
+<td><span class="math inline">\(2,11,23,29,37,43,53\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(-1\)</span></td>
+<td><strong>惰性</strong>（inert）</td>
+<td><span class="math inline">\(p\)</span> 在 <span class="math inline">\(K\)</span> 中仍然是素的</td>
+<td><span class="math inline">\(3,5,13,17,19,31,41,47,59\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(0\)</span></td>
+<td><strong>分歧</strong>（ramified）</td>
+<td><span class="math inline">\(p\)</span> 是一个素理想的平方</td>
+<td><span class="math inline">\(7\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>当类数为 1 时，“分裂”就是“<span class="math inline">\(p=\alpha\bar\alpha\)</span>，<span class="math inline">\(\alpha\in K\)</span> 的整数环”，对 <span class="math inline">\(d=7\)</span> 即 <span class="math inline">\(p=x^2+xy+2y^2\)</span>；分歧的 <span class="math inline">\(7=-(\sqrt{-7})^2\)</span>；惰性素数无法拆开。直观地说，<span class="math inline">\(\chi_K(p)=1\)</span> 时 <span class="math inline">\(x^2\equiv-d\pmod p\)</span> 有两个根，它们对应 <span class="math inline">\(p\)</span> 的两个素因子；<span class="math inline">\(\chi_K(p)=-1\)</span> 时没有根，<span class="math inline">\(p\)</span> 拆不开；<span class="math inline">\(\chi_K(p)=0\)</span> 时只有一个（重）根，两个因子合二为一。</p>
+<p>下面的演示画出 <span class="math inline">\(n=1,\dots,N\)</span> 的 <span class="math inline">\(\chi_K(n)\)</span> 条形码，并在素数幂处标出权 <span class="math inline">\(1-\chi_K(n)\)</span>。默认 <span class="math inline">\(d=7\)</span>；把 <span class="math inline">\(d\)</span> 换成其他 <span class="math inline">\(\equiv3\pmod4\)</span> 的素数，观察周期、<span class="math inline">\(\chi_K(2)\)</span> 的值、以及“<span class="math inline">\(d\equiv7\pmod8\)</span> 时 <span class="math inline">\(2\)</span> 分裂”。</p>
+<div class="widget" data-wid="ch07-chik"><div class="wcap">交互演示：χ_K 的条形码：选择素数 d ≡ 3 (mod 4)，画出 χ_K(n) 并在素数幂处标出权 1 − χ_K(n)<span class="pdfonly">（见网页版）</span></div><div class="wroot"></div>
+
+</div>
+<figure>
+<svg viewBox="0 0 650 190" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<line x1="26" y1="70" x2="622.0" y2="70" stroke="#999"/> <text x="22" y="40" text-anchor="end" font-size="11" fill="#2f8f46">+1</text> <text x="22" y="108" text-anchor="end" font-size="11" fill="#8a3b12">−1</text> <line x1="98.2" y1="30" x2="98.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="171.8" y1="30" x2="171.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="245.2" y1="30" x2="245.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="318.8" y1="30" x2="318.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="392.2" y1="30" x2="392.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="465.8" y1="30" x2="465.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="539.2" y1="30" x2="539.2" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <line x1="612.8" y1="30" x2="612.8" y2="110" stroke="#d0d7de" stroke-dasharray="2,2"/> <rect x="31.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <text x="35.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">1</text> <rect x="41.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="52.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="62.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="73.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="83.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="98.2" cy="70" r="3.5" fill="#888"/> <text x="98.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">7</text> <rect x="104.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="115.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="125.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="136.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="146.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="157.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="171.8" cy="70" r="3.5" fill="#888"/> <text x="171.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">14</text> <rect x="178.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="188.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="199.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="209.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="220.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="230.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="245.2" cy="70" r="3.5" fill="#888"/> <text x="245.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">21</text> <rect x="251.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="262.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="272.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="283.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="293.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="304.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="318.8" cy="70" r="3.5" fill="#888"/> <text x="318.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">28</text> <rect x="325.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="335.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="346.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="356.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="367.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="377.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="392.2" cy="70" r="3.5" fill="#888"/> <text x="392.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">35</text> <rect x="398.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="409.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="419.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="430.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="440.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="451.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="465.8" cy="70" r="3.5" fill="#888"/> <text x="465.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">42</text> <rect x="472.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="482.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="493.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="503.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="514.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="524.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="539.2" cy="70" r="3.5" fill="#888"/> <text x="539.2" y="122" text-anchor="middle" font-size="10" fill="#1f2328">49</text> <rect x="545.5" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="556.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="566.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="577.0" y="36" width="8.5" height="34" fill="#2f8f46"/> <rect x="587.5" y="70" width="8.5" height="34" fill="#8a3b12"/> <rect x="598.0" y="70" width="8.5" height="34" fill="#8a3b12"/> <circle cx="612.8" cy="70" r="3.5" fill="#888"/> <text x="612.8" y="122" text-anchor="middle" font-size="10" fill="#1f2328">56</text> <text x="22" y="154" text-anchor="end" font-size="11" fill="#1f2328">1−χ</text> <text x="45.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="45.8" y1="141" x2="45.8" y2="136" stroke="#bbb"/> <text x="56.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="56.2" y1="141" x2="56.2" y2="136" stroke="#bbb"/> <text x="66.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="66.8" y1="141" x2="66.8" y2="136" stroke="#bbb"/> <text x="77.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="77.2" y1="141" x2="77.2" y2="136" stroke="#bbb"/> <text x="98.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#57606a">1</text> <line x1="98.2" y1="141" x2="98.2" y2="136" stroke="#bbb"/> <text x="108.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="108.8" y1="141" x2="108.8" y2="136" stroke="#bbb"/> <text x="119.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="119.2" y1="141" x2="119.2" y2="136" stroke="#bbb"/> <text x="140.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="140.2" y1="141" x2="140.2" y2="136" stroke="#bbb"/> <text x="161.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="161.2" y1="141" x2="161.2" y2="136" stroke="#bbb"/> <text x="192.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="192.8" y1="141" x2="192.8" y2="136" stroke="#bbb"/> <text x="203.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="203.2" y1="141" x2="203.2" y2="136" stroke="#bbb"/> <text x="224.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="224.2" y1="141" x2="224.2" y2="136" stroke="#bbb"/> <text x="266.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="266.2" y1="141" x2="266.2" y2="136" stroke="#bbb"/> <text x="287.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="287.2" y1="141" x2="287.2" y2="136" stroke="#bbb"/> <text x="308.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="308.2" y1="141" x2="308.2" y2="136" stroke="#bbb"/> <text x="329.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="329.2" y1="141" x2="329.2" y2="136" stroke="#bbb"/> <text x="350.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="350.2" y1="141" x2="350.2" y2="136" stroke="#bbb"/> <text x="360.8" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="360.8" y1="141" x2="360.8" y2="136" stroke="#bbb"/> <text x="413.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="413.2" y1="141" x2="413.2" y2="136" stroke="#bbb"/> <text x="455.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="455.2" y1="141" x2="455.2" y2="136" stroke="#bbb"/> <text x="476.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="476.2" y1="141" x2="476.2" y2="136" stroke="#bbb"/> <text x="518.2" y="154" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a3b12">2</text> <line x1="518.2" y1="141" x2="518.2" y2="136" stroke="#bbb"/> <text x="539.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#57606a">1</text> <line x1="539.2" y1="141" x2="539.2" y2="136" stroke="#bbb"/> <text x="581.2" y="154" text-anchor="middle" font-size="10.5" font-weight="normal" fill="#9aa4ae">0</text> <line x1="581.2" y1="141" x2="581.2" y2="136" stroke="#bbb"/> <text x="30" y="176" font-size="11" fill="#57606a">下排只在素数幂 n 处标出权 1 − χ_K(n)；非素数幂处 Λ(n) = 0。</text>
+</svg>
+<figcaption>
+图 7.3　d = 7 时 χ_K(n)（n = 1, …, 56）的条形码：向上为 +1，向下为 −1，灰点为 0（7 的倍数），图案以 7 为周期。下排标出素数幂 n 处的权 1 − χ_K(n)：棕色 “2” 只出现在惰性素数的奇次幂（3, 5, 13, 17, 19, 27, 31, 41, 47），7 与 49 处为 1，其余素数幂处为 0。
+</figcaption>
+</figure>
+<h2 id="s7-27">7.10 回到证明：权 <span class="math inline">\(1-\chi_K(n)\)</span> 与惰性素数</h2>
+<p>现在把本章的计算对接到 GRH 证明。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（证明中的 K 与 χ_K）</span></div>
+<p><strong>【代码】</strong> 证明选取素数 <span class="math inline">\(d\)</span>，满足 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span>，其中 <span class="math inline">\(18480\mid q_0\)</span>；令 <span class="math inline">\(K=\Q(\sqrt{-d})\)</span>，<span class="math inline">\(\chi_K\)</span> 是 <span class="math inline">\(K\)</span> 的二次特征。因为 <span class="math inline">\(18480=2^4\cdot3\cdot5\cdot7\cdot11\)</span>，<span class="math inline">\(q_0/2\)</span> 是 <span class="math inline">\(8\)</span> 的倍数，所以 <span class="math inline">\(d\equiv-1\equiv7\pmod 8\)</span>。</p>
+<p><strong>【标准】+ 本章计算</strong> 由 <span class="math inline">\(d\equiv 7\pmod8\)</span>：<span class="math inline">\(d\equiv3\pmod 4\)</span>，所以 7.8 节的全部结论适用：<span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span> 是模 <span class="math inline">\(d\)</span> 的奇实 Dirichlet 特征，<span class="math inline">\(\chi_K(p)=\left(\frac pd\right)\)</span>；并且 <span class="math inline">\(-d\equiv1\pmod 8\)</span>，所以 <span class="math inline">\(\chi_K(2)=+1\)</span>，<strong>2 在 <span class="math inline">\(K\)</span> 中分裂</strong>。</p>
+<p><strong>本章计算（纯算术推论）</strong> 由 <span class="math inline">\(d\equiv q_0/2-1\pmod{q_0}\)</span> 得 <span class="math inline">\(d+1\equiv q_0/2\pmod{q_0}\)</span>；<span class="math inline">\(q_0/2\)</span> 整除 <span class="math inline">\(q_0\)</span> 也整除它自己，所以 <span class="math inline">\(q_0/2\mid d+1\)</span>。而 <span class="math inline">\(q_0/2\)</span> 是 <span class="math inline">\(18480/2=9240=8\cdot3\cdot5\cdot7\cdot11\)</span> 的倍数，于是 <span class="math inline">\(d\equiv-1\pmod{9240}\)</span>，从而 <span class="math inline">\(-d\equiv1\)</span> 模 <span class="math inline">\(3,5,7,11\)</span> 都成立，<span class="math inline">\(\chi_K(\ell)=\left(\frac{-d}{\ell}\right)=\left(\frac1\ell\right)=1\)</span>。连同上面的 <span class="math inline">\(\chi_K(2)=1\)</span>：<span class="math inline">\(2,3,5,7,11\)</span> 在 <span class="math inline">\(K\)</span> 中<strong>全部分裂</strong>。同样的论证对 <span class="math inline">\(q_0\)</span> 的任何奇素因子 <span class="math inline">\(\ell\)</span> 都成立（<span class="math inline">\(\ell\mid q_0/2\mid d+1\)</span>），这与 grh-lean 说明中的事实一致：<strong>【代码】</strong> <span class="math inline">\(q_0\)</span> 的素因子都在 <span class="math inline">\(K\)</span> 中分裂，所以不分裂（惰性或分歧）的素数至少是 <span class="math inline">\(13\)</span>。至于证明为什么需要这一点，本章不作推测。</p>
+<p><strong>【代码】</strong> 加权素数和的权是 <span class="math inline">\(\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>（视频第二章 1:16:46“新权 <span class="math inline">\(1-\chi_K(n)\)</span>”）。<span class="math inline">\(\Lambda(n)\)</span> 是 von Mangoldt 函数（第 5 章），只在素数幂 <span class="math inline">\(n=p^k\)</span> 上非零，等于 <span class="math inline">\(\ln p\)</span>。</p>
+</div>
+<p>所以只需看素数幂上的 <span class="math inline">\(1-\chi_K(p^k)\)</span>。由完全积性，<span class="math inline">\(\chi_K(p^k)=\chi_K(p)^k\)</span>，分三种情况：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(p\)</span> 的类型</th>
+<th><span class="math inline">\(\chi_K(p)\)</span></th>
+<th><span class="math inline">\(\chi_K(p^k)\)</span></th>
+<th><span class="math inline">\(1-\chi_K(p^k)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>分裂</td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(+1\)</span></td>
+<td><span class="math inline">\(0\)</span>（所有 <span class="math inline">\(k\)</span>）</td>
+</tr>
+<tr class="even">
+<td>惰性</td>
+<td><span class="math inline">\(-1\)</span></td>
+<td><span class="math inline">\((-1)^k\)</span></td>
+<td><span class="math inline">\(k\)</span> 奇数时为 <span class="math inline">\(2\)</span>，<span class="math inline">\(k\)</span> 偶数时为 <span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="odd">
+<td>分歧（<span class="math inline">\(p=d\)</span>）</td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(0\)</span></td>
+<td><span class="math inline">\(1\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>例如 <span class="math inline">\(d=7\)</span>：<span class="math inline">\(1-\chi_K(3)=2\)</span>，<span class="math inline">\(1-\chi_K(9)=1-(-1)^2=0\)</span>，<span class="math inline">\(1-\chi_K(27)=2\)</span>；<span class="math inline">\(1-\chi_K(11)=1-\chi_K(121)=0\)</span>；<span class="math inline">\(1-\chi_K(7)=1-\chi_K(49)=1\)</span>。注意 <span class="math inline">\(9\)</span> 虽然是惰性素数 <span class="math inline">\(3\)</span> 的幂，权却是 <span class="math inline">\(0\)</span>：不能只看底数 <span class="math inline">\(p\)</span> 的类型，要按 <span class="math inline">\(\chi_K(p)^k\)</span> 计算（GRH 教程第 3 章例 5 中 <span class="math inline">\(\lambda_4(9)=0\)</span> 的原因也在于此）。</p>
+<p>把这些合起来： <span class="math display">\[\Lambda(n)\bigl(1-\chi_K(n)\bigr)=\begin{cases}2\ln p,&amp; n=p^k,\ p \text{ 惰性},\ k \text{ 奇},\\ \ln d,&amp; n=d^k,\\ 0,&amp; \text{其他}.\end{cases}\]</span> 分裂素数被完全“关掉”，惰性素数（的奇次幂）被加倍，分歧素数只有 <span class="math inline">\(d\)</span> 一个，影响很小。同时由 7.3 节的“特征和为零”，权 <span class="math inline">\(1-\chi_K\)</span> 在模 <span class="math inline">\(d\)</span> 的非零剩余类上平均为 <span class="math inline">\(1\)</span>，而且处处非负（<span class="math inline">\(d=7\)</span> 时，<span class="math inline">\(n\equiv1,\dots,6\)</span> 上的权依次是 <span class="math inline">\(0,0,2,0,2,2\)</span>，六个数的平均恰为 <span class="math inline">\(1\)</span>）。所以这个新权和普通的 <span class="math inline">\(\Lambda(n)\)</span> 平均一样大，但只“住在”惰性素数上。</p>
+<p>用 python 对 <span class="math inline">\(d=7\)</span> 算一算这个加权和 <span class="math inline">\(\sum_{n\le x}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span>，并与不加权的 Chebyshev 函数 <span class="math inline">\(\psi(x)=\sum_{n\le x}\Lambda(n)\)</span>（第 5 章）比较：</p>
+<table>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(x\)</span></th>
+<th><span class="math inline">\(\sum_{n\le x}\Lambda(n)(1-\chi_K(n))\)</span></th>
+<th><span class="math inline">\(\psi(x)\)</span></th>
+<th>前者 <span class="math inline">\(/x\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(10^2\)</span></td>
+<td><span class="math inline">\(102.1\)</span></td>
+<td><span class="math inline">\(94.0\)</span></td>
+<td><span class="math inline">\(1.021\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^3\)</span></td>
+<td><span class="math inline">\(989.5\)</span></td>
+<td><span class="math inline">\(996.7\)</span></td>
+<td><span class="math inline">\(0.990\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^4\)</span></td>
+<td><span class="math inline">\(10007.9\)</span></td>
+<td><span class="math inline">\(10013.4\)</span></td>
+<td><span class="math inline">\(1.001\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(10^5\)</span></td>
+<td><span class="math inline">\(100059.9\)</span></td>
+<td><span class="math inline">\(100051.6\)</span></td>
+<td><span class="math inline">\(1.001\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(10^6\)</span></td>
+<td><span class="math inline">\(999829.0\)</span></td>
+<td><span class="math inline">\(999586.6\)</span></td>
+<td><span class="math inline">\(1.000\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>两者都约等于 <span class="math inline">\(x\)</span>。分裂素数的贡献被扔掉了，惰性素数的贡献翻倍，正好补回来。证明真正关心的是加权和与主项 <span class="math inline">\(x\)</span> 之间的<strong>误差</strong>有多小，这就是第 14 章“单侧判据”要处理的余项。</p>
+<div class="box link"><div class="bl">对接证明<span class="bt">（为什么惰性素数特别重要）</span></div>
+<p><strong>【推断】</strong> 由上式，带权素数和实际上只是在对惰性素数求和（外加 <span class="math inline">\(d\)</span> 的幂这一小部分）。证明的后半段要把“素数和”变成“可除性”：用 Legendre 公式 <span class="math inline">\(v_p(n!)=\sum_k\lfloor n/p^k\rfloor\)</span>（视频第三章 1:25:15）把阶乘的素因子与素数和联系起来，再证明 theta 函数在 CM 点处的 Taylor 系数被某些素数的高次幂整除（视频第三章 1:27:31–1:31:19）。视频第三章 1:31:19 的标题就是“惰性素数处的可除性”。我们的理解是：正因为权只落在惰性素数上，证明只需要在惰性素数处得到这种可除性，而惰性素数在 <span class="math inline">\(K\)</span> 中“不拆开”的性质（第 19 章）正是可除性论证所依赖的。具体机制要到第 20、21、23、28 章才能讲清楚，届时请以 <code>grh-lean</code> 和视频为准。</p>
+<p><strong>【标准】</strong> 另一个视角：对 <span class="math inline">\(\Re s&gt;1\)</span>，有 <span class="math inline">\(-\frac{\zeta&#39;}{\zeta}(s)=\sum_{n\ge1}\Lambda(n)n^{-s}\)</span> 和 <span class="math inline">\(-\frac{L&#39;}{L}(s,\chi_K)=\sum_{n\ge1}\Lambda(n)\chi_K(n)n^{-s}\)</span>，两式相减得 <span class="math display">\[-\frac{\mathrm{d}}{\mathrm{d}s}\ln\frac{\zeta(s)}{L(s,\chi_K)}=-\frac{\zeta&#39;}{\zeta}(s)+\frac{L&#39;}{L}(s,\chi_K)=\sum_{n\ge1}\frac{\Lambda(n)\bigl(1-\chi_K(n)\bigr)}{n^s},\]</span> 即新权恰是 <span class="math inline">\(\zeta(s)/L(s,\chi_K)\)</span> 的负对数导数的 Dirichlet 级数系数（第 8、11、13 章会讲对数导数与 <span class="math inline">\(\Lambda\)</span> 的关系）。作为对比，二次域的 Dedekind ζ 函数 <span class="math inline">\(\zeta_K(s)=\zeta(s)L(s,\chi_K)\)</span>（第 19 章）对应的权是 <span class="math inline">\(1+\chi_K(n)\)</span>，它在素数上只住在分裂素数（和 <span class="math inline">\(d\)</span>）处。新权如何进入单侧判据，见第 14 章。</p>
+</div>
+<div class="box rem"><div class="bl">注</div>
+<p>GRH 教程第 3 章把同一个特征写成 <span class="math inline">\(\chi_d(n)=\left(\frac nd\right)\)</span>（分母是 <span class="math inline">\(d\)</span> 的 Legendre 符号），而视频与本书写成 <span class="math inline">\(\chi_K(n)=\left(\frac{-d}{n}\right)\)</span>。7.8 节证明了两者对一切正整数 <span class="math inline">\(n\)</span> 相等（关键是 <span class="math inline">\(d\equiv3\pmod4\)</span>），所以没有矛盾。教程中 <span class="math inline">\(1-\chi_d(n)\)</span> 在 <span class="math inline">\(d\mid n\)</span> 处取 <span class="math inline">\(1\)</span>，也与上表的“分歧”一行一致。</p>
+</div>
+<h2 id="s7-28">小结</h2>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>模奇素数 <span class="math inline">\(p\)</span>，<span class="math inline">\(1,\dots,p-1\)</span> 中二次剩余与非剩余各 <span class="math inline">\(\frac{p-1}{2}\)</span> 个；取原根 <span class="math inline">\(g\)</span>，<span class="math inline">\(g^k\)</span> 是剩余当且仅当 <span class="math inline">\(k\)</span> 为偶数。</li>
+<li>Legendre 符号 <span class="math inline">\(\left(\frac ap\right)\in\{0,\pm1\}\)</span>；Euler 判别法 <span class="math inline">\(\left(\frac ap\right)\equiv a^{(p-1)/2}\pmod p\)</span>；它完全积性，<span class="math inline">\(a\mapsto\left(\frac ap\right)\)</span> 是 <span class="math inline">\((\Z/p\Z)^\times\to\{\pm1\}\)</span> 的满同态，即二次特征，特征和为 <span class="math inline">\(0\)</span>。</li>
+<li>补充律：<span class="math inline">\(\left(\frac{-1}p\right)=(-1)^{\frac{p-1}2}\)</span>；<span class="math inline">\(\left(\frac2p\right)=(-1)^{\frac{p^2-1}8}\)</span>（用 Gauss 引理证明）。</li>
+<li>二次互反律：<span class="math inline">\(\left(\frac pq\right)\left(\frac qp\right)=(-1)^{\frac{p-1}2\cdot\frac{q-1}2}\)</span>，Eisenstein 证明把指数解释为矩形内格点数 <span class="math inline">\(\frac{p-1}{2}\cdot\frac{q-1}{2}\)</span> 被对角线分成的两部分。</li>
+<li>Jacobi 符号让计算无需分解，但不再判定可解性；Kronecker 符号把分母延拓到 <span class="math inline">\(2\)</span> 和 <span class="math inline">\(-1\)</span>。</li>
+<li>对素数 <span class="math inline">\(d\equiv3\pmod4\)</span>，<span class="math inline">\(\chi_K(n)=\left(\frac{-d}n\right)=\left(\frac nd\right)\)</span>（<span class="math inline">\(n\ge1\)</span>），是模 <span class="math inline">\(d\)</span> 的奇实 Dirichlet 特征；<span class="math inline">\(\chi_K(2)=+1\iff d\equiv7\pmod8\)</span>。</li>
+<li><span class="math inline">\(\chi_K(p)=+1,-1,0\)</span> 分别对应分裂、惰性、分歧；<span class="math inline">\(d=7\)</span> 时，素数 <span class="math inline">\(p\)</span> 能写成 <span class="math inline">\(x^2+xy+2y^2\)</span> 当且仅当 <span class="math inline">\(\chi_K(p)\ne-1\)</span>。</li>
+<li>权 <span class="math inline">\(1-\chi_K(p^k)=1-\chi_K(p)^k\)</span> 在分裂素数幂上为 <span class="math inline">\(0\)</span>，惰性素数的奇次幂上为 <span class="math inline">\(2\)</span>、偶次幂上为 <span class="math inline">\(0\)</span>，<span class="math inline">\(d\)</span> 的幂上为 <span class="math inline">\(1\)</span>。证明中 <span class="math inline">\(d\equiv7\pmod8\)</span>，故 <span class="math inline">\(2\)</span> 分裂。</li>
+</ul>
+</div>
+<h2 id="s7-29">习题</h2>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>列出模 <span class="math inline">\(17\)</span> 的全部二次剩余。验证 <span class="math inline">\(3\)</span> 是模 <span class="math inline">\(17\)</span> 的原根，并检验偶数指标的元素恰是这些二次剩余。</li>
+<li>用 Euler 判别法和补充律分别计算 <span class="math inline">\(\left(\frac{-1}{29}\right)\)</span>、<span class="math inline">\(\left(\frac{-1}{31}\right)\)</span>、<span class="math inline">\(\left(\frac{2}{29}\right)\)</span>、<span class="math inline">\(\left(\frac{2}{31}\right)\)</span>，确认两种方法一致。</li>
+<li>证明：对素数 <span class="math inline">\(p\ne2,5\)</span>，<span class="math inline">\(\left(\frac5p\right)=1\)</span> 当且仅当 <span class="math inline">\(p\equiv\pm1\pmod 5\)</span>。</li>
+<li>计算 <span class="math inline">\(\left(\frac{219}{383}\right)\)</span>（<span class="math inline">\(383\)</span> 是素数），先分解后用互反律做一次，再用 Jacobi 符号不分解地做一次。</li>
+<li>用 Eisenstein 的格点计数直接验证 <span class="math inline">\(p=5\)</span>，<span class="math inline">\(q=13\)</span> 时的二次互反律：分别算出对角线两侧的格点数。</li>
+<li>★ 证明形如 <span class="math inline">\(4m+1\)</span> 的素数有无穷多个。（提示：设 <span class="math inline">\(N=(2\,p_1p_2\cdots p_r)^2+1\)</span>，考虑 <span class="math inline">\(N\)</span> 的素因子。）</li>
+<li>设 <span class="math inline">\(a,b\)</span> 是奇数。证明 <span class="math inline">\(\frac{ab-1}{2}\equiv\frac{a-1}{2}+\frac{b-1}{2}\pmod 2\)</span> 和 <span class="math inline">\(\frac{a^2b^2-1}{8}\equiv\frac{a^2-1}{8}+\frac{b^2-1}{8}\pmod 2\)</span>。说明它们为什么能让 Jacobi 符号继承补充律。</li>
+<li>设 <span class="math inline">\(d\)</span> 是素数，<span class="math inline">\(d\equiv3\pmod 8\)</span>。计算 <span class="math inline">\(\chi_K(2)\)</span>，并对 <span class="math inline">\(d=3,11,19\)</span> 直接验证 <span class="math inline">\(\chi_K(2)=\left(\frac2d\right)\)</span>。对 <span class="math inline">\(d=7\)</span> 求解 <span class="math inline">\(x^2\equiv-7\pmod{8}\)</span> 的一个解，体会“<span class="math inline">\(-7\)</span> 是 2 进平方”的意思（提示：奇数的平方模 8 总是 1）。</li>
+<li>对 <span class="math inline">\(d=11\)</span>：列出 <span class="math inline">\(p&lt;60\)</span> 的素数的 <span class="math inline">\(\chi_K(p)=\left(\frac{-11}{p}\right)\)</span>，并验证（可借助计算器或程序）能写成 <span class="math inline">\(x^2+xy+3y^2\)</span> 的素数恰是 <span class="math inline">\(11\)</span> 与 <span class="math inline">\(\chi_K(p)=1\)</span> 的素数。证明其中“能表示 <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\chi_K(p)\ne-1\)</span>”这一方向。</li>
+<li>★ 取 <span class="math inline">\(d=7\)</span>。计算 <span class="math inline">\(1-\chi_K(n)\)</span> 在 <span class="math inline">\(n=9,\,27,\,49,\,121,\,125\)</span> 上的值，并写出 <span class="math inline">\(\sum_{n\le 30}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> 中所有非零项。</li>
+<li>用 Gauss 引理计算 <span class="math inline">\(\left(\frac{6}{13}\right)\)</span>：列出 <span class="math inline">\(6,12,18,\dots,36\)</span> 模 <span class="math inline">\(13\)</span> 的余数，数出 <span class="math inline">\(\mu\)</span>。再用两种方法核对：Euler 判别法（算 <span class="math inline">\(6^6\bmod 13\)</span>），以及积性 <span class="math inline">\(\left(\frac{6}{13}\right)=\left(\frac{2}{13}\right)\left(\frac{3}{13}\right)\)</span>。</li>
+<li>★ 取 <span class="math inline">\(d=19\)</span>（注意 <span class="math inline">\(19\equiv3\pmod 8\)</span>，与证明中的 <span class="math inline">\(d\equiv7\pmod8\)</span> 不同）。(a) 求 <span class="math inline">\(\chi_K(2)\)</span>，并说明 <span class="math inline">\(2\)</span> 在 <span class="math inline">\(K=\Q(\sqrt{-19})\)</span> 中是分裂还是惰性。(b) 写出 <span class="math inline">\(\sum_{n\le 30}\Lambda(n)\bigl(1-\chi_K(n)\bigr)\)</span> 中所有非零项。(c) 与习题 10（<span class="math inline">\(d=7\)</span>）比较：在 <span class="math inline">\(n=2,4,8,16\)</span> 处两者的权有何不同？</li>
+</ol>
+</div>
+<h2 id="s7-30">习题提示与答案</h2>
+<ol type="1">
+<li><span class="math inline">\(1^2,\dots,8^2\)</span> 模 <span class="math inline">\(17\)</span> 为 <span class="math inline">\(1,4,9,16,8,2,15,13\)</span>，故剩余为 <span class="math inline">\(\{1,2,4,8,9,13,15,16\}\)</span>。<span class="math inline">\(3\)</span> 的幂：<span class="math inline">\(3,9,10,13,5,15,11,16,14,8,7,4,12,2,6,1\)</span>，第 16 次才回到 <span class="math inline">\(1\)</span>，所以是原根；偶数次幂 <span class="math inline">\(3^0,3^2,\dots,3^{14}\)</span> 为 <span class="math inline">\(1,9,13,15,16,8,4,2\)</span>，正是上面的集合。</li>
+<li><span class="math inline">\(29\equiv1\pmod4\)</span>，<span class="math inline">\(\left(\frac{-1}{29}\right)=1\)</span>（<span class="math inline">\(12^2=144\equiv-1\)</span>）；<span class="math inline">\(31\equiv3\pmod4\)</span>，<span class="math inline">\(\left(\frac{-1}{31}\right)=-1\)</span>。<span class="math inline">\(29\equiv5\pmod8\)</span>，<span class="math inline">\(\left(\frac2{29}\right)=-1\)</span>，Euler：<span class="math inline">\(2^{14}\equiv28\equiv-1\pmod{29}\)</span>；<span class="math inline">\(31\equiv7\pmod8\)</span>，<span class="math inline">\(\left(\frac2{31}\right)=1\)</span>，Euler：<span class="math inline">\(2^{15}=(2^5)^3\equiv1\pmod{31}\)</span>。</li>
+<li><span class="math inline">\(5\equiv1\pmod4\)</span>，互反律不变号：<span class="math inline">\(\left(\frac5p\right)=\left(\frac p5\right)\)</span>；模 <span class="math inline">\(5\)</span> 的剩余是 <span class="math inline">\(1,4\)</span>，即 <span class="math inline">\(\pm1\)</span>。</li>
+<li><span class="math inline">\(219=3\times73\)</span>。<span class="math inline">\(\left(\frac{3}{383}\right)\)</span>：都 <span class="math inline">\(\equiv3\pmod4\)</span>，<span class="math inline">\(=-\left(\frac{383}{3}\right)=-\left(\frac23\right)=1\)</span>。<span class="math inline">\(\left(\frac{73}{383}\right)=\left(\frac{383}{73}\right)=\left(\frac{18}{73}\right)=\left(\frac{2}{73}\right)\left(\frac{9}{73}\right)=1\)</span>（<span class="math inline">\(73\equiv1\pmod8\)</span>）。答案 <span class="math inline">\(1\)</span>。Jacobi 做法：<span class="math inline">\(\left(\frac{219}{383}\right)=-\left(\frac{383}{219}\right)=-\left(\frac{164}{219}\right)=-\left(\frac{4}{219}\right)\left(\frac{41}{219}\right)=-\left(\frac{219}{41}\right)=-\left(\frac{14}{41}\right)=-\left(\frac{2}{41}\right)\left(\frac{7}{41}\right)=-\left(\frac{41}{7}\right)=-\left(\frac{6}{7}\right)=-(-1)=1\)</span>。（第一步两者都 <span class="math inline">\(\equiv3\pmod4\)</span> 所以变号；<span class="math inline">\(\left(\frac2{41}\right)=1\)</span>；<span class="math inline">\(\left(\frac67\right)=\left(\frac{-1}7\right)=-1\)</span>。）</li>
+<li><span class="math inline">\(h_p=2\)</span>，<span class="math inline">\(h_q=6\)</span>，共 <span class="math inline">\(12\)</span> 个点。线下 <span class="math inline">\(\lfloor13/5\rfloor+\lfloor26/5\rfloor=2+5=7\)</span>；线上 <span class="math inline">\(\sum_{k=1}^{6}\lfloor5k/13\rfloor=0+0+1+1+1+2=5\)</span>。<span class="math inline">\(7+5=12\)</span>。<span class="math inline">\(\left(\frac{13}5\right)=(-1)^7=-1\)</span>（确实 <span class="math inline">\(13\equiv3\)</span>，模 <span class="math inline">\(5\)</span> 非剩余），<span class="math inline">\(\left(\frac5{13}\right)=(-1)^5=-1\)</span>，乘积 <span class="math inline">\(1=(-1)^{12}\)</span>。</li>
+<li><span class="math inline">\(N\)</span> 是奇数，其任一素因子 <span class="math inline">\(p\)</span> 都不是 <span class="math inline">\(p_i\)</span>，也不是 <span class="math inline">\(2\)</span>。由 <span class="math inline">\(p\mid N\)</span> 得 <span class="math inline">\((2p_1\cdots p_r)^2\equiv-1\pmod p\)</span>，所以 <span class="math inline">\(\left(\frac{-1}p\right)=1\)</span>，<span class="math inline">\(p\equiv1\pmod 4\)</span>。若 <span class="math inline">\(p_1,\dots,p_r\)</span> 是全部 <span class="math inline">\(4m+1\)</span> 型素数，就得到矛盾。</li>
+<li><span class="math inline">\(\frac{ab-1}{2}-\frac{a-1}{2}-\frac{b-1}{2}=\frac{(a-1)(b-1)}{2}\)</span>，两个偶数之积除以 <span class="math inline">\(2\)</span> 仍是偶数。同理 <span class="math inline">\(\frac{a^2b^2-1}{8}-\frac{a^2-1}{8}-\frac{b^2-1}{8}=\frac{(a^2-1)(b^2-1)}{8}\)</span>，而 <span class="math inline">\(8\mid a^2-1\)</span>，<span class="math inline">\(8\mid b^2-1\)</span>，商是 <span class="math inline">\(8\)</span> 的倍数。于是 <span class="math inline">\((-1)^{\frac{n-1}2}\)</span>、<span class="math inline">\((-1)^{\frac{n^2-1}8}\)</span> 对 <span class="math inline">\(n\)</span> 是积性的，逐个素因子相乘即得 Jacobi 版本的补充律；互反律同理。</li>
+<li><span class="math inline">\(d\equiv3\pmod 8\)</span> 时 <span class="math inline">\(-d\equiv5\pmod8\)</span>，<span class="math inline">\(\chi_K(2)=-1\)</span>；<span class="math inline">\(\left(\frac23\right)=\left(\frac2{11}\right)=\left(\frac2{19}\right)=-1\)</span>（<span class="math inline">\(3,11,19\equiv3\pmod 8\)</span>）。<span class="math inline">\(-7\equiv1\pmod 8\)</span>，<span class="math inline">\(x=1\)</span> 即为解；实际上 <span class="math inline">\(x^2\equiv-7\)</span> 模 <span class="math inline">\(2\)</span> 的任意次幂都可解，这就是 <span class="math inline">\(-7\)</span> 为 2 进平方数、<span class="math inline">\(2\)</span> 在 <span class="math inline">\(\Q(\sqrt{-7})\)</span> 中分裂的原因（第 19、21 章）。</li>
+<li><span class="math inline">\(\chi_K(p)\)</span>：<span class="math inline">\(2{:}-1\)</span>，<span class="math inline">\(3{:}+1\)</span>，<span class="math inline">\(5{:}+1\)</span>，<span class="math inline">\(7{:}-1\)</span>，<span class="math inline">\(11{:}0\)</span>，<span class="math inline">\(13{:}-1\)</span>，<span class="math inline">\(17{:}-1\)</span>，<span class="math inline">\(19{:}-1\)</span>，<span class="math inline">\(23{:}+1\)</span>，<span class="math inline">\(29{:}-1\)</span>，<span class="math inline">\(31{:}+1\)</span>，<span class="math inline">\(37{:}+1\)</span>，<span class="math inline">\(41{:}-1\)</span>，<span class="math inline">\(43{:}-1\)</span>，<span class="math inline">\(47{:}+1\)</span>，<span class="math inline">\(53{:}+1\)</span>，<span class="math inline">\(59{:}+1\)</span>。能表示的素数：<span class="math inline">\(3,5,11,23,31,37,47,53,59\)</span>（例如 <span class="math inline">\(3=(0,1)\)</span>，<span class="math inline">\(5=(1,1)\)</span>，<span class="math inline">\(11=(-1,2)\)</span> 给 <span class="math inline">\(1-2+12=11\)</span>）。证明：<span class="math inline">\(4p=(2x+y)^2+11y^2\)</span>，同正文。注意 <span class="math inline">\(2\)</span> 不能被表示，与 <span class="math inline">\(\chi_K(2)=-1\)</span>（<span class="math inline">\(11\equiv3\pmod8\)</span>）一致。</li>
+<li><span class="math inline">\(\chi_K(3)=-1\)</span>：<span class="math inline">\(9\)</span> 的权 <span class="math inline">\(0\)</span>，<span class="math inline">\(27\)</span> 的权 <span class="math inline">\(2\)</span>；<span class="math inline">\(49\)</span> 的权 <span class="math inline">\(1\)</span>；<span class="math inline">\(\chi_K(11)=1\)</span>：<span class="math inline">\(121\)</span> 的权 <span class="math inline">\(0\)</span>；<span class="math inline">\(\chi_K(5)=-1\)</span>：<span class="math inline">\(125=5^3\)</span> 的权 <span class="math inline">\(2\)</span>。<span class="math inline">\(n\le30\)</span> 的非零项：<span class="math inline">\(n=3,5,13,17,19,27\)</span> 处为 <span class="math inline">\(2\ln3,2\ln5,2\ln13,2\ln17,2\ln19,2\ln3\)</span>（<span class="math inline">\(27=3^3\)</span>，<span class="math inline">\(\Lambda(27)=\ln3\)</span>），以及 <span class="math inline">\(n=7\)</span> 处的 <span class="math inline">\(\ln 7\)</span>。（<span class="math inline">\(n=2,4,8,16,9,11,23,25,29\)</span> 处权为 <span class="math inline">\(0\)</span>：<span class="math inline">\(2,11,23,29\)</span> 分裂，<span class="math inline">\(4,8,16\)</span> 是分裂素数 <span class="math inline">\(2\)</span> 的幂，<span class="math inline">\(9=3^2\)</span>、<span class="math inline">\(25=5^2\)</span> 是惰性素数的偶次幂。）</li>
+<li><span class="math inline">\(6k\ (k=1,\dots,6)\)</span> 模 <span class="math inline">\(13\)</span> 为 <span class="math inline">\(6,12,5,11,4,10\)</span>，大于 <span class="math inline">\(6.5\)</span> 的是 <span class="math inline">\(12,11,10\)</span>，<span class="math inline">\(\mu=3\)</span>，所以 <span class="math inline">\(\left(\frac{6}{13}\right)=-1\)</span>。Euler：<span class="math inline">\(6^2=36\equiv10\)</span>，<span class="math inline">\(6^4\equiv100\equiv9\)</span>，<span class="math inline">\(6^6=6^4\cdot6^2\equiv90\equiv12\equiv-1\pmod{13}\)</span>。积性：<span class="math inline">\(13\equiv5\pmod 8\)</span>，<span class="math inline">\(\left(\frac2{13}\right)=-1\)</span>；<span class="math inline">\(4^2=16\equiv3\)</span>，<span class="math inline">\(\left(\frac3{13}\right)=1\)</span>；乘积 <span class="math inline">\(-1\)</span>。三种方法一致；对照 7.2 节，<span class="math inline">\(6\)</span> 确在模 <span class="math inline">\(13\)</span> 的非剩余里。</li>
+<li><ol type="a">
+<li><span class="math inline">\(-19\equiv5\pmod 8\)</span>，所以 <span class="math inline">\(\chi_K(2)=-1\)</span>，<span class="math inline">\(2\)</span> 是惰性的（也可由 <span class="math inline">\(\left(\frac{2}{19}\right)=-1\)</span> 得到）。(b) 由 <span class="math inline">\(\chi_K(p)=\left(\frac p{19}\right)\)</span>，模 <span class="math inline">\(19\)</span> 的二次剩余是 <span class="math inline">\(1,4,5,6,7,9,11,16,17\)</span>，于是 <span class="math inline">\(p\le30\)</span> 中 <span class="math inline">\(\chi_K(p)=-1\)</span> 的素数是 <span class="math inline">\(2,3,13,29\)</span>，<span class="math inline">\(\chi_K(p)=+1\)</span> 的是 <span class="math inline">\(5,7,11,17,23\)</span>。非零项：<span class="math inline">\(n=2,8\)</span>（<span class="math inline">\(2\)</span> 的奇次幂）各为 <span class="math inline">\(2\ln2\)</span>；<span class="math inline">\(n=3,27\)</span> 各为 <span class="math inline">\(2\ln3\)</span>；<span class="math inline">\(n=13\)</span> 为 <span class="math inline">\(2\ln13\)</span>；<span class="math inline">\(n=29\)</span> 为 <span class="math inline">\(2\ln29\)</span>；<span class="math inline">\(n=19\)</span> 为 <span class="math inline">\(\ln19\)</span>。权为 <span class="math inline">\(0\)</span> 的素数幂包括 <span class="math inline">\(4,16\)</span>（<span class="math inline">\(2\)</span> 的偶次幂）、<span class="math inline">\(9\)</span>（<span class="math inline">\(3\)</span> 的偶次幂）以及 <span class="math inline">\(5,7,11,17,23,25\)</span>。(c) <span class="math inline">\(d=7\)</span> 时 <span class="math inline">\(2\)</span> 分裂，<span class="math inline">\(n=2,4,8,16\)</span> 的权全为 <span class="math inline">\(0\)</span>；<span class="math inline">\(d=19\)</span> 时 <span class="math inline">\(2\)</span> 惰性，<span class="math inline">\(n=2,8\)</span> 的权为 <span class="math inline">\(2\)</span>，<span class="math inline">\(n=4,16\)</span> 的权为 <span class="math inline">\(0\)</span>。证明中的 <span class="math inline">\(d\)</span> 满足 <span class="math inline">\(d\equiv7\pmod8\)</span>，属于前一种情形（7.10 节）。</li>
+</ol></li>
+</ol>
+<div class="pn"><a href="ch06.html">← 第 6 章 群的初步：剩余类群、阶、费马–欧拉定理与原根</a><span></span><a href="ch08.html">第 8 章 无穷乘积与欧拉乘积 →</a></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script src="widgets/ch07.js"></script><script>GRHW.mountAll()</script></body></html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 章 Lean 的内部：一门编程语言是怎样造出来的 · Lean 4 入门：从零读懂 grh-lean</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<link rel="stylesheet" href="style.css"></head><body>
+<button class="menu" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
+<div class="layout"><aside class="side"><a class="brand" href="index.html">Lean 4 入门：从零读懂 grh-lean</a><div class="sp">导言</div>
+<a class="" href="ch00.html"><b>0</b> 导言</a>
+<div class="sp">第一篇 Lean 是什么</div>
+<a class="" href="ch01.html"><b>1</b> 表达式与类型</a>
+<a class="" href="ch02.html"><b>2</b> 函数与定义</a>
+<a class="" href="ch03.html"><b>3</b> 命题即类型</a>
+<div class="sp">第二篇 战术证明</div>
+<a class="" href="ch04.html"><b>4</b> 证明状态</a>
+<a class="" href="ch05.html"><b>5</b> 逻辑战术</a>
+<a class="" href="ch06.html"><b>6</b> 自动化战术</a>
+<a class="" href="ch07.html"><b>7</b> 归纳与求和</a>
+<div class="sp">第三篇 Mathlib</div>
+<a class="" href="ch08.html"><b>8</b> 类型类与转换</a>
+<a class="" href="ch09.html"><b>9</b> Mathlib 方言</a>
+<div class="sp">第四篇 读 grh-lean</div>
+<a class="" href="ch10.html"><b>10</b> 读陈述</a>
+<a class="" href="ch11.html"><b>11</b> 读证明</a>
+<div class="sp">第五篇 放眼看</div>
+<a class="" href="ch12.html"><b>12</b> Lean 与 AI 数学</a>
+<a class="cur" href="ch13.html"><b>13</b> Lean 的内部</a></aside>
+<main><div class="chhead"><div class="chn">第 13 章</div><h1>Lean 的内部：一门编程语言是怎样造出来的</h1></div><nav class="ltoc"><a href="#s13-1">13.1 开源与组织</a><a href="#s13-2">13.2 版本史：每一代为什么要重写</a><a href="#s13-3">13.3 整体架构：一行代码的旅程</a><a href="#s13-4">13.4 小内核：不信任几百万行，只信任八千行</a><a href="#s13-5">13.5 函数式，但原地修改</a><a href="#s13-6">13.6 自举：用 Lean 写 Lean</a><a href="#s13-7">13.7 可扩展语法与元编程</a><a href="#s13-8">13.8 do 记号：在函数式语言里写命令式代码</a><a href="#s13-9">13.9 依赖类型：类型里可以写命题</a><a href="#s13-10">13.10 和主流语言对比</a><a href="#s13-11">13.11 软件工程师可以带走的经验</a><a href="#s13-12">习题提示与答案</a></nav><div class="box goal"><div class="bl">本章目标</div>
+<ul>
+<li>了解 Lean 的开源情况、组织方式和从 Lean 1 到 Lean 4 的演进，以及每次大改动的原因。</li>
+<li>看懂 Lean 的整体架构：解析器、宏、繁饰器、内核、编译器、语言服务器、Lake。</li>
+<li>理解几个值得软件工程师学习的设计：小内核、自举、“函数式但原地修改”、可扩展语法、依赖类型。</li>
+<li>把 Lean 和 Python、Java、TypeScript、Go、Rust、C++ 放在一起比较。</li>
+<li>前置：第 1–4 章。本章的 Lean 例子只用 Lean 核心，全部用 Lean v4.35.0 编译过。</li>
+</ul>
+</div>
+<p>前面十二章把 Lean 当作“证明检查器”来用。这一章换一个角度，从计算机科学和软件工程的角度看：Lean 本身是一个怎样的软件？它是怎么造出来的？有哪些想法值得借鉴？</p>
+<h2 id="s13-1">13.1 开源与组织</h2>
+<ul>
+<li><strong>代码</strong>：GitHub 上的 <code>leanprover/lean4</code>，许可证是 Apache 2.0，可以自由使用、修改、商用。Mathlib 也是 Apache 2.0。</li>
+<li><strong>起源</strong>：2013 年，Leonardo de Moura 在微软研究院开始开发 Lean。他此前是 SMT 求解器 Z3 的主要作者。后来他转到 AWS。</li>
+<li><strong>维护者</strong>：2023 年起，主要由非营利组织 <strong>Lean FRO</strong>（Focused Research Organization）负责，由 de Moura 和 Sebastian Ullrich 创立，经费来自多家基金会和个人捐助。Mathlib 则由社区维护。</li>
+<li><strong>节奏</strong>：每月发布一个版本，先出候选版（rc），再出正式版。根据 de Moura 在 Lean Together 2026 上的报告，2025 年共发布 12 个版本、合并约 4,000 个 PR；Lean 自 2023 年 7 月正式发布以来共发了 25 个版本。他们计划让 2026 年成为最后一个“语言和标准库还有大改动”的年份，之后尽量保持向后兼容。</li>
+<li><strong>荣誉</strong>：2025 年获得 ACM SIGPLAN 软件奖。</li>
+</ul>
+<div class="box intuition"><div class="bl">直觉</div>
+<p>本书用的 Lean v4.35.0，就是这条月度发布线上的一个版本。<code>grh-lean</code> 和 Mathlib 都钉死在某个具体版本上，因为月度更新经常带来小的不兼容。这和 Python 项目钉住依赖版本是同一个道理。</p>
+</div>
+<h2 id="s13-2">13.2 版本史：每一代为什么要重写</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>版本</th>
+<th>年代</th>
+<th>主要特点</th>
+<th>为什么有下一代</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lean 1</td>
+<td>2013–2014</td>
+<td>研究原型，C++ 实现</td>
+<td>设计还在摸索</td>
+</tr>
+<tr class="even">
+<td>Lean 2</td>
+<td>2015</td>
+<td>同时支持标准模式和同伦类型论（HoTT）模式</td>
+<td>两种模式维护负担重，HoTT 模式后来被放弃</td>
+</tr>
+<tr class="odd">
+<td>Lean 3</td>
+<td>2017</td>
+<td>战术可以用 Lean 自己写（在一个虚拟机上解释执行）；Mathlib 在这一代长大</td>
+<td>虚拟机慢，元编程能力受限，核心大部分仍是 C++，难以扩展</td>
+</tr>
+<tr class="even">
+<td>Lean 4</td>
+<td>开发始于 2018 年前后，2023 年正式发布</td>
+<td>几乎完全用 Lean 重写自己；编译成 C；可扩展语法；成为通用编程语言</td>
+<td>（当前版本）</td>
+</tr>
+</tbody>
+</table>
+<p>几个关键节点：</p>
+<ul>
+<li>Lean 3 时期，微软停止官方维护后，社区接手了一个分支（<code>leanprover-community/lean</code>），Mathlib 继续在上面发展。</li>
+<li>Lean 4 <strong>不兼容</strong> Lean 3。Mathlib 从 2022 年前后开始大规模移植，借助自动翻译工具 Mathport 加上大量人工修改，2023 年 7 月完成。这是一次几十万条定理的迁移，在软件工程上本身就是一个了不起的案例。</li>
+<li>2025 年，Lean 4 最后一个用 C++ 写的编译器组件也被替换成 Lean 写的新编译器（2025 年 6 月在主分支上启用）。现在只剩<strong>内核</strong>（约 8,000 行 C++）和<strong>运行时</strong>（内存管理等）还是 C/C++。</li>
+</ul>
+<p>从 Lean 3 到 Lean 4 的根本教训是：<strong>如果用户（数学家）要大量编写自动化工具，那工具语言就应该和主语言是同一门语言，而且要跑得快。</strong> Lean 3 的战术语言是“二等公民”，Lean 4 让它成了一等公民。</p>
+<h2 id="s13-3">13.3 整体架构：一行代码的旅程</h2>
+<p>你在编辑器里写下 <code>theorem foo : 2 + 2 = 4 := by decide</code>，背后发生了这些事：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>做什么</th>
+<th>可信吗</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>解析器（parser）</td>
+<td>把文本变成语法树。语法规则可以由用户扩展</td>
+<td>不需要可信</td>
+</tr>
+<tr class="even">
+<td>宏展开</td>
+<td>把自定义的语法改写成更基本的语法</td>
+<td>不需要可信</td>
+</tr>
+<tr class="odd">
+<td>繁饰器（elaborator）</td>
+<td>推断类型、补全隐式参数、搜索类型类实例、执行战术，最终产出一个完整的<strong>证明项</strong></td>
+<td>不需要可信</td>
+</tr>
+<tr class="even">
+<td>内核（kernel）</td>
+<td>独立地检查证明项是否合法</td>
+<td><strong>唯一需要可信的部分</strong></td>
+</tr>
+<tr class="odd">
+<td>环境与 <code>.olean</code></td>
+<td>检查通过的定义存进“环境”，编译结果存成 <code>.olean</code> 文件，供别的文件 <code>import</code></td>
+<td>由内核保证</td>
+</tr>
+<tr class="even">
+<td>编译器</td>
+<td>把可计算的定义编译成中间表示，再生成 C 代码，交给 C 编译器得到可执行文件</td>
+<td>只影响运行，不影响证明</td>
+</tr>
+</tbody>
+</table>
+<p>外围还有两个重要工具：</p>
+<ul>
+<li><strong>语言服务器</strong>（LSP）：编辑器里看到的证明状态、悬停提示、自动补全，都来自它。它支持<strong>增量</strong>处理：你改一行，只重新检查受影响的部分。第 4 章里那个“光标移到哪，右边就显示哪一步的证明状态”，就是语言服务器的功劳。</li>
+<li><strong>Lake</strong>：构建工具和包管理器，本身也是用 Lean 写的，配置文件可以写成 Lean 代码（<code>lakefile.lean</code>）或 TOML。它的作用相当于 Rust 的 Cargo 或 JavaScript 的 npm。</li>
+</ul>
+<p><code>.olean</code> 文件有一个巧妙之处：它直接把内存中的对象布局存到磁盘上。导入时用 <code>mmap</code> 把文件映射进内存就能用，不需要逐个解析。所以 <code>import Mathlib</code> 虽然要加载几千个文件，也只需要几秒钟。</p>
+<h2 id="s13-4">13.4 小内核：不信任几百万行，只信任八千行</h2>
+<p>上表最重要的一列是“可信吗”。繁饰器、战术、<code>simp</code>、<code>omega</code>、<code>grind</code>，加起来有几十万行代码，每一行都可能有 bug。但这没关系：无论它们怎么折腾，最后都要交出一个证明项，由内核重新检查。战术有 bug，最坏的结果是“证明失败”，而不是“错误的定理被接受”。</p>
+<p>这个原则在定理证明领域叫 <strong>de Bruijn 准则</strong>：系统的正确性只依赖一个足够小、能被人仔细审查的核心。软件工程里也有同样的思想：操作系统的微内核、安全领域的“最小可信计算基”（TCB）。</p>
+<p>Lean 社区把这个原则推得更远：</p>
+<ul>
+<li><strong>独立重写内核</strong>：有人用别的语言重新实现了内核检查器，包括用 Lean 写的 lean4lean、用 Rust 写的 nanoda、用 Scala 写的 trepplein。它们读同一份导出的证明，独立检查。lean4lean 能检查整个 Mathlib，速度比 C++ 内核慢 20%–50%。</li>
+<li><strong>找到真 bug</strong>：lean4lean 的作者 Mario Carneiro 在这个过程中发现并修复了官方内核的一个可靠性 bug。</li>
+<li><strong>公开擂台</strong>：Lean FRO 办了一个“内核擂台”（Lean Kernel Arena），让不同的内核实现互相对照。de Moura 的口号是：“别信我们，自己验证。”</li>
+</ul>
+<div class="box intuition"><div class="bl">直觉</div>
+<p>这就是第 10 章“只要读陈述、查公理，就能信任整个证明”的工程基础。一千多万行的 GRH 证明，最终只要求你信任八千行内核，外加三条公理。</p>
+</div>
+<h2 id="s13-5">13.5 函数式，但原地修改</h2>
+<p>Lean 是<strong>纯函数式</strong>语言：数据一旦创建就不能修改，函数没有副作用。好处是代码好推理、好证明；坏处一般是慢，因为每次“修改”都要复制一份新的。</p>
+<p>Lean 4 用一个巧妙的办法解决了这个问题，来自 Ullrich 和 de Moura 2019 年的论文 <em>Counting Immutable Beans</em>：</p>
+<ol type="1">
+<li>用<strong>引用计数</strong>管理内存：每个对象记录“有几个地方在引用我”。</li>
+<li>在需要“修改”对象时，运行时先检查引用计数。如果是 1，说明只有自己在用，别人看不到变化，那就<strong>直接原地改</strong>，不复制。</li>
+<li>只有对象被共享时，才复制一份。</li>
+</ol>
+<p>这样一来，代码在逻辑上是纯函数式的，执行时却和命令式语言一样高效。我们可以让 Lean 把一个函数的中间表示（IR）打印出来看：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aset_option%20trace.compiler.ir.result%20true%20in%0Adef%20incAll%20%28xs%20%3A%20List%20Nat%29%20%3A%20List%20Nat%20%3A%3D%0A%20%20match%20xs%20with%0A%20%20%7C%20%5B%5D%20%3D%3E%20%5B%5D%0A%20%20%7C%20x%20%3A%3A%20rest%20%3D%3E%20%28x%20%2B%201%29%20%3A%3A%20incAll%20rest" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">set_option</span> trace.compiler.ir.result true <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">def</span> incAll (xs : List Nat) : List Nat :=</span><span class="ln" data-l="3">  <span class="k">match</span> xs <span class="k">with</span></span><span class="ln" data-l="4">  | [] =&gt; []</span><span class="ln" data-l="5">  | x :: rest =&gt; (x + <span class="n">1</span>) :: incAll rest</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ [Compiler.IR] [result]
+    def incAll (x_1 : tobj) : tobj :=
+      case x_1 : tobj of
+      List.nil →
+        ret x_1
+      List.cons →
+        let x_2 : tobj := proj[0] x_1;
+        let x_3 : tobj := proj[1] x_1;
+        block_4 (x_5 : tobj) (x_6 : u8) :=
+          let x_7 : tagged := 1;
+          let x_8 : tobj := Nat.add x_2 x_7;
+          dec x_2;
+          let x_9 : tobj := incAll x_3;
+          block_10 (x_11 : obj) :=
+            ret x_11;
+          case x_6 : u8 of
+          Bool.false →
+            set x_5[1] := x_9;
+            set x_5[0] := x_8;
+            jmp block_10 x_5
+          Bool.true →
+            let x_12 : obj := ctor_1[List.cons] x_8 x_9;
+            jmp block_10 x_12;
+        let x_13 : u8 := isShared x_1;
+        case x_13 : u8 of
+        Bool.false →
+          jmp block_4 x_1 x_13
+        Bool.true →
+          inc x_3;
+          inc x_2;
+          dec x_1;
+          jmp block_4 ◾ x_13</pre></div></div>
+<p>在输出里找这几行：</p>
+<ul>
+<li><code>isShared x_1</code>：检查输入的链表节点是不是被共享了。</li>
+<li>不共享（<code>Bool.false</code>）时，执行 <code>set x_5[0] := x_8</code> 和 <code>set x_5[1] := x_9</code>：直接把新值写进<strong>原来的节点</strong>，没有分配新内存。</li>
+<li>共享（<code>Bool.true</code>）时，才用 <code>ctor_1[List.cons]</code> 新建一个节点。</li>
+<li><code>inc</code>、<code>dec</code> 是引用计数的加减。</li>
+</ul>
+<p>同样的思想也出现在别处：Swift 的写时复制（copy-on-write）、Koka 语言的 Perceus 算法。和 Rust 比较很有意思：Rust 在<strong>编译期</strong>用借用检查器证明“这里没人共享”，于是可以安全地原地修改；Lean 在<strong>运行期</strong>检查一个计数器。Rust 更快、更可预测，Lean 写起来更省心。</p>
+<h2 id="s13-6">13.6 自举：用 Lean 写 Lean</h2>
+<p>Lean 4 的编译器是用 Lean 写的。那第一个 Lean 编译器从哪来？</p>
+<p>答案是仓库里有一个 <code>stage0</code> 目录，存着<strong>上一版编译器生成的 C 代码</strong>。构建时：</p>
+<ol type="1">
+<li>先用 C 编译器编译 <code>stage0</code> 的 C 代码，得到一个能用的 Lean（第 0 阶段）；</li>
+<li>用它编译当前的 Lean 源码，得到新版 Lean（第 1 阶段）；</li>
+<li>需要时再用新版重新生成 <code>stage0</code>。</li>
+</ol>
+<p>这叫<strong>自举</strong>（bootstrapping）。C 编译器 GCC 是用 C 写的，Rust 编译器是用 Rust 写的，都是这个套路。</p>
+<p>自举有个著名的隐患：Ken Thompson 在 1984 年的图灵奖演讲《对信任的反思》中指出，一个被篡改的编译器可以在“编译自己”时把后门一代代传下去，源代码里却完全看不出来。Lean 的应对之道还是 13.4 节的那一套：编译器再复杂，证明最终都要过内核；内核本身又可以被别的语言独立重写的检查器交叉验证。</p>
+<h2 id="s13-7">13.7 可扩展语法与元编程</h2>
+<p>在大多数语言里，语法是固定的：Python 不能让你发明一个新的 <code>for</code> 循环写法。Lean 4 允许用户在 Lean 里直接扩展语法，而且扩展出来的东西和内置语法地位完全一样。</p>
+<p><strong>第一层：记号。</strong> 自定义一个运算符：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Anotation%3A65%20a%20%22%20%E2%8A%95%E2%8A%95%20%22%20b%20%3D%3E%20a%20%2B%20b%20%2B%201%0A%0A%23eval%202%20%E2%8A%95%E2%8A%95%203" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">notation:<span class="n">65</span> a <span class="s">&quot; ⊕⊕ &quot;</span> b =&gt; a + b + <span class="n">1</span></span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> <span class="n">2</span> ⊕⊕ <span class="n">3</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ 6</pre></div></div>
+<p>Mathlib 里的 <code>∑ i ∈ s, f i</code>、<code>‖x‖</code>、<code>∀ᶠ x in l, p x</code> 等写法，都是这样定义出来的。</p>
+<p><strong>第二层：宏。</strong> 把一段新语法改写成已有的语法。下面定义一个新战术 <code>easy</code>，它依次尝试四个战术：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Amacro%20%22easy%22%20%3A%20tactic%20%3D%3E%20%60%28tactic%7C%20first%20%7C%20rfl%20%7C%20decide%20%7C%20omega%20%7C%20simp%29%0A%0Aexample%20%3A%202%20%5E%2010%20%3D%201024%20%3A%3D%20by%20easy%0Aexample%20%28a%20b%20%3A%20Nat%29%20%28h%20%3A%20a%20%3C%20b%29%20%3A%20a%20%2B%201%20%E2%89%A4%20b%20%3A%3D%20by%20easy" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">macro <span class="s">&quot;easy&quot;</span> : tactic =&gt; `(tactic| <span class="t">first</span> | <span class="t">rfl</span> | <span class="t">decide</span> | <span class="t">omega</span> | <span class="t">simp</span>)</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">2</span> ^ <span class="n">10</span> = <span class="n">1024</span> := <span class="k">by</span> easy</span><span class="ln" data-l="4"><span class="k">example</span> (a b : Nat) (h : a &lt; b) : a + <span class="n">1</span> ≤ b := <span class="k">by</span> easy</span></code></pre></div>
+<p>Lean 的宏是<strong>卫生的</strong>（hygienic）：宏内部引入的变量名不会和使用处的变量名意外冲突。这是从 Lisp/Scheme 和 Racket 那里继承来的思想，Ullrich 和 de Moura 在 2020 年的论文里把它推广到了定理证明语言。</p>
+<p><strong>第三层：繁饰器扩展。</strong> 直接写一段在编译期运行的 Lean 程序，读取、修改编译器的状态。下面定义一个新命令 <code>#hello</code>：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aimport%20Lean%0A%0Aopen%20Lean%20Elab%20Command%20in%0Aelab%20%22%23hello%20%22%20n%3Aident%20%3A%20command%20%3D%3E%20do%0A%20%20logInfo%20m%21%22%E4%BD%A0%E5%A5%BD%EF%BC%8C%7Bn.getId%7D%EF%BC%81%22%0A%0A%23hello%20Lean" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">import</span> Lean</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">open</span> Lean Elab Command <span class="k">in</span></span><span class="ln" data-l="4">elab <span class="s">&quot;#hello &quot;</span> n:ident : command =&gt; <span class="k">do</span></span><span class="ln" data-l="5">  logInfo m!<span class="s">&quot;你好，{n.getId}！&quot;</span></span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#hello</span> Lean</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 7 行 ▸ 你好，Lean！</pre></div></div>
+<p><code>#eval</code>、<code>#check</code>、<code>#print axioms</code> 这些命令，<code>simp</code>、<code>omega</code>、<code>grind</code> 这些战术，在 Lean 4 里都是这样用 Lean 写成的普通程序。这就是 13.2 节说的“工具语言和主语言是同一门语言”。</p>
+<h2 id="s13-8">13.8 do 记号：在函数式语言里写命令式代码</h2>
+<p>纯函数式语言通常没有可变变量和 <code>for</code> 循环。Lean 4 的 <code>do</code> 记号让你可以这样写：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sumSquares%20%28n%20%3A%20Nat%29%20%3A%20Nat%20%3A%3D%20Id.run%20do%0A%20%20let%20mut%20s%20%3A%3D%200%0A%20%20for%20i%20in%20%5B1%3An%2B1%5D%20do%0A%20%20%20%20s%20%3A%3D%20s%20%2B%20i%20%2A%20i%0A%20%20return%20s%0A%0A%23eval%20sumSquares%2010" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sumSquares (n : Nat) : Nat := Id.run <span class="k">do</span></span><span class="ln" data-l="2">  <span class="k">let</span> mut s := <span class="n">0</span></span><span class="ln" data-l="3">  <span class="k">for</span> i <span class="k">in</span> [<span class="n">1</span>:n+<span class="n">1</span>] <span class="k">do</span></span><span class="ln" data-l="4">    s := s + i * i</span><span class="ln" data-l="5">  <span class="k">return</span> s</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#eval</span> sumSquares <span class="n">10</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 7 行 ▸ 385</pre></div></div>
+<p>看起来和 Python 差不多：<code>let mut</code> 声明可变变量，<code>for</code> 循环，<code>return</code> 提前返回。但这只是语法糖。编译器会把它翻译成纯函数式的代码：把 <code>s</code> 变成循环的一个参数，每轮传入新值。再配合 13.5 节的原地修改，效率也不差。这套设计来自 Ullrich 和 de Moura 2022 年的论文 <em>do Unchained</em>。</p>
+<h2 id="s13-9">13.9 依赖类型：类型里可以写命题</h2>
+<p>这是 Lean 和本章要比较的其他语言最根本的区别，也是它能当证明助手的原因（第 3 章“命题即类型”）。</p>
+<p><strong>例一：编译期排除越界。</strong> 下面的函数取数组第 3 个元素（下标从 0 开始，所以是 <code>a[2]</code>），但要求调用者附上一个证明：数组长度大于 2。</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20third%20%28a%20%3A%20Array%20Nat%29%20%28h%20%3A%202%20%3C%20a.size%29%20%3A%20Nat%20%3A%3D%20a%5B2%5D%0A%0A%23eval%20third%20%23%5B10%2C%2020%2C%2030%2C%2040%5D%20%28by%20decide%29%0A%23eval%20%23%5B10%2C%2020%5D%5B5%5D%3F" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> third (a : Array Nat) (h : <span class="n">2</span> &lt; a.size) : Nat := a[<span class="n">2</span>]</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#eval</span> third #[<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>] (<span class="k">by</span> <span class="t">decide</span>)</span><span class="ln" data-l="4"><span class="h">#eval</span> #[<span class="n">10</span>, <span class="n">20</span>][<span class="n">5</span>]?</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ 30
+第 4 行 ▸ none</pre></div></div>
+<p>没有这个证明，代码根本编译不过。如果不想写证明，也可以用 <code>a[i]?</code>：它返回一个“可能为空”的值（这里是 <code>none</code>），强迫你处理越界的情况。</p>
+<p><strong>例二：证明程序的性质。</strong> 写完程序，可以在同一个文件里证明它满足的性质：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20rev_rev%20%28l%20%3A%20List%20Nat%29%20%3A%20l.reverse.reverse%20%3D%20l%20%3A%3D%20by%20simp" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> rev_rev (l : List Nat) : l.reverse.reverse = l := <span class="k">by</span> <span class="t">simp</span></span></code></pre></div>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20fib%20%3A%20Nat%20%E2%86%92%20Nat%0A%20%20%7C%200%20%3D%3E%200%0A%20%20%7C%201%20%3D%3E%201%0A%20%20%7C%20n%20%2B%202%20%3D%3E%20fib%20n%20%2B%20fib%20%28n%20%2B%201%29%0A%0Atheorem%20fib_pos%20%28n%20%3A%20Nat%29%20%28h%20%3A%200%20%3C%20n%29%20%3A%200%20%3C%20fib%20n%20%3A%3D%20by%0A%20%20induction%20n%20using%20fib.induct%20with%0A%20%20%7C%20case1%20%3D%3E%20contradiction%0A%20%20%7C%20case2%20%3D%3E%20decide%0A%20%20%7C%20case3%20n%20ih1%20ih2%20%3D%3E%0A%20%20%20%20simp%20only%20%5Bfib%5D%0A%20%20%20%20omega" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> fib : Nat → Nat</span><span class="ln" data-l="2">  | <span class="n">0</span> =&gt; <span class="n">0</span></span><span class="ln" data-l="3">  | <span class="n">1</span> =&gt; <span class="n">1</span></span><span class="ln" data-l="4">  | n + <span class="n">2</span> =&gt; fib n + fib (n + <span class="n">1</span>)</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">theorem</span> fib_pos (n : Nat) (h : <span class="n">0</span> &lt; n) : <span class="n">0</span> &lt; fib n := <span class="k">by</span></span><span class="ln" data-l="7">  <span class="t">induction</span> n using fib.induct <span class="k">with</span></span><span class="ln" data-l="8">  | case1 =&gt; <span class="t">contradiction</span></span><span class="ln" data-l="9">  | case2 =&gt; <span class="t">decide</span></span><span class="ln" data-l="10">  | case3 n ih1 ih2 =&gt;</span><span class="ln" data-l="11">    <span class="t">simp</span> only [fib]</span><span class="ln" data-l="12">    <span class="t">omega</span></span></code></pre></div>
+<p>其他语言的单元测试只能检查有限个输入；这里的证明覆盖<strong>所有</strong>输入。这正是 AWS 等公司用 Lean 验证关键代码的原因（例如授权策略引擎 Cedar）。</p>
+<h2 id="s13-10">13.10 和主流语言对比</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Python</th>
+<th>Java</th>
+<th>TypeScript</th>
+<th>Go</th>
+<th>Rust</th>
+<th>C++</th>
+<th><strong>Lean 4</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>类型检查</td>
+<td>运行时（动态）</td>
+<td>编译期</td>
+<td>编译期，但可绕过</td>
+<td>编译期</td>
+<td>编译期</td>
+<td>编译期</td>
+<td>编译期，<strong>类型可含命题</strong></td>
+</tr>
+<tr class="even">
+<td>内存管理</td>
+<td>引用计数 + GC</td>
+<td>GC</td>
+<td>GC</td>
+<td>GC</td>
+<td>所有权，编译期确定</td>
+<td>手动 / RAII</td>
+<td>引用计数 + 原地复用</td>
+</tr>
+<tr class="odd">
+<td>编程范式</td>
+<td>多范式</td>
+<td>面向对象</td>
+<td>多范式</td>
+<td>过程式 + 接口</td>
+<td>多范式</td>
+<td>多范式</td>
+<td>纯函数式（<code>do</code> 可写命令式风格）</td>
+</tr>
+<tr class="even">
+<td>多态机制</td>
+<td>鸭子类型</td>
+<td>类与接口</td>
+<td>结构化类型</td>
+<td>接口</td>
+<td>trait</td>
+<td>模板</td>
+<td>类型类</td>
+</tr>
+<tr class="odd">
+<td>运行方式</td>
+<td>解释执行</td>
+<td>字节码 + JIT</td>
+<td>编译成 JS</td>
+<td>原生代码</td>
+<td>原生代码</td>
+<td>原生代码</td>
+<td>编译成 C 再到原生代码；也可 <code>#eval</code></td>
+</tr>
+<tr class="even">
+<td>设计目标</td>
+<td>好写、好读</td>
+<td>大型工程、跨平台</td>
+<td>给 JS 加类型</td>
+<td>简单、并发</td>
+<td>安全 + 高性能</td>
+<td>性能、零开销抽象</td>
+<td><strong>正确性可以被证明</strong></td>
+</tr>
+<tr class="odd">
+<td>生态规模</td>
+<td>极大</td>
+<td>极大</td>
+<td>极大</td>
+<td>大</td>
+<td>大</td>
+<td>极大</td>
+<td>小（数学库最强）</td>
+</tr>
+</tbody>
+</table>
+<p>几个有意思的对照：</p>
+<ul>
+<li><strong>和 Python</strong>：<code>do</code> 记号让 Lean 写起来可以很像 Python，但 Lean 在运行前就检查完所有类型。Python 的引用计数是为了回收内存，Lean 还额外用它来判断“能不能原地改”。</li>
+<li><strong>和 Java</strong>：Lean 没有类和继承，用<strong>类型类</strong>实现多态，类似 Java 的接口，但可以给已有的类型“事后”添加实现。比如第 8 章给自己的结构体实现加法：</li>
+</ul>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Astructure%20Point%20where%0A%20%20x%20%3A%20Int%0A%20%20y%20%3A%20Int%0Aderiving%20Repr%0A%0Ainstance%20%3A%20Add%20Point%20where%0A%20%20add%20p%20q%20%3A%3D%20%E2%9F%A8p.x%20%2B%20q.x%2C%20p.y%20%2B%20q.y%E2%9F%A9%0A%0A%23eval%20%28%E2%9F%A81%2C%202%E2%9F%A9%20%3A%20Point%29%20%2B%20%E2%9F%A810%2C%2020%E2%9F%A9" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">structure</span> Point <span class="k">where</span></span><span class="ln" data-l="2">  x : Int</span><span class="ln" data-l="3">  y : Int</span><span class="ln" data-l="4"><span class="k">deriving</span> Repr</span><span class="ln" data-l="5"> </span><span class="ln" data-l="6"><span class="k">instance</span> : Add Point <span class="k">where</span></span><span class="ln" data-l="7">  add p q := ⟨p.x + q.x, p.y + q.y⟩</span><span class="ln" data-l="8"> </span><span class="ln" data-l="9"><span class="h">#eval</span> (⟨<span class="n">1</span>, <span class="n">2</span>⟩ : Point) + ⟨<span class="n">10</span>, <span class="n">20</span>⟩</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 9 行 ▸ { x := 11, y := 22 }</pre></div></div>
+<ul>
+<li><strong>和 TypeScript</strong>：TS 的类型系统也很强大，甚至图灵完备，但它<strong>故意不追求完全可靠</strong>（soundness），允许 <code>any</code> 和类型断言绕过检查。Lean 的类型检查一旦通过，就由内核保证。</li>
+<li><strong>和 Go</strong>：哲学正相反。Go 刻意保持语言简单、功能少；Lean 追求最大的表达力，代价是学习曲线陡峭。</li>
+<li><strong>和 Rust</strong>：两者都想做到“既安全又不慢”。Rust 靠编译期的所有权和借用检查；Lean 靠运行期的引用计数。Rust 只证明内存安全，Lean 可以证明任意性质。</li>
+<li><strong>和 C++</strong>：Lean 的内核和运行时就是用 C++ 和 C 写的。C++ 模板也是一种编译期计算，但没有“证明”的概念。</li>
+</ul>
+<h2 id="s13-11">13.11 软件工程师可以带走的经验</h2>
+<ol type="1">
+<li><strong>把需要信任的部分缩到最小</strong>，其余部分随便复杂（13.4 节）。这在安全、分布式系统、编译器设计里都适用。</li>
+<li><strong>重写要有清晰的理由，并且准备好迁移工具。</strong> Lean 3 到 4 是一次不兼容的重写，靠 Mathport 和社区一年多的努力才迁完（13.2 节）。</li>
+<li><strong>让用户的扩展和内置功能享有同等地位。</strong> Lean 4 的战术、命令、语法都能由用户扩展，Mathlib 才能长成今天的样子（13.7 节）。</li>
+<li><strong>不可变的语义，可变的实现。</strong> 对外承诺“不可变”，对内在安全的时候偷偷原地改（13.5 节）。React、Git、函数式数据结构里都有类似的想法。</li>
+<li><strong>吃自己的狗粮。</strong> 用 Lean 写 Lean，用 Lean 写构建工具，所有痛点开发者都会第一时间感受到（13.6 节）。</li>
+<li><strong>增量与交互体验是一等公民。</strong> 语言服务器的增量检查，让证明可以像写代码一样边写边看反馈（13.3 节）。</li>
+</ol>
+<div class="box quiz"><div class="bl">小测验</div>
+<p>一个 <code>simp</code> 战术的实现里有 bug，导致它在某个情况下“证明”了一个假命题。会发生什么？</p>
+<ol type="1">
+<li>假命题被接受，Mathlib 里出现错误的定理</li>
+<li>内核检查 <code>simp</code> 产出的证明项时发现它不合法，报错</li>
+<li>语言服务器会崩溃</li>
+<li>编译器会生成错误的 C 代码</li>
+</ol>
+<p>答案：2。<code>simp</code> 属于繁饰器，不在可信范围内。它产出的证明项要交给内核重新检查，错误的证明项过不了内核。这就是“小内核”设计的意义。</p>
+</div>
+<div class="box summary"><div class="bl">小结</div>
+<ul>
+<li>Lean 4 开源（Apache 2.0），由 Lean FRO 维护，每月发版；2023 年正式发布，Mathlib 同年完成迁移。</li>
+<li>架构：解析器 → 宏 → 繁饰器（类型推断、类型类、战术）→ 内核 → <code>.olean</code>；另有编译器（到 C）、语言服务器、Lake。</li>
+<li>只有约 8,000 行的 C++ 内核需要信任；多个用不同语言独立实现的检查器可以交叉验证。</li>
+<li>引用计数 + “引用计数为 1 就原地修改”，让纯函数式代码有命令式的效率。</li>
+<li>自举：用 Lean 写 Lean，<code>stage0</code> 存着上一代生成的 C 代码。</li>
+<li>语法、宏、战术、命令都能由用户用 Lean 扩展；<code>do</code> 记号提供命令式写法。</li>
+<li>依赖类型让类型里可以写命题：编译期排除越界，证明程序对所有输入都正确。</li>
+</ul>
+</div>
+<div class="box exercises"><div class="bl">习题</div>
+<ol type="1">
+<li>把 13.8 节的 <code>sumSquares</code> 改成计算 <span class="math inline">\(1^3+2^3+\cdots+n^3\)</span>，用 <code>#eval</code> 检查 <span class="math inline">\(n=10\)</span> 时结果是不是 <span class="math inline">\(55^2=3025\)</span>。</li>
+<li>用 13.7 节的方法定义一个新战术 <code>arith</code>，依次尝试 <code>omega</code> 和 <code>decide</code>，并用它证明 <code>100 &lt; 2 ^ 7</code>。</li>
+<li>调用 <code>third #[1, 2]</code> 并附上证明 <code>(by decide)</code> 会怎样？为什么？</li>
+<li>仿照 13.5 节，打印下面这个函数的 IR，找找有没有 <code>isShared</code>：<code>def double (xs : List Nat) : List Nat := xs.map (· * 2)</code>。</li>
+<li>★ 13.4 节说，战术有 bug 最坏只会“证明失败”。但有一种情况例外：如果有人在代码里写了 <code>axiom</code>，或者用了 <code>native_decide</code>（让编译出的机器码来判断命题），会怎样？<code>#print axioms</code> 能发现吗？</li>
+</ol>
+</div>
+<h2 id="s13-12">习题提示与答案</h2>
+<p><strong>1.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Adef%20sumCubes%20%28n%20%3A%20Nat%29%20%3A%20Nat%20%3A%3D%20Id.run%20do%0A%20%20let%20mut%20s%20%3A%3D%200%0A%20%20for%20i%20in%20%5B1%3An%2B1%5D%20do%0A%20%20%20%20s%20%3A%3D%20s%20%2B%20i%20%5E%203%0A%20%20return%20s%0A%0A%23eval%20sumCubes%2010" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">def</span> sumCubes (n : Nat) : Nat := Id.run <span class="k">do</span></span><span class="ln" data-l="2">  <span class="k">let</span> mut s := <span class="n">0</span></span><span class="ln" data-l="3">  <span class="k">for</span> i <span class="k">in</span> [<span class="n">1</span>:n+<span class="n">1</span>] <span class="k">do</span></span><span class="ln" data-l="4">    s := s + i ^ <span class="n">3</span></span><span class="ln" data-l="5">  <span class="k">return</span> s</span><span class="ln" data-l="6"> </span><span class="ln" data-l="7"><span class="h">#eval</span> sumCubes <span class="n">10</span></span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 7 行 ▸ 3025</pre></div></div>
+<p>结果是 3025，正好是 <span class="math inline">\(55^2\)</span>。这不是巧合：<span class="math inline">\(1^3+\cdots+n^3=\left(\frac{n(n+1)}{2}\right)^2\)</span>。</p>
+<p><strong>2.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Amacro%20%22arith%22%20%3A%20tactic%20%3D%3E%20%60%28tactic%7C%20first%20%7C%20omega%20%7C%20decide%29%0A%0Aexample%20%3A%20100%20%3C%202%20%5E%207%20%3A%3D%20by%20arith" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1">macro <span class="s">&quot;arith&quot;</span> : tactic =&gt; `(tactic| <span class="t">first</span> | <span class="t">omega</span> | <span class="t">decide</span>)</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="k">example</span> : <span class="n">100</span> &lt; <span class="n">2</span> ^ <span class="n">7</span> := <span class="k">by</span> arith</span></code></pre></div>
+<p><strong>3.</strong> 编译不通过。<code>by decide</code> 要证明的是 <code>2 &lt; #[1, 2].size</code>，即 <span class="math inline">\(2&lt;2\)</span>，这是假命题，<code>decide</code> 会报错。越界在编译期就被发现了。</p>
+<p><strong>4.</strong></p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Aset_option%20trace.compiler.ir.result%20true%20in%0Adef%20double%20%28xs%20%3A%20List%20Nat%29%20%3A%20List%20Nat%20%3A%3D%20xs.map%20%28%C2%B7%20%2A%202%29" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">set_option</span> trace.compiler.ir.result true <span class="k">in</span></span><span class="ln" data-l="2"><span class="k">def</span> double (xs : List Nat) : List Nat := xs.map (· * <span class="n">2</span>)</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 2 行 ▸ [Compiler.IR] [result]
+    def List.mapTR.loop._at_.double.spec_0 (x_1 : tobj) (x_2 : tobj) : tobj :=
+      case x_1 : tobj of
+      List.nil →
+        let x_3 : tobj := List.reverse._redArg x_2;
+        ret x_3
+      List.cons →
+        let x_4 : tobj := proj[0] x_1;
+        let x_5 : tobj := proj[1] x_1;
+        block_6 (x_7 : tobj) (x_8 : u8) :=
+          let x_9 : tagged := 2;
+          let x_10 : tobj := Nat.mul x_4 x_9;
+          dec x_4;
+          block_11 (x_12 : obj) :=
+            let x_13 : tobj := List.mapTR.loop._at_.double.spec_0 x_5 x_12;
+            ret x_13;
+          case x_8 : u8 of
+          Bool.false →
+            set x_7[1] := x_2;
+            set x_7[0] := x_10;
+            jmp block_11 x_7
+          Bool.true →
+            let x_14 : obj := ctor_1[List.cons] x_10 x_2;
+            jmp block_11 x_14;
+        let x_15 : u8 := isShared x_1;
+        case x_15 : u8 of
+        Bool.false →
+          jmp block_6 x_1 x_15
+        Bool.true →
+          inc x_5;
+          inc x_4;
+          dec x_1;
+          jmp block_6 ◾ x_15
+[Compiler.IR] [result]
+    def double (x_1 : tobj) : tobj :=
+      let x_2 : tagged := ctor_0[List.nil];
+      let x_3 : tobj := List.mapTR.loop._at_.double.spec_0 x_1 x_2;
+      ret x_3</pre></div></div>
+<p>有。输出里有两个函数：<code>double</code> 本身很短，只是调用一个辅助函数 <code>List.mapTR.loop._at_.double.spec_0</code>。这个辅助函数是编译器把 <code>List.map</code> 的实现<strong>专门为 <code>double</code> 复制并特化</strong>出来的（<code>spec</code> 就是 specialize），把“乘以 2”直接内联了进去。在它里面能看到熟悉的 <code>isShared</code> 和原地 <code>set</code>。另外注意 <code>mapTR</code> 里的 TR 是 tail recursive（尾递归）：它先倒着建一个新链表，最后用 <code>List.reverse</code> 翻回来，这样长链表也不会爆栈。</p>
+<p><strong>5.</strong> <code>axiom</code> 会被 <code>#print axioms</code> 列出来（第 10、12 章）。<code>native_decide</code> 会让 Lean 自动生成一条辅助公理，意思是“信任编译器和运行时算出的结果”，<code>#print axioms</code> 同样会列出它：</p>
+<div class="lb"><div class="lbh"><span class="lbt ok">✓ 已编译</span><a class="run" href="https://live.lean-lang.org/#code=import%20Mathlib%0A%0Atheorem%20t%20%3A%202%20%5E%2010%20%3D%201024%20%3A%3D%20by%20native_decide%0A%0A%23print%20axioms%20t" target="_blank">在线运行 ↗</a></div><pre class="lc"><code><span class="ln" data-l="1"><span class="k">theorem</span> t : <span class="n">2</span> ^ <span class="n">10</span> = <span class="n">1024</span> := <span class="k">by</span> native_decide</span><span class="ln" data-l="2"> </span><span class="ln" data-l="3"><span class="h">#print</span> axioms t</span></code></pre><div class="lo"><div class="loh">Lean 输出</div><pre>第 3 行 ▸ &#x27;t&#x27; depends on axioms: [t._native.native_decide.ax_1_1]</pre></div></div>
+<p>所以规矩是：一个重要结果的 <code>#print axioms</code> 输出里，应该只有 <code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code> 这三条。Mathlib 禁止使用 <code>native_decide</code>，正是为了不把编译器拉进可信范围。</p>
+<div class="pn"><a href="ch12.html">← 第 12 章 Lean、AI 与数学的边界</a><span></span></div></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script><script src="common.js"></script><script>GRHW.mountAll()</script></body></html>

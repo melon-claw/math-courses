@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>费马大定理证明的故事</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Long+Cang&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, a story told on a lecture-hall blackboard; calm, exact, a little chalk dust
+   IDEA the three blackboards of the Newton Institute, 23 June 1993: one board per era, chalk timeline across the top
+   PICTURE two chalk strips: 1637 to 2026 at true scale, then the 15 months from the lecture to the fix, month by month
+   COLOUR slate-green board in both themes, chalk white ink, chalk yellow for the proof thread, chalk pink for failures and gaps, pale blue for machines
+   TYPE Long Cang (chalk hand) for titles and picture labels + Noto Sans SC body, Noto Serif SC for big numbers
+   LAYOUT title across the top, picture full width beneath; then bands with a narrow date rail on the left of text; stack under 600px */
+:root{color-scheme:dark;--bg:#1d2a25;--board:#22322c;--ink:#ecebe3;--dim:#b7bdb2;--rule:#3b4d45;--yel:#f2d16b;--pink:#f29bb0;--blue:#9fd0ef;--panel:#26382f}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+a{color:var(--yel);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Long Cang","Noto Serif SC",serif;font-weight:400;line-height:1.1;letter-spacing:.01em;margin:0}
+h1{font-size:clamp(40px,5.4vw,60px);color:var(--ink);text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,46px);color:var(--yel);margin-bottom:.3em}
+h3{font-size:28px;color:var(--ink);margin:1.2em 0 .2em}
+p{margin:.55em 0;max-width:46em}
+.lead{font-size:18px;color:var(--ink);max-width:44em}
+.dim{color:var(--dim)}
+.top{background:var(--board);border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,24em);gap:24px 48px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;border-left:2px solid var(--rule);padding-left:18px}
+.facts b{display:block;font:700 clamp(24px,2.6vw,32px)/1.15 "Noto Serif SC",serif;color:var(--yel);white-space:nowrap}
+.facts span{font-size:13.5px;color:var(--dim)}
+.fig{position:relative;margin-top:26px}
+.fig svg{display:block;width:100%}
+.fig .cap{font-size:14px;color:var(--dim);margin-top:4px}
+svg text{font-family:"Long Cang","Noto Sans SC",sans-serif}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav.toc .scroll{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto;white-space:nowrap}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:4px 0;border-bottom:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--yel);outline:none}
+section+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.rail{list-style:none;margin:14px 0;padding:0}
+.rail li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px dashed var(--rule)}
+.rail li:first-child{border-top:0}
+.rail time{font:600 15px/1.6 "Noto Serif SC",serif;color:var(--yel);white-space:nowrap}
+.rail li.bad time{color:var(--pink)}
+.rail li.mach time{color:var(--blue)}
+.rail p{margin:0}
+.note{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 20px}
+.note h3{margin-top:0;font-size:26px}
+.note p,.note li{font-size:15.5px}
+.note ul{margin:.4em 0;padding-left:1.2em}
+.q{font-family:"Long Cang",serif;font-size:26px;line-height:1.3;color:var(--yel);margin:14px 0}
+.tag{display:inline-block;font-size:13px;line-height:1;padding:5px 8px;border-radius:99px;border:1px solid currentColor;color:var(--blue);vertical-align:2px;margin-left:6px}
+.chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.chain div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:15px}
+.chain b{display:block;font-family:"Long Cang",serif;font-weight:400;font-size:24px;color:var(--yel);line-height:1.2}
+.layers{counter-reset:l;list-style:none;padding:0;margin:12px 0}
+.layers li{position:relative;padding:10px 0 10px 54px;border-top:1px dashed var(--rule)}
+.layers li::before{counter-increment:l;content:counter(l);position:absolute;left:0;top:8px;width:38px;height:38px;border:2px solid var(--yel);border-radius:50%;display:grid;place-items:center;font:700 18px "Noto Serif SC",serif;color:var(--yel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{color:var(--yel);font-weight:600;white-space:nowrap}
+td:first-child{color:var(--dim);white-space:nowrap}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.src li{margin:.3em 0;font-size:15px}
+footer{color:var(--dim);font-size:14px}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.facts{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:12px}.rail li{grid-template-columns:minmax(0,1fr);gap:2px}.chain{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--yel)}}
+@media(prefers-reduced-motion:no-preference){.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.6s ease-out forwards}@keyframes dr{to{stroke-dashoffset:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="hero">
+<div>
+<h1>费马大定理<br>一个证明的 358 年</h1>
+<p class="lead">从 1637 年页边上的一句话，到 1993 年剑桥黑板上的“我想我就讲到这里”，再到审稿时发现的漏洞、一年的煎熬和 1994 年 9 月 19 日早上的顿悟。本页以 Simon Singh《费马大定理》（1997）为骨架，补上书出版之后三十年的事：新工具、AI 形式化，以及四色定理这个反例。</p>
+</div>
+<div class="facts">
+<div><b>7 年</b><span>Wiles 在阁楼里秘密工作</span></div>
+<div><b>6 位</b><span>审稿人分读 200 页手稿</span></div>
+<div><b>14 个月</b><span>从发现漏洞到补上</span></div>
+</div>
+</div>
+<div class="fig" id="tl1" aria-label="1637 到 2026 年的时间线"><svg></svg><div class="cap">上：按真实年份比例画出的 1637–2026 年。黄色是通往证明的主线，粉色是失败和漏洞，蓝色是计算机。点击任意一处可跳到对应章节。</div></div>
+<div class="fig" id="tl2" aria-label="1993 年 6 月到 1995 年 5 月的时间线"><svg></svg><div class="cap">下：放大最难熬的两年，按月份比例。</div></div>
+</div>
+</header>
+
+<nav class="toc" aria-label="章节"><div class="scroll">
+<a href="#film">纪录片与书</a><a href="#margin">页边</a><a href="#failures">三百年的失败</a><a href="#bridge">谷山—志村之桥</a><a href="#attic">阁楼七年</a><a href="#lecture">世纪讲座</a><a href="#msri">MSRI 7·28</a><a href="#gap">漏洞</a><a href="#review">怎么审稿</a><a href="#trust">如何确信</a><a href="#legacy">之后的数学</a><a href="#ai">英雄与机器</a><a href="#fourcolor">四色定理</a><a href="#sources">来源</a>
+</div></nav>
+
+<main>
+
+<section class="band" id="film"><div class="wrap two">
+<div>
+<h2>纪录片、书，和一段录像</h2>
+<p>最有名的纪录片是 BBC《Horizon》1996 年的《Fermat's Last Theorem》，由 Simon Singh 和 John Lynch 拍摄，约 50 分钟，获得 BAFTA 最佳纪录片奖，并获艾美奖提名。美国 PBS 在 1997 年以《The Proof》在 NOVA 栏目播出。Singh 把拍片时对 Wiles 的长篇采访扩写成书，1997 年在英国出版，美版叫《Fermat's Enigma》，中文版即《费马大定理》。</p>
+<p>网上流传的另一段录像常被误认为纪录片：1993 年 7 月 28 日 MSRI 在旧金山办的公众讲座录像（下文 <a href="#msri">MSRI 7·28</a> 一节）。它发生在证明宣布之后、漏洞发现之前，是这个故事里最欢乐的一刻。</p>
+</div>
+<div class="note">
+<h3>拍片的前传</h3>
+<p>Lynch 在书的序言里写道：1993 年秋他在普林斯顿待了一周，想说服 Wiles 上镜，留纸条、托朋友，还送了英国茶和 Marmite 酱，都没有回音。直到离开那天，下午四点的茶会上两人才偶遇，谈了十五分钟。那时 Wiles 已经知道证明有洞。两人约定：如果修好了，再谈拍片。Lynch 回伦敦时觉得这部片子已经死了。一年后，电话来了。</p>
+</div>
+</div></section>
+
+<section class="band" id="margin"><div class="wrap two">
+<div>
+<h2>页边：1637</h2>
+<p>Pierre de Fermat 是图卢兹议会的法官，数学只是业余爱好。法官不宜社交（怕日后与熟人在法庭相见），这反倒给了他安静。他的老师是一本书：Bachet 1621 年出版的希腊—拉丁对照本《算术》，作者是约公元 250 年的丢番图，页边很宽。</p>
+<p>在第二卷第 8 题（把一个平方数拆成两个平方数）旁边，他写下：立方数不能拆成两个立方数，四次方不能拆成两个四次方，一般地任何高于二次的幂都不能这样拆。接着是那句著名的补充：他找到了一个“真正奇妙的证明”，可惜页边太窄写不下。</p>
+<p>他从不发表证明，喜欢只给结论去挑逗同行：笛卡尔骂他吹牛，英国的 Wallis 称他“那个该死的法国人”。1665 年他去世，长子 Clément-Samuel 花了五年整理遗稿，1670 年出版了带 48 条父亲批注的《算术》新版。其他批注后来一条条被证明，只剩这一条，所以叫“最后定理”。</p>
+</div>
+<div class="note">
+<h3>费马自己有证明吗？</h3>
+<p>他唯一写得比较完整的是 n = 4 的情形，用的是“无穷递降法”：如果有解，就能造出更小的解，如此无穷递降，与正整数有最小值矛盾。</p>
+<p>多数数学家认为他当时的“证明”是错的，很可能和两百年后 Lamé 犯的错一样（见下节）。Wiles 用的工具，模形式、Galois 表示、谷山—志村猜想，没有一样是 17 世纪能有的。少数浪漫派仍相信存在一个初等证明，至今没人找到。</p>
+</div>
+</div></section>
+
+<section class="band" id="failures"><div class="wrap">
+<h2>三百年的失败，与它们留下的东西</h2>
+<p class="lead">这个问题本身似乎“没用”，高斯就说过它作为孤立命题他兴趣不大。但每一次失败都逼出了新数学。</p>
+<div class="two">
+<ol class="rail">
+<li><time>1753</time><p><b>Euler</b> 在给 Goldbach 的信里宣布证明了 n = 3，为此引入了虚数。这是费马之后一百年里的第一个进展。他后来双目失明，仍以惊人的速度产出论文。</p></li>
+<li><time>1800 年代初</time><p><b>Sophie Germain</b> 化名“Le Blanc 先生”在巴黎综合理工学院偷偷上课，被 Lagrange 发现后成为他的学生；又以同一化名给高斯写信。她第一次给出一次处理一大类指数的“一般方法”（今天叫 Germain 素数）。1806 年拿破仑军队攻入普鲁士，她托将军保护高斯，身份由此暴露，高斯回信盛赞。</p></li>
+<li><time>1825</time><p>Dirichlet（刚满 20 岁）和 Legendre（七十多岁、穷困潦倒）各自用 Germain 的方法证明 n = 5。1839 年 Lamé 证明 n = 7。</p></li>
+<li class="bad"><time>1847.3.1</time><p>Lamé 在法国科学院宣布即将证明全部情形，Cauchy 当场起身说他也快了。两人三周后各自存入<b>密封信封</b>以证优先权。</p></li>
+<li class="bad"><time>1847.5.24</time><p>Liouville 宣读德国人 <b>Kummer</b> 的来信：两人都默认了“唯一分解”，但引入复数后它会失效。例如 12 = 2·2·3 = (1+√−11)(1−√−11)。Kummer 指出 37、59、67 这类“非正则素数”需要逐个处理。Lamé 叹道：要是你在巴黎或我在柏林，这一切就不会发生。科学院最后把奖章颁给了 Kummer。</p></li>
+<li><time>1908</time><p>工业家 <b>Wolfskehl</b> 遗赠 10 万马克悬赏，期限到 2007 年 9 月 13 日。传说他被拒于一位女士后定好午夜自杀，等待时去图书馆读 Kummer 的论文，发现一处缺口，补到天亮，错过了时间，从此不想死了。第一年就收到 621 份“证明”。</p></li>
+<li class="mach"><time>1950–1990 年代</time><p>计算机按 Kummer 的方法逐个验证指数，到 1990 年代已验证到 n 约 400 万。但对数学家来说这只是证据，不是证明：Euler 的类似猜想在计算机上撑了两百年，1988 年还是被 Elkies 找到反例推翻。</p></li>
+</ol>
+<div class="note">
+<h3>Germain 的结局</h3>
+<p>高斯 1808 年转去天文学后不再回信，她渐渐离开纯数学，转而研究弹性板振动，奠定了弹性理论的基础。她死于乳腺癌，没等到哥廷根大学的荣誉学位；死亡证明上的职业写的是“无职业的单身女子”。建埃菲尔铁塔时，塔身刻了 72 位科学家的名字，没有她。</p>
+<h3>Wolfskehl 委员会的日常</h3>
+<p>Landau 印了大量卡片，写着“第__页第__行有错”，把来稿连同卡片丢给学生填空。1970 年代经手的助教写信说，档案已积累约 3 米，每月还有三四封，有人只寄一半证明、要求先付 1000 马克再寄另一半。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="bridge"><div class="wrap">
+<h2>桥：谷山—志村猜想（1955–1986）</h2>
+<div class="two">
+<div>
+<p>1954 年 1 月，东京大学的志村五郎去图书馆借《数学年刊》第 24 卷，发现被谷山丰借走了。他写信催还，谷山回了张明信片：他也卡在同一个计算上，不如一起做。两人从此常在咖啡馆和一家鲸肉餐馆讨论数学。战后的教授“疲惫、厌倦”，学生们自己组织讨论班，研究在西方已经过时的<b>模形式</b>。</p>
+<p>1955 年 9 月东京—日光的国际会议上，年轻人分发了 36 个问题，其中谷山的 4 个暗示：每条<b>椭圆曲线</b>都对应一个模形式，两者的“DNA”（模 p 计数与傅里叶系数）完全一样。没人当真。1958 年 11 月 17 日，谷山在 31 岁生日后五天自杀，几周后未婚妻铃木美佐子也随他而去。</p>
+<p>志村独自把猜想发展完整。有位同行问他“听说你认为某些椭圆曲线与模形式相关”，他纠正：不是某些，是每一条。他说这来自他的“善的哲学”：数学应当是好的。Weil 把猜想介绍到西方。Langlands 把它看作一个更宏大的统一纲领的第一块砖。到 1970 年代，成百篇论文以“假设谷山—志村猜想成立”开头，像一座纸牌屋。</p>
+</div>
+<div>
+<div class="chain">
+<div><b>假设</b>费马方程有解 Aⁿ + Bⁿ = Cⁿ</div>
+<div><b>Frey 1984</b>造出椭圆曲线 y² = x(x − Aⁿ)(x + Bⁿ)</div>
+<div><b>Ribet 1986</b>证明这条曲线不可能是模的</div>
+<div><b>谷山—志村</b>说每条都是模的，矛盾</div>
+</div>
+<p>1984 年秋，Gerhard Frey 在黑森林的 Oberwolfach 会议上提出上面这条链，但论证有缺口。听众散会后直奔复印机。本以为几天就能补上，结果拖了一年半。</p>
+<p>1986 年夏天，Ken Ribet 在伯克利 Café Strada 和 Barry Mazur 喝卡布奇诺，讲起自己只证明了一个特殊情形。Mazur 盯着他说：你已经做完了，加上 Γ₀(M) 结构就行。从此，证明费马大定理等价于证明（半稳定）椭圆曲线的谷山—志村猜想。连 Ribet 自己都认为后者完全无法触及。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="attic"><div class="wrap two">
+<div>
+<h2>阁楼七年（1986–1993）</h2>
+<p>1963 年，10 岁的 Andrew Wiles 在剑桥 Milton Road 图书馆读到 E. T. Bell 的《最后的问题》，从此放不下。1975 年他在剑桥读博，导师 John Coates 让他研究椭圆曲线，这在当时与费马毫无关系，却正好成了后来的武器。</p>
+<p>1986 年夏末，他在朋友家喝冰茶时听说 Ribet 的结果，“像触电一样”。他做了个罕见的决定：完全保密。他停掉会议，躲进家里阁楼。为了不引人怀疑，他把手头一项已完成的研究拆成小论文，每半年发一篇。唯一知情的是新婚妻子 Nada，他在蜜月里告诉了她。他说自己不用计算机，只用纸笔和散步。</p>
+<p>他把做数学比作在一座漆黑的大宅里摸索：每个房间要磕磕碰碰几个月，才摸到电灯开关。</p>
+</div>
+<ol class="rail">
+<li><time>1986–88</time><p>花 18 个月学遍相关文献。用 Galois 表示推倒“第一块多米诺”：先证明每条曲线的模 3 信息是模的。</p></li>
+<li class="bad"><time>1988.3.8</time><p>《华盛顿邮报》《纽约时报》头版：宫冈洋一用微分几何证明了费马大定理。几周内 Faltings 等人找到漏洞，两个月后宣告失败。纽约地铁站出现涂鸦：我有个绝妙的证明，可惜我的车来了。</p></li>
+<li class="bad"><time>1990–91</time><p>最黑的房间：试图用 Iwasawa 理论让“多米诺”一块接一块倒下，两年未果。他说自己可能“生错了世纪”。</p></li>
+<li><time>1991 夏</time><p>在波士顿的会议上，Coates 提到学生 Matthias Flach 推广了 Kolyvagin 的方法。Wiles 放弃旧路，日夜改造 Kolyvagin–Flach 方法，按椭圆曲线的“家族”逐个攻克。</p></li>
+<li><time>1993.1</time><p>他担心这部分技术不牢，在茶歇时把同事 Nick Katz 叫进办公室、关上门。两人开了一门研究生课，名字故意起得很平淡，叫“椭圆曲线上的计算”。学生们几周内陆续退课，最后只剩 Katz 一个听众。Katz 当时没有发现问题。</p></li>
+<li><time>1993.5 末</time><p>Nada 带孩子出门，他翻 Mazur 的一篇论文，一句提到 19 世纪构造的话让他攻下最后一个家族。他忘了吃午饭，下午茶时下楼告诉妻子：费马大定理解决了。</p></li>
+</ol>
+</div></section>
+
+<section class="band" id="lecture"><div class="wrap two">
+<div>
+<h2>世纪讲座：1993 年 6 月 21–23 日</h2>
+<p>剑桥牛顿研究所的研讨会题目叫“L-函数与算术”，组织者之一正是 Coates。Wiles 要了三个讲座时段，Coates 让出了自己的。三讲的题目是“模形式、椭圆曲线与 Galois 表示”，同样不提费马。讲前两周半，他把手稿交给 Mazur 帮忙检查。</p>
+<p>谣言靠电子邮件传开。Karl Rubin 每讲完一次就给美国同事发邮件。有剑桥学生想去博彩公司下注 10 英镑赌费马一周内被证明，被拒绝了，因为他已是那天来的第五个。第三讲时教室挤满，走廊里的人踮脚从窗户往里看，Mazur、Ribet、Kolyvagin 都在。Ribet 带了相机坐在第一排，所长备好了香槟。</p>
+<p class="q">“我想我就讲到这里。”</p>
+<p>掌声之后有人问了几个技术问题，接着又响起第二轮掌声。下一位报告人正是 Ribet，他说没有任何人记得自己讲了什么。Wiles 的心情很复杂：七年里这个问题只属于他，现在放手了。</p>
+</div>
+<div class="note">
+<h3>媒体狂欢</h3>
+<ul>
+<li>《卫报》：数学最后的谜题到头了；《世界报》头版：费马定理终于解决。</li>
+<li>志村是从《纽约时报》头版得知自己的猜想被证明的。他后来说：大家都写“谷山—志村猜想”，却没人写谷山和志村。</li>
+<li>《人物》杂志把 Wiles 列为年度最有趣的 25 人之一，和戴安娜王妃、奥普拉同列；还有服装连锁店请他代言男装。</li>
+</ul>
+<p class="dim">严格说，Wiles 证明的是半稳定椭圆曲线的谷山—志村猜想，这已足以推出费马大定理。完整版本要到 2001 年才证完。</p>
+</div>
+</div></section>
+
+<section class="band" id="msri"><div class="wrap two">
+<div>
+<h2>MSRI 7·28：庆祝的一夜</h2>
+<p>1993 年 7 月 28 日（周三晚），伯克利的数学科学研究所 MSRI 租下旧金山 Palace of Fine Arts 剧院，办了一场面向公众的讲座：《费马大定理：定理与它的证明》。门票 5 美元，约 1000 人到场，据当时的报道，有黄牛把票炒到 25 美元。</p>
+<p>主持人是《旧金山观察家报》发行人 Will Hearst。Robert Osserman 开场，Lenore Blum、Karl Rubin（Wiles 的学生，也是剑桥现场发邮件的人）、Ken Ribet 依次讲，John Conway 压轴。钢琴家 Morris Bobrow 在中间穿插演唱 Tom Lehrer 写的数学歌，据报道他拿到了最多的掌声。</p>
+<p>回头看，这场活动的时间点很微妙：一个月后 Katz 就要发出那封传真。台上台下没有人知道，这个证明还要再经历一年的修补。网上那段 YouTube 录像正是这一场。</p>
+</div>
+<div class="note">
+<h3>同一时刻的普林斯顿</h3>
+<p>手稿此时正在六位审稿人手里。Katz 在巴黎高等科学研究所过夏天，带着第 3 章的 70 页逐行读。Ribet 后来成了大家口中的“费马信息服务台”：《纽约时报》第一篇报道里 Wiles 让他代为发言，此后全世界的记者和同行都来找他，他在两三个月里做了大量报告，直到人们开始问一些尴尬的问题。</p>
+</div>
+</div></section>
+
+<section class="band" id="gap"><div class="wrap two">
+<div>
+<h2>漏洞是什么</h2>
+<p><b>Wiles 的总体策略。</b>要证明一条椭圆曲线 E 是模的，先看它的模 p 简化 ρ̄（第一块多米诺），证明 ρ̄ 来自某个模形式；然后证明所有“长得像 ρ̄ 的提升”都是模的。用今天的语言：Galois 表示的形变环 R 等于 Hecke 代数 T，即 <b>R = T</b>。</p>
+<p><b>需要什么。</b>R = T 归结为一个数值判据：某个 Selmer 群（R 的“切空间”）的大小，不能超过 T 那边一个可以算出来的量。也就是说，要给 Selmer 群一个<b>上界</b>。</p>
+<p><b>出错的地方。</b>Wiles 想推广 Kolyvagin 和 Flach 的方法，为这个 Selmer 群构造一个 <b>Euler 系</b>（一族相容的上同调类），再用它来定上界。Flach 已经对对称平方情形做出一个“一步”的版本，Wiles 需要把它扩展成完整的系统。问题就出在这里：这套 Euler 系在一般情形下构造不出来，Selmer 群的上界于是没有着落。手稿其余部分都没有问题。</p>
+<p><b>怎么修好的。</b>1994 年 9 月 19 日早上，Wiles 本想弄明白 Kolyvagin–Flach 为什么不行，结果发现它剩下的那部分恰好足以让他三年前放弃的 Iwasawa 理论路线走通。配合他和 Taylor 合作发明的 <b>Taylor–Wiles 方法</b>（引入一批辅助素数，“拼接”出更大的环，再证明 Hecke 代数是完全交），就直接得出 R = T，不再需要那个 Euler 系。</p>
+</div>
+<div class="note">
+<h3>Wiles 自己的描述</h3>
+<p>他在书里对 Singh 说：这个错误抽象到无法通俗解释，即使对数学家，也要先花两三个月细读那一章。</p>
+<p>Sarnak 的比喻更传神：像往房间里铺一块可能比房间还大的地毯，按平这个角，另一个角就翘起来。</p>
+<h3>Singh 的“多米诺”比喻</h3>
+<p>书里把证明讲成多米诺：Galois 群推倒第一块，Kolyvagin–Flach 负责让每块推倒下一块。这个比喻抓住了结构，但书没有提到第一块多米诺依赖 Langlands–Tunnell 定理，以及 Wiles 那个巧妙的“3–5 切换”（当模 3 不够用时改看模 5）。</p>
+</div>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+<h2>当年怎么审稿</h2>
+<div class="two">
+<ol class="rail">
+<li><time>1993.6 末</time><p>Wiles 投稿《Inventiones Mathematicae》。主编 <b>Barry Mazur</b> 破例指派了<b>六位审稿人</b>（通常是两三位），把约 200 页的手稿拆成六章，每人负责一章。</p></li>
+<li><time>1993 夏</time><p>第 3 章（约 70 页，正是 Kolyvagin–Flach 那部分）归 <b>Nick Katz</b>。他在巴黎，坚持拉上 <b>Luc Illusie</b> 当联合审稿人。两人每周见几次，互相给对方讲课，逐行过手稿。每天一两次给 Wiles 发邮件提问，通常当天或次日得到答复。</p></li>
+<li class="bad"><time>1993.8.23 前后</time><p>Katz 又提了一个“看起来很小的”问题。题目复杂，Wiles 用传真回复；Katz 不满意，再问，再传真，还是不满意。</p></li>
+<li class="bad"><time>1993.9</time><p>Wiles 意识到这不是笔误，而是根本性的缺陷。他想在外界知道之前悄悄修好。Nada 说她生日（10 月 6 日）唯一想要的礼物是一个正确的证明，他没能做到。</p></li>
+<li class="bad"><time>1993 秋</time><p>知道漏洞的只有审稿人和 Wiles。Katz 认为审稿人有保密义务，一言不发。手稿迟迟不公开，谣言四起，有人说缺口在“第 3 章”。数学家们开始争论：要不要抢在审稿人前面公开？</p></li>
+<li class="bad"><time>1993.12.4</time><p>Wiles 在网上发了一封短邮件，承认有问题、说相信很快能修好，并承诺 2 月开课讲细节。很少有人被说服，人们想起了 1988 年的宫冈。</p></li>
+<li><time>1994.1</time><p>经 Sarnak 劝说，Wiles 请曾经的学生、也是审稿人之一的 <b>Richard Taylor</b> 来普林斯顿一起修。</p></li>
+<li class="bad"><time>1994.4.1</time><p>网上流传一封邮件：Elkies 找到了费马方程的反例！几天后人们发现原始日期是 4 月 1 日，是 Henri Darmon 的愚人节玩笑。</p></li>
+<li><time>1994.9.19</time><p>Taylor 劝他再坚持一个月，九月底不成就公开有缺陷的手稿。就在这个月，Wiles 顿悟。10 月 6 日，Nada 生日的晚宴上，他把完整手稿当作礼物送给她。</p></li>
+<li><time>1994.10–1995.5</time><p>两篇稿子投往《Annals of Mathematics》：Wiles 的长文，加 Taylor–Wiles 的短文，共约 130 页。Faltings 等人几周内审完。1995 年 5 月，两篇文章占满整期刊物。</p></li>
+</ol>
+<div class="note">
+<h3>为什么 Katz 当初没发现？</h3>
+<p>他后来反思：听讲座时，“全部弄懂”和“让讲者讲下去”之间有一种张力。每句都打断，讲者什么也讲不完；从不打断，你就只是礼貌地点头，什么也没检查。那门课到后面，他问得太少了。</p>
+<h3>普林斯顿茶室</h3>
+<p>Conway 回忆：下午三点大家抢饼干，聊 O. J. 辛普森案，也聊 Andrew。没人好意思直接问，大家就像克里姆林宫观察家：“今早看见 Andrew 了。”“他笑了吗？”</p>
+<h3>Wiles 为什么不公开手稿</h3>
+<p>有人认为这么重要的证明不应留在一个人手里。Wiles 拒绝了：七年的心血，他不想看着别人补上最后一块拿走荣誉；而且一旦公开，雪片般的提问会毁掉他自己修补的机会。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="trust"><div class="wrap two">
+<div>
+<h2>人们怎么才确信它成立</h2>
+<p>不是靠某一次审稿，而是几层独立的信心叠加：</p>
+<ol class="layers">
+<li><b>第二版更短，核心可单独检验。</b>新论证把难点集中到 R = T 这一个可以独立检验的陈述上。Faltings 等人在几周内读完，他还很快给出了简化。</li>
+<li><b>大批专家吃透它。</b>1995 年 Darmon、Diamond、Taylor 写了上百页的长篇综述；同年 8 月波士顿大学专门开会，从头讲解整个证明，讲义后来出成一本 500 多页的书。</li>
+<li><b>别人用它推出更多结果。</b>Diamond、Fujiwara、Kisin 等人简化、推广了 R = T。2001 年 Breuil、Conrad、Diamond、Taylor 用同样的思路证明了全部椭圆曲线的模性（BCDT）。一个错的证明，很难被这样一再地扩展而不出事。</li>
+<li><b>官方认定。</b>Wolfskehl 规则要求发表后至少两年供各国数学家评议。1997 年 6 月 27 日，Wiles 领取了约 5 万美元的奖金。1996 年他与 Langlands 分享沃尔夫奖，2016 年获阿贝尔奖。</li>
+<li><b>机器逐行确认（2026）。</b>2026 年 9 月，Anthropic 发布了 Claude 在 Lean 中对费马大定理的完整形式化：数十个 Claude 智能体，11 天，约 1300 万行，只用 Lean 的三条标准公理。Buzzard 评价说它忠实地沿着 1995 年 Darmon–Diamond–Taylor 的路线，没有新增数学；他此前估计证明正确的概率是 99.9%。</li>
+</ol>
+</div>
+<div class="note">
+<h3>审稿人之外的那条防线</h3>
+<p>Ribet 讲过自己的一次惊吓：他在 MSRI 讲 1986 年的结果，听众问“你怎么知道这一步成立”，他当场冒汗。回去翻基础文献，一两天就补上了。</p>
+<p>他说，发现错误后有两种走向：要么很快恢复信心，要么越补越糟。Wiles 的手稿是好几篇重要论文拼成的，就算去掉第 3 章，剩下的依然出色；但没有第 3 章，就没有费马。</p>
+<p class="dim">书里提到一则轶事：剑桥的 Alan Baker 据说以 100 瓶酒赌 1 瓶，赌证明一年内被推翻。他本人否认，只承认表达过“健康的怀疑”。</p>
+</div>
+</div></section>
+
+<section class="band" id="legacy"><div class="wrap">
+<h2>证明之后：它推动了哪些新领域和工具</h2>
+<p class="lead">Coates 说这相当于数论里的“分裂原子”。真正重要的不是费马，而是证明费马时造出来的机器。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>时间</th><th>进展</th><th>和 Wiles 的关系</th></tr></thead>
+<tbody>
+<tr><td>1995 起</td><td>模性提升定理（R = T）和 Taylor–Wiles “拼接”法</td><td>证明的核心机器，后来被 Kisin、Calegari–Geraghty、Scholze 等人不断升级，成了 Langlands 纲领里证明“互反律”的标准工具。</td></tr>
+<tr><td>2001</td><td>完整的模性定理（BCDT）</td><td>Breuil、Conrad、Diamond、Taylor 去掉“半稳定”假设：所有有理数域上的椭圆曲线都是模的。</td></tr>
+<tr><td>2006–2011</td><td>Sato–Tate 猜想</td><td>Clozel、Harris、Shepherd-Barron、Taylor 等人用“潜在模性”证明：椭圆曲线模 p 的点数误差服从一条半圆律。</td></tr>
+<tr><td>2008–09</td><td>Serre 模性猜想</td><td>Khare 和 Wintenberger 证明，Kisin 有关键贡献。Wiles 的 3–5 切换本身后来发展成一个研究方向。</td></tr>
+<tr><td>2015–2018</td><td>实二次域、CM 域上的模性</td><td>Freitas、Le Hung、Siksek 证明实二次域上椭圆曲线的模性；2018 年“十人论文”推广到 CM 域上的潜在模性。</td></tr>
+<tr><td>2025</td><td>阿贝尔曲面的模性</td><td>Boxer、Calegari、Gee、Pilloni 证明“ordinary”阿贝尔曲面都是模的，约 230 页，沿用 Wiles–Taylor 的骨架。</td></tr>
+</tbody>
+</table>
+</div>
+<p>书的结尾引用 Ribet：如果你流落荒岛，只带这份手稿，你就拥有当代数论的全部思想。他还说，证明之后人们敢去碰以前不敢碰的问题，写论文也不再需要以“假设谷山—志村猜想”开头。</p>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap two">
+<div>
+<h2>英雄与机器</h2>
+<p>费马大定理几乎是“数学英雄主义”的原型：一个人因童年的一本书立志，闭关七年，公开后发现漏洞，在全世界注视下煎熬十四个月，最后在一个早晨顿悟。他回忆那一刻时在镜头前落泪，说再也不会有别的事对他意义如此重大。</p>
+<p>2026 年的两件事改变了这幅画面。九月，Claude 用 11 天把整个证明形式化，约 1300 万行 Lean，花了约 60 亿输出 token。十一月，Levent Alpöge 与 Claude 发布了广义黎曼猜想的证明，约 1740 万行 Lean。这一次 AI 不只是检验者，还参与产出了论证本身。</p>
+<p>我的看法（不是书里的）：AI 拿走的是“找到证明”和“确认证明”这两件事的稀缺性，没有拿走“理解”。费马证明的价值不在结论，而在 R = T、拼接法这些养活了此后三十年数学的工具。GRH 那边，参与者 Sernau 自己也说对方法“说不了太多”，如今是 Rubinstein 的导读和 Polymath 小组在把上千万行代码读回人类能懂的思想。英雄的角色也许正从“孤身登顶的人”变成“把机器留下的路标画成地图的人”。</p>
+</div>
+<div class="note">
+<h3>三个证明，三种确信</h3>
+<div class="scroll">
+<table>
+<thead><tr><th></th><th>费马（1995）</th><th>四色（1976）</th><th>GRH（2026）</th></tr></thead>
+<tbody>
+<tr><td>谁找到</td><td>人</td><td>人定策略，机器穷举</td><td>人与 AI</td></tr>
+<tr><td>谁检验</td><td>人，2026 年再加机器</td><td>机器，2005 年 Coq 形式化</td><td>Lean 机器检验</td></tr>
+<tr><td>人能否读懂</td><td>少数专家</td><td>策略能懂，情形太多</td><td>正在努力</td></tr>
+</tbody>
+</table>
+</div>
+<p class="dim">Wiles 在书末说，有人抱怨他拿走了他们的问题，问他能不能再给一个。他也感到一种失落，但更多是解脱：他的心终于静下来了。</p>
+</div>
+</div></section>
+
+<section class="band" id="fourcolor"><div class="wrap two">
+<div>
+<h2>四色定理：另一种证明</h2>
+<p>任何平面地图，只用四种颜色就能让相邻区域颜色不同。问题简单得像费马，但证明走了完全相反的路。</p>
+<ol class="rail">
+<li><time>1852</time><p>Francis Guthrie 给英国地图上色时提出猜想。</p></li>
+<li class="bad"><time>1879</time><p>Kempe 发表“证明”，11 年后（1890）被 Heawood 发现有错。但 Kempe 的“链”方法留下来了，Heawood 用它证明了五色定理。</p></li>
+<li class="mach"><time>1976</time><p>Appel 和 Haken 在伊利诺伊大学证明：先找一个“不可避免集”（任何地图必含其一），再证明集里每个构型都“可约”。约 1500 个构型，超过一千小时机时。大学邮戳上印了“四色足矣”。争议很大：没人能手工检查，后来还发现并修补了一些小错误。</p></li>
+<li class="mach"><time>1996–97</time><p>Robertson、Sanders、Seymour、Thomas 重做：633 个构型、32 条放电规则，程序公开，任何人都能复现。</p></li>
+<li class="mach"><time>2005</time><p>Georges Gonthier（与 Benjamin Werner）在 Coq 证明助手里完全形式化，消除了对“程序有没有写错”的怀疑。这是形式化数学史上的里程碑。</p></li>
+<li class="mach"><time>2026</time><p>Kawarabayashi、Mohar、Thomassen、Thorup 与学生给出一个全新的证明，11 月在 FOCS 报告：8202 个构型，仍靠计算机，但顺带得到更快的着色算法。</p></li>
+</ol>
+</div>
+<div class="note">
+<h3>有人找到优雅的证明吗？</h3>
+<p><b>没有。</b>至今没有公认的不靠计算机的证明。2026 年新证明的作者之一 Thomassen 仍说，他想要一个不用计算机的证明。Gonthier 评价新证明时打趣说，他们“相当大方地用了电”。arXiv 上不时有人声称找到了初等证明（今年也有），都没有得到同行认可。</p>
+<h3>它真的是纯粹的蛮力吗？</h3>
+<p>不完全是。“不可避免集 + 可约构型 + 放电法”这个策略是 Kempe、Birkhoff、Heesch 一代代人想出来的，计算机只是检查数量庞大的情形。四色定理的教训是：一个人类无法逐行读完的证明也能被接受，前提是程序公开、可复现，最好再加形式化验证。</p>
+<p>这正好和费马形成对照：Wiles 用 130 页纸让少数专家相信；四色定理靠可复现的计算让所有人相信。2026 年的 AI 证明则同时站在两边：机器产出、机器检验，人类仍在读懂。</p>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>来源</h2>
+<div class="cols3">
+<ul class="src">
+<li>Simon Singh，《Fermat's Last Theorem》（1997，美版《Fermat's Enigma》），本页的主要叙事来源，含 John Lynch 序。</li>
+<li><a href="https://simonsingh.net/books/fermats-last-theorem/fermats-last-theorem-the-documentary-1996">Singh：BBC Horizon 纪录片（1996）</a></li>
+<li><a href="https://www.pbs.org/wgbh/nova/transcripts/2414proof.html">PBS NOVA《The Proof》文字稿</a></li>
+<li><a href="https://www.youtube.com/watch?v=6ymTZEeTjI8">MSRI 1993.7.28 讲座录像</a></li>
+<li><a href="https://legacy.slmath.org/online-videos/special-productions-events/fermats-last-theorem">SLMath（原 MSRI）活动页</a></li>
+</ul>
+<ul class="src">
+<li><a href="https://langston.com/Fun_People/1993/1993AHF.html">1993 年《旧金山纪事报》现场报道转载</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Wiles'_proof_of_Fermat's_Last_Theorem">Wikipedia：Wiles 对费马大定理的证明</a></li>
+<li><a href="https://nautil.us/how-maths-most-famous-proof-nearly-broke-235447">Nautilus：最著名的证明如何差点崩溃</a></li>
+<li><a href="https://www.math.mcgill.ca/darmon/pub/Articles/Surveys/2.Notices/paper.pdf">Darmon：Notices 综述</a></li>
+<li><a href="https://arxiv.org/pdf/2109.14145v1">Calegari：FLT 之后 Langlands 纲领中的互反律</a></li>
+</ul>
+<ul class="src">
+<li><a href="https://thenextweb.com/news/anthropic-claude-fermat-last-theorem-lean-buzzard">TNW：Claude 用 11 天形式化 FLT</a></li>
+<li><a href="https://www.quantamagazine.org/the-core-of-fermats-last-theorem-just-got-superpowered-20250602/">Quanta：阿贝尔曲面的模性（2025）</a></li>
+<li><a href="https://www.quantamagazine.org/the-four-color-theorem-gets-a-rare-new-proof-20260910/">Quanta：四色定理的新证明（2026）</a></li>
+<li>本项目此前整理的 GRH 证明资料（Alpöge–Claude，2026 年 11 月）。</li>
+</ul>
+</div>
+<footer><p>书中引语均为中文转述。日期以书和上列来源为准；“我的看法”一段是整理者的观点，不是书中内容。</p></footer>
+</div></section>
+
+</main>
+
+<script>
+{
+const E1=[
+ {y:1637,t:'费马页边批注',c:'y',h:'margin'},
+ {y:1753,t:'Euler 证 n=3',c:'y',h:'failures'},
+ {y:1825,t:'Germain 与 n=5',c:'y',h:'failures'},
+ {y:1847,t:'Lamé 失败 / Kummer',c:'p',h:'failures'},
+ {y:1908,t:'Wolfskehl 悬赏',c:'y',h:'failures'},
+ {y:1955,t:'谷山的问题',c:'y',h:'bridge'},
+ {y:1976,t:'四色（计算机）',c:'b',h:'fourcolor'},
+ {y:1984,t:'Frey',c:'y',h:'bridge'},
+ {y:1986,t:'Ribet',c:'y',h:'bridge'},
+ {y:1993,t:'Wiles 宣布',c:'y',h:'lecture'},
+ {y:1994,t:'补上漏洞',c:'y',h:'gap'},
+ {y:2001,t:'BCDT',c:'y',h:'legacy'},
+ {y:2026,t:'Claude 形式化',c:'b',h:'ai'}
+];
+const E2=[
+ {m:'1993-06-23',t:'“讲到这里”',c:'y',h:'lecture'},
+ {m:'1993-07-28',t:'MSRI 庆祝',c:'y',h:'msri'},
+ {m:'1993-08-23',t:'Katz 的传真',c:'p',h:'review'},
+ {m:'1993-09-20',t:'意识到缺陷',c:'p',h:'review'},
+ {m:'1993-10-06',t:'没送出的礼物',c:'p',h:'review'},
+ {m:'1993-12-04',t:'公开承认',c:'p',h:'review'},
+ {m:'1994-01-10',t:'Taylor 加入',c:'y',h:'review'},
+ {m:'1994-04-01',t:'愚人节邮件',c:'p',h:'review'},
+ {m:'1994-09-19',t:'顿悟',c:'y',h:'gap'},
+ {m:'1994-10-06',t:'生日礼物',c:'y',h:'review'},
+ {m:'1995-05-01',t:'Annals',c:'y',h:'review'}
+];
+const col=c=>c==='p'?'var(--pink)':c==='b'?'var(--blue)':'var(--yel)';
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const cx=document.createElement('canvas').getContext('2d');
+const tw=(s,fs)=>{cx.font=`${fs}px "Long Cang", "Noto Sans SC", sans-serif`;return cx.measureText(s).width};
+function strip(box,ev,x0,x1,ticks,title){
+ const svg=box.querySelector('svg');
+ const draw=()=>{
+  const W=box.clientWidth;if(!W)return;
+  const narrow=W<560,fs=narrow?14:17,L=16,R=16,iw=W-L-R;
+  const sx=v=>L+(v-x0)/(x1-x0)*iw;
+  const items=ev.map(e=>({...e,x:sx(e.v)}));
+  const lanes=[],gap=8;
+  for(const it of items){
+   const w=tw(it.t,fs);it.w=w;it.ax=Math.min(Math.max(it.x,L+w/2),W-R-w/2);let k=0;
+   while(lanes[k]!==undefined&&lanes[k]>it.ax-w/2-gap)k++;
+   lanes[k]=it.ax+w/2;it.lane=k;
+  }
+  const nl=Math.max(1,lanes.length),lh=fs+12,top=34,axis=top+nl*lh+14,H=axis+40;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  let s=`<text x="${L}" y="20" fill="var(--dim)" font-size="${narrow?17:20}">${esc(title)}</text>`;
+  s+=`<path class="draw" pathLength="1" d="M${L} ${axis} H${W-R}" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+  const tk=narrow?ticks.filter((_,i)=>i%2===0):ticks;
+  for(const t of tk){const x=sx(t.v);s+=`<line x1="${x}" x2="${x}" y1="${axis-5}" y2="${axis+5}" stroke="var(--dim)"/><text x="${x}" y="${axis+26}" fill="var(--dim)" font-size="${fs}" text-anchor="middle">${esc(t.l)}</text>`}
+  let ls='',ts='';
+  for(const it of items){
+   const ly=top+it.lane*lh+fs,c=col(it.c);
+   ls+=`<line x1="${it.x}" x2="${it.x}" y1="${ly+5}" y2="${axis-7}" stroke="${c}" stroke-width="1.2" opacity=".45"/>`;
+   ts+=`<a href="#${it.h}"><circle cx="${it.x}" cy="${axis}" r="6" fill="${c}" stroke="var(--board)" stroke-width="2"/><rect x="${it.ax-it.w/2-3}" y="${ly-fs}" width="${it.w+6}" height="${fs+6}" fill="var(--board)"/><text x="${it.ax}" y="${ly}" fill="${c}" font-size="${fs}" text-anchor="middle">${esc(it.t)}</text></a>`;
+  }
+  s+=ls+ts;
+  svg.innerHTML=s;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(box);draw();
+ if(document.fonts)document.fonts.ready.then(draw);
+}
+const t1=[1650,1700,1750,1800,1850,1900,1950,2000].map(v=>({v,l:String(v)}));
+strip(document.getElementById('tl1'),E1.map(e=>({...e,v:e.y})),1630,2030,t1,'1637 → 2026：三个半世纪');
+const mv=s=>{const [y,m,d]=s.split('-').map(Number);return y*12+(m-1)+(d-1)/31};
+const t2=[];for(let y=1993;y<=1995;y++)for(let m=1;m<=12;m+=3){const v=y*12+m-1;if(v>=mv('1993-06-01')&&v<=mv('1995-06-01'))t2.push({v,l:`${String(y).slice(2)}.${m}`})}
+strip(document.getElementById('tl2'),E2.map(e=>({...e,v:mv(e.m)})),mv('1993-06-01'),mv('1995-06-01'),t2,'1993.6 → 1995.5：最难熬的两年');
+}
+</script>
+</body>
+</html>
